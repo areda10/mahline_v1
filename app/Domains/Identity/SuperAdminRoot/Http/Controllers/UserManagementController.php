@@ -447,8 +447,11 @@ final class UserManagementController
 
         abort_if($deletedOnly && ! $isRoot, 403);
 
+        // Root visibility is independent from role activation and account status:
+        // deactivated roles/accounts must remain discoverable for central administration.
+        // Customer accounts and the root account remain outside this internal-user screen.
         $users = User::query()
-            ->whereHas('roles', static fn (Builder $roles) => $roles->where('roles.is_active', true)->whereIn('roles.slug', ['super_admin', 'cooperative_admin', 'user']))
+            ->whereHas('roles', static fn (Builder $roles) => $roles->whereIn('roles.slug', ['super_admin', 'cooperative_admin', 'user']))
             ->when($deletedOnly, static fn (Builder $query) => $query->onlyTrashed())
             ->when(
                 ! $isRoot && $actor->hasRole('super_admin'),
@@ -498,7 +501,7 @@ final class UserManagementController
 
         return view('super-admin-root.users.index', [
             'users' => $users,
-            'roles' => Role::query()->where('is_active', true)->orderBy('name')->get(['name', 'slug']),
+            'roles' => Role::query()->orderBy('name')->get(['name', 'slug']),
             'statuses' => UserStatus::cases(),
             'filters' => [
                 'search' => $filters['search'] ?? '',

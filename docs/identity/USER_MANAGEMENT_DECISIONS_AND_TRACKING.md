@@ -2538,3 +2538,14 @@ Il s'agit d'une divergence entre code/tests et décision validée, à corriger d
 ### Point restant distinct
 Le changement d'e-mail self-service de Root doit disposer de son propre workflow Identity (vérification de la nouvelle adresse, révocation des sessions Web et tokens API, audit). Le service de changement d'e-mail actuellement spécifique aux clients ne doit pas être réutilisé sans adaptation dédiée.
 
+
+
+## Correctif visibilité de la liste Root — 2026-11-29
+
+La page `/root/back-office/users` permet au `super_admin_root` de retrouver les comptes internes des trois rôles opérationnels (`super_admin`, `cooperative_admin`, `user`) même lorsque le rôle est désactivé ou que le compte est en statut Pending, Inactive, Suspended ou Archived. Le statut d'un rôle ne doit pas masquer le compte dans l'outil central de diagnostic et de gestion.
+
+La liste conserve les limites métier : elle n'inclut pas le compte Root lui-même ni les comptes `customer`, qui relèvent du parcours d'achat distinct. Les comptes supprimés logiquement restent consultables via le filtre dédié.
+
+Le filtre de rôle expose également les rôles désactivés afin de pouvoir retrouver ces comptes. Les actions restent protégées par les Policies existantes : rendre un compte visible ne lui accorde aucune permission supplémentaire et ne rend pas automatiquement ses actions de gestion autorisées.
+
+Test de non-régression ajouté : `test_root_user_list_includes_internal_accounts_with_inactive_roles_and_non_active_statuses`.

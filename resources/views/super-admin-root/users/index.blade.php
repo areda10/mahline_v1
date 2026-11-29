@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h1>Utilisateurs</h1>
-        <p class="muted">Comptes utilisateurs accessibles selon votre périmètre d’autorisation.</p>
+        <p class="muted">Comptes internes de toutes les coopératives, y compris les comptes inactifs ou suspendus.</p>
     </div>
     <a class="button" href="{{ route('root.backoffice.users.create') }}">Créer un utilisateur</a>
 </div>

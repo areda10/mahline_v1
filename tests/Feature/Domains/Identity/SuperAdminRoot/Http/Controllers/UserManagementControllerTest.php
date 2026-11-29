@@ -724,6 +724,31 @@ final class UserManagementControllerTest extends TestCase
             ->assertSee('Déconnexion');
     }
 
+    public function test_root_user_list_includes_internal_accounts_with_inactive_roles_and_non_active_statuses(): void
+    {
+        $root = $this->actor('super_admin_root', ['users.view']);
+
+        $inactiveRole = Role::query()->firstOrCreate(
+            ['slug' => 'user'],
+            ['name' => 'Utilisateur', 'is_active' => true],
+        );
+        $inactiveRole->forceFill(['is_active' => false])->save();
+
+        $target = User::factory()->create([
+            'display_name' => 'Compte utilisateur suspendu visible',
+            'status' => UserStatus::Suspended,
+        ]);
+        $target->roles()->attach($inactiveRole->getKey());
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.users.index'))
+            ->assertOk()
+            ->assertViewIs('super-admin-root.users.index')
+            ->assertSee('Compte utilisateur suspendu visible')
+            ->assertSee('Utilisateur')
+            ->assertSee('Suspended');
+    }
+
     public function test_root_can_open_its_dedicated_user_creation_form(): void
     {
         $root = $this->actor('super_admin_root', ['users.create']);
