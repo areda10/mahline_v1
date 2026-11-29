@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h1>Utilisateurs</h1>
-        <p class="muted">Comptes internes de toutes les coopératives, y compris les comptes inactifs ou suspendus.</p>
+        <p class="muted">Tous les comptes MAHLINE : clients, comptes internes et Root, y compris les comptes inactifs ou suspendus.</p>
     </div>
     <a class="button" href="{{ route('root.backoffice.users.create') }}">Créer un utilisateur</a>
 </div>
@@ -131,6 +131,8 @@
                                             <button class="button" type="submit">Restaurer</button>
                                         </form>
                                     @endcan
+                                @elseif($user->roles->contains('slug', 'customer') || $user->roles->contains('slug', 'super_admin_root'))
+                                    <span class="muted">Consultation limitée</span>
                                 @else
                                     <a class="button button-secondary" href="{{ route('root.backoffice.users.show', $user) }}">Consulter</a>
                                 @endif
