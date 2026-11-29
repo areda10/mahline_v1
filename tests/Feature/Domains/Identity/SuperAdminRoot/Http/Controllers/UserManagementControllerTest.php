@@ -749,6 +749,30 @@ final class UserManagementControllerTest extends TestCase
             ->assertSee('Suspended');
     }
 
+    public function test_root_user_list_includes_customer_and_root_accounts(): void
+    {
+        $root = $this->actor('super_admin_root', ['users.view']);
+        $customerRole = $this->ensureRole('customer');
+        $customer = User::factory()->create(['display_name' => 'Client boutique visible']);
+        $customer->roles()->attach($customerRole->getKey());
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.users.index'))
+            ->assertOk()
+            ->assertViewIs('super-admin-root.users.index')
+            ->assertSee('Client boutique visible')
+            ->assertSee('Customer')
+            ->assertSee($root->display_name)
+            ->assertSee('Super Admin Root')
+            ->assertSee('Consultation limitée');
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.users.index', ['role' => 'customer']))
+            ->assertOk()
+            ->assertSee('Client boutique visible')
+            ->assertDontSee('Navigation Root');
+    }
+
     public function test_root_can_open_its_dedicated_user_creation_form(): void
     {
         $root = $this->actor('super_admin_root', ['users.create']);
