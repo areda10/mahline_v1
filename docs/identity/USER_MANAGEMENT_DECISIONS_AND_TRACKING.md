@@ -2549,3 +2549,12 @@ La liste conserve les limites métier : elle n'inclut pas le compte Root lui-mê
 Le filtre de rôle expose également les rôles désactivés afin de pouvoir retrouver ces comptes. Les actions restent protégées par les Policies existantes : rendre un compte visible ne lui accorde aucune permission supplémentaire et ne rend pas automatiquement ses actions de gestion autorisées.
 
 Test de non-régression ajouté : `test_root_user_list_includes_internal_accounts_with_inactive_roles_and_non_active_statuses`.
+
+
+## Mise à jour visibilité Root — tous les comptes, clients inclus (2026-11-29)
+
+La décision évolue : la page `/root/back-office/users` doit présenter **tous les comptes MAHLINE**, sans filtre implicite par rôle. La liste inclut `customer`, `super_admin_root`, `super_admin`, `cooperative_admin`, `user`, comptes sans rôle, rôles désactivés, comptes non actifs et comptes supprimés (via le filtre dédié). Les filtres explicites par rôle/statut restent disponibles.
+
+La visibilité n'accorde pas automatiquement les droits de gestion. Les comptes `customer` et `super_admin_root` affichés dans la liste ne proposent pas de lien vers la fiche de gestion standard, car ces parcours ne sont pas pris en charge par ce contrôleur de détail ; l'action indique « Consultation limitée ». Les autres actions continuent de passer par les Policies et services existants.
+
+Régression ajoutée : `test_root_user_list_includes_customer_and_root_accounts`, couvrant l'affichage customer/root et le filtre de rôle customer. Tests locaux non exécutés par l'agent ; à valider sur Laragon.
