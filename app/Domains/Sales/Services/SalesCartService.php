@@ -529,7 +529,7 @@ final class SalesCartService implements SalesCartManager
         $value = trim((string) $quantity);
         if (! preg_match('/^\d{1,3}(?:\.\d{1,3})?$/', $value)) {
             throw ValidationException::withMessages([
-                'quantity' => ['La quantité doit être positive et comporter au maximum trois décimales.'],
+                'quantity' => ['La quantité doit être un nombre entier positif.'],
             ]);
         }
 
