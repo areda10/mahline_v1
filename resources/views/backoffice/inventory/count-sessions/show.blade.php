@@ -7,8 +7,8 @@
         <div>
             <h1>Session d’inventaire</h1>
             <p class="muted">
-                Coopérative : <code>{{ $session['cooperative_id'] }}</code> ·
-                Session : <code>{{ $session['id'] }}</code>
+                Coopérative : {{ $session['cooperative_name'] }} ·
+                Session démarrée le {{ $session['started_at'] ? \Illuminate\Support\Carbon::parse($session['started_at'])->format('d/m/Y H:i') : '—' }}
             </p>
         </div>
         <a class="button button-secondary" href="{{ route('backoffice.inventory.index') }}">Retour à l’inventaire</a>
@@ -56,7 +56,7 @@
                             <tr>
                                 <td>
                                     <strong>{{ $item['stockable_type'] === 'variant' ? 'Variante' : 'Produit' }}</strong>
-                                    <div><code>{{ $item['stockable_id'] }}</code></div>
+                                    <div>{{ $item['stockable_name'] }}</div>
                                 </td>
                                 <td>{{ $item['unit_code'] }}</td>
                                 @if($session['can_manage'])
