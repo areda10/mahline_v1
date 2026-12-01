@@ -7,7 +7,6 @@ namespace App\Domains\Delivery\Services;
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Models\DeliveryShipmentEvent;
-use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -15,16 +14,16 @@ use Illuminate\Validation\ValidationException;
 final class DeliveryMissionService
 {
     public function __construct(private readonly OrderDeliveryStatusUpdater $orderStatusUpdater) {}
-    public function markPicked(DeliveryMission $mission, User $actor): DeliveryMission
+    public function markPicked(DeliveryMission $mission, string $actorUserId): DeliveryMission
     {
-        return $this->transition($mission, $actor, 'awaiting_pickup', 'picking');
+        return $this->transition($mission, $actorUserId, 'awaiting_pickup', 'picking');
     }
 
-    public function markDelivered(DeliveryMission $mission, User $actor, string $collectedAmount): DeliveryMission
+    public function markDelivered(DeliveryMission $mission, string $actorUserId, string $collectedAmount): DeliveryMission
     {
-        return DB::transaction(function () use ($mission, $actor, $collectedAmount): DeliveryMission {
+        return DB::transaction(function () use ($mission, $actorUserId, $collectedAmount): DeliveryMission {
             $locked = DeliveryMission::query()->whereKey($mission->getKey())->lockForUpdate()->firstOrFail();
-            $this->authorizeCarrier($locked, $actor);
+            $this->authorizeCarrier($locked, $actorUserId);
 
             if ($locked->status !== 'picking') {
                 throw ValidationException::withMessages([
@@ -50,7 +49,7 @@ final class DeliveryMissionService
             DeliveryShipmentEvent::query()->create([
                 'delivery_mission_id' => (string) $locked->getKey(),
                 'event_type' => 'delivered',
-                'actor_user_id' => (string) $actor->getKey(),
+                'actor_user_id' => $actorUserId,
                 'metadata' => [
                     'cod_expected_amount' => number_format($expected / 100, 2, '.', ''),
                     'cod_collected_amount' => number_format($collected / 100, 2, '.', ''),
@@ -59,15 +58,15 @@ final class DeliveryMissionService
                 'occurred_at' => now(),
             ]);
 
-            $this->orderStatusUpdater->markDelivered((string) $locked->cooperative_order_id, $actor);
+            $this->orderStatusUpdater->markDelivered((string) $locked->cooperative_order_id, $actorUserId);
 
             return $locked->refresh();
         }, 3);
     }
 
-    private function transition(DeliveryMission $mission, User $actor, string $from, string $to): DeliveryMission
+    private function transition(DeliveryMission $mission, string $actorUserId, string $from, string $to): DeliveryMission
     {
-        return DB::transaction(function () use ($mission, $actor, $from, $to): DeliveryMission {
+        return DB::transaction(function () use ($mission, $actorUserId, $from, $to): DeliveryMission {
             $locked = DeliveryMission::query()->whereKey($mission->getKey())->lockForUpdate()->firstOrFail();
             $this->authorizeCarrier($locked, $actor);
 
@@ -91,7 +90,7 @@ final class DeliveryMissionService
             ]);
 
             if ($to === 'picking') {
-                $this->orderStatusUpdater->markShipped((string) $locked->cooperative_order_id, $actor);
+                $this->orderStatusUpdater->markShipped((string) $locked->cooperative_order_id, $actorUserId);
             }
 
             return $locked->refresh();
@@ -111,12 +110,10 @@ final class DeliveryMissionService
         return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0');
     }
 
-    private function authorizeCarrier(DeliveryMission $mission, User $actor): void
+    private function authorizeCarrier(DeliveryMission $mission, string $actorUserId): void
     {
-        abort_unless($actor->hasRole('delivery_carrier'), 403);
-
         $carrier = DeliveryCarrier::query()
-            ->where('user_id', (string) $actor->getKey())
+            ->where('user_id', $actorUserId)
             ->where('is_global', true)
             ->where('is_active', true)
             ->first();
