@@ -1058,6 +1058,7 @@ Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:custo
     ->group(function (): void {
         Route::get('/invoices', [FinanceDocumentController::class, 'invoices'])->name('invoices.index');
         Route::get('/invoices/{invoiceId}', [FinanceDocumentController::class, 'invoice'])->whereUlid('invoiceId')->name('invoices.show');
+        Route::get('/invoices/{invoiceId}/pdf', [FinanceDocumentController::class, 'invoicePdf'])->whereUlid('invoiceId')->name('invoices.pdf');
         Route::get('/receipts', [FinanceDocumentController::class, 'receipts'])->name('receipts.index');
         Route::get('/receipts/{receiptId}', [FinanceDocumentController::class, 'receipt'])->whereUlid('receiptId')->name('receipts.show');
     });
