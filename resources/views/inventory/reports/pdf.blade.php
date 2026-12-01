@@ -56,7 +56,7 @@
     @unless($simplified)
         <h2>Historique des mouvements (5000 maximum)</h2>
         <table>
-            <thead><tr><th>Date</th><th>Type</th><th>Variation</th><th>Motif</th><th>Référence</th><th>Auteur</th></tr></thead>
+            <thead><tr><th>Date</th><th>Type</th><th>Variation</th><th>Motif</th><th>Produit / variante</th><th>Auteur</th></tr></thead>
             <tbody>
                 @forelse($movements as $movement)
                     <tr>
@@ -64,7 +64,7 @@
                         <td>{{ $movement->movement_type }}</td>
                         <td>{{ $movement->quantity_delta }} {{ $movement->unit_code }}</td>
                         <td>{{ $movement->reason }}</td>
-                        <td>{{ $movement->reference_type }} {{ $movement->reference_id }}</td>
+                        <td>{{ $movement->stockable_name ?? 'Produit indisponible' }}</td>
                         <td>{{ $movement->actor_id }}</td>
                     </tr>
                 @empty
@@ -91,7 +91,7 @@
             <tbody>
                 @forelse($countSessions as $session)
                     @foreach($session->items as $item)
-                        <tr><td>{{ $session->getKey() }}</td><td>{{ $session->started_at?->format('d/m/Y H:i') }}</td><td>{{ $session->status }}</td><td>{{ $item->stock_id }}</td><td>{{ $item->expected_quantity }}</td><td>{{ $item->counted_quantity ?? '—' }}</td><td>{{ $item->difference_quantity ?? '—' }}</td><td>{{ $item->difference_reason }}</td></tr>
+                        <tr><td>{{ $session->getKey() }}</td><td>{{ $session->started_at?->format('d/m/Y H:i') }}</td><td>{{ $session->status }}</td><td>{{ $item->stockable_name ?? 'Produit indisponible' }}</td><td>{{ $item->expected_quantity }}</td><td>{{ $item->counted_quantity ?? '—' }}</td><td>{{ $item->difference_quantity ?? '—' }}</td><td>{{ $item->difference_reason }}</td></tr>
                     @endforeach
                 @empty
                     <tr><td colspan="8">Aucune session d’inventaire.</td></tr>
@@ -104,7 +104,7 @@
             <thead><tr><th>Reçue le</th><th>Stock</th><th>Quantité reçue</th><th>Restante</th><th>Autorisée</th><th>Statut</th><th>Inspection</th><th>Motif</th></tr></thead>
             <tbody>
                 @forelse($quarantines as $quarantine)
-                    <tr><td>{{ $quarantine->received_at?->format('d/m/Y H:i') }}</td><td>{{ $quarantine->stock_id }}</td><td>{{ $quarantine->quantity_received }}</td><td>{{ $quarantine->quantity_remaining }}</td><td>{{ $quarantine->quantity_authorized }}</td><td>{{ $quarantine->status }}</td><td>{{ $quarantine->inspection_result }}</td><td>{{ $quarantine->inspection_reason ?? $quarantine->reason }}</td></tr>
+                    <tr><td>{{ $quarantine->received_at?->format('d/m/Y H:i') }}</td><td>{{ $quarantine->stockable_name ?? 'Produit indisponible' }}</td><td>{{ $quarantine->quantity_received }}</td><td>{{ $quarantine->quantity_remaining }}</td><td>{{ $quarantine->quantity_authorized }}</td><td>{{ $quarantine->status }}</td><td>{{ $quarantine->inspection_result }}</td><td>{{ $quarantine->inspection_reason ?? $quarantine->reason }}</td></tr>
                 @empty
                     <tr><td colspan="8">Aucune quarantaine.</td></tr>
                 @endforelse
