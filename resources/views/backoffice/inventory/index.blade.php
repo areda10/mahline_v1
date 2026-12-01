@@ -230,13 +230,18 @@
                         <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
                         <label>Type</label>
                         <select name="stockable_type" data-inventory-stockable-type><option value="product">Produit</option><option value="variant">Variante</option></select>
-                        <label>Produit ou variante</label>
-                        <select name="stockable_id" required>
-                            <option value="">Sélectionner un produit</option>
-                            @foreach($inventoryOptions as $option)
-                                <option value="{{ $option['id'] }}" data-stockable-type="{{ $option['type'] }}" data-unit-code="{{ $option['unit_code'] }}">{{ $option['label'] }} · {{ $option['unit_code'] }}</option>
-                            @endforeach
-                        </select>
+                        @if($defaultCooperativeId !== '')
+                            <label>Produit ou variante</label>
+                            <select name="stockable_id" required>
+                                <option value="">Sélectionner un produit</option>
+                                @foreach($inventoryOptions as $option)
+                                    <option value="{{ $option['id'] }}" data-stockable-type="{{ $option['type'] }}" data-unit-code="{{ $option['unit_code'] }}">{{ $option['label'] }} · {{ $option['unit_code'] }}</option>
+                                @endforeach
+                            </select>
+                        @else
+                            <label>Identifiant ULID du produit ou de la variante</label>
+                            <input name="stockable_id" type="text" minlength="26" maxlength="26" required>
+                        @endif
                         <label>Quantité reçue</label>
                         <input name="quantity" type="text" inputmode="decimal" required>
                         <label>Type de source</label>
@@ -344,7 +349,12 @@
                       data-inventory-security-report
                       data-endpoint-template="{{ route('inventory.security-reports.store', ['cooperativeId' => '__COOP__']) }}">
                     @csrf
-                    <input type="hidden" name="cooperative_id" value="{{ $defaultCooperativeId }}">
+                    @if($defaultCooperativeId !== '')
+                        <input type="hidden" name="cooperative_id" value="{{ $defaultCooperativeId }}">
+                    @else
+                        <label>Identifiant ULID de la coopérative</label>
+                        <input name="cooperative_id" type="text" minlength="26" maxlength="26" required>
+                    @endif
                     <label>Commande coopérative concernée (facultatif)</label>
                     <input name="cooperative_order_id" type="text" minlength="26" maxlength="26">
                     <label>Catégorie</label>
