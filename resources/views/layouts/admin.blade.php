@@ -166,6 +166,7 @@
                 <a href="{{ route('backoffice.orders.cooperative.index') }}">Commandes</a>
             @elseif($currentUser->hasRole('user'))
                 <a href="{{ route('user.dashboard') }}">Mon tableau de bord</a>
+                <a href="{{ route('backoffice.orders.cooperative.index') }}">Commandes à préparer</a>
                 <a href="{{ route('backoffice.inventory.index') }}">Disponibilité du stock</a>
             @endif
 
