@@ -944,9 +944,13 @@ final class UserManagementControllerTest extends TestCase
             ]);
             $target->roles()->attach($this->ensureRole($roleSlug)->getKey());
 
+            $expectedRedirect = $roleSlug === 'customer'
+                ? route('root.backoffice.users.index')
+                : route('root.backoffice.users.show', $target);
+
             $this->actingAs($root)
                 ->patch(route('root.backoffice.users.deactivate', $target))
-                ->assertRedirect(route('root.backoffice.users.show', $target))
+                ->assertRedirect($expectedRedirect)
                 ->assertSessionHas('success');
 
             $this->assertSame(UserStatus::Inactive, $target->fresh()->status);
