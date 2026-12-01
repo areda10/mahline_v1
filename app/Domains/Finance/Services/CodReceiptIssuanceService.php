@@ -14,7 +14,11 @@ final class CodReceiptIssuanceService
     /** @param array<string, mixed> $delivery */
     public function issueForDeliveredSuborder(array $delivery): array
     {
-        if ($this->minorUnits((string) $delivery['expected_amount']) !== $this->minorUnits((string) $delivery['collected_amount'])) {\n            throw new \\LogicException('Finance refuse un reçu COD dont le montant encaissé diffère du montant attendu.');\n        }\n\n        return DB::transaction(function () use ($delivery): array {
+        if ($this->minorUnits((string) $delivery['expected_amount']) !== $this->minorUnits((string) $delivery['collected_amount'])) {
+            throw new \LogicException('Finance refuse un reçu COD dont le montant encaissé diffère du montant attendu.');
+        }
+
+        return DB::transaction(function () use ($delivery): array {
             $partial = CodReceipt::query()->firstOrCreate(
                 [
                     'cooperative_order_id' => $delivery['cooperative_order_id'],
