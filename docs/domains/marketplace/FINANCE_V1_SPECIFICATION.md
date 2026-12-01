@@ -4,7 +4,7 @@
 - **Version :** 0.1 — consolidation initiale
 - **Date :** 1 décembre 2026
 - **Branche :** `feature/Marketplace`
-- **Statut :** règles fonctionnelles existantes consolidées ; arbitrages de facture et fiscalité requis avant gel ; aucun code Finance implémenté.
+- **Statut :** granularité de facturation validée (une facture par sous-commande coopérative) ; fiscalité et règles de rapprochement à arbitrer ; aucun code Finance implémenté.
 - **Référence :** `ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md` et `FOUR_DOMAINS_TECHNICAL_DESIGN.md`.
 
 ## 1. Responsabilité et frontières
@@ -21,7 +21,9 @@ Finance ne possède ni commandes/statuts commerciaux (Orders), ni missions et ex
 ## 2. Règles fonctionnelles consolidées
 
 ### 2.1 Facturation
-- Une commande validée génère un document de facture unique selon le principe métier validé.
+- Chaque sous-commande coopérative validée génère une facture commerciale distincte, après confirmation de la coopérative et réservation effective du stock.
+- Une facture est rattachée à une seule sous-commande et à une seule coopérative. Une commande parent multi-coopératives peut donc regrouper plusieurs factures.
+- Le client consulte les factures regroupées sous la commande parent ; chaque coopérative ne voit que ses propres factures.
 - La facture est émise après validation de la commande et réservation effective du stock.
 - Une facture émise/validée est immuable.
 - Une annulation conserve la facture et son statut dans l'historique.
@@ -32,7 +34,7 @@ Finance ne possède ni commandes/statuts commerciaux (Orders), ni missions et ex
 - Le PDF est généré à l'émission, conservé dans MAHLINE, non remplaçable et envoyé au client par email.
 - La date, le destinataire et le résultat de chaque tentative d'envoi sont conservés ; les échecs sont retentables sans réémettre la facture.
 
-**Arbitrage bloquant :** « une facture unique par commande » doit être concilié avec la numérotation par coopérative et la visibilité coopérative. Décider si la facture est rattachée à la commande globale et contient des allocations/sections coopératives, ou si le document unique est en réalité par sous-commande. Ne pas créer le schéma avant décision.
+**Décision validée :** une facture par sous-commande coopérative. La numérotation annuelle est indépendante par coopérative (`FAC-AAAA-NNNNNN`). La commande parent sert uniquement au regroupement de consultation côté client ; elle ne porte pas une facture consolidée.
 
 ### 2.2 Encaissement COD et flux financiers
 - Le client remet le total de commande à la société de livraison lors de la remise.
