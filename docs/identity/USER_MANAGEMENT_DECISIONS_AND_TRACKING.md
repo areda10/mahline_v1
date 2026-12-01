@@ -2558,3 +2558,43 @@ La décision évolue : la page `/root/back-office/users` doit présenter **tous 
 La visibilité n'accorde pas automatiquement les droits de gestion. Les comptes `customer` et `super_admin_root` affichés dans la liste ne proposent pas de lien vers la fiche de gestion standard, car ces parcours ne sont pas pris en charge par ce contrôleur de détail ; l'action indique « Consultation limitée ». Les autres actions continuent de passer par les Policies et services existants.
 
 Régression ajoutée : `test_root_user_list_includes_customer_and_root_accounts`, couvrant l'affichage customer/root et le filtre de rôle customer. Tests locaux non exécutés par l'agent ; à valider sur Laragon.
+
+
+## 20.74 — Activation Root directe, validation email et mot de passe initial (2026-12-01)
+
+**Branche :** `feature/Marketplace`  
+**Périmètre :** Identity / UserManagement / Authorization / Password / SuperAdminRoot.
+
+### Décision fonctionnelle
+
+Depuis la liste `/root/back-office/users`, le `super_admin_root` dispose de l'action **« Activer + valider email »** pour les comptes ayant exactement un rôle supporté : `customer`, `user`, `cooperative_admin` ou `super_admin`. La règle ne dépend pas de l'activation du rôle ni de l'affectation à une coopérative. Le compte `super_admin_root` reste exclu et protégé.
+
+### Comportement transactionnel
+
+- Le statut passe à `active`.
+- `email_verified_at` est renseigné immédiatement par le serveur.
+- Un mot de passe temporaire initial est affecté : `MahlineMahline@1234`, stocké uniquement sous forme de hash.
+- `must_change_password` passe à `true` ; la première connexion est redirigée vers le formulaire obligatoire de changement de mot de passe.
+- Les invitations en attente sont révoquées ; les sessions Web et tokens API antérieurs sont révoqués.
+- Un événement d'audit dédié est ajouté sans journaliser le mot de passe.
+- Les comptes archivés doivent d'abord être restaurés ; les comptes supprimés logiquement ne sont pas activables par cette action.
+
+### Liaisons vérifiées / modifiées
+
+| Couche | Liaison |
+|---|---|
+| Vue Root | `resources/views/super-admin-root/users/index.blade.php` affiche le bouton via `@can('activateAndVerify', $user)`. |
+| Route Root | `PATCH root.backoffice.users.activate-and-verify` dans `routes/web.php`, sous middleware Root. |
+| Contrôleur | `SuperAdminRoot/Http/Controllers/UserManagementController::activateAndVerify` autorise puis délègue au service Identity. |
+| Policy | `Authorization/Policies/UserPolicy::activateAndVerify` réserve l'action au Root et vérifie le rôle unique cible. |
+| Service | `UserManagementService::activateAndVerifyUser` verrouille le compte, effectue la transition transactionnelle, audite et révoque les anciens accès. |
+| Mot de passe | `PasswordPolicy::INITIAL_TEMPORARY_PASSWORD` est partagé avec `ForcedPasswordChangeController` pour vérifier la rotation obligatoire. |
+| Tests | `UserManagementControllerTest::test_root_can_activate_customer_verify_email_and_force_temporary_password_change` couvre la cible customer, le hash, le statut, l'email, le flag de rotation, les révocations et l'audit. |
+
+### Sécurité et limites
+
+Le mot de passe temporaire est commun à tous les comptes activés par cette action : il doit être communiqué au bénéficiaire par un canal séparé et changé immédiatement. Il n'est jamais affiché dans la liste, transmis par notification, ni écrit dans l'audit. Cette décision présente un risque supérieur à un secret aléatoire individuel ; une évolution recommandée est de générer un secret unique et de le remettre via un canal sécurisé.
+
+### Validation
+
+Le code et les tests ont été ajoutés sur `feature/Marketplace`. Les tests PHPUnit et Pint doivent encore être exécutés localement sur Laragon ; aucun résultat vert n'est déclaré dans cette entrée.
