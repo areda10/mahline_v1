@@ -15,6 +15,10 @@ final class PermissionSeeder extends Seeder
             // Audit
             'audit.view' => 'Consulter le journal d’audit',
 
+            // Delivery
+            'delivery.missions.view' => 'Consulter les missions de livraison attribuées',
+            'delivery.missions.update' => 'Valider la prise en charge et la livraison',
+
             // Cooperatives
             'cooperatives.view' => 'Consulter les coopératives',
             'cooperatives.create' => 'Créer une coopérative',
