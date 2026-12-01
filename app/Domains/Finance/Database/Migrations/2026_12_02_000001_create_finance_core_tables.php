@@ -35,7 +35,8 @@ return new class extends Migration
             $table->timestamp('issued_at');
             $table->timestamps();
             $table->index(['customer_id', 'order_id']);
-            $table->index(['cooperative_id', 'issued_at']);\n            $table->unique(['cooperative_id', 'number'], 'finance_invoice_cooperative_number_unique');
+            $table->index(['cooperative_id', 'issued_at']);
+            $table->unique(['cooperative_id', 'number'], 'finance_invoice_cooperative_number_unique');
         });
 
         Schema::create('finance_invoice_lines', function (Blueprint $table): void {
