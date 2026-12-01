@@ -76,7 +76,7 @@ final class CodReceiptIssuanceService
                     'number' => 'REC-'.$delivery['order_reference'].'-FINAL',
                     'final_key' => $delivery['order_id'],
                     'currency' => 'MAD',
-                    'amount' => $allocations->sum(static fn ($allocation): float => (float) $allocation->amount),
+                    'amount' => $this->formatMinorUnits($allocations->sum(fn ($allocation): int => $this->minorUnits((string) $allocation->amount))),
                     'snapshot' => ['order_reference' => $delivery['order_reference'], 'kind' => 'final'],
                     'issued_at' => now(),
                 ],
@@ -98,6 +98,11 @@ final class CodReceiptIssuanceService
 
             return [$partial->refresh(), $final->load('allocations')];
         }, 3);
+    }
+
+    private function formatMinorUnits(int $amount): string
+    {
+        return intdiv($amount, 100).'.'.str_pad((string) ($amount % 100), 2, '0', STR_PAD_LEFT);
     }
 
     private function minorUnits(string $amount): int
