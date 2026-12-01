@@ -47,7 +47,11 @@ final class OrderDeliveryDetailsQueryService implements OrderDeliveryDetailsRead
                     items: $items,
                     itemsSubtotal: (string) $suborder->items_subtotal,
                     deliveryFee: (string) $suborder->delivery_fee,
-                    grandTotal: (string) $suborder->grand_total,\n                    orderId: (string) $suborder->order_id,\n                    customerId: (string) ($order?->customer_id ?? ''),\n                    cooperativeId: (string) $suborder->cooperative_id,\n                    cooperativeOrderCount: $order?->cooperativeOrders()->whereIn('status', ['confirmed', 'preparing', 'ready_for_shipment', 'shipped', 'delivered'])->count() ?? 1,
+                    grandTotal: (string) $suborder->grand_total,
+                    orderId: (string) $suborder->order_id,
+                    customerId: (string) ($order?->customer_id ?? ''),
+                    cooperativeId: (string) $suborder->cooperative_id,
+                    cooperativeOrderCount: $order?->cooperativeOrders()->whereIn('status', ['confirmed', 'preparing', 'ready_for_shipment', 'shipped', 'delivered'])->count() ?? 1,
                 );
 
                 return [(string) $suborder->getKey() => $details];
