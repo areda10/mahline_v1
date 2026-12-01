@@ -14,6 +14,7 @@ use Illuminate\Validation\ValidationException;
 final class DeliveryMissionService
 {
     public function __construct(private readonly OrderDeliveryStatusUpdater $orderStatusUpdater) {}
+
     public function markPicked(DeliveryMission $mission, string $actorUserId): DeliveryMission
     {
         return $this->transition($mission, $actorUserId, 'awaiting_pickup', 'picking');
