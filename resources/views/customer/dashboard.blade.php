@@ -15,6 +15,8 @@
             <a class="button" href="{{ route('storefront.products.index') }}">Parcourir la boutique</a>
             <a class="button button-secondary" href="{{ route('sales.cart.page') }}">Voir mon panier</a>
             <a class="button button-secondary" href="{{ route('customer.orders.index') }}">Suivre mes commandes</a>
+            <a class="button button-secondary" href="{{ route('customer.finance.invoices.index') }}">Mes factures</a>
+            <a class="button button-secondary" href="{{ route('customer.finance.receipts.index') }}">Mes reçus de paiement</a>
         </div>
     </section>
 
