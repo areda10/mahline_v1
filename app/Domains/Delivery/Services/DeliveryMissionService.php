@@ -35,6 +35,15 @@ final class DeliveryMissionService
             $expected = $this->amountInMinorUnits((string) $locked->cod_expected_amount);
             $collected = $this->amountInMinorUnits($collectedAmount);
 
+            if ($collected !== $expected) {
+                throw ValidationException::withMessages([
+                    'collected_amount' => [
+                        'Le montant encaissé doit être exactement égal au montant COD attendu ('
+                        .$this->formatMinorUnits($expected).' MAD). La livraison ne peut pas être validée avec un écart.',
+                    ],
+                ]);
+            }
+
             $locked->forceFill([
                 'status' => 'delivered',
                 'cod_collected_amount' => $this->formatMinorUnits($collected),
