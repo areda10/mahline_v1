@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domains\Finance\Providers;
 
+use App\Domains\Delivery\Events\DeliveryCodCollected;
+use App\Domains\Finance\Listeners\FinalizeCodReceiptAfterOrderDecision;
+use App\Domains\Finance\Listeners\IssueCodReceiptsForDelivery;
+use App\Domains\Finance\Listeners\IssueInvoiceForConfirmedSuborder;
 use App\Domains\Orders\Events\CooperativeOrderConfirmedForInvoicing;
 use App\Domains\Orders\Events\CooperativeOrderDecisionRecorded;
-use App\Domains\Delivery\Events\DeliveryCodCollected;
-use App\Domains\Finance\Listeners\IssueInvoiceForConfirmedSuborder;
-use App\Domains\Finance\Listeners\IssueCodReceiptsForDelivery;
-use App\Domains\Finance\Listeners\FinalizeCodReceiptAfterOrderDecision;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 

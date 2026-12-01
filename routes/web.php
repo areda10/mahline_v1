@@ -1047,7 +1047,6 @@ Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super
             ->name('delivery-carrier.store');
     });
 
-
 /*
 |--------------------------------------------------------------------------
 | Finance documents

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Finance;
 
-use App\Domains\Finance\Models\Invoice;
 use App\Domains\Finance\Services\CodReceiptIssuanceService;
 use App\Domains\Finance\Services\InvoiceIssuanceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;

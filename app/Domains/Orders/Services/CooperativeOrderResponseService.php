@@ -13,7 +13,6 @@ use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Events\CooperativeOrderConfirmedForInvoicing;
 use App\Domains\Orders\Events\CooperativeOrderDecisionRecorded;
-use Illuminate\Support\Facades\Event;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderStatusHistory;
@@ -21,6 +20,7 @@ use App\Domains\Orders\Notifications\CooperativeOrderWorkflowNotification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 
 final class CooperativeOrderResponseService

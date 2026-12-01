@@ -23,10 +23,10 @@ final class CodReceipt extends BaseModel
 
     protected static function booted(): void
     {
-        static::updating(static function (): never {
+        self::updating(static function (): never {
             throw new \LogicException('Un reçu COD émis est immuable.');
         });
-        static::deleting(static function (): never {
+        self::deleting(static function (): never {
             throw new \LogicException('Un reçu COD émis ne peut pas être supprimé.');
         });
     }

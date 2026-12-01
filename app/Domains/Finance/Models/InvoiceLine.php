@@ -22,11 +22,11 @@ final class InvoiceLine extends BaseModel
 
     protected static function booted(): void
     {
-        static::updating(static function (): never {
+        self::updating(static function (): never {
             throw new \LogicException('Une ligne de facture émise est immuable.');
         });
 
-        static::deleting(static function (): never {
+        self::deleting(static function (): never {
             throw new \LogicException('Une ligne de facture émise ne peut pas être supprimée.');
         });
     }

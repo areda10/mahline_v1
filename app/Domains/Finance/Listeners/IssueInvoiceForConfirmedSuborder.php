@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domains\Finance\Listeners;
 
-use App\Domains\Orders\Events\CooperativeOrderConfirmedForInvoicing;
 use App\Domains\Finance\Services\InvoiceIssuanceService;
+use App\Domains\Orders\Events\CooperativeOrderConfirmedForInvoicing;
 
 final class IssueInvoiceForConfirmedSuborder
 {
