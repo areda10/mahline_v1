@@ -34,7 +34,7 @@ final class ProductStorefrontTest extends TestCase
         $this->unitId = (string) ProductUnit::query()->where('code', 'kg')->value('id');
     }
 
-    public function test_public_shop_lists_only_active_products_from_active_cooperatives_and_active_catalogs(): void
+    public function test_public_shop_lists_active_products_without_requiring_an_active_catalog(): void
     {
         [$visible] = $this->publishedProduct('Miel de montagne');
         [$inactiveProduct] = $this->publishedProduct('Savon désactivé', ['is_active' => false]);
@@ -49,7 +49,7 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('Miel de montagne')
             ->assertDontSee('Savon désactivé')
             ->assertDontSee('Huile coopérative fermée')
-            ->assertDontSee('Produit catalogue fermé');
+            ->assertSee('Produit catalogue fermé');
 
         $this->assertNotNull($visible->getKey());
         $this->assertNotNull($inactiveProduct->getKey());
@@ -104,12 +104,28 @@ final class ProductStorefrontTest extends TestCase
         $this->assertTrue($active->is_active);
     }
 
-    public function test_product_detail_does_not_publish_product_without_an_active_catalog(): void
+    public function test_product_detail_is_available_without_an_active_catalog(): void
     {
-        [$product, $catalog] = $this->publishedProduct('Produit non publié');
+        [$product, $catalog] = $this->publishedProduct('Produit sans catalogue actif');
         $catalog->forceFill(['is_active' => false])->save();
 
-        $this->get(route('storefront.products.show', $product))->assertNotFound();
+        $this->get(route('storefront.products.show', $product))
+            ->assertOk()
+            ->assertSee('Produit sans catalogue actif');
+    }
+
+    public function test_shop_filters_list_all_active_categories_and_cooperatives_even_without_products(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create(['name' => 'Coopérative sans produit']);
+        $category = Category::factory()->global()->create(['name' => 'Catégorie sans produit', 'is_active' => true]);
+
+        $this->get(route('storefront.products.index'))
+            ->assertOk()
+            ->assertSee('Coopérative sans produit')
+            ->assertSee('Catégorie sans produit');
+
+        $this->assertTrue($cooperative->exists);
+        $this->assertTrue($category->exists);
     }
 
     public function test_authenticated_customer_can_navigate_from_shop_to_account_orders_and_profile(): void
