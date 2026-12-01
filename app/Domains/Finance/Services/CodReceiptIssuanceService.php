@@ -69,6 +69,7 @@ final class CodReceiptIssuanceService
                 [
                     'customer_id' => $delivery['customer_id'],
                     'number' => 'REC-'.$delivery['order_reference'].'-FINAL',
+                    'final_key' => $delivery['order_id'],
                     'currency' => 'MAD',
                     'amount' => $allocations->sum(static fn ($allocation): float => (float) $allocation->amount),
                     'snapshot' => ['order_reference' => $delivery['order_reference'], 'kind' => 'final'],
