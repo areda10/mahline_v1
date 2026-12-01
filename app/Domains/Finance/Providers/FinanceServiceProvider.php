@@ -14,6 +14,6 @@ final class FinanceServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
-        Event::listen(CooperativeOrderConfirmedForInvoicing::class, IssueInvoiceForConfirmedSuborder::class);
+        Event::listen(CooperativeOrderConfirmedForInvoicing::class, IssueInvoiceForConfirmedSuborder::class);\n        Event::listen(DeliveryCodCollected::class, IssueCodReceiptsForDelivery::class);
     }
 }
