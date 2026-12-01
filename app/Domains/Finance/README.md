@@ -17,4 +17,4 @@ Le transporteur collecte le paiement auprès du client puis reverse les fonds à
 
 ## État technique
 
-Aucun modèle, migration, service, route ou provider vide n'est créé artificiellement. La granularité de facture est validée : une facture par sous-commande et par coopérative, avec numérotation annuelle propre à chaque coopérative. Les règles fiscales, les écarts COD et les invariants comptables doivent être arbitrés avant les migrations correspondantes.
+Le contrôle d'égalité du montant COD est appliqué par Delivery avant la transition vers « livrée ». Aucun modèle, migration, service, route ou provider Finance vide n'est créé artificiellement. La granularité de facture est validée : une facture par sous-commande et par coopérative, avec numérotation annuelle propre à chaque coopérative. La règle COD est validée : le transporteur encaisse exactement le montant attendu ; Delivery refuse toute validation avec écart. La fiscalité et les autres invariants comptables restent à arbitrer avant les migrations Finance.
