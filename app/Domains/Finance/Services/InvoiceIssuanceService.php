@@ -36,6 +36,13 @@ final class InvoiceIssuanceService
                 ->lockForUpdate()
                 ->first();
 
+            // Recheck after acquiring the cooperative/year lock: a concurrent
+            // retry may have issued this suborder while this transaction waited.
+            $existing = Invoice::query()->where('cooperative_order_id', $snapshot['cooperative_order_id'])->first();
+            if ($existing !== null) {
+                return $existing;
+            }
+
             $next = (int) $sequence->last_number + 1;
             DB::table('finance_invoice_sequences')->where('id', $sequence->id)->update([
                 'last_number' => $next,
