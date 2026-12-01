@@ -9,6 +9,7 @@ use App\Domains\Inventory\Services\Counts\InventoryCountQueryService;
 use App\Domains\Inventory\Services\Quarantine\InventoryQuarantineQueryService;
 use App\Domains\Inventory\Services\Stock\InventoryStockQueryService;
 use App\Domains\Products\Contracts\CheckoutCatalog;
+use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
 use App\Shared\Contracts\ActorContextProvider;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,6 +24,7 @@ final class InventoryWorkspaceController
         InventorySecurityReportManager $securityReports,
         ActorContextProvider $actors,
         CheckoutCatalog $catalog,
+        CooperativeIdentityReference $cooperatives,
     ): View {
         $actorId = (string) $request->user()->getKey();
         $stockRows = $stocks->index($actorId);
@@ -51,6 +53,10 @@ final class InventoryWorkspaceController
                 ->all()
             : [];
         $visibleSecurityReports = $securityReports->visibleReports($actorId);
+        $visibleSecurityReports->each(fn ($report) => $report->setAttribute(
+            'cooperative_name',
+            $cooperatives->displayName((string) $report->cooperative_id) ?? 'Coopérative indisponible',
+        ));
 
         return view('backoffice.inventory.index', [
             'stocks' => $stockRows,
