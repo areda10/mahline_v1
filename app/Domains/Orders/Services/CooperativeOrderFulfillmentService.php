@@ -6,6 +6,7 @@ namespace App\Domains\Orders\Services;
 
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
+use App\Domains\Orders\Events\CooperativeOrderReadyForShipment;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderStatusHistory;
@@ -76,6 +77,12 @@ final class CooperativeOrderFulfillmentService
                 $actor,
                 'Agrégation après transition de préparation de la sous-commande.',
             );
+
+            if ($to === CooperativeOrderStatus::READY_FOR_SHIPMENT) {
+                DB::afterCommit(static function () use ($locked): void {
+                    event(new CooperativeOrderReadyForShipment($locked));
+                });
+            }
 
             $customer = $order->customer;
             if ($customer !== null) {
