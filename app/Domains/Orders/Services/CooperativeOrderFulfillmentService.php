@@ -79,7 +79,7 @@ final class CooperativeOrderFulfillmentService
             );
 
             if ($to === CooperativeOrderStatus::READY_FOR_SHIPMENT) {
-                DB::afterCommit(static function () use ($locked): void {
+                DB::afterCommit(static function () use ($locked, $to): void {
                     event(new CooperativeOrderReadyForShipment(
                         (string) $locked->getKey(),
                         $to->value,
