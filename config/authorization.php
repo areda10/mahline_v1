@@ -88,6 +88,7 @@ return [
             'inventory.security_reports.reopen',
             'orders.safety_holds.resolve',
             'delivery.missions.view',
+            'finance.invoices.view',
             'delivery.missions.update',
         ],
 
@@ -230,6 +231,7 @@ return [
 
         'delivery_carrier' => [
             'delivery.missions.view',
+            'finance.invoices.view',
             'delivery.missions.update',
         ],
 
