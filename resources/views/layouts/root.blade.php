@@ -79,6 +79,49 @@
         }
     </style>
 
+    <style>
+
+        html { overflow-x: hidden; }
+        body { min-width: 320px; }
+        .container { width: min(100%, 1200px); }
+        .topbar { padding: 16px clamp(12px, 3vw, 24px); }
+        .nav { align-items: center; row-gap: 10px; }
+        .nav a, .logout-button { min-height: 38px; display: inline-flex; align-items: center; }
+        .table-wrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+        .table-wrap table { min-width: 640px; }
+        img, video { max-width: 100%; }
+        @media (max-width: 768px) {
+            .topbar { padding: 14px 12px; }
+            .topbar-inner { align-items: center; }
+            .brand { font-size: 20px; }
+            .nav { gap: 8px 12px; }
+            .container { width: 100%; margin: 18px auto; padding: 0 12px; }
+            .page-header { align-items: flex-start; }
+            h1 { font-size: clamp(21px, 5vw, 26px); }
+            .card { padding: 15px; overflow-wrap: anywhere; }
+            .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .actions { gap: 8px; }
+            .button { min-height: 42px; }
+            th, td { padding: 9px; }
+            dl { grid-template-columns: minmax(100px, 130px) minmax(0, 1fr); }
+        }
+        @media (max-width: 520px) {
+            .topbar-inner { align-items: flex-start; }
+            .topbar-inner > * { max-width: 100%; }
+            .nav { gap: 7px 10px; }
+            .nav a { font-size: 13px; }
+            .container { padding-inline: 10px; }
+            .card { padding: 12px; border-radius: 8px; }
+            .form-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+            dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+            dd { margin-bottom: 9px; overflow-wrap: anywhere; }
+            .page-header { gap: 10px; }
+            .actions > * { max-width: 100%; }
+            .pagination nav { flex-wrap: wrap; }
+            .footer { padding: 18px 12px; }
+        }
+
+    </style>
     @stack('styles')
 </head>
 <body>
