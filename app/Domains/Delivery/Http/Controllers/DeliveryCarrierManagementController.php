@@ -6,13 +6,10 @@ namespace App\Domains\Delivery\Http\Controllers;
 
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
-use App\Domains\Identity\Authorization\Models\Role;
-use App\Domains\Identity\Enums\UserStatus;
-use App\Domains\Identity\Users\Models\User;
+use App\Domains\Identity\Contracts\DeliveryCarrierAccountProvisioner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -21,15 +18,15 @@ final class DeliveryCarrierManagementController
     public function create(): View
     {
         return view('delivery.carrier.create', [
-            'carrier' => DeliveryCarrier::query()->with('user')->where('is_global', true)->first(),
+            'carrier' => DeliveryCarrier::query()->where('is_global', true)->first(),
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, DeliveryCarrierAccountProvisioner $accounts): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:160'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email', 'unique:delivery_carriers,contact_email'],
             'telephone' => ['required', 'string', 'max:40'],
             'password' => ['required', 'string', 'min:12', 'max:128'],
         ]);
@@ -42,33 +39,19 @@ final class DeliveryCarrierManagementController
 
         $actorId = (string) $request->user()->getKey();
 
-        DB::transaction(function () use ($data, $actorId): void {
-            $role = Role::query()->where('slug', 'delivery_carrier')->where('is_active', true)->firstOrFail();
-
-            $user = User::query()->create([
-                'first_name' => $data['name'],
-                'last_name' => 'Transporteur',
-                'display_name' => $data['name'],
-                'email' => $data['email'],
-                'telephone' => $data['telephone'],
-                'password' => Hash::make($data['password']),
-                'status' => UserStatus::Active,
-                'locale' => 'fr',
-                'timezone' => 'Africa/Casablanca',
-            ]);
-
-            $user->forceFill([
-                'email_verified_at' => now(),
-                'must_change_password' => true,
-                'created_by' => $actorId,
-                'updated_by' => $actorId,
-            ])->save();
-
-            $user->roles()->sync([$role->getKey()]);
+        DB::transaction(function () use ($data, $actorId, $accounts): void {
+            $userId = $accounts->create(
+                name: $data['name'],
+                email: $data['email'],
+                telephone: $data['telephone'],
+                temporaryPassword: $data['password'],
+                createdBy: $actorId,
+            );
 
             $carrier = DeliveryCarrier::query()->create([
                 'name' => $data['name'],
-                'user_id' => (string) $user->getKey(),
+                'user_id' => $userId,
+                'contact_email' => $data['email'],
                 'is_global' => true,
                 'is_active' => true,
             ]);
