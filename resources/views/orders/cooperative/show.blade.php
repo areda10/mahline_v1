@@ -6,7 +6,7 @@
 @php
     $isAdmin = auth()->user()->hasAnyRole(['super_admin_root', 'super_admin']);
     $isCooperativeAdmin = auth()->user()->hasRole('cooperative_admin');
-    $isEmployee = auth()->user()->hasRole('user');
+    $canFulfill = auth()->user()->hasAnyRole(['super_admin', 'cooperative_admin', 'user']);
     $isRoot = auth()->user()->hasRole('super_admin_root');
     $isAwaiting = $suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::AWAITING_COOPERATIVE;
     $deadlineOpen = $suborder->response_deadline_at !== null && $suborder->response_deadline_at->isFuture();
@@ -166,7 +166,7 @@
     @endif
 @endif
 
-@if($isEmployee && $suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::CONFIRMED)
+@if($canFulfill && $suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::CONFIRMED)
     <div class="card">
         <h2>Préparation de la commande</h2>
         <p>La commande a été confirmée par le responsable de la coopérative. Vous pouvez commencer sa préparation.</p>
@@ -177,7 +177,7 @@
     </div>
 @endif
 
-@if($isEmployee && $suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::PREPARING)
+@if($canFulfill && $suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::PREPARING)
     <div class="card">
         <h2>Préparation en cours</h2>
         <p>Lorsque tous les articles sont préparés, indiquez que la commande est prête à être envoyée au client.</p>
