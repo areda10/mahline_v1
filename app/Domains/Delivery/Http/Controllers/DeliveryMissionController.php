@@ -7,41 +7,40 @@ namespace App\Domains\Delivery\Http\Controllers;
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Services\DeliveryMissionService;
+use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 final class DeliveryMissionController
 {
-    public function index(Request $request): View
+    public function index(Request $request, OrderDeliveryDetailsReader $detailsReader): View
     {
         $carrier = $this->carrierFor($request);
 
         $missions = DeliveryMission::query()
             ->where('carrier_id', (string) $carrier->getKey())
-            ->with(['cooperativeOrder.order.customer', 'cooperativeOrder.cooperative'])
             ->orderByRaw("CASE status WHEN 'awaiting_pickup' THEN 0 WHEN 'picking' THEN 1 ELSE 2 END")
             ->orderByDesc('created_at')
             ->paginate(15);
 
-        return view('delivery.missions.index', compact('missions'));
+        $details = $detailsReader->forSuborders($missions->getCollection()->pluck('cooperative_order_id')->map(static fn ($id): string => (string) $id)->all());
+
+        return view('delivery.missions.index', compact('missions', 'details'));
     }
 
-    public function show(Request $request, string $missionId): View
+    public function show(Request $request, string $missionId, OrderDeliveryDetailsReader $detailsReader): View
     {
         $carrier = $this->carrierFor($request);
         $mission = DeliveryMission::query()
             ->where('carrier_id', (string) $carrier->getKey())
             ->whereKey($missionId)
-            ->with([
-                'cooperativeOrder.order.customer',
-                'cooperativeOrder.cooperative',
-                'cooperativeOrder.items',
-                'events.actor',
-            ])
+            ->with('events.actor')
             ->firstOrFail();
 
-        return view('delivery.missions.show', compact('mission'));
+        $details = $detailsReader->forSuborders([(string) $mission->cooperative_order_id])[(string) $mission->cooperative_order_id] ?? abort(404);
+
+        return view('delivery.missions.show', compact('mission', 'details'));
     }
 
     public function picking(Request $request, string $missionId, DeliveryMissionService $service): RedirectResponse
