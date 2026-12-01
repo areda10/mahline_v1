@@ -19,16 +19,16 @@ Canaux validés : notification dans l'espace MAHLINE et email. Les SMS sont hors
 ## 2. Facturation
 
 ### 2.1 Relation commande / facture
-- Chaque commande validée génère une facture unique.
-- Une facture est liée à une seule commande.
-- La facture est émise après validation de la commande et réservation effective du stock.
+- Chaque sous-commande coopérative validée génère sa propre facture commerciale, après confirmation de la coopérative et réservation effective du stock.
+- Une facture est liée à une seule sous-commande et à une seule coopérative ; une commande parent multi-coopératives peut donc regrouper plusieurs factures.
+- Le client consulte ses factures regroupées sous la commande parent, tandis que chaque coopérative accède uniquement à ses propres factures.
 - Une facture émise/validée est immuable.
 - Une annulation conserve la facture dans l'historique avec son statut approprié.
 - Toute correction d'une commande déjà facturée passe par l'annulation motivée de l'ancienne commande puis la création d'une nouvelle commande et d'une nouvelle facture. Aucune modification directe de l'ancienne commande ou facture.
 - Un numéro de facture déjà attribué n'est jamais réutilisé, même après annulation.
 
 ### 2.2 Numérotation
-- Numérotation indépendante par coopérative.
+- Numérotation indépendante par coopérative, appliquée à ses factures de sous-commandes.
 - Format : `FAC-AAAA-NNNNNN` (exemple : `FAC-2026-000001`).
 - Le compteur recommence à 000001 chaque année pour chaque coopérative.
 - L'historique doit garantir qu'aucun numéro attribué ne soit réutilisé.
