@@ -88,7 +88,13 @@ final class CustomerOrderHistoryTest extends TestCase
             ->assertSee($suborder->reference)
             ->assertSee('Commande confirmée')
             ->assertSee('Article de test')
-            ->assertSee('Format 500 g');
+            ->assertSee('Format 500 g')
+            ->assertSee('Avenue Hassan II')
+            ->assertSee('Maroc')
+            ->assertDontSee('01HADDRESSULID00000000000000')
+            ->assertDontSee('01HCOUNTRYULID0000000000000')
+            ->assertDontSee('33.5731000')
+            ->assertDontSee('CO-');
     }
 
     public function test_customer_cannot_view_another_customers_order(): void
@@ -279,9 +285,14 @@ final class CustomerOrderHistoryTest extends TestCase
             'delivery_total' => '0.00',
             'grand_total' => '25.00',
             'delivery_address_snapshot' => [
-                'address' => 'Avenue Hassan II',
+                'address_id' => '01HADDRESSULID00000000000000',
+                'number' => '12',
+                'street' => 'Avenue Hassan II',
                 'city' => 'Casablanca',
-                'country' => 'Maroc',
+                'country_id' => '01HCOUNTRYULID0000000000000',
+                'country_name' => 'Maroc',
+                'latitude' => '33.5731000',
+                'longitude' => '-7.5898000',
             ],
             'placed_at' => now(),
         ]);
