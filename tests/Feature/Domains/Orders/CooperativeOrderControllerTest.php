@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Orders;
 
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Delivery\Listeners\CreateDeliveryMission;
+use App\Domains\Delivery\Models\DeliveryCarrier;
+use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Delivery\Services\DeliveryMissionService;
+use App\Domains\Orders\Events\CooperativeOrderReadyForShipment;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
@@ -437,6 +442,119 @@ final class CooperativeOrderControllerTest extends TestCase
         $this->actingAs($superAdmin)
             ->post(route('backoffice.orders.cooperative.start-preparation', $suborderA))
             ->assertNotFound();
+    }
+
+
+    public function test_global_carrier_can_pick_and_deliver_only_its_missions_and_customer_history_is_updated(): void
+    {
+        Notification::fake();
+
+        $customer = $this->userWithRole('customer');
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', ['cooperative_id' => $cooperative->getKey()]);
+        $carrierUser = $this->userWithRole('delivery_carrier');
+        $unlinkedCarrierUser = $this->userWithRole('delivery_carrier');
+
+        $carrier = DeliveryCarrier::query()->create([
+            'name' => 'Transporteur MAHLINE',
+            'user_id' => (string) $carrierUser->getKey(),
+            'is_global' => true,
+            'is_active' => true,
+        ]);
+
+        $order = $this->makeOrder($customer, $cooperative, 'DELIVERY-LIFECYCLE-001');
+        $suborder = $order->cooperativeOrders->firstOrFail();
+        $suborder->forceFill([
+            'status' => CooperativeOrderStatus::READY_FOR_SHIPMENT,
+            'confirmed_at' => now(),
+        ])->save();
+
+        app(CreateDeliveryMission::class)->handle(new CooperativeOrderReadyForShipment($suborder));
+
+        $mission = DeliveryMission::query()->where('cooperative_order_id', $suborder->getKey())->firstOrFail();
+        $this->assertSame((string) $carrier->getKey(), (string) $mission->carrier_id);
+        $this->assertSame('40.00', $suborder->delivery_fee);
+        $this->assertSame($suborder->grand_total, $mission->cod_expected_amount);
+
+        $this->actingAs($carrierUser)
+            ->get(route('delivery.missions.index'))
+            ->assertOk()
+            ->assertSee($suborder->reference);
+
+        $this->actingAs($unlinkedCarrierUser)
+            ->get(route('delivery.missions.index'))
+            ->assertNotFound();
+
+        $service = app(DeliveryMissionService::class);
+        $service->markPicked($mission, $carrierUser);
+
+        $this->assertSame('picking', $mission->fresh()->status);
+        $this->assertSame(CooperativeOrderStatus::SHIPPED, $suborder->fresh()->status);
+        $this->assertDatabaseHas('order_status_histories', [
+            'subject_type' => 'cooperative_order',
+            'subject_id' => $suborder->getKey(),
+            'to_status' => CooperativeOrderStatus::SHIPPED->value,
+            'actor_role' => 'delivery_carrier',
+        ]);
+
+        $service->markDelivered($mission->fresh(), $carrierUser, (string) $suborder->grand_total);
+
+        $this->assertSame('delivered', $mission->fresh()->status);
+        $this->assertSame($suborder->grand_total, $mission->fresh()->cod_collected_amount);
+        $this->assertSame(CooperativeOrderStatus::DELIVERED, $suborder->fresh()->status);
+        $this->assertSame(OrderStatus::COMPLETED, $order->fresh()->status);
+        $this->assertDatabaseHas('delivery_shipment_events', [
+            'delivery_mission_id' => $mission->getKey(),
+            'event_type' => 'picking',
+            'actor_user_id' => $carrierUser->getKey(),
+        ]);
+        $this->assertDatabaseHas('delivery_shipment_events', [
+            'delivery_mission_id' => $mission->getKey(),
+            'event_type' => 'delivered',
+            'actor_user_id' => $carrierUser->getKey(),
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('customer.orders.show', $order))
+            ->assertOk()
+            ->assertSee('Livrée')
+            ->assertSee($suborder->reference);
+    }
+
+    public function test_root_can_create_the_single_global_delivery_carrier_account(): void
+    {
+        $root = $this->userWithRole('super_admin_root');
+
+        $this->actingAs($root)
+            ->post(route('root.backoffice.delivery-carrier.store'), [
+                'name' => 'Transport Express',
+                'email' => 'carrier@example.test',
+                'telephone' => '+212600000000',
+                'password' => 'TemporaryPassword2026!',
+            ])
+            ->assertRedirect(route('root.backoffice.delivery-carrier.create'));
+
+        $this->assertDatabaseHas('delivery_carriers', [
+            'name' => 'Transport Express',
+            'is_global' => true,
+            'is_active' => true,
+        ]);
+
+        $carrierUser = User::query()->where('email', 'carrier@example.test')->firstOrFail();
+        $this->assertTrue($carrierUser->hasRole('delivery_carrier'));
+        $this->assertTrue((bool) $carrierUser->must_change_password);
+        $this->assertNotNull($carrierUser->email_verified_at);
+
+        $this->actingAs($root)
+            ->post(route('root.backoffice.delivery-carrier.store'), [
+                'name' => 'Deuxième transporteur',
+                'email' => 'carrier-two@example.test',
+                'telephone' => '+212600000001',
+                'password' => 'TemporaryPassword2026!',
+            ])
+            ->assertSessionHasErrors('carrier');
+
+        $this->assertDatabaseMissing('users', ['email' => 'carrier-two@example.test']);
     }
 
     private function makeOrder(User $customer, Cooperative $cooperative, string $key): Order
