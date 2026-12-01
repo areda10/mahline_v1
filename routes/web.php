@@ -1067,6 +1067,7 @@ Route::middleware([
     'auth',
     EnsureActiveAuthenticationSession::class,
     'role:super_admin_root,super_admin,cooperative_admin',
+    'can:finance.invoices.view',
 ])->prefix('backoffice/finance')->name('backoffice.finance.')->group(function (): void {
     Route::get('/invoices', [FinanceDocumentController::class, 'invoices'])->name('invoices.index');
     Route::get('/invoices/{invoiceId}', [FinanceDocumentController::class, 'invoice'])->whereUlid('invoiceId')->name('invoices.show');
