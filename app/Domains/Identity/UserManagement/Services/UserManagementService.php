@@ -552,10 +552,18 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             $oldEmailVerifiedAt = $lockedTarget->email_verified_at?->toISOString();
             $oldMustChangePassword = (bool) $lockedTarget->must_change_password;
 
-            $this->passwordHistory->assertNotReused(
-                $lockedTarget,
-                PasswordPolicy::INITIAL_TEMPORARY_PASSWORD,
-            );
+            try {
+                $this->passwordHistory->assertNotReused(
+                    $lockedTarget,
+                    PasswordPolicy::INITIAL_TEMPORARY_PASSWORD,
+                );
+            } catch (\\InvalidArgumentException $exception) {
+                throw new DomainException(
+                    'The configured temporary password cannot be reused for this account.',
+                    previous: $exception,
+                );
+            }
+
             $this->passwordHistory->archiveCurrentPassword($lockedTarget);
 
             $lockedTarget->status = UserStatus::Active;
