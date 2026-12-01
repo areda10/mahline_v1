@@ -147,16 +147,20 @@
                     </div>
                 @else
                     <div class="field">
-                        <label>Identifiant ULID de la coopérative (périmètre global)</label>
-                        <input name="cooperative_id" type="text" minlength="26" maxlength="26" required>
+                        <label>Coopérative</label>
+                        <select name="cooperative_id" required data-root-inventory-cooperative>
+                            <option value="">Sélectionner une coopérative</option>
+                            @foreach($rootCooperatives as $cooperative)
+                                <option value="{{ $cooperative->getKey() }}">{{ $cooperative->name }}</option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="field">
-                        <label>Type de stockable</label>
-                        <select name="stockable_type" required><option value="product">Produit</option><option value="variant">Variante</option></select>
-                    </div>
-                    <div class="field">
-                        <label>Identifiant ULID du produit ou de la variante</label>
-                        <input name="stockable_id" type="text" minlength="26" maxlength="26" required>
+                        <label>Produit ou variante</label>
+                        <select name="stockable_id" required disabled data-root-inventory-stockable>
+                            <option value="">Sélectionner d’abord une coopérative</option>
+                        </select>
+                        <input type="hidden" name="stockable_type" value="product" data-inventory-stockable-type>
                     </div>
                 @endif
                 <div class="field">
@@ -466,6 +470,39 @@
 @if($canCreateCount || $canManageStock || $canManageThreshold || $canInitializeStock || $canCreateSecurityReport)
     @push('scripts')
     <script>
+    document.querySelectorAll('[data-root-inventory-cooperative]').forEach((cooperativeSelect) => {
+        const form = cooperativeSelect.closest('form');
+        const stockableSelect = form.querySelector('[data-root-inventory-stockable]');
+        const stockableType = form.querySelector('[data-inventory-stockable-type]');
+        const unitSelect = form.querySelector('[data-inventory-unit-select]');
+        const optionsByCooperative = @json($inventoryOptionsByCooperative);
+
+        cooperativeSelect.addEventListener('change', () => {
+            const options = optionsByCooperative[cooperativeSelect.value] || [];
+            stockableSelect.replaceChildren(new Option(
+                options.length ? 'Sélectionner un produit ou une variante' : 'Aucun produit actif disponible',
+                '',
+            ));
+            options.forEach((option) => {
+                const label = option.type === 'variant'
+                    ? option.label + ' · ' + option.unit_code
+                    : option.label + ' · ' + option.unit_code;
+                stockableSelect.add(new Option(label, option.id));
+                stockableSelect.options[stockableSelect.options.length - 1].dataset.stockableType = option.type;
+                stockableSelect.options[stockableSelect.options.length - 1].dataset.unitCode = option.unit_code;
+            });
+            stockableSelect.disabled = options.length === 0;
+            stockableType.value = 'product';
+            if (unitSelect) unitSelect.value = 'kg';
+        });
+
+        stockableSelect.addEventListener('change', () => {
+            const selected = stockableSelect.selectedOptions[0];
+            stockableType.value = selected?.dataset.stockableType || 'product';
+            if (unitSelect && selected?.dataset.unitCode) unitSelect.value = selected.dataset.unitCode;
+        });
+    });
+
     document.querySelectorAll('[data-inventory-initialize-stock], [data-inventory-quarantine-operation]').forEach((form) => {
         const stockableSelect = form.querySelector('select[name="stockable_id"]');
         const stockableType = form.querySelector('[data-inventory-stockable-type]');
