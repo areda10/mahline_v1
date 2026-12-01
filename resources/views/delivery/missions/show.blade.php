@@ -58,7 +58,7 @@
 @elseif($mission->status === 'picking')
 <div class="card">
     <h2>Remise au client et encaissement</h2>
-    <p>Confirmez après remise effective des articles au client. Le montant encaissé doit correspondre au montant COD indiqué.</p>
+    <p>Confirmez après remise effective des articles au client et renseignez le montant réellement encaissé. Tout écart avec le montant attendu sera conservé pour le rapprochement Finance.</p>
     <form method="POST" action="{{ route('delivery.missions.delivered', $mission) }}">
         @csrf
         <label for="collected_amount">Montant réellement encaissé (MAD)</label>
