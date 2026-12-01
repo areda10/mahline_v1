@@ -3,29 +3,28 @@
 @section('title', 'Mission '.$mission->cooperativeOrder?->reference)
 
 @section('content')
-@php($suborder = $mission->cooperativeOrder)
-@php($order = $suborder?->order)
+
 <div class="page-header">
     <div>
-        <h1>Mission {{ $suborder?->reference }}</h1>
-        <p class="muted">Commande {{ $order?->reference }} — {{ $suborder?->cooperative?->name }}</p>
+        <h1>Mission {{ $details->cooperativeOrderReference }}</h1>
+        <p class="muted">Commande {{ $details->orderReference }} — {{ $details->cooperativeName }}</p>
     </div>
     <a class="button button-secondary" href="{{ route('delivery.missions.index') }}">Retour aux missions</a>
 </div>
 
 <div class="card">
     <h2>Informations de livraison</h2>
-    <p><strong>Client :</strong> {{ $order?->customer?->display_name }}</p>
-    <p><strong>Téléphone :</strong> {{ $order?->customer?->telephone }}</p>
+    <p><strong>Client :</strong> {{ $details->customerName }}</p>
+    <p><strong>Téléphone :</strong> {{ $details->customerTelephone }}</p>
     <p><strong>Adresse :</strong>
-        {{ $order?->delivery_address_snapshot['number'] ?? '' }}
-        {{ $order?->delivery_address_snapshot['street'] ?? '' }},
-        {{ $order?->delivery_address_snapshot['postal_code'] ?? '' }}
-        {{ $order?->delivery_address_snapshot['city'] ?? '' }},
-        {{ $order?->delivery_address_snapshot['region'] ?? '' }}
+        {{ $details->address['number'] ?? '' }}
+        {{ $details->address['street'] ?? '' }},
+        {{ $details->address['postal_code'] ?? '' }}
+        {{ $details->address['city'] ?? '' }},
+        {{ $details->address['region'] ?? '' }}
     </p>
-    <p><strong>Sous-total des articles :</strong> {{ number_format((float) $suborder?->items_subtotal, 2, ',', ' ') }} MAD</p>
-    <p><strong>Frais de livraison :</strong> {{ number_format((float) $suborder?->delivery_fee, 2, ',', ' ') }} MAD</p>
+    <p><strong>Sous-total des articles :</strong> {{ number_format((float) $details->itemsSubtotal, 2, ',', ' ') }} MAD</p>
+    <p><strong>Frais de livraison :</strong> {{ number_format((float) $details->deliveryFee, 2, ',', ' ') }} MAD</p>
     <p><strong>Montant COD à encaisser :</strong> {{ number_format((float) $mission->cod_expected_amount, 2, ',', ' ') }} MAD</p>
     <p><strong>Statut :</strong> {{ match($mission->status) {'awaiting_pickup' => 'À récupérer', 'picking' => 'En livraison', 'delivered' => 'Livrée', default => $mission->status} }}</p>
 </div>
@@ -35,13 +34,13 @@
     <div class="table-wrap"><table>
         <thead><tr><th>Article</th><th>Quantité</th><th>Total</th></tr></thead>
         <tbody>
-        @foreach($suborder?->items ?? [] as $item)
+        @foreach($details->items as $item)
             <tr>
-                <td>{{ $item->product_snapshot['product_name'] ?? $item->product_snapshot['name'] ?? 'Article' }}
-                    @if(!empty($item->product_snapshot['variant_label']))<div class="muted">{{ $item->product_snapshot['variant_label'] }}</div>@endif
+                <td>{{ $item['name'] }}
+                    @if(!empty($item['variant']))<div class="muted">{{ $item['variant'] }}</div>@endif
                 </td>
-                <td>{{ $item->quantity }} {{ $item->product_snapshot['unit_label'] ?? $item->unit }}</td>
-                <td>{{ number_format((float) $item->line_total, 2, ',', ' ') }} MAD</td>
+                <td>{{ $item['quantity'] }} {{ $item['unit'] }}</td>
+                <td>{{ number_format((float) $item['line_total'], 2, ',', ' ') }} MAD</td>
             </tr>
         @endforeach
         </tbody>
