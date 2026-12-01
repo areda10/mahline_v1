@@ -308,6 +308,10 @@ Route::get('/', function () {
         return redirect()->route('password.force-change.edit');
     }
 
+    if ($user->hasRole('delivery_carrier')) {
+        return redirect()->route('delivery.missions.index');
+    }
+
     if ($user->hasRole('super_admin_root')) {
         return redirect()->route('root.backoffice.dashboard');
     }
