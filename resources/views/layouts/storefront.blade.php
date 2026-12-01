@@ -43,6 +43,41 @@
         @media(max-width:600px){.shop-nav{padding:13px 16px;align-items:flex-start;flex-direction:column;gap:12px}.shop-links{gap:13px}.shop-main{padding:24px 15px 45px}.shop-grid{grid-template-columns:1fr 1fr;gap:10px}.shop-product-body{padding:11px}.shop-product-image,.shop-placeholder{aspect-ratio:1/1}}
         @media(max-width:380px){.shop-grid{grid-template-columns:1fr}}
     </style>
+    <style>
+
+        html { overflow-x: hidden; }
+        body.shop-page { min-width: 320px; }
+        .shop-nav, .shop-main { width: min(100%, 1240px); }
+        .shop-links { min-width: 0; }
+        .shop-card, .shop-product-body { min-width: 0; overflow-wrap: anywhere; }
+        .shop-grid > * { min-width: 0; }
+        .shop-input { min-width: 0; font-size: 16px; }
+        .shop-button { min-height: 42px; }
+        img, video { max-width: 100%; }
+        @media (max-width: 760px) {
+            .shop-nav { width: 100%; padding: 13px 16px; align-items: flex-start; flex-direction: column; gap: 12px; }
+            .shop-links { width: 100%; gap: 8px 14px; }
+            .shop-links a { min-height: 38px; display: inline-flex; align-items: center; }
+            .shop-main { width: 100%; padding: 24px 15px 45px; }
+            .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+            .shop-product-body { padding: 12px; }
+            .shop-product-detail { grid-template-columns: minmax(0, 1fr) !important; }
+        }
+        @media (max-width: 420px) {
+            .shop-nav { padding-inline: 12px; }
+            .shop-links { gap: 6px 10px; }
+            .shop-links a { font-size: 12px; }
+            .shop-main { padding: 20px 10px 36px; }
+            .shop-grid { gap: 9px; }
+            .shop-product-body { padding: 9px; }
+            .shop-title { font-size: clamp(25px, 8vw, 32px); }
+            .shop-button { padding: 10px 11px; font-size: 12px; }
+        }
+        @media (max-width: 340px) {
+            .shop-grid { grid-template-columns: minmax(0, 1fr); }
+        }
+
+    </style>
     @stack('styles')
 </head>
 <body class="shop-page">
