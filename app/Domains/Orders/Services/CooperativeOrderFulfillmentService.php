@@ -77,10 +77,15 @@ final class CooperativeOrderFulfillmentService
                 'Agrégation après transition de préparation de la sous-commande.',
             );
 
-            if ($to === CooperativeOrderStatus::PREPARING) {
-                $order->customer?->notify(new OrderPreparationStartedNotification($locked));
-            } elseif ($to === CooperativeOrderStatus::READY_FOR_SHIPMENT) {
-                $order->customer?->notify(new OrderReadyForShipmentNotification($locked));
+            $customer = $order->customer;
+            if ($customer !== null) {
+                DB::afterCommit(static function () use ($customer, $locked, $to): void {
+                    if ($to === CooperativeOrderStatus::PREPARING) {
+                        $customer->notify(new OrderPreparationStartedNotification($locked));
+                    } elseif ($to === CooperativeOrderStatus::READY_FOR_SHIPMENT) {
+                        $customer->notify(new OrderReadyForShipmentNotification($locked));
+                    }
+                });
             }
 
             return $locked->refresh();
