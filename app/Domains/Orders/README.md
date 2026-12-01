@@ -2,7 +2,7 @@
 
 - **Branche :** `feature/Marketplace`
 - **Commit audité :** `d23907b2f033d23ea2023a5eb52b5a751c94eed7`
-- **Date de documentation :** 19 novembre 2026
+- **Date de documentation :** 1 décembre 2026
 - **État :** fondation métier et premiers services implémentés ; domaine incomplet, non validé par exécution locale des tests.
 
 ## 1. Responsabilité et frontières
@@ -111,12 +111,21 @@ La stratégie d'atomicité inter-domaines (transaction DB commune ou orchestrati
 - Pas de parcours client complet pour consulter les commandes, annuler, accepter/refuser une proposition ou suivre les sous-commandes.
 - Les propositions de modification sont modélisées, mais leur cycle complet (création, réponse client, expiration, notifications et concurrence) reste à implémenter.
 - Le mécanisme d'escalade H+12/H+24 est implémenté avec notifications in-app, horodatages idempotents et historique ; les notifications email et le tableau de bord global de supervision restent à compléter.
-- Pas de gestion complète des annulations, retours et événements de livraison.
-- Les frais de livraison restent à intégrer avec Delivery.
+- Le workflow Delivery de base est raccordé : Orders publie `CooperativeOrderReadyForShipment` après commit, expose `OrderDeliveryDetailsReader` et `OrderDeliveryStatusUpdater`, puis conserve SHIPPED/DELIVERED dans l'historique propre à chaque sous-commande.
+- Les missions, le picking, l'encaissement COD et l'interface transporteur appartiennent à Delivery ; le reçu COD global et le rapprochement appartiennent à Finance.
+- Les retours, litiges et preuves photographiques restent à livrer dans Delivery.
 - Pas de facture ou de logique financière dans Orders, conformément aux frontières de domaine.
 - Des tests Feature couvrent les décisions H+12/H+24, l'idempotence des escalades et l'absence d'expiration automatique ; ils doivent encore être exécutés localement par l'utilisateur. Aucune validation PHPUnit, migration ou Pint n'est revendiquée dans cette session.
 
-## 7. Fichiers principaux vérifiés
+## 7. Intégration Delivery V1
+
+- À la transition `READY_FOR_SHIPMENT`, Orders émet après commit l'événement `CooperativeOrderReadyForShipment` avec l'identifiant logique, le statut et le montant COD attendu.
+- Delivery crée idempotemment une mission par sous-commande et appelle `OrderDeliveryStatusUpdater` pour enregistrer `SHIPPED` puis `DELIVERED`.
+- `OrderDeliveryDetailsReader` fournit à Delivery un DTO limité aux informations nécessaires au transporteur ; aucun modèle Eloquent Orders n'est exposé dans Delivery.
+- Les événements de livraison sont enregistrés dans `order_status_histories` pour la sous-commande concernée ; l'agrégation met à jour la commande parent et les notifications client sont déclenchées après commit.
+- Le parcours client reste isolé par commande parent ; les événements d'une autre commande, même de la même coopérative, ne sont pas agrégés dans son historique.
+
+## 8. Fichiers principaux vérifiés
 
 | Fichier | Responsabilité |
 |---|---|
@@ -131,7 +140,7 @@ La stratégie d'atomicité inter-domaines (transaction DB commune ou orchestrati
 | `tests/Feature/Domains/Orders/Services/OrderCreationServiceTest.php` | Tests de création et contrat Products |
 | `tests/Feature/Domains/Orders/Services/CooperativeOrderResponseServiceTest.php` | Tests de réponse coopérative et intervention admin |
 
-## 8. Prochaine étape du projet
+## 9. Prochaine étape du projet
 
 Le cadrage Orders documente désormais les fonctions effectivement présentes et les fonctions restant à livrer. La prochaine étape est le domaine Inventory : audit des conventions de données et autorisations, validation du modèle de stock, puis migrations, modèles, services, policies, tests et raccordement contrôlé à Orders.
 
