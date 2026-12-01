@@ -214,7 +214,7 @@
                         @csrf
                         <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
                         <label>Type</label>
-                        <select name="stockable_type"><option value="product">Produit</option><option value="variant">Variante</option></select>
+                        <select name="stockable_type" data-inventory-stockable-type><option value="product">Produit</option><option value="variant">Variante</option></select>
                         <label>Produit ou variante</label>
                         <select name="stockable_id" required>
                             <option value="">Sélectionner un produit</option>
