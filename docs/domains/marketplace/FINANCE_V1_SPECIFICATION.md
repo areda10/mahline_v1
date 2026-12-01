@@ -2,7 +2,7 @@
 
 - **Domaine :** Finance
 - **Version :** 0.1 — consolidation initiale
-- **Date :** 20 novembre 2026
+- **Date :** 1 décembre 2026
 - **Branche :** `feature/Marketplace`
 - **Statut :** règles fonctionnelles existantes consolidées ; arbitrages de facture et fiscalité requis avant gel ; aucun code Finance implémenté.
 - **Référence :** `ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md` et `FOUR_DOMAINS_TECHNICAL_DESIGN.md`.
@@ -40,6 +40,10 @@ Finance ne possède ni commandes/statuts commerciaux (Orders), ni missions et ex
 - La société transfère à MAHLINE le solde dû.
 - MAHLINE applique ensuite la commission contractuelle et reverse le solde à la coopérative.
 - Le modèle V1 est COD ; aucun paiement carte/en ligne n'est présumé.
+- Delivery conserve le montant COD attendu et le montant effectivement encaissé par mission/sous-commande, avec les horodatages et l'acteur transporteur.
+- Finance doit émettre un **reçu COD global immuable par commande parent**, distinct de la facture commerciale : montant des articles, frais de livraison, total dû, montant effectivement encaissé, devise, référence de commande et date/heure.
+- Pour une commande multi-coopératives, le reçu consolide les sous-commandes de cette commande tout en conservant la ventilation des frais et encaissements par sous-commande.
+- Le reçu est remis au client par la société de livraison et consultable/téléchargeable dans l'espace client ; Finance est propriétaire de son émission, de son immutabilité et de son archivage.
 
 ### 2.3 Contrats et commissions
 - Contrat MAHLINE–coopérative et contrat MAHLINE–transporteur indépendants, datés et historisés.
@@ -121,5 +125,6 @@ Policies Finance séparées pour Invoice, PartnerContract, PaymentCollection, Re
 3. Règles précises de traitement des transferts incomplets, écarts, contestations et preuves.
 4. Cycle de remboursement et lien avec retours physiques Delivery/Inventory.
 5. Définition des contrats en vigueur lorsqu'une version change avec des commandes déjà engagées.
+6. Règle d'émission du reçu COD global lorsqu'une commande parent comporte plusieurs sous-commandes livrées à des moments différents : attendre la livraison de toutes les sous-commandes ou autoriser des reçus partiels référencés.
 
 Finance reste **à concevoir / non implémenté** tant que ces arbitrages et les contrats Orders/Delivery ne sont pas validés.
