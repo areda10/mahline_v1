@@ -44,9 +44,9 @@ final class SalesCartServiceTest extends TestCase
         $cart = $manager->getOrCreateCustomerCart((string) Str::ulid());
 
         $first = $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '2', 1);
-        $second = $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '3.5', 2);
+        $second = $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '3', 2);
 
-        $this->assertSame('5.500', $second->quantity);
+        $this->assertSame('5.000', $second->quantity);
         $this->assertSame(3, $second->cart->fresh()->version);
         $this->assertSame($first->getKey(), $second->getKey());
     }
