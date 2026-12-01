@@ -81,7 +81,8 @@ final class FinanceIssuanceTest extends TestCase
 
     public function test_cod_receipt_is_refused_when_collected_amount_is_not_exact(): void
     {
-        $delivery = $this->deliverySnapshot((string) Str::ulid(), '59.99');
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
+        $delivery['collected_amount'] = '59.99';
 
         $this->expectException(LogicException::class);
         app(CodReceiptIssuanceService::class)->issueForDeliveredSuborder($delivery);
