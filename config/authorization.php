@@ -87,6 +87,8 @@ return [
             'inventory.security_reports.close',
             'inventory.security_reports.reopen',
             'orders.safety_holds.resolve',
+            'delivery.missions.view',
+            'delivery.missions.update',
         ],
 
         /*
@@ -225,6 +227,11 @@ return [
          * cooperative permissions.
          */
         'customer' => [],
+
+        'delivery_carrier' => [
+            'delivery.missions.view',
+            'delivery.missions.update',
+        ],
 
     ],
 
