@@ -475,6 +475,11 @@ final class CooperativeOrderControllerTest extends TestCase
             CooperativeOrderStatus::READY_FOR_SHIPMENT->value,
             (string) $suborder->grand_total,
         ));
+        app(CreateDeliveryMission::class)->handle(new CooperativeOrderReadyForShipment(
+            (string) $suborder->getKey(),
+            CooperativeOrderStatus::READY_FOR_SHIPMENT->value,
+            (string) $suborder->grand_total,
+        ));
 
         $mission = DeliveryMission::query()->where('cooperative_order_id', $suborder->getKey())->firstOrFail();
         $this->assertSame((string) $carrier->getKey(), (string) $mission->carrier_id);
@@ -491,7 +496,7 @@ final class CooperativeOrderControllerTest extends TestCase
             ->assertNotFound();
 
         $service = app(DeliveryMissionService::class);
-        $service->markPicked($mission, $carrierUser);
+        $service->markPicked($mission, (string) $carrierUser->getKey());
 
         $this->assertSame('picking', $mission->fresh()->status);
         $this->assertSame(CooperativeOrderStatus::SHIPPED, $suborder->fresh()->status);
@@ -502,7 +507,7 @@ final class CooperativeOrderControllerTest extends TestCase
             'actor_role' => 'delivery_carrier',
         ]);
 
-        $service->markDelivered($mission->fresh(), $carrierUser, (string) $suborder->grand_total);
+        $service->markDelivered($mission->fresh(), (string) $carrierUser->getKey(), (string) $suborder->grand_total);
 
         $this->assertSame('delivered', $mission->fresh()->status);
         $this->assertSame($suborder->grand_total, $mission->fresh()->cod_collected_amount);
