@@ -94,7 +94,7 @@ final class CustomerOrderHistoryTest extends TestCase
             ->assertDontSee('01HADDRESSULID00000000000000')
             ->assertDontSee('01HCOUNTRYULID0000000000000')
             ->assertDontSee('33.5731000')
-            ->assertDontSee('CO-');
+            ->assertDontSee($suborder->reference);
     }
 
     public function test_customer_cannot_view_another_customers_order(): void
