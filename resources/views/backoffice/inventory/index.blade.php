@@ -130,24 +130,20 @@
                   data-inventory-initialize-stock
                   data-endpoint-template="{{ route('backoffice.inventory.stocks.initialize', ['cooperativeId' => '__COOP__']) }}">
                 @csrf
-                <div class="field">
-                    <input type="hidden" name="cooperative_id" value="{{ $defaultCooperativeId }}">
-                </div>
-                <div class="field">
-                </div>
+                <input type="hidden" name="cooperative_id" value="{{ $defaultCooperativeId }}">
                 <div class="field">
                     <label>Produit ou variante</label>
                     <select name="stockable_id" required>
                         <option value="">Sélectionner un produit</option>
                         @foreach($inventoryOptions as $option)
-                            <option value="{{ $option['id'] }}" data-stockable-type="{{ $option['type'] }}">{{ $option['label'] }} · {{ $option['unit_code'] }}</option>
+                            <option value="{{ $option['id'] }}" data-stockable-type="{{ $option['type'] }}" data-unit-code="{{ $option['unit_code'] }}">{{ $option['label'] }} · {{ $option['unit_code'] }}</option>
                         @endforeach
                     </select>
                     <input type="hidden" name="stockable_type" value="product" data-inventory-stockable-type>
                 </div>
                 <div class="field">
                     <label>Unité canonique</label>
-                    <select name="unit_code" required>
+                    <select name="unit_code" required data-inventory-unit-select>
                         <option value="kg">kg</option>
                         <option value="g">g</option>
                         <option value="l">l</option>
@@ -220,7 +216,7 @@
                         <select name="stockable_id" required>
                             <option value="">Sélectionner un produit</option>
                             @foreach($inventoryOptions as $option)
-                                <option value="{{ $option['id'] }}" data-stockable-type="{{ $option['type'] }}">{{ $option['label'] }} · {{ $option['unit_code'] }}</option>
+                                <option value="{{ $option['id'] }}" data-stockable-type="{{ $option['type'] }}" data-unit-code="{{ $option['unit_code'] }}">{{ $option['label'] }} · {{ $option['unit_code'] }}</option>
                             @endforeach
                         </select>
                         <label>Quantité reçue</label>
@@ -447,7 +443,10 @@
         const stockableType = form.querySelector('[data-inventory-stockable-type]');
         if (stockableSelect && stockableType) {
             stockableSelect.addEventListener('change', () => {
-                stockableType.value = stockableSelect.selectedOptions[0]?.dataset.stockableType || 'product';
+                const selected = stockableSelect.selectedOptions[0];
+                stockableType.value = selected?.dataset.stockableType || 'product';
+                const unitSelect = form.querySelector('[data-inventory-unit-select]');
+                if (unitSelect && selected?.dataset.unitCode) unitSelect.value = selected.dataset.unitCode;
             });
         }
     });
