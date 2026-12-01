@@ -293,7 +293,7 @@ final class CooperativeOrderResponseService
                     'items_subtotal' => (string) $locked->items_subtotal,
                     'delivery_fee' => (string) $locked->delivery_fee,
                     'grand_total' => (string) $locked->grand_total,
-                    'items' => $locked->items->where('status', 'active')->map(static function ($item): array {
+                    'items' => $locked->items->filter(static fn ($item): bool => $item->status->value === 'active')->map(static function ($item): array {
                         return [
                             'product' => $item->product_snapshot,
                             'quantity' => (string) $item->quantity,
