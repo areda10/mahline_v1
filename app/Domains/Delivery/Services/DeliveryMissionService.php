@@ -68,7 +68,7 @@ final class DeliveryMissionService
     {
         return DB::transaction(function () use ($mission, $actorUserId, $from, $to): DeliveryMission {
             $locked = DeliveryMission::query()->whereKey($mission->getKey())->lockForUpdate()->firstOrFail();
-            $this->authorizeCarrier($locked, $actor);
+            $this->authorizeCarrier($locked, $actorUserId);
 
             if ($locked->status !== $from) {
                 throw ValidationException::withMessages([
@@ -84,7 +84,7 @@ final class DeliveryMissionService
             DeliveryShipmentEvent::query()->create([
                 'delivery_mission_id' => (string) $locked->getKey(),
                 'event_type' => $to,
-                'actor_user_id' => (string) $actor->getKey(),
+                'actor_user_id' => $actorUserId,
                 'metadata' => [],
                 'occurred_at' => now(),
             ]);
