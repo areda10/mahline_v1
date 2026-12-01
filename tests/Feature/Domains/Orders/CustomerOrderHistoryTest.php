@@ -60,6 +60,14 @@ final class CustomerOrderHistoryTest extends TestCase
         $customer = $this->customer();
         $order = $this->order($customer, OrderStatus::CONFIRMED, 'MH-DETAIL-001');
         $suborder = $order->cooperativeOrders()->firstOrFail();
+        $item = $suborder->items()->firstOrFail();
+        $item->forceFill([
+            'product_snapshot' => [
+                'product_name' => 'Article de test',
+                'variant_label' => 'Format 500 g',
+                'unit_label' => 'Unité',
+            ],
+        ])->save();
 
         OrderStatusHistory::query()->create([
             'subject_type' => 'order',
@@ -79,7 +87,8 @@ final class CustomerOrderHistoryTest extends TestCase
             ->assertSee('MH-DETAIL-001')
             ->assertSee($suborder->reference)
             ->assertSee('Commande confirmée')
-            ->assertSee('Article de test');
+            ->assertSee('Article de test')
+            ->assertSee('Format 500 g');
     }
 
     public function test_customer_cannot_view_another_customers_order(): void
