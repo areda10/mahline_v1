@@ -333,12 +333,16 @@ final class UserManagementController
             $userManagementService->deactivateUser($request->user(), $user);
         } catch (\DomainException) {
             return redirect()
-                ->route('root.backoffice.users.show', $user)
+                ->route($user->roles()->where('roles.slug', 'customer')->exists()
+                    ? 'root.backoffice.users.index'
+                    : 'root.backoffice.users.show', $user)
                 ->with('error', 'Le statut du compte a changé ou cette transition n’est plus autorisée.');
         }
 
         return redirect()
-            ->route('root.backoffice.users.show', $user)
+            ->route($user->roles()->where('roles.slug', 'customer')->exists()
+                    ? 'root.backoffice.users.index'
+                    : 'root.backoffice.users.show', $user)
             ->with('success', 'Le compte utilisateur a été désactivé. Ses sessions et jetons API ont été révoqués.');
     }
 
@@ -354,12 +358,16 @@ final class UserManagementController
             $userManagementService->suspendUser($request->user(), $user);
         } catch (\DomainException) {
             return redirect()
-                ->route('root.backoffice.users.show', $user)
+                ->route($user->roles()->where('roles.slug', 'customer')->exists()
+                    ? 'root.backoffice.users.index'
+                    : 'root.backoffice.users.show', $user)
                 ->with('error', 'Le statut du compte a changé ou cette transition n’est plus autorisée.');
         }
 
         return redirect()
-            ->route('root.backoffice.users.show', $user)
+            ->route($user->roles()->where('roles.slug', 'customer')->exists()
+                    ? 'root.backoffice.users.index'
+                    : 'root.backoffice.users.show', $user)
             ->with('success', 'Le compte utilisateur a été suspendu. Ses sessions et jetons API ont été révoqués.');
     }
 
