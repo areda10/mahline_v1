@@ -685,6 +685,8 @@ final class ProductService implements CheckoutCatalog
                 stockableId: (string) $product->getKey(),
                 unitCode: (string) $product->unit->code,
                 isOperational: $product->is_active && ! $product->trashed(),
+                productName: (string) $product->name,
+                variantLabel: null,
             );
         }
 
@@ -725,6 +727,8 @@ final class ProductService implements CheckoutCatalog
                 unitCode: (string) $unitCode,
                 isOperational: $product->is_active && ! $product->trashed()
                     && $variant->is_active && ! $variant->trashed(),
+                productName: (string) $product->name,
+                variantLabel: (string) $variant->label,
             );
         }
 
