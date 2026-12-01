@@ -11,7 +11,7 @@ use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Exceptions\InsufficientInventoryStock;
 use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
-use App\Domains\Finance\Events\CooperativeOrderConfirmedForInvoicing;
+use App\Domains\Orders\Events\CooperativeOrderConfirmedForInvoicing;
 use Illuminate\Support\Facades\Event;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
