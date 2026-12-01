@@ -6,6 +6,8 @@ namespace App\Domains\Inventory\Services\Stock;
 
 use App\Core\Foundation\Services\BaseService;
 use App\Domains\Inventory\Models\InventoryStock;
+use App\Domains\Products\Contracts\CheckoutCatalog;
+use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
 use App\Shared\DTOs\ActorContext;
@@ -16,6 +18,8 @@ final class InventoryStockQueryService extends BaseService
     public function __construct(
         private readonly ActorContextProvider $actors,
         private readonly SuperAdminCooperativeAssignmentReader $assignments,
+        private readonly CheckoutCatalog $catalog,
+        private readonly CooperativeIdentityReference $cooperatives,
     ) {}
 
     /** @return list<array<string, string>> */
@@ -103,11 +107,18 @@ final class InventoryStockQueryService extends BaseService
             - $this->milli($stock->quantity_reserved_quarantine)
         );
 
+        $reference = $this->catalog->resolveForInventory((string) $stock->stockable_type, (string) $stock->stockable_id);
+        $stockableName = $reference === null
+            ? 'Produit indisponible'
+            : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '');
+
         return [
             'id' => (string) $stock->getKey(),
             'cooperative_id' => (string) $stock->cooperative_id,
+            'cooperative_name' => $this->cooperatives->displayName((string) $stock->cooperative_id) ?? 'Coopérative indisponible',
             'stockable_type' => (string) $stock->stockable_type,
             'stockable_id' => (string) $stock->stockable_id,
+            'stockable_name' => $stockableName,
             'unit_code' => (string) $stock->unit_code,
             'status' => $available > 0 ? 'En stock' : 'Rupture de stock',
         ];
