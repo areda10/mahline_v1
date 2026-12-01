@@ -44,7 +44,7 @@
             <div class="suborder-head">
                 <div>
                     <h2>{{ $suborder->cooperative?->name ?? 'Coopérative' }}</h2>
-                    <p class="muted">Sous-commande {{ $suborder->reference }}</p>
+                    <p class="muted">Sous-commande de cette coopérative</p>
                 </div>
                 <span class="status-pill">{{ $statusLabels[$suborder->status->value] ?? $suborder->status->value }}</span>
             </div>
@@ -100,7 +100,21 @@
     @if (is_array($order->delivery_address_snapshot))
         <section class="card">
             <h2>Adresse de livraison enregistrée</h2>
-            <p class="address">{{ collect($order->delivery_address_snapshot)->filter(fn ($value) => is_scalar($value) && trim((string) $value) !== '')->values()->implode("\n") }}</p>
+            @php
+                $addressSnapshot = $order->delivery_address_snapshot;
+                $addressLines = collect([
+                    trim(implode(' ', array_filter([
+                        $addressSnapshot['number'] ?? null,
+                        $addressSnapshot['street'] ?? null,
+                    ], fn ($value) => $value !== null && trim((string) $value) !== ''))),
+                    filled($addressSnapshot['floor'] ?? null) ? 'Étage : '.$addressSnapshot['floor'] : null,
+                    filled($addressSnapshot['postal_code'] ?? null) ? 'Code postal : '.$addressSnapshot['postal_code'] : null,
+                    $addressSnapshot['city'] ?? null,
+                    $addressSnapshot['region'] ?? null,
+                    $addressSnapshot['country_name'] ?? null,
+                ])->filter(fn ($value) => is_scalar($value) && trim((string) $value) !== '')->values();
+            @endphp
+            <p class="address">{{ $addressLines->implode("\n") }}</p>
         </section>
     @endif
 
