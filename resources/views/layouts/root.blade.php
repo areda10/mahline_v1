@@ -137,5 +137,6 @@
     MAHLINE — Administration centrale
 </footer>
 @include('identity.security.session-warning')
+@stack('scripts')
 </body>
 </html>
