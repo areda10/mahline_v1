@@ -15,6 +15,9 @@ final class PermissionSeeder extends Seeder
             // Audit
             'audit.view' => 'Consulter le journal d’audit',
 
+            // Finance
+            'finance.invoices.view' => 'Consulter les factures dans le périmètre autorisé',
+
             // Delivery
             'delivery.missions.view' => 'Consulter les missions de livraison attribuées',
             'delivery.missions.update' => 'Valider la prise en charge et la livraison',
