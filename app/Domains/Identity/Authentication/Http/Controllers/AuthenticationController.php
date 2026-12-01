@@ -40,6 +40,10 @@ final class AuthenticationController
                 return redirect()->route('password.force-change.edit');
             }
 
+            if ($user?->hasRole('delivery_carrier')) {
+                return redirect()->route('delivery.missions.index');
+            }
+
             if ($user?->hasRole('super_admin_root')) {
                 return redirect()->route('root.backoffice.dashboard');
             }
@@ -178,6 +182,10 @@ final class AuthenticationController
                     : 'password.force-change.edit'),
                 $request,
             );
+        }
+
+        if ($user->hasRole('delivery_carrier')) {
+            return $this->attachDeviceTrustCookie(redirect()->route('delivery.missions.index'), $request);
         }
 
         if ($user->hasRole('super_admin_root')) {
