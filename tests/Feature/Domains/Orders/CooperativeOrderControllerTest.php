@@ -326,6 +326,12 @@ final class CooperativeOrderControllerTest extends TestCase
         $suborder->forceFill(['status' => CooperativeOrderStatus::CONFIRMED, 'confirmed_at' => now()])->save();
 
         $this->actingAs($employee)
+            ->get(route('backoffice.orders.cooperative.index'))
+            ->assertOk()
+            ->assertSee('Commandes à préparer')
+            ->assertSee(route('backoffice.orders.cooperative.show', $suborder), false);
+
+        $this->actingAs($employee)
             ->get(route('backoffice.orders.cooperative.show', $suborder))
             ->assertOk()
             ->assertSee('Commencer la préparation');
@@ -347,6 +353,11 @@ final class CooperativeOrderControllerTest extends TestCase
             ->assertRedirect();
 
         $this->assertSame(CooperativeOrderStatus::PREPARING, $suborder->fresh()->status);
+
+        $this->actingAs($employee)
+            ->get(route('backoffice.orders.cooperative.show', $suborder))
+            ->assertOk()
+            ->assertSee('Marquer comme prête à l’envoi');
 
         $this->actingAs($employee)
             ->post(route('backoffice.orders.cooperative.ready-for-shipment', $suborder))
