@@ -16,13 +16,13 @@ final class CodReceiptIssuanceService
     {
         return DB::transaction(function () use ($delivery): array {
             $partial = CodReceipt::query()->firstOrCreate(
-                ['order_id' => $delivery['order_id'], 'receipt_type' => 'partial'],
+                ['cooperative_order_id' => $delivery['cooperative_order_id'], 'receipt_type' => 'partial'],
                 [
-                    'customer_id' => $delivery['customer_id'],
+                    'order_id' => $delivery['order_id'],\n                    'cooperative_order_id' => $delivery['cooperative_order_id'],\n                    'customer_id' => $delivery['customer_id'],
                     'number' => 'REC-'.$delivery['order_reference'].'-'.Str::upper(Str::random(8)),
                     'currency' => 'MAD',
                     'amount' => $delivery['collected_amount'],
-                    'snapshot' => ['order_reference' => $delivery['order_reference'], 'kind' => 'partial'],
+                    'snapshot' => ['order_reference' => $delivery['order_reference'], 'kind' => 'partial', 'cooperative_order_id' => $delivery['cooperative_order_id']],
                     'issued_at' => now(),
                 ],
             );
@@ -36,13 +36,11 @@ final class CodReceiptIssuanceService
                 ],
             );
 
-            $allDelivered = (int) DB::table('delivery_missions')
-                ->whereIn('cooperative_order_id', function ($query) use ($delivery): void {
-                    $query->select('id')->from('cooperative_orders')
-                        ->where('order_id', $delivery['order_id'])->whereNull('deleted_at');
-                })
-                ->where('status', '!=', 'delivered')
-                ->count() === 0;
+            $deliveredSuborders = CodReceiptAllocation::query()
+                ->whereHas('receipt', static fn ($query) => $query->where('order_id', $delivery['order_id'])->where('receipt_type', 'partial'))
+                ->distinct('cooperative_order_id')
+                ->count('cooperative_order_id');
+            $allDelivered = $deliveredSuborders >= (int) $delivery['expected_suborder_count'];
 
             if (! $allDelivered) {
                 return [$partial->refresh(), null];
