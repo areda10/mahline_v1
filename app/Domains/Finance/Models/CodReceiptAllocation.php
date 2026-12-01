@@ -15,7 +15,7 @@ final class CodReceiptAllocation extends BaseModel
         return ['snapshot' => 'array', 'amount' => 'decimal:2'];
     }
 
-    protected static function booted(): void
+    public function receipt(): BelongsTo\n    {\n        return $this->belongsTo(CodReceipt::class, 'receipt_id');\n    }\n\n    protected static function booted(): void
     {
         static::updating(static function (): never {
             throw new \LogicException('Une ventilation de reçu émise est immuable.');
