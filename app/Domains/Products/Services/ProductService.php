@@ -663,6 +663,43 @@ final class ProductService implements CheckoutCatalog
         ));
     }
 
+    /** @return list<array{id: string, type: string, label: string, unit_code: string}> */
+    public function inventoryOptionsForCooperative(string $cooperativeId): array
+    {
+        $options = [];
+
+        $products = Product::query()
+            ->with(['unit', 'activeVariants.unit'])
+            ->where('cooperative_id', $cooperativeId)
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        foreach ($products as $product) {
+            if ($product->unit !== null && ! $product->activeVariants()->exists()) {
+                $options[] = [
+                    'id' => (string) $product->getKey(),
+                    'type' => 'product',
+                    'label' => (string) $product->name,
+                    'unit_code' => (string) $product->unit->code,
+                ];
+            }
+
+            foreach ($product->activeVariants as $variant) {
+                if ($variant->unit !== null) {
+                    $options[] = [
+                        'id' => (string) $variant->getKey(),
+                        'type' => 'variant',
+                        'label' => (string) $product->name.' · '.(string) $variant->label,
+                        'unit_code' => (string) $variant->unit->code,
+                    ];
+                }
+            }
+        }
+
+        return $options;
+    }
+
     public function resolveForInventory(string $stockableType, string $stockableId): ?InventoryStockableData
     {
         if ($stockableType === 'product') {
