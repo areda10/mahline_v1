@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Mission '.$mission->cooperativeOrder?->reference)
+@section('title', 'Mission '.$details->cooperativeOrderReference)
 
 @section('content')
 
@@ -74,7 +74,7 @@
     @forelse($mission->events as $event)
         <p><strong>{{ $event->event_type === 'picking' ? 'Picking validé' : 'Livraison validée' }}</strong>
             — {{ $event->occurred_at?->format('d/m/Y à H:i') }}
-            — {{ $event->actor?->display_name ?? 'Transporteur' }}</p>
+            — {{ 'Transporteur' }}</p>
         @if(isset($event->metadata['cod_collected_amount']))
             <p class="muted">Montant encaissé : {{ number_format((float) $event->metadata['cod_collected_amount'], 2, ',', ' ') }} MAD</p>
         @endif
