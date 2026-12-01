@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 alert+
                 '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px">'+
                 '<label style="font-size:11px;font-weight:700" for="qty-'+escapeHtml(item.id)+'">Quantité</label>'+
-                '<input id="qty-'+escapeHtml(item.id)+'" data-quantity="'+escapeHtml(item.id)+'" class="shop-input" style="width:112px;min-height:36px" type="number" min="0.001" max="100" step="0.001" value="'+escapeHtml(item.quantity)+'" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>'+
+                '<input id="qty-'+escapeHtml(item.id)+'" data-quantity="'+escapeHtml(item.id)+'" class="shop-input" style="width:112px;min-height:36px" type="number" min="1" max="100" step="1" value="'+escapeHtml(String(Math.trunc(Number(item.quantity))))+'" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>'+
                 '<button type="button" data-update="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">Mettre à jour</button>'+
                 '<button type="button" data-remove="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">Retirer</button></div>'+accept+'</div>'+
                 '<strong style="white-space:nowrap">'+money(lineTotal)+'</strong></article>';
@@ -144,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             if (updateId) {
                 const quantity = document.querySelector('[data-quantity="'+CSS.escape(id)+'"]').value;
-                if (!/^\d{1,3}(\.\d{1,3})?$/.test(quantity) || Number(quantity)<=0 || Number(quantity)>100) throw new Error('Quantité invalide : maximum 100, trois décimales.');
+                if (!/^\d{1,3}$/.test(quantity) || Number(quantity)<1 || Number(quantity)>100) throw new Error('La quantité doit être un nombre entier entre 1 et 100.');
                 cart = await request(@json(route('sales.cart.items.update', ['itemId' => '__ITEM__'])).replace('__ITEM__', id), 'PATCH', {quantity, expected_version:cart.version});
             } else if (removeId) {
                 cart = await request(@json(route('sales.cart.items.destroy', ['itemId' => '__ITEM__'])).replace('__ITEM__', id), 'DELETE', {expected_version:cart.version});
