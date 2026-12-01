@@ -1,8 +1,8 @@
 # MAHLINE V1 — Règles fonctionnelles Commandes, Facturation, Paiements et Livraison
 
- > Statut : règles métier validées ; workflow opérationnel Delivery de base implémenté sur `feature/Marketplace`, reçu COD global et intégration Finance restant à livrer.
+> Statut : règles métier validées ; workflow opérationnel Delivery de base implémenté sur `feature/Marketplace`, reçu COD global et intégration Finance restant à livrer.
 >
- > Périmètre : règles métier de référence. Le code est implémenté progressivement après audit technique ; les éléments restant à livrer sont explicitement indiqués.
+> Périmètre : règles métier de référence. Le code est implémenté progressivement après audit technique ; les éléments restant à livrer sont explicitement indiqués.
 
 ## 1. Notifications client
 
