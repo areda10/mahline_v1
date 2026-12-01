@@ -552,6 +552,10 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             $oldEmailVerifiedAt = $lockedTarget->email_verified_at?->toISOString();
             $oldMustChangePassword = (bool) $lockedTarget->must_change_password;
 
+            $this->passwordHistory->assertNotReused(
+                $lockedTarget,
+                PasswordPolicy::INITIAL_TEMPORARY_PASSWORD,
+            );
             $this->passwordHistory->archiveCurrentPassword($lockedTarget);
 
             $lockedTarget->status = UserStatus::Active;
