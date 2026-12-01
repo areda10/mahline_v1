@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domains\Delivery\Models;
 
 use App\Core\Foundation\Models\BaseModel;
-use App\Domains\Identity\Users\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class DeliveryShipmentEvent extends BaseModel
@@ -26,8 +25,4 @@ final class DeliveryShipmentEvent extends BaseModel
         return $this->belongsTo(DeliveryMission::class, 'delivery_mission_id');
     }
 
-    public function actor(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'actor_user_id');
-    }
 }
