@@ -62,7 +62,7 @@ Delivery ne possède pas :
 4. La société de livraison consulte ses missions dans son espace MAHLINE et ouvre chaque commande/sous-commande depuis une ligne cliquable.
 5. Le transporteur valide la prise en charge (*picking*) au moment où il récupère physiquement le colis auprès de la coopérative.
 6. Le transporteur valide « livré » (*delivered*) après remise effective au client et enregistre le montant COD effectivement encaissé.
-7. Chaque transition est horodatée, attribuée au compte transporteur et conservée dans l'historique logistique. Les faits sont transmis à Orders après commit ; Orders reste propriétaire des statuts commerciaux.
+7. Chaque transition est horodatée, attribuée au compte transporteur et conservée dans l'historique logistique. Delivery demande à Orders, via son contrat public, d'enregistrer les statuts commerciaux SHIPPED/DELIVERED ; Orders reste propriétaire de ces statuts.
 8. Le transporteur collecte auprès du client le total dû (articles + livraison) selon le snapshot de la commande.
 
 La V1 ne comporte ni délai d'offres de 12 heures, ni acceptation concurrente, ni attribution automatique au tarif le moins cher. Une mission prête à l'envoi est directement visible par l'unique société configurée.
