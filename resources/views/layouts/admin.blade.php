@@ -145,7 +145,9 @@
     </div>
 
     @auth
-        <div style="display:flex;justify-content:flex-end;margin-top:10px">@include('notifications._bell')</div>
+        @if(!auth()->user()->hasRole('delivery_carrier'))
+            <div style="display:flex;justify-content:flex-end;margin-top:10px">@include('notifications._bell')</div>
+        @endif
         @php($currentUser = auth()->user())
 
         <nav class="nav" aria-label="Navigation du compte">
