@@ -4,7 +4,7 @@
 - **Version :** 0.1 — consolidation initiale
 - **Date :** 1 décembre 2026
 - **Branche :** `feature/Marketplace`
-- **Statut :** granularité de facturation validée (une facture par sous-commande coopérative) ; fiscalité et règles de rapprochement à arbitrer ; aucun code Finance implémenté.
+- **Statut :** facture par sous-commande et reçus COD partiels/final validés ; encaissement COD exact validé et contrôlé dans Delivery ; fiscalité et autres opérations Finance à concevoir.
 - **Référence :** `ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md` et `FOUR_DOMAINS_TECHNICAL_DESIGN.md`.
 
 ## 1. Responsabilité et frontières
@@ -42,7 +42,7 @@ Finance ne possède ni commandes/statuts commerciaux (Orders), ni missions et ex
 - La société transfère à MAHLINE le solde dû.
 - MAHLINE applique ensuite la commission contractuelle et reverse le solde à la coopérative.
 - Le modèle V1 est COD ; aucun paiement carte/en ligne n'est présumé.
-- Delivery conserve le montant COD attendu et le montant effectivement encaissé par mission/sous-commande, avec les horodatages et l'acteur transporteur.
+- Delivery conserve le montant COD attendu et le montant effectivement encaissé par mission/sous-commande, avec les horodatages et l'acteur transporteur.\n- Le transporteur doit encaisser exactement le montant COD attendu. La validation de livraison COD est refusée si le montant soumis diffère, même d'un centime ; aucun reçu financier normal ne peut être émis pour un écart.
 - Finance doit émettre un **reçu COD global immuable par commande parent**, distinct de la facture commerciale : montant des articles, frais de livraison, total dû, montant effectivement encaissé, devise, référence de commande et date/heure.
 - Pour une commande multi-coopératives, Finance autorise des reçus partiels : chaque sous-commande livrée et encaissée peut donner lieu à un reçu partiel immuable, rattaché à la commande parent et ventilé par sous-commande.
 - À la livraison de la dernière sous-commande, Finance émet un reçu final consolidé qui récapitule toutes les sous-commandes, les encaissements partiels antérieurs et le total effectivement encaissé. Il ne remplace ni ne modifie les reçus partiels déjà émis.
@@ -117,7 +117,7 @@ Policies Finance séparées pour Invoice, PartnerContract, PaymentCollection, Re
 - Numérotation concurrente multi-coopérative et changement d'année.
 - Idempotence encaissement, transfert, allocation et reversement.
 - Calcul des commissions selon version du contrat, assiette, seuils et dates d'effet.
-- Rapprochement exact, partiel, excédentaire, incomplet et en écart.
+- Encaissement exact obligatoire ; refus transactionnel si le montant diffère ; absence de reçu COD en cas d'échec.
 - Droits root / super_admin affecté / non affecté / cooperative_admin / client propriétaire.
 - Fuites inter-coopératives, autorisation PDF, Audit et reprise d'envoi.
 - Tests MySQL transactionnels et suite complète.
@@ -130,8 +130,8 @@ Policies Finance séparées pour Invoice, PartnerContract, PaymentCollection, Re
 4. Cycle de remboursement et lien avec retours physiques Delivery/Inventory.
 5. Définition des contrats en vigueur lorsqu'une version change avec des commandes déjà engagées.
 6. Règle d'émission du reçu COD global lorsqu'une commande parent comporte plusieurs sous-commandes livrées à des moments différents : attendre la livraison de toutes les sous-commandes ou autoriser des reçus partiels référencés.
-7. Traitement des écarts entre montant COD attendu et montant réellement encaissé (encaissement partiel, nul ou supérieur), avec rapprochement et justification.
+7. Procédure opérationnelle de gestion d'un incident empêchant l'encaissement exact (sans valider une collecte COD avec écart).
 
 Décision reçus COD : reçus partiels par sous-commande livrée/encaissée, puis reçu final consolidé à la dernière livraison. Les reçus partiels restent immuables et sont conservés avec le reçu final.
 
-Finance reste **à concevoir / non implémenté** tant que les arbitrages restants et les contrats Orders/Delivery ne sont pas validés.
+La règle d'encaissement COD exact est implémentée dans Delivery. Le domaine Finance (factures, reçus, numérotation, consultations et écritures) reste à implémenter ; la fiscalité reste à arbitrer.
