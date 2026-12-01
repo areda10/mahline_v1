@@ -280,7 +280,7 @@ final class CooperativeOrderResponseService
                         'Une commande a été confirmée et attend sa préparation.',
                     )));
 
-                $locked->loadMissing(['order', 'cooperative', 'items']);
+                $locked->loadMissing(['order.customer', 'cooperative', 'items']);
                 $order = $locked->order;
 
                 Event::dispatch(new CooperativeOrderConfirmedForInvoicing([
@@ -290,7 +290,7 @@ final class CooperativeOrderResponseService
                     'customer_id' => (string) $order->customer_id,
                     'order_reference' => (string) $order->reference,
                     'cooperative_order_reference' => (string) $locked->reference,
-                    'cooperative_name' => (string) ($locked->cooperative?->name ?? 'Coopérative'),
+                    'cooperative_name' => (string) ($locked->cooperative?->name ?? 'Coopérative'),\n                    'customer_name' => (string) ($order->customer?->display_name ?? 'Client'),\n                    'customer_telephone' => $order->customer?->telephone === null ? null : (string) $order->customer->telephone,\n                    'delivery_address' => is_array($order->delivery_address_snapshot) ? $order->delivery_address_snapshot : [],
                     'currency' => (string) $order->currency,
                     'items_subtotal' => (string) $locked->items_subtotal,
                     'delivery_fee' => (string) $locked->delivery_fee,
