@@ -6,6 +6,7 @@ namespace App\Domains\Inventory\Services\Quarantine;
 
 use App\Core\Foundation\Services\BaseService;
 use App\Domains\Inventory\Models\InventoryQuarantine;
+use App\Domains\Products\Contracts\CheckoutCatalog;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
 use App\Shared\DTOs\ActorContext;
@@ -16,6 +17,7 @@ final class InventoryQuarantineQueryService extends BaseService
     public function __construct(
         private readonly ActorContextProvider $actors,
         private readonly SuperAdminCooperativeAssignmentReader $assignments,
+        private readonly CheckoutCatalog $catalog,
     ) {}
 
     /** @return list<array<string, mixed>> */
@@ -34,6 +36,7 @@ final class InventoryQuarantineQueryService extends BaseService
                 'stock_id' => (string) $quarantine->stock_id,
                 'stockable_type' => (string) $quarantine->stock->stockable_type,
                 'stockable_id' => (string) $quarantine->stock->stockable_id,
+                'stockable_name' => $this->stockableName((string) $quarantine->stock->stockable_type, (string) $quarantine->stock->stockable_id),
                 'unit_code' => (string) $quarantine->stock->unit_code,
                 'quantity_received' => (string) $quarantine->quantity_received,
                 'quantity_remaining' => (string) $quarantine->quantity_remaining,
@@ -55,6 +58,15 @@ final class InventoryQuarantineQueryService extends BaseService
                 ])->all(),
             ])
             ->all();
+    }
+
+    private function stockableName(string $type, string $id): string
+    {
+        $reference = $this->catalog->resolveForInventory($type, $id);
+
+        return $reference === null
+            ? 'Produit indisponible'
+            : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '');
     }
 
     private function authorize(ActorContext $actor, string $cooperativeId): void
