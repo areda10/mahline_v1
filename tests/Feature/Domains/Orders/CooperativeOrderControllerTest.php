@@ -160,6 +160,27 @@ final class CooperativeOrderControllerTest extends TestCase
             ->assertSee('100,0 %');
     }
 
+    public function test_root_orders_dashboard_lists_orders_waiting_for_cooperative_confirmation(): void
+    {
+        $customer = $this->userWithRole('customer', ['display_name' => 'Client Test']);
+        $root = $this->userWithRole('super_admin_root');
+        $cooperative = Cooperative::factory()->active()->create(['name' => 'Coopérative En Attente']);
+        $order = $this->makeOrder($customer, $cooperative, 'ROOT-PENDING-ORDER-001');
+        $suborder = $order->cooperativeOrders->firstOrFail();
+
+        $this->assertSame(CooperativeOrderStatus::AWAITING_COOPERATIVE, $suborder->status);
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.dashboard.orders'))
+            ->assertOk()
+            ->assertSee('Commandes en attente de confirmation')
+            ->assertSee($suborder->reference)
+            ->assertSee($order->reference)
+            ->assertSee('Client Test')
+            ->assertSee('Coopérative En Attente')
+            ->assertSee(route('root.backoffice.orders.cooperative.show', $suborder), false);
+    }
+
     public function test_root_can_extend_cooperative_response_deadline(): void
     {
         $customer = $this->userWithRole('customer');
