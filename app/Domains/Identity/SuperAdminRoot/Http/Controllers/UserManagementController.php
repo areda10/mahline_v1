@@ -329,20 +329,22 @@ final class UserManagementController
         $this->authorizeRoot($request);
         Gate::authorize('deactivate', $user);
 
+        $redirectToList = $user->roles()->where('roles.slug', 'customer')->exists();
+
         try {
             $userManagementService->deactivateUser($request->user(), $user);
         } catch (\DomainException) {
             return redirect()
-                ->route($user->roles()->where('roles.slug', 'customer')->exists()
+                ->route($redirectToList
                     ? 'root.backoffice.users.index'
-                    : 'root.backoffice.users.show', $user)
+                    : 'root.backoffice.users.show', $redirectToList ? [] : $user)
                 ->with('error', 'Le statut du compte a changé ou cette transition n’est plus autorisée.');
         }
 
         return redirect()
-            ->route($user->roles()->where('roles.slug', 'customer')->exists()
+            ->route($redirectToList
                     ? 'root.backoffice.users.index'
-                    : 'root.backoffice.users.show', $user)
+                    : 'root.backoffice.users.show', $redirectToList ? [] : $user)
             ->with('success', 'Le compte utilisateur a été désactivé. Ses sessions et jetons API ont été révoqués.');
     }
 
@@ -354,20 +356,22 @@ final class UserManagementController
         $this->authorizeRoot($request);
         Gate::authorize('suspend', $user);
 
+        $redirectToList = $user->roles()->where('roles.slug', 'customer')->exists();
+
         try {
             $userManagementService->suspendUser($request->user(), $user);
         } catch (\DomainException) {
             return redirect()
-                ->route($user->roles()->where('roles.slug', 'customer')->exists()
+                ->route($redirectToList
                     ? 'root.backoffice.users.index'
-                    : 'root.backoffice.users.show', $user)
+                    : 'root.backoffice.users.show', $redirectToList ? [] : $user)
                 ->with('error', 'Le statut du compte a changé ou cette transition n’est plus autorisée.');
         }
 
         return redirect()
-            ->route($user->roles()->where('roles.slug', 'customer')->exists()
+            ->route($redirectToList
                     ? 'root.backoffice.users.index'
-                    : 'root.backoffice.users.show', $user)
+                    : 'root.backoffice.users.show', $redirectToList ? [] : $user)
             ->with('success', 'Le compte utilisateur a été suspendu. Ses sessions et jetons API ont été révoqués.');
     }
 
