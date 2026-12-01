@@ -25,7 +25,7 @@ final class AddressPolicy
 
     /**
      * Every active supported account may update its own personal address.
-     * Updating another account additionally requires users.update and a permitted perimeter.
+     * Updating another account requires users.update and is limited to root or the target user's own cooperative administrator.
      */
     public function updateUserAddress(ActorContext $actor, UserAddressOwnerData $target): bool
     {
@@ -51,14 +51,14 @@ final class AddressPolicy
             return ! $target->hasAnyRole([self::ROLE_SUPER_ADMIN_ROOT, self::ROLE_CUSTOMER]);
         }
 
-        if ($target->cooperativeId === null) {
-            return false;
+        if ($actor->hasRole(self::ROLE_COOPERATIVE_ADMIN)) {
+            return $actor->cooperativeId !== null
+                && $actor->cooperativeId === $target->cooperativeId
+                && $target->hasRole(self::ROLE_USER);
         }
 
-        if ($actor->hasRole(self::ROLE_SUPER_ADMIN)) {
-            return $this->assignments->isAssigned($actor->id, $target->cooperativeId);
-        }
-
+        // A super_admin may manage cooperative resources in assigned scopes,
+        // but personal user addresses remain under the root / own-cooperative boundary.
         return false;
     }
 
