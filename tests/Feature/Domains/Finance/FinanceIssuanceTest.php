@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Finance;
 
 use App\Domains\Finance\Models\Invoice;
-use App\Domains\Finance\Models\CodReceipt;
 use App\Domains\Finance\Services\CodReceiptIssuanceService;
 use App\Domains\Finance\Services\InvoiceIssuanceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -42,6 +41,20 @@ final class FinanceIssuanceTest extends TestCase
 
         $this->assertSame('FAC-'.now()->format('Y').'-000001', $first->number);
         $this->assertSame('FAC-'.now()->format('Y').'-000001', $second->number);
+    }
+
+    public function test_invoice_number_increments_within_the_same_cooperative_and_year(): void
+    {
+        $service = app(InvoiceIssuanceService::class);
+        $firstSnapshot = $this->invoiceSnapshot();
+        $secondSnapshot = $this->invoiceSnapshot();
+        $secondSnapshot['cooperative_id'] = $firstSnapshot['cooperative_id'];
+
+        $first = $service->issue($firstSnapshot);
+        $second = $service->issue($secondSnapshot);
+
+        $this->assertSame('FAC-'.now()->format('Y').'-000001', $first->number);
+        $this->assertSame('FAC-'.now()->format('Y').'-000002', $second->number);
     }
 
     public function test_issued_invoice_cannot_be_modified_or_deleted(): void
