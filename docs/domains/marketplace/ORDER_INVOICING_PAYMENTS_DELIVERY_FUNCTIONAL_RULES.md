@@ -107,7 +107,7 @@ Les règles doivent être configurables et traçables par contrat. Chaque calcul
 2. La mission devient visible dans l'espace de la société de livraison.
 3. Le livreur ouvre la mission et valide le picking lors de la prise en charge physique auprès de la coopérative.
 4. Après remise effective au client, il valide delivered et renseigne le montant COD effectivement encaissé.
-5. Les actions, dates, heures et acteurs sont historisés. Delivery publie les faits ; Orders actualise le suivi commercial via ses contrats publics et notifie le client.
+5. Les actions, dates, heures et acteurs sont historisés par Delivery. Delivery demande à Orders, via son contrat public, d'actualiser le suivi commercial ; Orders conserve l'historique de la sous-commande et notifie le client.
 6. Le client règle le total des articles et de la livraison à la société de livraison.
 
 ### 4.3 Reçu global de paiement COD — choix B validé
@@ -126,7 +126,7 @@ Les règles antérieures de sélection entre plusieurs sociétés, de délai de 
 - Reçu COD global immuable par commande parent : document, émission idempotente et accès client (à livrer dans l'intégration Finance).
 - Matrice des preuves photographiques, retours physiques, contrôles produit par produit et litiges Delivery (à livrer après validation de leurs règles techniques).
 - Critère de départage si plusieurs sociétés éligibles proposent exactement le même tarif.
-- Règles en cas d'échec de collecte, de livraison, de refus du colis ou d'encaissement incomplet.
+- Règles de rapprochement et de traitement des écarts entre le montant COD attendu et le montant réellement encaissé (le workflow conserve les deux montants sans bloquer la confirmation physique de livraison).
 - Définition précise des pièces justificatives et du rapprochement des transferts financiers.
 - Gestion des écarts, litiges, remboursements et retours dans le circuit de paiement.
 - Paramètres contractuels détaillés : devise, assiette, tranches, arrondis, taxes, plafonds/planchers, dates d'effet, échéances et traitement des commandes en cours lors d'un changement de contrat.
