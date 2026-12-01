@@ -104,6 +104,8 @@
         <a href="{{ route('storefront.products.index') }}">Boutique</a>
         <a href="{{ route('sales.cart.page') }}">Mon panier</a>
         <a href="{{ route('customer.orders.index') }}">Mes commandes</a>
+        <a href="{{ route('customer.finance.invoices.index') }}">Mes factures</a>
+        <a href="{{ route('customer.finance.receipts.index') }}">Mes reçus</a>
         <a href="{{ route('customer.dashboard') }}">Mon espace</a>
         <a class="customer-profile-link" href="{{ route('customer.profile.edit') }}">
             @if ($customerAvatar)
