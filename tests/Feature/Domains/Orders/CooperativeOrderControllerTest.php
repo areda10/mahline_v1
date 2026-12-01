@@ -495,6 +495,12 @@ final class CooperativeOrderControllerTest extends TestCase
             ->get(route('delivery.missions.index'))
             ->assertNotFound();
 
+        $this->actingAs($carrierUser)
+            ->get(route('delivery.missions.show', $mission))
+            ->assertOk()
+            ->assertSee($order->reference)
+            ->assertSee('Montant COD à encaisser');
+
         $service = app(DeliveryMissionService::class);
         $service->markPicked($mission, (string) $carrierUser->getKey());
 
@@ -506,6 +512,11 @@ final class CooperativeOrderControllerTest extends TestCase
             'to_status' => CooperativeOrderStatus::SHIPPED->value,
             'actor_role' => 'delivery_carrier',
         ]);
+
+        $this->actingAs($carrierUser)
+            ->post(route('delivery.missions.delivered', $mission), ['collected_amount' => '0.01'])
+            ->assertSessionHasErrors('collected_amount');
+        $this->assertSame('picking', $mission->fresh()->status);
 
         $service->markDelivered($mission->fresh(), (string) $carrierUser->getKey(), (string) $suborder->grand_total);
 
