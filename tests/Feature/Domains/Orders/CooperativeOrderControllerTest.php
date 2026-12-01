@@ -458,6 +458,7 @@ final class CooperativeOrderControllerTest extends TestCase
         $carrier = DeliveryCarrier::query()->create([
             'name' => 'Transporteur MAHLINE',
             'user_id' => (string) $carrierUser->getKey(),
+            'contact_email' => $carrierUser->email,
             'is_global' => true,
             'is_active' => true,
         ]);
@@ -469,7 +470,11 @@ final class CooperativeOrderControllerTest extends TestCase
             'confirmed_at' => now(),
         ])->save();
 
-        app(CreateDeliveryMission::class)->handle(new CooperativeOrderReadyForShipment($suborder));
+        app(CreateDeliveryMission::class)->handle(new CooperativeOrderReadyForShipment(
+            (string) $suborder->getKey(),
+            CooperativeOrderStatus::READY_FOR_SHIPMENT->value,
+            (string) $suborder->grand_total,
+        ));
 
         $mission = DeliveryMission::query()->where('cooperative_order_id', $suborder->getKey())->firstOrFail();
         $this->assertSame((string) $carrier->getKey(), (string) $mission->carrier_id);
