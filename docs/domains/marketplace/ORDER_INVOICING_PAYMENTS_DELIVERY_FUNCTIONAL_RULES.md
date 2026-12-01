@@ -2,7 +2,7 @@
 
  > Statut : règles métier validées ; workflow opérationnel Delivery de base implémenté sur `feature/Marketplace`, reçu COD global et intégration Finance restant à livrer.
 >
-> Périmètre : règles métier de référence. Ce document ne constitue pas une autorisation d'implémenter les migrations ou le code avant audit technique et validation des écarts.
+ > Périmètre : règles métier de référence. Le code est implémenté progressivement après audit technique ; les éléments restant à livrer sont explicitement indiqués.
 
 ## 1. Notifications client
 
@@ -131,7 +131,7 @@ Les règles antérieures de sélection entre plusieurs sociétés, de délai de 
 - Paramètres contractuels détaillés : devise, assiette, tranches, arrondis, taxes, plafonds/planchers, dates d'effet, échéances et traitement des commandes en cours lors d'un changement de contrat.
 
 ## 6. Consigne de mise en œuvre
-Ce document consigne les décisions fonctionnelles validées. Avant toute migration ou implémentation :
+Ce document consigne les décisions fonctionnelles validées et l'état d'implémentation. Pour les chantiers restants :
 - auditer l'architecture, les modèles, relations, routes, policies, services, interfaces et tests existants ;
 - identifier les écarts et les dépendances avec Identity, Cooperatives, Products, Orders, Inventory, Media, Invoicing et les futurs domaines Payments/Delivery ;
 - faire valider les règles encore ouvertes ;
@@ -140,4 +140,4 @@ Ce document consigne les décisions fonctionnelles validées. Avant toute migrat
 
 ## 7. Spécification Delivery consolidée (20 novembre 2026)
 
-Les règles Delivery déjà validées dans ce document et dans le registre fonctionnel sont consolidées dans `DELIVERY_V1_SPECIFICATION.md`. Ce document complémentaire distingue les règles validées des points encore ouverts, notamment le départage tarifaire, les critères d'éligibilité, les cas d'échec, la matrice de preuves, les retours et FR-014. Il ne remplace pas le registre de décisions `FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md` et n'autorise aucune implémentation avant audit technique et arbitrage des bloqueurs.
+Les règles Delivery déjà validées dans ce document et dans le registre fonctionnel sont consolidées dans `DELIVERY_V1_SPECIFICATION.md`. Les chantiers non encore implémentés comprennent notamment les preuves photographiques, les retours, les litiges et le reçu COD global. Ce document ne remplace pas le registre de décisions `FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md`.
