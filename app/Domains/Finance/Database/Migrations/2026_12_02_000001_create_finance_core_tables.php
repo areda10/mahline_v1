@@ -50,13 +50,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('finance_invoice_email_dispatches', function (Blueprint $table): void {
-            $table->ulidPrimary();
-            $table->ulid('invoice_id')->unique();
-            $table->timestamp('queued_at');
-            $table->timestamps();
-        });
-
         Schema::create('finance_cod_receipts', function (Blueprint $table): void {
             $table->ulidPrimary();
             $table->ulid('order_id')->index();
@@ -90,7 +83,6 @@ return new class extends Migration
     {
         Schema::dropIfExists('finance_cod_receipt_allocations');
         Schema::dropIfExists('finance_cod_receipts');
-        Schema::dropIfExists('finance_invoice_email_dispatches');
         Schema::dropIfExists('finance_invoice_lines');
         Schema::dropIfExists('finance_invoices');
         Schema::dropIfExists('finance_invoice_sequences');
