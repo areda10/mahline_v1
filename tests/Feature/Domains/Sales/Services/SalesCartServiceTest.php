@@ -51,21 +51,27 @@ final class SalesCartServiceTest extends TestCase
         $this->assertSame($first->getKey(), $second->getKey());
     }
 
-    public function test_quantity_supports_exactly_three_decimal_places(): void
+    public function test_cart_quantity_must_be_a_positive_integer(): void
     {
         [$product] = $this->product();
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) Str::ulid());
 
-        $item = $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '0.125', 1);
-
-        $this->assertSame('0.125', $item->quantity);
+        $item = $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '2', 1);
+        $this->assertSame('2.000', $item->quantity);
 
         try {
-            $manager->changeQuantity((string) $cart->getKey(), (string) $item->getKey(), '0.0001', 2);
-            $this->fail('A quantity with more than three decimal places must be rejected.');
+            $manager->changeQuantity((string) $cart->getKey(), (string) $item->getKey(), '2.5', 2);
+            $this->fail('A fractional cart quantity must be rejected.');
         } catch (ValidationException) {
-            $this->assertSame('0.125', $item->fresh()->quantity);
+            $this->assertSame('2.000', $item->fresh()->quantity);
+        }
+
+        try {
+            $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '0.5', 2);
+            $this->fail('A fractional quantity when adding to the cart must be rejected.');
+        } catch (ValidationException) {
+            $this->assertSame('2.000', $item->fresh()->quantity);
         }
     }
 
