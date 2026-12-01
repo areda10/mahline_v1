@@ -134,8 +134,6 @@
                     <input type="hidden" name="cooperative_id" value="{{ $defaultCooperativeId }}">
                 </div>
                 <div class="field">
-                    <label>Type de stockable</label>
-                    
                 </div>
                 <div class="field">
                     <label>Produit ou variante</label>
@@ -225,7 +223,6 @@
                                 <option value="{{ $option['id'] }}" data-stockable-type="{{ $option['type'] }}">{{ $option['label'] }} · {{ $option['unit_code'] }}</option>
                             @endforeach
                         </select>
-                        <input type="hidden" name="stockable_type" value="product" data-inventory-stockable-type>
                         <label>Quantité reçue</label>
                         <input name="quantity" type="text" inputmode="decimal" required>
                         <label>Type de source</label>
