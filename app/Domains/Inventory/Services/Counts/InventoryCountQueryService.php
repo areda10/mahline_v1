@@ -6,6 +6,8 @@ namespace App\Domains\Inventory\Services\Counts;
 
 use App\Core\Foundation\Services\BaseService;
 use App\Domains\Inventory\Models\InventoryCountSession;
+use App\Domains\Products\Contracts\CheckoutCatalog;
+use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
 use App\Shared\DTOs\ActorContext;
@@ -16,6 +18,8 @@ final class InventoryCountQueryService extends BaseService
     public function __construct(
         private readonly ActorContextProvider $actors,
         private readonly SuperAdminCooperativeAssignmentReader $assignments,
+        private readonly CheckoutCatalog $catalog,
+        private readonly CooperativeIdentityReference $cooperatives,
     ) {}
 
     /** @return list<array<string, mixed>> */
@@ -32,6 +36,7 @@ final class InventoryCountQueryService extends BaseService
             ->map(static fn (InventoryCountSession $session): array => [
                 'id' => (string) $session->getKey(),
                 'cooperative_id' => (string) $session->cooperative_id,
+                'cooperative_name' => $this->cooperatives->displayName((string) $session->cooperative_id) ?? 'Coopérative indisponible',
                 'status' => (string) $session->status,
                 'started_at' => $session->started_at?->toISOString(),
                 'completed_at' => $session->completed_at?->toISOString(),
@@ -58,6 +63,7 @@ final class InventoryCountQueryService extends BaseService
         return [
             'id' => (string) $session->getKey(),
             'cooperative_id' => (string) $session->cooperative_id,
+            'cooperative_name' => $this->cooperatives->displayName((string) $session->cooperative_id) ?? 'Coopérative indisponible',
             'status' => (string) $session->status,
             'started_at' => $session->started_at?->toISOString(),
             'completed_at' => $session->completed_at?->toISOString(),
@@ -68,6 +74,7 @@ final class InventoryCountQueryService extends BaseService
                     'stock_id' => (string) $item->stock_id,
                     'stockable_type' => (string) $item->stock->stockable_type,
                     'stockable_id' => (string) $item->stock->stockable_id,
+                    'stockable_name' => $this->stockableName((string) $item->stock->stockable_type, (string) $item->stock->stockable_id),
                     'unit_code' => (string) $item->stock->unit_code,
                     'status' => (string) $item->status,
                     'counted_quantity' => $item->counted_quantity === null ? null : (string) $item->counted_quantity,
@@ -89,6 +96,15 @@ final class InventoryCountQueryService extends BaseService
                 ])->all()
                 : [],
         ];
+    }
+
+    private function stockableName(string $type, string $id): string
+    {
+        $reference = $this->catalog->resolveForInventory($type, $id);
+
+        return $reference === null
+            ? 'Produit indisponible'
+            : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '');
     }
 
     private function authorize(ActorContext $actor, string $cooperativeId): void
