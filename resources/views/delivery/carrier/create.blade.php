@@ -14,7 +14,7 @@
     <div class="card">
         <h2>Transporteur configuré</h2>
         <p><strong>Société :</strong> {{ $carrier->name }}</p>
-        <p><strong>Compte de connexion :</strong> {{ $carrier->user?->email }}</p>
+        <p><strong>Compte de connexion :</strong> {{ $carrier->contact_email }}</p>
         <p><strong>État :</strong> {{ $carrier->is_active ? 'Actif' : 'Désactivé' }}</p>
         <p class="muted">Le compte transporteur se connecte depuis <a href="{{ route('authentication.login') }}">la page de connexion professionnelle</a>, avec son adresse e-mail dédiée.</p>
     </div>
