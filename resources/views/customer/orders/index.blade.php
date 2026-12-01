@@ -18,7 +18,7 @@
 @section('content')
     <section class="card">
         <h1>Historique de mes commandes</h1>
-        <p class="muted">Retrouvez vos commandes, leur état et le détail de chaque coopérative.</p>
+        <p class="muted">Chaque commande possède son propre historique. Le suivi de chaque coopérative reste séparé dans le détail de la commande.</p>
 
         <form class="orders-toolbar" method="GET" action="{{ route('customer.orders.index') }}">
             <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="80" placeholder="Référence de commande">
