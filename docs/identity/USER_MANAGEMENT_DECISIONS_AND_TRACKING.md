@@ -2576,7 +2576,7 @@ Depuis la liste `/root/back-office/users`, le `super_admin_root` dispose de l'ac
 - Un mot de passe temporaire initial est affecté : `MahlineMahline@1234`, stocké uniquement sous forme de hash.
 - `must_change_password` passe à `true` ; la première connexion est redirigée vers le formulaire obligatoire de changement de mot de passe.
 - Les invitations en attente et, pour les clients, les liens de vérification email encore ouverts sont révoqués via le contrat du domaine Customer ; les sessions Web et tokens API antérieurs sont révoqués.
-- L'ancien hash est archivé dans l'historique des cinq derniers mots de passe avant remplacement ; un événement d'audit dédié est ajouté sans journaliser le mot de passe.
+- Le mot de passe temporaire est d'abord contrôlé contre le mot de passe courant et les cinq derniers mots de passe ; l'ancien hash est ensuite archivé avant remplacement. Un événement d'audit dédié est ajouté sans journaliser le mot de passe.
 - Les comptes archivés doivent d'abord être restaurés ; les comptes supprimés logiquement ne sont pas activables par cette action.
 
 ### Liaisons vérifiées / modifiées
