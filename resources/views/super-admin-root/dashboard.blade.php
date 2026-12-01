@@ -6,6 +6,7 @@
     <div class="page-header">
         <div><h1>Tableau de bord</h1><p class="muted">Vue globale de la plateforme MAHLINE</p></div>
         <div class="actions">
+            <a class="button" href="{{ route('root.backoffice.dashboard.orders') }}">Commandes</a>
             <a class="button" href="{{ route('root.backoffice.cooperatives.index') }}">Gérer les coopératives</a>
             <a class="button button-secondary" href="{{ route('root.backoffice.users.index') }}">Gérer les utilisateurs</a>
             <a class="button button-secondary" href="{{ route('root.backoffice.categories.index') }}">Catégories globales</a>
