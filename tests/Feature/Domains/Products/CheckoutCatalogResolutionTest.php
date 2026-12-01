@@ -46,20 +46,18 @@ final class CheckoutCatalogResolutionTest extends TestCase
         $options = app(CheckoutCatalog::class)->inventoryOptionsForCooperative((string) $cooperative->getKey());
 
         $this->assertSame([
+            [
                 'id' => (string) $variantProduct->activeVariants()->firstOrFail()->getKey(),
                 'type' => 'variant',
                 'label' => 'Huile d’olive · Bouteille 1 L',
                 'unit_code' => 'kg',
             ],
+            [
                 'id' => (string) $simpleProduct->getKey(),
                 'type' => 'product',
                 'label' => 'Miel de montagne',
                 'unit_code' => 'kg',
             ],
-            [
-
-            [
-
         ], $options);
     }
 
