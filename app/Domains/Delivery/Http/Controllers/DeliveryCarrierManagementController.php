@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Delivery\Http\Controllers;
 
 use App\Domains\Delivery\Models\DeliveryCarrier;
+use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
@@ -39,7 +40,7 @@ final class DeliveryCarrierManagementController
             ]);
         }
 
-        DB::transaction(function () use ($data): void {
+        DB::transaction(function () use ($data, $request): void {
             $role = Role::query()->where('slug', 'delivery_carrier')->where('is_active', true)->firstOrFail();
 
             $user = User::query()->create([
@@ -61,11 +62,15 @@ final class DeliveryCarrierManagementController
 
             $user->roles()->sync([$role->getKey()]);
 
-            DeliveryCarrier::query()->create([
+            $carrier = DeliveryCarrier::query()->create([
                 'name' => $data['name'],
                 'user_id' => (string) $user->getKey(),
                 'is_global' => true,
                 'is_active' => true,
+            ]);
+
+            DeliveryMission::query()->whereNull('carrier_id')->update([
+                'carrier_id' => (string) $carrier->getKey(),
             ]);
         }, 3);
 
