@@ -1,6 +1,6 @@
 # MAHLINE V1 — Règles fonctionnelles Commandes, Facturation, Paiements et Livraison
 
-> Statut : Delivery de base et socle Finance (factures, reçus COD et consultations) implémentés sur `feature/Marketplace` ; PDF archivé, email, contrats et rapprochements restent à livrer.
+> Statut : Delivery de base et socle Finance (factures, reçus COD, consultations, téléchargement PDF et mise en file email) implémentés sur `feature/Marketplace` ; archivage Media, suivi email, contrats et rapprochements restent à livrer.
 >
 > Périmètre : règles métier de référence. Le code est implémenté progressivement après audit technique ; les éléments restant à livrer sont explicitement indiqués.
 
@@ -45,9 +45,9 @@ Canaux validés : notification dans l'espace MAHLINE et email. Les SMS sont hors
 - Total général, devise et conditions de paiement.
 
 ### 2.4 PDF et accès
-- Génération automatique du PDF à l'émission.
-- Conservation du PDF dans MAHLINE.
-- Le PDF d'une facture émise est conservé et ne peut pas être remplacé par une version modifiée.
+- Le PDF est généré à la demande depuis le snapshot immuable et téléchargeable dans les espaces client et back-office, selon les mêmes autorisations que la facture.
+- À l'émission, le PDF est joint à un email automatiquement mis en file vers l'adresse du compte client.
+- Une clé unique par facture empêche les doublons de mise en file de l'envoi initial. L'archivage privé Media, le suivi de livraison/rebonds et le renvoi manuel restent à implémenter.
 - Le client consulte et télécharge ses propres factures.
 - Le `cooperative_admin` consulte les factures de sa coopérative.
 - Le `super_admin` consulte les factures des coopératives qui lui sont assignées.
