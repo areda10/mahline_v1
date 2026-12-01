@@ -4,7 +4,7 @@
 - **Version :** 0.1 — consolidation initiale
 - **Date :** 1 décembre 2026
 - **Branche :** `feature/Marketplace`
-- **Statut :** socle d'émission factures/reçus COD et consultation implémenté ; encaissement COD exact contrôlé par Delivery et Finance ; PDF/archivage, fiscalité, contrats et règlements restent à terminer.
+- **Statut :** socle d'émission factures/reçus COD, téléchargement PDF et mise en file email implémenté ; encaissement COD exact contrôlé par Delivery et Finance ; archivage Media, suivi de livraison email, fiscalité, contrats et règlements restent à terminer.
 - **Référence :** `ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md` et `FOUR_DOMAINS_TECHNICAL_DESIGN.md`.
 
 ## 1. Responsabilité et frontières
@@ -31,8 +31,9 @@ Finance ne possède ni commandes/statuts commerciaux (Orders), ni missions et ex
 - Un numéro attribué n'est jamais réutilisé.
 - Numérotation documentée : `FAC-AAAA-NNNNNN`, compteur annuel par coopérative.
 - Contenu minimal : coopérative, client, numéro/date, commande, produits/variantes, quantités/unités, prix, fiscalité applicable, livraison, total, devise et conditions de paiement.
-- Le PDF est généré à l'émission, conservé dans MAHLINE, non remplaçable et envoyé au client par email.
-- La date, le destinataire et le résultat de chaque tentative d'envoi sont conservés ; les échecs sont retentables sans réémettre la facture.
+- Un PDF est rendu à partir du snapshot immuable de la facture et peut être téléchargé depuis les espaces client et back-office, avec les mêmes contrôles d'accès que la facture.
+- À l'émission, le PDF est joint à un email mis en file vers l'adresse du compte client. Une clé unique par facture empêche de mettre plusieurs fois le même envoi initial en file.
+- Le PDF n'est pas encore archivé dans Media ; l'état de livraison SMTP, les rebonds et le renvoi manuel restent à implémenter. La facture reste consultable et son PDF peut être regénéré depuis son snapshot.
 
 **Décision validée :** une facture par sous-commande coopérative. La numérotation annuelle est indépendante par coopérative (`FAC-AAAA-NNNNNN`). La commande parent sert uniquement au regroupement de consultation côté client ; elle ne porte pas une facture consolidée.
 
