@@ -669,14 +669,14 @@ final class ProductService implements CheckoutCatalog
         $options = [];
 
         $products = Product::query()
-            ->with(['unit', 'activeVariants.unit'])
+            ->with(['unit', 'activeVariants.unit', 'variants' => static fn ($query) => $query->withTrashed()->select('id', 'product_id')])
             ->where('cooperative_id', $cooperativeId)
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
 
         foreach ($products as $product) {
-            if ($product->unit !== null && $product->activeVariants->isEmpty()) {
+            if ($product->unit !== null && $product->variants->isEmpty()) {
                 $options[] = [
                     'id' => (string) $product->getKey(),
                     'type' => 'product',
