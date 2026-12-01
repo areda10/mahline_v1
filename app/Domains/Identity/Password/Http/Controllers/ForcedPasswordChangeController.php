@@ -160,6 +160,10 @@ final class ForcedPasswordChangeController
             return redirect()->route('root.backoffice.dashboard');
         }
 
+        if ($user->hasRole('delivery_carrier')) {
+            return redirect()->route('delivery.missions.index');
+        }
+
         if ($user->hasRole('user')) {
             return redirect()->route('user.dashboard');
         }
