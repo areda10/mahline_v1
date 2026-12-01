@@ -96,6 +96,59 @@ final class CustomerOrderHistoryTest extends TestCase
             ->assertDontSee($suborder->reference);
     }
 
+    public function test_customer_history_is_isolated_per_order_even_for_the_same_cooperative(): void
+    {
+        $customer = $this->customer();
+        $firstOrder = $this->order($customer, OrderStatus::CONFIRMED, 'MH-ISOLATED-001');
+        $secondOrder = $this->order($customer, OrderStatus::CONFIRMED, 'MH-ISOLATED-002');
+
+        $firstSuborder = $firstOrder->cooperativeOrders()->firstOrFail();
+        $secondSuborder = $secondOrder->cooperativeOrders()->firstOrFail();
+
+        // Both purchases come from the same cooperative, but each keeps its
+        // own suborder and status history.
+        $secondSuborder->forceFill([
+            'cooperative_id' => $firstSuborder->cooperative_id,
+        ])->save();
+
+        OrderStatusHistory::query()->create([
+            'subject_type' => 'cooperative_order',
+            'subject_id' => (string) $firstSuborder->getKey(),
+            'from_status' => CooperativeOrderStatus::CONFIRMED->value,
+            'to_status' => CooperativeOrderStatus::PREPARING->value,
+            'actor_id' => (string) $customer->getKey(),
+            'actor_role' => 'user',
+            'reason' => 'Historique propre à la première commande.',
+            'metadata' => null,
+            'occurred_at' => now()->subMinute(),
+        ]);
+
+        OrderStatusHistory::query()->create([
+            'subject_type' => 'cooperative_order',
+            'subject_id' => (string) $secondSuborder->getKey(),
+            'from_status' => CooperativeOrderStatus::CONFIRMED->value,
+            'to_status' => CooperativeOrderStatus::READY_FOR_SHIPMENT->value,
+            'actor_id' => (string) $customer->getKey(),
+            'actor_role' => 'user',
+            'reason' => 'Historique propre à la deuxième commande.',
+            'metadata' => null,
+            'occurred_at' => now(),
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('customer.orders.show', $firstOrder))
+            ->assertOk()
+            ->assertSee('Historique propre à la première commande.')
+            ->assertDontSee('Historique propre à la deuxième commande.')
+            ->assertDontSee($secondOrder->reference);
+
+        $this->get(route('customer.orders.show', $secondOrder))
+            ->assertOk()
+            ->assertSee('Historique propre à la deuxième commande.')
+            ->assertDontSee('Historique propre à la première commande.')
+            ->assertDontSee($firstOrder->reference);
+    }
+
     public function test_customer_cannot_view_another_customers_order(): void
     {
         $customer = $this->customer();
