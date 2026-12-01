@@ -10,8 +10,8 @@
     <p class="shop-muted" style="max-width:650px;margin:0">Découvrez des produits proposés par des coopératives marocaines. Parcourez librement la boutique, comparez les offres et ajoutez vos produits au panier sans créer de compte.</p>
 </section>
 
-<form method="GET" action="{{ route('storefront.products.index') }}" class="shop-card" style="padding:18px;margin-bottom:24px">
-    <div style="display:grid;grid-template-columns:2fr repeat(4,minmax(120px,1fr));gap:12px;align-items:end">
+<form method="GET" action="{{ route('storefront.products.index') }}" class="shop-card shop-filters" style="padding:18px;margin-bottom:24px">
+    <div class="shop-filter-grid">
         <div>
             <label class="shop-label" for="q">Recherche</label>
             <input class="shop-input" id="q" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Produit, description, coopérative…">
@@ -43,8 +43,8 @@
             <input class="shop-input" id="max_price" name="max_price" type="number" min="0" step="0.01" value="{{ $filters['max_price'] ?? '' }}">
         </div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px">
-        <div style="display:flex;align-items:center;gap:9px">
+    <div class="shop-filter-footer">
+        <div class="shop-sort-control">
             <label class="shop-label" for="sort" style="margin:0">Trier par</label>
             <select class="shop-input" id="sort" name="sort" style="width:auto;min-width:170px">
                 <option value="newest" @selected(($filters['sort'] ?? 'newest') === 'newest')>Plus récents</option>
@@ -53,7 +53,7 @@
                 <option value="name" @selected(($filters['sort'] ?? '') === 'name')>Nom A à Z</option>
             </select>
         </div>
-        <div style="display:flex;gap:8px">
+        <div class="shop-filter-actions">
             <a class="shop-button shop-button-secondary" href="{{ route('storefront.products.index') }}">Réinitialiser</a>
             <button class="shop-button" type="submit">Appliquer les filtres</button>
         </div>
