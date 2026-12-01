@@ -4,7 +4,7 @@
 - **Version :** 0.1 — consolidation initiale
 - **Date :** 1 décembre 2026
 - **Branche :** `feature/Marketplace`
-- **Statut :** facture par sous-commande et reçus COD partiels/final validés ; encaissement COD exact validé et contrôlé dans Delivery ; fiscalité et autres opérations Finance à concevoir.
+- **Statut :** socle d'émission factures/reçus COD et consultation implémenté ; encaissement COD exact contrôlé par Delivery et Finance ; PDF/archivage, fiscalité, contrats et règlements restent à terminer.
 - **Référence :** `ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md` et `FOUR_DOMAINS_TECHNICAL_DESIGN.md`.
 
 ## 1. Responsabilité et frontières
@@ -126,14 +126,14 @@ Policies Finance séparées pour Invoice, PartnerContract, PaymentCollection, Re
 
 ## 8. Décisions restant à arbitrer
 
-1. Facture unique par commande globale ou facture par sous-commande coopérative.
+1. Facturation : décision validée — une facture par sous-commande coopérative (implémentation de base réalisée).
 2. Régime fiscal, taux, HT/TTC, arrondis et règles d'application.
 3. Règles précises de traitement des transferts incomplets, écarts, contestations et preuves.
 4. Cycle de remboursement et lien avec retours physiques Delivery/Inventory.
 5. Définition des contrats en vigueur lorsqu'une version change avec des commandes déjà engagées.
-6. Règle d'émission du reçu COD global lorsqu'une commande parent comporte plusieurs sous-commandes livrées à des moments différents : attendre la livraison de toutes les sous-commandes ou autoriser des reçus partiels référencés.
+6. Reçus COD : décision validée — reçus partiels par sous-commande livrée, puis reçu final consolidé à la dernière livraison (implémentation de base réalisée).
 7. Procédure opérationnelle de gestion d'un incident empêchant l'encaissement exact (sans valider une collecte COD avec écart).
 
 Décision reçus COD : reçus partiels par sous-commande livrée/encaissée, puis reçu final consolidé à la dernière livraison. Les reçus partiels restent immuables et sont conservés avec le reçu final.
 
-La règle d'encaissement COD exact est implémentée dans Delivery. Le domaine Finance (factures, reçus, numérotation, consultations et écritures) reste à implémenter ; la fiscalité reste à arbitrer.
+Le socle Finance implémente les factures par sous-commande, la numérotation annuelle par coopérative, les reçus COD partiels/final et la consultation client/back-office. Les PDF archivés via Media, emails, contrats, commissions, transferts, reversements, remboursements et ledger restent à terminer ; la fiscalité reste à arbitrer.
