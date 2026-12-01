@@ -25,7 +25,7 @@ return new class extends Migration
             $table->ulid('cooperative_order_id')->unique();
             $table->ulid('cooperative_id')->index();
             $table->ulid('customer_id')->index();
-            $table->string('number', 32)->unique();
+            $table->string('number', 32);
             $table->string('currency', 3)->default('MAD');
             $table->string('status', 20)->default('issued');
             $table->decimal('items_subtotal', 14, 2);
@@ -35,7 +35,7 @@ return new class extends Migration
             $table->timestamp('issued_at');
             $table->timestamps();
             $table->index(['customer_id', 'order_id']);
-            $table->index(['cooperative_id', 'issued_at']);
+            $table->index(['cooperative_id', 'issued_at']);\n            $table->unique(['cooperative_id', 'number'], 'finance_invoice_cooperative_number_unique');
         });
 
         Schema::create('finance_invoice_lines', function (Blueprint $table): void {
