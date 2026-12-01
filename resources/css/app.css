@@ -712,3 +712,81 @@ html[dir="rtl"] .submit-button:hover svg {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+/* =========================================================
+   MAHLINE — Responsive form controls (all application areas)
+   ========================================================= */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+select, textarea) {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+:where(input, select, textarea, button) {
+    font: inherit;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    min-height: 42px;
+}
+:where(textarea) {
+    min-height: 110px;
+    resize: vertical;
+}
+:where(form, fieldset, .field, .form-field, .form-group, .form-grid, .form-row) {
+    min-width: 0;
+    max-width: 100%;
+}
+:where(.form-grid, .form-row) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+:where(input[type="checkbox"], input[type="radio"]) {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    accent-color: #176b57;
+}
+:where(label) {
+    overflow-wrap: anywhere;
+}
+:where(button, input[type="submit"], input[type="button"], input[type="reset"]) {
+    max-width: 100%;
+    min-height: 42px;
+}
+:where(input[type="file"]) {
+    display: block;
+    max-width: 100%;
+    min-height: auto;
+    padding: 8px;
+}
+@media (max-width: 640px) {
+    :where(.form-grid, .form-row) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+    :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+        min-height: 46px;
+        font-size: 16px;
+    }
+    :where(textarea) { min-height: 120px; }
+    :where(input[type="checkbox"], input[type="radio"]) {
+        width: 20px;
+        height: 20px;
+    }
+    :where(.form-actions, .actions, .form-buttons) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    :where(.form-actions button, .form-actions .button, .form-buttons button, .form-buttons .button) {
+        min-height: 44px;
+    }
+}
+@media (max-width: 380px) {
+    :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+        padding-inline: 10px;
+    }
+}
