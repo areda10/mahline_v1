@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Delivery\\Listeners;
+namespace App\Domains\Delivery\Listeners;
 
-use App\\Domains\\Delivery\\Models\\DeliveryCarrier;
-use App\\Domains\\Delivery\\Models\\DeliveryMission;
-use App\\Domains\\Orders\\Events\\CooperativeOrderReadyForShipment;
+use App\Domains\Delivery\Models\DeliveryCarrier;
+use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Orders\Events\CooperativeOrderReadyForShipment;
 
 final class CreateDeliveryMission
 {
