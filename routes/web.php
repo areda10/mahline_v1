@@ -8,6 +8,7 @@ use App\Domains\Dashboard\Http\Controllers\BackOfficeDashboardController;
 use App\Domains\Dashboard\Http\Controllers\UserDashboardController;
 use App\Domains\Delivery\Http\Controllers\DeliveryCarrierManagementController;
 use App\Domains\Delivery\Http\Controllers\DeliveryMissionController;
+use App\Domains\Finance\Http\Controllers\FinanceDocumentController;
 use App\Domains\Identity\Authentication\Http\Controllers\ApiTokenManagementController;
 use App\Domains\Identity\Authentication\Http\Controllers\AuthenticationController;
 use App\Domains\Identity\Authentication\Http\Controllers\AuthenticationLockoutController;
@@ -1045,3 +1046,28 @@ Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super
             ->middleware('throttle:5,1')
             ->name('delivery-carrier.store');
     });
+
+
+/*
+|--------------------------------------------------------------------------
+| Finance documents
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:customer', EnsureCustomerAccount::class])
+    ->prefix('customer/finance')
+    ->name('customer.finance.')
+    ->group(function (): void {
+        Route::get('/invoices', [FinanceDocumentController::class, 'invoices'])->name('invoices.index');
+        Route::get('/invoices/{invoiceId}', [FinanceDocumentController::class, 'invoice'])->whereUlid('invoiceId')->name('invoices.show');
+        Route::get('/receipts', [FinanceDocumentController::class, 'receipts'])->name('receipts.index');
+        Route::get('/receipts/{receiptId}', [FinanceDocumentController::class, 'receipt'])->whereUlid('receiptId')->name('receipts.show');
+    });
+
+Route::middleware([
+    'auth',
+    EnsureActiveAuthenticationSession::class,
+    'role:super_admin_root,super_admin,cooperative_admin',
+])->prefix('backoffice/finance')->name('backoffice.finance.')->group(function (): void {
+    Route::get('/invoices', [FinanceDocumentController::class, 'invoices'])->name('invoices.index');
+    Route::get('/invoices/{invoiceId}', [FinanceDocumentController::class, 'invoice'])->whereUlid('invoiceId')->name('invoices.show');
+});
