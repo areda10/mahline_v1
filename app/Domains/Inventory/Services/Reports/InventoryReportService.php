@@ -91,7 +91,12 @@ final class InventoryReportService extends BaseService
                 ->with('stock')
                 ->latest('occurred_at')
                 ->limit(5000)
-                ->get();
+                ->get()
+                ->each(function (InventoryMovement $movement): void {
+                    $movement->setAttribute('stockable_name', $movement->stock === null
+                        ? 'Produit indisponible'
+                        : $this->stockableName((string) $movement->stock->stockable_type, (string) $movement->stock->stockable_id));
+                });
             $stockIds = InventoryStock::query()->where('cooperative_id', $cooperativeId)->pluck('id');
             $data['alerts'] = InventoryAlertEpisode::query()
                 ->whereIn('stock_id', $stockIds)
@@ -103,12 +108,25 @@ final class InventoryReportService extends BaseService
                 ->where('cooperative_id', $cooperativeId)
                 ->latest('started_at')
                 ->limit(100)
-                ->get();
+                ->get()
+                ->each(function (InventoryCountSession $session): void {
+                    foreach ($session->items as $item) {
+                        $item->setAttribute('stockable_name', $item->stock === null
+                            ? 'Produit indisponible'
+                            : $this->stockableName((string) $item->stock->stockable_type, (string) $item->stock->stockable_id));
+                    }
+                });
             $data['quarantines'] = InventoryQuarantine::query()
+                ->with('stock')
                 ->where('cooperative_id', $cooperativeId)
                 ->latest('received_at')
                 ->limit(1000)
-                ->get();
+                ->get()
+                ->each(function (InventoryQuarantine $quarantine): void {
+                    $quarantine->setAttribute('stockable_name', $quarantine->stock === null
+                        ? 'Produit indisponible'
+                        : $this->stockableName((string) $quarantine->stock->stockable_type, (string) $quarantine->stock->stockable_id));
+                });
         }
 
         $options = new Options;
