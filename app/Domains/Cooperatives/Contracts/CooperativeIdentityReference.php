@@ -8,6 +8,8 @@ interface CooperativeIdentityReference
 {
     public function existsNotDeleted(string $cooperativeId): bool;
 
+    public function displayName(string $cooperativeId): ?string;
+
     /**
      * Lock a non-deleted cooperative row for the duration of the caller's transaction.
      */
