@@ -32,8 +32,8 @@ final class DeliveryMissionService
                 ]);
             }
 
-            $expected = (int) round(((float) $locked->cod_expected_amount) * 100);
-            $collected = (int) round(((float) $collectedAmount) * 100);
+            $expected = $this->amountInMinorUnits((string) $locked->cod_expected_amount);
+            $collected = $this->amountInMinorUnits($collectedAmount);
 
             if ($collected !== $expected) {
                 throw ValidationException::withMessages([
@@ -98,6 +98,19 @@ final class DeliveryMissionService
 
             return $locked->refresh();
         }, 3);
+    }
+
+    private function amountInMinorUnits(string $amount): int
+    {
+        if (! preg_match('/^\\d{1,12}(?:\\.\\d{1,2})?$/', trim($amount))) {
+            throw ValidationException::withMessages([
+                'collected_amount' => ['Le montant doit être exprimé en MAD avec deux décimales maximum.'],
+            ]);
+        }
+
+        [$whole, $fraction] = array_pad(explode('.', trim($amount), 2), 2, '');
+
+        return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0');
     }
 
     private function authorizeCarrier(DeliveryMission $mission, User $actor): void
