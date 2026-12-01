@@ -59,8 +59,7 @@ final class DeliveryMissionService
                 'occurred_at' => now(),
             ]);
 
-            $suborder = $locked->cooperativeOrder()->firstOrFail();
-            $this->orderStatusUpdater->markDelivered($suborder, $actor);
+            $this->orderStatusUpdater->markDelivered((string) $locked->cooperative_order_id, $actor);
 
             return $locked->refresh();
         }, 3);
@@ -92,8 +91,7 @@ final class DeliveryMissionService
             ]);
 
             if ($to === 'picking') {
-                $suborder = $locked->cooperativeOrder()->firstOrFail();
-                $this->orderStatusUpdater->markShipped($suborder, $actor);
+                $this->orderStatusUpdater->markShipped((string) $locked->cooperative_order_id, $actor);
             }
 
             return $locked->refresh();
