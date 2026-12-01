@@ -8,6 +8,7 @@ use App\Domains\Audit\Contracts\AuditWriter;
 use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
 use App\Domains\Identity\Authentication\Services\ApiTokenService;
 use App\Domains\Identity\Authentication\Services\SessionService;
+use App\Domains\Identity\Customer\Contracts\CustomerEmailVerificationManager;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Authorization\Models\SuperAdminCooperative;
 use App\Domains\Identity\Enums\UserStatus;
@@ -39,6 +40,7 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
         private readonly UserAddressLifecycleManager $addresses,
         private readonly CooperativeIdentityReference $cooperatives,
         private readonly PasswordHistoryManager $passwordHistory,
+        private readonly CustomerEmailVerificationManager $customerEmailVerifications,
     ) {}
 
     /**
@@ -577,6 +579,9 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             );
 
             $this->revokePendingInvitations($lockedTarget);
+            if ($lockedTarget->roles()->where('roles.slug', 'customer')->exists()) {
+                $this->customerEmailVerifications->revokePendingVerifications($lockedTarget);
+            }
             $this->revokeAccessCredentials(
                 actor: $actor,
                 target: $lockedTarget,
