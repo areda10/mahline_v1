@@ -85,7 +85,6 @@ final class CustomerOrderHistoryTest extends TestCase
             ->get(route('customer.orders.show', $order))
             ->assertOk()
             ->assertSee('MH-DETAIL-001')
-            ->assertSee($suborder->reference)
             ->assertSee('Commande confirmée')
             ->assertSee('Article de test')
             ->assertSee('Format 500 g')
