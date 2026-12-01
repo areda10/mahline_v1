@@ -120,11 +120,22 @@ final class CooperativeOrderControllerTest extends TestCase
             ->assertSee($orderA->cooperativeOrders->firstOrFail()->reference)
             ->assertDontSee($orderB->cooperativeOrders->firstOrFail()->reference);
 
+        $rootSuborderA = $orderA->cooperativeOrders->firstOrFail();
+        $rootSuborderB = $orderB->cooperativeOrders->firstOrFail();
+
         $this->actingAs($root)
             ->get(route('root.backoffice.orders.cooperative.index'))
             ->assertOk()
-            ->assertSee($orderA->cooperativeOrders->firstOrFail()->reference)
-            ->assertSee($orderB->cooperativeOrders->firstOrFail()->reference);
+            ->assertSee($rootSuborderA->reference)
+            ->assertSee(route('root.backoffice.orders.cooperative.show', $rootSuborderA), false)
+            ->assertSee($rootSuborderB->reference)
+            ->assertSee(route('root.backoffice.orders.cooperative.show', $rootSuborderB), false);
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.orders.cooperative.show', $rootSuborderA))
+            ->assertOk()
+            ->assertSee($rootSuborderA->reference)
+            ->assertSee('Articles');
     }
 
     public function test_root_can_extend_cooperative_response_deadline(): void
