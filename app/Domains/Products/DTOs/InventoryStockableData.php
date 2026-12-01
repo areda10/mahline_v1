@@ -12,5 +12,7 @@ final readonly class InventoryStockableData
         public string $stockableId,
         public string $unitCode,
         public bool $isOperational,
+        public string $productName,
+        public ?string $variantLabel,
     ) {}
 }
