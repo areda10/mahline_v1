@@ -35,7 +35,7 @@ final class EmailIssuedInvoiceToCustomer
         ]);
 
         if ($inserted === 1) {
-            Mail::to($email)->queue(new InvoiceIssuedMail($invoice));
+            Mail::to($email)->queue((new InvoiceIssuedMail($invoice))->afterCommit());
         }
     }
 }
