@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Delivery\\Services;
+namespace App\Domains\Delivery\Services;
 
-use App\\Domains\\Delivery\\Models\\DeliveryCarrier;
-use App\\Domains\\Delivery\\Models\\DeliveryMission;
-use App\\Domains\\Delivery\\Models\\DeliveryShipmentEvent;
-use App\\Domains\\Identity\\Users\\Models\\User;
-use App\\Domains\\Orders\\Enums\\CooperativeOrderStatus;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Validation\\ValidationException;
+use App\Domains\Delivery\Models\DeliveryCarrier;
+use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Delivery\Models\DeliveryShipmentEvent;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Orders\Enums\CooperativeOrderStatus;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 final class DeliveryMissionService
 {
