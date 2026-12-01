@@ -7,6 +7,8 @@ namespace App\Domains\Identity\Providers;
 use App\Domains\Cooperatives\Contracts\CooperativeMemberAccessRevoker;
 use App\Domains\Cooperatives\Events\CooperativeCreatedV1;
 use App\Domains\Identity\Authentication\Models\PersonalAccessToken;
+use App\Domains\Identity\Contracts\DeliveryCarrierAccountProvisioner;
+use App\Domains\Identity\Services\DeliveryCarrierAccountProvisioningService;
 use App\Domains\Identity\Authentication\Services\CooperativeMemberAccessRevokerService;
 use App\Domains\Identity\Authentication\Workflows\AuthenticationWorkflowHook;
 use App\Domains\Identity\Authentication\Workflows\RecordNewDeviceAuthenticationWorkflowHook;
@@ -39,6 +41,7 @@ final class IdentityServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(SuperAdminCooperativeAssignmentReader::class, SuperAdminCooperativeAssignmentReaderService::class);
+        $this->app->bind(DeliveryCarrierAccountProvisioner::class, DeliveryCarrierAccountProvisioningService::class);
         $this->app->bind(CooperativeMemberAccessRevoker::class, CooperativeMemberAccessRevokerService::class);
         $this->app->bind(UserAddressOwnerGateway::class, IdentityUserAddressOwnerGateway::class);
         $this->app->bind(ActorContextProvider::class, IdentityActorContextProvider::class);
