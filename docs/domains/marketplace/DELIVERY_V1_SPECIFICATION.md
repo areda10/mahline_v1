@@ -1,10 +1,10 @@
 # MAHLINE V1 — Spécification fonctionnelle et technique Delivery
 
 - **Domaine :** Delivery
-- **Version :** 0.1 — consolidation initiale des décisions existantes
+- **Version :** 0.2 — consolidation des décisions V1 : transporteur unique et reçu COD global
 - **Date :** 20 novembre 2026
 - **Branche :** feature/Marketplace
-- **Statut :** périmètre autonome confirmé ; plusieurs règles V1 validées ; spécification partielle, non gelée ; aucun code Delivery implémenté.
+- **Statut :** transporteur unique global, accès dédié et reçu COD global validés ; spécification partielle non gelée ; interface et workflow Delivery non implémentés.
 - **Références métier :** docs/roadmap/FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md (FR-005 à FR-009, FR-014), docs/domains/marketplace/ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md.
 - **Références architecture :** ADR-009, ADR-011, ADR-012, ADR-017 et ADR-021.
 
@@ -33,11 +33,12 @@ Delivery ne possède pas :
 
 ## 2. Périmètre V1 et règles validées
 
-### 2.1 Relation coopérative / transporteurs
-- Une coopérative peut travailler simultanément avec plusieurs sociétés de livraison.
-- Chaque commande expédiée est associée à la société qui accepte ou reçoit la mission.
-- Les contrats, tarifs, transferts et historiques sont suivis par société.
-- La sélection des sociétés éligibles, les zones desservies et les critères de qualification doivent être consultables côté serveur ; la définition complète de l'éligibilité reste à valider.
+### 2.1 Société de livraison unique
+- La V1 utilise **une seule société de livraison pour toute la plateforme MAHLINE**. Il n'existe pas de sélection concurrentielle entre plusieurs transporteurs, ni d'attribution au moins-disant.
+- Cette société est le partenaire logistique global de MAHLINE. Elle intervient pour les sous-commandes prêtes à être expédiées de toutes les coopératives.
+- Chaque mission reste rattachée à une sous-commande coopérative afin de préserver l'origine, le contenu, le tarif et l'historique logistique propres à cette expédition.
+- Les tarifs, contrats, transferts et historiques financiers sont suivis pour cette société unique. Les tarifs réels doivent être fournis/validés ; aucune grille ne doit être inventée.
+- L'administration de ce partenaire global et la modification de ses coordonnées/contrat relèvent du périmètre administratif autorisé, pas du compte opérationnel transporteur.
 
 ### 2.2 Tarification par trajet — FR-005
 - Les tarifs sont établis selon le trajet entre la ville de départ et la ville de destination.
@@ -54,24 +55,26 @@ Delivery ne possède pas :
 - La règle est celle du premier release et peut évoluer ultérieurement ; elle ne doit pas être codée comme une contrainte architecturale immuable.
 - La manière de recalculer les frais lorsque l'une des sous-commandes est refusée/annulée ou lorsque toutes le sont reste à préciser.
 
-### 2.4 Parcours de mission et attribution transporteur — FR-008 / règles livraison
+### 2.4 Parcours de mission avec transporteur unique
 1. La coopérative prépare sa sous-commande.
-2. Lorsque la commande est prête, la coopérative la marque prête pour expédition.
-3. MAHLINE notifie les sociétés de livraison concernées/éligibles.
-4. Les sociétés éligibles disposent de **12 heures** pour accepter librement la mission.
-5. La première acceptation valide obtient l'attribution exclusive ; les autres transporteurs ne peuvent plus accepter cette mission.
-6. À l'expiration des 12 heures, si aucune acceptation valide n'a déjà obtenu la mission, MAHLINE identifie le ou les transporteurs éligibles proposant le tarif minimal. Si un seul transporteur détient ce tarif, la mission lui est attribuée automatiquement. Si plusieurs transporteurs sont exactement ex æquo au tarif minimal, seuls ces transporteurs restent candidats et **le premier qui enregistre une acceptation valide remporte la mission**. L'attribution est exclusive et atomique : une seule acceptation concurrente peut réussir ; les autres sont rejetées.
-7. Le transporteur attribué récupère physiquement la commande auprès de la coopérative et la remet au client.
-8. Le client règle le montant total au transporteur selon le mode COD V1.
+2. Elle la marque « prête à l'envoi ».
+3. Delivery crée ou active une mission rattachée à cette sous-commande pour l'unique société de livraison configurée.
+4. La société de livraison consulte ses missions dans son espace MAHLINE et ouvre chaque commande/sous-commande depuis une ligne cliquable.
+5. Le transporteur valide la prise en charge (*picking*) au moment où il récupère physiquement le colis auprès de la coopérative.
+6. Le transporteur valide « livré » (*delivered*) après remise effective au client et enregistre le montant COD effectivement encaissé.
+7. Chaque transition est horodatée, attribuée au compte transporteur et conservée dans l'historique logistique. Les faits sont transmis à Orders après commit ; Orders reste propriétaire des statuts commerciaux.
+8. Le transporteur collecte auprès du client le total dû (articles + livraison) selon le snapshot de la commande.
 
-Les notifications, acceptations, refus, attribution, motif et horodatages sont historisés. En cas d'égalité du tarif minimal après les 12 heures, le départage est effectué par la première acceptation valide parmi les transporteurs ex æquo. L'ordre d'arrivée est déterminé côté serveur et protégé contre les courses concurrentes par verrouillage/contrainte d'unicité dans la transaction d'attribution.
+La V1 ne comporte ni délai d'offres de 12 heures, ni acceptation concurrente, ni attribution automatique au tarif le moins cher. Une mission prête à l'envoi est directement visible par l'unique société configurée.
 
-### 2.5 Accès transporteur au premier release
-- Le transporteur dispose d'un accès dédié à MAHLINE pour consulter et mettre à jour les informations des seules expéditions qui lui sont attribuées.
-- Le transporteur ne doit pas voir les autres commandes, clients, coopératives ou expéditions qui ne sont pas nécessaires à ses missions.
-- La transmission automatique par API avec les systèmes transporteurs est une évolution post-release, lorsque le transporteur le permet.
-- Les mises à jour transporteur sont historisées et contrôlées avant de publier un fait logistique.
-- Le choix technique entre compte Identity avec rôle dédié, identité partenaire séparée ou mécanisme d'accès externe fédéré n'est pas encore validé ; ne pas ajouter un rôle ni une table d'identité sans décision.
+### 2.5 Accès dédié de la société de livraison
+- La société de livraison dispose d'un espace de connexion MAHLINE dédié et d'un compte opérationnel utilisant une adresse email propre à cette société.
+- Le compte est géré par Identity et lié au partenaire Carrier de Delivery ; les identifiants, sessions, vérifications d'email et politiques d'accès restent sous la responsabilité d'Identity.
+- Le compte transporteur dispose d'un rôle/permission dédié, sans droits de client, de coopérative ou d'administration générale. Le modèle exact de rattachement compte–partenaire doit respecter les conventions Identity existantes et être audité avant migration.
+- L'espace transporteur affiche uniquement les missions attribuées à la société globale : liste des missions, détails nécessaires au picking/livraison, informations client strictement nécessaires, montant COD et historique de ses propres actions.
+- Les lignes commande/sous-commande sont cliquables et ouvrent le détail autorisé.
+- Le transporteur ne voit pas les paniers, adresses secondaires, profils complets, autres données personnelles ou fonctions back-office non nécessaires à la livraison.
+- L'accès est journalisé et protégé par session active, policies, vérification d'affectation et limitation des tentatives sensibles.
 
 ### 2.6 Preuves photographiques — FR-009
 - Avant la remise initiale : la coopérative prend des photos du colis avant remise au transporteur.
@@ -123,19 +126,29 @@ Les notifications, acceptations, refus, attribution, motif et horodatages sont h
 - L'échec d'e-mail ne bloque pas la notification in-app. Les tentatives automatiques suivent 5 min, 15 min, 30 min, 1 h puis toutes les 2 h, jusqu'à 10 tentatives. Après 10 échecs, l'envoi automatique s'arrête et le super_admin_root est alerté. Il peut relancer, corriger l'adresse/le destinataire, clôturer après vérification ou faire un e-mail de test. Le test n'est considéré réussi que si la réception effective en boîte est confirmée ; sinon, vérification manuelle root avant reprise.
 - L'historique complet de ces incidents de notification est conservé ; sa consultation et son export complet sont réservés au super_admin_root et journalisés.
 
+### 2.10 Reçu global COD remis au client — décision validée
+- À la livraison, la société de livraison remet au client un **reçu global de paiement COD** rattaché à la commande parent.
+- Le reçu distingue obligatoirement : montant des articles, frais de livraison, total dû, montant effectivement encaissé, devise, référence de commande et date/heure de remise.
+- Pour une commande multi-coopératives, le reçu global consolide les montants des sous-commandes de cette même commande ; les frais de livraison restent également consultables par sous-commande dans le détail.
+- Le reçu est une preuve d'encaissement/remise et ne remplace pas la facture commerciale/fiscale émise par Finance. Les documents et écritures comptables restent la responsabilité de Finance.
+- Le reçu est immuable après émission ; une correction passe par une annulation motivée et un nouveau document référencé, sans écraser l'original.
+- Le reçu est conservé dans MAHLINE et consultable/téléchargeable par le client propriétaire. La société de livraison peut consulter les reçus de ses propres missions ; les accès back-office suivent les permissions Finance.
+- La génération du reçu et la déclaration du montant encaissé doivent être idempotentes et rapprochables avec les événements de livraison et les transferts COD.
+
 ## 3. Modèle technique candidat — non gelé
 
 Les noms et champs seront alignés sur les conventions de modèles ULID, BaseModel, traits d'audit, soft deletes et migrations du dépôt avant création :
 
-- Carrier : partenaire transporteur, état opérationnel, coordonnées et références logiques vers les comptes d'accès si validé.
-- CarrierCooperativeAgreement : relation d'éligibilité/accord coopérative–transporteur, état et période.
+- Carrier : partenaire transporteur global unique, état opérationnel, coordonnées et référence logique vers son compte Identity dédié.
+- CarrierCooperativeAgreement : non requis pour le transporteur global unique en V1 ; à réintroduire uniquement si le modèle multi-transporteurs revient dans une version ultérieure.
 - CarrierRateCard / CarrierRouteRate : version de grille, ville origine, ville destination, prix MAD, dates d'effet.
 - DeliveryQuote / DeliveryQuoteLine : périmètre d'expédition, route, transporteur/grille, prix, devise, validité, empreinte et référence de commande après conversion.
-- DeliveryMission : sous-commande cible, état logistique, fenêtre d'acceptation, méthode d'attribution et transporteur attribué.
-- CarrierOffer / CarrierAcceptance : offres/acceptations horodatées et unicité de la première acceptation.
+- DeliveryMission : sous-commande cible, état logistique, transporteur global assigné, étapes picking/delivered et horodatages.
+- CarrierOffer / CarrierAcceptance : hors périmètre V1 à un transporteur unique.
 - Shipment / ShipmentParcel : expédition par sous-commande et colis éventuels ; la granularité définitive colis/sous-commande reste à valider.
-- ShipmentEvent : journal append-only des faits de suivi.
+- ShipmentEvent : journal append-only des faits de suivi (ready, picking, delivered) et montant COD déclaré.
 - DeliveryEvidence : références Media, étape, acteur, horodatage et contrôle de complétude.
+- CodReceipt / CodReceiptLine : reçu global immuable par commande parent, ventilation articles/livraison et montant encaissé ; à concevoir avec Finance.
 - DeliveryIncident, ReturnCase, ReturnItemInspection, ProductAnomaly, DeliveryDispute, DisputeAppeal, DisputeEvidence : incidents, retours physiques, contrôles produit, litiges et contestations.
 
 Les références Orders, Inventory, Finance, Cooperatives, Localization et Media sont des IDs logiques/DTOs. Aucune relation Eloquent directe vers leurs modèles privés.
@@ -151,7 +164,7 @@ Les références Orders, Inventory, Finance, Cooperatives, Localization et Media
 
 ### 4.2 Contrats exposés par Delivery
 - DeliveryQuoteProvider : devis pour une expédition/route donnée, avec montant MAD, version de tarif, contexte, validité et empreinte.
-- CarrierEligibilityReader : sociétés de livraison éligibles pour une coopérative et une route.
+- CarrierAssignmentReader : référence de l'unique société de livraison et de ses missions assignées.
 - ShipmentAssignmentReader : attribution et statut d'affectation pour une sous-commande.
 - DeliveryEvidenceReader : statut de complétude des preuves, sans exposer les fichiers bruts sans autorisation.
 - ReturnInspectionOutcomeReader : résultat par produit d'un contrôle de retour pour orchestration Inventory/Orders.
