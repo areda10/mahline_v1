@@ -92,7 +92,33 @@ Les règles doivent être configurables et traçables par contrat. Chaque calcul
 - Le reversement est effectué après réception des fonds transférés par la société de livraison et calcul de la part contractuelle de MAHLINE.
 - Les paiements, commissions, retenues, transferts et reversements doivent être traçables et rapprochables par commande, contrat, société de livraison et coopérative.
 
-## 4. Sociétés de livraison et attribution des missions
+## 4. Société de livraison unique et attribution des missions
+
+### 4.1 Partenaire global
+- Pour la V1, MAHLINE utilise une seule société de livraison globale, commune à toutes les coopératives.
+- Chaque sous-commande prête à l'envoi génère une mission pour cette société. Aucun appel d'offres, délai d'acceptation de 12 heures ou choix du transporteur le moins cher n'est appliqué.
+- La société dispose d'un compte MAHLINE dédié, avec email de connexion propre, géré par Identity et limité à son périmètre Delivery.
+- La société voit uniquement ses missions et les informations strictement nécessaires à la prise en charge et à la remise au client.
+- La liste des missions et les lignes commande/sous-commande sont cliquables pour ouvrir le détail autorisé.
+
+### 4.2 Picking, livraison et preuve COD
+1. La coopérative valide, prépare et marque la sous-commande prête à l'envoi.
+2. La mission devient visible dans l'espace de la société de livraison.
+3. Le livreur ouvre la mission et valide le picking lors de la prise en charge physique auprès de la coopérative.
+4. Après remise effective au client, il valide delivered et renseigne le montant COD effectivement encaissé.
+5. Les actions, dates, heures et acteurs sont historisés. Delivery publie les faits ; Orders actualise le suivi commercial via son contrat public.
+6. Le client règle le total des articles et de la livraison à la société de livraison.
+
+### 4.3 Reçu global de paiement COD — choix B validé
+- La société de livraison remet un reçu global par commande parent, même lorsque la commande comprend plusieurs sous-commandes coopératives.
+- Le reçu présente séparément le montant des articles, les frais de livraison, le total dû et le montant effectivement encaissé, avec référence et date.
+- Le reçu global consolide les sous-commandes de cette commande ; les frais de chaque sous-commande restent traçables dans son détail.
+- Ce reçu prouve l'encaissement COD ; il ne remplace pas la facture commerciale/fiscale de Finance.
+- Le reçu émis est immuable et conservé dans MAHLINE. Le client consulte/télécharge uniquement ses propres reçus.
+- Finance reste propriétaire de la comptabilisation, des rapprochements, de la part transporteur et des transferts vers MAHLINE.
+
+### 4.4 Ancienne règle multi-transporteurs
+Les règles antérieures de sélection entre plusieurs sociétés, de délai de 12 heures, de première acceptation et d'attribution automatique au tarif minimal sont remplacées pour la V1 par le partenaire global unique. Elles ne doivent pas être implémentées.
 
 ### 4.1 Relations coopératives / sociétés
 - Une coopérative peut travailler simultanément avec plusieurs sociétés de livraison.
