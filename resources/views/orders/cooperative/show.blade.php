@@ -180,10 +180,10 @@
 @if($isEmployee && $suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::PREPARING)
     <div class="card">
         <h2>Préparation en cours</h2>
-        <p>Lorsque tous les articles sont préparés, indiquez que la commande est prête à être livrée.</p>
+        <p>Lorsque tous les articles sont préparés, indiquez que la commande est prête à être envoyée au client.</p>
         <form method="POST" action="{{ route($routeBase.'.ready-for-shipment', $suborder) }}">
             @csrf
-            <button class="button" type="submit">Marquer comme prête à livrer</button>
+            <button class="button" type="submit">Marquer comme prête à l’envoi</button>
         </form>
     </div>
 @endif
