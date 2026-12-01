@@ -452,7 +452,6 @@ final class CooperativeOrderControllerTest extends TestCase
 
         $customer = $this->userWithRole('customer');
         $cooperative = Cooperative::factory()->active()->create();
-        $admin = $this->userWithRole('cooperative_admin', ['cooperative_id' => $cooperative->getKey()]);
         $carrierUser = $this->userWithRole('delivery_carrier');
         $unlinkedCarrierUser = $this->userWithRole('delivery_carrier');
 
