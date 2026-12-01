@@ -24,6 +24,8 @@
         {{ $order?->delivery_address_snapshot['city'] ?? '' }},
         {{ $order?->delivery_address_snapshot['region'] ?? '' }}
     </p>
+    <p><strong>Sous-total des articles :</strong> {{ number_format((float) $suborder?->items_subtotal, 2, ',', ' ') }} MAD</p>
+    <p><strong>Frais de livraison :</strong> {{ number_format((float) $suborder?->delivery_fee, 2, ',', ' ') }} MAD</p>
     <p><strong>Montant COD à encaisser :</strong> {{ number_format((float) $mission->cod_expected_amount, 2, ',', ' ') }} MAD</p>
     <p><strong>Statut :</strong> {{ match($mission->status) {'awaiting_pickup' => 'À récupérer', 'picking' => 'En livraison', 'delivered' => 'Livrée', default => $mission->status} }}</p>
 </div>
