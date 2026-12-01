@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Orders\\Services;
+namespace App\Domains\Orders\Services;
 
-use App\\Domains\\Identity\\Users\\Models\\User;
-use App\\Domains\\Orders\\Contracts\\OrderDeliveryStatusUpdater;
-use App\\Domains\\Orders\\Enums\\CooperativeOrderStatus;
-use App\\Domains\\Orders\\Models\\CooperativeOrder;
-use App\\Domains\\Orders\\Models\\Order;
-use App\\Domains\\Orders\\Models\\OrderStatusHistory;
-use App\\Domains\\Orders\\Notifications\\CustomerOrderLifecycleNotification;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Validation\\ValidationException;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
+use App\Domains\Orders\Enums\CooperativeOrderStatus;
+use App\Domains\Orders\Models\CooperativeOrder;
+use App\Domains\Orders\Models\Order;
+use App\Domains\Orders\Models\OrderStatusHistory;
+use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdater
 {
