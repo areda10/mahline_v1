@@ -31,7 +31,7 @@ final class InventoryQuarantineQueryService extends BaseService
             ->where('cooperative_id', $cooperativeId)
             ->orderByDesc('received_at')
             ->get()
-            ->map(static fn (InventoryQuarantine $quarantine): array => [
+            ->map(fn (InventoryQuarantine $quarantine): array => [
                 'id' => (string) $quarantine->getKey(),
                 'stock_id' => (string) $quarantine->stock_id,
                 'stockable_type' => (string) $quarantine->stock->stockable_type,
