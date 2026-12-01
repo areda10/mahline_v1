@@ -8,6 +8,7 @@ use App\Domains\Inventory\Contracts\InventorySecurityReportManager;
 use App\Domains\Inventory\Services\Counts\InventoryCountQueryService;
 use App\Domains\Inventory\Services\Quarantine\InventoryQuarantineQueryService;
 use App\Domains\Inventory\Services\Stock\InventoryStockQueryService;
+use App\Domains\Products\Contracts\CheckoutCatalog;
 use App\Shared\Contracts\ActorContextProvider;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -21,6 +22,7 @@ final class InventoryWorkspaceController
         InventoryQuarantineQueryService $quarantines,
         InventorySecurityReportManager $securityReports,
         ActorContextProvider $actors,
+        CheckoutCatalog $catalog,
     ): View {
         $actorId = (string) $request->user()->getKey();
         $stockRows = $stocks->index($actorId);
@@ -67,6 +69,9 @@ final class InventoryWorkspaceController
             'canCreateSecurityReport' => $actor->authorized && $actor->hasPermission('inventory.security_reports.create'),
             'canManageSecurityReports' => $actor->authorized && $isManager && $actor->hasPermission('inventory.security_reports.manage'),
             'defaultCooperativeId' => (string) ($actor->cooperativeId ?? ''),
+            'inventoryOptions' => $actor->cooperativeId !== null
+                ? $catalog->inventoryOptionsForCooperative($actor->cooperativeId)
+                : [],
         ]);
     }
 }
