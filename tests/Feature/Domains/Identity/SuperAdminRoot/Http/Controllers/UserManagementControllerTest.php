@@ -873,6 +873,9 @@ final class UserManagementControllerTest extends TestCase
         $customerRole = $this->ensureRole('customer');
         $target = User::factory()->create([
             'display_name' => 'Client à activer',
+            'first_name' => 'Amina',
+            'last_name' => 'Test',
+            'email' => 'client.activation@example.test',
             'status' => UserStatus::Inactive,
             'email_verified_at' => null,
             'must_change_password' => false,
