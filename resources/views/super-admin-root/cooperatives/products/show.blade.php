@@ -38,6 +38,8 @@
     @endforelse
 </div>
 
+@include('backoffice.products._images', ['product' => $product])
+
 @if(($product->product_type ?? 'simple') === 'variant')
 <div class="card">
     <div class="page-header">

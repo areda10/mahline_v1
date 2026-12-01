@@ -135,3 +135,16 @@ Ne déclarer MEDIA V1 conforme qu’après exécution réussie des tests ciblés
 - `DELETE /customer/profile/photo` effectue une suppression logique auditée.
 - L'espace Customer affiche la variante `thumbnail` via la route privée authentifiée ; le stockage physique n'est jamais exposé.
 - Les tests Feature couvrent upload, remplacement, suppression, refus de format non autorisé et affichage de la section photo. Ils doivent être exécutés localement avant de déclarer la fonctionnalité validée.
+
+
+## Galerie produit — intégration Back-office V1 (1 décembre 2026)
+
+- Les fiches produit du Back-office coopératif et du Back-office Root intègrent la gestion de la galerie via le contrat HTTP MEDIA existant ; Products ne stocke aucun chemin de fichier et ne crée aucune ligne MEDIA directement.
+- Un gestionnaire autorisé peut téléverser des images JPG/JPEG, PNG ou WebP statiques, jusqu'à 10 images actives par produit. La validation réelle, le MIME, la taille (5 Mo), les dimensions, les dérivés, le stockage et l'audit restent sous la responsabilité de MediaService.
+- La première image ajoutée devient principale automatiquement. Une image existante peut être définie comme principale ; la suppression est logique et MEDIA promeut automatiquement une image restante si l'image principale est supprimée.
+- Les images d'un produit non publié sont consultables uniquement par un utilisateur authentifié autorisé par MediaPolicy. Ce flux utilise `Cache-Control: private, no-store`. Les visiteurs anonymes continuent à recevoir 404 tant que le produit, sa coopérative et un catalogue actif ne satisfont pas les règles de publication.
+- Les images des produits publiés continuent d'utiliser le flux public avec les contrôles de publication existants.
+- Les rôles autorisés à gérer la galerie restent ceux de MediaPolicy : Root global, super_admin affecté et cooperative_admin de sa coopérative. Le rôle `user` ne reçoit aucun droit d'upload, de modification ou de suppression.
+- Le parcours de création du produit reste transactionnel et inchangé : les images sont ajoutées depuis la fiche produit après création. Aucune modification de stock, de prix ou de variante n'est impliquée.
+
+La fonctionnalité doit être validée localement avec les tests Media, Products, les tests de vues, la suite complète et Pint avant clôture V1.

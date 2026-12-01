@@ -125,6 +125,9 @@ final class ProductViewsTest extends TestCase
             ->assertViewIs('backoffice.products.show')
             ->assertSee('Produit détaillé')
             ->assertSee('Catégorie de test')
-            ->assertSee('Catalogue de test');
+            ->assertSee('Catalogue de test')
+            ->assertSee('Images du produit')
+            ->assertSee('Ajouter des images')
+            ->assertSee('product_image', false);
     }
 }

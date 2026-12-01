@@ -25,7 +25,9 @@
 </div>
 
 <div class="card">
-    @if(($product->product_type ?? 'simple') === 'variant')
+    @include('backoffice.products._images', ['product' => $product])
+
+@if(($product->product_type ?? 'simple') === 'variant')
         <p><strong>Type :</strong> Produit avec variantes</p>
     @else
         <p><strong>Prix :</strong> {{ $product->price !== null ? number_format((float) $product->price, 2, ',', ' ') . ' MAD' : 'Non défini' }}</p>

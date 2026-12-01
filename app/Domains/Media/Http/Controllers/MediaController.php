@@ -99,7 +99,14 @@ final class MediaController
             default => false,
         };
 
-        abort_unless($isPublished, 404);
+        if (! $isPublished) {
+            // Draft product images remain available to authorized cooperative
+            // managers, but are never exposed to anonymous storefront visitors.
+            $actor = $request->user();
+            abort_unless($actor !== null && Gate::forUser($actor)->allows('view', $media), 404);
+
+            return $this->stream($request, $media, $variant, true);
+        }
 
         return $this->stream($request, $media, $variant);
     }
@@ -119,7 +126,7 @@ final class MediaController
         return $this->stream($request, $media);
     }
 
-    private function stream(Request $request, Media $media, ?string $routeVariant = null): StreamedResponse
+    private function stream(Request $request, Media $media, ?string $routeVariant = null, bool $privateCache = false): StreamedResponse
     {
         $variant = $routeVariant ?? $request->query('variant', 'original');
         abort_unless(in_array($variant, ['original', 'thumbnail', 'small', 'medium', 'large'], true), 404);
@@ -155,7 +162,7 @@ final class MediaController
             'Content-Type' => $mimeType,
             'Content-Disposition' => ($download ? 'attachment' : 'inline').'; filename="'.$filename.'"',
             'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => $media->visibility === 'public'
+            'Cache-Control' => $media->visibility === 'public' && ! $privateCache
                 ? 'public, no-cache, must-revalidate'
                 : 'private, no-store',
         ]);
