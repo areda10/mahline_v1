@@ -527,7 +527,7 @@ final class SalesCartService implements SalesCartManager
     private function quantityToMilli(string|int|float $quantity): int
     {
         $value = trim((string) $quantity);
-        if (! preg_match('/^\d{1,3}(?:\.\d{1,3})?$/', $value)) {
+        if (! preg_match('/^\\d{1,3}$/', $value)) {
             throw ValidationException::withMessages([
                 'quantity' => ['La quantité doit être un nombre entier positif.'],
             ]);
