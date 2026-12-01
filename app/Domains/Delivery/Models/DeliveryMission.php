@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Delivery\\Models;
+namespace App\Domains\Delivery\Models;
 
-use App\\Core\\Foundation\\Models\\BaseModel;
-use App\\Domains\\Orders\\Models\\CooperativeOrder;
-use Illuminate\\Database\\Eloquent\\Relations\\BelongsTo;
-use Illuminate\\Database\\Eloquent\\Relations\\HasMany;
+use App\Core\Foundation\Models\BaseModel;
+use App\Domains\Orders\Models\CooperativeOrder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 final class DeliveryMission extends BaseModel
 {
