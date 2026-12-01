@@ -21,6 +21,10 @@ final readonly class DeliveryOrderDetails
         public array $items,
         public string $itemsSubtotal,
         public string $deliveryFee,
-        public string $grandTotal,\n        public string $orderId,\n        public string $customerId,\n        public string $cooperativeId,\n        public int $cooperativeOrderCount,
+        public string $grandTotal,
+        public string $orderId,
+        public string $customerId,
+        public string $cooperativeId,
+        public int $cooperativeOrderCount,
     ) {}
 }
