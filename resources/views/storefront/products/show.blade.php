@@ -95,7 +95,7 @@
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->getKey() }}">
                     <input type="hidden" name="product_variant_id" id="direct-product-variant" value="">
-                    <input type="hidden" name="quantity" id="direct-product-quantity" value="1.000">
+                    <input type="hidden" name="quantity" id="direct-product-quantity" value="1">
                     <button class="shop-button" id="buy-now" type="submit" style="width:100%;min-height:45px" @disabled($hasVariants && ! $variantsAvailable)>Commander directement</button>
                 </form>
             @else
@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const amount = Number(quantity.value);
         if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !/^[0-9]{1,3}$/.test(quantity.value)) {
             event.preventDefault();
-            feedback.textContent = 'La quantité doit être comprise entre 0,001 et 100, avec trois décimales maximum.';
+            feedback.textContent = 'La quantité doit être un nombre entier entre 1 et 100.';
             return;
         }
         directVariant.value = variantId;
