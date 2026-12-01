@@ -132,7 +132,7 @@ final class CooperativeOrderController
         $suborder = $this->visibleSuborders($request->user())->whereKey($cooperativeOrderId)->firstOrFail();
         $this->fulfillment->markReadyForShipment($suborder, $request->user());
 
-        return back()->with('success', 'La commande est prête à être livrée. Le client a été notifié.');
+        return back()->with('success', 'La commande est prête à être envoyée. Le client a été notifié.');
     }
 
     private function visibleSuborders(User $actor): Builder
