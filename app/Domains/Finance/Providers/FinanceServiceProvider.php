@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domains\Finance\Providers;
 
-use App\Domains\Finance\Events\CooperativeOrderConfirmedForInvoicing;
-use App\Domains\Finance\Events\DeliveryCodCollected;
+use App\Domains\Orders\Events\CooperativeOrderConfirmedForInvoicing;
+use App\Domains\Delivery\Events\DeliveryCodCollected;
 use App\Domains\Finance\Listeners\IssueInvoiceForConfirmedSuborder;
 use App\Domains\Finance\Listeners\IssueCodReceiptsForDelivery;
 use Illuminate\Support\Facades\Event;
