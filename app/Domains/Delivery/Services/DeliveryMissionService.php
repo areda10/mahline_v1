@@ -8,12 +8,13 @@ use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Models\DeliveryShipmentEvent;
 use App\Domains\Identity\Users\Models\User;
-use App\Domains\Orders\Enums\CooperativeOrderStatus;
+use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 final class DeliveryMissionService
 {
+    public function __construct(private readonly OrderDeliveryStatusUpdater $orderStatusUpdater) {}
     public function markPicked(DeliveryMission $mission, User $actor): DeliveryMission
     {
         return $this->transition($mission, $actor, 'awaiting_pickup', 'picking');
@@ -58,13 +59,8 @@ final class DeliveryMissionService
                 'occurred_at' => now(),
             ]);
 
-            $suborder = $locked->cooperativeOrder()->lockForUpdate()->firstOrFail();
-            if ($suborder->status !== CooperativeOrderStatus::SHIPPED) {
-                $suborder->forceFill([
-                    'status' => CooperativeOrderStatus::DELIVERED,
-                    'updated_by' => (string) $actor->getKey(),
-                ])->save();
-            }
+            $suborder = $locked->cooperativeOrder()->firstOrFail();
+            $this->orderStatusUpdater->markDelivered($suborder, $actor);
 
             return $locked->refresh();
         }, 3);
@@ -96,13 +92,8 @@ final class DeliveryMissionService
             ]);
 
             if ($to === 'picking') {
-                $suborder = $locked->cooperativeOrder()->lockForUpdate()->firstOrFail();
-                if ($suborder->status === CooperativeOrderStatus::READY_FOR_SHIPMENT) {
-                    $suborder->forceFill([
-                        'status' => CooperativeOrderStatus::SHIPPED,
-                        'updated_by' => (string) $actor->getKey(),
-                    ])->save();
-                }
+                $suborder = $locked->cooperativeOrder()->firstOrFail();
+                $this->orderStatusUpdater->markShipped($suborder, $actor);
             }
 
             return $locked->refresh();
