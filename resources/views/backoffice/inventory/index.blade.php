@@ -12,7 +12,7 @@
             @foreach($cooperativeIds as $cooperativeId)
                 <a class="button button-secondary button-small"
                    href="{{ route('inventory.reports.pdf', ['cooperativeId' => $cooperativeId]) }}">
-                    Rapport PDF · {{ substr($cooperativeId, 0, 8) }}
+                    Rapport PDF · {{ collect($stocks)->firstWhere('cooperative_id', $cooperativeId)['cooperative_name'] ?? 'Coopérative' }}
                 </a>
             @endforeach
         </div>
@@ -46,9 +46,9 @@
                     <tbody>
                         @foreach($stocks as $stock)
                             <tr>
-                                <td><code>{{ $stock['cooperative_id'] }}</code></td>
+                                <td>{{ $stock['cooperative_name'] }}</td>
                                 <td>{{ $stock['stockable_type'] === 'variant' ? 'Variante' : 'Produit' }}</td>
-                                <td><code>{{ $stock['stockable_id'] }}</code></td>
+                                <td>{{ $stock['stockable_name'] }}</td>
                                 <td>{{ $stock['unit_code'] }}</td>
                                 <td>
                                     <span class="badge {{ $stock['status'] === 'En stock' ? '' : 'badge-inactive' }}">
@@ -180,7 +180,7 @@
                       data-workspace-url="{{ route('backoffice.inventory.count-sessions.workspace', ['sessionId' => '__SESSION__']) }}">
                     @csrf
                     <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
-                    <h3>Coopérative <code>{{ $cooperativeId }}</code></h3>
+                    <h3>{{ $cooperativeStocks->first()['cooperative_name'] ?? 'Coopérative' }}</h3>
                     <div class="table-wrap">
                         <table>
                             <thead><tr><th>Sélection</th><th>Type</th><th>Produit / variante</th><th>Unité</th><th>État</th></tr></thead>
@@ -189,7 +189,7 @@
                                     <tr>
                                         <td><input type="checkbox" name="stock_ids[]" value="{{ $stock['id'] }}"></td>
                                         <td>{{ $stock['stockable_type'] === 'variant' ? 'Variante' : 'Produit' }}</td>
-                                        <td><code>{{ $stock['stockable_id'] }}</code></td>
+                                        <td>{{ $stock['stockable_name'] }}</td>
                                         <td>{{ $stock['unit_code'] }}</td>
                                         <td>{{ $stock['status'] }}</td>
                                     </tr>
@@ -208,7 +208,7 @@
             <h2>Quarantaine et retours</h2>
             @foreach($cooperativeIds as $cooperativeId)
                 <details>
-                    <summary>Réceptionner un retour · Coopérative <code>{{ $cooperativeId }}</code></summary>
+                    <summary>Réceptionner un retour · {{ collect($stocks)->firstWhere('cooperative_id', $cooperativeId)['cooperative_name'] ?? 'Coopérative' }}</summary>
                     <form method="POST"
                           action="{{ route('backoffice.inventory.quarantines.receive', ['cooperativeId' => $cooperativeId]) }}"
                           data-inventory-quarantine-operation>
@@ -244,7 +244,7 @@
                                 <tr>
                                     <td>
                                         {{ $quarantine['stockable_type'] === 'variant' ? 'Variante' : 'Produit' }}
-                                        <div><code>{{ $quarantine['stockable_id'] }}</code></div>
+                                        <div>{{ $quarantine['stockable_name'] }}</div>
                                     </td>
                                     <td>{{ $quarantine['quantity_received'] }} {{ $quarantine['unit_code'] }}</td>
                                     <td>{{ $quarantine['quantity_remaining'] }} {{ $quarantine['unit_code'] }}</td>
@@ -355,7 +355,7 @@
                     <tbody>
                         @foreach($securityReports as $report)
                             <tr>
-                                <td><code>{{ $report->cooperative_id }}</code></td>
+                                <td>{{ $report->cooperative_name ?? 'Coopérative' }}</td>
                                 <td>{{ $report->category }}</td>
                                 <td>{{ $report->urgency }}</td>
                                 <td>{{ $report->status }}</td>
@@ -415,8 +415,8 @@
                     <tbody>
                         @foreach($countSessions as $session)
                             <tr>
-                                <td><code>{{ $session['cooperative_id'] }}</code></td>
-                                <td><code>{{ $session['id'] }}</code></td>
+                                <td>{{ $session['cooperative_name'] }}</td>
+                                <td>{{ $session['started_at'] ? \Illuminate\Support\Carbon::parse($session['started_at'])->format('d/m/Y H:i') : '—' }}</td>
                                 <td><span class="badge">{{ str($session['status'])->replace('_', ' ')->title() }}</span></td>
                                 <td>{{ $session['counted_items_count'] }}</td>
                                 <td>{{ $session['items_count'] }}</td>
