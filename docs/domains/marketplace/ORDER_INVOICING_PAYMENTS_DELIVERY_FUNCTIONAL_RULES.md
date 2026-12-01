@@ -12,6 +12,7 @@ Les événements suivants déclenchent automatiquement une notification au clien
 3. Commande annulée, avec son motif.
 4. Commande en préparation.
 5. Commande expédiée.
+6. Commande livrée, après confirmation du transporteur.
 
 Canaux validés : notification dans l'espace MAHLINE et email. Les SMS sont hors périmètre V1.
 
