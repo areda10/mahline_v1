@@ -44,7 +44,9 @@ Finance ne possède ni commandes/statuts commerciaux (Orders), ni missions et ex
 - Le modèle V1 est COD ; aucun paiement carte/en ligne n'est présumé.
 - Delivery conserve le montant COD attendu et le montant effectivement encaissé par mission/sous-commande, avec les horodatages et l'acteur transporteur.
 - Finance doit émettre un **reçu COD global immuable par commande parent**, distinct de la facture commerciale : montant des articles, frais de livraison, total dû, montant effectivement encaissé, devise, référence de commande et date/heure.
-- Pour une commande multi-coopératives, le reçu consolide les sous-commandes de cette commande tout en conservant la ventilation des frais et encaissements par sous-commande.
+- Pour une commande multi-coopératives, Finance autorise des reçus partiels : chaque sous-commande livrée et encaissée peut donner lieu à un reçu partiel immuable, rattaché à la commande parent et ventilé par sous-commande.
+- À la livraison de la dernière sous-commande, Finance émet un reçu final consolidé qui récapitule toutes les sous-commandes, les encaissements partiels antérieurs et le total effectivement encaissé. Il ne remplace ni ne modifie les reçus partiels déjà émis.
+- L'émission est idempotente par événement de livraison/encaissement et par périmètre de reçu ; aucun double reçu ne doit être créé lors d'une reprise d'événement.
 - Le reçu est remis au client par la société de livraison et consultable/téléchargeable dans l'espace client ; Finance est propriétaire de son émission, de son immutabilité et de son archivage.
 
 ### 2.3 Contrats et commissions
@@ -130,4 +132,6 @@ Policies Finance séparées pour Invoice, PartnerContract, PaymentCollection, Re
 6. Règle d'émission du reçu COD global lorsqu'une commande parent comporte plusieurs sous-commandes livrées à des moments différents : attendre la livraison de toutes les sous-commandes ou autoriser des reçus partiels référencés.
 7. Traitement des écarts entre montant COD attendu et montant réellement encaissé (encaissement partiel, nul ou supérieur), avec rapprochement et justification.
 
-Finance reste **à concevoir / non implémenté** tant que ces arbitrages et les contrats Orders/Delivery ne sont pas validés.
+Décision reçus COD : reçus partiels par sous-commande livrée/encaissée, puis reçu final consolidé à la dernière livraison. Les reçus partiels restent immuables et sont conservés avec le reçu final.
+
+Finance reste **à concevoir / non implémenté** tant que les arbitrages restants et les contrats Orders/Delivery ne sont pas validés.
