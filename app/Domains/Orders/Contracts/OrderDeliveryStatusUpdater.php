@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Orders\\Contracts;
+namespace App\Domains\Orders\Contracts;
 
-use App\\Domains\\Identity\\Users\\Models\\User;
-use App\\Domains\\Orders\\Models\\CooperativeOrder;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Orders\Models\CooperativeOrder;
 
 interface OrderDeliveryStatusUpdater
 {
