@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 alert+
                 '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px">'+
                 '<label style="font-size:11px;font-weight:700" for="qty-'+escapeHtml(item.id)+'">Quantité</label>'+
-                '<input id="qty-'+escapeHtml(item.id)+'" data-quantity="'+escapeHtml(item.id)+'" class="shop-input" style="width:112px;min-height:36px" type="number" min="1" max="100" step="1" value="'+escapeHtml(String(Math.trunc(Number(item.quantity))))+'" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>'+
+                '<input id="qty-'+escapeHtml(item.id)+'" data-quantity="'+escapeHtml(item.id)+'" class="shop-input" style="width:112px;min-height:36px" type="number" min="1" max="100" step="1" value="'+escapeHtml(item.quantity)+'" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>'+
                 '<button type="button" data-update="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">Mettre à jour</button>'+
                 '<button type="button" data-remove="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">Retirer</button></div>'+accept+'</div>'+
                 '<strong style="white-space:nowrap">'+money(lineTotal)+'</strong></article>';
