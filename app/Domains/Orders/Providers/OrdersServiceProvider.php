@@ -6,8 +6,10 @@ namespace App\Domains\Orders\Providers;
 
 use App\Domains\Inventory\Events\InventoryDomainEvent;
 use App\Domains\Orders\Contracts\OrderCheckoutCreator;
+use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
 use App\Domains\Orders\Listeners\HandleInventoryDomainEvent;
 use App\Domains\Orders\Services\OrderCheckoutService;
+use App\Domains\Orders\Services\OrderDeliveryStatusUpdateService;
 use App\Domains\Orders\Services\OrderSafetyHoldService;
 use App\Shared\Contracts\OrderSafetyHoldManager;
 use Illuminate\Support\Facades\Event;
@@ -19,6 +21,7 @@ final class OrdersServiceProvider extends ServiceProvider
     {
         $this->app->bind(OrderSafetyHoldManager::class, OrderSafetyHoldService::class);
         $this->app->bind(OrderCheckoutCreator::class, OrderCheckoutService::class);
+        $this->app->bind(OrderDeliveryStatusUpdater::class, OrderDeliveryStatusUpdateService::class);
     }
 
     public function boot(): void
