@@ -925,6 +925,26 @@ final class UserManagementControllerTest extends TestCase
         $this->assertTrue(Hash::check($newPassword, (string) $target->fresh()->password));
     }
 
+    public function test_root_can_deactivate_every_supported_account_role_without_cooperative_scope(): void
+    {
+        $root = $this->actor('super_admin_root', ['users.deactivate']);
+
+        foreach (['customer', 'user', 'cooperative_admin', 'super_admin'] as $roleSlug) {
+            $target = User::factory()->create([
+                'status' => UserStatus::Active,
+                'cooperative_id' => null,
+            ]);
+            $target->roles()->attach($this->ensureRole($roleSlug)->getKey());
+
+            $this->actingAs($root)
+                ->patch(route('root.backoffice.users.deactivate', $target))
+                ->assertRedirect(route('root.backoffice.users.show', $target))
+                ->assertSessionHas('success');
+
+            $this->assertSame(UserStatus::Inactive, $target->fresh()->status);
+        }
+    }
+
     public function test_root_cannot_activate_and_verify_its_own_account(): void
     {
         $root = $this->actor('super_admin_root', ['users.activate']);
