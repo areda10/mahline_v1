@@ -152,7 +152,7 @@ final class OrderStatusAggregationService
 
     private function actorRole(User $actor): string
     {
-        foreach (['super_admin_root', 'super_admin', 'cooperative_admin', 'user', 'customer'] as $role) {
+        foreach (['super_admin_root', 'super_admin', 'cooperative_admin', 'user', 'customer', 'delivery_carrier'] as $role) {
             if ($actor->hasRole($role)) {
                 return $role;
             }
