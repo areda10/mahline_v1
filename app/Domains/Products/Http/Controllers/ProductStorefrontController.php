@@ -96,9 +96,10 @@ final class ProductStorefrontController
 
         $categories = Category::query()
             ->where('is_active', true)
-            ->whereHas('products', function (Builder $query): void {
-                $query->where('products.is_active', true);
-                $this->applyPublishedVisibility($query);
+            ->where(function (Builder $query): void {
+                $query->whereNull('cooperative_id')
+                    ->orWhereHas('cooperative', static fn (Builder $cooperative) => $cooperative
+                        ->where('status', CooperativeStatus::ACTIVE));
             })
             ->orderBy('sort_order')
             ->orderBy('name')
@@ -106,10 +107,6 @@ final class ProductStorefrontController
 
         $cooperatives = Cooperative::query()
             ->where('status', CooperativeStatus::ACTIVE)
-            ->whereHas('products', function (Builder $query): void {
-                $query->where('products.is_active', true);
-                $this->applyPublishedVisibility($query);
-            })
             ->orderBy('name')
             ->get(['id', 'name']);
 
@@ -174,9 +171,6 @@ final class ProductStorefrontController
         $query
             ->whereHas('cooperative', static fn (Builder $cooperative) => $cooperative
                 ->where('status', CooperativeStatus::ACTIVE))
-            ->whereHas('catalogs', static fn (Builder $catalogs) => $catalogs
-                ->where('is_active', true)
-                ->whereColumn('catalogs.cooperative_id', 'products.cooperative_id'))
             ->where(function (Builder $product): void {
                 $product->where(function (Builder $simple): void {
                     $simple->whereNotNull('unit_id')
