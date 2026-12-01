@@ -33,7 +33,7 @@ final class InventoryCountQueryService extends BaseService
             ->where('cooperative_id', $cooperativeId)
             ->orderByDesc('started_at')
             ->get()
-            ->map(static fn (InventoryCountSession $session): array => [
+            ->map(fn (InventoryCountSession $session): array => [
                 'id' => (string) $session->getKey(),
                 'cooperative_id' => (string) $session->cooperative_id,
                 'cooperative_name' => $this->cooperatives->displayName((string) $session->cooperative_id) ?? 'Coopérative indisponible',
