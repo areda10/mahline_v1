@@ -557,7 +557,7 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                     $lockedTarget,
                     PasswordPolicy::INITIAL_TEMPORARY_PASSWORD,
                 );
-            } catch (\\InvalidArgumentException $exception) {
+            } catch (\InvalidArgumentException $exception) {
                 throw new DomainException(
                     'The configured temporary password cannot be reused for this account.',
                     previous: $exception,
