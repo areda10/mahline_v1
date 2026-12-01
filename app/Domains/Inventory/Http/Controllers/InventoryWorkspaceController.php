@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domains\Inventory\Http\Controllers;
 
 use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
+use App\Domains\Cooperatives\Enums\CooperativeStatus;
+use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Inventory\Contracts\InventorySecurityReportManager;
 use App\Domains\Inventory\Services\Counts\InventoryCountQueryService;
 use App\Domains\Inventory\Services\Quarantine\InventoryQuarantineQueryService;
@@ -40,6 +42,15 @@ final class InventoryWorkspaceController
             ->all();
 
         $actor = $actors->forUserId($actorId);
+        $isRoot = $actor->hasRole('super_admin_root');
+        $rootCooperatives = $isRoot
+            ? Cooperative::query()->where('status', CooperativeStatus::ACTIVE)->orderBy('name')->get(['id', 'name'])
+            : collect();
+        $inventoryOptionsByCooperative = $rootCooperatives->mapWithKeys(
+            fn (Cooperative $cooperative): array => [
+                (string) $cooperative->getKey() => $catalog->inventoryOptionsForCooperative((string) $cooperative->getKey()),
+            ],
+        )->all();
         $isManager = $actor->hasRole('super_admin_root')
             || $actor->hasRole('super_admin')
             || $actor->hasRole('cooperative_admin');
@@ -81,6 +92,8 @@ final class InventoryWorkspaceController
             'inventoryOptions' => $actor->cooperativeId !== null
                 ? $catalog->inventoryOptionsForCooperative($actor->cooperativeId)
                 : [],
+            'rootCooperatives' => $rootCooperatives,
+            'inventoryOptionsByCooperative' => $inventoryOptionsByCooperative,
         ]);
     }
 }
