@@ -397,6 +397,12 @@ final class CooperativeOrderControllerTest extends TestCase
 
         foreach ([[$cooperativeAdmin, $suborderA], [$superAdmin, $suborderB]] as [$actor, $suborder]) {
             $this->actingAs($actor)
+                ->get(route('backoffice.orders.cooperative.index'))
+                ->assertOk()
+                ->assertSee('Commandes à préparer')
+                ->assertSee($suborder->reference);
+
+            $this->actingAs($actor)
                 ->get(route('backoffice.orders.cooperative.show', $suborder))
                 ->assertOk()
                 ->assertSee('Commencer la préparation');
