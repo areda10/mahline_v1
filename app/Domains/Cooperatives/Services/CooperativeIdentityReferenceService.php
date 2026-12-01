@@ -16,6 +16,11 @@ final class CooperativeIdentityReferenceService implements CooperativeIdentityRe
             ->exists();
     }
 
+    public function displayName(string $cooperativeId): ?string
+    {
+        return Cooperative::query()->whereKey($cooperativeId)->value('name');
+    }
+
     public function lockNotDeleted(string $cooperativeId): bool
     {
         return Cooperative::query()
