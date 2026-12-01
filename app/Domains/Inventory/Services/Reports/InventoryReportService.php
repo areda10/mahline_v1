@@ -99,7 +99,7 @@ final class InventoryReportService extends BaseService
                 ->limit(1000)
                 ->get();
             $data['countSessions'] = InventoryCountSession::query()
-                ->with(['items.stock' => static fn ($query) => $query->orderBy('created_at')])
+                ->with(['items' => static fn ($query) => $query->with('stock')->orderBy('created_at')])
                 ->where('cooperative_id', $cooperativeId)
                 ->latest('started_at')
                 ->limit(100)
