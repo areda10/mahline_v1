@@ -6,9 +6,9 @@ namespace App\Domains\Delivery\Providers;
 
 use App\Domains\Delivery\Contracts\DeliveryQuoteProvider;
 use App\Domains\Delivery\Listeners\CreateDeliveryMission;
+use App\Domains\Delivery\Services\InitialFlatRateDeliveryQuoteProvider;
 use App\Domains\Orders\Events\CooperativeOrderReadyForShipment;
 use Illuminate\Support\Facades\Event;
-use App\Domains\Delivery\Services\InitialFlatRateDeliveryQuoteProvider;
 use Illuminate\Support\ServiceProvider;
 
 final class DeliveryServiceProvider extends ServiceProvider
