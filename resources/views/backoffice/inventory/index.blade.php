@@ -6,6 +6,9 @@
     <div class="page-header">
         <div>
             <h1>Inventaire</h1>
+            @if($defaultCooperativeName)
+                <p class="muted">Coopérative : {{ $defaultCooperativeName }}</p>
+            @endif
             <p class="muted">État des stocks et suivi des inventaires physiques dans votre périmètre.</p>
         </div>
         <div class="actions">
