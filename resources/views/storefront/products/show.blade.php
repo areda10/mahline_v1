@@ -77,7 +77,7 @@
         <div style="display:flex;gap:12px;align-items:end;margin-top:18px">
             <div style="width:130px">
                 <label class="shop-label" for="product-quantity">Quantité</label>
-                <input class="shop-input" id="product-quantity" type="number" min="0.001" max="100" step="0.001" value="1.000" required>
+                <input class="shop-input" id="product-quantity" type="number" min="1" max="100" step="1" value="1" required>
             </div>
             @auth
                 @if (auth()->user()->hasRole('customer'))
@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         const amount = Number(quantity.value);
-        if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !/^\d{1,3}(\.\d{1,3})?$/.test(quantity.value)) {
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !/^[0-9]{1,3}$/.test(quantity.value)) {
             event.preventDefault();
             feedback.textContent = 'La quantité doit être comprise entre 0,001 et 100, avec trois décimales maximum.';
             return;
@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         const amount = Number(quantity.value);
-        if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !/^\d{1,3}(\.\d{1,3})?$/.test(quantity.value)) {
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !/^[0-9]{1,3}$/.test(quantity.value)) {
             feedback.textContent = 'La quantité doit être comprise entre 0,001 et 100, avec trois décimales maximum.';
             return;
         }
