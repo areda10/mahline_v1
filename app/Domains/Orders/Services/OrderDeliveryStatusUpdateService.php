@@ -32,6 +32,7 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
     {
         DB::transaction(function () use ($cooperativeOrderId, $actorUserId, $from, $to): void {
             $actor = User::query()->whereKey($actorUserId)->firstOrFail();
+            abort_unless($actor->hasRole('delivery_carrier'), 403);
             $locked = CooperativeOrder::query()->whereKey($cooperativeOrderId)->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== $from) {
