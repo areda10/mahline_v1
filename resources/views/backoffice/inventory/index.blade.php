@@ -131,19 +131,21 @@
                   data-endpoint-template="{{ route('backoffice.inventory.stocks.initialize', ['cooperativeId' => '__COOP__']) }}">
                 @csrf
                 <div class="field">
-                    <label>Identifiant ULID de la coopérative</label>
-                    <input name="cooperative_id" type="text" minlength="26" maxlength="26" value="{{ $defaultCooperativeId }}" required>
+                    <input type="hidden" name="cooperative_id" value="{{ $defaultCooperativeId }}">
                 </div>
                 <div class="field">
                     <label>Type de stockable</label>
-                    <select name="stockable_type" required>
-                        <option value="product">Produit simple</option>
-                        <option value="variant">Variante</option>
-                    </select>
+                    
                 </div>
                 <div class="field">
-                    <label>Identifiant ULID du produit ou de la variante</label>
-                    <input name="stockable_id" type="text" minlength="26" maxlength="26" required>
+                    <label>Produit ou variante</label>
+                    <select name="stockable_id" required>
+                        <option value="">Sélectionner un produit</option>
+                        @foreach($inventoryOptions as $option)
+                            <option value="{{ $option['id'] }}" data-stockable-type="{{ $option['type'] }}">{{ $option['label'] }} · {{ $option['unit_code'] }}</option>
+                        @endforeach
+                    </select>
+                    <input type="hidden" name="stockable_type" value="product" data-inventory-stockable-type>
                 </div>
                 <div class="field">
                     <label>Unité canonique</label>
@@ -216,8 +218,14 @@
                         <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
                         <label>Type</label>
                         <select name="stockable_type"><option value="product">Produit</option><option value="variant">Variante</option></select>
-                        <label>Identifiant produit / variante</label>
-                        <input name="stockable_id" type="text" minlength="26" maxlength="26" required>
+                        <label>Produit ou variante</label>
+                        <select name="stockable_id" required>
+                            <option value="">Sélectionner un produit</option>
+                            @foreach($inventoryOptions as $option)
+                                <option value="{{ $option['id'] }}" data-stockable-type="{{ $option['type'] }}">{{ $option['label'] }} · {{ $option['unit_code'] }}</option>
+                            @endforeach
+                        </select>
+                        <input type="hidden" name="stockable_type" value="product" data-inventory-stockable-type>
                         <label>Quantité reçue</label>
                         <input name="quantity" type="text" inputmode="decimal" required>
                         <label>Type de source</label>
@@ -325,9 +333,7 @@
                       data-inventory-security-report
                       data-endpoint-template="{{ route('inventory.security-reports.store', ['cooperativeId' => '__COOP__']) }}">
                     @csrf
-                    <label>Identifiant ULID de la coopérative</label>
-                    <input name="cooperative_id" type="text" minlength="26" maxlength="26"
-                           value="{{ $defaultCooperativeId }}" required>
+                    <input type="hidden" name="cooperative_id" value="{{ $defaultCooperativeId }}">
                     <label>Commande coopérative concernée (facultatif)</label>
                     <input name="cooperative_order_id" type="text" minlength="26" maxlength="26">
                     <label>Catégorie</label>
@@ -439,6 +445,16 @@
 @if($canCreateCount || $canManageStock || $canManageThreshold || $canInitializeStock || $canCreateSecurityReport)
     @push('scripts')
     <script>
+    document.querySelectorAll('[data-inventory-initialize-stock], [data-inventory-quarantine-operation]').forEach((form) => {
+        const stockableSelect = form.querySelector('select[name="stockable_id"]');
+        const stockableType = form.querySelector('[data-inventory-stockable-type]');
+        if (stockableSelect && stockableType) {
+            stockableSelect.addEventListener('change', () => {
+                stockableType.value = stockableSelect.selectedOptions[0]?.dataset.stockableType || 'product';
+            });
+        }
+    });
+
     document.querySelectorAll('[data-inventory-initialize-stock]').forEach((form) => {
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
