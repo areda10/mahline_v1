@@ -16,8 +16,8 @@ use App\Domains\Identity\UserManagement\Models\UserInvitation;
 use App\Domains\Identity\UserManagement\Notifications\UserInvitationNotification;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -864,6 +864,7 @@ final class UserManagementControllerTest extends TestCase
 
         return $actor;
     }
+
     public function test_root_can_activate_customer_verify_email_and_force_temporary_password_change(): void
     {
         $root = $this->actor('super_admin_root', ['users.view', 'users.activate']);
@@ -895,6 +896,7 @@ final class UserManagementControllerTest extends TestCase
         $this->assertSame(UserStatus::Active, $activated->status);
         $this->assertNotNull($activated->email_verified_at);
         $this->assertTrue($activated->must_change_password);
+        $this->assertDatabaseHas('user_password_histories', ['user_id' => $target->getKey()]);
         $this->assertTrue(Hash::check(
             PasswordPolicy::INITIAL_TEMPORARY_PASSWORD,
             $activated->password,
@@ -918,7 +920,5 @@ final class UserManagementControllerTest extends TestCase
         $this->actingAs($root)
             ->patch(route('root.backoffice.users.activate-and-verify', $root))
             ->assertForbidden();
-
     }
-
 }
