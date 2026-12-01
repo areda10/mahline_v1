@@ -6,6 +6,7 @@ namespace Tests\Feature\Domains\Finance;
 
 use App\Domains\Finance\Services\CodReceiptIssuanceService;
 use App\Domains\Finance\Services\InvoiceIssuanceService;
+use App\Domains\Finance\Services\InvoicePdfService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use LogicException;
@@ -108,6 +109,15 @@ final class FinanceIssuanceTest extends TestCase
 
         $this->expectException(LogicException::class);
         app(CodReceiptIssuanceService::class)->issueForDeliveredSuborder($delivery);
+    }
+
+    public function test_issued_invoice_can_be_rendered_as_a_pdf_document(): void
+    {
+        $invoice = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
+        $pdf = app(InvoicePdfService::class)->render($invoice);
+
+        $this->assertStringStartsWith('%PDF-', $pdf);
+        $this->assertGreaterThan(500, strlen($pdf));
     }
 
     /** @return array<string, mixed> */
