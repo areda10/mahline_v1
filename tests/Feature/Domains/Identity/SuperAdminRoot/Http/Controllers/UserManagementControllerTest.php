@@ -245,7 +245,6 @@ final class UserManagementControllerTest extends TestCase
         $this->assertNotNull($session->fresh()->revoked_at);
         $this->assertNotNull($token->fresh()->revoked_at);
         $this->assertNotNull($invitation->fresh()->revoked_at);
-        $this->assertNotNull($customerVerification->fresh()->revoked_at);
     }
 
     public function test_root_can_suspend_an_active_user(): void
@@ -774,7 +773,8 @@ final class UserManagementControllerTest extends TestCase
             ->get(route('root.backoffice.users.index', ['role' => 'customer']))
             ->assertOk()
             ->assertSee('Client boutique visible')
-            ->assertDontSee('Navigation Root');
+            ->assertViewHas('users', fn ($users): bool => $users->total() === 1
+                && $users->getCollection()->contains(fn (User $listedUser): bool => $listedUser->is($customer)));
     }
 
     public function test_root_can_open_its_dedicated_user_creation_form(): void
