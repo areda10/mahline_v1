@@ -11,6 +11,7 @@ use App\Domains\Identity\Authentication\Services\SessionService;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Authorization\Models\SuperAdminCooperative;
 use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Password\Rules\PasswordPolicy;
 use App\Domains\Identity\UserManagement\Contracts\SuperAdminCooperativeAssignmentService;
 use App\Domains\Identity\UserManagement\Models\UserInvitation;
 use App\Domains\Identity\Users\Models\User;
@@ -18,6 +19,7 @@ use App\Domains\Localization\Contracts\UserAddressLifecycleManager;
 use App\Shared\DTOs\AuditEntryDTO;
 use DomainException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 final class UserManagementService implements SuperAdminCooperativeAssignmentService
 {
@@ -499,6 +501,85 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                     'cooperative_id' => $cooperativeId,
                 ],
             ));
+        });
+    }
+
+    /**
+     * Root activation shortcut: activate the account, verify its email and
+     * issue the shared temporary credential. The next login must change it.
+     *
+     * @throws DomainException
+     */
+    public function activateAndVerifyUser(User $actor, User $target): User
+    {
+        $this->assertActorIsActive($actor);
+        $this->assertSuperAdminRoot($actor);
+
+        return DB::transaction(function () use ($actor, $target): User {
+            $lockedTarget = User::query()
+                ->whereKey($target->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if ($lockedTarget === null) {
+                throw new DomainException('The user does not exist or is deleted.');
+            }
+
+            $this->assertTargetIsNotRoot($lockedTarget);
+
+            if (! in_array($lockedTarget->status, [
+                UserStatus::Pending,
+                UserStatus::Inactive,
+                UserStatus::Suspended,
+                UserStatus::Active,
+            ], true)) {
+                throw new DomainException('This account must be restored before activation.');
+            }
+
+            if (
+                $lockedTarget->status === UserStatus::Active
+                && $lockedTarget->email_verified_at !== null
+                && ! $lockedTarget->must_change_password
+            ) {
+                throw new DomainException('This account is already active and verified.');
+            }
+
+            $oldStatus = $lockedTarget->status->value;
+            $oldEmailVerifiedAt = $lockedTarget->email_verified_at?->toISOString();
+            $oldMustChangePassword = (bool) $lockedTarget->must_change_password;
+
+            $lockedTarget->status = UserStatus::Active;
+            $lockedTarget->email_verified_at = now();
+            $lockedTarget->password = Hash::make(PasswordPolicy::INITIAL_TEMPORARY_PASSWORD);
+            $lockedTarget->must_change_password = true;
+            $lockedTarget->save();
+
+            $this->recordLifecycleAudit(
+                actor: $actor,
+                target: $lockedTarget,
+                eventKey: 'identity.user.activated_and_email_verified_by_root',
+                action: 'activated_and_email_verified_by_root',
+                oldValues: [
+                    'status' => $oldStatus,
+                    'email_verified_at' => $oldEmailVerifiedAt,
+                    'must_change_password' => $oldMustChangePassword,
+                ],
+                newValues: [
+                    'status' => UserStatus::Active->value,
+                    'email_verified_at' => $lockedTarget->email_verified_at?->toISOString(),
+                    'must_change_password' => true,
+                    'temporary_password_issued' => true,
+                ],
+            );
+
+            $this->revokePendingInvitations($lockedTarget);
+            $this->revokeAccessCredentials(
+                actor: $actor,
+                target: $lockedTarget,
+                reason: 'root_activation_reset_temporary_password',
+            );
+
+            return $lockedTarget->fresh();
         });
     }
 
@@ -991,11 +1072,27 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
 
     private function assertTargetIsNotRoot(User $target): void
     {
-        $this->assertManagedInternalTarget(
-            $target,
-            'The super admin root account status cannot be changed.',
-            'Customer account status cannot be changed through internal user management.',
-        );
+        $assignedRoles = $target->roles()->pluck('roles.slug')->all();
+
+        if (in_array(self::ROLE_SUPER_ADMIN_ROOT, $assignedRoles, true)) {
+            throw new DomainException('The super admin root account status cannot be changed.');
+        }
+
+        $manageableRoles = [
+            'customer',
+            self::ROLE_USER,
+            self::ROLE_COOPERATIVE_ADMIN,
+            self::ROLE_SUPER_ADMIN,
+        ];
+
+        if (
+            count($assignedRoles) !== 1
+            || ! in_array($assignedRoles[0], $manageableRoles, true)
+        ) {
+            throw new DomainException(
+                'The target account must have exactly one supported non-root role.',
+            );
+        }
     }
 
     private function assertManagedInternalTarget(
