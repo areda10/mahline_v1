@@ -157,7 +157,7 @@
                 <a href="{{ route('backoffice.cooperatives.index') }}">Coopératives</a>
                 <a href="{{ route('backoffice.users.index') }}">Utilisateurs</a>
                 <a href="{{ route('backoffice.inventory.index') }}">Inventaire</a>
-                <a href="{{ route('backoffice.orders.cooperative.index') }}">Commandes</a>
+                <a href="{{ route('backoffice.orders.cooperative.index') }}">Commandes à préparer</a>
             @elseif($currentUser->hasRole('cooperative_admin'))
                 <a href="{{ route('backoffice.dashboard') }}">Tableau de bord</a>
                 <a href="{{ route('backoffice.cooperatives.index') }}">Ma coopérative</a>
