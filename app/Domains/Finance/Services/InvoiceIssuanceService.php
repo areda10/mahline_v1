@@ -20,27 +20,20 @@ final class InvoiceIssuanceService
             }
 
             $year = (int) now()->format('Y');
+            DB::table('finance_invoice_sequences')->insertOrIgnore([
+                'id' => (string) \\Illuminate\\Support\\Str::ulid(),
+                'cooperative_id' => $snapshot['cooperative_id'],
+                'sequence_year' => $year,
+                'last_number' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
             $sequence = DB::table('finance_invoice_sequences')
                 ->where('cooperative_id', $snapshot['cooperative_id'])
                 ->where('sequence_year', $year)
                 ->lockForUpdate()
                 ->first();
-
-            if ($sequence === null) {
-                DB::table('finance_invoice_sequences')->insert([
-                    'id' => (string) \Illuminate\Support\Str::ulid(),
-                    'cooperative_id' => $snapshot['cooperative_id'],
-                    'sequence_year' => $year,
-                    'last_number' => 0,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-                $sequence = DB::table('finance_invoice_sequences')
-                    ->where('cooperative_id', $snapshot['cooperative_id'])
-                    ->where('sequence_year', $year)
-                    ->lockForUpdate()
-                    ->first();
-            }
 
             $next = (int) $sequence->last_number + 1;
             DB::table('finance_invoice_sequences')->where('id', $sequence->id)->update([
