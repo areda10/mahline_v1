@@ -12,7 +12,7 @@ use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Authorization\Models\SuperAdminCooperative;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Password\Rules\PasswordPolicy;
-use App\Domains\Identity\Password\Services\PasswordHistoryService;
+use App\Domains\Identity\Password\Contracts\PasswordHistoryManager;
 use App\Domains\Identity\UserManagement\Contracts\SuperAdminCooperativeAssignmentService;
 use App\Domains\Identity\UserManagement\Models\UserInvitation;
 use App\Domains\Identity\Users\Models\User;
@@ -38,7 +38,7 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
         private readonly ApiTokenService $apiTokens,
         private readonly UserAddressLifecycleManager $addresses,
         private readonly CooperativeIdentityReference $cooperatives,
-        private readonly PasswordHistoryService $passwordHistory,
+        private readonly PasswordHistoryManager $passwordHistory,
     ) {}
 
     /**
