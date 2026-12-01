@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Delivery\\Http\\Controllers;
+namespace App\Domains\Delivery\Http\Controllers;
 
-use App\\Domains\\Delivery\\Models\\DeliveryCarrier;
-use App\\Domains\\Delivery\\Models\\DeliveryMission;
-use App\\Domains\\Delivery\\Services\\DeliveryMissionService;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\View\\View;
+use App\Domains\Delivery\Models\DeliveryCarrier;
+use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Delivery\Services\DeliveryMissionService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 final class DeliveryMissionController
 {
