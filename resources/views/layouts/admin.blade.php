@@ -176,6 +176,10 @@
                 <a href="{{ route('backoffice.inventory.index') }}">Disponibilité du stock</a>
             @endif
 
+            @can('finance.invoices.view')
+                <a href="{{ route('backoffice.finance.invoices.index') }}">Factures</a>
+            @endcan
+
             @if(!$currentUser->hasRole('delivery_carrier'))
             <a href="{{ route('notifications.index') }}">Notifications</a>
             @if($currentUser->hasAnyRole(['cooperative_admin', 'user']))
