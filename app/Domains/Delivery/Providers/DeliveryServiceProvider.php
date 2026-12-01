@@ -18,7 +18,6 @@ final class DeliveryServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(DeliveryQuoteProvider::class, InitialFlatRateDeliveryQuoteProvider::class);
-        $this->app->bind(OrderDeliveryStatusUpdater::class, OrderDeliveryStatusUpdateService::class);
     }
 
     public function boot(): void
