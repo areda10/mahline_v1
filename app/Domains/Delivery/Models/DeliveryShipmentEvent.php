@@ -24,5 +24,4 @@ final class DeliveryShipmentEvent extends BaseModel
     {
         return $this->belongsTo(DeliveryMission::class, 'delivery_mission_id');
     }
-
 }
