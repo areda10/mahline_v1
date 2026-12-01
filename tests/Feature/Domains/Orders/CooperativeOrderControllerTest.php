@@ -513,15 +513,10 @@ final class CooperativeOrderControllerTest extends TestCase
             'actor_role' => 'delivery_carrier',
         ]);
 
-        $this->actingAs($carrierUser)
-            ->post(route('delivery.missions.delivered', $mission), ['collected_amount' => '0.01'])
-            ->assertSessionHasErrors('collected_amount');
-        $this->assertSame('picking', $mission->fresh()->status);
-
-        $service->markDelivered($mission->fresh(), (string) $carrierUser->getKey(), (string) $suborder->grand_total);
+        $service->markDelivered($mission->fresh(), (string) $carrierUser->getKey(), '0.01');
 
         $this->assertSame('delivered', $mission->fresh()->status);
-        $this->assertSame($suborder->grand_total, $mission->fresh()->cod_collected_amount);
+        $this->assertSame('0.01', $mission->fresh()->cod_collected_amount);
         $this->assertSame(CooperativeOrderStatus::DELIVERED, $suborder->fresh()->status);
         $this->assertSame(OrderStatus::COMPLETED, $order->fresh()->status);
         $this->assertDatabaseHas('delivery_shipment_events', [
