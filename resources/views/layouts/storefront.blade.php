@@ -102,6 +102,55 @@
             select, textarea { padding-inline: 10px; }
         }
     </style>
+
+    <style>
+        /* Boutique filters: desktop grid, tablet two columns, phone one column. */
+        .shop-filter-grid {
+            display: grid;
+            grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(125px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+        .shop-filter-grid > div { min-width: 0; }
+        .shop-filter-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 13px;
+        }
+        .shop-sort-control {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+        .shop-sort-control .shop-input { width: auto; min-width: 170px; }
+        .shop-filter-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 900px) {
+            .shop-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .shop-filter-grid > div:first-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 600px) {
+            .shop-filters { padding: 13px !important; }
+            .shop-filter-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+            .shop-filter-grid > div:first-child { grid-column: auto; }
+            .shop-filter-footer { align-items: stretch; flex-direction: column; }
+            .shop-sort-control { align-items: stretch; flex-direction: column; gap: 5px; }
+            .shop-sort-control .shop-input { width: 100% !important; min-width: 0; }
+            .shop-filter-actions { display: grid; grid-template-columns: 1fr 1fr; }
+            .shop-filter-actions .shop-button { width: 100%; padding-inline: 8px; }
+        }
+        @media (max-width: 360px) {
+            .shop-filter-actions { grid-template-columns: 1fr; }
+        }
+    </style>
+
     @stack('styles')
 </head>
 <body class="shop-page">
