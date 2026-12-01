@@ -14,39 +14,47 @@ use Illuminate\Validation\ValidationException;
 
 final class DeliveryCarrierAccountProvisioningService implements DeliveryCarrierAccountProvisioner
 {
-    public function create(string $name, string $email, string $telephone, string $temporaryPassword, string $createdBy): string
-    {
+    public function create(
+        string $name,
+        string $email,
+        string $telephone,
+        string $temporaryPassword,
+        string $createdBy,
+    ): string {
         return DB::transaction(function () use ($name, $email, $telephone, $temporaryPassword, $createdBy): string {
-        $role = Role::query()->where('slug', 'delivery_carrier')->where('is_active', true)->first();
+            $role = Role::query()
+                ->where('slug', 'delivery_carrier')
+                ->where('is_active', true)
+                ->first();
 
-        if ($role === null) {
-            throw ValidationException::withMessages([
-                'carrier' => ['Le rôle Identity du transporteur est absent. Exécutez les seeders de rôles et permissions.'],
+            if ($role === null) {
+                throw ValidationException::withMessages([
+                    'carrier' => ['Le rôle Identity du transporteur est absent. Exécutez les seeders de rôles et permissions.'],
+                ]);
+            }
+
+            $user = User::query()->create([
+                'first_name' => $name,
+                'last_name' => 'Transporteur',
+                'display_name' => $name,
+                'email' => $email,
+                'telephone' => $telephone,
+                'password' => Hash::make($temporaryPassword),
+                'status' => UserStatus::Active,
+                'locale' => 'fr',
+                'timezone' => 'Africa/Casablanca',
             ]);
-        }
 
-        $user = User::query()->create([
-            'first_name' => $name,
-            'last_name' => 'Transporteur',
-            'display_name' => $name,
-            'email' => $email,
-            'telephone' => $telephone,
-            'password' => Hash::make($temporaryPassword),
-            'status' => UserStatus::Active,
-            'locale' => 'fr',
-            'timezone' => 'Africa/Casablanca',
-        ]);
+            $user->forceFill([
+                'email_verified_at' => now(),
+                'must_change_password' => true,
+                'created_by' => $createdBy,
+                'updated_by' => $createdBy,
+            ])->save();
 
-        $user->forceFill([
-            'email_verified_at' => now(),
-            'must_change_password' => true,
-            'created_by' => $createdBy,
-            'updated_by' => $createdBy,
-        ])->save();
+            $user->roles()->sync([$role->getKey()]);
 
-        $user->roles()->sync([$role->getKey()]);
-
-        return (string) $user->getKey();
+            return (string) $user->getKey();
         }, 3);
     }
 }
