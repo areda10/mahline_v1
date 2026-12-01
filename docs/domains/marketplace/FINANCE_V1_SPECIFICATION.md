@@ -126,5 +126,6 @@ Policies Finance séparées pour Invoice, PartnerContract, PaymentCollection, Re
 4. Cycle de remboursement et lien avec retours physiques Delivery/Inventory.
 5. Définition des contrats en vigueur lorsqu'une version change avec des commandes déjà engagées.
 6. Règle d'émission du reçu COD global lorsqu'une commande parent comporte plusieurs sous-commandes livrées à des moments différents : attendre la livraison de toutes les sous-commandes ou autoriser des reçus partiels référencés.
+7. Traitement des écarts entre montant COD attendu et montant réellement encaissé (encaissement partiel, nul ou supérieur), avec rapprochement et justification.
 
 Finance reste **à concevoir / non implémenté** tant que ces arbitrages et les contrats Orders/Delivery ne sont pas validés.
