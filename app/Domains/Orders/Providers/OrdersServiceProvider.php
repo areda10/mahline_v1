@@ -6,12 +6,12 @@ namespace App\Domains\Orders\Providers;
 
 use App\Domains\Inventory\Events\InventoryDomainEvent;
 use App\Domains\Orders\Contracts\OrderCheckoutCreator;
-use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
+use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
 use App\Domains\Orders\Listeners\HandleInventoryDomainEvent;
 use App\Domains\Orders\Services\OrderCheckoutService;
-use App\Domains\Orders\Services\OrderDeliveryStatusUpdateService;
 use App\Domains\Orders\Services\OrderDeliveryDetailsQueryService;
+use App\Domains\Orders\Services\OrderDeliveryStatusUpdateService;
 use App\Domains\Orders\Services\OrderSafetyHoldService;
 use App\Shared\Contracts\OrderSafetyHoldManager;
 use Illuminate\Support\Facades\Event;
