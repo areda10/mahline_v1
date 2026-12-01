@@ -425,8 +425,8 @@ final class CooperativeOrderControllerTest extends TestCase
             $this->assertSame(CooperativeOrderStatus::READY_FOR_SHIPMENT, $suborder->fresh()->status);
         }
 
-        Notification::assertSentToTimes($customer, OrderPreparationStartedNotification::class, 2);
-        Notification::assertSentToTimes($customer, OrderReadyForShipmentNotification::class, 2);
+        $this->assertSame(2, Notification::sent($customer, OrderPreparationStartedNotification::class)->count());
+        $this->assertSame(2, Notification::sent($customer, OrderReadyForShipmentNotification::class)->count());
 
         $this->actingAs($customer)
             ->get(route('customer.orders.show', $orderA))
