@@ -75,6 +75,7 @@ final class DeliveryMissionController
             'items_subtotal' => $details->itemsSubtotal,
             'delivery_fee' => $details->deliveryFee,
             'grand_total' => $details->grandTotal,
+            'items' => $details->items,
         ]));
 
         return redirect()->route('delivery.missions.show', $mission)->with('success', 'Livraison et encaissement COD enregistrés.');
