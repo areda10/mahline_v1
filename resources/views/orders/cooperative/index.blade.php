@@ -56,8 +56,8 @@
                 <tbody>
                     @foreach($suborders as $suborder)
                         <tr>
-                            <td><strong>{{ $suborder->reference }}</strong></td>
-                            <td>{{ $suborder->order?->reference }}</td>
+                            <td><strong><a href="{{ route($routePrefix.'.orders.cooperative.show', $suborder) }}">{{ $suborder->reference }}</a></strong></td>
+                            <td><a href="{{ route($routePrefix.'.orders.cooperative.show', $suborder) }}">{{ $suborder->order?->reference }}</a></td>
                             <td>
                                 {{ $suborder->order?->customer?->display_name ?? 'Client' }}
                                 <div class="muted">{{ $suborder->order?->customer?->email }}</div>
