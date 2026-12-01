@@ -7,6 +7,7 @@ namespace App\Domains\Identity\Customer\Services;
 use App\Core\Foundation\Services\BaseService;
 use App\Domains\Audit\Contracts\AuditWriter;
 use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Customer\Contracts\CustomerEmailVerificationManager;
 use App\Domains\Identity\Customer\Exceptions\CustomerVerificationDeliveryException;
 use App\Domains\Identity\Customer\Models\CustomerEmailVerification;
 use App\Domains\Identity\Customer\Notifications\CustomerEmailVerificationNotification;
@@ -23,7 +24,7 @@ use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Throwable;
 
-final class CustomerRegistrationService extends BaseService
+final class CustomerRegistrationService extends BaseService implements CustomerEmailVerificationManager
 {
     private const VERIFICATION_EXPIRATION_HOURS = 24;
 
@@ -34,6 +35,15 @@ final class CustomerRegistrationService extends BaseService
     public function __construct(
         private readonly AuditWriter $audit,
     ) {}
+
+    public function revokePendingVerifications(User $user): void
+    {
+        CustomerEmailVerification::query()
+            ->where('user_id', $user->getKey())
+            ->whereNull('used_at')
+            ->whereNull('revoked_at')
+            ->update(['revoked_at' => now()]);
+    }
 
     /**
      * Register a pending customer. A duplicate address receives the same
