@@ -1,6 +1,6 @@
 # MAHLINE V1 — Domaine Delivery
 
-- **Statut :** domaine créé — spécification partielle non gelée — contrat de devis checkout V1 initial implémenté ; gestion transporteurs/tarifs persistés et interface Delivery non démarrées.
+- **Statut :** domaine créé — devis checkout initial implémenté ; décision V1 validée : une société de livraison globale, compte email dédié, picking/delivered et reçu COD global ; interface et workflow Delivery non démarrés.
 - **Spécification :** [DELIVERY_V1_SPECIFICATION.md](../../../docs/domains/marketplace/DELIVERY_V1_SPECIFICATION.md)
 - **Architecture :** ADR-009, ADR-011, ADR-012, ADR-017 et ADR-021.
 
@@ -10,18 +10,22 @@ Delivery possède les transporteurs dans leur représentation opérationnelle, c
 
 Delivery ne possède pas le panier (Sales), les commandes/statuts commerciaux (Orders), les stocks/réservations (Inventory), les factures/paiements/commissions/reversements (Finance), les comptes généraux (Identity), ni les fichiers (Media).
 
-## Attribution après 12 heures — règle validée
+## Workflow V1 — société de livraison globale unique
 
-À l'expiration des 12 heures, si aucun transporteur n'a déjà obtenu la mission :
-- si un seul transporteur éligible propose le tarif minimal, la mission lui est attribuée ;
-- si plusieurs transporteurs sont exactement ex æquo au tarif minimal, seuls ces transporteurs restent candidats et **le premier à enregistrer une acceptation valide obtient la mission** ;
-- l'attribution doit être exclusive et atomique ; toute acceptation concurrente perdante est rejetée et historisée.
+- Une seule société de livraison intervient pour toutes les coopératives.
+- Chaque sous-commande marquée prête à l'envoi crée une mission visible dans l'espace transporteur.
+- La société se connecte avec son compte email dédié, géré par Identity et limité à ses missions.
+- Les lignes de commande/sous-commande sont cliquables.
+- Le transporteur valide le picking à la prise en charge physique, puis delivered après remise au client.
+- Les événements sont historisés et transmis à Orders ; Finance consomme les faits COD.
+- Le reçu COD global par commande indique articles, livraison, total dû et montant encaissé. Il ne remplace pas la facture Finance.
 
+Les règles multi-transporteurs et attribution après 12 heures sont hors périmètre de la V1.
 ## Intégrations
 
 - Orders : lecture des sous-commandes éligibles et publication des faits logistiques.
 - Inventory : transmission des résultats d'inspection de retour ; Inventory décide du stock.
-- Finance : publication des faits de collecte COD, livraison et retour.
+- Finance : publication des faits de collecte COD, livraison et retour ; reçu global COD et rapprochements financiers.
 - Media : preuves photo par contrat public.
 - Localization : villes/adresses et règles géographiques par contrat public.
 - Communication : notifications par contrat public.
