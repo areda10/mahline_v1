@@ -12,6 +12,9 @@
             <p class="muted">État des stocks et suivi des inventaires physiques dans votre périmètre.</p>
         </div>
         <div class="actions">
+            @if($canInitializeStock)
+                <a class="button button-small" href="#initialize-stock">Initialiser un stock</a>
+            @endif
             @foreach($cooperativeIds as $cooperativeId)
                 <a class="button button-secondary button-small"
                    href="{{ route('inventory.reports.pdf', ['cooperativeId' => $cooperativeId]) }}">
@@ -125,7 +128,7 @@
     </section>
 
     @if($canInitializeStock)
-        <section class="card">
+        <section class="card" id="initialize-stock">
             <h2>Initialiser un stock</h2>
             <p class="muted">Créez le suivi de stock d’un produit simple ou d’une variante. L’unité doit correspondre à l’unité canonique définie dans Products.</p>
             <form method="POST"
