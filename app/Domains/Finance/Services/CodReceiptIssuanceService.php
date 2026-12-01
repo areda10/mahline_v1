@@ -16,19 +16,30 @@ final class CodReceiptIssuanceService
     {
         return DB::transaction(function () use ($delivery): array {
             $partial = CodReceipt::query()->firstOrCreate(
-                ['cooperative_order_id' => $delivery['cooperative_order_id'], 'receipt_type' => 'partial'],
                 [
-                    'order_id' => $delivery['order_id'],\n                    'cooperative_order_id' => $delivery['cooperative_order_id'],\n                    'customer_id' => $delivery['customer_id'],
+                    'cooperative_order_id' => $delivery['cooperative_order_id'],
+                    'receipt_type' => 'partial',
+                ],
+                [
+                    'order_id' => $delivery['order_id'],
+                    'customer_id' => $delivery['customer_id'],
                     'number' => 'REC-'.$delivery['order_reference'].'-'.Str::upper(Str::random(8)),
                     'currency' => 'MAD',
                     'amount' => $delivery['collected_amount'],
-                    'snapshot' => ['order_reference' => $delivery['order_reference'], 'kind' => 'partial', 'cooperative_order_id' => $delivery['cooperative_order_id']],
+                    'snapshot' => [
+                        'order_reference' => $delivery['order_reference'],
+                        'kind' => 'partial',
+                        'cooperative_order_id' => $delivery['cooperative_order_id'],
+                    ],
                     'issued_at' => now(),
                 ],
             );
 
             CodReceiptAllocation::query()->firstOrCreate(
-                ['receipt_id' => $partial->getKey(), 'cooperative_order_id' => $delivery['cooperative_order_id']],
+                [
+                    'receipt_id' => $partial->getKey(),
+                    'cooperative_order_id' => $delivery['cooperative_order_id'],
+                ],
                 [
                     'cooperative_id' => $delivery['cooperative_id'],
                     'amount' => $delivery['collected_amount'],
@@ -37,17 +48,20 @@ final class CodReceiptIssuanceService
             );
 
             $deliveredSuborders = CodReceiptAllocation::query()
-                ->whereHas('receipt', static fn ($query) => $query->where('order_id', $delivery['order_id'])->where('receipt_type', 'partial'))
-                ->distinct('cooperative_order_id')
+                ->whereHas('receipt', static fn ($query) => $query
+                    ->where('order_id', $delivery['order_id'])
+                    ->where('receipt_type', 'partial'))
+                ->distinct()
                 ->count('cooperative_order_id');
-            $allDelivered = $deliveredSuborders >= (int) $delivery['expected_suborder_count'];
 
-            if (! $allDelivered) {
+            if ($deliveredSuborders < (int) $delivery['expected_suborder_count']) {
                 return [$partial->refresh(), null];
             }
 
             $allocations = CodReceiptAllocation::query()
-                ->whereHas('receipt', static fn ($query) => $query->where('order_id', $delivery['order_id']))
+                ->whereHas('receipt', static fn ($query) => $query
+                    ->where('order_id', $delivery['order_id'])
+                    ->where('receipt_type', 'partial'))
                 ->get();
 
             $final = CodReceipt::query()->firstOrCreate(
@@ -64,7 +78,10 @@ final class CodReceiptIssuanceService
 
             foreach ($allocations as $allocation) {
                 CodReceiptAllocation::query()->firstOrCreate(
-                    ['receipt_id' => $final->getKey(), 'cooperative_order_id' => $allocation->cooperative_order_id],
+                    [
+                        'receipt_id' => $final->getKey(),
+                        'cooperative_order_id' => $allocation->cooperative_order_id,
+                    ],
                     [
                         'cooperative_id' => $allocation->cooperative_id,
                         'amount' => $allocation->amount,
