@@ -676,7 +676,7 @@ final class ProductService implements CheckoutCatalog
             ->get();
 
         foreach ($products as $product) {
-            if ($product->unit !== null && ! $product->activeVariants()->exists()) {
+            if ($product->unit !== null && $product->activeVariants->isEmpty()) {
                 $options[] = [
                     'id' => (string) $product->getKey(),
                     'type' => 'product',
