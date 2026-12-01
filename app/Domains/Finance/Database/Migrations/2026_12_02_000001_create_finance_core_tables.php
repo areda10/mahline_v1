@@ -55,7 +55,7 @@ return new class extends Migration
             $table->ulid('cooperative_order_id')->nullable()->index();
             $table->ulid('customer_id')->index();
             $table->string('receipt_type', 20);
-            $table->string('number', 40)->unique();
+            $table->string('number', 40)->unique();\n            $table->string('final_key', 26)->nullable()->unique();
             $table->string('currency', 3)->default('MAD');
             $table->decimal('amount', 14, 2);
             $table->json('snapshot');
