@@ -92,6 +92,14 @@
                     @foreach($users as $user)
                         <tr>
                             <td>
+                                @can('activateAndVerify', $user)
+                                    <form method="POST" action="{{ route('root.backoffice.users.activate-and-verify', $user) }}"
+                                          onsubmit="return confirm('Activer ce compte, valider son adresse email et lui attribuer le mot de passe temporaire MAHLINE ? Le changement du mot de passe sera obligatoire à sa première connexion.');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="button" type="submit">Activer + valider email</button>
+                                    </form>
+                                @endcan
                                 @if($user->trashed())
                                     <strong>{{ $user->display_name }}</strong>
                                     <div class="muted">{{ $user->first_name }} {{ $user->last_name }}</div>
