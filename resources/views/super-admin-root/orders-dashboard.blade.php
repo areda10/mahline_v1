@@ -49,6 +49,49 @@
         @endif
     </section>
 
+    <section class="card" id="pending-cooperative-orders">
+        <div class="section-heading">
+            <div>
+                <h2>Commandes en attente de confirmation</h2>
+                <p class="muted">Sous-commandes reçues par les coopératives et dont la décision est encore attendue.</p>
+            </div>
+            <strong>{{ number_format($pendingCooperativeOrdersTotal, 0, ',', ' ') }} en attente</strong>
+        </div>
+        @if($pendingCooperativeOrders->isEmpty())
+            <p class="empty">Aucune commande n'attend actuellement la confirmation d'une coopérative.</p>
+        @else
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Sous-commande</th><th>Commande</th><th>Client</th><th>Coopérative</th><th>Reçue le</th><th>Échéance</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach($pendingCooperativeOrders as $suborder)
+                            <tr>
+                                <th>{{ $suborder->reference }}</th>
+                                <td>{{ $suborder->order?->reference ?? '—' }}</td>
+                                <td>
+                                    {{ $suborder->order?->customer?->display_name ?? 'Client' }}
+                                    <div class="muted">{{ $suborder->order?->customer?->email }}</div>
+                                </td>
+                                <td>{{ $suborder->cooperative?->name ?? '—' }}</td>
+                                <td>{{ $suborder->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                                <td>
+                                    {{ $suborder->response_deadline_at?->format('d/m/Y H:i') ?? 'Non définie' }}
+                                    @if($suborder->response_overdue_at)
+                                        <div class="muted">Délai dépassé</div>
+                                    @endif
+                                </td>
+                                <td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $suborder) }}">Voir le détail</a></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination">{{ $pendingCooperativeOrders->links() }}</div>
+        @endif
+    </section>
+
     <section class="card">
         <h2>Les 10 articles les plus commandés</h2>
         <p class="muted">Classement par quantité demandée, en tenant compte des variantes et des unités.</p>
@@ -83,7 +126,7 @@
 .dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}
 .dashboard-card{display:flex;flex-direction:column;gap:8px;margin:0}
 .dashboard-card strong{font-size:30px;color:#153d34}
-.dashboard-card small{color:#65737e}
+.dashboard-card small{color:#65737e}\n.section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.section-heading h2{margin-bottom:6px}\n.section-heading>strong{white-space:nowrap;color:#153d34}
 @media(max-width:640px){.page-header{align-items:flex-start;flex-direction:column}.page-header .actions{width:100%;display:grid;grid-template-columns:1fr}.page-header .actions .button{width:100%;text-align:center}.dashboard-tab{flex:1;justify-content:center}}
 </style>
 @endpush
