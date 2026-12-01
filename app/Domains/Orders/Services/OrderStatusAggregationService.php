@@ -58,17 +58,14 @@ final class OrderStatusAggregationService
             'occurred_at' => now(),
         ]);
 
-        if (in_array($next, [OrderStatus::CONFIRMED, OrderStatus::PREPARING], true)) {
+        if ($next === OrderStatus::CONFIRMED) {
             $customer = $lockedOrder->customer;
             if ($customer !== null) {
-                $event = $next === OrderStatus::CONFIRMED ? 'order.confirmed' : 'order.preparing';
                 $customer->notify(new CustomerOrderLifecycleNotification(
                     $lockedOrder,
-                    $event,
-                    $next === OrderStatus::CONFIRMED ? 'Votre commande a été validée' : 'Votre commande est en préparation',
-                    $next === OrderStatus::CONFIRMED
-                        ? 'Les coopératives ont confirmé votre commande.'
-                        : 'La préparation de votre commande a commencé.',
+                    'order.confirmed',
+                    'Votre commande a été validée',
+                    'Les coopératives ont confirmé votre commande.',
                 ));
             }
         }
