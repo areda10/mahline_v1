@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Identity\Password\Contracts\PasswordHistoryManager;
+use App\Domains\Identity\Password\Services\PasswordHistoryService;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Media\Contracts\MediaVideoInspector;
 use App\Domains\Media\Observers\MediaOwnerObserver;
@@ -23,6 +25,7 @@ final class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(MediaVideoInspector::class, FfprobeMediaVideoInspector::class);
+        $this->app->bind(PasswordHistoryManager::class, PasswordHistoryService::class);
     }
 
     /**
