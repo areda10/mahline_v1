@@ -10,6 +10,7 @@ use App\Domains\Identity\Authentication\Models\AuthenticationSession;
 use App\Domains\Identity\Authentication\Models\PersonalAccessToken;
 use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Customer\Models\CustomerEmailVerification;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Password\Rules\PasswordPolicy;
 use App\Domains\Identity\UserManagement\Models\UserInvitation;
@@ -244,6 +245,7 @@ final class UserManagementControllerTest extends TestCase
         $this->assertNotNull($session->fresh()->revoked_at);
         $this->assertNotNull($token->fresh()->revoked_at);
         $this->assertNotNull($invitation->fresh()->revoked_at);
+        $this->assertNotNull($customerVerification->fresh()->revoked_at);
     }
 
     public function test_root_can_suspend_an_active_user(): void
@@ -879,6 +881,12 @@ final class UserManagementControllerTest extends TestCase
 
         [$session, $token] = $this->createAccessCredentials($target);
         $invitation = $this->createPendingInvitation($target, 'customer-old-invitation');
+        $customerVerification = CustomerEmailVerification::query()->create([
+            'user_id' => $target->getKey(),
+            'token_hash' => hash('sha256', 'customer-pending-verification'),
+            'expires_at' => now()->addHour(),
+            'created_at' => now(),
+        ]);
 
         $this->actingAs($root)
             ->get(route('root.backoffice.users.index'))
