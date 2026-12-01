@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domains\Inventory\Services\Counts;
 
 use App\Core\Foundation\Services\BaseService;
-use App\Domains\Inventory\Models\InventoryCountSession;
 use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
+use App\Domains\Inventory\Models\InventoryCountSession;
 use App\Domains\Products\Contracts\CheckoutCatalog;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;

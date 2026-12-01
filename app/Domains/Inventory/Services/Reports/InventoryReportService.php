@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Domains\Inventory\Services\Reports;
 
 use App\Core\Foundation\Services\BaseService;
+use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
 use App\Domains\Inventory\Models\InventoryAlertEpisode;
 use App\Domains\Inventory\Models\InventoryCountSession;
 use App\Domains\Inventory\Models\InventoryMovement;
 use App\Domains\Inventory\Models\InventoryQuarantine;
 use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Inventory\Models\InventoryStockThreshold;
-use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
 use App\Domains\Products\Contracts\CheckoutCatalog;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;

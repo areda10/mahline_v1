@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domains\Inventory\Http\Controllers;
 
+use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
 use App\Domains\Inventory\Contracts\InventorySecurityReportManager;
 use App\Domains\Inventory\Services\Counts\InventoryCountQueryService;
 use App\Domains\Inventory\Services\Quarantine\InventoryQuarantineQueryService;
 use App\Domains\Inventory\Services\Stock\InventoryStockQueryService;
-use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
 use App\Domains\Products\Contracts\CheckoutCatalog;
 use App\Shared\Contracts\ActorContextProvider;
 use Illuminate\Http\Request;
