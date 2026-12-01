@@ -30,7 +30,7 @@ return [
     AuditServiceProvider::class,
     CatalogServiceProvider::class,
     CategoriesServiceProvider::class,
-    DeliveryServiceProvider::class,
+    DeliveryServiceProvider::class,\n    FinanceServiceProvider::class,
     MediaServiceProvider::class,
     ProductsServiceProvider::class,
     SalesServiceProvider::class,
