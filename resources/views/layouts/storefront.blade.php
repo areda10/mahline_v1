@@ -78,6 +78,30 @@
         }
 
     </style>
+
+    <style>
+        /* Responsive form controls for layouts without the global Vite stylesheet. */
+        form, fieldset, .field, .form-field, .form-grid, .form-row { min-width: 0; max-width: 100%; }
+        input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+        select, textarea { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; }
+        input:not([type="checkbox"]):not([type="radio"]), select, textarea { min-height: 42px; }
+        textarea { min-height: 110px; resize: vertical; }
+        input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; flex: 0 0 auto; accent-color: #176b57; }
+        input[type="file"] { display: block; max-width: 100%; min-height: auto; padding: 8px; }
+        .form-grid, .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        @media (max-width: 640px) {
+            .form-grid, .form-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+            input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+            select, textarea { min-height: 46px; font-size: 16px; }
+            input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
+            .form-actions, .form-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+            .form-actions button, .form-buttons button { min-height: 44px; }
+        }
+        @media (max-width: 380px) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+            select, textarea { padding-inline: 10px; }
+        }
+    </style>
     @stack('styles')
 </head>
 <body class="shop-page">
