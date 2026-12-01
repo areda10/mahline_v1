@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domains\Delivery\Models;
 
 use App\Core\Foundation\Models\BaseModel;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
