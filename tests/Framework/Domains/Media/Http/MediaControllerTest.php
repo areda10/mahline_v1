@@ -645,6 +645,35 @@ final class MediaControllerTest extends TestCase
         self::assertSoftDeleted('media', ['id' => $media->getKey()]);
     }
 
+    public function test_unpublished_product_image_is_private_to_authorized_managers(): void
+    {
+        Storage::fake('public');
+
+        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE]);
+        $product = Product::factory()->forCooperative($cooperative)->create(['is_active' => false]);
+        $path = 'media/draft-product/original.jpg';
+        Storage::disk('public')->put($path, 'draft-image-content');
+        $media = $product->media()->create($this->attributes(
+            $path,
+            'product_image',
+            'public',
+            'public',
+            'image/jpeg',
+            'jpg',
+        ));
+        $root = $this->userWithRole('super_admin_root', (string) $cooperative->getKey());
+
+        $this->get(route('media.show', $media))->assertNotFound();
+
+        $response = $this->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->actingAs($root)
+            ->get(route('media.show', $media));
+
+        $response->assertOk();
+        $response->assertHeader('Cache-Control', 'private, no-store');
+        self::assertSame('draft-image-content', $response->streamedContent());
+    }
+
     private function userWithPermission(string $roleSlug, string $permissionSlug, string $cooperativeId): User
     {
         $user = User::factory()->create(['cooperative_id' => $cooperativeId]);
