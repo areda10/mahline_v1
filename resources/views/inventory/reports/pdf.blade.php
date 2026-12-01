@@ -17,7 +17,7 @@
 <body>
     <h1>Rapport de stock — MAHLINE</h1>
     <div class="meta">
-        Coopérative : {{ $cooperativeId }} · Généré le {{ $generatedAt->format('d/m/Y H:i') }}
+        Coopérative : {{ $cooperativeName }} · Généré le {{ $generatedAt->format('d/m/Y H:i') }}
         @if($simplified) · Rapport simplifié @endif
     </div>
 
@@ -25,7 +25,7 @@
     <table>
         <thead>
             <tr>
-                <th>Type</th><th>Identifiant produit/variante</th><th>Unité</th><th>Disponibilité</th>
+                <th>Type</th><th>Produit / variante</th><th>Unité</th><th>Disponibilité</th>
                 @unless($simplified)
                     <th>Physique</th><th>Réservé</th><th>Quarantaine</th><th>Quarantaine autorisée</th><th>Disponible</th><th>Seuil bas</th>
                 @endunless
@@ -35,7 +35,7 @@
             @forelse($stocks as $stock)
                 <tr>
                     <td>{{ $stock['stockable_type'] }}</td>
-                    <td>{{ $stock['stockable_id'] }}</td>
+                    <td>{{ $stock['stockable_name'] }}</td>
                     <td>{{ $stock['unit_code'] }}</td>
                     <td>{{ $stock['status'] }}</td>
                     @unless($simplified)
