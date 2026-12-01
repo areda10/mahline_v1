@@ -81,7 +81,7 @@
             @endif
 
             @if ($suborder->statusHistories->isNotEmpty())
-                <h3>Suivi de la coopérative</h3>
+                <h3>Suivi de cette sous-commande</h3>
                 <div class="timeline">
                     @foreach ($suborder->statusHistories as $event)
                         <div class="timeline-entry">
@@ -120,7 +120,7 @@
 
     @if ($order->statusHistories->isNotEmpty())
         <section class="card">
-            <h2>Historique de la commande</h2>
+            <h2>Historique global de cette commande</h2>
             <div class="timeline">
                 @foreach ($order->statusHistories as $event)
                     <div class="timeline-entry">
