@@ -243,8 +243,8 @@ Aucune dépendance Delivery → Finance n'est requise pour exécuter une expédi
 - Grilles tarifaires versionnées, trajets absents, devise MAD, arrondis et snapshots.
 - Somme des frais par expédition pour un panier multi-coopératives.
 - Isolation entre missions, coopératives, transporteurs et clients (test Feature ajouté dans `CooperativeOrderControllerTest`).
-- Première acceptation concurrente unique ; refus des acceptations ultérieures.
-- Attribution automatique à 12 h, idempotence, course acceptation/job et égalité tarifaire (après décision de départage).
+- Création idempotente d'une mission par sous-commande ; affectation au transporteur global unique.
+- Concurrence sur picking/delivered, montant COD réellement encaissé et isolation de l'accès transporteur.
 - Preuves obligatoires avant transitions, types/taille/antivirus via Media, accès interdit aux non-participants.
 - Refus client, retour, frais selon responsabilité et contrôles produit par produit.
 - Anomalies, litiges, conflit d'intérêts, absence de super_admin affecté, contestation 48 h, une contestation unique, fenêtre de dépôt des preuves et décision définitive.
@@ -253,21 +253,18 @@ Aucune dépendance Delivery → Finance n'est requise pour exécuter une expédi
 - Routes, middleware, Policies, permissions, audit et tests d'architecture inter-domaines.
 
 ## 10. Décisions ouvertes bloquantes avant gel
-1. Égalité de tarif après 12 h : critère de départage déterministe et équitable.
-2. Éligibilité : critères de zone, capacité, disponibilité, contrat actif, horaires et suspension d'un transporteur.
-3. Grilles réelles : import/saisie, approbation, date d'effet, version, tranches poids/volume éventuelles et cas de route absente.
-4. Moment de calcul/confirmation du devis, durée de validité, évolution de tarif entre checkout et préparation, frais lors d'un refus/annulation partielle.
-5. Cycle de vie administratif du compte transporteur (modification, désactivation et remplacement) et politique de rotation des identifiants.
-6. Granularité mission/expédition/colis : un colis ou plusieurs par sous-commande, regroupement et expéditions fractionnées.
-7. Statuts logistiques exacts, transitions, acteurs, preuves exigées et gestion des événements hors ordre.
-8. Échec de collecte, absence du client, livraison impossible, encaissement COD incomplet, perte du colis et nouvelle tentative.
-9. Matrice photo étape × acteur × nombre minimum/maximum, formats et règles de conservation.
-10. Application et calcul des frais de retour, justificatifs, recouvrement et effets financiers pour chaque motif.
-11. Moment exact de consommation/libération de stock et articulation avec les réservations Inventory.
-12. Résultat d'inspection produit par produit, délai de contrôle, critères d'acceptation et traitement des anomalies.
-13. Effets opérationnels et financiers des décisions de litige, critères de suspension et délais de traitement.
-14. FR-014 : périmètre de livraison nationale et internationale du premier release.
-15. API transporteurs post-release : sécurité, idempotence, mapping des statuts et gestion des divergences.
+1. Grille tarifaire réelle et contrat transporteur, après le tarif initial provisoire de 40 MAD par expédition.
+2. Cycle de vie administratif du compte transporteur (modification, désactivation et remplacement) et politique de rotation des identifiants.
+3. Granularité mission/expédition/colis : un colis ou plusieurs par sous-commande, regroupement et expéditions fractionnées.
+4. Statuts logistiques complémentaires, transitions, acteurs, preuves exigées et gestion des événements hors ordre.
+5. Échec de collecte, absence du client, livraison impossible, encaissement COD incomplet, perte du colis et nouvelle tentative.
+6. Matrice photo étape × acteur × nombre minimum/maximum, formats et règles de conservation.
+7. Application et calcul des frais de retour, justificatifs, recouvrement et effets financiers pour chaque motif.
+8. Moment exact de consommation/libération de stock et articulation avec les réservations Inventory.
+9. Résultat d'inspection produit par produit, délai de contrôle, critères d'acceptation et traitement des anomalies.
+10. Effets opérationnels et financiers des décisions de litige, critères de suspension et délais de traitement.
+11. FR-014 : périmètre de livraison nationale et internationale du premier release.
+12. API transporteurs post-release : sécurité, idempotence, mapping des statuts et gestion des divergences.
 
 ## 11. Critères de gel et de clôture
 
