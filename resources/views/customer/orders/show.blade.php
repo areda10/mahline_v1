@@ -54,7 +54,7 @@
                     <div>
                         <strong>{{ $item->product_snapshot['name'] ?? $item->product_snapshot['product_name'] ?? 'Article' }}</strong>
                         @if (!empty($item->product_snapshot['variant_label']))
-                            <div class="muted">{{ $item->product_snapshot['variant_name'] }}</div>
+                            <div class="muted">{{ $item->product_snapshot['variant_label'] }}</div>
                         @endif
                         <div class="muted">{{ number_format((float) $item->quantity, 3, ',', ' ') }} {{ $item->product_snapshot['unit_label'] ?? $item->unit }}</div>
                         <div class="muted">État : {{ $statusLabels[$item->status->value] ?? $item->status->value }}</div>
