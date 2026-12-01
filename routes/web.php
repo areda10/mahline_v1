@@ -380,6 +380,9 @@ Route::prefix('root/back-office')
         Route::get('dashboard', [SuperAdminRootDashboardController::class, '__invoke'])
             ->name('dashboard');
 
+        Route::get('dashboard/orders', [SuperAdminRootDashboardController::class, 'orders'])
+            ->name('dashboard.orders');
+
         Route::get('profile/address', [PersonalAddressController::class, 'edit'])->name('profile.address.edit');
         Route::put('profile/address', [PersonalAddressController::class, 'update'])->name('profile.address.update');
         Route::put('users/{user}/address', [PersonalAddressController::class, 'updateUser'])->name('users.address.update');
