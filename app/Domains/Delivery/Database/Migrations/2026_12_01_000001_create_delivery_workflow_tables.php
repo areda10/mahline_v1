@@ -23,7 +23,7 @@ return new class extends Migration
         Schema::create('delivery_missions', function (Blueprint $table): void {
             $table->ulidPrimary();
             $table->foreignUlid('carrier_id')->nullable()->constrained('delivery_carriers')->restrictOnDelete();
-            $table->foreignUlid('cooperative_order_id')->unique()->constrained('cooperative_orders')->restrictOnDelete();
+            $table->ulid('cooperative_order_id')->unique();
             $table->string('status', 30)->default('awaiting_pickup');
             $table->decimal('cod_expected_amount', 14, 2);
             $table->decimal('cod_collected_amount', 14, 2)->nullable();
