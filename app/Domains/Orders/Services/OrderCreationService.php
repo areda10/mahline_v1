@@ -429,22 +429,6 @@ final class OrderCreationService
                 ]);
                 $cooperativeOrder->forceFill(['created_by' => (string) $customer->getKey()])->save();
 
-                User::query()
-                    ->where('cooperative_id', $cooperativeId)
-                    ->where('status', 'active')
-                    ->whereNotNull('email_verified_at')
-                    ->whereNull('emergency_locked_at')
-                    ->whereHas('roles', static fn ($query) => $query
-                        ->where('slug', 'cooperative_admin')
-                        ->where('roles.is_active', true))
-                    ->get()
-                    ->each(fn (User $recipient) => $recipient->notify(new CooperativeOrderWorkflowNotification(
-                        $cooperativeOrder,
-                        'order.awaiting_cooperative',
-                        'Nouvelle commande à valider',
-                        'Une nouvelle commande attend votre décision.',
-                    )));
-
                 $cooperativeOrders[$cooperativeId] = $cooperativeOrder;
                 $this->recordHistory(
                     'cooperative_order',
@@ -480,6 +464,25 @@ final class OrderCreationService
         }, 3);
 
         if ($created) {
+            // Notify operational members only after the order transaction commits.
+            foreach ($order->cooperativeOrders as $cooperativeOrder) {
+                User::query()
+                    ->where('cooperative_id', (string) $cooperativeOrder->cooperative_id)
+                    ->where('status', 'active')
+                    ->whereNotNull('email_verified_at')
+                    ->whereNull('emergency_locked_at')
+                    ->whereHas('roles', static fn ($query) => $query
+                        ->whereIn('slug', ['cooperative_admin', 'user'])
+                        ->where('roles.is_active', true))
+                    ->get()
+                    ->each(fn (User $recipient) => $recipient->notify(new CooperativeOrderWorkflowNotification(
+                        $cooperativeOrder,
+                        'order.awaiting_cooperative',
+                        'Nouvelle commande à valider',
+                        'Une nouvelle commande attend la décision de votre coopérative.',
+                    )));
+            }
+
             $customer->notify(new CustomerOrderLifecycleNotification(
                 $order,
                 'order.created',
