@@ -18,20 +18,20 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
 {
     public function __construct(private readonly OrderStatusAggregationService $aggregation) {}
 
-    public function markShipped(CooperativeOrder $suborder, User $actor): void
+    public function markShipped(string $cooperativeOrderId, User $actor): void
     {
-        $this->record($suborder, $actor, CooperativeOrderStatus::READY_FOR_SHIPMENT, CooperativeOrderStatus::SHIPPED);
+        $this->record($cooperativeOrderId, $actor, CooperativeOrderStatus::READY_FOR_SHIPMENT, CooperativeOrderStatus::SHIPPED);
     }
 
-    public function markDelivered(CooperativeOrder $suborder, User $actor): void
+    public function markDelivered(string $cooperativeOrderId, User $actor): void
     {
-        $this->record($suborder, $actor, CooperativeOrderStatus::SHIPPED, CooperativeOrderStatus::DELIVERED);
+        $this->record($cooperativeOrderId, $actor, CooperativeOrderStatus::SHIPPED, CooperativeOrderStatus::DELIVERED);
     }
 
-    private function record(CooperativeOrder $suborder, User $actor, CooperativeOrderStatus $from, CooperativeOrderStatus $to): void
+    private function record(string $cooperativeOrderId, User $actor, CooperativeOrderStatus $from, CooperativeOrderStatus $to): void
     {
-        DB::transaction(function () use ($suborder, $actor, $from, $to): void {
-            $locked = CooperativeOrder::query()->whereKey($suborder->getKey())->lockForUpdate()->firstOrFail();
+        DB::transaction(function () use ($cooperativeOrderId, $actor, $from, $to): void {
+            $locked = CooperativeOrder::query()->whereKey($cooperativeOrderId)->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== $from) {
                 throw ValidationException::withMessages([
