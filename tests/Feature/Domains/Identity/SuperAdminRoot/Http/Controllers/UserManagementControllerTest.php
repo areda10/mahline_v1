@@ -919,7 +919,6 @@ final class UserManagementControllerTest extends TestCase
             ->patch(route('root.backoffice.users.activate-and-verify', $root))
             ->assertForbidden();
 
-        $this->assertFalse(Route::has('root.backoffice.users.activate-and-verify') === false);
     }
 
 }
