@@ -12,6 +12,7 @@ use App\Domains\Inventory\Exceptions\InsufficientInventoryStock;
 use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Events\CooperativeOrderConfirmedForInvoicing;
+use App\Domains\Orders\Events\CooperativeOrderDecisionRecorded;
 use Illuminate\Support\Facades\Event;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
@@ -267,6 +268,23 @@ final class CooperativeOrderResponseService
             ]);
 
             $this->refreshGlobalOrderStatus($locked->order_id, $actor);
+
+            $parentOrder = Order::query()->whereKey($locked->order_id)->firstOrFail();
+            $expectedSuborderCount = CooperativeOrder::query()
+                ->where('order_id', $locked->order_id)
+                ->whereNotIn('status', [
+                    CooperativeOrderStatus::REFUSED->value,
+                    CooperativeOrderStatus::EXPIRED->value,
+                    CooperativeOrderStatus::CANCELLED->value,
+                ])
+                ->count();
+
+            Event::dispatch(new CooperativeOrderDecisionRecorded([
+                'order_id' => (string) $parentOrder->getKey(),
+                'customer_id' => (string) $parentOrder->customer_id,
+                'order_reference' => (string) $parentOrder->reference,
+                'expected_suborder_count' => $expectedSuborderCount,
+            ]));
 
             if ($accept) {
                 User::query()
