@@ -1,6 +1,6 @@
 # MAHLINE V1 — Règles fonctionnelles Commandes, Facturation, Paiements et Livraison
 
-> Statut : règles métier validées ; workflow opérationnel Delivery de base implémenté sur `feature/Marketplace`, reçu COD global et intégration Finance restant à livrer.
+> Statut : Delivery de base et socle Finance (factures, reçus COD et consultations) implémentés sur `feature/Marketplace` ; PDF archivé, email, contrats et rapprochements restent à livrer.
 >
 > Périmètre : règles métier de référence. Le code est implémenté progressivement après audit technique ; les éléments restant à livrer sont explicitement indiqués.
 
@@ -106,8 +106,8 @@ Les règles doivent être configurables et traçables par contrat. Chaque calcul
 1. La coopérative valide, prépare et marque la sous-commande prête à l'envoi.
 2. La mission devient visible dans l'espace de la société de livraison.
 3. Le livreur ouvre la mission et valide le picking lors de la prise en charge physique auprès de la coopérative.
-4. Après remise effective au client, il valide delivered et renseigne le montant COD effectivement encaissé.
-5. Les actions, dates, heures et acteurs sont historisés par Delivery. Delivery demande à Orders, via son contrat public, d'actualiser le suivi commercial ; Orders conserve l'historique de la sous-commande et notifie le client.
+4. Après remise effective au client, il valide delivered en confirmant le montant COD exact attendu affiché dans la mission. Tout montant différent est refusé ; aucune transition « livrée » ni aucun reçu normal ne sont émis avec un écart.
+5. Les actions, dates, heures et acteurs sont historisés par Delivery. Delivery demande à Orders, via son contrat public, d'actualiser le suivi commercial ; Orders conserve l'historique de la sous-commande et notifie le client. Après encaissement exact, Delivery publie un événement métier consommé par Finance pour émettre le reçu partiel idempotent.
 6. Le client règle le total des articles et de la livraison à la société de livraison.
 
 ### 4.3 Reçu global de paiement COD — choix B validé
@@ -115,7 +115,7 @@ Les règles doivent être configurables et traçables par contrat. Chaque calcul
 - À la livraison de la dernière sous-commande, un reçu final consolidé récapitule toutes les sous-commandes et tous les montants encaissés, y compris ceux des reçus partiels antérieurs.
 - Les reçus partiels et le reçu final sont des documents distincts, immuables et archivés ; le reçu final ne remplace ni ne modifie les reçus partiels.
 - L'émission est idempotente afin qu'une répétition d'événement ne génère pas de doublon.
-- Ces reçus prouvent les encaissements COD ; ils ne remplacent pas les factures commerciales/fiscales de Finance.
+- Ces reçus prouvent les encaissements COD ; ils ne remplacent pas les factures commerciales/fiscales de Finance.\n- Le socle d'émission des reçus partiels et finaux est implémenté dans Finance ; la génération PDF et l'archivage privé restent à livrer.
 - Le client consulte/télécharge uniquement ses propres reçus.
 - Finance reste propriétaire de la comptabilisation, des rapprochements, de la part transporteur et des transferts vers MAHLINE.
 
@@ -124,9 +124,9 @@ Les règles antérieures de sélection entre plusieurs sociétés, de délai de 
 
 ## 5. Points restant à préciser / livrer
 
-- Reçu COD global immuable par commande parent : document, émission idempotente et accès client (à livrer dans l'intégration Finance).
+- PDF des factures et reçus, archivage privé via Media et téléchargement sécurisé (à livrer).
 - Matrice des preuves photographiques, retours physiques, contrôles produit par produit et litiges Delivery (à livrer après validation de leurs règles techniques).
-- Règles de rapprochement et de traitement des écarts entre le montant COD attendu et le montant réellement encaissé (le workflow conserve les deux montants sans bloquer la confirmation physique de livraison).
+- Parcours d'incident lorsqu'un livreur ne peut pas encaisser le montant exact : la validation COD normale est refusée ; le traitement opérationnel et l'audit de l'incident restent à spécifier.
 - Définition précise des pièces justificatives et du rapprochement des transferts financiers.
 - Gestion des écarts, litiges, remboursements et retours dans le circuit de paiement.
 - Paramètres contractuels détaillés : devise, assiette, tranches, arrondis, taxes, plafonds/planchers, dates d'effet, échéances et traitement des commandes en cours lors d'un changement de contrat.
