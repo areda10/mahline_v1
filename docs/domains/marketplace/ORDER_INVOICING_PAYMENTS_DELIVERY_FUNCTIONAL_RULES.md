@@ -125,7 +125,6 @@ Les règles antérieures de sélection entre plusieurs sociétés, de délai de 
 
 - Reçu COD global immuable par commande parent : document, émission idempotente et accès client (à livrer dans l'intégration Finance).
 - Matrice des preuves photographiques, retours physiques, contrôles produit par produit et litiges Delivery (à livrer après validation de leurs règles techniques).
-- Critère de départage si plusieurs sociétés éligibles proposent exactement le même tarif.
 - Règles de rapprochement et de traitement des écarts entre le montant COD attendu et le montant réellement encaissé (le workflow conserve les deux montants sans bloquer la confirmation physique de livraison).
 - Définition précise des pièces justificatives et du rapprochement des transferts financiers.
 - Gestion des écarts, litiges, remboursements et retours dans le circuit de paiement.
