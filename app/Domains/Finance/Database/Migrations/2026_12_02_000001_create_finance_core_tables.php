@@ -52,6 +52,7 @@ return new class extends Migration
         Schema::create('finance_cod_receipts', function (Blueprint $table): void {
             $table->ulidPrimary();
             $table->ulid('order_id')->index();
+            $table->ulid('cooperative_order_id')->nullable()->index();
             $table->ulid('customer_id')->index();
             $table->string('receipt_type', 20);
             $table->string('number', 40)->unique();
@@ -60,7 +61,8 @@ return new class extends Migration
             $table->json('snapshot');
             $table->timestamp('issued_at');
             $table->timestamps();
-            $table->unique(['order_id', 'receipt_type'], 'finance_receipt_order_type_unique');
+            $table->unique(['cooperative_order_id', 'receipt_type'], 'finance_receipt_suborder_type_unique');
+            $table->index(['order_id', 'receipt_type'], 'finance_receipt_order_type_idx');
         });
 
         Schema::create('finance_cod_receipt_allocations', function (Blueprint $table): void {
