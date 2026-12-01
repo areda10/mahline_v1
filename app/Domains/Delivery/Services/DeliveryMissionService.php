@@ -42,7 +42,7 @@ final class DeliveryMissionService
 
             $locked->forceFill([
                 'status' => 'delivered',
-                'cod_collected_amount' => number_format($collected / 100, 2, '.', ''),
+                'cod_collected_amount' => $this->formatMinorUnits($collected),
                 'delivered_at' => now(),
             ])->save();
 
@@ -51,8 +51,8 @@ final class DeliveryMissionService
                 'event_type' => 'delivered',
                 'actor_user_id' => $actorUserId,
                 'metadata' => [
-                    'cod_expected_amount' => number_format($expected / 100, 2, '.', ''),
-                    'cod_collected_amount' => number_format($collected / 100, 2, '.', ''),
+                    'cod_expected_amount' => $this->formatMinorUnits($expected),
+                    'cod_collected_amount' => $this->formatMinorUnits($collected),
                     'currency' => 'MAD',
                 ],
                 'occurred_at' => now(),
@@ -95,6 +95,11 @@ final class DeliveryMissionService
 
             return $locked->refresh();
         }, 3);
+    }
+
+    private function formatMinorUnits(int $amount): string
+    {
+        return intdiv($amount, 100).'.'.str_pad((string) ($amount % 100), 2, '0', STR_PAD_LEFT);
     }
 
     private function amountInMinorUnits(string $amount): int
