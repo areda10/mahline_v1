@@ -1,6 +1,6 @@
 # MAHLINE V1 — Domaine Finance
 
-- **Statut :** domaine créé — facture par sous-commande coopérative validée — fiscalité et rapprochements à arbitrer — implémentation non démarrée.
+- **Statut :** socle V1 implémenté — émission idempotente des factures par sous-commande et reçus COD partiels/final — fiscalité, PDF/archivage Media, email, contrats, rapprochements et reversements à poursuivre.
 - **Spécification :** [FINANCE_V1_SPECIFICATION.md](../../../docs/domains/marketplace/FINANCE_V1_SPECIFICATION.md)
 - **Règles de référence :** [ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md](../../../docs/domains/marketplace/ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md)
 - **Architecture :** ADR-009, ADR-011, ADR-012, ADR-017 et ADR-021.
@@ -17,4 +17,4 @@ Le transporteur collecte le paiement auprès du client puis reverse les fonds à
 
 ## État technique
 
-Le contrôle d'égalité du montant COD est appliqué par Delivery avant la transition vers « livrée ». Aucun modèle, migration, service, route ou provider Finance vide n'est créé artificiellement. La granularité de facture est validée : une facture par sous-commande et par coopérative, avec numérotation annuelle propre à chaque coopérative. La règle COD est validée : le transporteur encaisse exactement le montant attendu ; Delivery refuse toute validation avec écart. La fiscalité et les autres invariants comptables restent à arbitrer avant les migrations Finance.
+Le socle Finance comprend les tables de séquences, factures/lignes, reçus COD/ventilations, les modèles immuables, les services d'émission idempotente et les listeners des événements publics Orders/Delivery. La facture est émise après confirmation et réservation effective du stock, avec une séquence annuelle propre à la coopérative (`FAC-AAAA-NNNNNN`). Delivery ne valide qu'un encaissement COD exact ; Finance revérifie l'égalité avant d'émettre le reçu partiel. Le reçu final consolide les ventilations partielles lorsque le nombre attendu de sous-commandes livrables est atteint. Les espaces client et back-office disposent des routes de consultation des factures ; le client consulte également ses reçus.\n\nRestent à terminer : génération et archivage PDF via Media privé, envoi email et tentatives, facturation/consultation plus avancée, permissions dédiées, contrats versionnés, calcul des commissions, transferts transporteur, reversements coopératives, remboursements, ledger et rapprochements. Aucun calcul fiscal nouveau n'est inventé : les valeurs de taxes existantes sont conservées dans les snapshots, le régime HT/TTC et les arrondis restent à arbitrer.
