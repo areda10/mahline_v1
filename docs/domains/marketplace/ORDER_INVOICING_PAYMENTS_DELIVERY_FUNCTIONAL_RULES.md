@@ -111,11 +111,12 @@ Les règles doivent être configurables et traçables par contrat. Chaque calcul
 6. Le client règle le total des articles et de la livraison à la société de livraison.
 
 ### 4.3 Reçu global de paiement COD — choix B validé
-- La société de livraison remet un reçu global par commande parent, même lorsque la commande comprend plusieurs sous-commandes coopératives.
-- Le reçu présente séparément le montant des articles, les frais de livraison, le total dû et le montant effectivement encaissé, avec référence et date.
-- Le reçu global consolide les sous-commandes de cette commande ; les frais de chaque sous-commande restent traçables dans son détail.
-- Ce reçu prouve l'encaissement COD ; il ne remplace pas la facture commerciale/fiscale de Finance.
-- Le reçu émis est immuable et conservé dans MAHLINE. Le client consulte/télécharge uniquement ses propres reçus.
+- Pour une commande parent multi-coopératives, un reçu partiel peut être émis pour chaque sous-commande livrée et encaissée. Il identifie la commande parent, la sous-commande, les articles, les frais de livraison, le montant dû et le montant réellement encaissé.
+- À la livraison de la dernière sous-commande, un reçu final consolidé récapitule toutes les sous-commandes et tous les montants encaissés, y compris ceux des reçus partiels antérieurs.
+- Les reçus partiels et le reçu final sont des documents distincts, immuables et archivés ; le reçu final ne remplace ni ne modifie les reçus partiels.
+- L'émission est idempotente afin qu'une répétition d'événement ne génère pas de doublon.
+- Ces reçus prouvent les encaissements COD ; ils ne remplacent pas les factures commerciales/fiscales de Finance.
+- Le client consulte/télécharge uniquement ses propres reçus.
 - Finance reste propriétaire de la comptabilisation, des rapprochements, de la part transporteur et des transferts vers MAHLINE.
 
 ### 4.4 Ancienne règle multi-transporteurs
