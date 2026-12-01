@@ -15,4 +15,7 @@ interface CheckoutCatalog
     public function resolveForCheckout(string $productId, ?string $variantId): ?CheckoutProductData;
 
     public function resolveForInventory(string $stockableType, string $stockableId): ?InventoryStockableData;
+
+    /** @return list<array{id: string, type: string, label: string, unit_code: string}> */
+    public function inventoryOptionsForCooperative(string $cooperativeId): array;
 }
