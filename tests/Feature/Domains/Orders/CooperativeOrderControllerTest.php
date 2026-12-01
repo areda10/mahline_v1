@@ -13,6 +13,7 @@ use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Notifications\CooperativeOrderWorkflowNotification;
+use App\Domains\Orders\Notifications\OrderPreparationStartedNotification;
 use App\Domains\Orders\Notifications\OrderReadyForShipmentNotification;
 use App\Domains\Orders\Services\CooperativeOrderEscalationService;
 use App\Domains\Orders\Services\OrderCreationService;
@@ -371,7 +372,59 @@ final class CooperativeOrderControllerTest extends TestCase
             'actor_id' => $employee->getKey(),
         ]);
 
+        Notification::assertSentTo($customer, OrderPreparationStartedNotification::class);
         Notification::assertSentTo($customer, OrderReadyForShipmentNotification::class);
+    }
+
+    public function test_cooperative_admin_and_assigned_super_admin_can_fulfill_orders_and_customer_tracks_each_step(): void
+    {
+        Notification::fake();
+
+        $customer = $this->userWithRole('customer');
+        $cooperativeA = Cooperative::factory()->active()->create();
+        $cooperativeB = Cooperative::factory()->active()->create();
+        $cooperativeAdmin = $this->userWithRole('cooperative_admin', ['cooperative_id' => $cooperativeA->getKey()]);
+        $superAdmin = $this->userWithRole('super_admin');
+        $superAdmin->cooperatives()->attach($cooperativeB->getKey());
+
+        $orderA = $this->makeOrder($customer, $cooperativeA, 'INBOX-ADMIN-FULFILL-001');
+        $suborderA = $orderA->cooperativeOrders->firstOrFail();
+        $suborderA->forceFill(['status' => CooperativeOrderStatus::CONFIRMED, 'confirmed_at' => now()])->save();
+
+        $orderB = $this->makeOrder($customer, $cooperativeB, 'INBOX-SUPER-FULFILL-001');
+        $suborderB = $orderB->cooperativeOrders->firstOrFail();
+        $suborderB->forceFill(['status' => CooperativeOrderStatus::CONFIRMED, 'confirmed_at' => now()])->save();
+
+        foreach ([[$cooperativeAdmin, $suborderA], [$superAdmin, $suborderB]] as [$actor, $suborder]) {
+            $this->actingAs($actor)
+                ->get(route('backoffice.orders.cooperative.show', $suborder))
+                ->assertOk()
+                ->assertSee('Commencer la préparation');
+
+            $this->actingAs($actor)
+                ->post(route('backoffice.orders.cooperative.start-preparation', $suborder))
+                ->assertRedirect();
+
+            $this->assertSame(CooperativeOrderStatus::PREPARING, $suborder->fresh()->status);
+
+            $this->actingAs($actor)
+                ->get(route('backoffice.orders.cooperative.show', $suborder))
+                ->assertOk()
+                ->assertSee('Marquer comme prête à l’envoi');
+
+            $this->actingAs($actor)
+                ->post(route('backoffice.orders.cooperative.ready-for-shipment', $suborder))
+                ->assertRedirect();
+
+            $this->assertSame(CooperativeOrderStatus::READY_FOR_SHIPMENT, $suborder->fresh()->status);
+        }
+
+        Notification::assertSentTo($customer, OrderPreparationStartedNotification::class, 2);
+        Notification::assertSentTo($customer, OrderReadyForShipmentNotification::class, 2);
+
+        $this->actingAs($superAdmin)
+            ->post(route('backoffice.orders.cooperative.start-preparation', $suborderA))
+            ->assertNotFound();
     }
 
     private function makeOrder(User $customer, Cooperative $cooperative, string $key): Order
