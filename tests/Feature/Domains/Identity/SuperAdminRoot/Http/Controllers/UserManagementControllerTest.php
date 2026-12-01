@@ -11,11 +11,13 @@ use App\Domains\Identity\Authentication\Models\PersonalAccessToken;
 use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Password\Rules\PasswordPolicy;
 use App\Domains\Identity\UserManagement\Models\UserInvitation;
 use App\Domains\Identity\UserManagement\Notifications\UserInvitationNotification;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -862,4 +864,62 @@ final class UserManagementControllerTest extends TestCase
 
         return $actor;
     }
+    public function test_root_can_activate_customer_verify_email_and_force_temporary_password_change(): void
+    {
+        $root = $this->actor('super_admin_root', ['users.view', 'users.activate']);
+        $customerRole = $this->ensureRole('customer');
+        $target = User::factory()->create([
+            'display_name' => 'Client à activer',
+            'status' => UserStatus::Inactive,
+            'email_verified_at' => null,
+            'must_change_password' => false,
+        ]);
+        $target->roles()->attach($customerRole->getKey());
+
+        [$session, $token] = $this->createAccessCredentials($target);
+        $invitation = $this->createPendingInvitation($target, 'customer-old-invitation');
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.users.index'))
+            ->assertOk()
+            ->assertSee('Client à activer')
+            ->assertSee('Activer + valider email');
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.users.activate-and-verify', $target))
+            ->assertRedirect(route('root.backoffice.users.index'))
+            ->assertSessionHas('success');
+
+        $activated = $target->fresh();
+
+        $this->assertSame(UserStatus::Active, $activated->status);
+        $this->assertNotNull($activated->email_verified_at);
+        $this->assertTrue($activated->must_change_password);
+        $this->assertTrue(Hash::check(
+            PasswordPolicy::INITIAL_TEMPORARY_PASSWORD,
+            $activated->password,
+        ));
+        $this->assertNotNull($session->fresh()->revoked_at);
+        $this->assertSame('root_activation_reset_temporary_password', $session->fresh()->revocation_reason);
+        $this->assertNotNull($token->fresh()->revoked_at);
+        $this->assertNotNull($invitation->fresh()->revoked_at);
+
+        $this->assertDatabaseHas('audit_events', [
+            'event_key' => 'identity.user.activated_and_email_verified_by_root',
+            'actor_id' => $root->getKey(),
+            'subject_id' => $target->getKey(),
+        ]);
+    }
+
+    public function test_root_cannot_activate_and_verify_its_own_account(): void
+    {
+        $root = $this->actor('super_admin_root', ['users.activate']);
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.users.activate-and-verify', $root))
+            ->assertForbidden();
+
+        $this->assertFalse(Route::has('root.backoffice.users.activate-and-verify') === false);
+    }
+
 }
