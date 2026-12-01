@@ -52,52 +52,73 @@ final class CodReceiptIssuanceService
                 ],
             );
 
-            $deliveredSuborders = CodReceiptAllocation::query()
-                ->whereHas('receipt', static fn ($query) => $query
-                    ->where('order_id', $delivery['order_id'])
-                    ->where('receipt_type', 'partial'))
-                ->distinct()
-                ->count('cooperative_order_id');
+            $final = $this->issueFinalIfCompleteWithinTransaction($delivery);
 
-            if ($deliveredSuborders < (int) $delivery['expected_suborder_count']) {
-                return [$partial->refresh(), null];
-            }
+            return [$partial->refresh(), $final];
+        }, 3);
+    }
 
-            $allocations = CodReceiptAllocation::query()
-                ->whereHas('receipt', static fn ($query) => $query
-                    ->where('order_id', $delivery['order_id'])
-                    ->where('receipt_type', 'partial'))
-                ->get();
+    /** @param array<string, mixed> $context */
+    public function issueFinalIfComplete(array $context): ?CodReceipt
+    {
+        return DB::transaction(
+            fn (): ?CodReceipt => $this->issueFinalIfCompleteWithinTransaction($context),
+            3,
+        );
+    }
 
-            $final = CodReceipt::query()->firstOrCreate(
-                ['order_id' => $delivery['order_id'], 'receipt_type' => 'final'],
+    /** @param array<string, mixed> $context */
+    private function issueFinalIfCompleteWithinTransaction(array $context): ?CodReceipt
+    {
+        $allocationsQuery = CodReceiptAllocation::query()
+            ->whereHas('receipt', static fn ($query) => $query
+                ->where('order_id', $context['order_id'])
+                ->where('receipt_type', 'partial'));
+
+        $deliveredSuborders = (clone $allocationsQuery)
+            ->distinct()
+            ->count('cooperative_order_id');
+
+        if ($deliveredSuborders < (int) $context['expected_suborder_count']) {
+            return null;
+        }
+
+        $allocations = $allocationsQuery->get();
+
+        if ($allocations->isEmpty()) {
+            return null;
+        }
+
+        $final = CodReceipt::query()->firstOrCreate(
+            ['order_id' => $context['order_id'], 'receipt_type' => 'final'],
+            [
+                'customer_id' => $context['customer_id'],
+                'number' => 'REC-'.$context['order_reference'].'-FINAL',
+                'final_key' => $context['order_id'],
+                'currency' => 'MAD',
+                'amount' => $this->formatMinorUnits(
+                    $allocations->sum(fn ($allocation): int => $this->minorUnits((string) $allocation->amount)),
+                ),
+                'snapshot' => ['order_reference' => $context['order_reference'], 'kind' => 'final'],
+                'issued_at' => now(),
+            ],
+        );
+
+        foreach ($allocations as $allocation) {
+            CodReceiptAllocation::query()->firstOrCreate(
                 [
-                    'customer_id' => $delivery['customer_id'],
-                    'number' => 'REC-'.$delivery['order_reference'].'-FINAL',
-                    'final_key' => $delivery['order_id'],
-                    'currency' => 'MAD',
-                    'amount' => $this->formatMinorUnits($allocations->sum(fn ($allocation): int => $this->minorUnits((string) $allocation->amount))),
-                    'snapshot' => ['order_reference' => $delivery['order_reference'], 'kind' => 'final'],
-                    'issued_at' => now(),
+                    'receipt_id' => $final->getKey(),
+                    'cooperative_order_id' => $allocation->cooperative_order_id,
+                ],
+                [
+                    'cooperative_id' => $allocation->cooperative_id,
+                    'amount' => $allocation->amount,
+                    'snapshot' => $allocation->snapshot,
                 ],
             );
+        }
 
-            foreach ($allocations as $allocation) {
-                CodReceiptAllocation::query()->firstOrCreate(
-                    [
-                        'receipt_id' => $final->getKey(),
-                        'cooperative_order_id' => $allocation->cooperative_order_id,
-                    ],
-                    [
-                        'cooperative_id' => $allocation->cooperative_id,
-                        'amount' => $allocation->amount,
-                        'snapshot' => $allocation->snapshot,
-                    ],
-                );
-            }
-
-            return [$partial->refresh(), $final->load('allocations')];
-        }, 3);
+        return $final->load('allocations');
     }
 
     private function formatMinorUnits(int $amount): string
