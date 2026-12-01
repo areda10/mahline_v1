@@ -283,7 +283,7 @@ final class UserManagementController
 
         try {
             $userManagementService->activateAndVerifyUser($request->user(), $user);
-        } catch (\\DomainException $exception) {
+        } catch (\DomainException $exception) {
             return redirect()
                 ->route('root.backoffice.users.index')
                 ->with('error', $exception->getMessage());
