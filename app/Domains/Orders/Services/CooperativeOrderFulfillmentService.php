@@ -9,6 +9,7 @@ use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderStatusHistory;
+use App\Domains\Orders\Notifications\OrderPreparationStartedNotification;
 use App\Domains\Orders\Notifications\OrderReadyForShipmentNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -35,9 +36,7 @@ final class CooperativeOrderFulfillmentService
         CooperativeOrderStatus $from,
         CooperativeOrderStatus $to,
     ): CooperativeOrder {
-        abort_unless($actor->hasRole('user'), 403);
-        abort_unless($actor->cooperative_id !== null
-            && (string) $actor->cooperative_id === (string) $cooperativeOrder->cooperative_id, 403);
+        $this->authorizeFulfillment($actor, $cooperativeOrder);
 
         return DB::transaction(function () use ($cooperativeOrder, $actor, $from, $to): CooperativeOrder {
             $locked = CooperativeOrder::query()
@@ -54,30 +53,56 @@ final class CooperativeOrderFulfillmentService
             $locked->status = $to;
             $locked->forceFill(['updated_by' => (string) $actor->getKey()])->save();
 
+            $actorRole = $actor->hasRole('super_admin')
+                ? 'super_admin'
+                : ($actor->hasRole('cooperative_admin') ? 'cooperative_admin' : 'user');
+
             OrderStatusHistory::query()->create([
                 'subject_type' => 'cooperative_order',
                 'subject_id' => (string) $locked->getKey(),
                 'from_status' => $from->value,
                 'to_status' => $to->value,
                 'actor_id' => (string) $actor->getKey(),
-                'actor_role' => 'user',
+                'actor_role' => $actorRole,
                 'reason' => null,
                 'metadata' => ['workflow' => 'cooperative_fulfillment'],
                 'occurred_at' => now(),
             ]);
 
+            $order = Order::query()->with('customer')->findOrFail($locked->order_id);
+
             $this->statusAggregation->refresh(
-                Order::query()->findOrFail($locked->order_id),
+                $order,
                 $actor,
                 'Agrégation après transition de préparation de la sous-commande.',
             );
 
-            if ($to === CooperativeOrderStatus::READY_FOR_SHIPMENT) {
-                $customer = $locked->order()->with('customer')->firstOrFail()->customer;
-                $customer?->notify(new OrderReadyForShipmentNotification($locked));
+            if ($to === CooperativeOrderStatus::PREPARING) {
+                $order->customer?->notify(new OrderPreparationStartedNotification($locked));
+            } elseif ($to === CooperativeOrderStatus::READY_FOR_SHIPMENT) {
+                $order->customer?->notify(new OrderReadyForShipmentNotification($locked));
             }
 
             return $locked->refresh();
         }, 3);
+    }
+
+    private function authorizeFulfillment(User $actor, CooperativeOrder $cooperativeOrder): void
+    {
+        if ($actor->hasRole('super_admin')) {
+            abort_unless(
+                $actor->cooperatives()->whereKey($cooperativeOrder->cooperative_id)->exists(),
+                403,
+            );
+
+            return;
+        }
+
+        abort_unless($actor->hasAnyRole(['cooperative_admin', 'user']), 403);
+        abort_unless(
+            $actor->cooperative_id !== null
+                && (string) $actor->cooperative_id === (string) $cooperativeOrder->cooperative_id,
+            403,
+        );
     }
 }
