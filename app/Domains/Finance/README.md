@@ -1,6 +1,6 @@
 # MAHLINE V1 — Domaine Finance
 
-- **Statut :** domaine créé — règles métier consolidées — arbitrages de facturation/fiscalité et audit requis — implémentation non démarrée.
+- **Statut :** domaine créé — facture par sous-commande coopérative validée — fiscalité et rapprochements à arbitrer — implémentation non démarrée.
 - **Spécification :** [FINANCE_V1_SPECIFICATION.md](../../../docs/domains/marketplace/FINANCE_V1_SPECIFICATION.md)
 - **Règles de référence :** [ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md](../../../docs/domains/marketplace/ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md)
 - **Architecture :** ADR-009, ADR-011, ADR-012, ADR-017 et ADR-021.
@@ -17,4 +17,4 @@ Le transporteur collecte le paiement auprès du client puis reverse les fonds à
 
 ## État technique
 
-Aucun modèle, migration, service, route ou provider vide n'est créé artificiellement. Les règles fiscales, la numérotation et les invariants comptables doivent être arbitrés avant toute migration financière.
+Aucun modèle, migration, service, route ou provider vide n'est créé artificiellement. La granularité de facture est validée : une facture par sous-commande et par coopérative, avec numérotation annuelle propre à chaque coopérative. Les règles fiscales, les écarts COD et les invariants comptables doivent être arbitrés avant les migrations correspondantes.
