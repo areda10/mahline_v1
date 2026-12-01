@@ -239,8 +239,8 @@ final class UserManagementController
     {
         $this->authorizeRoot($request);
         Gate::authorize('view', $user);
-        abort_if($user->roles()->where('roles.is_active', true)->whereIn('roles.slug', ['super_admin_root', 'customer'])->exists(), 404);
-
+        // Root may consult every account, including customer accounts. Edit and other
+        // management actions remain protected by their dedicated policies and routes.
         $user->load([
             'roles' => static fn ($query) => $query->orderBy('name'),
             'cooperative',
