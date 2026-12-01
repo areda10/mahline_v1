@@ -203,6 +203,28 @@ final class UserPolicy extends BasePolicy
                 || $actor->hasRole(self::ROLE_COOPERATIVE_ADMIN));
     }
 
+    /**
+     * Root-only shortcut for activation, email verification and temporary password setup.
+     */
+    public function activateAndVerify(User $actor, User $target): bool
+    {
+        return $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT)
+            && $this->hasPermission($actor, 'users.activate')
+            && ! $target->trashed()
+            && $this->isRootStatusTarget($target)
+            && in_array($target->status, [
+                UserStatus::Pending,
+                UserStatus::Inactive,
+                UserStatus::Suspended,
+                UserStatus::Active,
+            ], true)
+            && ! (
+                $target->status === UserStatus::Active
+                && $target->email_verified_at !== null
+                && ! $target->must_change_password
+            );
+    }
+
     public function activate(User $actor, User $target): bool
     {
         if (! $this->hasPermission($actor, 'users.activate') || $target->trashed() || ! $this->isInternalManagedTarget($target)) {
@@ -270,15 +292,20 @@ final class UserPolicy extends BasePolicy
         User $target,
         string $permission,
     ): bool {
-        if (! $this->hasPermission($actor, $permission)
+        if (
+            ! $this->hasPermission($actor, $permission)
             || $target->trashed()
             || $target->status !== UserStatus::Active
-            || ! $this->isInternalManagedTarget($target)) {
+        ) {
             return false;
         }
 
-        return $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT)
-            || $this->canManageStatus($actor, $target);
+        if ($actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT)) {
+            return $this->isRootStatusTarget($target);
+        }
+
+        return $this->isInternalManagedTarget($target)
+            && $this->canManageStatus($actor, $target);
     }
 
     private function canManageStatus(User $actor, User $target): bool
@@ -310,6 +337,19 @@ final class UserPolicy extends BasePolicy
         }
 
         return false;
+    }
+
+    private function isRootStatusTarget(User $target): bool
+    {
+        $assignedRoles = $target->roles()->pluck('roles.slug')->all();
+
+        return count($assignedRoles) === 1
+            && in_array($assignedRoles[0], [
+                'customer',
+                self::ROLE_SUPER_ADMIN,
+                self::ROLE_COOPERATIVE_ADMIN,
+                'user',
+            ], true);
     }
 
     private function isInternalManagedTarget(User $target): bool
