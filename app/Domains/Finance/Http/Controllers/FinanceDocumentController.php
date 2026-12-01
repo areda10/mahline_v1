@@ -7,10 +7,10 @@ namespace App\Domains\Finance\Http\Controllers;
 use App\Domains\Finance\Models\CodReceipt;
 use App\Domains\Finance\Models\Invoice;
 use App\Domains\Finance\Services\InvoicePdfService;
-use Symfony\Component\HttpFoundation\Response;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 final class FinanceDocumentController
 {

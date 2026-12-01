@@ -13,7 +13,7 @@ final class InvoicePdfService
     public function render(Invoice $invoice): string
     {
         $invoice->loadMissing('lines');
-        $options = new Options();
+        $options = new Options;
         $options->set('isRemoteEnabled', false);
         $options->set('defaultFont', 'DejaVu Sans');
 
