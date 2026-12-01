@@ -7,7 +7,7 @@
 
 ## Responsabilité
 
-Finance possède la facturation, les paiements/encaissements, remboursements, commissions, rapprochements, allocations et reversements transporteurs/coopératives.
+Finance possède la facturation (une facture par sous-commande coopérative), les reçus COD partiels puis finaux consolidés par commande parent, les paiements/encaissements, remboursements, commissions, rapprochements, allocations et reversements transporteurs/coopératives.
 
 Finance ne possède ni les commandes et leurs statuts (Orders), ni les missions et expéditions (Delivery), ni le stock (Inventory), ni les comptes et autorisations générales (Identity). Subscriptions/SaaS Billing reste autonome.
 
