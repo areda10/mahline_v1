@@ -9,6 +9,7 @@ use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Models\InventoryStock;
+use App\Domains\Orders\Notifications\CooperativeOrderWorkflowNotification;
 use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use App\Domains\Orders\Services\OrderCreationService;
 use App\Domains\Products\Models\Product;
@@ -41,6 +42,13 @@ final class OrderCreationServiceTest extends TestCase
         $customer = $this->customer();
         $cooperativeA = Cooperative::factory()->active()->create();
         $cooperativeB = Cooperative::factory()->active()->create();
+
+        $adminA = $this->cooperativeRecipient($cooperativeA, 'cooperative_admin');
+        $memberA = $this->cooperativeRecipient($cooperativeA, 'user');
+        $adminB = $this->cooperativeRecipient($cooperativeB, 'cooperative_admin');
+        $memberB = $this->cooperativeRecipient($cooperativeB, 'user');
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $unrelatedMember = $this->cooperativeRecipient($otherCooperative, 'user');
 
         $productA = Product::factory()->forCooperative($cooperativeA)->create([
             'price' => '20.00',
@@ -82,6 +90,25 @@ final class OrderCreationServiceTest extends TestCase
         Notification::assertSentToTimes($customer, CustomerOrderLifecycleNotification::class, 1);
 
         $this->assertCount(2, $order->cooperativeOrders);
+        foreach ([
+            [$adminA, $order->cooperativeOrders->firstWhere('cooperative_id', $cooperativeA->getKey())],
+            [$memberA, $order->cooperativeOrders->firstWhere('cooperative_id', $cooperativeA->getKey())],
+            [$adminB, $order->cooperativeOrders->firstWhere('cooperative_id', $cooperativeB->getKey())],
+            [$memberB, $order->cooperativeOrders->firstWhere('cooperative_id', $cooperativeB->getKey())],
+        ] as [$recipient, $suborder]) {
+            Notification::assertSentTo(
+                $recipient,
+                CooperativeOrderWorkflowNotification::class,
+                static fn (CooperativeOrderWorkflowNotification $notification, array $channels): bool => $channels === ['database']
+                    && $notification->toDatabase($recipient)['event'] === 'order.awaiting_cooperative'
+                    && $notification->toDatabase($recipient)['cooperative_order_id'] === (string) $suborder->getKey(),
+            );
+        }
+        Notification::assertNotSentTo($unrelatedMember, CooperativeOrderWorkflowNotification::class);
+        Notification::assertSentToTimes($adminA, CooperativeOrderWorkflowNotification::class, 1);
+        Notification::assertSentToTimes($memberA, CooperativeOrderWorkflowNotification::class, 1);
+        Notification::assertSentToTimes($adminB, CooperativeOrderWorkflowNotification::class, 1);
+        Notification::assertSentToTimes($memberB, CooperativeOrderWorkflowNotification::class, 1);
         Notification::assertSentTo(
             $customer,
             CustomerOrderLifecycleNotification::class,
@@ -423,6 +450,20 @@ final class OrderCreationServiceTest extends TestCase
             'unit_code' => $unit,
             'quantity_on_hand' => $quantity,
         ]);
+    }
+
+    private function cooperativeRecipient(Cooperative $cooperative, string $roleSlug): User
+    {
+        $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
+
+        $recipient = User::factory()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+        ]);
+        $recipient->roles()->attach($role->getKey());
+
+        return $recipient;
     }
 
     private function customer(): User
