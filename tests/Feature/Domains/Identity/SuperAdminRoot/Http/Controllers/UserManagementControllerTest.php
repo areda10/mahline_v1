@@ -911,6 +911,18 @@ final class UserManagementControllerTest extends TestCase
             'actor_id' => $root->getKey(),
             'subject_id' => $target->getKey(),
         ]);
+
+        $newPassword = 'NouveauMotDePasse#2026';
+
+        $this->actingAs($activated)
+            ->put(route('customer.password.force-change.update'), [
+                'password' => $newPassword,
+                'password_confirmation' => $newPassword,
+            ])
+            ->assertRedirect(route('customer.dashboard'));
+
+        $this->assertFalse($target->fresh()->must_change_password);
+        $this->assertTrue(Hash::check($newPassword, (string) $target->fresh()->password));
     }
 
     public function test_root_cannot_activate_and_verify_its_own_account(): void
