@@ -100,6 +100,22 @@
                                         <button class="button" type="submit">Activer + valider email</button>
                                     </form>
                                 @endcan
+                                @can('deactivate', $user)
+                                    <form method="POST" action="{{ route('root.backoffice.users.deactivate', $user) }}"
+                                          onsubmit="return confirm('Désactiver ce compte ? Ses sessions Web et ses jetons API seront révoqués.');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="button button-secondary" type="submit">Désactiver</button>
+                                    </form>
+                                @endcan
+                                @can('suspend', $user)
+                                    <form method="POST" action="{{ route('root.backoffice.users.suspend', $user) }}"
+                                          onsubmit="return confirm('Suspendre ce compte ? Ses sessions Web et ses jetons API seront révoqués.');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="button button-secondary" type="submit">Suspendre</button>
+                                    </form>
+                                @endcan
                                 @if($user->trashed())
                                     <strong>{{ $user->display_name }}</strong>
                                     <div class="muted">{{ $user->first_name }} {{ $user->last_name }}</div>
