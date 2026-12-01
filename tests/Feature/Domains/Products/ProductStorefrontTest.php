@@ -78,7 +78,8 @@ final class ProductStorefrontTest extends TestCase
 
     public function test_product_detail_shows_only_active_variants_and_requires_variant_selection(): void
     {
-        [$product] = $this->publishedProduct('Huile d’olive', ['unit_id' => null]);
+        [$product, $catalog] = $this->publishedProduct('Huile d’olive', ['unit_id' => null]);
+        $catalog->forceFill(['is_active' => false])->save();
         $active = ProductVariant::factory()->for($product)->create([
             'label' => '500 ml',
             'normalized_label' => '500 ml',
@@ -93,6 +94,11 @@ final class ProductStorefrontTest extends TestCase
             'unit_id' => $this->unitId,
             'is_active' => false,
         ]);
+
+        $this->get(route('storefront.products.index'))
+            ->assertOk()
+            ->assertSee('Huile d’olive')
+            ->assertSee('À partir de');
 
         $this->get(route('storefront.products.show', $product))
             ->assertOk()
