@@ -58,13 +58,13 @@
 @elseif($mission->status === 'picking')
 <div class="card">
     <h2>Remise au client et encaissement</h2>
-    <p>Confirmez après remise effective des articles au client et renseignez le montant réellement encaissé. Tout écart avec le montant attendu sera conservé pour le rapprochement Finance.</p>
+    <p>Le montant doit être encaissé intégralement et exactement. Aucun écart n'est accepté pour valider la livraison COD.</p>
     <form method="POST" action="{{ route('delivery.missions.delivered', $mission) }}">
         @csrf
-        <label for="collected_amount">Montant réellement encaissé (MAD)</label>
-        <input id="collected_amount" type="number" name="collected_amount" min="0" step="0.01" required value="{{ old('collected_amount', $mission->cod_expected_amount) }}">
+        <label for="collected_amount">Montant exact à encaisser (MAD)</label>
+        <input id="collected_amount" type="number" name="collected_amount" min="0" step="0.01" required readonly value="{{ $mission->cod_expected_amount }}">
         @error('collected_amount')<p class="error">{{ $message }}</p>@enderror
-        <button class="button" type="submit">Valider la livraison et l’encaissement</button>
+        <button class="button" type="submit">Confirmer l'encaissement exact et la livraison</button>
     </form>
 </div>
 @endif
