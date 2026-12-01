@@ -96,6 +96,7 @@ return [
          * Administration of assigned cooperatives.
          */
         'super_admin' => [
+            'finance.invoices.view',
             'cooperatives.view',
             'cooperatives.create',
             'cooperatives.update',
@@ -156,6 +157,7 @@ return [
          * create, delete, reassign, or change account roles/statuses.
          */
         'cooperative_admin' => [
+            'finance.invoices.view',
             'cooperatives.view',
             'cooperatives.update',
 
@@ -231,7 +233,6 @@ return [
 
         'delivery_carrier' => [
             'delivery.missions.view',
-            'finance.invoices.view',
             'delivery.missions.update',
         ],
 
