@@ -13,7 +13,8 @@ return new class extends Migration
         Schema::create('delivery_carriers', function (Blueprint $table): void {
             $table->ulidPrimary();
             $table->string('name', 160);
-            $table->foreignUlid('user_id')->unique()->constrained('users')->restrictOnDelete();
+            $table->ulid('user_id')->unique();
+            $table->string('contact_email')->unique();
             $table->boolean('is_global')->default(true)->unique();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
@@ -37,7 +38,7 @@ return new class extends Migration
             $table->ulidPrimary();
             $table->foreignUlid('delivery_mission_id')->constrained('delivery_missions')->restrictOnDelete();
             $table->string('event_type', 30);
-            $table->foreignUlid('actor_user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->ulid('actor_user_id')->nullable();
             $table->json('metadata')->nullable();
             $table->timestamp('occurred_at');
             $table->index(['delivery_mission_id', 'occurred_at'], 'delivery_events_mission_time_idx');
