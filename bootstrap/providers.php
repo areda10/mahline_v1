@@ -37,7 +37,6 @@ return [
     InventoryServiceProvider::class,
     OrdersServiceProvider::class,
     CooperativesServiceProvider::class,
-    DeliveryServiceProvider::class,
     LocalizationServiceProvider::class,
     IdentityServiceProvider::class,
     AuthorizationServiceProvider::class,
