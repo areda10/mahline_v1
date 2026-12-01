@@ -2576,7 +2576,7 @@ Depuis la liste `/root/back-office/users`, le `super_admin_root` dispose de l'ac
 - Un mot de passe temporaire initial est affecté : `MahlineMahline@1234`, stocké uniquement sous forme de hash.
 - `must_change_password` passe à `true` ; la première connexion est redirigée vers le formulaire obligatoire de changement de mot de passe.
 - Les invitations en attente sont révoquées ; les sessions Web et tokens API antérieurs sont révoqués.
-- Un événement d'audit dédié est ajouté sans journaliser le mot de passe.
+- L'ancien hash est archivé dans l'historique des cinq derniers mots de passe avant remplacement ; un événement d'audit dédié est ajouté sans journaliser le mot de passe.
 - Les comptes archivés doivent d'abord être restaurés ; les comptes supprimés logiquement ne sont pas activables par cette action.
 
 ### Liaisons vérifiées / modifiées
@@ -2589,7 +2589,7 @@ Depuis la liste `/root/back-office/users`, le `super_admin_root` dispose de l'ac
 | Policy | `Authorization/Policies/UserPolicy::activateAndVerify` réserve l'action au Root et vérifie le rôle unique cible. |
 | Service | `UserManagementService::activateAndVerifyUser` verrouille le compte, effectue la transition transactionnelle, audite et révoque les anciens accès. |
 | Mot de passe | `PasswordPolicy::INITIAL_TEMPORARY_PASSWORD` est partagé avec `ForcedPasswordChangeController` pour vérifier la rotation obligatoire. |
-| Tests | `UserManagementControllerTest::test_root_can_activate_customer_verify_email_and_force_temporary_password_change` couvre la cible customer, le hash, le statut, l'email, le flag de rotation, les révocations et l'audit. |
+| Tests | `UserManagementControllerTest::test_root_can_activate_customer_verify_email_and_force_temporary_password_change` couvre la cible customer, le hash, le statut, l'email, le flag de rotation, l'historique, les révocations, l'audit et le changement réel du mot de passe à la première connexion. `test_root_can_deactivate_every_supported_account_role_without_cooperative_scope` couvre les quatre rôles sans affectation de coopérative. |
 
 ### Sécurité et limites
 
