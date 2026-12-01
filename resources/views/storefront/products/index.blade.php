@@ -111,7 +111,7 @@
                                 <form method="POST" action="{{ route('sales.cart.checkout.direct.start') }}" style="margin-top:8px">
                                     @csrf
                                     <input type="hidden" name="product_id" value="{{ $product->getKey() }}">
-                                    <input type="hidden" name="quantity" value="1.000">
+                                    <input type="hidden" name="quantity" value="1">
                                     <button class="shop-button" type="submit" style="width:100%">Commander</button>
                                 </form>
                             @elseif (auth()->user()->hasRole('user') || auth()->user()->hasRole('cooperative_admin') || auth()->user()->hasRole('super_admin') || auth()->user()->hasRole('super_admin_root'))
