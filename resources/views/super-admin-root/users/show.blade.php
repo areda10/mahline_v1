@@ -19,7 +19,7 @@
 
     <div class="actions">
         <a class="button button-secondary" href="{{ route('root.backoffice.dashboard') }}">Retour au tableau de bord</a>
-        @unless($user->roles->contains('slug', 'super_admin_root'))
+        @unless($user->roles->contains(fn ($role) => in_array($role->slug, ['super_admin_root', 'customer'], true)))
             <a class="button" href="{{ route('root.backoffice.users.edit', $user) }}">Modifier l’utilisateur</a>
         @endunless
         @if($canViewAssignments)
