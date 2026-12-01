@@ -1,8 +1,8 @@
 # MAHLINE V1 — Spécification fonctionnelle et technique Delivery
 
 - **Domaine :** Delivery
-- **Version :** 0.2 — consolidation des décisions V1 : transporteur unique et reçu COD global
-- **Date :** 20 novembre 2026
+- **Version :** 0.3 — workflow opérationnel transporteur unique implémenté
+- **Date :** 1 décembre 2026
 - **Branche :** feature/Marketplace
 - **Statut :** workflow opérationnel V1 de base implémenté sur `feature/Marketplace` (compte transporteur, mission, picking, delivered, COD par sous-commande, intégration Orders) ; reçu COD global, preuves photo, retours et litiges restent à livrer.
 - **Références métier :** docs/roadmap/FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md (FR-005 à FR-009, FR-014), docs/domains/marketplace/ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md.
@@ -257,7 +257,7 @@ Aucune dépendance Delivery → Finance n'est requise pour exécuter une expédi
 2. Éligibilité : critères de zone, capacité, disponibilité, contrat actif, horaires et suspension d'un transporteur.
 3. Grilles réelles : import/saisie, approbation, date d'effet, version, tranches poids/volume éventuelles et cas de route absente.
 4. Moment de calcul/confirmation du devis, durée de validité, évolution de tarif entre checkout et préparation, frais lors d'un refus/annulation partielle.
-5. Modèle d'identité et cycle de vie des comptes transporteurs ; rôle et permissions exacts.
+5. Cycle de vie administratif du compte transporteur (modification, désactivation et remplacement) et politique de rotation des identifiants.
 6. Granularité mission/expédition/colis : un colis ou plusieurs par sous-commande, regroupement et expéditions fractionnées.
 7. Statuts logistiques exacts, transitions, acteurs, preuves exigées et gestion des événements hors ordre.
 8. Échec de collecte, absence du client, livraison impossible, encaissement COD incomplet, perte du colis et nouvelle tentative.
