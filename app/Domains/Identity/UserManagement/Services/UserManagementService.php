@@ -614,7 +614,11 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                 throw new DomainException('The user does not exist or is deleted.');
             }
 
-            $this->assertTargetIsNotRoot($lockedTarget);
+            $this->assertManagedInternalTarget(
+                $lockedTarget,
+                'The super admin root account status cannot be changed.',
+                'Customer account activation must use the Root activate-and-verify workflow.',
+            );
 
             if (! in_array($lockedTarget->status, $rootCanActivateFrom, true)) {
                 throw new DomainException('This account cannot be activated from its current status.');
