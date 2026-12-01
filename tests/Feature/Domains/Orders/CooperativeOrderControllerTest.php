@@ -138,6 +138,28 @@ final class CooperativeOrderControllerTest extends TestCase
             ->assertSee('Articles');
     }
 
+    public function test_root_orders_dashboard_shows_cooperative_delivery_and_requested_item_statistics(): void
+    {
+        $customer = $this->userWithRole('customer');
+        $root = $this->userWithRole('super_admin_root');
+        $cooperative = Cooperative::factory()->active()->create(['name' => 'Coopérative Atlas']);
+        $order = $this->makeOrder($customer, $cooperative, 'ROOT-ORDER-DASHBOARD-001');
+        $suborder = $order->cooperativeOrders->firstOrFail();
+        $suborder->forceFill(['status' => CooperativeOrderStatus::DELIVERED])->save();
+        $item = $suborder->items->firstOrFail();
+        $productName = $item->product_snapshot['product_name'];
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.dashboard.orders'))
+            ->assertOk()
+            ->assertSee('Commandes par coopérative')
+            ->assertSee('Coopérative Atlas')
+            ->assertSee('Les 10 articles les plus commandés')
+            ->assertSee($productName)
+            ->assertSee('1,000')
+            ->assertSee('100,0 %');
+    }
+
     public function test_root_can_extend_cooperative_response_deadline(): void
     {
         $customer = $this->userWithRole('customer');
