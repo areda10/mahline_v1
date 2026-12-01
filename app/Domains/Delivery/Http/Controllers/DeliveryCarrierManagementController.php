@@ -40,7 +40,9 @@ final class DeliveryCarrierManagementController
             ]);
         }
 
-        DB::transaction(function () use ($data, $request): void {
+        $actorId = (string) $request->user()->getKey();
+
+        DB::transaction(function () use ($data, $actorId): void {
             $role = Role::query()->where('slug', 'delivery_carrier')->where('is_active', true)->firstOrFail();
 
             $user = User::query()->create([
@@ -58,6 +60,8 @@ final class DeliveryCarrierManagementController
             $user->forceFill([
                 'email_verified_at' => now(),
                 'must_change_password' => true,
+                'created_by' => $actorId,
+                'updated_by' => $actorId,
             ])->save();
 
             $user->roles()->sync([$role->getKey()]);
