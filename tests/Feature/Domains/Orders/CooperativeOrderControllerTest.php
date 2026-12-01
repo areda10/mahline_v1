@@ -445,7 +445,6 @@ final class CooperativeOrderControllerTest extends TestCase
             ->assertNotFound();
     }
 
-
     public function test_global_carrier_can_pick_and_deliver_only_its_missions_and_customer_history_is_updated(): void
     {
         Notification::fake();

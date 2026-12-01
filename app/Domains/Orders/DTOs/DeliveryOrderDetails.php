@@ -7,8 +7,8 @@ namespace App\Domains\Orders\DTOs;
 final readonly class DeliveryOrderDetails
 {
     /**
-     * @param array<string, mixed> $address
-     * @param list<array<string, mixed>> $items
+     * @param  array<string, mixed>  $address
+     * @param  list<array<string, mixed>>  $items
      */
     public function __construct(
         public string $cooperativeOrderId,

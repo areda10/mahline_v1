@@ -1018,7 +1018,6 @@ Route::middleware([
         ->name('quarantine-authorizations.revoke');
 });
 
-
 /*
 |--------------------------------------------------------------------------
 | Delivery carrier workspace and root configuration
