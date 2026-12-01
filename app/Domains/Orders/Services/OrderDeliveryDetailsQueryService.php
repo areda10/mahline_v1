@@ -51,7 +51,7 @@ final class OrderDeliveryDetailsQueryService implements OrderDeliveryDetailsRead
                     orderId: (string) $suborder->order_id,
                     customerId: (string) ($order?->customer_id ?? ''),
                     cooperativeId: (string) $suborder->cooperative_id,
-                    cooperativeOrderCount: $order?->cooperativeOrders()->whereIn('status', ['confirmed', 'preparing', 'ready_for_shipment', 'shipped', 'delivered'])->count() ?? 1,
+                    cooperativeOrderCount: $order?->cooperativeOrders()->whereNotIn('status', ['refused', 'expired', 'cancelled'])->count() ?? 1,
                 );
 
                 return [(string) $suborder->getKey() => $details];
