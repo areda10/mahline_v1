@@ -66,21 +66,22 @@ final class DashboardController
             ->with('cooperative')
             ->get(['id', 'order_id', 'cooperative_id', 'status']);
 
-        $cooperativeOrderStats = $suborders
-            ->groupBy('cooperative_id')
-            ->map(function (Collection $rows): array {
-                $cooperative = $rows->first()->cooperative;
+        $subordersByCooperative = $suborders->groupBy('cooperative_id');
+        $cooperativeOrderStats = Cooperative::query()
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map(function (Cooperative $cooperative) use ($subordersByCooperative): array {
+                $rows = $subordersByCooperative->get((string) $cooperative->getKey(), collect());
                 $delivered = $rows->where('status', CooperativeOrderStatus::DELIVERED)->count();
 
                 return [
-                    'cooperative' => $cooperative?->name ?? 'Coopérative inconnue',
+                    'cooperative' => $cooperative->name,
                     'orders_received' => $rows->pluck('order_id')->unique()->count(),
                     'suborders_received' => $rows->count(),
                     'delivered' => $delivered,
                     'delivery_rate' => $rows->isEmpty() ? 0 : round(($delivered / $rows->count()) * 100, 1),
                 ];
             })
-            ->sortBy('cooperative')
             ->values();
 
         $popularItems = OrderItem::query()
