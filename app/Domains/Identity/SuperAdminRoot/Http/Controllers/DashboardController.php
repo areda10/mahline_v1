@@ -84,6 +84,12 @@ final class DashboardController
             })
             ->values();
 
+        $pendingCooperativeOrders = CooperativeOrder::query()
+            ->with(['cooperative', 'order.customer'])
+            ->where('status', CooperativeOrderStatus::AWAITING_COOPERATIVE)
+            ->latest('created_at')
+            ->paginate(15, ['*'], 'pending_page');
+
         $popularItems = OrderItem::query()
             ->whereHas('cooperativeOrder')
             ->get(['product_snapshot', 'quantity', 'unit', 'status'])
@@ -117,6 +123,10 @@ final class DashboardController
             'subordersTotal' => $suborders->count(),
             'deliveredTotal' => $suborders->where('status', CooperativeOrderStatus::DELIVERED)->count(),
             'cooperativeOrderStats' => $cooperativeOrderStats,
+            'pendingCooperativeOrders' => $pendingCooperativeOrders,
+            'pendingCooperativeOrdersTotal' => CooperativeOrder::query()
+                ->where('status', CooperativeOrderStatus::AWAITING_COOPERATIVE)
+                ->count(),
             'popularItems' => $popularItems,
         ]);
     }
