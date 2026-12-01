@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Finance\Listeners;
 
-use App\Domains\Finance\Events\DeliveryCodCollected;
+use App\Domains\Delivery\Events\DeliveryCodCollected;
 use App\Domains\Finance\Services\CodReceiptIssuanceService;
 
 final class IssueCodReceiptsForDelivery
