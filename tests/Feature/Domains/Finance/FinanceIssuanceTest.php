@@ -92,6 +92,16 @@ final class FinanceIssuanceTest extends TestCase
         $this->assertDatabaseCount('finance_cod_receipts', 3);
     }
 
+    public function test_issued_cod_receipt_cannot_be_modified(): void
+    {
+        [$partial] = app(CodReceiptIssuanceService::class)
+            ->issueForDeliveredSuborder($this->deliverySnapshot((string) Str::ulid(), '60.00'));
+
+        $this->expectException(LogicException::class);
+        $partial->amount = '1.00';
+        $partial->save();
+    }
+
     public function test_cod_receipt_is_refused_when_collected_amount_is_not_exact(): void
     {
         $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
