@@ -35,7 +35,7 @@ final class DeliveryMissionController
         $mission = DeliveryMission::query()
             ->where('carrier_id', (string) $carrier->getKey())
             ->whereKey($missionId)
-            ->with('events.actor')
+            ->with('events')
             ->firstOrFail();
 
         $details = $detailsReader->forSuborders([(string) $mission->cooperative_order_id])[(string) $mission->cooperative_order_id] ?? abort(404);
@@ -46,7 +46,7 @@ final class DeliveryMissionController
     public function picking(Request $request, string $missionId, DeliveryMissionService $service): RedirectResponse
     {
         $mission = $this->missionFor($request, $missionId);
-        $service->markPicked($mission, $request->user());
+        $service->markPicked($mission, (string) $request->user()->getKey());
 
         return redirect()->route('delivery.missions.show', $mission)->with('success', 'Prise en charge enregistrée.');
     }
@@ -58,7 +58,7 @@ final class DeliveryMissionController
         ]);
 
         $mission = $this->missionFor($request, $missionId);
-        $service->markDelivered($mission, $request->user(), (string) $data['collected_amount']);
+        $service->markDelivered($mission, (string) $request->user()->getKey(), (string) $data['collected_amount']);
 
         return redirect()->route('delivery.missions.show', $mission)->with('success', 'Livraison et encaissement COD enregistrés.');
     }
