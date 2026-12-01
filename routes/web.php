@@ -6,6 +6,8 @@ use App\Domains\Categories\Http\Controllers\CategoryController;
 use App\Domains\Cooperatives\Http\Controllers\CooperativeController;
 use App\Domains\Dashboard\Http\Controllers\BackOfficeDashboardController;
 use App\Domains\Dashboard\Http\Controllers\UserDashboardController;
+use App\Domains\Delivery\Http\Controllers\DeliveryCarrierManagementController;
+use App\Domains\Delivery\Http\Controllers\DeliveryMissionController;
 use App\Domains\Identity\Authentication\Http\Controllers\ApiTokenManagementController;
 use App\Domains\Identity\Authentication\Http\Controllers\AuthenticationController;
 use App\Domains\Identity\Authentication\Http\Controllers\AuthenticationLockoutController;
@@ -273,14 +275,14 @@ Route::prefix('password')
 
 Route::prefix('password/change-required')
     ->name('password.force-change.')
-    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root,super_admin,cooperative_admin,user'])
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root,super_admin,cooperative_admin,user,delivery_carrier'])
     ->group(function (): void {
         Route::get('/', [ForcedPasswordChangeController::class, 'edit'])->name('edit');
         Route::put('/', [ForcedPasswordChangeController::class, 'update'])->name('update');
     });
 
 Route::get('/security/password', [ForcedPasswordChangeController::class, 'edit'])
-    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root,super_admin,cooperative_admin,user'])
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root,super_admin,cooperative_admin,user,delivery_carrier'])
     ->name('security.password.edit');
 
 /*
@@ -1011,3 +1013,32 @@ Route::middleware([
         ->whereUlid('authorizationId')
         ->name('quarantine-authorizations.revoke');
 });
+
+
+/*
+|--------------------------------------------------------------------------
+| Delivery carrier workspace and root configuration
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:delivery_carrier'])
+    ->prefix('delivery')
+    ->name('delivery.')
+    ->group(function (): void {
+        Route::get('/missions', [DeliveryMissionController::class, 'index'])->name('missions.index');
+        Route::get('/missions/{missionId}', [DeliveryMissionController::class, 'show'])->whereUlid('missionId')->name('missions.show');
+        Route::post('/missions/{missionId}/picking', [DeliveryMissionController::class, 'picking'])
+            ->whereUlid('missionId')->middleware('throttle:20,1')->name('missions.picking');
+        Route::post('/missions/{missionId}/delivered', [DeliveryMissionController::class, 'delivered'])
+            ->whereUlid('missionId')->middleware('throttle:20,1')->name('missions.delivered');
+    });
+
+Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root'])
+    ->prefix('root/back-office')
+    ->name('root.backoffice.')
+    ->group(function (): void {
+        Route::get('/delivery-carrier', [DeliveryCarrierManagementController::class, 'create'])
+            ->name('delivery-carrier.create');
+        Route::post('/delivery-carrier', [DeliveryCarrierManagementController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('delivery-carrier.store');
+    });
