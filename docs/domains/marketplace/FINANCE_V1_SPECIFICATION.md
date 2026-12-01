@@ -41,7 +41,7 @@ Finance ne possède ni commandes/statuts commerciaux (Orders), ni missions et ex
 - La société de livraison conserve la part de frais de livraison due selon son contrat.
 - La société transfère à MAHLINE le solde dû.
 - MAHLINE applique ensuite la commission contractuelle et reverse le solde à la coopérative.
-- Le modèle V1 est COD ; aucun paiement carte/en ligne n'est présumé.
+- Le modèle V1 est COD ; aucun paiement carte/en ligne n'est présumé.\n- Le transporteur encaisse exactement le montant attendu. Delivery refuse la transition « livrée » si le montant soumis diffère, et Finance revérifie l'égalité avant toute émission de reçu. Aucun encaissement partiel ou excédentaire n'est enregistré comme collecte normale.
 - Delivery conserve le montant COD attendu et le montant effectivement encaissé par mission/sous-commande, avec les horodatages et l'acteur transporteur.\n- Le transporteur doit encaisser exactement le montant COD attendu. La validation de livraison COD est refusée si le montant soumis diffère, même d'un centime ; aucun reçu financier normal ne peut être émis pour un écart.
 - Finance doit émettre un **reçu COD global immuable par commande parent**, distinct de la facture commerciale : montant des articles, frais de livraison, total dû, montant effectivement encaissé, devise, référence de commande et date/heure.
 - Pour une commande multi-coopératives, Finance autorise des reçus partiels : chaque sous-commande livrée et encaissée peut donner lieu à un reçu partiel immuable, rattaché à la commande parent et ventilé par sous-commande.
