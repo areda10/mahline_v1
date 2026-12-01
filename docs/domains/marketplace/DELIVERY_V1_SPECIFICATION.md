@@ -4,11 +4,11 @@
 - **Version :** 0.2 — consolidation des décisions V1 : transporteur unique et reçu COD global
 - **Date :** 20 novembre 2026
 - **Branche :** feature/Marketplace
-- **Statut :** transporteur unique global, accès dédié et reçu COD global validés ; spécification partielle non gelée ; interface et workflow Delivery non implémentés.
+- **Statut :** workflow opérationnel V1 de base implémenté sur `feature/Marketplace` (compte transporteur, mission, picking, delivered, COD par sous-commande, intégration Orders) ; reçu COD global, preuves photo, retours et litiges restent à livrer.
 - **Références métier :** docs/roadmap/FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md (FR-005 à FR-009, FR-014), docs/domains/marketplace/ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md.
 - **Références architecture :** ADR-009, ADR-011, ADR-012, ADR-017 et ADR-021.
 
-> Cette spécification consolide les décisions déjà consignées. Les points ouverts restent explicitement bloquants ; aucune règle manquante n'est inventée pour autoriser une migration ou une transition métier.
+> Cette spécification distingue les éléments déjà implémentés des chantiers restant à arbitrer. Le workflow picking/delivered ne vaut pas clôture complète de Delivery V1.
 
 ## 1. Ownership et frontières
 
@@ -70,7 +70,7 @@ La V1 ne comporte ni délai d'offres de 12 heures, ni acceptation concurrente, n
 ### 2.5 Accès dédié de la société de livraison
 - La société de livraison dispose d'un espace de connexion MAHLINE dédié et d'un compte opérationnel utilisant une adresse email propre à cette société.
 - Le compte est géré par Identity et lié au partenaire Carrier de Delivery ; les identifiants, sessions, vérifications d'email et politiques d'accès restent sous la responsabilité d'Identity.
-- Le compte transporteur dispose d'un rôle/permission dédié, sans droits de client, de coopérative ou d'administration générale. Le modèle exact de rattachement compte–partenaire doit respecter les conventions Identity existantes et être audité avant migration.
+- Le compte transporteur utilise le rôle Identity `delivery_carrier` et les permissions `delivery.missions.view` / `delivery.missions.update`, sans droits de client, de coopérative ou d'administration générale. Identity provisionne le compte via un contrat dédié ; Delivery conserve l'identifiant logique du compte.
 - L'espace transporteur affiche uniquement les missions attribuées à la société globale : liste des missions, détails nécessaires au picking/livraison, informations client strictement nécessaires, montant COD et historique de ses propres actions.
 - Les lignes commande/sous-commande sont cliquables et ouvrent le détail autorisé.
 - Le transporteur ne voit pas les paniers, adresses secondaires, profils complets, autres données personnelles ou fonctions back-office non nécessaires à la livraison.
@@ -135,28 +135,28 @@ La V1 ne comporte ni délai d'offres de 12 heures, ni acceptation concurrente, n
 - Le reçu est conservé dans MAHLINE et consultable/téléchargeable par le client propriétaire. La société de livraison peut consulter les reçus de ses propres missions ; les accès back-office suivent les permissions Finance.
 - La génération du reçu et la déclaration du montant encaissé doivent être idempotentes et rapprochables avec les événements de livraison et les transferts COD.
 
-## 3. Modèle technique candidat — non gelé
+## 3. Modèle technique — état d'implémentation
 
-Les noms et champs seront alignés sur les conventions de modèles ULID, BaseModel, traits d'audit, soft deletes et migrations du dépôt avant création :
+Les tables `delivery_carriers`, `delivery_missions` et `delivery_shipment_events` sont créées dans `app/Domains/Delivery/Database/Migrations`. Les identifiants Identity/Orders sont conservés comme références logiques ; les détails de commande sont fournis par le contrat Orders `OrderDeliveryDetailsReader`.
 
-- Carrier : partenaire transporteur global unique, état opérationnel, coordonnées et référence logique vers son compte Identity dédié.
+- `DeliveryCarrier` : partenaire global unique, état opérationnel, e-mail de contact et identifiant logique vers le compte Identity dédié.
 - CarrierCooperativeAgreement : non requis pour le transporteur global unique en V1 ; à réintroduire uniquement si le modèle multi-transporteurs revient dans une version ultérieure.
 - CarrierRateCard / CarrierRouteRate : version de grille, ville origine, ville destination, prix MAD, dates d'effet.
 - DeliveryQuote / DeliveryQuoteLine : périmètre d'expédition, route, transporteur/grille, prix, devise, validité, empreinte et référence de commande après conversion.
-- DeliveryMission : sous-commande cible, état logistique, transporteur global assigné, étapes picking/delivered et horodatages.
+- `DeliveryMission` : identifiant logique de sous-commande, transporteur global assigné, état `awaiting_pickup` / `picking` / `delivered`, montant COD attendu/encaissé et horodatages.
 - CarrierOffer / CarrierAcceptance : hors périmètre V1 à un transporteur unique.
 - Shipment / ShipmentParcel : expédition par sous-commande et colis éventuels ; la granularité définitive colis/sous-commande reste à valider.
-- ShipmentEvent : journal append-only des faits de suivi (ready, picking, delivered) et montant COD déclaré.
+- `DeliveryShipmentEvent` : journal append-only des faits `picking` / `delivered`, acteur logique, montant COD déclaré et horodatage.
 - DeliveryEvidence : références Media, étape, acteur, horodatage et contrôle de complétude.
 - CodReceipt / CodReceiptLine : reçu global immuable par commande parent, ventilation articles/livraison et montant encaissé ; à concevoir avec Finance.
 - DeliveryIncident, ReturnCase, ReturnItemInspection, ProductAnomaly, DeliveryDispute, DisputeAppeal, DisputeEvidence : incidents, retours physiques, contrôles produit, litiges et contestations.
 
-Les références Orders, Inventory, Finance, Cooperatives, Localization et Media sont des IDs logiques/DTOs. Aucune relation Eloquent directe vers leurs modèles privés.
+Les références vers Orders et Identity sont des IDs logiques/DTOs. Delivery ne déclare pas de relation Eloquent vers leurs modèles privés. Orders expose `OrderDeliveryDetailsReader` et `OrderDeliveryStatusUpdater` ; Orders émet `CooperativeOrderReadyForShipment` après commit.
 
 ## 4. Contrats publics et événements attendus
 
-### 4.1 Contrats synchrones fournisseurs consommés par Delivery
-- Orders : obtenir un snapshot minimal et immuable de la sous-commande prête, des lignes et du destinataire ; valider qu'elle est dans l'état commercial permettant la préparation logistique.
+### 4.1 Contrats publics consommés par Delivery
+- Orders : `OrderDeliveryDetailsReader` fournit les informations minimales d'une mission ; `OrderDeliveryStatusUpdater` permet à Delivery de demander les transitions SHIPPED/DELIVERED. Orders émet `CooperativeOrderReadyForShipment` avec identifiant, statut et montant COD.
 - Cooperatives : statut et informations opérationnelles de la coopérative propriétaire ; adresse d'expédition via Localization.
 - Localization : résolution ville/zone d'origine et destination ; aucun parsing libre de l'adresse dans Delivery.
 - Media : créer/lier et vérifier les pièces privées ; les contrôles antivirus/type/taille sont assurés par Media.
@@ -164,7 +164,7 @@ Les références Orders, Inventory, Finance, Cooperatives, Localization et Media
 
 ### 4.2 Contrats exposés par Delivery
 - DeliveryQuoteProvider : devis pour une expédition/route donnée, avec montant MAD, version de tarif, contexte, validité et empreinte.
-- CarrierAssignmentReader : référence de l'unique société de livraison et de ses missions assignées.
+- `DeliveryMissionService` : validation transactionnelle du picking, de la livraison et de l'encaissement COD par mission.
 - ShipmentAssignmentReader : attribution et statut d'affectation pour une sous-commande.
 - DeliveryEvidenceReader : statut de complétude des preuves, sans exposer les fichiers bruts sans autorisation.
 - ReturnInspectionOutcomeReader : résultat par produit d'un contrôle de retour pour orchestration Inventory/Orders.
@@ -180,20 +180,20 @@ Exemples de faits versionnés, minimisés et publiés après commit :
 
 Ce sont des noms candidats, pas des événements existants. Les événements critiques doivent utiliser Outbox ; la consommation est idempotente. Orders reçoit les faits et décide lui-même de toute transition commerciale. Inventory consomme les faits explicitement retenus pour sortie/retour ; Finance consomme les faits de livraison et de collecte COD.
 
-## 5. Intégrations et règles transactionnelles
+## 5. Intégrations et règles transactionnelles — état actuel
 - Sales demande un devis Delivery pour chaque expédition coopérative avant de présenter un total final incluant livraison. Sales ne calcule jamais les tarifs.
 - Orders crée une sous-commande par coopérative et conserve son snapshot de montant/frais de livraison ; Delivery ne crée pas la commande.
-- La coopérative signale la sous-commande prête ; Delivery ouvre la mission et les offres transporteurs.
-- L'acceptation est atomique : une seule acceptation gagne, protégée par transaction/verrou/contrainte d'unicité. Les tentatives concurrentes perdantes reçoivent un refus métier.
-- Le job d'attribution automatique après 12 h doit être idempotent et verrouiller la mission ; il ne peut pas écraser une acceptation déjà valide.
+- La coopérative signale la sous-commande prête ; Orders émet l'événement après commit et Delivery crée idempotemment une mission affectée à l'unique transporteur actif. Aucun système d'offres n'existe en V1.
+- Le picking et le delivered sont atomiques, protégés par verrou de mission, contrôle du statut courant et contrainte d'unicité d'une mission par sous-commande.
+- Lors de la configuration du transporteur, les missions sans transporteur sont affectées à ce compte global.
 - Le fait exact de consommation de la réservation Inventory (confirmation, remise physique ou événement de départ) reste à arbitrer. Delivery ne modifie jamais directement Inventory.
 - La réception d'un retour doit produire un résultat de contrôle par produit. Inventory reste seul autorisé à réintégrer une quantité acceptée ou à placer une quantité refusée en quarantaine.
 - Finance reçoit des événements de livraison et d'encaissement COD ; Delivery ne tient pas le grand livre, ne calcule pas les commissions et ne réalise aucun reversement.
 - Les appels aux transporteurs, e-mails et autres effets externes ne sont pas exécutés à l'intérieur d'une transaction DB ; ils passent par jobs/outbox et mécanismes de reprise.
 
-## 6. Routes, middleware et Policies — cible à auditer au codage
+## 6. Routes et accès — implémentation actuelle
 
-Les noms ci-dessous sont des propositions, pas des routes déclarées :
+Routes présentes : `delivery.missions.index`, `delivery.missions.show`, `delivery.missions.picking`, `delivery.missions.delivered` ; configuration root `root.backoffice.delivery-carrier.create/store`.
 - Espace coopérative : backoffice.cooperatives.delivery.* — préparation logistique, consultation de mission, dépôt des preuves coopérative et inspection de retour.
 - Espace transporteur : carrier.delivery.* — missions proposées/attribuées, acceptation, collecte, événements, photos et preuve de livraison/retour.
 - Espace client : delivery.tracking.* — suivi de ses propres expéditions, événements autorisés, refus à livraison et informations de retour.
@@ -239,17 +239,17 @@ Aucune dépendance Delivery → Finance n'est requise pour exécuter une expédi
 - Toutes les acceptations, attributions, transitions, consultations sensibles, dépôts de preuves, décisions et exports sont audités.
 - Aucun jeton, mot de passe, secret ou donnée sensible non nécessaire ne doit apparaître dans les logs ou événements.
 
-## 9. Tests obligatoires
+## 9. Tests obligatoires et couverture ajoutée
 - Grilles tarifaires versionnées, trajets absents, devise MAD, arrondis et snapshots.
 - Somme des frais par expédition pour un panier multi-coopératives.
-- Isolation entre missions, coopératives, transporteurs et clients.
+- Isolation entre missions, coopératives, transporteurs et clients (test Feature ajouté dans `CooperativeOrderControllerTest`).
 - Première acceptation concurrente unique ; refus des acceptations ultérieures.
 - Attribution automatique à 12 h, idempotence, course acceptation/job et égalité tarifaire (après décision de départage).
 - Preuves obligatoires avant transitions, types/taille/antivirus via Media, accès interdit aux non-participants.
 - Refus client, retour, frais selon responsabilité et contrôles produit par produit.
 - Anomalies, litiges, conflit d'intérêts, absence de super_admin affecté, contestation 48 h, une contestation unique, fenêtre de dépôt des preuves et décision définitive.
 - Échecs e-mail, 10 tentatives, temporisation, arrêt, alerte root et reprise manuelle.
-- Contrats/événements Orders, Inventory, Finance et Communication ; absence de mutations directes dans les domaines fournisseurs.
+- Contrats/événements Orders, Identity et Finance ; absence de mutations directes dans les domaines fournisseurs.
 - Routes, middleware, Policies, permissions, audit et tests d'architecture inter-domaines.
 
 ## 10. Décisions ouvertes bloquantes avant gel
@@ -279,7 +279,7 @@ Le domaine ne peut être déclaré gelé qu'après :
 - tests MySQL transactionnels/concurrents, tests d'architecture, Pint et suite complète verte ;
 - audit final des références, imports, routes, policies, middleware, permissions, événements et documentation.
 
-Aucun code ou migration Delivery n'est créé par cette spécification.
+Le code initial Delivery est présent ; la spécification reste ouverte pour les preuves, retours, litiges et reçu COD global.
 
 
 ### 2.3.1 Tarif initial provisoire — 40 DH par expédition coopérative (décision utilisateur du 23 novembre 2026)
