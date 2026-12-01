@@ -273,6 +273,27 @@ final class UserManagementController
         ]);
     }
 
+    public function activateAndVerify(
+        Request $request,
+        User $user,
+        UserManagementService $userManagementService,
+    ): RedirectResponse {
+        $this->authorizeRoot($request);
+        Gate::authorize('activateAndVerify', $user);
+
+        try {
+            $userManagementService->activateAndVerifyUser($request->user(), $user);
+        } catch (\\DomainException $exception) {
+            return redirect()
+                ->route('root.backoffice.users.index')
+                ->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('root.backoffice.users.index')
+            ->with('success', 'Compte activé, adresse email validée et mot de passe temporaire configuré. Le changement du mot de passe sera obligatoire à la première connexion.');
+    }
+
     public function activate(
         Request $request,
         User $user,
