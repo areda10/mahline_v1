@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Delivery\\Models;
+namespace App\Domains\Delivery\Models;
 
-use App\\Core\\Foundation\\Models\\BaseModel;
-use App\\Domains\\Identity\\Users\\Models\\User;
-use Illuminate\\Database\\Eloquent\\Relations\\BelongsTo;
-use Illuminate\\Database\\Eloquent\\Relations\\HasMany;
-use Illuminate\\Database\\Eloquent\\SoftDeletes;
+use App\Core\Foundation\Models\BaseModel;
+use App\Domains\Identity\Users\Models\User;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 final class DeliveryCarrier extends BaseModel
 {
