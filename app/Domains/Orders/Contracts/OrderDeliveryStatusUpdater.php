@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domains\Orders\Contracts;
 
-
 interface OrderDeliveryStatusUpdater
 {
     public function markShipped(string $cooperativeOrderId, string $actorUserId): void;
