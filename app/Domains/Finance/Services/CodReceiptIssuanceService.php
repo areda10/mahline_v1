@@ -32,6 +32,7 @@ final class CodReceiptIssuanceService
                     'amount' => $delivery['collected_amount'],
                     'snapshot' => [
                         'order_reference' => $delivery['order_reference'],
+                        'cooperative_order_reference' => $delivery['cooperative_order_reference'],
                         'kind' => 'partial',
                         'cooperative_order_id' => $delivery['cooperative_order_id'],
                     ],
@@ -97,5 +98,16 @@ final class CodReceiptIssuanceService
 
             return [$partial->refresh(), $final->load('allocations')];
         }, 3);
+    }
+
+    private function minorUnits(string $amount): int
+    {
+        if (! preg_match('/^\d{1,12}(?:\.\d{1,2})?$/', trim($amount))) {
+            throw new \LogicException('Montant COD invalide.');
+        }
+
+        [$whole, $fraction] = array_pad(explode('.', trim($amount), 2), 2, '');
+
+        return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0');
     }
 }
