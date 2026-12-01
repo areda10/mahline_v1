@@ -25,7 +25,7 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
 
     public function markDelivered(string $cooperativeOrderId, string $actorUserId): void
     {
-        $this->record($cooperativeOrderId, $actor, CooperativeOrderStatus::SHIPPED, CooperativeOrderStatus::DELIVERED);
+        $this->record($cooperativeOrderId, $actorUserId, CooperativeOrderStatus::SHIPPED, CooperativeOrderStatus::DELIVERED);
     }
 
     private function record(string $cooperativeOrderId, string $actorUserId, CooperativeOrderStatus $from, CooperativeOrderStatus $to): void
