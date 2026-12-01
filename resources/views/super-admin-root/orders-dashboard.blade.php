@@ -1,0 +1,89 @@
+@extends('layouts.root')
+
+@section('title', 'Statistiques des commandes')
+
+@section('content')
+    <div class="page-header">
+        <div>
+            <h1>Commandes</h1>
+            <p class="muted">Suivi global des commandes reçues et livrées par coopérative, et des articles les plus demandés.</p>
+        </div>
+        <div class="actions">
+            <a class="button button-secondary" href="{{ route('root.backoffice.dashboard') }}">Retour au tableau de bord</a>
+            <a class="button" href="{{ route('root.backoffice.orders.cooperative.index') }}">Consulter les commandes</a>
+        </div>
+    </div>
+
+    <nav class="dashboard-tabs" aria-label="Tableau de bord Root">
+        <a class="dashboard-tab" href="{{ route('root.backoffice.dashboard') }}">Vue générale</a>
+        <a class="dashboard-tab active" href="{{ route('root.backoffice.dashboard.orders') }}" aria-current="page">Commandes</a>
+    </nav>
+
+    <section class="dashboard-grid" aria-label="Indicateurs des commandes">
+        <article class="card dashboard-card"><span class="muted">Commandes clients</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong><small>Commandes distinctes passées</small></article>
+        <article class="card dashboard-card"><span class="muted">Sous-commandes coopératives</span><strong>{{ number_format($subordersTotal, 0, ',', ' ') }}</strong><small>Commandes adressées aux coopératives</small></article>
+        <article class="card dashboard-card"><span class="muted">Sous-commandes livrées</span><strong>{{ number_format($deliveredTotal, 0, ',', ' ') }}</strong><small>Statut : livrée</small></article>
+    </section>
+
+    <section class="card">
+        <h2>Commandes par coopérative</h2>
+        @if($cooperativeOrderStats->isEmpty())
+            <p class="empty">Aucune commande enregistrée pour le moment.</p>
+        @else
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Coopérative</th><th>Commandes reçues</th><th>Sous-commandes</th><th>Livrées</th><th>Taux de livraison</th></tr></thead>
+                    <tbody>
+                        @foreach($cooperativeOrderStats as $stat)
+                            <tr>
+                                <th>{{ $stat['cooperative'] }}</th>
+                                <td>{{ number_format($stat['orders_received'], 0, ',', ' ') }}</td>
+                                <td>{{ number_format($stat['suborders_received'], 0, ',', ' ') }}</td>
+                                <td>{{ number_format($stat['delivered'], 0, ',', ' ') }}</td>
+                                <td>{{ number_format($stat['delivery_rate'], 1, ',', ' ') }} %</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+
+    <section class="card">
+        <h2>Les 10 articles les plus commandés</h2>
+        <p class="muted">Classement par quantité demandée, en tenant compte des variantes et des unités.</p>
+        @if($popularItems->isEmpty())
+            <p class="empty">Aucun article commandé pour le moment.</p>
+        @else
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Article</th><th>Variante</th><th>Quantité demandée</th><th>Unité</th><th>Lignes commandées</th></tr></thead>
+                    <tbody>
+                        @foreach($popularItems as $item)
+                            <tr>
+                                <th>{{ $item['name'] }}</th>
+                                <td>{{ $item['variant'] ?: '—' }}</td>
+                                <td>{{ number_format($item['quantity'], 3, ',', ' ') }}</td>
+                                <td>{{ $item['unit'] }}</td>
+                                <td>{{ number_format($item['orders'], 0, ',', ' ') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+@endsection
+
+@push('styles')
+<style>
+.dashboard-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.dashboard-tab{display:inline-flex;align-items:center;padding:10px 16px;border:1px solid var(--border-color,#d8e0dc);border-radius:9px;text-decoration:none;color:inherit}
+.dashboard-tab.active{background:#153d34;color:#fff;border-color:#153d34}
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}
+.dashboard-card{display:flex;flex-direction:column;gap:8px;margin:0}
+.dashboard-card strong{font-size:30px;color:#153d34}
+.dashboard-card small{color:#65737e}
+@media(max-width:640px){.page-header{align-items:flex-start;flex-direction:column}.page-header .actions{width:100%;display:grid;grid-template-columns:1fr}.page-header .actions .button{width:100%;text-align:center}.dashboard-tab{flex:1;justify-content:center}}
+</style>
+@endpush
