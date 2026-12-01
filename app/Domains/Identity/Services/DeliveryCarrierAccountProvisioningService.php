@@ -8,6 +8,7 @@ use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Contracts\DeliveryCarrierAccountProvisioner;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -15,6 +16,7 @@ final class DeliveryCarrierAccountProvisioningService implements DeliveryCarrier
 {
     public function create(string $name, string $email, string $telephone, string $temporaryPassword, string $createdBy): string
     {
+        return DB::transaction(function () use ($name, $email, $telephone, $temporaryPassword, $createdBy): string {
         $role = Role::query()->where('slug', 'delivery_carrier')->where('is_active', true)->first();
 
         if ($role === null) {
@@ -45,5 +47,6 @@ final class DeliveryCarrierAccountProvisioningService implements DeliveryCarrier
         $user->roles()->sync([$role->getKey()]);
 
         return (string) $user->getKey();
+        }, 3);
     }
 }
