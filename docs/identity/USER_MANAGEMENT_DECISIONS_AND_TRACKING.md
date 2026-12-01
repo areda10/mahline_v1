@@ -2567,7 +2567,7 @@ Régression ajoutée : `test_root_user_list_includes_customer_and_root_accounts`
 
 ### Décision fonctionnelle
 
-Depuis la liste `/root/back-office/users`, le `super_admin_root` dispose de l'action **« Activer + valider email »** pour les comptes ayant exactement un rôle supporté : `customer`, `user`, `cooperative_admin` ou `super_admin`. La règle ne dépend pas de l'activation du rôle ni de l'affectation à une coopérative. Le compte `super_admin_root` reste exclu et protégé.
+Depuis la liste `/root/back-office/users`, le `super_admin_root` dispose de l'action **« Activer + valider email »** pour les comptes ayant exactement un rôle supporté : `customer`, `user`, `cooperative_admin` ou `super_admin`. La règle ne dépend pas de l'activation du rôle ni de l'affectation à une coopérative. Les actions Root « Désactiver » et « Suspendre » sont également visibles depuis la liste pour les quatre rôles supportés lorsque le compte est actif. Le compte `super_admin_root` reste exclu et protégé.
 
 ### Comportement transactionnel
 
@@ -2583,7 +2583,7 @@ Depuis la liste `/root/back-office/users`, le `super_admin_root` dispose de l'ac
 
 | Couche | Liaison |
 |---|---|
-| Vue Root | `resources/views/super-admin-root/users/index.blade.php` affiche le bouton via `@can('activateAndVerify', $user)`. |
+| Vue Root | `resources/views/super-admin-root/users/index.blade.php` affiche les boutons d'activation, désactivation et suspension via les Policies `@can`. |
 | Route Root | `PATCH root.backoffice.users.activate-and-verify` dans `routes/web.php`, sous middleware Root. |
 | Contrôleur | `SuperAdminRoot/Http/Controllers/UserManagementController::activateAndVerify` autorise puis délègue au service Identity. |
 | Policy | `Authorization/Policies/UserPolicy::activateAndVerify` réserve l'action au Root et vérifie le rôle unique cible. |
