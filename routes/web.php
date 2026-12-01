@@ -1071,4 +1071,5 @@ Route::middleware([
 ])->prefix('backoffice/finance')->name('backoffice.finance.')->group(function (): void {
     Route::get('/invoices', [FinanceDocumentController::class, 'invoices'])->name('invoices.index');
     Route::get('/invoices/{invoiceId}', [FinanceDocumentController::class, 'invoice'])->whereUlid('invoiceId')->name('invoices.show');
+    Route::get('/invoices/{invoiceId}/pdf', [FinanceDocumentController::class, 'invoicePdf'])->whereUlid('invoiceId')->name('invoices.pdf');
 });
