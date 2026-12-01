@@ -9,5 +9,5 @@ interface OrderDeliveryStatusUpdater
 {
     public function markShipped(string $cooperativeOrderId, string $actorUserId): void;
 
-    public function markDelivered(CooperativeOrder $suborder, User $actor): void;
+    public function markDelivered(string $cooperativeOrderId, string $actorUserId): void;
 }
