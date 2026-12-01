@@ -6,8 +6,8 @@ namespace App\Domains\Inventory\Services\Stock;
 
 use App\Core\Foundation\Services\BaseService;
 use App\Domains\Inventory\Models\InventoryStock;
-use App\Domains\Products\Contracts\CheckoutCatalog;
 use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
+use App\Domains\Products\Contracts\CheckoutCatalog;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
 use App\Shared\DTOs\ActorContext;
