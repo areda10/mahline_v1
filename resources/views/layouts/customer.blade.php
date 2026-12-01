@@ -13,7 +13,8 @@
         .brand{font-size:22px;font-weight:700;letter-spacing:.04em}
         nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
         nav form{margin:0}
-        .customer-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:18px;flex:1;min-width:0}\n        .customer-profile-link{display:inline-flex;align-items:center;gap:8px}
+        .customer-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:18px;flex:1;min-width:0}
+        .customer-profile-link{display:inline-flex;align-items:center;gap:8px}
         .customer-profile-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle}
         nav button{border:1px solid #d9e9e2;border-radius:6px;padding:8px 12px;background:transparent;color:#fff;cursor:pointer}
         main{max-width:1100px;margin:28px auto;padding:0 20px}
@@ -28,6 +29,44 @@
         .alert-success{background:#e4f5eb;color:#14532d}
         .alert-error{background:#fff0f0;color:#982d35}
         @media(max-width:650px){header{padding:14px}main{padding:0 12px;margin-top:18px}}
+    </style>
+    <style>
+
+        html { overflow-x: hidden; }
+        body { min-width: 320px; }
+        header { min-width: 0; }
+        .customer-header-actions { flex-wrap: wrap; }
+        nav { min-width: 0; }
+        main { width: min(100%, 1100px); }
+        .card { min-width: 0; overflow-wrap: anywhere; }
+        .table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .table-wrap table { min-width: 600px; }
+        img, video { max-width: 100%; }
+        input, select, textarea { max-width: 100%; }
+        @media (max-width: 768px) {
+            header { align-items: flex-start; padding: 14px 16px; gap: 12px; }
+            .customer-header-actions { justify-content: flex-start; gap: 12px; width: 100%; }
+            nav { width: 100%; gap: 9px 13px; }
+            nav a, nav button { min-height: 40px; display: inline-flex; align-items: center; }
+            main { width: 100%; margin: 18px auto; padding: 0 14px; }
+            .card { padding: 16px; }
+            .actions { flex-wrap: wrap; }
+            .button { min-height: 42px; }
+        }
+        @media (max-width: 480px) {
+            header { padding: 12px; }
+            .brand { font-size: 20px; }
+            .customer-header-actions { gap: 8px; }
+            nav { gap: 7px 10px; }
+            nav a { font-size: 13px; }
+            main { padding-inline: 10px; }
+            .card { padding: 12px; border-radius: 8px; }
+            h1 { font-size: 23px; line-height: 1.25; }
+            h2 { font-size: 19px; }
+            .actions > * { max-width: 100%; }
+            .table-wrap { margin-inline: -2px; }
+        }
+
     </style>
     @stack('styles')
 </head>
