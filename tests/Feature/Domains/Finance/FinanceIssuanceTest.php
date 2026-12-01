@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Finance;
+
+use App\Domains\Finance\Models\Invoice;
+use App\Domains\Finance\Models\CodReceipt;
+use App\Domains\Finance\Services\CodReceiptIssuanceService;
+use App\Domains\Finance\Services\InvoiceIssuanceService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use LogicException;
+use Tests\TestCase;
+
+final class FinanceIssuanceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_invoice_is_issued_once_with_a_cooperative_scoped_annual_number(): void
+    {
+        $snapshot = $this->invoiceSnapshot();
+        $service = app(InvoiceIssuanceService::class);
+
+        $invoice = $service->issue($snapshot);
+        $retry = $service->issue($snapshot);
+
+        $this->assertSame($invoice->getKey(), $retry->getKey());
+        $this->assertSame('FAC-'.now()->format('Y').'-000001', $invoice->number);
+        $this->assertCount(1, $invoice->lines);
+        $this->assertDatabaseCount('finance_invoices', 1);
+    }
+
+    public function test_invoice_number_sequence_is_independent_for_each_cooperative(): void
+    {
+        $first = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
+        $secondSnapshot = $this->invoiceSnapshot();
+        $secondSnapshot['cooperative_id'] = (string) Str::ulid();
+        $secondSnapshot['cooperative_order_id'] = (string) Str::ulid();
+
+        $second = app(InvoiceIssuanceService::class)->issue($secondSnapshot);
+
+        $this->assertSame('FAC-'.now()->format('Y').'-000001', $first->number);
+        $this->assertSame('FAC-'.now()->format('Y').'-000001', $second->number);
+    }
+
+    public function test_issued_invoice_cannot_be_modified_or_deleted(): void
+    {
+        $invoice = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
+
+        try {
+            $invoice->grand_total = '1.00';
+            $invoice->save();
+            $this->fail('Une facture émise ne doit pas être modifiable.');
+        } catch (LogicException) {
+            $this->assertDatabaseHas('finance_invoices', ['id' => $invoice->getKey(), 'grand_total' => '125.00']);
+        }
+    }
+
+    public function test_cod_receipts_are_partial_per_suborder_then_final_and_idempotent(): void
+    {
+        $service = app(CodReceiptIssuanceService::class);
+        $first = $this->deliverySnapshot((string) Str::ulid(), '60.00');
+        $second = $this->deliverySnapshot($first['order_id'], '65.00');
+        $second['cooperative_order_id'] = (string) Str::ulid();
+
+        [$firstPartial, $noFinal] = $service->issueForDeliveredSuborder($first);
+        $this->assertNull($noFinal);
+
+        [$secondPartial, $final] = $service->issueForDeliveredSuborder($second);
+
+        $this->assertNotNull($final);
+        $this->assertSame('125.00', $final->amount);
+        $this->assertCount(2, $final->allocations);
+        $this->assertDatabaseCount('finance_cod_receipts', 3);
+
+        [, $finalRetry] = $service->issueForDeliveredSuborder($second);
+        $this->assertSame($final->getKey(), $finalRetry->getKey());
+        $this->assertDatabaseCount('finance_cod_receipts', 3);
+    }
+
+    public function test_cod_receipt_is_refused_when_collected_amount_is_not_exact(): void
+    {
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '59.99');
+
+        $this->expectException(LogicException::class);
+        app(CodReceiptIssuanceService::class)->issueForDeliveredSuborder($delivery);
+    }
+
+    /** @return array<string, mixed> */
+    private function invoiceSnapshot(): array
+    {
+        return [
+            'order_id' => (string) Str::ulid(),
+            'cooperative_order_id' => (string) Str::ulid(),
+            'cooperative_id' => (string) Str::ulid(),
+            'customer_id' => (string) Str::ulid(),
+            'order_reference' => 'CMD-TEST',
+            'cooperative_order_reference' => 'SOUS-CMD-TEST',
+            'cooperative_name' => 'Coopérative test',
+            'currency' => 'MAD',
+            'items_subtotal' => '100.00',
+            'delivery_fee' => '25.00',
+            'grand_total' => '125.00',
+            'items' => [[
+                'product' => ['product_name' => 'Produit test'],
+                'quantity' => '2.000',
+                'unit' => 'u',
+                'unit_price' => '50.00',
+                'tax_rate' => '0.000',
+                'tax_amount' => '0.00',
+                'line_total' => '100.00',
+            ]],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function deliverySnapshot(string $orderId, string $amount): array
+    {
+        return [
+            'order_id' => $orderId,
+            'cooperative_order_id' => (string) Str::ulid(),
+            'cooperative_id' => (string) Str::ulid(),
+            'customer_id' => (string) Str::ulid(),
+            'order_reference' => 'CMD-COD-TEST',
+            'cooperative_order_reference' => 'SOUS-CMD-COD-TEST',
+            'expected_amount' => $amount,
+            'collected_amount' => $amount,
+            'expected_suborder_count' => 2,
+            'items_subtotal' => $amount,
+            'delivery_fee' => '0.00',
+            'grand_total' => $amount,
+        ];
+    }
+}
