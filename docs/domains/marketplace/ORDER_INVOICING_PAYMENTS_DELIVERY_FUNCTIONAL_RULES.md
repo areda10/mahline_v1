@@ -1,6 +1,6 @@
 # MAHLINE V1 — Règles fonctionnelles Commandes, Facturation, Paiements et Livraison
 
-> Statut : décisions fonctionnelles validées par l'utilisateur le 16 novembre 2026.
+ > Statut : règles métier validées ; workflow opérationnel Delivery de base implémenté sur `feature/Marketplace`, reçu COD global et intégration Finance restant à livrer.
 >
 > Périmètre : règles métier de référence. Ce document ne constitue pas une autorisation d'implémenter les migrations ou le code avant audit technique et validation des écarts.
 
@@ -106,7 +106,7 @@ Les règles doivent être configurables et traçables par contrat. Chaque calcul
 2. La mission devient visible dans l'espace de la société de livraison.
 3. Le livreur ouvre la mission et valide le picking lors de la prise en charge physique auprès de la coopérative.
 4. Après remise effective au client, il valide delivered et renseigne le montant COD effectivement encaissé.
-5. Les actions, dates, heures et acteurs sont historisés. Delivery publie les faits ; Orders actualise le suivi commercial via son contrat public.
+5. Les actions, dates, heures et acteurs sont historisés. Delivery publie les faits ; Orders actualise le suivi commercial via ses contrats publics et notifie le client.
 6. Le client règle le total des articles et de la livraison à la société de livraison.
 
 ### 4.3 Reçu global de paiement COD — choix B validé
@@ -120,28 +120,10 @@ Les règles doivent être configurables et traçables par contrat. Chaque calcul
 ### 4.4 Ancienne règle multi-transporteurs
 Les règles antérieures de sélection entre plusieurs sociétés, de délai de 12 heures, de première acceptation et d'attribution automatique au tarif minimal sont remplacées pour la V1 par le partenaire global unique. Elles ne doivent pas être implémentées.
 
-### 4.1 Relations coopératives / sociétés
-- Une coopérative peut travailler simultanément avec plusieurs sociétés de livraison.
-- Chaque commande expédiée est associée à la société qui accepte ou reçoit la mission.
-- Les contrats, tarifs, transferts et historiques sont suivis par société de livraison.
+## 5. Points restant à préciser / livrer
 
-### 4.2 Flux de traitement
-1. La coopérative valide et prépare la commande.
-2. Lorsque la commande est prête, la coopérative la marque comme prête pour expédition. Les frais de livraison sont déjà affichés dans la commande.
-3. MAHLINE notifie dans l'application les sociétés de livraison concernées/éligibles.
-4. Une société accepte la mission dans MAHLINE.
-5. La première société qui accepte obtient la mission ; les autres ne peuvent plus accepter cette commande.
-6. La société qui a accepté récupère physiquement la commande auprès de la coopérative et la remet au client.
-7. Le client paie le montant total à la société de livraison.
-
-### 4.3 Délai d'acceptation et attribution automatique
-- Les sociétés concernées disposent de 12 heures pour accepter librement la mission.
-- La première acceptation valide emporte attribution exclusive de la mission.
-- Si aucune société n'accepte dans les 12 heures, MAHLINE attribue automatiquement la mission à la société éligible proposant le tarif de livraison le moins cher.
-- La règle de départage en cas d'égalité de tarif reste à définir.
-- L'éligibilité, les notifications, les acceptations, l'attribution automatique et son motif doivent être historisés.
-
-## 5. Points restant à préciser avant implémentation
+- Reçu COD global immuable par commande parent : document, émission idempotente et accès client (à livrer dans l'intégration Finance).
+- Matrice des preuves photographiques, retours physiques, contrôles produit par produit et litiges Delivery (à livrer après validation de leurs règles techniques).
 - Critère de départage si plusieurs sociétés éligibles proposent exactement le même tarif.
 - Règles en cas d'échec de collecte, de livraison, de refus du colis ou d'encaissement incomplet.
 - Définition précise des pièces justificatives et du rapprochement des transferts financiers.
