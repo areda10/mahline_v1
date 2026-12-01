@@ -10,7 +10,7 @@ use App\Domains\Inventory\DTOs\InventoryReservationLineData;
 use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Exceptions\InsufficientInventoryStock;
 use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
-use App\Domains\Orders\Enums\CooperativeOrderStatus;
+use App\Domains\Orders\Enums\CooperativeOrderStatus;\nuse App\Domains\Finance\Events\CooperativeOrderConfirmedForInvoicing;\nuse Illuminate\Support\Facades\Event;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderStatusHistory;
@@ -277,6 +277,34 @@ final class CooperativeOrderResponseService
                         'Commande à préparer',
                         'Une commande a été confirmée et attend sa préparation.',
                     )));
+
+                $locked->loadMissing(['order', 'cooperative', 'items']);
+                $order = $locked->order;
+
+                Event::dispatch(new CooperativeOrderConfirmedForInvoicing([
+                    'order_id' => (string) $locked->order_id,
+                    'cooperative_order_id' => (string) $locked->getKey(),
+                    'cooperative_id' => (string) $locked->cooperative_id,
+                    'customer_id' => (string) $order->customer_id,
+                    'order_reference' => (string) $order->reference,
+                    'cooperative_order_reference' => (string) $locked->reference,
+                    'cooperative_name' => (string) ($locked->cooperative?->name ?? 'Coopérative'),
+                    'currency' => (string) $order->currency,
+                    'items_subtotal' => (string) $locked->items_subtotal,
+                    'delivery_fee' => (string) $locked->delivery_fee,
+                    'grand_total' => (string) $locked->grand_total,
+                    'items' => $locked->items->where('status', 'active')->map(static function ($item): array {
+                        return [
+                            'product' => $item->product_snapshot,
+                            'quantity' => (string) $item->quantity,
+                            'unit' => (string) $item->unit,
+                            'unit_price' => (string) $item->unit_price,
+                            'tax_rate' => (string) $item->tax_rate,
+                            'tax_amount' => (string) $item->tax_amount,
+                            'line_total' => (string) $item->line_total,
+                        ];
+                    })->values()->all(),
+                ]));
             }
 
             return $locked->refresh();
