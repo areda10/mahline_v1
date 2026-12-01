@@ -5,25 +5,24 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Inventory;
 
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
-use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\Concerns\CreatesAuthorizedCooperativeAdmin;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\Concerns\CreatesAuthorizedCooperativeAdmin;
 use Tests\TestCase;
 
 final class InventoryWorkspaceTest extends TestCase
 {
     use CreatesAuthorizedCooperativeAdmin;
     use RefreshDatabase;
-
 
     public function test_root_can_initialize_stock_using_cooperative_and_product_names_instead_of_ulids(): void
     {
