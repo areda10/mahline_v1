@@ -2588,7 +2588,7 @@ Depuis la liste `/root/back-office/users`, le `super_admin_root` dispose de l'ac
 | Contrôleur | `SuperAdminRoot/Http/Controllers/UserManagementController::activateAndVerify` autorise puis délègue au service Identity. |
 | Policy | `Authorization/Policies/UserPolicy::activateAndVerify` réserve l'action au Root et vérifie le rôle unique cible. |
 | Service | `UserManagementService::activateAndVerifyUser` verrouille le compte, effectue la transition transactionnelle, audite et révoque les anciens accès. |
-| Mot de passe | `PasswordPolicy::INITIAL_TEMPORARY_PASSWORD` est partagé avec `ForcedPasswordChangeController` pour vérifier la rotation obligatoire. |
+| Mot de passe | `PasswordPolicy::INITIAL_TEMPORARY_PASSWORD` est partagé avec `ForcedPasswordChangeController`. `UserManagementService` dépend du contrat `PasswordHistoryManager` du domaine Password ; `PasswordHistoryService` l'implémente et `AppServiceProvider` assure le binding. |
 | Tests | `UserManagementControllerTest::test_root_can_activate_customer_verify_email_and_force_temporary_password_change` couvre la cible customer, le hash, le statut, l'email, le flag de rotation, l'historique, les révocations, l'audit et le changement réel du mot de passe à la première connexion. `test_root_can_deactivate_every_supported_account_role_without_cooperative_scope` couvre les quatre rôles sans affectation de coopérative. |
 
 ### Sécurité et limites
