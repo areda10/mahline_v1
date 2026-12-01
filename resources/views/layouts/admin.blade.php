@@ -141,7 +141,7 @@
 <body>
 <header class="topbar">
     <div class="brand">
-        <a href="@auth{{ auth()->user()->hasRole('super_admin_root') ? route('root.backoffice.dashboard') : (auth()->user()->hasRole('user') ? route('user.dashboard') : route('backoffice.dashboard')) }}@else{{ url('/') }}@endauth">MAHLINE</a>
+        <a href="@auth{{ auth()->user()->hasRole('delivery_carrier') ? route('delivery.missions.index') : (auth()->user()->hasRole('super_admin_root') ? route('root.backoffice.dashboard') : (auth()->user()->hasRole('user') ? route('user.dashboard') : route('backoffice.dashboard'))) }}@else{{ url('/') }}@endauth">MAHLINE</a>
     </div>
 
     @auth
@@ -149,7 +149,11 @@
         @php($currentUser = auth()->user())
 
         <nav class="nav" aria-label="Navigation du compte">
-            @if($currentUser->hasRole('super_admin_root'))
+            @if($currentUser->hasRole('delivery_carrier'))
+                <a href="{{ route('delivery.missions.index') }}">Missions de livraison</a>
+                <a href="{{ route('security.password.edit') }}">Changer le mot de passe</a>
+                <form method="POST" action="{{ route('authentication.logout') }}" style="display:inline">@csrf<button class="button button-secondary" type="submit">Déconnexion</button></form>
+            @elseif($currentUser->hasRole('super_admin_root'))
                 <a href="{{ route('root.backoffice.dashboard') }}">Tableau de bord</a>
                 <a href="{{ route('backoffice.inventory.index') }}">Inventaire</a>
             @elseif($currentUser->hasRole('super_admin'))
@@ -170,6 +174,7 @@
                 <a href="{{ route('backoffice.inventory.index') }}">Disponibilité du stock</a>
             @endif
 
+            @if(!$currentUser->hasRole('delivery_carrier'))
             <a href="{{ route('notifications.index') }}">Notifications</a>
             @if($currentUser->hasAnyRole(['cooperative_admin', 'user']))
                 <a class="profile-nav-link" href="{{ route('backoffice.profile.edit') }}">
@@ -191,6 +196,7 @@
                 @csrf
                 <button class="button button-secondary" type="submit">Déconnexion</button>
             </form>
+            @endif
         </nav>
     @endauth
 
