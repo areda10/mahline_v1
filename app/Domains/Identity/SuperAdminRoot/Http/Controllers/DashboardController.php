@@ -11,6 +11,9 @@ use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Orders\Enums\CooperativeOrderStatus;
+use App\Domains\Orders\Models\CooperativeOrder;
+use App\Domains\Orders\Models\OrderItem;
 use App\Domains\Products\Models\Product;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -52,6 +55,68 @@ final class DashboardController
                 ->orderByDesc('occurred_at')
                 ->limit(8)
                 ->get(['id', 'event_key', 'actor_id', 'subject_id', 'occurred_at']),
+        ]);
+    }
+
+    public function orders(Request $request): View
+    {
+        abort_unless($request->user()?->hasRole('super_admin_root'), 403);
+
+        $suborders = CooperativeOrder::query()
+            ->with('cooperative')
+            ->get(['id', 'order_id', 'cooperative_id', 'status']);
+
+        $cooperativeOrderStats = $suborders
+            ->groupBy('cooperative_id')
+            ->map(function (Collection $rows): array {
+                $cooperative = $rows->first()->cooperative;
+                $delivered = $rows->where('status', CooperativeOrderStatus::DELIVERED)->count();
+
+                return [
+                    'cooperative' => $cooperative?->name ?? 'Coopérative inconnue',
+                    'orders_received' => $rows->pluck('order_id')->unique()->count(),
+                    'suborders_received' => $rows->count(),
+                    'delivered' => $delivered,
+                    'delivery_rate' => $rows->isEmpty() ? 0 : round(($delivered / $rows->count()) * 100, 1),
+                ];
+            })
+            ->sortBy('cooperative')
+            ->values();
+
+        $popularItems = OrderItem::query()
+            ->whereHas('cooperativeOrder')
+            ->get(['product_snapshot', 'quantity', 'unit', 'status'])
+            ->groupBy(function (OrderItem $item): string {
+                $snapshot = $item->product_snapshot ?? [];
+
+                return implode('|', [
+                    (string) ($snapshot['product_id'] ?? $snapshot['product_name'] ?? 'article'),
+                    (string) ($snapshot['variant_id'] ?? ''),
+                    (string) ($snapshot['unit'] ?? $item->unit),
+                ]);
+            })
+            ->map(function (Collection $items): array {
+                $snapshot = $items->first()->product_snapshot ?? [];
+                $quantity = $items->sum(fn (OrderItem $item): float => (float) $item->quantity);
+
+                return [
+                    'name' => (string) ($snapshot['product_name'] ?? 'Article sans nom'),
+                    'variant' => $snapshot['variant_label'] ?? null,
+                    'unit' => (string) ($snapshot['unit_label'] ?? $snapshot['unit'] ?? $items->first()->unit),
+                    'quantity' => $quantity,
+                    'orders' => $items->count(),
+                ];
+            })
+            ->sortByDesc('quantity')
+            ->take(10)
+            ->values();
+
+        return view('super-admin-root.orders-dashboard', [
+            'ordersTotal' => $suborders->pluck('order_id')->unique()->count(),
+            'subordersTotal' => $suborders->count(),
+            'deliveredTotal' => $suborders->where('status', CooperativeOrderStatus::DELIVERED)->count(),
+            'cooperativeOrderStats' => $cooperativeOrderStats,
+            'popularItems' => $popularItems,
         ]);
     }
 
