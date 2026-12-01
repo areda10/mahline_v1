@@ -115,7 +115,8 @@ Les règles doivent être configurables et traçables par contrat. Chaque calcul
 - À la livraison de la dernière sous-commande, un reçu final consolidé récapitule toutes les sous-commandes et tous les montants encaissés, y compris ceux des reçus partiels antérieurs.
 - Les reçus partiels et le reçu final sont des documents distincts, immuables et archivés ; le reçu final ne remplace ni ne modifie les reçus partiels.
 - L'émission est idempotente afin qu'une répétition d'événement ne génère pas de doublon.
-- Ces reçus prouvent les encaissements COD ; ils ne remplacent pas les factures commerciales/fiscales de Finance.\n- Le socle d'émission des reçus partiels et finaux est implémenté dans Finance ; la génération PDF et l'archivage privé restent à livrer.
+- Ces reçus prouvent les encaissements COD ; ils ne remplacent pas les factures commerciales/fiscales de Finance.
+- Le socle d'émission des reçus partiels et finaux est implémenté dans Finance ; la génération PDF et l'archivage privé restent à livrer.
 - Le client consulte/télécharge uniquement ses propres reçus.
 - Finance reste propriétaire de la comptabilisation, des rapprochements, de la part transporteur et des transferts vers MAHLINE.
 
