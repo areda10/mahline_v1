@@ -564,6 +564,13 @@ final class CooperativeOrderControllerTest extends TestCase
         $carrierUser = User::query()->where('email', 'carrier@example.test')->firstOrFail();
         $this->assertTrue($carrierUser->hasRole('delivery_carrier'));
         $this->assertTrue((bool) $carrierUser->must_change_password);
+        $this->actingAs($carrierUser)
+            ->get(route('authentication.login'))
+            ->assertRedirect(route('password.force-change.edit'));
+        $carrierUser->forceFill(['must_change_password' => false])->save();
+        $this->actingAs($carrierUser)
+            ->get(route('authentication.login'))
+            ->assertRedirect(route('delivery.missions.index'));
         $this->assertNotNull($carrierUser->email_verified_at);
 
         $this->actingAs($root)
