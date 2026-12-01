@@ -11,6 +11,8 @@ use App\Domains\Inventory\Models\InventoryMovement;
 use App\Domains\Inventory\Models\InventoryQuarantine;
 use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Inventory\Models\InventoryStockThreshold;
+use App\Domains\Products\Contracts\CheckoutCatalog;
+use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
 use App\Shared\DTOs\ActorContext;
@@ -24,6 +26,8 @@ final class InventoryReportService extends BaseService
     public function __construct(
         private readonly ActorContextProvider $actors,
         private readonly SuperAdminCooperativeAssignmentReader $assignments,
+        private readonly CheckoutCatalog $catalog,
+        private readonly CooperativeIdentityReference $cooperatives,
     ) {}
 
     public function pdf(string $cooperativeId, string $actorId): string
@@ -50,6 +54,7 @@ final class InventoryReportService extends BaseService
                 $row = [
                     'stockable_type' => $stock->stockable_type,
                     'stockable_id' => $stock->stockable_id,
+                    'stockable_name' => $this->stockableName((string) $stock->stockable_type, (string) $stock->stockable_id),
                     'unit_code' => $stock->unit_code,
                     'status' => $available > 0 ? 'En stock' : 'Rupture de stock',
                 ];
@@ -70,6 +75,7 @@ final class InventoryReportService extends BaseService
 
         $data = [
             'cooperativeId' => $cooperativeId,
+            'cooperativeName' => $this->cooperatives->displayName($cooperativeId) ?? 'Coopérative indisponible',
             'generatedAt' => now(),
             'simplified' => $simplified,
             'stocks' => $stocks,
@@ -82,6 +88,7 @@ final class InventoryReportService extends BaseService
         if (! $simplified) {
             $data['movements'] = InventoryMovement::query()
                 ->where('cooperative_id', $cooperativeId)
+                ->with('stock')
                 ->latest('occurred_at')
                 ->limit(5000)
                 ->get();
@@ -92,7 +99,7 @@ final class InventoryReportService extends BaseService
                 ->limit(1000)
                 ->get();
             $data['countSessions'] = InventoryCountSession::query()
-                ->with(['items' => static fn ($query) => $query->orderBy('created_at')])
+                ->with(['items.stock' => static fn ($query) => $query->orderBy('created_at')])
                 ->where('cooperative_id', $cooperativeId)
                 ->latest('started_at')
                 ->limit(100)
@@ -112,6 +119,15 @@ final class InventoryReportService extends BaseService
         $dompdf->render();
 
         return $dompdf->output();
+    }
+
+    private function stockableName(string $type, string $id): string
+    {
+        $reference = $this->catalog->resolveForInventory($type, $id);
+
+        return $reference === null
+            ? 'Produit indisponible'
+            : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '');
     }
 
     private function authorize(ActorContext $actor, string $cooperativeId): bool
