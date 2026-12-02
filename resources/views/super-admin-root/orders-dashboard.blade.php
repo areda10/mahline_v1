@@ -130,6 +130,28 @@
         @endif
     </section>
 
+    <section class="card" id="un-delivered-follow-up">
+        <div class="section-heading"><div><h2>Commandes non livrées — suivi des blocages</h2><p class="muted">Commandes principales et sous-commandes encore dans un parcours actif. Chaque référence ouvre l’historique des statuts et les événements Delivery.</p></div><strong>{{ number_format($followupSubordersTotal, 0, ',', ' ') }} sous-commandes à suivre</strong></div>
+        <h3>Commandes principales concernées</h3>
+        @if($followupOrders->isEmpty())<p class="empty">Aucune commande principale n’a de sous-commande active non livrée.</p>@else
+        <div class="table-wrap"><table><thead><tr><th>Commande client</th><th>Sous-commandes non livrées</th><th>Coopératives / étapes</th><th>Suivi</th></tr></thead><tbody>
+        @foreach($followupOrders as $mainOrder)
+            @php($activeSuborders = $mainOrder->cooperativeOrders)
+            @php($firstActiveSuborder = $activeSuborders->first())
+            <tr><th><a href="{{ route('root.backoffice.orders.cooperative.show', $firstActiveSuborder) }}">{{ $mainOrder->reference }}</a></th><td>{{ $activeSuborders->count() }}</td><td>@foreach($activeSuborders as $activeSuborder)<div><a href="{{ route('root.backoffice.orders.cooperative.show', $activeSuborder) }}">{{ $activeSuborder->cooperative?->name ?? 'Coopérative' }}</a> — {{ str_replace('_', ' ', $activeSuborder->status->value) }}</div>@endforeach</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $firstActiveSuborder) }}">Historique / blocage</a></td></tr>
+        @endforeach
+        </tbody></table></div><div class="pagination">{{ $followupOrders->links() }}</div>@endif
+        <h3>Sous-commandes non livrées</h3>
+        @if($followupSuborders->isEmpty())<p class="empty">Aucune sous-commande active à suivre.</p>@else
+        <div class="table-wrap"><table><thead><tr><th>Sous-commande</th><th>Commande principale</th><th>Coopérative</th><th>Statut</th><th>Point de blocage / étape</th><th>Dernier événement Delivery</th><th></th></tr></thead><tbody>
+        @foreach($followupSuborders as $trackedSuborder)
+            @php($mission = $trackedSuborder->deliveryMission)
+            @php($latestDeliveryEvent = $mission?->events?->last())
+            @php($blocker = match($trackedSuborder->status->value) {'awaiting_cooperative' => 'En attente de décision de la coopérative','confirmed' => 'Confirmation faite — préparation non démarrée','preparing' => 'Préparation en cours par la coopérative','ready_for_shipment' => $mission ? ($mission->status === 'awaiting_pickup' ? 'Prête — attente de prise en charge transporteur' : 'Prête — vérifier l’étape de la mission') : 'Mission Delivery absente : vérifier création / affectation','shipped' => $mission ? ($mission->status === 'picking' ? 'Colis pris en charge — livraison en cours' : 'Expédiée — vérifier la mission transporteur') : 'Expédiée sans mission Delivery liée',default => 'Vérifier le dossier'})
+            <tr><th><a href="{{ route('root.backoffice.orders.cooperative.show', $trackedSuborder) }}">{{ $trackedSuborder->reference }}</a></th><td>{{ $trackedSuborder->order?->reference ?? '—' }}</td><td>{{ $trackedSuborder->cooperative?->name ?? '—' }}</td><td>{{ str_replace('_', ' ', $trackedSuborder->status->value) }}</td><td>{{ $blocker }}</td><td>@if($latestDeliveryEvent){{ str_replace('_', ' ', $latestDeliveryEvent->event_type) }}<div class="muted">{{ $latestDeliveryEvent->occurred_at?->format('d/m/Y H:i') }}</div>@else<span class="muted">Aucun événement transporteur</span>@endif</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $trackedSuborder) }}">Historique détaillé</a></td></tr>
+        @endforeach
+        </tbody></table></div><div class="pagination">{{ $followupSuborders->links() }}</div>@endif
+    </section>
     <section class="card">
         <h2>Les 10 articles les plus commandés</h2>
         <p class="muted">Classement par quantité demandée, en tenant compte des variantes et des unités.</p>
