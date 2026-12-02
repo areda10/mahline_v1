@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Orders\Services;
 
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Orders\Events\CooperativeOrderCancelled;
 use App\Domains\Inventory\Contracts\InventoryReservationManager;
 use App\Domains\Inventory\Enums\InventoryReservationStatus;
 use App\Domains\Inventory\Models\InventoryReservation;
@@ -153,6 +154,16 @@ final class RootOrderStatusOverrideService
                 'root_manual_status_override' => true,
                 'parent_order_id' => (string) $locked->order_id,
             ]);
+
+            if ($status === CooperativeOrderStatus::CANCELLED) {
+                DB::afterCommit(static function () use ($locked, $root, $reason): void {
+                    event(new CooperativeOrderCancelled(
+                        (string) $locked->getKey(),
+                        (string) $root->getKey(),
+                        $reason,
+                    ));
+                });
+            }
 
             // Parent order state is recalculated from the suborders so the
             // aggregate does not remain stale after a Root correction.
