@@ -120,7 +120,7 @@
         .customer-header-actions nav button{min-height:40px}
         @media(max-width:768px){
             header{align-items:center}
-            .customer-header-actions{display:flex;flex-wrap:wrap;justify-content:space-between;width:100%;gap:8px}
+            .customer-header-actions{display:flex;flex:0 0 auto;flex-wrap:nowrap;justify-content:flex-end;width:auto;max-width:100%;gap:8px;margin-left:auto}
             .customer-header-actions nav{display:flex;flex-wrap:nowrap;overflow-x:auto;width:100%;padding:3px 0 7px;gap:5px;-webkit-overflow-scrolling:touch}
             .customer-header-actions nav>a,.customer-header-actions nav button{white-space:nowrap;font-size:13px}
             main{width:calc(100% - 24px);margin:18px auto 32px;padding:0}
