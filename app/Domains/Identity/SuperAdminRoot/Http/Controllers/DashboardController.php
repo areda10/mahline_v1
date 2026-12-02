@@ -186,7 +186,7 @@ final class DashboardController
     private function countByStatus(string $model, array $statuses): Collection
     {
         return collect($statuses)->mapWithKeys(
-            fn (\\BackedEnum $status): array => [
+            fn (\BackedEnum $status): array => [
                 (string) $status->value => $model::query()
                     ->where('status', $status->value)
                     ->count(),
