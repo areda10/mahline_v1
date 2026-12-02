@@ -60,39 +60,38 @@
         @media(max-width:820px){.user-topbar-inner{gap:12px}.user-account{margin-left:0}.user-nav{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}.user-nav a{white-space:nowrap}.user-main{margin-top:20px}}
         @media(max-width:600px){.user-topbar{padding:12px}.user-topbar-inner{gap:10px}.user-brand{font-size:20px}.user-account{margin-left:auto}.user-account .user-profile span:last-child{display:none}.user-nav{gap:3px}.user-nav a{font-size:13px;padding:9px}.user-main{width:calc(100% - 20px);margin:16px auto 32px}.card{padding:15px;border-radius:11px}.form-grid{grid-template-columns:minmax(0,1fr);gap:10px}.button{min-height:44px}.actions>*{max-width:100%}.page-header{gap:9px}}
     </style>
+    
+    <style>
+      /* Navigation role alignée sur le modèle Root : menus regroupés et actions de compte à droite. */
+      .role-header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+      .role-header-brand{font-size:22px;font-weight:800;white-space:nowrap}
+      .role-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto}
+      .role-logout{min-height:42px;padding:8px 13px;border:1px solid rgba(255,255,255,.55);border-radius:8px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+      .role-logout:hover{background:rgba(255,255,255,.12)}
+      .role-menu{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px}
+      .role-menu-home,.role-menu-group>summary{display:inline-flex;align-items:center;min-height:40px;padding:8px 11px;border-radius:7px;color:#fff;cursor:pointer;list-style:none;white-space:nowrap}
+      .role-menu-group>summary::-webkit-details-marker{display:none}
+      .role-menu-group>summary:after{content:'⌄';margin-left:8px;font-size:12px;opacity:.8}
+      .role-menu-home:hover,.role-menu-group>summary:hover,.role-menu-group[open]>summary{background:rgba(255,255,255,.13);text-decoration:none}
+      .role-menu-group{position:relative}
+      .role-menu-dropdown{position:absolute;z-index:100;top:calc(100% + 5px);left:0;display:grid;min-width:210px;max-width:calc(100vw - 24px);padding:7px;background:#fff;border:1px solid #dce5e0;border-radius:9px;box-shadow:0 12px 28px rgba(0,0,0,.2)}
+      .role-menu-dropdown a{display:flex;align-items:center;min-height:40px;padding:9px 11px;border-radius:6px;color:#173d34!important;white-space:normal}
+      .role-menu-dropdown a:hover,.role-menu-dropdown a:focus-visible{background:#edf5f1;text-decoration:none}
+      @media(max-width:768px){.role-header{align-items:flex-start}.role-header-actions{margin-left:auto}.role-menu{flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;padding:3px 0 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.role-menu-group{flex:0 0 auto}.role-menu-dropdown{max-width:calc(100vw - 24px)}}
+      @media(max-width:520px){.role-header-brand{font-size:20px}.role-header-actions{gap:7px}.role-logout{min-height:44px;padding:7px 10px;font-size:13px}.role-menu{gap:5px}.role-menu-home,.role-menu-group>summary{font-size:13px;padding:7px 9px}.role-menu-group[open] .role-menu-dropdown{position:static;margin:3px 0 8px;width:min(100%,320px);box-shadow:none}}
+    </style>
+
     @stack('styles')
     @include('layouts.partials.responsive-ui')
 </head>
 <body>
 <div class="user-shell">
-<header class="user-topbar">
-    <div class="user-topbar-inner">
-        <a class="user-brand" href="{{ route('user.dashboard') }}">MAHLINE</a>
-        @php($currentUser = auth()->user())
-        <div class="user-account">
-            @include('notifications._bell')
-            <a class="user-profile" href="{{ route('backoffice.profile.edit') }}">
-                @if($currentUser->profileImage)
-                    <img class="user-avatar" src="{{ route('media.private', $currentUser->profileImage) }}?variant=thumbnail" alt="" width="34" height="34">
-                @else
-                    <span class="user-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($currentUser->first_name ?: 'U',0,1)) }}</span>
-                @endif
-                <span>Mon profil</span>
-            </a>
-            <form method="POST" action="{{ route('authentication.logout') }}">
-                @csrf
-                <button class="user-logout" type="submit">Déconnexion</button>
-            </form>
-        </div>
-        <nav class="user-nav" aria-label="Espace de travail">
-            <a href="{{ route('user.dashboard') }}" @if(request()->routeIs('user.dashboard')) aria-current="page" @endif>Accueil</a>
-            <a href="{{ route('backoffice.orders.cooperative.index') }}" @if(request()->routeIs('backoffice.orders.cooperative.*')) aria-current="page" @endif>Commandes à préparer</a>
-            <a href="{{ route('backoffice.inventory.index') }}" @if(request()->routeIs('backoffice.inventory.*')) aria-current="page" @endif>Stock</a>
-            
-            <a href="{{ route('security.password.edit') }}">Sécurité</a>
-        </nav>
-    </div>
-</header>
+<header class="user-topbar"><div class="user-topbar-inner role-header">
+    <a class="user-brand role-header-brand" href="{{ route('user.dashboard') }}">MAHLINE</a>
+    @php($currentUser = auth()->user())
+    <div class="user-account role-header-actions">@include('notifications._bell')<form method="POST" action="{{ route('authentication.logout') }}">@csrf<button class="user-logout role-logout" type="submit">Déconnexion</button></form></div>
+    <nav class="user-nav role-menu" aria-label="Espace collaborateur"><a class="role-menu-home" href="{{ route('user.dashboard') }}">Tableau de bord</a><details class="role-menu-group"><summary>Activité</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.orders.cooperative.index') }}">Commandes à préparer</a><a href="{{ route('backoffice.inventory.index') }}">Disponibilité du stock</a></div></details><details class="role-menu-group"><summary>Mon compte</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">Mon profil</a><a href="{{ route('security.password.edit') }}">Sécurité</a></div></details></nav>
+</div></header>
 <main class="user-main">
     @if(session('success'))<div class="alert alert-success" role="status">{{ session('success') }}</div>@endif
     @if(session('error'))<div class="alert alert-error" role="alert">{{ session('error') }}</div>@endif
