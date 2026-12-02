@@ -39,8 +39,12 @@ final class UserManagementController
             ->orderBy('name')
             ->get(['name', 'slug']);
 
+        $assignedCooperativeIds = $actor->hasRole('super_admin')
+            ? $actor->cooperatives()->pluck('cooperatives.id')->map(static fn ($id): string => (string) $id)->all()
+            : [];
+
         $cooperatives = Cooperative::query()
-            ->visibleTo($actor)
+            ->visibleTo($actor, $assignedCooperativeIds)
             ->orderBy('name')
             ->get(['id', 'name']);
 
