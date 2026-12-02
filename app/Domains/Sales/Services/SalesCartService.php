@@ -528,31 +528,22 @@ final class SalesCartService implements SalesCartManager
     {
         $value = trim((string) $quantity);
 
-        // Decimal columns and PHP numeric values may be represented differently
-        // by the database driver (fixed scale, integer, float or scientific form).
-        // Normalize numerically, while enforcing the domain precision of 3 decimals.
-        if ($value === '' || ! is_numeric($value)) {
+        // Cart quantities are whole units in V1. Accept fixed-scale database
+        // representations such as "2.000", but reject any non-zero fraction.
+        if (! preg_match('/^\\d{1,3}(?:\\.\\d{1,10})?$/', $value)) {
             throw ValidationException::withMessages([
-                'quantity' => ['La quantité doit être un nombre positif avec au maximum 3 décimales.'],
+                'quantity' => ['La quantité doit être un nombre entier positif.'],
             ]);
         }
 
-        $numeric = (float) $value;
-        if (! is_finite($numeric) || $numeric <= 0 || $numeric > 100) {
+        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
+        if ($fraction !== '' && trim($fraction, '0') !== '') {
             throw ValidationException::withMessages([
-                'quantity' => ['La quantité doit être supérieure à zéro et ne pas dépasser 100 unités par ligne.'],
+                'quantity' => ['La quantité doit être un nombre entier positif.'],
             ]);
         }
 
-        $scaled = $numeric * 1000;
-        $milli = (int) round($scaled);
-
-        if (abs($scaled - $milli) > 0.000001) {
-            throw ValidationException::withMessages([
-                'quantity' => ['La quantité ne peut pas dépasser 3 décimales.'],
-            ]);
-        }
-
+        $milli = (int) $whole * 1000;
         $this->assertQuantityLimit($milli);
 
         return $milli;
