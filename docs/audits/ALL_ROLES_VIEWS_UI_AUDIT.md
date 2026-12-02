@@ -85,13 +85,14 @@ Les vues partagées sont conservées lorsqu'elles représentent le même parcour
 - `delivery_carrier` ne voit que ses missions et ne confirme la livraison qu'après le picking ; le montant COD attendu est encaissé exactement.
 - Masquer un bouton dans Blade n'est jamais un contrôle d'accès : middleware, Policy, Gate et service métier restent l'autorité.
 
-### Écart Identity déjà identifié
+### Règles Identity de création et d'invitation
 
-La revue précédente de `UserPolicy` a relevé un écart avec les règles de gestion attendues :
-- `create()` n'autorise actuellement que `super_admin_root`, alors que `super_admin` doit aussi pouvoir créer/inviter dans son périmètre.
-- `resendInvitation()` accepte actuellement `cooperative_admin` pour certains comptes `user` en attente, alors que ce rôle ne doit ni créer ni inviter des utilisateurs.
+Le correctif de `UserPolicy` autorise désormais :
+- `super_admin_root` à créer des utilisateurs et renvoyer les invitations selon ses permissions globales.
+- `super_admin` à créer des utilisateurs et renvoyer les invitations uniquement pour les comptes relevant de ses coopératives affectées ; le contrôle de périmètre d'une invitation existante passe par `canAccessUser()`.
+- `cooperative_admin` ne peut ni créer un utilisateur ni renvoyer une invitation, même si une permission lui est attribuée par erreur.
 
-Ce correctif doit être traité dans le domaine Identity avec les tests de Policy ; il n'est pas masqué par les changements UI.
+**Point d'intégration obligatoire :** la méthode Policy `create(User $actor)` autorise le rôle, mais ne reçoit pas encore l'identifiant de la coopérative cible. Le cas d'usage/service de création doit donc valider explicitement que la coopérative demandée est affectée au `super_admin` avant toute création, et ne jamais faire confiance à un `cooperative_id` fourni sans contrôle. Les permissions restent requises dans tous les cas.
 
 ## 6. Vérifications locales indispensables
 
