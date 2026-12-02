@@ -42,7 +42,7 @@
                                     <div class="muted">{{ $product->description }}</div>
                                 @endif
                             </td>
-                            <td>{{ $product->price !== null ? number_format((float) $product->price, 2, ',', ' ') : '—' }} MAD</td>
+                            <td>{{ $product->price !== null ? mahline_money($product->price) : '—' }}</td>
                             <td>{{ $product->categories->pluck('name')->join(', ') ?: '—' }}</td>
                             <td>{{ $product->catalogs->pluck('name')->join(', ') ?: '—' }}</td>
                             <td>
