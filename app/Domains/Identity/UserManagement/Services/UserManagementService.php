@@ -676,8 +676,8 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                 throw new DomainException('This operation is reserved for customer accounts.');
             }
 
-            if ($lockedTarget->status !== UserStatus::Inactive) {
-                throw new DomainException('Only an inactive customer account can be reactivated.');
+            if (! in_array($lockedTarget->status, [UserStatus::Inactive, UserStatus::Suspended], true)) {
+                throw new DomainException('Only an inactive or suspended customer account can be reactivated.');
             }
 
             $oldStatus = $lockedTarget->status;
@@ -808,6 +808,26 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
     {
         $this->assertActorIsActive($actor);
         $this->assertSuperAdminRoot($actor);
+
+        $activeRoles = $target->roles()
+            ->where('roles.is_active', true)
+            ->pluck('roles.slug')
+            ->all();
+
+        if ($activeRoles === ['customer']) {
+            // Customer restoration returns to inactive so Root can explicitly
+            // reactivate the existing verified account without resetting it.
+            return $this->changeUserStatus(
+                actor: $actor,
+                target: $target,
+                newStatus: UserStatus::Inactive,
+                action: 'customer_restored_inactive',
+                allowedRootSourceStatuses: [UserStatus::Archived],
+                allowedSuperAdminSourceStatuses: [],
+                revokeReason: 'customer_restored',
+                rootOnly: true,
+            );
+        }
 
         return $this->changeUserStatus(
             actor: $actor,
