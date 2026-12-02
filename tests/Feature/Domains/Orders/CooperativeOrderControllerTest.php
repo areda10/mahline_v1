@@ -22,6 +22,7 @@ use App\Domains\Orders\Notifications\CooperativeOrderWorkflowNotification;
 use App\Domains\Orders\Notifications\OrderPreparationStartedNotification;
 use App\Domains\Orders\Notifications\OrderReadyForShipmentNotification;
 use App\Domains\Orders\Services\CooperativeOrderEscalationService;
+use App\Domains\Orders\Services\CooperativeOrderResponseService;
 use App\Domains\Orders\Services\OrderCreationService;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
@@ -464,6 +465,14 @@ final class CooperativeOrderControllerTest extends TestCase
 
         $order = $this->makeOrder($customer, $cooperative, 'DELIVERY-LIFECYCLE-001');
         $suborder = $order->cooperativeOrders->firstOrFail();
+
+        // A Delivery mission must never exist without the Inventory reservation
+        // created by the Orders confirmation workflow.
+        $cooperativeAdmin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        app(CooperativeOrderResponseService::class)->confirmByCooperative($suborder, $cooperativeAdmin);
+
         $suborder->forceFill([
             'status' => CooperativeOrderStatus::READY_FOR_SHIPMENT,
             'confirmed_at' => now(),
