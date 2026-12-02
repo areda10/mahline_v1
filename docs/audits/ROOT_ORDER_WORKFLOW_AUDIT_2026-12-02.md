@@ -99,3 +99,8 @@ vendor/bin/pint --test
 ```
 
 Vérifier ensuite manuellement le parcours Root : décision H+24 → préparation → prête à l'envoi → mission Delivery → confirmation transporteur + montant COD exact → reçu Finance ; puis tester l'annulation avant pickup et vérifier mission annulée + stock libéré.
+
+
+## Mise à jour documentaire — 2 décembre 2026
+
+L'état d'implémentation a évolué depuis la rédaction de cet audit. Pour distinguer les fonctions présentes, les limites V1/V2 et les validations locales restantes, consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../IMPLEMENTATION_STATUS_2026-12-02.md). Les constats datés restent historiques lorsqu'ils décrivent explicitement une révision antérieure.
