@@ -88,7 +88,7 @@ final class UserManagementServiceTest extends TestCase
         );
 
         self::assertSame($cooperative->getKey(), $user->cooperative_id);
-        self::assertTrue($user->hasRole('user'));
+        self::assertTrue($user->roles()->where('slug', 'user')->exists());
     }
 
     public function test_super_admin_cannot_create_user_in_unassigned_cooperative(): void
@@ -550,7 +550,7 @@ final class UserManagementServiceTest extends TestCase
 
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessage(
-            'Only the super admin root or a super admin can create users.',
+            'Only the super admin root can create another super admin.',
         );
 
         $this->service->createUser(
@@ -914,7 +914,7 @@ final class UserManagementServiceTest extends TestCase
         );
 
         self::assertSame($cooperative->getKey(), $created->cooperative_id);
-        self::assertTrue($created->hasRole('cooperative_admin'));
+        self::assertTrue($created->roles()->where('slug', 'cooperative_admin')->exists());
     }
 
     public function test_root_can_create_multiple_cooperative_admins_in_same_cooperative(): void
