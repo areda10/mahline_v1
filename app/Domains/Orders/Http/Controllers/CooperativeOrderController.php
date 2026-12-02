@@ -9,18 +9,18 @@ use App\Domains\Delivery\Events\DeliveryCodCollected;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Services\DeliveryMissionService;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Services\CooperativeOrderFulfillmentService;
 use App\Domains\Orders\Services\CooperativeOrderResponseService;
 use App\Domains\Orders\Services\RootOrderStatusOverrideService;
-use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 final class CooperativeOrderController
@@ -274,6 +274,7 @@ final class CooperativeOrderController
         }
 
         $this->rootStatusOverride->updateSuborder($suborder, $request->user(), $targetStatus, $data['reason']);
+
         return back()->with('success', 'Le statut de la sous-commande a été modifié par Root.');
     }
 

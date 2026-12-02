@@ -107,6 +107,7 @@ final class DeliveryMissionService
                 if ($this->amountInMinorUnits((string) $locked->cod_collected_amount) !== $collected) {
                     throw ValidationException::withMessages(['collected_amount' => ['Cette mission est déjà livrée avec un montant COD définitif.']]);
                 }
+
                 return $locked->refresh();
             }
 
@@ -137,6 +138,7 @@ final class DeliveryMissionService
             ]);
 
             $this->orderStatusUpdater->markDeliveredByRoot((string) $locked->cooperative_order_id, $root, $reason);
+
             return $locked->refresh();
         }, 3);
     }
