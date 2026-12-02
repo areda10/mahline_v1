@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Orders\Services;
 
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Inventory\Contracts\InventoryReservationManager;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
@@ -15,6 +16,8 @@ use Illuminate\Validation\ValidationException;
 
 final class RootOrderStatusOverrideService
 {
+    public function __construct(private readonly InventoryReservationManager $inventoryReservations) {}
+
     public function updateOrder(Order $order, User $root, OrderStatus $status, string $reason): Order
     {
         $this->assertRoot($root);
@@ -79,6 +82,24 @@ final class RootOrderStatusOverrideService
             if ($status === CooperativeOrderStatus::CANCELLED) {
                 $locked->safety_cancelled_at = now();
                 $locked->safety_cancellation_reason = $reason;
+            }
+
+            if (in_array($status, [
+                CooperativeOrderStatus::REFUSED,
+                CooperativeOrderStatus::EXPIRED,
+                CooperativeOrderStatus::CANCELLED,
+            ], true) && ! in_array($from, [
+                CooperativeOrderStatus::REFUSED,
+                CooperativeOrderStatus::EXPIRED,
+                CooperativeOrderStatus::CANCELLED,
+                CooperativeOrderStatus::DELIVERED,
+            ], true)) {
+                $this->inventoryReservations->releaseForSuborder(
+                    (string) $locked->getKey(),
+                    hash('sha256', (string) $locked->getKey().'|root-release|'.$status->value.'|v1'),
+                    'Libération du stock après intervention Root : '.$reason,
+                    (string) $root->getKey(),
+                );
             }
 
             $locked->forceFill(['updated_by' => (string) $root->getKey()])->save();
