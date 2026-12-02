@@ -1,4 +1,4 @@
-@extends(request()->routeIs('customer.*') ? 'layouts.customer' : 'layouts.admin')
+@extends(request()->routeIs('customer.*') ? 'layouts.customer' : (auth()->user()?->hasRole('super_admin_root') ? 'layouts.root' : 'layouts.admin'))
 
 @section('title', 'Facture '.$invoice->number)
 
