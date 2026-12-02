@@ -376,3 +376,9 @@ Les lots peuvent se chevaucher pour la documentation et les tests, mais aucun ch
 - **Commits :** `b59fe37d830daaf568d2b1346c07624944b90f01` (service), `b56794db594e828ea8840d4c37ef425fe3823ed3` (tests).
 - **Non exécuté :** PHPUnit, Pint, tests MySQL et résolution réelle du conteneur. Le correctif est intégré statiquement, pas encore validé à l'exécution.
 - **Suite P0 :** concevoir le contrat de lecture commerciale versionnée Products, puis découpler progressivement les dépendances directes Catalog/Categories/Identity avec tests de caractérisation.
+
+
+
+## Rebaselining du plan — 2 décembre 2026
+
+Ce plan a été établi à partir d'un état initial du 19 novembre 2026. Les lots de frontières, Sales, Orders, Inventory, Delivery et Finance ont depuis reçu des implémentations et intégrations substantielles. Les tâches initiales ne doivent pas être reprises aveuglément comme non commencées. Rebaseliner chaque ligne contre le code courant, les tests présents et les décisions validées ; conserver les exigences de sécurité et d'intégrité. Le registre de statut courant est docs/IMPLEMENTATION_STATUS_2026-12-02.md. Restent notamment à prouver localement : tests MySQL/concurrence, suite complète, Pint, QA navigateur responsive et clôture des écarts Identity/Media/Notifications/Statistics explicitement ouverts.
