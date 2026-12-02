@@ -91,11 +91,11 @@
                 @forelse($invoices as $invoice)
                     <tr>
                         <td data-label="N° facture"><strong>{{ $invoice->number }}</strong></td>
-                        <td>{{ $invoice->snapshot['cooperative_order_reference'] ?? ($invoice->snapshot['order_reference'] ?? 'Commande') }}</td>
+                        <td data-label="Commande">{{ $invoice->snapshot['cooperative_order_reference'] ?? ($invoice->snapshot['order_reference'] ?? 'Commande') }}</td>
                         <td data-label="Coopérative">{{ $invoice->snapshot['cooperative_name'] ?? '—' }}</td>
                         <td data-label="Date d’émission">{{ $invoice->issued_at?->format('d/m/Y à H:i') ?? '—' }}</td>
                         <td data-label="Montant TTC"><strong>{{ mahline_money($invoice->grand_total, $invoice->currency) }}</strong></td>
-                        <td>{{ $invoice->status === 'issued' ? 'Émise' : ucfirst(str_replace('_', ' ', $invoice->status)) }}</td>
+                        <td data-label="Statut">{{ $invoice->status === 'issued' ? 'Émise' : ucfirst(str_replace('_', ' ', $invoice->status)) }}</td>
                         <td>
                             <a class="invoice-document-action" href="{{ route(request()->routeIs('customer.*') ? 'customer.finance.invoices.show' : 'backoffice.finance.invoices.show', $invoice) }}">
                                 Consulter la facture
