@@ -26,10 +26,10 @@ use App\Domains\Identity\SuperAdminRoot\Http\Controllers\CatalogProductControlle
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\CooperativeCategoryController as SuperAdminRootCooperativeCategoryController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\CooperativeController as SuperAdminRootCooperativeController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\DashboardController as SuperAdminRootDashboardController;
-use App\Domains\Identity\SuperAdminRoot\Http\Controllers\RootOperationsController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\GlobalCategoryController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\ProductController as SuperAdminRootProductController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\ProductVariantController as SuperAdminRootProductVariantController;
+use App\Domains\Identity\SuperAdminRoot\Http\Controllers\RootOperationsController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\UserApiTokenController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\UserManagementController as SuperAdminRootUserManagementController;
 use App\Domains\Identity\UserManagement\Http\Controllers\SuperAdminCooperativeAssignmentController;
