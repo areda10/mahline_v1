@@ -344,3 +344,9 @@ Delivery ne possède pas les commandes (Orders), les réservations/mouvements (I
 ### A20.5 Séquence de livraison
 
 Sales (panier et checkout) et Inventory (soldes/réservations) sont conçus en parallèle, mais leur intégration exige les contrats Orders. Delivery doit être cadré avant le checkout complet et avant la consommation définitive du stock. Finance consomme ensuite les faits Orders/Delivery ; Statistics consomme les événements publiés par les domaines sources.
+
+
+
+## Avis de lecture — état au 2 décembre 2026
+
+Ce document est une conception cible datée du 20 novembre 2026. Les routes, modèles candidats, contrats proposés et affirmations « aucun code intégré » de l'audit initial ne décrivent pas le dépôt courant. Pour l'état réel, consulter docs/IMPLEMENTATION_STATUS_2026-12-02.md et les spécifications de domaine actualisées. Les décisions fonctionnelles validées et les ADR restent prioritaires sur les propositions de conception non arbitrées. Le domaine Statistics demeure spécifié mais non certifié comme implémenté.
