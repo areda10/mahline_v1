@@ -74,7 +74,9 @@ Le champ de recherche de `customer/orders/index.blade.php` dispose maintenant d'
 - `finance/receipts/index.blade.php` et `finance/receipts/show.blade.php`
 - les layouts et tableaux de bord des rôles.
 
-Le snapshot de facturation inclut l'adresse e-mail client ; le listener Finance utilise cette donnée d'événement plutôt que de requêter directement le modèle Identity.\n\nLa page détail facture a été réorganisée en résumé lisible, tableau des lignes, retour à la liste et action PDF. Le layout Root est sélectionné pour `super_admin_root` et le lien « Factures » a été ajouté à sa navigation. Les variantes et la devise sont visibles dans le détail et le PDF.
+Le snapshot de facturation inclut l'adresse e-mail client ; le listener Finance utilise cette donnée d'événement plutôt que de requêter directement le modèle Identity.
+
+La page détail facture a été réorganisée en résumé lisible, tableau des lignes, retour à la liste et action PDF. Le layout Root est sélectionné pour `super_admin_root` et le lien « Factures » a été ajouté à sa navigation. Les variantes et la devise sont visibles dans le détail et le PDF.
 
 ## 3. Liaisons entre domaines vérifiées
 
