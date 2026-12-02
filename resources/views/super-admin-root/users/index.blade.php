@@ -130,6 +130,16 @@
                                         <button class="button" type="submit">Activer + valider email</button>
                                     </form>
                                 @endcan
+                                @if($user->roles->contains('slug', 'customer'))
+                                    @can('activate', $user)
+                                        <form method="POST" action="{{ route('root.backoffice.users.activate', $user) }}"
+                                              onsubmit="return confirm('Réactiver ce compte client ? Les anciennes sessions et les anciens jetons resteront révoqués.');">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="button" type="submit">Réactiver le client</button>
+                                        </form>
+                                    @endcan
+                                @endif
                                 @can('deactivate', $user)
                                     <form method="POST" action="{{ route('root.backoffice.users.deactivate', $user) }}"
                                           onsubmit="return confirm('Désactiver ce compte ? Ses sessions Web et ses jetons API seront révoqués.');">
