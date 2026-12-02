@@ -54,9 +54,11 @@ final class CooperativeOrderFulfillmentService
             $locked->status = $to;
             $locked->forceFill(['updated_by' => (string) $actor->getKey()])->save();
 
-            $actorRole = $actor->hasRole('super_admin')
-                ? 'super_admin'
-                : ($actor->hasRole('cooperative_admin') ? 'cooperative_admin' : 'user');
+            $actorRole = $actor->hasRole('super_admin_root')
+                ? 'super_admin_root'
+                : ($actor->hasRole('super_admin')
+                    ? 'super_admin'
+                    : ($actor->hasRole('cooperative_admin') ? 'cooperative_admin' : 'user'));
 
             OrderStatusHistory::query()->create([
                 'subject_type' => 'cooperative_order',
@@ -105,6 +107,12 @@ final class CooperativeOrderFulfillmentService
 
     private function authorizeFulfillment(User $actor, CooperativeOrder $cooperativeOrder): void
     {
+        // Root has global operational authority, but still uses the exact same
+        // domain workflow so inventory/delivery listeners and customer notices run.
+        if ($actor->hasRole('super_admin_root')) {
+            return;
+        }
+
         if ($actor->hasRole('super_admin')) {
             abort_unless(
                 $actor->cooperatives()->whereKey($cooperativeOrder->cooperative_id)->exists(),
