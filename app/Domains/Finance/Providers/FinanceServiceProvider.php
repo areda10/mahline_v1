@@ -6,9 +6,9 @@ namespace App\Domains\Finance\Providers;
 
 use App\Domains\Delivery\Events\DeliveryCodCollected;
 use App\Domains\Finance\Listeners\EmailIssuedInvoiceToCustomer;
+use App\Domains\Finance\Listeners\FinalizeCodReceiptAfterCooperativeOrderCancellation;
 use App\Domains\Finance\Listeners\FinalizeCodReceiptAfterOrderDecision;
 use App\Domains\Finance\Listeners\IssueCodReceiptsForDelivery;
-use App\Domains\Finance\Listeners\FinalizeCodReceiptAfterCooperativeOrderCancellation;
 use App\Domains\Orders\Events\CooperativeOrderCancelled;
 use App\Domains\Orders\Events\CooperativeOrderConfirmedForInvoicing;
 use App\Domains\Orders\Events\CooperativeOrderDecisionRecorded;

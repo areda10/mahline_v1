@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Finance;
 
-use App\Domains\Finance\Services\CodReceiptIssuanceService;
 use App\Domains\Finance\Listeners\FinalizeCodReceiptAfterCooperativeOrderCancellation;
 use App\Domains\Finance\Models\CodReceipt;
+use App\Domains\Finance\Services\CodReceiptIssuanceService;
+use App\Domains\Finance\Services\InvoiceIssuanceService;
+use App\Domains\Finance\Services\InvoicePdfService;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\DTOs\DeliveryOrderDetails;
 use App\Domains\Orders\Events\CooperativeOrderCancelled;
-use App\Domains\Finance\Services\InvoiceIssuanceService;
-use App\Domains\Finance\Services\InvoicePdfService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use LogicException;
@@ -135,7 +135,8 @@ final class FinanceIssuanceTest extends TestCase
             cooperativeOrderCount: 1,
         );
 
-        $this->app->instance(OrderDeliveryDetailsReader::class, new class($details) implements OrderDeliveryDetailsReader {
+        $this->app->instance(OrderDeliveryDetailsReader::class, new class($details) implements OrderDeliveryDetailsReader
+        {
             public function __construct(private readonly DeliveryOrderDetails $details) {}
 
             public function forSuborders(array $cooperativeOrderIds): array
