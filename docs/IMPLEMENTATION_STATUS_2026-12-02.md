@@ -126,3 +126,8 @@ Validation locale restant à faire : consulter les références et comparer avec
 ### Commandes non livrées — suivi Root
 
 Le dashboard Root contient désormais une liste paginée des commandes principales dont au moins une sous-commande reste dans un statut actif non livré, ainsi qu'une liste paginée par sous-commande. Les lignes donnent le statut et le point d'étape estimé (décision coopérative, préparation, attente transporteur ou mission absente), le dernier événement Delivery et un lien vers l'historique Orders/Delivery. Les statuts terminaux refusés, annulés, expirés, retournés et livrés sont exclus du suivi des blocages actifs. Audit : [ROOT_UNDELIVERED_ORDERS_FOLLOWUP_2026-12-02.md](audits/ROOT_UNDELIVERED_ORDERS_FOLLOWUP_2026-12-02.md). Tests, Pint et validation visuelle à exécuter localement.
+
+
+### Vue centrale du cycle de vie des commandes Root
+
+Le dashboard commandes rassemble désormais tous les statuts de commande principale (Enum `OrderStatus`) et de sous-commande (Enum `CooperativeOrderStatus`) dans un centre de suivi, avec compteurs, filtres GET indépendants, tableau des commandes principales et tableau détaillé par sous-commande, liens vers les historiques Orders/Delivery. Les statuts parent sont affichés depuis l’agrégation métier existante. Voir l’audit `ROOT_UNDELIVERED_ORDERS_FOLLOWUP_2026-12-02.md`. Tests, Pint et validation visuelle Laragon restent à exécuter.
