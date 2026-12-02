@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const addressesElement = document.getElementById('checkout-addresses');
     const confirmButton = document.getElementById('checkout-confirm');
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
-    const money = value => Number(value || 0).toLocaleString('fr-MA', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH';
+    const money = value => Number(value || 0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH';
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     const previewUrl = @json(route('sales.cart.checkout.preview')) + (directCartId ? '?direct_cart_id=' + encodeURIComponent(directCartId) : '');
     let preview = null;
