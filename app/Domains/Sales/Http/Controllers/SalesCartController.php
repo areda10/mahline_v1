@@ -58,7 +58,7 @@ final class SalesCartController
         $data = $request->validate([
             'product_id' => ['required', 'string', 'size:26'],
             'product_variant_id' => ['nullable', 'string', 'size:26'],
-            'quantity' => ['required', 'integer', 'min:1', 'max:100'],
+            'quantity' => ['required', 'regex:/^\\d{1,3}(?:\\.0{1,3})?$/', 'numeric', 'min:1', 'max:100'],
             'expected_version' => ['required', 'integer', 'min:1'],
         ]);
 
