@@ -103,3 +103,9 @@ Le parcours d'interface Customer pour la photo de profil est maintenant présent
 - les vues Customer affichent la variante miniature via le endpoint privé MEDIA.
 
 Cette intégration fonctionnelle ne clôt pas les violations de frontière décrites dans cet audit : `MediaService`, `MediaPolicy` et `MediaCategory` conservent leurs dépendances concrètes aux modèles Identity / Products / Cooperatives. Le refactor contractuel reste une tâche distincte.
+
+
+
+## Réconciliation du périmètre — 2 décembre 2026
+
+Les intégrations fonctionnelles ajoutées depuis l'audit initial comprennent la photo de profil Customer et la galerie produit (images publiques des produits publiés, accès privé/no-store aux brouillons selon MediaPolicy). Cela ne clôt pas automatiquement les violations structurelles signalées en section 7 : les dépendances concrètes de MediaService, MediaPolicy et MediaCategory aux modèles Identity, Products et Cooperatives doivent être vérifiées dans le code courant et remplacées uniquement par des contrats validés. Statut : audit de frontière toujours ouvert tant que cette vérification et ses tests d'architecture ne sont pas terminés.
