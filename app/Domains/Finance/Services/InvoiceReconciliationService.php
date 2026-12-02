@@ -20,6 +20,10 @@ final class InvoiceReconciliationService
     {
         CooperativeOrder::query()
             ->whereNotNull('confirmed_at')
+            ->whereNotExists(static fn ($query) => $query
+                ->selectRaw('1')
+                ->from('finance_invoices')
+                ->whereColumn('finance_invoices.cooperative_order_id', 'cooperative_orders.id'))
             ->whereHas('order', static fn ($query) => $query->where('customer_id', (string) $customer->getKey()))
             ->with(['order.customer', 'cooperative', 'items'])
             ->orderBy('id')
