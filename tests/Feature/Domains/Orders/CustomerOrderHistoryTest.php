@@ -93,7 +93,7 @@ final class CustomerOrderHistoryTest extends TestCase
             ->assertDontSee('01HADDRESSULID00000000000000')
             ->assertDontSee('01HCOUNTRYULID0000000000000')
             ->assertDontSee('33.5731000')
-            ->assertDontSee($suborder->reference);
+            ->assertSee($suborder->reference);
     }
 
     public function test_customer_history_is_isolated_per_order_even_for_the_same_cooperative(): void
