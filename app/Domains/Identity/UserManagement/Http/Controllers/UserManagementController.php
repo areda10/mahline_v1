@@ -31,7 +31,7 @@ final class UserManagementController
 
         $allowedRoles = $actor->hasRole('super_admin_root')
             ? ['super_admin', 'cooperative_admin', 'user']
-            : ['cooperative_admin', 'user'];
+            : ($actor->hasRole('super_admin') ? ['cooperative_admin', 'user'] : []);
 
         $roles = Role::query()
             ->where('is_active', true)
