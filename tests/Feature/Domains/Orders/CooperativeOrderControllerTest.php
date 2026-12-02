@@ -590,6 +590,92 @@ final class CooperativeOrderControllerTest extends TestCase
             ->assertSessionHasErrors('status');
     }
 
+    public function test_root_delivery_confirmation_requires_exact_cod_and_is_idempotent_across_domains(): void
+    {
+        Notification::fake();
+
+        $customer = $this->userWithRole('customer');
+        $root = $this->userWithRole('super_admin_root');
+        $cooperative = Cooperative::factory()->active()->create();
+        $order = $this->makeOrder($customer, $cooperative, 'ROOT-DELIVERY-COD-001');
+        $suborder = $order->cooperativeOrders->firstOrFail();
+        $suborder->forceFill([
+            'created_at' => now()->subHours(25),
+            'response_deadline_at' => now()->subHours(13),
+        ])->save();
+
+        $this->actingAs($root)
+            ->post(route('root.backoffice.orders.cooperative.administrative-decision', $suborder), [
+                'accept' => true,
+                'reason' => 'Confirmation Root après escalade H+24.',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), [
+                'status' => CooperativeOrderStatus::PREPARING->value,
+                'reason' => 'Préparation suivie par Root.',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), [
+                'status' => CooperativeOrderStatus::READY_FOR_SHIPMENT->value,
+                'reason' => 'Commande prête pour le transporteur.',
+            ])
+            ->assertRedirect();
+
+        $mission = DeliveryMission::query()->where('cooperative_order_id', $suborder->getKey())->firstOrFail();
+        $expectedAmount = (string) $mission->cod_expected_amount;
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), [
+                'status' => CooperativeOrderStatus::DELIVERED->value,
+                'collected_amount' => '0.01',
+                'reason' => 'Montant communiqué par le transporteur.',
+            ])
+            ->assertSessionHasErrors('collected_amount');
+
+        $this->assertSame('awaiting_pickup', $mission->fresh()->status);
+        $this->assertSame(CooperativeOrderStatus::READY_FOR_SHIPMENT, $suborder->fresh()->status);
+
+        $payload = [
+            'status' => CooperativeOrderStatus::DELIVERED->value,
+            'collected_amount' => $expectedAmount,
+            'reason' => 'Transporteur joint : livraison et montant exact confirmés.',
+        ];
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), $payload)
+            ->assertRedirect();
+
+        $this->assertSame('delivered', $mission->fresh()->status);
+        $this->assertSame($expectedAmount, $mission->fresh()->cod_collected_amount);
+        $this->assertSame(CooperativeOrderStatus::DELIVERED, $suborder->fresh()->status);
+        $this->assertSame(OrderStatus::COMPLETED, $order->fresh()->status);
+        $this->assertDatabaseHas('inventory_reservations', [
+            'cooperative_order_id' => $suborder->getKey(),
+            'status' => 'consumed',
+        ]);
+        $this->assertDatabaseHas('finance_cod_receipts', [
+            'cooperative_order_id' => $suborder->getKey(),
+            'receipt_type' => 'partial',
+            'amount' => $expectedAmount,
+        ]);
+        $this->assertDatabaseHas('finance_cod_receipts', [
+            'order_id' => $order->getKey(),
+            'receipt_type' => 'final',
+            'amount' => $expectedAmount,
+        ]);
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), $payload)
+            ->assertRedirect();
+
+        $this->assertDatabaseCount('finance_cod_receipts', 2);
+        $this->assertDatabaseCount('delivery_shipment_events', 1);
+    }
+
     public function test_root_cancellation_releases_stock_and_cancels_pending_delivery_mission(): void
     {
         Notification::fake();
