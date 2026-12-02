@@ -66,7 +66,7 @@ final class RolePermissionMatrixSeederTest extends TestCase
         self::assertTrue($root->permissions()->where('slug', 'users.invite')->exists());
         self::assertTrue($root->permissions()->where('slug', 'users.activate')->exists());
 
-        self::assertFalse($superAdmin->permissions()->where('slug', 'users.create')->exists());
+        self::assertTrue($superAdmin->permissions()->where('slug', 'users.create')->exists());
         self::assertTrue($superAdmin->permissions()->where('slug', 'users.invite')->exists());
         self::assertFalse($superAdmin->permissions()->where('slug', 'users.activate')->exists());
 
