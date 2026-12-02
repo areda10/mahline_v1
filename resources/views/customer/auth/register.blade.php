@@ -6,16 +6,22 @@
     <title>Créer mon compte — MAHLINE</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
-        body{margin:0;background:#f4f7f5;color:#20332d;font-family:Arial,sans-serif}
-        main{max-width:560px;margin:48px auto;padding:32px;background:#fff;border:1px solid #e0e8e3;border-radius:14px}
-        h1{margin:0 0 8px;color:#153d34}p{color:#65736e;line-height:1.5}
-        label{display:block;margin:16px 0 6px;font-weight:600}
-        input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd7d0;border-radius:7px;font:inherit}
-        button{width:100%;margin-top:22px;padding:13px;border:0;border-radius:7px;background:#176b57;color:white;font-weight:700;cursor:pointer}
-        .errors{padding:12px;background:#fff0f0;color:#982d35;border-radius:7px}
-        .field-error{color:#982d35;font-size:13px}
-        a{color:#176b57}
-        @media(max-width:620px){main{margin:16px;padding:22px}}
+      *{box-sizing:border-box}
+      body{margin:0;min-height:100vh;display:grid;place-items:center;padding:clamp(12px,3vw,32px);background:linear-gradient(145deg,#edf4ef,#f7faf8 55%,#e8f1ec);color:#20332d;font-family:Arial,sans-serif}
+      main{width:100%;max-width:560px;margin:0;padding:clamp(22px,5vw,40px);background:#fff;border:1px solid #dfe9e3;border-radius:20px;box-shadow:0 16px 44px rgba(21,61,48,.09)}
+      main>a:first-child{display:inline-flex;margin-bottom:22px;color:#176b57;font-weight:800;letter-spacing:.08em;text-decoration:none}
+      h1{margin:0 0 12px;color:#153d34;font-size:clamp(25px,5vw,32px);line-height:1.2;letter-spacing:-.02em}
+      p{color:#65736e;line-height:1.6}
+      label{display:block;margin:16px 0 7px;font-weight:650;color:#29483d}
+      input{display:block;width:100%;min-height:46px;padding:12px;border:1px solid #cbd7d0;border-radius:9px;background:#fff;font:inherit;color:#20332d}
+      input:focus{outline:3px solid rgba(67,133,109,.15);border-color:#43856d}
+      button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:22px;padding:12px 16px;border:1px solid #176b57;border-radius:9px;background:#176b57;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+      button:hover{background:#105342}
+      .errors,.error{padding:14px;background:#fff1ef;color:#982d35;border:1px solid #f0d2cd;border-radius:10px}
+      .notice{padding:14px;background:#eaf5ee;color:#18583a;border:1px solid #d3e9db;border-radius:10px}
+      .field-error{display:block;color:#982d35;font-size:13px;line-height:1.45}
+      a{color:#176b57}
+      @media(max-width:480px){body{padding:10px}main{padding:22px 17px;border-radius:15px}button{min-height:48px}}
     </style>
     @include('layouts.partials.responsive-ui')
 </head>
