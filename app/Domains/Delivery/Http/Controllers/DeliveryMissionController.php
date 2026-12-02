@@ -24,15 +24,68 @@ final class DeliveryMissionController
         $carrier = $this->carrierFor($request);
         $reconciliation->synchronize($carrier);
 
-        $missions = DeliveryMission::query()
-            ->where('carrier_id', (string) $carrier->getKey())
-            ->orderByRaw("CASE status WHEN 'awaiting_pickup' THEN 0 WHEN 'picking' THEN 1 ELSE 2 END")
-            ->orderByDesc('created_at')
-            ->paginate(15);
+        $statusLabels = [
+            'awaiting_pickup' => 'À traiter',
+            'picking' => 'En cours de livraison',
+            'delivered' => 'Déjà livrées',
+        ];
+        $status = (string) $request->query('status', 'awaiting_pickup');
+        if (! array_key_exists($status, $statusLabels)) {
+            $status = 'awaiting_pickup';
+        }
 
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+        $search = trim((string) ($filters['q'] ?? ''));
+
+        $counts = DeliveryMission::query()
+            ->where('carrier_id', (string) $carrier->getKey())
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $missionsQuery = DeliveryMission::query()
+            ->where('carrier_id', (string) $carrier->getKey())
+            ->where('status', $status)
+            ->when($search !== '', function ($query) use ($search): void {
+                $like = '%'.$search.'%';
+                $query->whereExists(function ($subquery) use ($like): void {
+                    $subquery->selectRaw('1')
+                        ->from('cooperative_orders as delivery_cooperative_orders')
+                        ->leftJoin('orders as delivery_orders', 'delivery_orders.id', '=', 'delivery_cooperative_orders.order_id')
+                        ->leftJoin('cooperatives as delivery_cooperatives', 'delivery_cooperatives.id', '=', 'delivery_cooperative_orders.cooperative_id')
+                        ->leftJoin('users as delivery_customers', 'delivery_customers.id', '=', 'delivery_orders.customer_id')
+                        ->whereColumn('delivery_cooperative_orders.id', 'delivery_missions.cooperative_order_id')
+                        ->where(function ($matches) use ($like): void {
+                            $matches->where('delivery_cooperative_orders.reference', 'like', $like)
+                                ->orWhere('delivery_orders.reference', 'like', $like)
+                                ->orWhere('delivery_cooperatives.name', 'like', $like)
+                                ->orWhere('delivery_customers.first_name', 'like', $like)
+                                ->orWhere('delivery_customers.last_name', 'like', $like)
+                                ->orWhere('delivery_customers.display_name', 'like', $like)
+                                ->orWhere('delivery_customers.telephone', 'like', $like);
+                        });
+                });
+            })
+            ->when(! empty($filters['from']), fn ($query) => $query->whereDate('created_at', '>=', $filters['from']))
+            ->when(! empty($filters['to']), fn ($query) => $query->whereDate('created_at', '<=', $filters['to']))
+            ->orderByDesc('created_at');
+
+        $missions = $missionsQuery->paginate(15)->withQueryString();
         $details = $detailsReader->forSuborders($missions->getCollection()->pluck('cooperative_order_id')->map(static fn ($id): string => (string) $id)->all());
 
-        return view('delivery.missions.index', compact('missions', 'details'));
+        return view('delivery.missions.index', [
+            'missions' => $missions,
+            'details' => $details,
+            'status' => $status,
+            'statusLabels' => $statusLabels,
+            'counts' => $counts,
+            'filters' => $filters,
+            'search' => $search,
+        ]);
     }
 
     public function show(Request $request, string $missionId, OrderDeliveryDetailsReader $detailsReader): View
