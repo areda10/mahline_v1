@@ -92,3 +92,15 @@ Effectuer également les tests navigateur responsive et les scénarios de bout e
 ## Audit exhaustif du référentiel Markdown
 
 Le classement des 129 fichiers Markdown présents au début de l'audit, les contradictions détectées et les actions recommandées sont consignés dans [MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md](audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md). Le rapport est un audit documentaire/statique et ne certifie pas les tests applicatifs.
+
+
+## 5. SEO / référencement naturel — état au 2 décembre 2026
+
+Le Lot A de préparation SEO a été ajouté sur `feature/Marketplace`.
+
+- Décisions confirmées : Maroc, français/arabe/anglais dès V1, domaine canonique cible `https://mahline.com` (pas encore enregistré), développement local.
+- Audit statique : routes boutique et fiche produit présentes ; title et meta description Blade présents ; layout sans canonical, hreflang et Open Graph identifiés ; sitemap dynamique et données structurées non identifiés ; page coopérative individuelle et pages SEO de catégories non identifiées.
+- `public/robots.txt` déclare maintenant le sitemap cible `https://mahline.com/sitemap.xml`. Le sitemap lui-même n'est pas encore implémenté : cette URL ne doit pas être soumise à Google avant livraison du Lot D et déploiement.
+- Les lots B à H (multilingue, métadonnées, sitemap, URLs coopératives/catégories, JSON-LD, performance et indexation) restent à faire.
+- Aucun test PHPUnit, Pint ou navigateur n'a été exécuté pour le Lot A.
+- Détail : `docs/SEO/SEO_V1_IMPLEMENTATION_PLAN.md`.

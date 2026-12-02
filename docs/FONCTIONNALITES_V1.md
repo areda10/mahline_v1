@@ -116,3 +116,15 @@ Aucune fusion vers main n'est effectuée par cette mise à jour.
 ## Audit exhaustif du référentiel Markdown
 
 Le classement des 129 fichiers Markdown présents au début de l'audit, les contradictions détectées et les actions recommandées sont consignés dans [MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md](audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md). Le rapport est un audit documentaire/statique et ne certifie pas les tests applicatifs.
+
+
+## 7. Référencement naturel (SEO) — préparation V1
+
+- **Décision validée :** marché initial Maroc ; langues V1 français, arabe et anglais ; domaine canonique cible `https://mahline.com` (enregistrement non confirmé).
+- **Lot A livré dans le dépôt :** audit statique initial documenté et déclaration du sitemap cible dans `public/robots.txt`.
+- **Déjà présent dans le code audité :** boutique publique `/boutique`, fiches produit publiques, title et meta description Blade.
+- **À développer dans les lots suivants :** URLs localisées, sélecteur de langue, canonical, hreflang, Open Graph, sitemap XML dynamique, pages publiques dédiées coopératives/catégories, slugs produits SEO, JSON-LD, tests SEO.
+- **Sécurité :** seuls les contenus publics éligibles seront indexables ; les espaces privés restent protégés par Laravel et ne seront jamais ajoutés au sitemap.
+- **Limite actuelle :** application locale ; pas d'indexation Google possible depuis localhost. Domaine et Search Console à configurer après déploiement.
+- **Validation :** Lot A est documentaire + robots ; aucun test PHPUnit/Pint/navigateur n'est déclaré exécuté.
+- **Référence :** `docs/SEO/SEO_V1_IMPLEMENTATION_PLAN.md`.
