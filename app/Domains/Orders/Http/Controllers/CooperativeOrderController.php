@@ -6,7 +6,7 @@ namespace App\Domains\Orders\Http\Controllers;
 
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
-use App\Domains\Orders\Models\CooperativeOrder;
+use App\Domains\Orders\Models\CooperativeOrder;\nuse App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Orders\Services\CooperativeOrderFulfillmentService;
 use App\Domains\Orders\Services\CooperativeOrderResponseService;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,13 +26,23 @@ final class CooperativeOrderController
     {
         $data = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
+            'suborder' => ['nullable', 'string', 'max:100'],
+            'order' => ['nullable', 'string', 'max:100'],
+            'customer' => ['nullable', 'string', 'max:150'],
+            'cooperative' => ['nullable', 'string', 'max:26'],
             'status' => ['nullable', 'string', Rule::in(array_map(
                 static fn (CooperativeOrderStatus $status): string => $status->value,
                 CooperativeOrderStatus::cases(),
             ))],
+            'deadline_from' => ['nullable', 'date'],
+            'deadline_to' => ['nullable', 'date', 'after_or_equal:deadline_from'],
+            'deadline_state' => ['nullable', 'string', Rule::in(['overdue', 'upcoming', 'undefined'])],
+            'total_min' => ['nullable', 'numeric', 'min:0'],
+            'total_max' => ['nullable', 'numeric', 'min:0', 'gte:total_min'],
         ]);
 
         $query = $this->visibleSuborders($request->user());
+
         if (($data['q'] ?? '') !== '') {
             $term = trim($data['q']);
             $query->where(static function (Builder $builder) use ($term): void {
@@ -44,13 +54,69 @@ final class CooperativeOrderController
             });
         }
 
+        foreach (['suborder' => 'reference'] as $filter => $column) {
+            if (($data[$filter] ?? '') !== '') {
+                $query->where($column, 'like', '%'.trim($data[$filter]).'%');
+            }
+        }
+
+        if (($data['order'] ?? '') !== '') {
+            $query->whereHas('order', static fn (Builder $order): Builder => $order
+                ->where('reference', 'like', '%'.trim($data['order']).'%'));
+        }
+
+        if (($data['customer'] ?? '') !== '') {
+            $term = trim($data['customer']);
+            $query->whereHas('order.customer', static fn (Builder $customer): Builder => $customer
+                ->where('display_name', 'like', '%'.$term.'%')
+                ->orWhere('email', 'like', '%'.$term.'%'));
+        }
+
+        if (($data['cooperative'] ?? '') !== '') {
+            $query->where('cooperative_id', $data['cooperative']);
+        }
+
         if (($data['status'] ?? '') !== '') {
             $query->where('status', $data['status']);
         }
 
+        if (($data['deadline_from'] ?? '') !== '') {
+            $query->whereDate('response_deadline_at', '>=', $data['deadline_from']);
+        }
+
+        if (($data['deadline_to'] ?? '') !== '') {
+            $query->whereDate('response_deadline_at', '<=', $data['deadline_to']);
+        }
+
+        if (($data['deadline_state'] ?? '') === 'overdue') {
+            $query->whereNotNull('response_deadline_at')
+                ->where('response_deadline_at', '<', now())
+                ->whereNull('responded_at');
+        } elseif (($data['deadline_state'] ?? '') === 'upcoming') {
+            $query->whereNotNull('response_deadline_at')
+                ->where('response_deadline_at', '>=', now())
+                ->whereNull('responded_at');
+        } elseif (($data['deadline_state'] ?? '') === 'undefined') {
+            $query->whereNull('response_deadline_at');
+        }
+
+        if (isset($data['total_min'])) {
+            $query->where('items_subtotal', '>=', $data['total_min']);
+        }
+
+        if (isset($data['total_max'])) {
+            $query->where('items_subtotal', '<=', $data['total_max']);
+        }
+
+        $cooperativeIds = (clone $this->visibleSuborders($request->user()))
+            ->select('cooperative_id')
+            ->distinct()
+            ->pluck('cooperative_id');
+
         return view('orders.cooperative.index', [
             'suborders' => $query->latest('created_at')->paginate(20)->withQueryString(),
             'statuses' => CooperativeOrderStatus::cases(),
+            'cooperatives' => Cooperative::query()->whereIn('id', $cooperativeIds)->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
