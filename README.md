@@ -250,3 +250,8 @@ Tous les développements doivent respecter les conventions et l'architecture dé
 - Plan directeur V1 synchronisé : docs/roadmap/MAHLINE_V1_MODULE_BLUEPRINT.md.
 - Décisions et cadrage fonctionnel : docs/roadmap/FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md.
 - État technique et limites par domaine : docs/IMPLEMENTATION_STATUS_2026-12-02.md.
+
+
+## Audit documentaire exhaustif
+
+- [Audit des 129 fichiers Markdown — classement, contradictions et actions](docs/audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md).
