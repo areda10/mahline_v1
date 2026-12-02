@@ -653,7 +653,7 @@ final class UserManagementControllerTest extends TestCase
     {
         $assigned = Cooperative::factory()->create();
         $unassigned = Cooperative::factory()->create();
-        $actor = $this->actor('super_admin', ['users.view']);
+        $actor = $this->actor('super_admin', ['users.view', 'users.create']);
         $actor->cooperatives()->attach($assigned->getKey());
         $this->managedUser([
             'display_name' => 'Utilisateur autorisé',
@@ -668,7 +668,8 @@ final class UserManagementControllerTest extends TestCase
             ->get(route('backoffice.users.index'))
             ->assertOk()
             ->assertSee('Utilisateur autorisé')
-            ->assertDontSee('Utilisateur hors périmètre');
+            ->assertDontSee('Utilisateur hors périmètre')
+            ->assertSee(route('backoffice.users.create'));
     }
 
     public function test_cooperative_admin_cannot_list_other_users_personal_data(): void
