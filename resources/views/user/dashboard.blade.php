@@ -1,54 +1,53 @@
-@extends('layouts.admin')
+@extends('layouts.user')
 
-@section('title', 'Mon tableau de bord')
+@section('title', 'Mon espace de travail')
 
 @section('content')
     <div class="page-header">
         <div>
-            <h1>Bienvenue, {{ $user->display_name ?: $user->first_name }}</h1>
-            <p class="muted">Votre espace personnel MAHLINE</p>
+            <h1>Bonjour {{ $user->first_name ?: 'et bienvenue' }} 👋</h1>
+            <p class="muted">Retrouvez ici les tâches de votre coopérative et les outils nécessaires à votre journée.</p>
         </div>
+        <a class="button" href="{{ route('backoffice.orders.cooperative.index') }}">Voir les commandes</a>
     </div>
 
-    <section class="dashboard-grid" aria-label="Informations du compte">
+    <section class="dashboard-grid" aria-label="Mon compte">
         <article class="card dashboard-card">
             <span class="muted">Mon compte</span>
             <strong>{{ $user->display_name ?: trim($user->first_name.' '.$user->last_name) }}</strong>
             <small>{{ $user->email }}</small>
         </article>
-
-        <article class="card dashboard-card">
-            <span class="muted">Statut du compte</span>
-            <strong>{{ $user->status->value }}</strong>
-            <small>Compte MAHLINE</small>
-        </article>
-
         <article class="card dashboard-card">
             <span class="muted">Ma coopérative</span>
-            <strong>{{ $user->cooperative?->name ?? 'Non affecté' }}</strong>
-            <small>Coopérative associée à votre compte</small>
+            <strong>{{ $user->cooperative?->name ?? 'Aucune coopérative associée' }}</strong>
+            <small>Votre espace de travail est limité à votre périmètre autorisé.</small>
+        </article>
+        <article class="card dashboard-card">
+            <span class="muted">État du compte</span>
+            <strong>{{ $user->status->value }}</strong>
+            <small>Accès MAHLINE</small>
         </article>
     </section>
 
     <section class="card">
-        <h2>Accès rapides</h2>
-        <p class="muted">Retrouvez les outils disponibles selon les autorisations de votre compte.</p>
+        <h2>Mon travail</h2>
+        <p class="muted">Consultez les commandes confirmées, démarrez leur préparation puis signalez-les prêtes à être remises au transporteur.</p>
         <div class="actions">
-            <a class="button" href="{{ route('backoffice.inventory.index') }}">Consulter la disponibilité du stock</a>
-            <a class="button button-secondary" href="{{ route('backoffice.profile.edit') }}">Mon profil et mon adresse</a>
-            <a class="button button-secondary" href="{{ route('backoffice.security.sessions.index') }}">Gérer mes sessions</a>
-            <a class="button button-secondary" href="{{ route('backoffice.security.devices.index') }}">Appareils de confiance</a>
-            <a class="button button-secondary" href="{{ route('backoffice.security.api-tokens.index') }}">Jetons API</a>
-            <a class="button button-secondary" href="{{ route('security.password.edit') }}">Sécurité du compte</a>
+            <a class="button" href="{{ route('backoffice.orders.cooperative.index') }}">Ouvrir les commandes à préparer</a>
+            <a class="button button-secondary" href="{{ route('backoffice.inventory.index') }}">Consulter le stock</a>
+            <a class="button button-secondary" href="{{ route('inventory.security-reports.index') }}">Rapports de sécurité du stock</a>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Mon compte et ma sécurité</h2>
+        <p class="muted">Gardez vos informations personnelles et vos moyens d’accès à jour.</p>
+        <div class="actions">
+            <a class="button button-secondary" href="{{ route('backoffice.profile.edit') }}">Modifier mon profil et mon adresse</a>
+            <a class="button button-secondary" href="{{ route('security.password.edit') }}">Changer mon mot de passe</a>
+            <a class="button button-secondary" href="{{ route('backoffice.security.sessions.index') }}">Mes sessions</a>
+            <a class="button button-secondary" href="{{ route('backoffice.security.devices.index') }}">Mes appareils</a>
+            <a class="button button-secondary" href="{{ route('notifications.index') }}">Mes notifications</a>
         </div>
     </section>
 @endsection
-
-@push('styles')
-<style>
-.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.dashboard-card{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}
-.dashboard-card strong{font-size:20px;color:#153d34;overflow-wrap:anywhere}
-.dashboard-card small{color:#65737e;overflow-wrap:anywhere}
-</style>
-@endpush
