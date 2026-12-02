@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.carrier')
 
 @section('title', 'Mission '.$details->cooperativeOrderReference)
 
