@@ -136,10 +136,12 @@ final class CooperativeOrderController
             ->whereKey($cooperativeOrderId)
             ->firstOrFail();
 
-        $deliveryMission = DeliveryMission::query()
-            ->with(['carrier', 'events'])
-            ->where('cooperative_order_id', (string) $suborder->getKey())
-            ->first();
+        $deliveryMission = $request->user()->hasRole('super_admin_root')
+            ? DeliveryMission::query()
+                ->with(['carrier', 'events'])
+                ->where('cooperative_order_id', (string) $suborder->getKey())
+                ->first()
+            : null;
 
         return view('orders.cooperative.show', [
             'suborder' => $suborder,
