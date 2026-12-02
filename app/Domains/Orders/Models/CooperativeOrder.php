@@ -6,6 +6,7 @@ namespace App\Domains\Orders\Models;
 
 use App\Core\Foundation\Models\BaseModel;
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -54,6 +55,11 @@ final class CooperativeOrder extends BaseModel
     public function cooperative(): BelongsTo
     {
         return $this->belongsTo(Cooperative::class, 'cooperative_id');
+    }
+
+    public function deliveryMission(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(DeliveryMission::class, 'cooperative_order_id');
     }
 
     public function substitutedByAdmin(): BelongsTo
