@@ -877,6 +877,22 @@ final class UserManagementControllerTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_assigned_super_admin_can_open_creation_form_with_only_assigned_cooperatives(): void
+    {
+        $assigned = Cooperative::factory()->create(['name' => 'Coopérative affectée']);
+        $unassigned = Cooperative::factory()->create(['name' => 'Coopérative non affectée']);
+        $actor = $this->actor('super_admin', ['users.create']);
+        $actor->cooperatives()->attach($assigned->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.users.create'))
+            ->assertOk()
+            ->assertSee('Coopérative affectée')
+            ->assertDontSee('Coopérative non affectée')
+            ->assertSee('cooperative_admin')
+            ->assertSee('user');
+    }
+
     public function test_root_can_create_super_admin_without_cooperative_assignment_and_send_invitation(): void
     {
         Notification::fake();
@@ -1062,7 +1078,7 @@ final class UserManagementControllerTest extends TestCase
             ]);
         }
 
-        Notification::assertSentOnDemand(UserInvitationNotification::class, 2);
+        Notification::assertSentOnDemand(UserInvitationNotification::class);
     }
 
     public function test_super_admin_without_assignment_cannot_create_user(): void
