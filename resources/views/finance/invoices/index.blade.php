@@ -7,9 +7,26 @@
 <style>
 .invoice-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
 .invoice-filter-grid label{display:flex;flex-direction:column;gap:6px;min-width:0}
-.invoice-filter-actions{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
-.invoice-filter-actions .button{min-height:42px}
-@media(max-width:680px){.invoice-filter-actions{display:grid;grid-template-columns:1fr}.invoice-filter-actions .button{width:100%;text-align:center}}
+.invoice-filter-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:2px}
+.invoice-filter-actions .button{min-height:44px;min-width:150px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.invoice-table .invoice-document-action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;border:1px solid var(--border-color,#d8e0dc);border-radius:9px;text-decoration:none;font-weight:600;white-space:nowrap}
+.invoice-table td,.invoice-table th{vertical-align:middle}
+@media(max-width:680px){
+.invoice-filter-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch}
+.invoice-filter-actions .button{width:100%;min-width:0;padding-inline:10px}
+.invoice-table-wrap{overflow:visible}
+.invoice-table,.invoice-table tbody{display:block;width:100%}
+.invoice-table thead{display:none}
+.invoice-table tbody{display:grid;gap:12px}
+.invoice-table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;border:1px solid var(--border-color,#d8e0dc);border-radius:12px;background:var(--surface,#fff)}
+.invoice-table tbody td{display:flex;flex-direction:column;gap:5px;min-width:0;padding:0;border:0;overflow-wrap:anywhere}
+.invoice-table tbody td:first-child,.invoice-table tbody td:nth-child(2),.invoice-table tbody td:nth-child(3),.invoice-table tbody td:last-child{grid-column:1/-1}
+.invoice-table tbody td:last-child{padding-top:8px;border-top:1px solid var(--border-color,#d8e0dc)}
+.invoice-table tbody td::before{content:attr(data-label);font-size:.78rem;color:var(--text-muted,#65737e);font-weight:600}
+.invoice-table tbody td[colspan]::before{content:none}
+.invoice-table .invoice-document-action{width:100%;white-space:normal}
+}
+@media(max-width:380px){.invoice-filter-actions{grid-template-columns:1fr}}
 </style>
 @endpush
 <div class="page-header">
@@ -57,8 +74,8 @@
 </div>
 
 <div class="card">
-    <div class="table-wrap">
-        <table>
+    <div class="table-wrap invoice-table-wrap">
+        <table class="invoice-table">
             <thead>
                 <tr>
                     <th scope="col">N° facture</th>
@@ -73,14 +90,14 @@
             <tbody>
                 @forelse($invoices as $invoice)
                     <tr>
-                        <td><strong>{{ $invoice->number }}</strong></td>
+                        <td data-label="N° facture"><strong>{{ $invoice->number }}</strong></td>
                         <td>{{ $invoice->snapshot['cooperative_order_reference'] ?? ($invoice->snapshot['order_reference'] ?? 'Commande') }}</td>
-                        <td>{{ $invoice->snapshot['cooperative_name'] ?? '—' }}</td>
-                        <td>{{ $invoice->issued_at?->format('d/m/Y à H:i') ?? '—' }}</td>
-                        <td><strong>{{ mahline_money($invoice->grand_total, $invoice->currency) }}</strong></td>
+                        <td data-label="Coopérative">{{ $invoice->snapshot['cooperative_name'] ?? '—' }}</td>
+                        <td data-label="Date d’émission">{{ $invoice->issued_at?->format('d/m/Y à H:i') ?? '—' }}</td>
+                        <td data-label="Montant TTC"><strong>{{ mahline_money($invoice->grand_total, $invoice->currency) }}</strong></td>
                         <td>{{ $invoice->status === 'issued' ? 'Émise' : ucfirst(str_replace('_', ' ', $invoice->status)) }}</td>
                         <td>
-                            <a href="{{ route(request()->routeIs('customer.*') ? 'customer.finance.invoices.show' : 'backoffice.finance.invoices.show', $invoice) }}">
+                            <a class="invoice-document-action" href="{{ route(request()->routeIs('customer.*') ? 'customer.finance.invoices.show' : 'backoffice.finance.invoices.show', $invoice) }}">
                                 Consulter la facture
                             </a>
                         </td>
