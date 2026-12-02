@@ -19,7 +19,7 @@ final class EmailIssuedInvoiceToCustomer
     public function handle(CooperativeOrderConfirmedForInvoicing $event): void
     {
         $invoice = $this->invoices->issue($event->snapshot);
-        $email = User::query()->whereKey($invoice->customer_id)->value('email');
+        $email = $event->snapshot['customer_email'] ?? null;
 
         if (! is_string($email) || trim($email) === '') {
             return;
