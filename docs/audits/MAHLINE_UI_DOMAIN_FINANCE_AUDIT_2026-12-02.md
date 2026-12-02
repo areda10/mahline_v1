@@ -107,7 +107,9 @@ Les providers sont enregistrés dans `bootstrap/providers.php`.
 - `super_admin_root` : accès global.
 - `user` et transporteur : pas d'accès aux routes de factures back-office.
 
-Les contrôleurs Sales utilisent désormais les contrats Cooperatives et Localization pour afficher les noms des coopératives et les adresses du checkout, plutôt que d'interroger directement leurs modèles.\n\nLe contrôle d'accès est appliqué dans `FinanceDocumentController::scopeInvoices()` pour la liste, le détail et le PDF. Une facture hors périmètre renvoie 404 afin de ne pas révéler son existence.
+Les contrôleurs Sales utilisent désormais les contrats Cooperatives et Localization pour afficher les noms des coopératives et les adresses du checkout, plutôt que d'interroger directement leurs modèles.
+
+Le contrôle d'accès est appliqué dans `FinanceDocumentController::scopeInvoices()` pour la liste, le détail et le PDF. Une facture hors périmètre renvoie 404 afin de ne pas révéler son existence.
 
 La réconciliation des factures utilise désormais le contrat `Orders\Contracts\ConfirmedCooperativeOrderInvoiceSnapshotReader`. Orders construit le snapshot à partir de ses propres modèles ; Finance ne lit plus directement `CooperativeOrder` ou `OrderItem` et reste propriétaire de l'émission et de l'idempotence des factures.
 
