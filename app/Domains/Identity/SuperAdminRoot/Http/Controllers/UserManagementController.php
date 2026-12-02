@@ -311,7 +311,7 @@ final class UserManagementController
         if ($isCustomer) {
             try {
                 $userManagementService->reactivateCustomer($request->user(), $user);
-            } catch (\\DomainException $exception) {
+            } catch (\DomainException $exception) {
                 return redirect()
                     ->route('root.backoffice.users.index')
                     ->with('error', $exception->getMessage());
