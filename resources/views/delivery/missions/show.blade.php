@@ -67,6 +67,17 @@
         <button class="button" type="submit">Confirmer l'encaissement exact et la livraison</button>
     </form>
 </div>
+@elseif($mission->status === 'delivered')
+<div class="card">
+    <h2>Livraison déjà enregistrée</h2>
+    <p>Montant COD encaissé : <strong>{{ number_format((float) $mission->cod_collected_amount, 2, ',', ' ') }} MAD</strong>.</p>
+    <p class="muted">Si l'émission du reçu financier a échoué lors de la validation, vous pouvez relancer sa finalisation. Cette opération ne modifie pas la livraison ni son historique.</p>
+    <form method="POST" action="{{ route('delivery.missions.delivered', $mission) }}">
+        @csrf
+        <input type="hidden" name="collected_amount" value="{{ $mission->cod_collected_amount }}">
+        <button class="button button-secondary" type="submit">Relancer l'émission du reçu COD</button>
+    </form>
+</div>
 @endif
 
 <div class="card">
