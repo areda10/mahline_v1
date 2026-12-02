@@ -979,3 +979,10 @@ L'arborescence `app/Domains/` contient désormais les cinq racines suivantes, ch
 **Ordre d'intégration recommandé :** corriger les frontières Orders–Identity et l'absence de réservation Inventory dans la confirmation des sous-commandes ; construire Inventory et ses contrats de disponibilité/réservation ; intégrer Sales au checkout et à Orders ; construire Delivery sur les contrats Orders/Inventory/Localization/Media ; construire Finance sur les faits Orders/Delivery ; puis Statistics sur les événements/contrats versionnés de tous les domaines. Cet ordre est une dépendance d'implémentation, pas une autorisation de contourner les décisions métier ouvertes.
 
 **Contrôle :** présence des cinq README vérifiée par lecture GitHub sur `feature/Marketplace`. Aucun test PHP, PHPUnit, Pint ou test de base de données n'a été exécuté par cet audit.
+
+
+## Mise à jour de l'intégration Marketplace — 2 décembre 2026
+
+Les liaisons métier suivantes sont présentes dans la branche : Sales → Orders (contrat de création checkout), Sales → Delivery (devis), Orders → Inventory (réservation/consommation/libération), Orders → Delivery (événement prêt à expédier et contrats de lecture/mise à jour), Delivery → Orders/Inventory/Finance (statuts, stock et COD), Finance → événements de livraison/encaissement. Les domaines communiquent via contrats, DTO et événements ; ne pas exposer les modèles Eloquent privés d'un domaine voisin.
+
+La présence des bindings ne suffit pas à valider les scénarios transactionnels/concurrents. Exécuter les tests ciblés et vérifier les événements idempotents sur MySQL. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
