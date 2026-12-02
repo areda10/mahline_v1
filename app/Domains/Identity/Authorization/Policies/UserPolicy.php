@@ -236,7 +236,7 @@ final class UserPolicy extends BasePolicy
 
         if ($actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT)) {
             // Customer reactivation is deliberately narrower than internal
-            // account activation: inactive -> active only.
+            // account activation: inactive/suspended -> active only.
             if ($this->targetHasActiveRole($target, 'customer')) {
                 return $this->isRootStatusTarget($target)
                     && in_array($target->status, [UserStatus::Inactive, UserStatus::Suspended], true);
