@@ -7,6 +7,7 @@ namespace App\Domains\Finance\Http\Controllers;
 use App\Domains\Finance\Models\CodReceipt;
 use App\Domains\Finance\Models\Invoice;
 use App\Domains\Finance\Services\InvoicePdfService;
+use App\Domains\Finance\Services\InvoiceReconciliationService;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -14,8 +15,12 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class FinanceDocumentController
 {
-    public function invoices(Request $request): View
+    public function invoices(Request $request, InvoiceReconciliationService $reconciliation): View
     {
+        if ($request->user()->hasRole('customer')) {
+            $reconciliation->reconcileCustomer($request->user());
+        }
+
         $query = $this->scopeInvoices(Invoice::query(), $request->user());
 
         $invoices = $query->orderBy('order_id')->orderByDesc('issued_at')->paginate(20);
