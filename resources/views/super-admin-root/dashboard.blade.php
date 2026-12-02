@@ -14,11 +14,11 @@
         </a>
         <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.dashboard.orders') }}">
             <span class="muted">Commandes effectuées</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong>
-            <small>Commandes clients enregistrées</small><span class="dashboard-card-action">Consulter →</span>
+            <small>Sous-commandes créées : {{ number_format($subordersTotal, 0, ',', ' ') }}</small><span class="dashboard-card-action">Consulter →</span>
         </a>
         <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.dashboard.orders') }}#pending-cooperative-orders">
             <span class="muted">Commandes en attente</span><strong>{{ number_format($pendingOrdersTotal, 0, ',', ' ') }}</strong>
-            <small>En attente de réponse coopérative</small><span class="dashboard-card-action">Voir les commandes →</span>
+            <small>Sous-commandes en attente : {{ number_format($pendingSubordersTotal, 0, ',', ' ') }}</small><span class="dashboard-card-action">Voir les commandes →</span>
         </a>
         <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.dashboard.orders') }}">
             <span class="muted">Commandes livrées</span><strong>{{ number_format($deliveredOrdersTotal, 0, ',', ' ') }}</strong>
