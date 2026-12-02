@@ -247,4 +247,40 @@
         }
     }
 
+
+    /* Shared action-control overflow protection across role and domain screens. */
+    :where(a.button, .button, .shop-button, a[role="button"], button,
+           input[type="submit"], input[type="button"], input[type="reset"]) {
+        box-sizing: border-box;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+    :where(.card, .panel, .dashboard-card, .shop-card, .form-section,
+           .table-wrap, .table-responsive, .invoice-table, .order-row,
+           .suborder, .mission-stat, .address-card) {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+    :where(.actions, .form-actions, .form-buttons, .toolbar, .filters-actions,
+           .card-actions, .button-group, .invoice-filter-actions)
+        > :where(a, button, .button, .shop-button, form) {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        flex-shrink: 1;
+    }
+    :where(.actions, .form-actions, .form-buttons, .toolbar, .filters-actions,
+           .card-actions, .button-group, .invoice-filter-actions) form {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+    :where(.actions, .form-actions, .form-buttons, .toolbar, .filters-actions,
+           .card-actions, .button-group, .invoice-filter-actions) form :where(button, .button) {
+        max-inline-size: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
 </style>
