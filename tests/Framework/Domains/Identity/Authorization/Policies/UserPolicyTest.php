@@ -151,9 +151,11 @@ final class UserPolicyTest extends TestCase
     {
         $root = $this->userWithRoleAndPermissions('super_admin_root', ['users.create']);
         $superAdmin = $this->userWithRoleAndPermissions('super_admin', ['users.create']);
+        $superAdmin->cooperatives()->attach($this->createCooperative()->getKey());
 
         self::assertTrue(Gate::forUser($root)->allows('create', User::class));
         self::assertTrue(Gate::forUser($superAdmin)->allows('create', User::class));
+        self::assertFalse(Gate::forUser($this->userWithRoleAndPermissions('super_admin', ['users.create']))->allows('create', User::class));
     }
 
     public function test_cooperative_admin_cannot_create_users(): void
