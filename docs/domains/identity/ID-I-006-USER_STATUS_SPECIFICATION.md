@@ -1013,18 +1013,14 @@ Restoring an archived account returns it to `pending`, clears email verification
 
 ## 48. Réactivation d'un compte client inactif par le root
 
-Le rôle `super_admin_root` est le seul autorisé à effectuer la transition :
-
-```text
-customer: inactive → active
-```
+Le rôle `super_admin_root` est le seul autorisé à gérer le cycle de statut des comptes portant exactement l'un de ces rôles : `super_admin`, `cooperative_admin`, `user`, `customer` (à l'exclusion de son propre compte root).
 
 Cette action est distincte du parcours « Activer + valider email » utilisé pour les comptes qui doivent encore vérifier leur adresse ou recevoir un mot de passe temporaire.
 
 Règles de la réactivation simple d'un client :
 
 - le compte cible doit posséder exclusivement le rôle opérationnel actif `customer` ;
-- le statut source doit être exactement `inactive` ;
+- pour une réactivation directe, le statut source doit être `inactive` ou `suspended` ;
 - le statut devient `active` ;
 - le mot de passe et la vérification email existants sont conservés ;
 - aucune session Web ni aucun jeton API antérieur n'est restauré ;
@@ -1032,4 +1028,6 @@ Règles de la réactivation simple d'un client :
 - une nouvelle authentification du client reste obligatoire ;
 - l'opération est enregistrée dans Audit sous `identity.customer.reactivated_by_root`.
 
-Cette permission ne donne pas à `super_admin`, `cooperative_admin` ou `user` le droit de réactiver un compte client. Elle ne permet pas non plus de réactiver directement un client suspendu ou archivé.
+Le Root peut également désactiver (`active → inactive`), suspendre (`active → suspended`) et archiver un compte de chacun de ces quatre rôles. Un compte archivé peut être restauré : les comptes internes reviennent à `pending`, tandis qu'un client revient à `inactive` afin que le Root puisse ensuite le réactiver explicitement. Chaque transition révoque les sessions et jetons concernés, conserve l'historique d'audit et ne rétablit jamais d'anciens accès.
+
+Les comptes `super_admin`, `cooperative_admin`, `user` et `customer` ne peuvent pas modifier le statut du compte `super_admin_root`. La suppression logique des clients reste interdite dans la gestion interne des utilisateurs.
