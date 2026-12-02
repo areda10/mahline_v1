@@ -239,7 +239,7 @@ final class UserPolicy extends BasePolicy
             // account activation: inactive -> active only.
             if ($this->targetHasActiveRole($target, 'customer')) {
                 return $this->isRootStatusTarget($target)
-                    && $target->status === UserStatus::Inactive;
+                    && in_array($target->status, [UserStatus::Inactive, UserStatus::Suspended], true);
             }
 
             return $this->isInternalManagedTarget($target)
