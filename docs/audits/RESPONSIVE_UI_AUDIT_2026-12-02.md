@@ -53,3 +53,8 @@ npm run build
 ```
 
 Puis effectuer les vérifications visuelles dans le navigateur. Aucun test PHPUnit ni test visuel multi-viewport n'est déclaré exécuté par ce commit.
+
+
+## Mise à jour documentaire — 2 décembre 2026
+
+L'état d'implémentation a évolué depuis la rédaction de cet audit. Pour distinguer les fonctions présentes, les limites V1/V2 et les validations locales restantes, consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../IMPLEMENTATION_STATUS_2026-12-02.md). Les constats datés restent historiques lorsqu'ils décrivent explicitement une révision antérieure.
