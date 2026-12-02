@@ -37,4 +37,64 @@
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
+
+    /* Consistent, user-friendly controls across domain screens. */
+    :where(.card, .shop-card, .dashboard-card, .panel, .form-section) {
+        min-width: 0;
+    }
+    :where(input, select, textarea, button) {
+        font-family: inherit;
+    }
+    :where(input, select, textarea) {
+        border-radius: 8px;
+        max-width: 100%;
+    }
+    :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+        min-height: 42px;
+    }
+    :where(button, .button, .shop-button, a[role="button"]) {
+        min-height: 42px;
+        line-height: 1.35;
+    }
+    :where(.alert, [role="alert"], [role="status"]) {
+        overflow-wrap: anywhere;
+    }
+    :where(.error, .invalid-feedback, .field-error) {
+        display: block;
+        margin-top: 5px;
+        line-height: 1.45;
+    }
+    :where(table) {
+        font-variant-numeric: tabular-nums;
+    }
+    :where(th) {
+        white-space: normal;
+        line-height: 1.4;
+    }
+    :where(td) {
+        overflow-wrap: anywhere;
+    }
+    :where(.empty, .empty-state) {
+        padding: clamp(20px, 4vw, 36px);
+        text-align: center;
+    }
+    :where(.pagination, .pagination nav) {
+        max-width: 100%;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    [dir="rtl"] :where(th, td) {
+        text-align: right;
+    }
+    @media (max-width: 680px) {
+        :where(.card, .shop-card, .panel, .form-section) {
+            border-radius: 12px;
+        }
+        :where(.page-header h1, h1) {
+            overflow-wrap: anywhere;
+        }
+        :where(.pagination nav) {
+            justify-content: center;
+        }
+    }
 </style>
