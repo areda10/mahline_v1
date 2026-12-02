@@ -23,9 +23,9 @@
         {{ $details->address['city'] ?? '' }},
         {{ $details->address['region'] ?? '' }}
     </p>
-    <p><strong>Sous-total des articles :</strong> {{ number_format((float) $details->itemsSubtotal, 2, ',', ' ') }} MAD</p>
-    <p><strong>Frais de livraison :</strong> {{ number_format((float) $details->deliveryFee, 2, ',', ' ') }} MAD</p>
-    <p><strong>Montant COD à encaisser :</strong> {{ number_format((float) $mission->cod_expected_amount, 2, ',', ' ') }} MAD</p>
+    <p><strong>Sous-total des articles :</strong> {{ mahline_money($details->itemsSubtotal) }}</p>
+    <p><strong>Frais de livraison :</strong> {{ mahline_money($details->deliveryFee) }}</p>
+    <p><strong>Montant COD à encaisser :</strong> {{ mahline_money($mission->cod_expected_amount) }}</p>
     <p><strong>Statut :</strong> {{ match($mission->status) {'awaiting_pickup' => 'À récupérer', 'picking' => 'En livraison', 'delivered' => 'Livrée', default => $mission->status} }}</p>
 </div>
 
@@ -40,7 +40,7 @@
                     @if(!empty($item['variant']))<div class="muted">{{ $item['variant'] }}</div>@endif
                 </td>
                 <td>{{ $item['quantity'] }} {{ $item['unit'] }}</td>
-                <td>{{ number_format((float) $item['line_total'], 2, ',', ' ') }} MAD</td>
+                <td>{{ mahline_money($item['line_total']) }}</td>
             </tr>
         @endforeach
         </tbody>
@@ -70,7 +70,7 @@
 @elseif($mission->status === 'delivered')
 <div class="card">
     <h2>Livraison déjà enregistrée</h2>
-    <p>Montant COD encaissé : <strong>{{ number_format((float) $mission->cod_collected_amount, 2, ',', ' ') }} MAD</strong>.</p>
+    <p>Montant COD encaissé : <strong>{{ mahline_money($mission->cod_collected_amount) }}</strong>.</p>
     <p class="muted">Si l'émission du reçu financier a échoué lors de la validation, vous pouvez relancer sa finalisation. Cette opération ne modifie pas la livraison ni son historique.</p>
     <form method="POST" action="{{ route('delivery.missions.delivered', $mission) }}">
         @csrf
@@ -87,7 +87,7 @@
             — {{ $event->occurred_at?->format('d/m/Y à H:i') }}
             — {{ 'Transporteur' }}</p>
         @if(isset($event->metadata['cod_collected_amount']))
-            <p class="muted">Montant encaissé : {{ number_format((float) $event->metadata['cod_collected_amount'], 2, ',', ' ') }} MAD</p>
+            <p class="muted">Montant encaissé : {{ mahline_money($event->metadata['cod_collected_amount']) }}</p>
         @endif
     @empty
         <p class="muted">Aucun événement enregistré.</p>
