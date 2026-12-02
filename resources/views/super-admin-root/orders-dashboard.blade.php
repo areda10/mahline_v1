@@ -20,19 +20,20 @@
     </nav>
 
     <section class="dashboard-grid" aria-label="Indicateurs des commandes">
-        <article class="card dashboard-card"><span class="muted">Commandes clients</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong><small>Commandes distinctes passées</small></article>
-        <article class="card dashboard-card"><span class="muted">Sous-commandes coopératives</span><strong>{{ number_format($subordersTotal, 0, ',', ' ') }}</strong><small>Commandes adressées aux coopératives</small></article>
+        <article class="card dashboard-card"><span class="muted">Commandes clients</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong><small>Commandes principales : chaque commande client comptée une seule fois</small></article>
+        <article class="card dashboard-card"><span class="muted">Sous-commandes coopératives</span><strong>{{ number_format($subordersTotal, 0, ',', ' ') }}</strong><small>Total exact des sous-commandes créées pour les coopératives</small></article>
         <article class="card dashboard-card"><span class="muted">Sous-commandes livrées</span><strong>{{ number_format($deliveredTotal, 0, ',', ' ') }}</strong><small>Statut : livrée</small></article>
     </section>
 
     <section class="card">
-        <h2>Commandes par coopérative</h2>
+        <h2>Commandes et sous-commandes par coopérative</h2>
+        <p class="muted">Une commande principale est comptée une seule fois par coopérative destinataire. Les sous-commandes correspondent au nombre exact de dossiers coopératifs reçus.</p>
         @if($cooperativeOrderStats->isEmpty())
             <p class="empty">Aucune commande enregistrée pour le moment.</p>
         @else
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Coopérative</th><th>Commandes reçues</th><th>Sous-commandes</th><th>Livrées</th><th>Taux de livraison</th></tr></thead>
+                    <thead><tr><th>Coopérative</th><th>Commandes principales reçues (distinctes)</th><th>Sous-commandes reçues (total exact)</th><th>Livrées</th><th>Taux de livraison</th></tr></thead>
                     <tbody>
                         @foreach($cooperativeOrderStats as $stat)
                             <tr>
