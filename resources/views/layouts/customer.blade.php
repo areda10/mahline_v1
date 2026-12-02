@@ -137,39 +137,37 @@
         }
     </style>
 
+    
+    <style>
+      /* Navigation role alignée sur le modèle Root : menus regroupés et actions de compte à droite. */
+      .role-header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+      .role-header-brand{font-size:22px;font-weight:800;white-space:nowrap}
+      .role-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto}
+      .role-logout{min-height:42px;padding:8px 13px;border:1px solid rgba(255,255,255,.55);border-radius:8px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+      .role-logout:hover{background:rgba(255,255,255,.12)}
+      .role-menu{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px}
+      .role-menu-home,.role-menu-group>summary{display:inline-flex;align-items:center;min-height:40px;padding:8px 11px;border-radius:7px;color:#fff;cursor:pointer;list-style:none;white-space:nowrap}
+      .role-menu-group>summary::-webkit-details-marker{display:none}
+      .role-menu-group>summary:after{content:'⌄';margin-left:8px;font-size:12px;opacity:.8}
+      .role-menu-home:hover,.role-menu-group>summary:hover,.role-menu-group[open]>summary{background:rgba(255,255,255,.13);text-decoration:none}
+      .role-menu-group{position:relative}
+      .role-menu-dropdown{position:absolute;z-index:100;top:calc(100% + 5px);left:0;display:grid;min-width:210px;max-width:calc(100vw - 24px);padding:7px;background:#fff;border:1px solid #dce5e0;border-radius:9px;box-shadow:0 12px 28px rgba(0,0,0,.2)}
+      .role-menu-dropdown a{display:flex;align-items:center;min-height:40px;padding:9px 11px;border-radius:6px;color:#173d34!important;white-space:normal}
+      .role-menu-dropdown a:hover,.role-menu-dropdown a:focus-visible{background:#edf5f1;text-decoration:none}
+      @media(max-width:768px){.role-header{align-items:flex-start}.role-header-actions{margin-left:auto}.role-menu{flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;padding:3px 0 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.role-menu-group{flex:0 0 auto}.role-menu-dropdown{max-width:calc(100vw - 24px)}}
+      @media(max-width:520px){.role-header-brand{font-size:20px}.role-header-actions{gap:7px}.role-logout{min-height:44px;padding:7px 10px;font-size:13px}.role-menu{gap:5px}.role-menu-home,.role-menu-group>summary{font-size:13px;padding:7px 9px}.role-menu-group[open] .role-menu-dropdown{position:static;margin:3px 0 8px;width:min(100%,320px);box-shadow:none}}
+    </style>
+
     @stack('styles')
     @include('layouts.partials.responsive-ui')
 </head>
 <body>
 @php($customerAvatar = auth()->user()?->profileImage)
-<header>
-    <a class="brand" href="{{ route('customer.dashboard') }}">MAHLINE</a>
-    <div class="customer-header-actions">
-        @include('notifications._bell')
-        <nav aria-label="Espace client">
-        <a href="{{ route('storefront.products.index') }}">Boutique</a>
-        <a href="{{ route('sales.cart.page') }}">Mon panier</a>
-        <a href="{{ route('customer.orders.index') }}">Mes commandes</a>
-        <a href="{{ route('customer.finance.invoices.index') }}">Mes factures</a>
-        <a href="{{ route('customer.finance.receipts.index') }}">Mes reçus</a>
-        <a href="{{ route('customer.dashboard') }}">Mon espace</a>
-        <a class="customer-profile-link" href="{{ route('customer.profile.edit') }}">
-            @if ($customerAvatar)
-                <img class="customer-profile-avatar" src="{{ route('media.private', $customerAvatar) }}?variant=thumbnail" alt="" width="30" height="30">
-            @else
-                <span class="customer-profile-avatar" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;background:#e4eee8;color:#153d34;font-weight:700">{{ mb_strtoupper(mb_substr(auth()->user()->first_name ?: 'C', 0, 1)) }}</span>
-            @endif
-            <span>Mon profil</span>
-        </a>
-        <a href="{{ route('customer.security.password.edit') }}">Sécurité</a>
-        <a href="{{ route('customer.security.devices.index') }}">Mes appareils</a>
-        <form method="POST" action="{{ route('customer.logout') }}">
-            @csrf
-            <button type="submit">Déconnexion</button>
-        </form>
-        </nav>
-    </div>
-</header>
+<header class="customer-header"><div class="customer-header-inner role-header">
+    <a class="brand role-header-brand" href="{{ route('customer.dashboard') }}">MAHLINE</a>
+    <div class="customer-header-actions role-header-actions">@include('notifications._bell')<form method="POST" action="{{ route('customer.logout') }}">@csrf<button class="role-logout" type="submit">Déconnexion</button></form></div>
+    <nav class="customer-nav role-menu" aria-label="Espace client"><a class="role-menu-home" href="{{ route('customer.dashboard') }}">Mon espace</a><details class="role-menu-group"><summary>Achats</summary><div class="role-menu-dropdown"><a href="{{ route('storefront.products.index') }}">Boutique</a><a href="{{ route('sales.cart.page') }}">Mon panier</a><a href="{{ route('customer.orders.index') }}">Mes commandes</a></div></details><details class="role-menu-group"><summary>Finance</summary><div class="role-menu-dropdown"><a href="{{ route('customer.finance.invoices.index') }}">Mes factures</a><a href="{{ route('customer.finance.receipts.index') }}">Mes reçus</a></div></details><details class="role-menu-group"><summary>Mon compte</summary><div class="role-menu-dropdown"><a href="{{ route('customer.profile.edit') }}">Profil et adresses</a><a href="{{ route('customer.security.password.edit') }}">Sécurité</a><a href="{{ route('customer.security.devices.index') }}">Mes appareils</a></div></details></nav>
+</div></header>
 <main>
     @if (session('success'))
         <div class="alert alert-success" role="status">{{ session('success') }}</div>
