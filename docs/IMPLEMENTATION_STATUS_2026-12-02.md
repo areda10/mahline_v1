@@ -87,3 +87,8 @@ Effectuer également les tests navigateur responsive et les scénarios de bout e
 - Plan directeur V1 synchronisé : docs/roadmap/MAHLINE_V1_MODULE_BLUEPRINT.md.
 - Décisions et cadrage fonctionnel : docs/roadmap/FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md.
 - État technique et limites par domaine : docs/IMPLEMENTATION_STATUS_2026-12-02.md.
+
+
+## Audit exhaustif du référentiel Markdown
+
+Le classement des 129 fichiers Markdown présents au début de l'audit, les contradictions détectées et les actions recommandées sont consignés dans [MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md](audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md). Le rapport est un audit documentaire/statique et ne certifie pas les tests applicatifs.
