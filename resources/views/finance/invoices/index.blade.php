@@ -31,7 +31,7 @@
                         <td>{{ $invoice->snapshot['cooperative_order_reference'] ?? ($invoice->snapshot['order_reference'] ?? 'Commande') }}</td>
                         <td>{{ $invoice->snapshot['cooperative_name'] ?? '—' }}</td>
                         <td>{{ $invoice->issued_at?->format('d/m/Y à H:i') ?? '—' }}</td>
-                        <td><strong>{{ number_format((float) $invoice->grand_total, 2, ',', ' ') }} {{ $invoice->currency }}</strong></td>
+                        <td><strong>{{ mahline_money($invoice->grand_total, $invoice->currency) }}</strong></td>
                         <td>{{ $invoice->status === 'issued' ? 'Émise' : ucfirst(str_replace('_', ' ', $invoice->status)) }}</td>
                         <td>
                             <a href="{{ route(request()->routeIs('customer.*') ? 'customer.finance.invoices.show' : 'backoffice.finance.invoices.show', $invoice) }}">
