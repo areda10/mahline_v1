@@ -54,6 +54,47 @@
     </dl>
 </div>
 
+@if($isRoot && $suborder->order)
+<div class="card">
+    <h2>Correction Root — commande principale</h2>
+    <p class="muted">Modification administrative du statut global. Le motif sera inscrit dans l’historique de la commande.</p>
+    <form method="POST" action="{{ route('root.backoffice.orders.cooperative.order-status', $suborder) }}" class="form-grid">
+        @csrf
+        @method('PATCH')
+        <label>Statut de la commande
+            <select name="status" required>
+                @foreach(\\App\\Domains\\Orders\\Enums\\OrderStatus::cases() as $orderStatus)
+                    <option value="{{ $orderStatus->value }}" @selected($suborder->order->status === $orderStatus)>{{ ucfirst(str_replace('_', ' ', $orderStatus->value)) }}</option>
+                @endforeach
+            </select>
+        </label>
+        <label>Motif obligatoire
+            <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
+        </label>
+        <button class="button" type="submit">Modifier le statut principal</button>
+    </form>
+</div>
+<div class="card">
+    <h2>Correction Root — sous-commande</h2>
+    <p class="muted">Cette modification est historisée et le statut global de la commande sera recalculé à partir de ses sous-commandes. Vérifiez les effets sur les stocks et la livraison avant de valider.</p>
+    <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
+        @csrf
+        @method('PATCH')
+        <label>Statut de la sous-commande
+            <select name="status" required>
+                @foreach(\\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::cases() as $suborderStatus)
+                    <option value="{{ $suborderStatus->value }}" @selected($suborder->status === $suborderStatus)>{{ ucfirst(str_replace('_', ' ', $suborderStatus->value)) }}</option>
+                @endforeach
+            </select>
+        </label>
+        <label>Motif obligatoire
+            <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
+        </label>
+        <button class="button button-danger" type="submit">Modifier le statut de la sous-commande</button>
+    </form>
+</div>
+@endif
+
 <div class="card">
     <h2>Articles</h2>
     <div class="table-wrap">
