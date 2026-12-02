@@ -1,94 +1,141 @@
-# Audit et ergonomie des espaces Customer et User
+# Audit approfondi des espaces Customer, User, Cooperative Admin et Super Admin
 
 - **Date :** 2 décembre 2026
 - **Branche :** `feature/Marketplace`
-- **Périmètre :** vues Customer et rôle Identity `user` (collaborateur de coopérative)
-- **Statut :** première passe UI réalisée ; validation navigateur et tests locaux encore nécessaires.
+- **Périmètre :** Customer, collaborateur `user`, `cooperative_admin`, `super_admin`
+- **Statut :** audit statique des vues, layouts, routes et contrôleurs ciblés ; améliorations UI poussées ; validation navigateur et tests locaux encore nécessaires.
 
-## 1. Constats de l'audit
+## 1. Résumé
 
-### Customer
+Les parcours Customer et User disposent désormais d'une hiérarchie plus claire et d'une navigation adaptée aux écrans étroits. Les espaces `cooperative_admin` et `super_admin` conservent un layout back-office commun, mais leurs dashboards présentent maintenant des objectifs distincts : gestion opérationnelle de sa coopérative pour le premier, supervision du périmètre affecté pour le second.
 
-Fichiers examinés :
+Une incohérence de présentation a été corrigée : la page des notifications du rôle `user` utilisait le layout administrateur au lieu de son layout dédié.
+
+**Point d'attention d'autorisation à traiter séparément :** la lecture de `UserPolicy` révèle un écart avec la règle produit précédemment définie. La méthode `create` n'autorise que `super_admin_root`, alors que la règle attendue réserve la création à `super_admin_root` et `super_admin`. La méthode `resendInvitation` accepte aussi `cooperative_admin` pour des comptes `user` en attente, alors que la règle attendue interdit à `cooperative_admin` de créer ou d'inviter des utilisateurs. Cette incohérence n'a pas été modifiée dans cet audit UI afin de ne pas changer silencieusement les autorisations ; elle doit être corrigée avec les tests de Policy correspondants.
+
+## 2. Audit Customer
+
+### Fichiers et parcours examinés
+
 - `resources/views/layouts/customer.blade.php`
 - `resources/views/customer/dashboard.blade.php`
 - `resources/views/customer/orders/index.blade.php`
 - `resources/views/customer/orders/show.blade.php`
 - `resources/views/customer/profile/edit.blade.php`
 - `resources/views/notifications/_bell.blade.php`
+- `resources/views/notifications/index.blade.php`
+- routes Customer, panier, commandes, profil et notifications de `routes/web.php`
 
-Constats :
-- Les parcours métier et les liens de factures/reçus existaient déjà.
-- Le layout regroupait beaucoup de liens dans l'en-tête ; sur petit écran, la navigation devenait dense.
-- Le tableau de bord présentait les accès comme une succession de boutons, sans hiérarchie claire entre achats, documents et compte.
-- Le suivi d'une commande et de ses sous-commandes était déjà séparé ; cette règle métier est conservée.
-- La cloche de notifications existante est conservée, ainsi que le filtrage par utilisateur.
-- Le profil sépare les informations personnelles du carnet d'adresses ; ce comportement est conservé.
+### Constats et état
 
-### User (collaborateur de coopérative)
+- Le dashboard sépare les achats, les documents financiers et les paramètres du compte.
+- L'historique affiche les commandes du client ; le détail conserve une section distincte par sous-commande/cooperative. Aucun regroupement de toutes les commandes d'une coopérative dans un historique unique n'a été introduit.
+- Le profil distingue les informations personnelles du carnet d'adresses. Les formulaires de modification, ajout, sélection d'adresse principale et suppression sont présents.
+- La navigation client contient beaucoup de destinations, mais elle passe en défilement horizontal sur mobile.
+- La cloche est un lien vers le centre de notifications ; l'aperçu au survol/focus n'est pas un menu tactile garanti sur mobile. L'accès au centre reste disponible par le lien.
+- Les actions de commande et de profil pointent vers les routes Customer dédiées et protégées par le rôle `customer`.
 
-Fichiers examinés :
+## 3. Audit User (collaborateur)
+
+### Fichiers et parcours examinés
+
+- `resources/views/layouts/user.blade.php`
 - `resources/views/user/dashboard.blade.php`
 - `resources/views/identity/profile/edit.blade.php`
 - `resources/views/orders/cooperative/index.blade.php`
 - `resources/views/orders/cooperative/show.blade.php`
-- `resources/views/layouts/admin.blade.php`
+- `resources/views/notifications/index.blade.php`
 - `app/Domains/Dashboard/Http/Controllers/UserDashboardController.php`
 - `app/Domains/Orders/Http/Controllers/CooperativeOrderController.php`
-- routes correspondantes de `routes/web.php`
+- routes User, commandes, stock, profil, sécurité et notifications
 
-Constats :
-- Le collaborateur utilisait le layout back-office partagé avec les administrateurs, donc une navigation trop chargée pour ses tâches.
-- Son tableau de bord ne mettait pas assez en avant les deux tâches opérationnelles : préparer les commandes confirmées et consulter le stock.
-- Les vues de liste/détail des sous-commandes étaient partagées avec les administrateurs ; la liste reposait sur un tableau peu adapté au mobile.
-- Les routes autorisent déjà le rôle `user` à consulter les sous-commandes et à démarrer/terminer la préparation ; la confirmation/refus reste réservée à `cooperative_admin`, et les décisions administratives à `super_admin` / root selon les délais.
+### Constats et état
 
-## 2. Changements réalisés
+- Le layout dédié réduit le menu aux tâches du collaborateur : accueil, commandes à préparer, stock, notifications, profil et sécurité.
+- Le dashboard n'invente pas de statistiques ; il met en avant les commandes confirmées à préparer et l'accès au stock.
+- La liste des sous-commandes utilise une présentation mobile en cartes ; le détail conserve les informations de commande, d'articles, de livraison et l'historique.
+- Les actions de préparation sont affichées selon le statut ; le collaborateur ne reçoit pas les formulaires de confirmation/refus ni les décisions administratives.
+- Le profil utilise le layout dédié et conserve les formulaires de photo, informations personnelles et adresse personnelle.
+- **Correction appliquée :** `notifications.index` choisit maintenant `layouts.user` pour le rôle `user`, et non `layouts.admin`.
 
-### Customer
-- En-tête et navigation retravaillés pour petits écrans : liens regroupés dans une barre défilante horizontalement, zones tactiles plus confortables.
-- Hiérarchie visuelle clarifiée dans le layout et les cartes.
-- Tableau de bord restructuré autour de trois parcours : boutique/panier/commandes, documents financiers, compte/sécurité.
-- Les liens existants et les routes métier n'ont pas été remplacés.
-- Cloche de notifications et accès au profil conservés.
+## 4. Audit Cooperative Admin
 
-### User
-- Nouveau layout dédié `resources/views/layouts/user.blade.php`, avec navigation limitée à Accueil, Commandes à préparer, Stock, Notifications, Profil et Sécurité.
-- Tableau de bord recentré sur les tâches du collaborateur, sans afficher d'indicateurs non fournis par le contrôleur.
-- Liste et détail des sous-commandes utilisent désormais le layout dédié pour le rôle `user`.
-- La liste des commandes devient une présentation en cartes sur petit écran au lieu d'imposer le défilement horizontal d'un large tableau.
-- Le profil du rôle `user` utilise aussi le layout dédié.
+### Fichiers et parcours examinés
 
-## 3. Règles d'accès préservées
+- `resources/views/cooperative-admin/dashboard.blade.php`
+- `resources/views/layouts/admin.blade.php`
+- vues partagées `backoffice/cooperatives`, `backoffice/users`, `backoffice/products`, `backoffice/catalogs`, `backoffice/categories`, `backoffice/inventory`
+- vues partagées de commandes et notifications
+- `BackOfficeDashboardController`, `UserManagementController`, `UserPolicy` et groupes de routes `backoffice.*`
 
-Aucune Policy, permission, règle métier ou route d'écriture n'a été élargie par cette passe UI.
+### Constats et état
 
-- Customer reste le seul rôle qui utilise le panier, le checkout et son historique d'achats.
-- User peut consulter les sous-commandes de son périmètre, démarrer la préparation d'une sous-commande confirmée et la marquer prête à l'envoi.
-- User ne peut pas confirmer/refuser une sous-commande, ni accéder aux fonctions de gestion des utilisateurs réservées aux rôles autorisés.
-- Les contrôles serveur et Policies restent l'autorité ; masquer un lien dans une vue ne remplace jamais leur vérification.
+- Le dashboard utilise les données filtrées par `Cooperative::visibleTo($user)` ; le périmètre d'affichage est donc déterminé côté serveur, pas par le menu.
+- Le menu back-office est partagé avec `super_admin`, mais les destinations sont conditionnées par le rôle et les vues métier s'appuient sur les Policies.
+- Le dashboard met maintenant en avant les commandes, la fiche de coopérative, la consultation des utilisateurs, l'inventaire et les factures lorsque la permission financière est accordée.
+- La liste des utilisateurs ne présente pas de bouton de création dans cette vue. Les formulaires d'actions sur une fiche utilisent des directives `@can` pour ne montrer que les opérations autorisées.
+- **Point d'autorisation à corriger :** `UserPolicy::resendInvitation` autorise actuellement un `cooperative_admin` à renvoyer l'invitation d'un compte `user` en attente. Cela ne correspond pas à la règle produit « pas de création ni d'invitation par cooperative_admin ».
 
-## 4. Fichiers modifiés
+## 5. Audit Super Admin
 
-- `resources/views/layouts/customer.blade.php`
-- `resources/views/customer/dashboard.blade.php`
-- `resources/views/layouts/user.blade.php` (nouveau)
-- `resources/views/user/dashboard.blade.php`
-- `resources/views/identity/profile/edit.blade.php`
-- `resources/views/orders/cooperative/index.blade.php`
-- `resources/views/orders/cooperative/show.blade.php`
+### Fichiers et parcours examinés
 
-## 5. Validation restante
+- `resources/views/super-admin/dashboard.blade.php`
+- `resources/views/layouts/admin.blade.php`
+- vues partagées `backoffice/cooperatives`, `backoffice/users`, `backoffice/products`, `backoffice/catalogs`, `backoffice/categories`, `backoffice/inventory`
+- vues de commandes, finance et notifications liées aux routes `backoffice.*`
+- `BackOfficeDashboardController`, `UserManagementController`, `UserPolicy` et groupes de routes `backoffice.*`
 
-Cette intervention a été faite via les fichiers de la branche GitHub. Les tests ne sont pas réputés exécutés.
+### Constats et état
 
-À vérifier localement :
-1. `php artisan optimize:clear`
-2. `php artisan view:cache`
-3. `php artisan view:clear`
-4. Parcours Customer : connexion, dashboard, boutique, panier, commandes/détail, profil/adresses, notifications, factures PDF.
-5. Parcours User : connexion, dashboard, boîte de commandes, détail, commencer préparation, marquer prête à l'envoi, stock, profil/photo/adresse, notifications et déconnexion.
-6. Vérifier sur largeur mobile (320–480 px), tablette et desktop.
-7. Exécuter les tests ciblés Orders, Identity profile, Notifications et la suite complète.
+- Le dashboard et les listes utilisent les coopératives retournées par `visibleTo($user)`, ce qui maintient le périmètre affecté au Super Admin.
+- Le dashboard distingue maintenant explicitement la supervision des coopératives affectées de la gestion de sa propre coopérative.
+- Les accès rapides donnent la priorité aux commandes, aux coopératives affectées, aux utilisateurs du périmètre, à l'inventaire et aux factures si autorisées.
+- Le menu commun reste acceptable pour limiter la duplication, mais les vues partagées doivent continuer à utiliser les Policies pour chaque action.
+- **Point d'autorisation à corriger :** `UserPolicy::create` est actuellement limité à `super_admin_root`. La règle produit attend que `super_admin` puisse également créer/inviter dans son périmètre, sans permettre à `cooperative_admin` de le faire.
 
-Les vues checkout, panier, authentification client, finance, storefront et les autres espaces administratifs ne sont pas déclarées auditées exhaustivement dans cette première passe.
+## 6. Modifications effectuées dans cet audit
+
+- `resources/views/notifications/index.blade.php` : sélection du layout dédiée au rôle `user` ; mise en page mobile du centre de notifications.
+- `resources/views/layouts/admin.blade.php` : navigation administrateur défilante horizontalement sur les écrans étroits, sans supprimer les destinations.
+- `resources/views/cooperative-admin/dashboard.blade.php` : accès rapides et libellés orientés gestion de sa coopérative.
+- `resources/views/super-admin/dashboard.blade.php` : accès rapides et libellés orientés supervision des coopératives affectées.
+
+Les améliorations Customer/User déjà présentes dans la première passe sont conservées.
+
+## 7. Règles métier et sécurité à préserver
+
+- Seul le rôle `customer` utilise le panier, le checkout, les adresses de livraison et l'historique d'achat.
+- `user` prépare les sous-commandes confirmées et les marque prêtes à l'envoi ; il ne confirme/refuse pas.
+- `cooperative_admin` agit uniquement sur sa coopérative et conserve la décision de confirmation/refus qui lui est attribuée.
+- `super_admin` agit uniquement sur ses coopératives affectées et intervient selon les délais métier prévus.
+- `super_admin_root` conserve le périmètre global.
+- Les vues ne remplacent jamais les middlewares, Policies, Gates et contrôles des services métier.
+
+## 8. Validation locale requise
+
+Aucun test Laravel ni rendu navigateur n'a été exécuté depuis cette intervention GitHub.
+
+Depuis Laragon, sur la branche `feature/Marketplace` :
+
+```bash
+git pull origin feature/Marketplace
+php artisan optimize:clear
+php artisan view:cache
+php artisan view:clear
+```
+
+Parcours à contrôler :
+1. Customer : connexion par `/customer/login`, dashboard, boutique, panier, commandes, détail par coopérative, profil, adresses, notifications, factures PDF et reçus.
+2. User : connexion par `/authentication/login`, dashboard, commandes, début/fin de préparation, stock, profil, adresse, notifications et déconnexion.
+3. Cooperative Admin : dashboard, fiche de coopérative, utilisateurs visibles, produits/catalogues, commandes à confirmer/refuser, inventaire, notifications et sécurité.
+4. Super Admin : dashboard, seules coopératives affectées, utilisateurs du périmètre, commandes et décisions administratives après délai, inventaire, finance, notifications et sécurité.
+5. Responsive : 320 px, 375 px, 768 px et desktop ; vérifier les tableaux, formulaires, menus, cloche, boutons et pagination.
+6. Tests ciblés : Customer profile/orders, User profile, Orders cooperative controller/policies, Notifications, UserManagement/UserPolicy, puis suite complète.
+
+### Correctif d'autorisation distinct à planifier
+
+Avant de considérer les espaces administratifs comme finalisés, corriger et couvrir par tests :
+- autoriser `super_admin` à créer et inviter des comptes selon son périmètre affecté ;
+- refuser à `cooperative_admin` la création et le renvoi d'invitations ;
+- conserver les contrôles d'accès sur les actions directes, pas seulement sur les boutons des vues.
