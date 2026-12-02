@@ -5835,3 +5835,50 @@ Les décisions antérieures non contredites restent applicables, notamment les r
 - **SALES-019 — limite maximale absolue par ligne de panier :** décision utilisateur : 100 unités maximum par ligne, tous produits, variantes et coopératives confondus. Contrôle serveur obligatoire pour ajout, modification, fusion et checkout ; limite commerciale spécifique inférieure ou égale à 100 ; indépendance vis-à-vis du stock. La valeur minimale et la précision/conversion des unités restent à préciser.
 - **Delivery — consolidation documentaire :** création de `docs/domains/marketplace/DELIVERY_V1_SPECIFICATION.md` à partir des décisions FR-005 à FR-009 et des décisions complémentaires de retour, preuves, anomalies, litiges et contestations. FR-014 sur la portée nationale/internationale du premier release reste ouvert.
 - Aucun code, migration, route, Policy ou middleware Delivery créé dans cette mise à jour documentaire.
+
+
+---
+# Addendum — Synchronisation des fonctionnalités V1 avec le code (2 décembre 2026)
+
+Ce cadrage fonctionnel conserve les décisions et réponses validées. Le présent addendum indique leur état d'implémentation connu ; il ne transforme pas une exigence approuvée en fonctionnalité livrée.
+
+## A. Parcours V1 actuellement raccordés
+
+| Parcours / capacité | État documenté | Réserve |
+|---|---|---|
+| Catalogue public, produits, variantes, images | Présent dans le code et raccordé au domaine Media | Recette complète à exécuter localement |
+| Achat direct depuis une fiche produit | Présent | Rejouer tests checkout |
+| Panier multi-coopératives | Présent : ajout, modification, suppression et vidage | Rejouer tests checkout |
+| Checkout et adresse | Présent : aperçu, sélection ou ajout d'adresse, confirmation | Snapshot et règles d'adresse à revalider par les tests locaux |
+| Commande globale / sous-commandes | Présent : ventilation par coopérative et historique | Les transitions doivent rester portées par les services métier |
+| Décision coopérative et substitution administrative | Présent : confirmation/refus, délais et motif pour intervention administrative | Les tests de sécurité et d'échéance doivent être relancés |
+| Réservation / préparation / livraison | Présent et raccordé entre Orders, Inventory et Delivery | Pas de preuve de recette navigateur dans cet addendum |
+| Factures et reçus COD | Présent : facture par sous-commande, PDF facture, reçus partiels et final, COD exact | Reçus PDF et fonctions de règlement aval non livrés |
+| Profils / adresses / notifications | Profil Customer, photo privée, carnet d'adresses et cloche de notifications présents | Les espaces cooperative_admin et user doivent être évalués selon leur audit dédié |
+| Interface responsive | CSS commun intégré aux principaux layouts | Validation visuelle 360/390/768/1024/1440 px encore à faire |
+
+## B. Règles de commande à appliquer aux écrans et tests
+
+1. Une commande globale peut contenir plusieurs sous-commandes coopératives.
+2. Une action d'annulation Root vise uniquement la sous-commande éligible affichée ; aucune annulation globale ne doit être proposée depuis le détail d'une sous-commande.
+3. Une décision Root de validation/refus est une décision métier avec acteur, date, motif et historique, pas une modification libre d'un champ status.
+4. Les opérations physiques et financières sont déclenchées par les services des domaines propriétaires : réservation/libération de stock, mission Delivery, consommation de stock et encaissement COD.
+5. Le statut parent est agrégé à partir des sous-commandes ; il ne doit pas être forcé indépendamment.
+6. Une intervention Root de livraison est exceptionnelle : mission existante, motif obligatoire, montant COD exact et idempotence.
+7. Les retours sont reportés en V2 ; aucune action RETURNED ne doit être activée dans le parcours V1.
+
+## C. Fonctionnalités explicitement hors V1 / reportées
+
+- Retours, refus à la livraison avec workflow de retour et remboursements : V2.
+- Propositions de réduction/remplacement de lignes et décision client : V2.
+- Sessions web client avec révocation individuelle depuis l'espace Customer : V2.
+- Préférences de notifications : V2.
+- Connecteurs/API transporteurs et automatisations avancées : après le circuit V1 manuel/standard.
+- Contrats de commissions, transferts transporteur, reversements coopératives et rapprochements Finance : non livrés à ce stade ; ne pas les annoncer comme disponibles.
+- PDF des reçus COD et gestion avancée des moyens de paiement : à distinguer des factures PDF et reçus COD actuellement présents.
+
+## D. Référence de suivi et statut des tests
+
+Le registre technique consolidé est docs/IMPLEMENTATION_STATUS_2026-12-02.md. Les spécifications propres à Orders, Sales, Inventory, Delivery et Finance restent complémentaires et précisent les règles de chaque domaine.
+
+Les tests et Pint ne sont pas réputés exécutés par le présent addendum. Les résultats historiques communiqués dans les sections précédentes doivent être lus avec leur date et leur périmètre ; ils ne remplacent pas une exécution après les derniers commits. Aucune fusion vers main n'est déclarée.
