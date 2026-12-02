@@ -26,14 +26,30 @@ final class DeliveryMissionService
             $locked = DeliveryMission::query()->whereKey($mission->getKey())->lockForUpdate()->firstOrFail();
             $this->authorizeCarrier($locked, $actorUserId);
 
+            $expected = $this->amountInMinorUnits((string) $locked->cod_expected_amount);
+            $collected = $this->amountInMinorUnits($collectedAmount);
+
+            // A previous request may have committed the delivery transition before
+            // a downstream Finance listener failed. Allow the same exact amount to
+            // replay the idempotent COD receipt issuance event without duplicating
+            // shipment history or changing the delivered mission.
+            if ($locked->status === 'delivered') {
+                $alreadyCollected = $this->amountInMinorUnits((string) $locked->cod_collected_amount);
+
+                if ($collected !== $expected || $collected !== $alreadyCollected) {
+                    throw ValidationException::withMessages([
+                        'collected_amount' => ['Cette mission est déjà livrée avec un montant COD définitif.'],
+                    ]);
+                }
+
+                return $locked->refresh();
+            }
+
             if ($locked->status !== 'picking') {
                 throw ValidationException::withMessages([
                     'mission' => ['La mission doit être prise en charge avant sa livraison.'],
                 ]);
             }
-
-            $expected = $this->amountInMinorUnits((string) $locked->cod_expected_amount);
-            $collected = $this->amountInMinorUnits($collectedAmount);
 
             if ($collected !== $expected) {
                 throw ValidationException::withMessages([
