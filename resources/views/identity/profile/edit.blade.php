@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(auth()->user()->hasRole('user') ? 'layouts.user' : 'layouts.admin')
 @section('title', 'Mon profil')
 @section('content')
 <div class="page-header"><div><h1>Mon profil</h1><p class="muted">Gérez votre photo, vos informations personnelles et votre adresse personnelle.</p></div></div>
