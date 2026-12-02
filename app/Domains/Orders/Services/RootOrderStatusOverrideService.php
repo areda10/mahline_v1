@@ -41,6 +41,15 @@ final class RootOrderStatusOverrideService
                 throw ValidationException::withMessages(['status' => ['Une commande sans sous-commande ne peut pas être annulée par ce workflow.']]);
             }
 
+            if (! $suborders->contains(static fn (CooperativeOrder $suborder): bool => in_array($suborder->status, [
+                CooperativeOrderStatus::AWAITING_COOPERATIVE,
+                CooperativeOrderStatus::CONFIRMED,
+                CooperativeOrderStatus::PREPARING,
+                CooperativeOrderStatus::READY_FOR_SHIPMENT,
+            ], true))) {
+                throw ValidationException::withMessages(['status' => ['Aucune sous-commande ne peut encore être annulée dans cette commande.']]);
+            }
+
             foreach ($suborders as $suborder) {
                 if (in_array($suborder->status, [CooperativeOrderStatus::SHIPPED, CooperativeOrderStatus::DELIVERED, CooperativeOrderStatus::RETURNED], true)) {
                     throw ValidationException::withMessages(['status' => ['Annulation globale impossible : une sous-commande est déjà prise en charge, livrée ou en retour.']]);
