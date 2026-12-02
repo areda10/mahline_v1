@@ -6,6 +6,7 @@ namespace App\Domains\Localization\Services;
 
 use App\Core\Foundation\Services\BaseService;
 use App\Domains\Localization\Contracts\CheckoutAddressReader;
+use App\Domains\Localization\Contracts\CustomerCheckoutAddressListReader;
 use App\Domains\Localization\DTOs\CheckoutAddressSnapshot;
 use App\Domains\Localization\Models\Address;
 use Illuminate\Validation\ValidationException;
