@@ -30,3 +30,10 @@ Les pages Customer de commandes, profil, notifications, sécurité, factures et 
 - Modifications de présentation uniquement; aucune règle métier ni route modifiée.
 - Tests PHPUnit, Pint, compilation Vite et vérification visuelle réelle sur navigateur non exécutés depuis cet environnement.
 - À contrôler localement à 360, 390, 768, 1024 et 1440 px, en particulier les pages de profil/adresses, commande détaillée, factures et reçus.
+
+## Correction complémentaire — action de facture mobile
+
+- Le lien « Consulter la facture » est maintenant contraint à la largeur disponible dans la carte mobile (`box-sizing`, `min-width: 0`, `max-width: 100%`).
+- Le libellé peut revenir à la ligne (`white-space: normal`, `overflow-wrap: anywhere`) afin d'éviter sa coupure et le débordement horizontal.
+- Correction du 2026-12-02 : commit `ff3da29407d351d77b186f5d0beb1df30d3ec863`.
+- Validation visuelle sur navigateur et tests locaux : à effectuer après récupération du commit.
