@@ -8,7 +8,6 @@ use App\Domains\Orders\Contracts\ConfirmedCooperativeOrderInvoiceSnapshotReader;
 use App\Domains\Orders\Enums\OrderItemStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\OrderItem;
-use Illuminate\Support\LazyCollection;
 
 final class ConfirmedCooperativeOrderInvoiceSnapshotQueryService implements ConfirmedCooperativeOrderInvoiceSnapshotReader
 {
