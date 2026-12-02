@@ -22,7 +22,7 @@ final class OrdersServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(OrderSafetyHoldManager::class, OrderSafetyHoldService::class);
-        $this->app->bind(OrderCheckoutCreator::class, OrderCheckoutService::class);
+        $this->app->bind(OrderCheckoutCreator::class, OrderCheckoutService::class);\n        $this->app->bind(ConfirmedCooperativeOrderInvoiceSnapshotReader::class, ConfirmedCooperativeOrderInvoiceSnapshotQueryService::class);
         $this->app->bind(OrderDeliveryStatusUpdater::class, OrderDeliveryStatusUpdateService::class);
         $this->app->bind(OrderDeliveryDetailsReader::class, OrderDeliveryDetailsQueryService::class);
     }
