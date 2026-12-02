@@ -202,6 +202,29 @@
         main details>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;color:#176b57;font-weight:650;cursor:pointer}
         main details[open]>summary{margin-bottom:12px}
         main .pagination-wrap,main .pagination{margin-top:18px}
+        main .total-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #edf2ee}
+        main .total-row:last-child{border-bottom:0}
+        main .total-row>*{min-width:0}
+        main .order-heading{align-items:center}
+        main .order-heading>div{min-width:0}
+        main .order-progress{max-width:100%}
+        main form:has(> .form-field){display:grid;gap:12px}
+        main form:has(> .form-field) .form-field{display:grid;gap:6px}
+        main form:has(> .form-field) button{justify-self:start}
+        main .address-card form{margin-top:10px}
+        main .address-card form button{max-width:100%}
+        main .customer-profile-summary strong{display:inline-block;margin-bottom:3px;color:#63776c;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+        main .customer-welcome{padding:clamp(20px,3vw,32px)}
+        main .customer-welcome h1{margin-bottom:9px}
+        main .customer-welcome .button{flex:0 0 auto}
+        @media(max-width:520px){
+          main .total-row{align-items:flex-start;gap:8px}
+          main .order-heading{align-items:flex-start}
+          main form:has(> .form-field) button{justify-self:stretch;width:100%}
+          main .customer-welcome{align-items:stretch}
+          main .customer-welcome .button{width:100%}
+        }
+
         @media(min-width:1024px){.customer-header-inner{display:flex;align-items:center;flex-wrap:wrap}.customer-header-actions{order:2}.customer-nav{order:3}}
         @media(max-width:768px){
           .customer-header-inner{width:calc(100% - 28px);display:flex;align-items:center;flex-wrap:wrap}
