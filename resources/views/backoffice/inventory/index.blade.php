@@ -246,8 +246,13 @@
                                 @endforeach
                             </select>
                         @else
-                            <label>Identifiant ULID du produit ou de la variante</label>
-                            <input name="stockable_id" type="text" minlength="26" maxlength="26" required>
+                            <label>Produit ou variante</label>
+                            <select name="stockable_id" required>
+                                <option value="">Sélectionner un produit ou une variante</option>
+                                @foreach(($inventoryOptionsByCooperative[$cooperativeId] ?? []) as $option)
+                                    <option value="{{ $option['id'] }}">{{ $option['label'] }} · {{ $option['unit_code'] }}</option>
+                                @endforeach
+                            </select>
                         @endif
                         <label>Quantité reçue</label>
                         <input name="quantity" type="text" inputmode="decimal" required>
