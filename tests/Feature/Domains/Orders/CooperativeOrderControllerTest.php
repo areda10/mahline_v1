@@ -472,6 +472,10 @@ final class CooperativeOrderControllerTest extends TestCase
             'cooperative_id' => $cooperative->getKey(),
         ]);
         app(CooperativeOrderResponseService::class)->confirmByCooperative($suborder, $cooperativeAdmin);
+        $this->assertDatabaseHas('inventory_reservations', [
+            'cooperative_order_id' => $suborder->getKey(),
+            'status' => 'active',
+        ]);
 
         $suborder->forceFill([
             'status' => CooperativeOrderStatus::READY_FOR_SHIPMENT,
