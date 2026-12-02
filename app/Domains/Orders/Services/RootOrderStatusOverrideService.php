@@ -75,8 +75,9 @@ final class RootOrderStatusOverrideService
                 CooperativeOrderStatus::CONFIRMED,
                 CooperativeOrderStatus::REFUSED,
                 CooperativeOrderStatus::EXPIRED => [CooperativeOrderStatus::AWAITING_COOPERATIVE],
-                CooperativeOrderStatus::PREPARING => [CooperativeOrderStatus::CONFIRMED],
-                CooperativeOrderStatus::READY_FOR_SHIPMENT => [CooperativeOrderStatus::PREPARING],
+                // Fulfillment transitions must use CooperativeOrderFulfillmentService.
+                CooperativeOrderStatus::PREPARING,
+                CooperativeOrderStatus::READY_FOR_SHIPMENT => [],
                 CooperativeOrderStatus::CANCELLED => [
                     CooperativeOrderStatus::AWAITING_COOPERATIVE,
                     CooperativeOrderStatus::CONFIRMED,
