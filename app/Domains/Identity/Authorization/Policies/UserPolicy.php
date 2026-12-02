@@ -176,7 +176,7 @@ final class UserPolicy extends BasePolicy
             || (
                 $actor->hasRole(self::ROLE_SUPER_ADMIN)
                 && $target->status === UserStatus::Pending
-                && $this->targetHasActiveRole($target, 'user')
+                && $this->targetHasAnyActiveRole($target, ['user', self::ROLE_COOPERATIVE_ADMIN])
                 && $this->canAccessUser($actor, $target)
             );
     }
