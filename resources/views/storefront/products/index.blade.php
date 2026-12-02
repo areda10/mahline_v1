@@ -107,7 +107,7 @@
                     @if ($product->activeVariants->isEmpty())
                         @auth
                             @if (auth()->user()->hasRole('customer'))
-                                <button type="button" class="shop-button shop-button-secondary" data-add-cart data-product-id="{{ $product->getKey() }}" style="width:100%;margin-top:8px">Ajouter au panier</button>
+                                <button type="button" class="shop-button shop-button-secondary" data-add-cart data-product-id="{{ $product->getKey() }}" data-cart-url="{{ route('sales.cart.show', [], false) }}" data-cart-store-url="{{ route('sales.cart.items.store', [], false) }}" style="width:100%;margin-top:8px">Ajouter au panier</button>
                                 <form method="POST" action="{{ route('sales.cart.checkout.direct.start') }}" style="margin-top:8px">
                                     @csrf
                                     <input type="hidden" name="product_id" value="{{ $product->getKey() }}">
@@ -118,7 +118,7 @@
                                 <span class="shop-muted" style="display:block;margin-top:8px;font-size:11px">Achat réservé à l’espace client.</span>
                             @endif
                         @else
-                            <button type="button" class="shop-button shop-button-secondary" data-add-cart data-product-id="{{ $product->getKey() }}" style="width:100%;margin-top:8px">Ajouter au panier</button>
+                            <button type="button" class="shop-button shop-button-secondary" data-add-cart data-product-id="{{ $product->getKey() }}" data-cart-url="{{ route('sales.cart.show', [], false) }}" data-cart-store-url="{{ route('sales.cart.items.store', [], false) }}" style="width:100%;margin-top:8px">Ajouter au panier</button>
                         @endauth
                     @else
                         <a href="{{ route('storefront.products.show', $product) }}" class="shop-button shop-button-secondary" style="width:100%;margin-top:8px">Choisir une variante</a>
@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             try {
-                const cartResponse = await fetch(@js(route('sales.cart.show', [], false)), {
+                const cartResponse = await fetch(button.dataset.cartUrl, {
                     headers: {'Accept': 'application/json'},
                     credentials: 'same-origin'
                 });
@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error(cartPayload.message || 'Impossible d’accéder au panier.');
                 }
 
-                const response = await fetch(@js(route('sales.cart.items.store', [], false)), {
+                const response = await fetch(button.dataset.cartStoreUrl, {
                     method: 'POST',
                     headers: {
                         'Accept': 'application/json',
