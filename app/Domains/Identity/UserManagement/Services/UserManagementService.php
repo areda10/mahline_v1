@@ -247,15 +247,21 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             throw new DomainException('The super admin root role cannot be assigned through user management.');
         }
 
+        // Resolve existence/active state before applying the actor's role whitelist,
+        // so callers receive the domain-specific unknown/inactive role errors.
+        $role = $this->findRole($roleSlug);
+
         $allowedRoleSlugs = $isRoot
             ? [self::ROLE_SUPER_ADMIN, self::ROLE_COOPERATIVE_ADMIN, self::ROLE_USER]
             : [self::ROLE_COOPERATIVE_ADMIN, self::ROLE_USER];
 
         if (! in_array($roleSlug, $allowedRoleSlugs, true)) {
-            throw new DomainException('The actor cannot create an account with the requested role.');
+            throw new DomainException(
+                $isSuperAdmin
+                    ? 'Only the super admin root can create another super admin.'
+                    : 'The actor cannot create an account with the requested role.',
+            );
         }
-
-        $role = $this->findRole($roleSlug);
 
         if ($roleSlug === self::ROLE_SUPER_ADMIN) {
             $attributes['cooperative_id'] = null;
