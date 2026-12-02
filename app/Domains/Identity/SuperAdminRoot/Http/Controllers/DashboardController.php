@@ -171,6 +171,16 @@ final class DashboardController
             ->latest('created_at')
             ->paginate(15, ['*'], 'pending_page');
 
+        // Active suborders still expected to progress toward delivery; closed outcomes are excluded.
+        $followupStatuses = [CooperativeOrderStatus::AWAITING_COOPERATIVE, CooperativeOrderStatus::CONFIRMED, CooperativeOrderStatus::PREPARING, CooperativeOrderStatus::READY_FOR_SHIPMENT, CooperativeOrderStatus::SHIPPED];
+        $followupSubordersQuery = CooperativeOrder::query()->with(['cooperative', 'order.customer', 'deliveryMission.carrier', 'deliveryMission.events'])->whereIn('status', $followupStatuses)->latest('created_at');
+        $followupSubordersTotal = (clone $followupSubordersQuery)->count();
+        $followupSuborders = $followupSubordersQuery->paginate(15, ['*'], 'followup_suborders_page')->withQueryString();
+        $followupOrders = Order::query()
+            ->with(['cooperativeOrders' => fn ($query) => $query->whereIn('status', $followupStatuses)->with('cooperative')->orderBy('created_at')])
+            ->whereHas('cooperativeOrders', fn ($query) => $query->whereIn('status', $followupStatuses))
+            ->latest('created_at')->paginate(10, ['*'], 'followup_orders_page')->withQueryString();
+
         $popularItems = OrderItem::query()
             ->whereHas('cooperativeOrder')
             ->get(['product_snapshot', 'quantity', 'unit', 'status'])
@@ -208,6 +218,9 @@ final class DashboardController
             'deliveredTotal' => $suborders->where('status', CooperativeOrderStatus::DELIVERED)->count(),
             'cooperativeOrderStats' => $cooperativeOrderStats,
             'pendingCooperativeOrders' => $pendingCooperativeOrders,
+            'followupSuborders' => $followupSuborders,
+            'followupSubordersTotal' => $followupSubordersTotal,
+            'followupOrders' => $followupOrders,
             'pendingCooperativeOrdersTotal' => CooperativeOrder::query()
                 ->where('status', CooperativeOrderStatus::AWAITING_COOPERATIVE)
                 ->count(),
