@@ -68,16 +68,16 @@
                     @endif
                 </td>
                 <td>{{ $line->quantity }} {{ $line->unit }}</td>
-                <td class="num">{{ number_format((float) $line->unit_price, 2, ',', ' ') }} {{ $invoice->currency }}</td>
-                <td class="num">{{ number_format((float) $line->line_total, 2, ',', ' ') }} {{ $invoice->currency }}</td>
+                <td class="num">{{ mahline_money($line->unit_price, $invoice->currency) }}</td>
+                <td class="num">{{ mahline_money($line->line_total, $invoice->currency) }}</td>
             </tr>
         @endforeach
         </tbody>
     </table>
     <table class="totals">
-        <tr><td>Total articles</td><td class="num">{{ number_format((float) $invoice->items_subtotal, 2, ',', ' ') }} {{ $invoice->currency }}</td></tr>
-        <tr><td>Livraison</td><td class="num">{{ number_format((float) $invoice->delivery_fee, 2, ',', ' ') }} {{ $invoice->currency }}</td></tr>
-        <tr class="grand"><td>Total à payer</td><td class="num">{{ number_format((float) $invoice->grand_total, 2, ',', ' ') }} {{ $invoice->currency }}</td></tr>
+        <tr><td>Total articles</td><td class="num">{{ mahline_money($invoice->items_subtotal, $invoice->currency) }}</td></tr>
+        <tr><td>Livraison</td><td class="num">{{ mahline_money($invoice->delivery_fee, $invoice->currency) }}</td></tr>
+        <tr class="grand"><td>Total à payer</td><td class="num">{{ mahline_money($invoice->grand_total, $invoice->currency) }}</td></tr>
     </table>
     <footer>Document généré automatiquement par MAHLINE. Les montants et désignations reproduisent l’instantané enregistré lors de l’émission.</footer>
 </body>
