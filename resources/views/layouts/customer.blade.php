@@ -92,6 +92,51 @@
             select, textarea { padding-inline: 10px; }
         }
     </style>
+
+    <style>
+        /* Customer workspace: clearer hierarchy and touch-friendly mobile navigation. */
+        :root{color-scheme:light}
+        *{box-sizing:border-box}
+        body{background:#f4f7f5;color:#20332d}
+        header{box-shadow:0 3px 14px rgba(13,45,36,.12);gap:12px}
+        .customer-header-actions{align-items:center;gap:14px}
+        .customer-header-actions nav{gap:5px 8px}
+        .customer-header-actions nav>a{padding:9px 10px;border-radius:8px;font-size:14px}
+        .customer-header-actions nav>a:hover{background:rgba(255,255,255,.12);text-decoration:none}
+        main{width:min(calc(100% - 32px),1120px);margin:28px auto 48px}
+        .card{border-radius:14px;box-shadow:0 3px 12px rgba(20,55,43,.035)}
+        .customer-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:linear-gradient(120deg,#153d34,#23634f);color:#fff;border:0}
+        .customer-welcome h1{color:#fff;margin:0 0 8px}
+        .customer-welcome p{color:#e0eee7;margin:0}
+        .customer-welcome .button{background:#fff;color:#15513f;border-color:#fff}
+        .customer-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+        .customer-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+        .customer-quick-card{display:flex;flex-direction:column;gap:8px;padding:17px;border:1px solid #e1e9e4;border-radius:11px;background:#fff}
+        .customer-quick-card strong{color:#153d34}
+        .customer-quick-card p{margin:0;color:#65736e;font-size:14px;line-height:1.45}
+        .customer-profile-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+        .customer-profile-summary p{margin:0;padding:12px;border-radius:9px;background:#f7faf8;overflow-wrap:anywhere}
+        .customer-header-actions nav form{display:inline-flex}
+        .customer-header-actions nav button{min-height:40px}
+        @media(max-width:768px){
+            header{align-items:center}
+            .customer-header-actions{display:flex;flex-wrap:wrap;justify-content:space-between;width:100%;gap:8px}
+            .customer-header-actions nav{display:flex;flex-wrap:nowrap;overflow-x:auto;width:100%;padding:3px 0 7px;gap:5px;-webkit-overflow-scrolling:touch}
+            .customer-header-actions nav>a,.customer-header-actions nav button{white-space:nowrap;font-size:13px}
+            main{width:calc(100% - 24px);margin:18px auto 32px;padding:0}
+        }
+        @media(max-width:480px){
+            header{padding:12px}
+            .customer-header-actions{gap:7px}
+            .customer-header-actions nav{margin-inline:-2px}
+            .customer-header-actions nav>a{padding:9px 8px}
+            main{width:calc(100% - 20px)}
+            .customer-welcome{padding:17px}
+            .card{padding:15px}
+            .customer-quick-grid{grid-template-columns:minmax(0,1fr)}
+        }
+    </style>
+
     @stack('styles')
 </head>
 <body>
