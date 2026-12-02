@@ -255,3 +255,8 @@ Tous les développements doivent respecter les conventions et l'architecture dé
 ## Audit documentaire exhaustif
 
 - [Audit des 129 fichiers Markdown — classement, contradictions et actions](docs/audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md).
+
+
+## Audits récents
+
+- Audit des écrans et navigation par rôle (super_admin, cooperative_admin, user, customer) : [ROLE_SCREENS_NAVIGATION_AUDIT_2026-12-02.md](docs/audits/ROLE_SCREENS_NAVIGATION_AUDIT_2026-12-02.md).
