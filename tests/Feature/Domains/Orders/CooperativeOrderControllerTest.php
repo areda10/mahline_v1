@@ -562,6 +562,7 @@ final class CooperativeOrderControllerTest extends TestCase
             ->get(route('root.backoffice.orders.cooperative.show', $suborder))
             ->assertOk()
             ->assertSeeInOrder(['Intervention administrative', 'Confirmer administrativement', 'Intervention Root — sous-commande'])
+            ->assertSee('Valider la sous-commande et réserver le stock')
             ->assertSee('Annuler cette sous-commande')
             ->assertDontSee('Annuler toute la commande')
             ->assertDontSee('Intervention Root — commande principale');
