@@ -130,7 +130,7 @@ final class FinanceDocumentAccessTest extends TestCase
             'cooperative_order_id' => (string) Str::ulid(),
             'cooperative_id' => (string) $cooperative->getKey(),
             'customer_id' => (string) $customer->getKey(),
-            'number' => 'FAC-'.now()->format('Y').'-'.str_pad((string) random_int(1, 999999), 6, '0', STR_PAD_LEFT),
+            'number' => 'FAC-'.now()->format('Y').'-'.substr((string) Str::ulid(), -6),
             'currency' => 'MAD',
             'status' => 'issued',
             'items_subtotal' => '100.00',
