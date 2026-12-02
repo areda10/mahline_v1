@@ -22,7 +22,6 @@ final class InvoiceReconciliationService
             ->whereNotNull('confirmed_at')
             ->whereHas('order', static fn ($query) => $query->where('customer_id', (string) $customer->getKey()))
             ->with(['order.customer', 'cooperative', 'items'])
-            ->orderBy('confirmed_at')
             ->orderBy('id')
             ->chunkById(100, function ($suborders): void {
                 foreach ($suborders as $suborder) {
