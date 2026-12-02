@@ -6,6 +6,7 @@
     <div class="page-header">
         <div>
             <h1>Bonjour {{ $user->first_name ?: 'et bienvenue' }} 👋</h1>
+            <p class="muted">Votre espace personnel MAHLINE</p>
             <p class="muted">Retrouvez ici les tâches de votre coopérative et les outils nécessaires à votre journée.</p>
         </div>
         <a class="button" href="{{ route('backoffice.orders.cooperative.index') }}">Voir les commandes</a>
