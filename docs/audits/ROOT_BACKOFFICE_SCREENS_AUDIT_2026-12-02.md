@@ -72,3 +72,12 @@ Les transitions Root vers préparation, prêt à l'envoi, livraison exceptionnel
 ## Mise à jour documentaire — 2 décembre 2026
 
 L'état d'implémentation a évolué depuis la rédaction de cet audit. Pour distinguer les fonctions présentes, les limites V1/V2 et les validations locales restantes, consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../IMPLEMENTATION_STATUS_2026-12-02.md). Les constats datés restent historiques lorsqu'ils décrivent explicitement une révision antérieure.
+
+
+## Correctif des compteurs du tableau Commandes — 2 décembre 2026
+
+Sur `/root/back-office/dashboard/orders`, le compteur global « Commandes clients » provient désormais directement du nombre d'enregistrements parent `orders` non supprimés logiquement (`Order::query()->count()`), au lieu d'être déduit des `cooperative_orders`. Cela évite de confondre commande client et sous-commande, et inclut chaque commande principale une seule fois. Le compteur global des sous-commandes reste un `count()` des sous-commandes actives.
+
+Dans le tableau par coopérative, « Commandes principales reçues (distinctes) » est le nombre d'identifiants parent distincts associés à cette coopérative ; « Sous-commandes reçues (total exact) » est le nombre exact de lignes de sous-commandes reçues. Les libellés expliquent cette distinction dans l'interface.
+
+Validation locale à exécuter : `php artisan test` et vérifier le tableau avec une commande client comportant 2+ coopératives : elle doit ajouter 1 à « Commandes clients », le nombre de sous-commandes à « Sous-commandes coopératives », et 1 commande principale dans chaque ligne coopérative concernée.
