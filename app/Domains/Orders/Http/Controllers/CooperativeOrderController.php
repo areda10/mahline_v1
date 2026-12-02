@@ -21,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 final class CooperativeOrderController
@@ -294,9 +295,15 @@ final class CooperativeOrderController
             return back()->with('success', 'Livraison confirmée après vérification auprès du transporteur ; encaissement COD transmis à Finance.');
         }
 
-        $this->rootStatusOverride->updateSuborder($suborder, $request->user(), $targetStatus, $data['reason']);
+        if ($targetStatus === CooperativeOrderStatus::CANCELLED) {
+            $this->rootStatusOverride->updateSuborder($suborder, $request->user(), $targetStatus, $data['reason']);
 
-        return back()->with('success', 'Le statut de la sous-commande a été modifié par Root.');
+            return back()->with('success', 'La sous-commande a été annulée via le workflow de sécurité Root.');
+        }
+
+        throw ValidationException::withMessages([
+            'status' => ['Cette transition n’est pas disponible pour Root en V1. Utilisez le workflow métier autorisé ou attendez la V2 pour les retours et le pilotage direct de l’expédition.'],
+        ]);
     }
 
     private function visibleSuborders(User $actor): Builder
