@@ -895,16 +895,13 @@ final class UserManagementServiceTest extends TestCase
         ]);
     }
 
-    public function test_super_admin_cannot_create_cooperative_admin_accounts(): void
+    public function test_super_admin_can_create_cooperative_admin_in_assigned_cooperative(): void
     {
         $superAdmin = $this->createUserWithRole('super_admin');
         $cooperative = $this->createCooperative();
         $superAdmin->cooperatives()->attach($cooperative->getKey());
 
-        $this->expectException(\DomainException::class);
-        $this->expectExceptionMessage('Only the super admin root or a super admin can create users.');
-
-        $this->service->createUser(
+        $created = $this->service->createUser(
             $superAdmin,
             [
                 'first_name' => 'Cooperative',
@@ -915,6 +912,9 @@ final class UserManagementServiceTest extends TestCase
             ],
             'cooperative_admin',
         );
+
+        self::assertSame($cooperative->getKey(), $created->cooperative_id);
+        self::assertTrue($created->hasRole('cooperative_admin'));
     }
 
     public function test_root_can_create_multiple_cooperative_admins_in_same_cooperative(): void
