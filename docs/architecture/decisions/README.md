@@ -58,3 +58,13 @@ En conséquence :
 - Création du registre canonique V1.
 - Détection et documentation de la collision entre les identifiants historiques du framework et ceux des décisions V1.
 - ADR-001 à ADR-008 laissés en état « source à retrouver » ; aucune reconstruction spéculative.
+
+
+
+## Revue du registre — 2 décembre 2026
+
+- Les ADR-009 à ADR-021 restent des décisions d'architecture acceptées ; elles ne prouvent pas que chaque exigence est entièrement implémentée.
+- ADR-021 demeure la décision structurante courante : monolithe modulaire hybride à contrats explicites, base partagée et ownership par domaine.
+- Les ADR-001 à ADR-008 restent « source à retrouver » dans cette série canonique ; ne pas les reconstruire à partir de l'archive framework docs/framework/ADR.md.
+- Le dépôt ne dispose pas d'une CI exigée pour les contrôles de cette passe ; la validation locale reste la procédure courante communiquée par le propriétaire.
+- Pour les statuts d'implémentation, consulter docs/IMPLEMENTATION_STATUS_2026-12-02.md ; les ADR restent normatifs pour les décisions, non pour l'état de livraison.
