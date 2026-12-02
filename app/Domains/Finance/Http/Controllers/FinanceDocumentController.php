@@ -18,7 +18,7 @@ final class FinanceDocumentController
     public function invoices(Request $request, InvoiceReconciliationService $reconciliation): View
     {
         if ($request->user()->hasRole('customer')) {
-            $reconciliation->reconcileCustomer($request->user());
+            $reconciliation->reconcileCustomer((string) $request->user()->getKey());
         }
 
         $query = $this->scopeInvoices(Invoice::query(), $request->user());
