@@ -1006,6 +1006,50 @@ final class UserManagementControllerTest extends TestCase
         ]);
     }
 
+    public function test_root_can_archive_and_restore_every_managed_role_including_customer(): void
+    {
+        $root = $this->actor('super_admin_root', [
+            'users.archive',
+            'users.restore',
+        ]);
+
+        foreach (['super_admin', 'cooperative_admin', 'user', 'customer'] as $roleSlug) {
+            $target = User::factory()->create([
+                'status' => UserStatus::Active,
+                'email_verified_at' => now()->subDay(),
+                'cooperative_id' => null,
+            ]);
+            $target->roles()->attach($this->ensureRole($roleSlug)->getKey());
+
+            $destination = $roleSlug === 'customer'
+                ? route('root.backoffice.users.index')
+                : route('root.backoffice.users.show', $target);
+
+            $this->actingAs($root)
+                ->patch(route('root.backoffice.users.archive', $target))
+                ->assertRedirect($destination)
+                ->assertSessionHas('success');
+
+            $this->assertSame(UserStatus::Archived, $target->fresh()->status);
+
+            $this->actingAs($root)
+                ->patch(route('root.backoffice.users.restore', $target))
+                ->assertRedirect($destination)
+                ->assertSessionHas('success');
+
+            $expectedRestoredStatus = $roleSlug === 'customer'
+                ? UserStatus::Inactive
+                : UserStatus::Pending;
+
+            $this->assertSame($expectedRestoredStatus, $target->fresh()->status);
+            $this->assertDatabaseHas('audit_events', [
+                'event_key' => 'identity.user.status_changed',
+                'actor_id' => $root->getKey(),
+                'subject_id' => $target->getKey(),
+            ]);
+        }
+    }
+
     public function test_root_cannot_activate_and_verify_its_own_account(): void
     {
         $root = $this->actor('super_admin_root', ['users.activate']);
