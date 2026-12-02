@@ -82,8 +82,8 @@
     @else
         <p class="muted">Aucune mission Delivery n’est encore liée à cette sous-commande.</p>
         @if(in_array($suborder->status, [
-            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT,
-            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::SHIPPED,
+            \App\Domains\Orders\Enums\CooperativeOrderStatus::READY_FOR_SHIPMENT,
+            \App\Domains\Orders\Enums\CooperativeOrderStatus::SHIPPED,
         ], true))
             <p class="muted">Attention : le statut Orders indique une expédition, mais la mission Delivery est absente. Ne confirmez pas une livraison sans mission.</p>
         @endif
@@ -94,15 +94,15 @@
 @if($isRoot && $suborder->order)
 @php
     $globalCancellationAllowed = $suborder->order->cooperativeOrders->contains(fn ($child) => in_array($child->status, [
-            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::AWAITING_COOPERATIVE,
-            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::CONFIRMED,
-            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::PREPARING,
-            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT,
+            \App\Domains\Orders\Enums\CooperativeOrderStatus::AWAITING_COOPERATIVE,
+            \App\Domains\Orders\Enums\CooperativeOrderStatus::CONFIRMED,
+            \App\Domains\Orders\Enums\CooperativeOrderStatus::PREPARING,
+            \App\Domains\Orders\Enums\CooperativeOrderStatus::READY_FOR_SHIPMENT,
         ], true))
         && $suborder->order->cooperativeOrders->every(fn ($child) => !in_array($child->status, [
-            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::SHIPPED,
-            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::DELIVERED,
-            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::RETURNED,
+            \App\Domains\Orders\Enums\CooperativeOrderStatus::SHIPPED,
+            \App\Domains\Orders\Enums\CooperativeOrderStatus::DELIVERED,
+            \App\Domains\Orders\Enums\CooperativeOrderStatus::RETURNED,
         ], true));
 @endphp
 <div class="card">
@@ -112,7 +112,7 @@
         <form method="POST" action="{{ route('root.backoffice.orders.cooperative.order-status', $suborder) }}" class="form-grid">
             @csrf
             @method('PATCH')
-            <input type="hidden" name="status" value="{{ \\App\\Domains\\Orders\\Enums\\OrderStatus::CANCELLED->value }}">
+            <input type="hidden" name="status" value="{{ \App\Domains\Orders\Enums\OrderStatus::CANCELLED->value }}">
             <label>Motif obligatoire de l’annulation
                 <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
             </label>
@@ -125,32 +125,32 @@
 <div class="card">
     <h2>Intervention Root — sous-commande</h2>
     <p class="muted">Les actions passent par les services métier Orders, Delivery et Inventory. Les statuts ne peuvent pas être forcés arbitrairement.</p>
-    @if($suborder->status === \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::CONFIRMED)
+    @if($suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::CONFIRMED)
         <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
             @csrf
             @method('PATCH')
-            <input type="hidden" name="status" value="{{ \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::PREPARING->value }}">
+            <input type="hidden" name="status" value="{{ \App\Domains\Orders\Enums\CooperativeOrderStatus::PREPARING->value }}">
             <label>Motif de démarrage de préparation
                 <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
             </label>
             <button class="button" type="submit">Commencer la préparation</button>
         </form>
-    @elseif($suborder->status === \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::PREPARING)
+    @elseif($suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::PREPARING)
         <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
             @csrf
             @method('PATCH')
-            <input type="hidden" name="status" value="{{ \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT->value }}">
+            <input type="hidden" name="status" value="{{ \App\Domains\Orders\Enums\CooperativeOrderStatus::READY_FOR_SHIPMENT->value }}">
             <label>Motif de validation de préparation
                 <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
             </label>
             <button class="button" type="submit">Marquer comme prête à l’envoi</button>
         </form>
-    @elseif(in_array($suborder->status, [\\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT, \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::SHIPPED], true) && $deliveryMission !== null)
+    @elseif(in_array($suborder->status, [\App\Domains\Orders\Enums\CooperativeOrderStatus::READY_FOR_SHIPMENT, \App\Domains\Orders\Enums\CooperativeOrderStatus::SHIPPED], true) && $deliveryMission !== null)
         <p class="muted">La mission est prête ou prise en charge. Confirmez la livraison uniquement après vérification auprès du transporteur et saisissez le montant COD réellement encaissé.</p>
         <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
             @csrf
             @method('PATCH')
-            <input type="hidden" name="status" value="{{ \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::DELIVERED->value }}">
+            <input type="hidden" name="status" value="{{ \App\Domains\Orders\Enums\CooperativeOrderStatus::DELIVERED->value }}">
             <label>Montant COD réellement encaissé (MAD)
                 <input type="number" name="collected_amount" min="0" step="0.01" required value="{{ old('collected_amount') }}" placeholder="Ex. 250.00">
             </label>
@@ -161,15 +161,15 @@
         </form>
     @endif
     @if(in_array($suborder->status, [
-        \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::AWAITING_COOPERATIVE,
-        \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::CONFIRMED,
-        \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::PREPARING,
-        \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT,
+        \App\Domains\Orders\Enums\CooperativeOrderStatus::AWAITING_COOPERATIVE,
+        \App\Domains\Orders\Enums\CooperativeOrderStatus::CONFIRMED,
+        \App\Domains\Orders\Enums\CooperativeOrderStatus::PREPARING,
+        \App\Domains\Orders\Enums\CooperativeOrderStatus::READY_FOR_SHIPMENT,
     ], true))
         <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
             @csrf
             @method('PATCH')
-            <input type="hidden" name="status" value="{{ \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::CANCELLED->value }}">
+            <input type="hidden" name="status" value="{{ \App\Domains\Orders\Enums\CooperativeOrderStatus::CANCELLED->value }}">
             <label>Motif obligatoire de l’annulation
                 <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
             </label>
