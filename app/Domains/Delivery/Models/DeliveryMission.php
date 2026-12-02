@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Delivery\Models;
 
 use App\Core\Foundation\Models\BaseModel;
+use App\Domains\Orders\Models\CooperativeOrder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -25,6 +26,11 @@ final class DeliveryMission extends BaseModel
             'picked_at' => 'datetime',
             'delivered_at' => 'datetime',
         ];
+    }
+
+    public function cooperativeOrder(): BelongsTo
+    {
+        return $this->belongsTo(CooperativeOrder::class, 'cooperative_order_id');
     }
 
     public function carrier(): BelongsTo
