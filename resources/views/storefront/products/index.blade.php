@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             try {
-                const cartResponse = await fetch(@json(route('sales.cart.show')), {
+                const cartResponse = await fetch(@js(route('sales.cart.show', [], false)), {
                     headers: {'Accept': 'application/json'},
                     credentials: 'same-origin'
                 });
@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error(cartPayload.message || 'Impossible d’accéder au panier.');
                 }
 
-                const response = await fetch(@json(route('sales.cart.items.store')), {
+                const response = await fetch(@js(route('sales.cart.items.store', [], false)), {
                     method: 'POST',
                     headers: {
                         'Accept': 'application/json',
