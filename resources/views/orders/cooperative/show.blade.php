@@ -122,6 +122,17 @@
 <div class="card" style="border-left:4px solid #64748b">
     <h2>Intervention Root — sous-commande</h2>
     <p class="muted">Pilotage opérationnel de cette sous-commande uniquement. Les actions passent par les services métier Orders, Delivery et Inventory ; les statuts ne peuvent pas être forcés arbitrairement.</p>
+    @if($suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::AWAITING_COOPERATIVE)
+        <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="status" value="{{ \App\Domains\Orders\Enums\CooperativeOrderStatus::CONFIRMED->value }}">
+            <label>Motif de validation de la sous-commande
+                <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
+            </label>
+            <button class="button" type="submit">Valider la sous-commande et réserver le stock</button>
+        </form>
+    @endif
     @if($suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::CONFIRMED)
         <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
             @csrf
