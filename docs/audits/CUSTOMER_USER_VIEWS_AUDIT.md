@@ -139,3 +139,9 @@ Avant de considérer les espaces administratifs comme finalisés, corriger et co
 - autoriser `super_admin` à créer et inviter des comptes selon son périmètre affecté ;
 - refuser à `cooperative_admin` la création et le renvoi d'invitations ;
 - conserver les contrôles d'accès sur les actions directes, pas seulement sur les boutons des vues.
+
+
+
+## Réconciliation du périmètre — 2 décembre 2026
+
+Les statuts de cette revue restent des constats statiques, pas une validation de sécurité. Les règles de gestion à préserver sont : Customer seul suit le parcours d'achat ; cooperative_admin ne crée ni n'invite des comptes ; Root et super_admin affecté disposent des capacités de gestion qui leur sont attribuées par leurs périmètres ; user reste limité à sa coopérative. Toute divergence entre le constat ancien « à corriger » et les routes/policies actuelles doit être vérifiée dans le code et les tests avant clôture. Les tests d'accès direct et d'isolation restent requis.
