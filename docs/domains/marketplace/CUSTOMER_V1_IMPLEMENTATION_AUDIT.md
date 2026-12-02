@@ -222,3 +222,20 @@ Comme CustomerProfileTest.php vient d'être enrichi avec les tests de mise à jo
 ### 7.5 Icône de notifications Customer — 26 novembre 2026
 
 Le layout Customer affiche une icône cloche dans la zone supérieure droite. Le badge indique le nombre de notifications non lues (plafonné visuellement à 99+). L'aperçu au survol ou au focus clavier présente les cinq notifications les plus récentes et un lien vers le centre complet. La requête utilise uniquement les notifications du compte authentifié ; les notifications d'un autre utilisateur ne sont jamais mélangées. Un test Feature dédié vérifie le rendu de la cloche, le compteur et l'isolation entre deux utilisateurs. L'exécution locale de ce nouveau test reste requise.
+
+
+## 8. Synchronisation Customer V1 — 2 décembre 2026
+
+Le tableau de la section 7.2 contenait encore un constat antérieur indiquant que les factures Customer n'étaient pas présentes. Ce constat est historique et ne décrit plus l'état documenté du dépôt.
+
+| Élément | État courant documenté |
+|---|---|
+| Consultation des factures Customer | Implémentée via les routes customer.finance.* et les écrans Finance Customer |
+| Téléchargement PDF des factures | Implémenté avec filtrage par propriétaire ; les factures sont des documents Finance |
+| Reçus COD | Consultation présente ; téléchargement PDF des reçus non livré |
+| Historique des paiements | Les reçus COD enregistrent les encaissements ; ne pas assimiler cela à un historique complet de paiements en ligne |
+| Moyens de paiement | Pas de gestion de moyens de paiement en ligne V1 ; le parcours reste COD |
+| Sessions web Customer | V2, hors périmètre V1 |
+| Préférences de notifications | V2, hors périmètre V1 |
+
+Les lignes historiques de la section 7.2 doivent être lues avec cette correction : la facture PDF est maintenant livrée ; le PDF des reçus et les fonctions de paiement en ligne ne le sont pas. Les tests ciblés, la suite complète et Pint doivent être exécutés localement après les derniers commits.
