@@ -77,3 +77,9 @@ Non implémenté : Finance est actuellement un domaine documentaire, sans modèl
 - `php artisan test`
 
 Les lots B et D restent ouverts jusqu'à l'existence des transitions Delivery et des services Finance correspondants, puis jusqu'à l'ajout et à la validation de leurs tests Feature.
+
+
+
+## Rectification des lots Delivery et Finance — 2 décembre 2026
+
+Le statut de fin du document, qui indique que les lots B (Delivery) et D (Finance) restent ouverts jusqu'à l'existence des transitions/services correspondants, est désormais partiellement historique : les transitions de livraison standard, l'événement d'encaissement COD et les reçus Finance partiels/final sont maintenant présents et raccordés dans la branche. Il reste à vérifier fichier par fichier les producteurs exacts, les destinataires, les canaux, les liens profonds, l'idempotence et les tests de non-régression ; ne pas considérer la matrice entière comme clôturée sur la seule base de l'intégration Orders/Delivery/Finance. Mettre à jour les lignes B et D après vérification des listeners et tests locaux. Référence : docs/IMPLEMENTATION_STATUS_2026-12-02.md.
