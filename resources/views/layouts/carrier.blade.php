@@ -75,6 +75,7 @@
         @media(max-width:600px){.mission-filters{grid-template-columns:1fr}.mission-search,.mission-filter-actions{grid-column:auto}.mission-filter-actions>*{flex:1}.carrier-topbar{padding:12px}.carrier-brand{font-size:20px}.carrier-main{width:calc(100% - 20px);margin:16px auto 32px}.card{padding:15px;border-radius:11px}.page-header{gap:9px}.actions>*{max-width:100%}.button{min-height:46px}.table-wrap{margin-inline:-2px}.pagination nav{flex-wrap:wrap}}
     </style>
     @stack('styles')
+    @include('layouts.partials.responsive-ui')
 </head>
 <body>
 <div class="carrier-shell">
