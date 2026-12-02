@@ -166,6 +166,7 @@ final class DashboardController
 
         return view('super-admin-root.orders-dashboard', [
             'ordersTotal' => Order::query()->count(),
+            'ordersReceivedTotal' => $suborders->pluck('order_id')->unique()->count(),
             'subordersTotal' => $suborders->count(),
             'deliveredTotal' => $suborders->where('status', CooperativeOrderStatus::DELIVERED)->count(),
             'cooperativeOrderStats' => $cooperativeOrderStats,
