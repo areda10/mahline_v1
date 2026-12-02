@@ -137,3 +137,26 @@ Le client est filtré par son identifiant. Le back-office applique le périmètr
 Décision reçus COD : reçus partiels par sous-commande livrée/encaissée, puis reçu final consolidé lorsque toutes les sous-commandes éligibles sont résolues. Les reçus partiels restent immuables et sont conservés avec le reçu final.
 
 État réellement présent dans le code : factures immuables par sous-commande, numérotation annuelle par coopérative, lignes/snapshots, reçus COD partiels et finaux idempotents, contrôle du montant COD exact, consultation client/back-office, génération PDF A4 à la demande pour les factures et email de facture avec PDF joint mis en file à l'émission. Le dispatch initial est dédoublonné par facture. Ne sont pas encore livrés : PDF/téléchargement des reçus, archivage privé Media, suivi SMTP/rebonds et renvoi manuel, contrats versionnés, commissions, transferts transporteur, reversements coopératives, remboursements, ledger et rapprochements. Fiscalité HT/TTC, taux et arrondis restent à arbitrer.
+
+
+## 9. Synchronisation implémentation — 2 décembre 2026
+
+Cette section précise l'état du code par rapport à la cible de ce document.
+
+### Livré / raccordé
+- Facturation par sous-commande coopérative, avec snapshots et numérotation annuelle par coopérative.
+- Consultation des factures par le Customer et dans le back-office selon le périmètre autorisé.
+- Génération/téléchargement PDF des factures et envoi de facture avec PDF joint mis en file à l'émission.
+- Reçus COD partiels par sous-commande et reçu final consolidé lorsque les sous-commandes éligibles sont résolues.
+- Contrôle du montant COD exact et idempotence des événements d'encaissement.
+- L'annulation d'une sous-commande éligible réévalue la finalisation du reçu COD consolidé.
+
+### Non livré / ne pas présenter comme disponible
+- Ledger financier complet et rapprochements.
+- Contrats versionnés de commission, calculs de commission et reversements aux coopératives.
+- Transferts périodiques des transporteurs vers MAHLINE et preuves/rapprochements associés.
+- Remboursements et workflow de retours (retours V2).
+- PDF/téléchargement des reçus COD, archivage des documents via Media privé, suivi des rebonds SMTP et renvoi manuel.
+- Gestion complète des moyens de paiement en ligne ; le parcours V1 reste COD.
+
+La présence des factures et reçus COD ne signifie donc pas que le domaine Finance complet décrit dans les sections 2 à 8 est terminé. Les migrations, tests transactionnels, sécurité et intégration doivent être validés localement après les derniers changements.
