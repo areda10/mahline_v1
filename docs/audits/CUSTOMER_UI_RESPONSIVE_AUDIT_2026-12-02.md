@@ -1,0 +1,32 @@
+# Audit UI responsive — espace Customer — 2026-12-02
+
+## Portée
+Harmonisation du design et du comportement responsive des pages rattachées au layout `layouts.customer`, sans modifier les routes, autorisations, validations, services ou workflows.
+
+Vues spécifiques vérifiées dans l'arborescence :
+- `resources/views/customer/dashboard.blade.php`
+- `resources/views/customer/orders/index.blade.php`
+- `resources/views/customer/orders/show.blade.php`
+- `resources/views/customer/profile/edit.blade.php`
+- `resources/views/finance/invoices/index.blade.php` (vue partagée avec l'espace Customer)
+- `resources/views/customer/auth/register.blade.php`
+- `resources/views/customer/auth/verification-notice.blade.php`
+
+Les pages Customer de commandes, profil, notifications, sécurité, factures et reçus héritant de `layouts.customer` bénéficient du système de styles communs du layout. Les pages d'inscription et de vérification, autonomes, ont reçu un style responsive cohérent.
+
+## Améliorations réalisées
+- Hiérarchie visuelle cohérente des titres, cartes, espacements et couleurs.
+- Boutons et actions de taille accessible, avec états de focus visibles.
+- Formulaires : champs fluides, labels lisibles, erreurs visibles, adaptation en une colonne sur mobile.
+- Dashboard : cartes d'accès et résumé du profil plus lisibles.
+- Commandes : barre de recherche adaptée aux petits écrans, lignes de commandes empilées, détail et totaux alignés.
+- Profil : photo, carnet d'adresses et actions de modification présentés dans des sections distinctes.
+- Factures : filtres et actions alignés, liste transformée en cartes sur mobile.
+- Navigation : notification et déconnexion restent groupées en haut à droite; le menu se place en dessous et défile horizontalement sur petit écran.
+- Inscription et vérification e-mail : formulaires en carte, largeur fluide, contrôles et boutons adaptés au tactile.
+- Respect de `prefers-reduced-motion` et focus clavier dans les styles responsive partagés.
+
+## Limites de validation
+- Modifications de présentation uniquement; aucune règle métier ni route modifiée.
+- Tests PHPUnit, Pint, compilation Vite et vérification visuelle réelle sur navigateur non exécutés depuis cet environnement.
+- À contrôler localement à 360, 390, 768, 1024 et 1440 px, en particulier les pages de profil/adresses, commande détaillée, factures et reçus.
