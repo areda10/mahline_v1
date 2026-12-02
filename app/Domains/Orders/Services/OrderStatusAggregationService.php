@@ -70,6 +70,18 @@ final class OrderStatusAggregationService
             }
         }
 
+        if ($next === OrderStatus::PREPARING && $previous !== OrderStatus::PREPARING) {
+            $customer = $lockedOrder->customer;
+            if ($customer !== null) {
+                $customer->notify(new CustomerOrderLifecycleNotification(
+                    $lockedOrder,
+                    'order.preparing',
+                    'La préparation de votre commande a commencé',
+                    'Votre commande est en cours de préparation par les coopératives.',
+                ));
+            }
+        }
+
         return $lockedOrder->refresh();
     }
 
