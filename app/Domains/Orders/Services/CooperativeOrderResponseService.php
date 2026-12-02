@@ -51,7 +51,7 @@ final class CooperativeOrderResponseService
 
     /**
      * The assigned super-admin may substitute the cooperative after its response
-     * deadline. Root may intervene once the 24-hour escalation point is reached.
+     * deadline. Root may intervene immediately or after the 24-hour escalation point.
      */
     public function decideOnBehalf(
         CooperativeOrder $cooperativeOrder,
@@ -170,7 +170,6 @@ final class CooperativeOrderResponseService
 
             if ($administrative) {
                 $deadline = $locked->response_deadline_at;
-                $rootEscalationAt = $locked->created_at?->copy()->addHours(24);
 
                 if ($actor->hasRole('super_admin')) {
                     if ($deadline === null || $deadline->isFuture()) {
@@ -178,13 +177,7 @@ final class CooperativeOrderResponseService
                             'cooperative_order' => ['Le super_admin affecté peut intervenir uniquement après l’échéance de réponse de la coopérative (H+12).'],
                         ]);
                     }
-                } elseif ($actor->hasRole('super_admin_root')) {
-                    if ($rootEscalationAt === null || $rootEscalationAt->isFuture()) {
-                        throw ValidationException::withMessages([
-                            'cooperative_order' => ['Le super_admin_root peut intervenir à partir de H+24, après l’escalade.'],
-                        ]);
-                    }
-                } else {
+                } elseif (! $actor->hasRole('super_admin_root')) {
                     throw new AuthorizationException('Seul le super_admin affecté ou le super_admin_root peut prendre une décision de substitution.');
                 }
             } else {
