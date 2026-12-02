@@ -56,7 +56,12 @@
 
 @if($isRoot && $suborder->order)
 @php
-    $globalCancellationAllowed = $suborder->order->cooperativeOrders->isNotEmpty()
+    $globalCancellationAllowed = $suborder->order->cooperativeOrders->contains(fn ($child) => in_array($child->status, [
+            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::AWAITING_COOPERATIVE,
+            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::CONFIRMED,
+            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::PREPARING,
+            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT,
+        ], true))
         && $suborder->order->cooperativeOrders->every(fn ($child) => !in_array($child->status, [
             \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::SHIPPED,
             \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::DELIVERED,
