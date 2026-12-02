@@ -90,37 +90,7 @@
 </div>
 @endif
 
-@if($isRoot && $suborder->order)
-@php
-    $globalCancellationAllowed = $suborder->order->cooperativeOrders->contains(fn ($child) => in_array($child->status, [
-            \App\Domains\Orders\Enums\CooperativeOrderStatus::AWAITING_COOPERATIVE,
-            \App\Domains\Orders\Enums\CooperativeOrderStatus::CONFIRMED,
-            \App\Domains\Orders\Enums\CooperativeOrderStatus::PREPARING,
-            \App\Domains\Orders\Enums\CooperativeOrderStatus::READY_FOR_SHIPMENT,
-        ], true))
-        && $suborder->order->cooperativeOrders->every(fn ($child) => !in_array($child->status, [
-            \App\Domains\Orders\Enums\CooperativeOrderStatus::SHIPPED,
-            \App\Domains\Orders\Enums\CooperativeOrderStatus::DELIVERED,
-            \App\Domains\Orders\Enums\CooperativeOrderStatus::RETURNED,
-        ], true));
-@endphp
-<div class="card">
-    <h2>Intervention Root — commande principale</h2>
-    <p class="muted">Le statut global est calculé automatiquement depuis les sous-commandes. Root peut uniquement demander une annulation globale lorsqu’aucune sous-commande n’est déjà prise en charge ou livrée.</p>
-    @if($globalCancellationAllowed)
-        <form method="POST" action="{{ route('root.backoffice.orders.cooperative.order-status', $suborder) }}" class="form-grid">
-            @csrf
-            @method('PATCH')
-            <input type="hidden" name="status" value="{{ \App\Domains\Orders\Enums\OrderStatus::CANCELLED->value }}">
-            <label>Motif obligatoire de l’annulation
-                <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
-            </label>
-            <button class="button button-danger" type="submit">Annuler toute la commande</button>
-        </form>
-    @else
-        <p class="muted">L’annulation globale est bloquée : une sous-commande est déjà en livraison ou livrée.</p>
-    @endif
-</div>
+@if($isRoot)
 <div class="card">
     <h2>Intervention Root — sous-commande</h2>
     <p class="muted">Les actions passent par les services métier Orders, Delivery et Inventory. Les statuts ne peuvent pas être forcés arbitrairement.</p>
