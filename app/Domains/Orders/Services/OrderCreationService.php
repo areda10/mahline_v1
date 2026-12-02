@@ -550,9 +550,14 @@ final class OrderCreationService
             ]);
         }
 
-        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '0');
+        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
+        if ($fraction !== '' && trim($fraction, '0') !== '') {
+            throw ValidationException::withMessages([
+                "items.{$index}.quantity" => ['La quantité commandée doit être un nombre entier positif.'],
+            ]);
+        }
 
-        return ((int) $whole * 1000) + (int) str_pad($fraction, 3, '0');
+        return ((int) $whole * 1000);
     }
 
     private function formatMoney(int $cents): string
