@@ -278,7 +278,7 @@ final class InventoryReservationService extends BaseService implements Inventory
             ->where('cooperative_order_id', $cooperativeOrderId)
             ->firstOrFail();
         $actor = $this->actors->forUserId($actorId);
-        $this->authorizeConsumption($actor, (string) $reservation->cooperative_id, $cooperativeOrderId);
+        $this->authorizeConsumption($actor, (string) $reservation->cooperative_id);
 
         return DB::transaction(function () use (
             $cooperativeOrderId,
@@ -816,7 +816,7 @@ final class InventoryReservationService extends BaseService implements Inventory
         $this->authorizeManager($actor, $cooperativeId, 'inventory.reservations.release');
     }
 
-    private function authorizeConsumption(ActorContext $actor, string $cooperativeId, string $cooperativeOrderId): void
+    private function authorizeConsumption(ActorContext $actor, string $cooperativeId): void
     {
         // DeliveryMissionService validates the active global carrier assignment
         // before invoking this contract. Inventory stays independent from Delivery.
