@@ -310,6 +310,7 @@ final class CooperativeOrderResponseService
                     'cooperative_order_reference' => (string) $locked->reference,
                     'cooperative_name' => (string) ($locked->cooperative?->name ?? 'Coopérative'),
                     'customer_name' => (string) ($order->customer?->display_name ?? 'Client'),
+                    'customer_email' => (string) ($order->customer?->email ?? ''),
                     'customer_telephone' => $order->customer?->telephone === null ? null : (string) $order->customer->telephone,
                     'delivery_address' => is_array($order->delivery_address_snapshot) ? $order->delivery_address_snapshot : [],
                     'currency' => (string) $order->currency,
