@@ -230,19 +230,27 @@ final class UserPolicy extends BasePolicy
 
     public function activate(User $actor, User $target): bool
     {
-        if (! $this->hasPermission($actor, 'users.activate') || $target->trashed() || ! $this->isInternalManagedTarget($target)) {
+        if (! $this->hasPermission($actor, 'users.activate') || $target->trashed()) {
             return false;
         }
 
         if ($actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT)) {
-            return in_array($target->status, [
-                UserStatus::Pending,
-                UserStatus::Inactive,
-                UserStatus::Suspended,
-            ], true);
+            // Customer reactivation is deliberately narrower than internal
+            // account activation: inactive -> active only.
+            if ($this->targetHasActiveRole($target, 'customer')) {
+                return $this->isRootStatusTarget($target)
+                    && $target->status === UserStatus::Inactive;
+            }
+
+            return $this->isInternalManagedTarget($target)
+                && in_array($target->status, [
+                    UserStatus::Pending,
+                    UserStatus::Inactive,
+                    UserStatus::Suspended,
+                ], true);
         }
 
-        // Pending and inactive accounts may only be activated by the root.
+        // Pending and inactive internal accounts may only be activated by root.
         return false;
     }
 
