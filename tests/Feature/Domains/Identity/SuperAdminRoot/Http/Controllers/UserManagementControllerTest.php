@@ -67,6 +67,38 @@ final class UserManagementControllerTest extends TestCase
         Notification::assertSentOnDemand(UserInvitationNotification::class);
     }
 
+    public function test_root_can_create_delivery_carrier_without_cooperative(): void
+    {
+        Notification::fake();
+
+        $root = $this->actor('super_admin_root', ['users.create']);
+        $this->ensureRole('delivery_carrier');
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.users.create'))
+            ->assertOk()
+            ->assertSee('delivery_carrier', false);
+
+        $payload = $this->validCreationPayload('delivery_carrier');
+
+        $this->actingAs($root)
+            ->post(route('root.backoffice.users.store'), $payload)
+            ->assertRedirect(route('root.backoffice.users.index'))
+            ->assertSessionHas('success');
+
+        $created = User::query()->where('email', $payload['email'])->firstOrFail();
+
+        $this->assertSame(UserStatus::Pending, $created->status);
+        $this->assertNull($created->cooperative_id);
+        $this->assertTrue($created->roles()->where('slug', 'delivery_carrier')->exists());
+        $this->assertDatabaseHas('user_invitations', [
+            'user_id' => $created->getKey(),
+            'used_at' => null,
+            'revoked_at' => null,
+        ]);
+        Notification::assertSentOnDemand(UserInvitationNotification::class);
+    }
+
     public function test_root_can_create_cooperative_admin_and_user_in_selected_cooperative(): void
     {
         Notification::fake();
