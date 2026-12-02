@@ -312,3 +312,45 @@ Les tests sont présents mais n'ont pas été exécutés dans cette session. Auc
 - Le voyant global d'une commande mono-coopérative est vert uniquement si toutes ses lignes actives sont vertes.
 - Le voyant est informatif et ne réserve pas le stock. La confirmation refait obligatoirement le contrôle sous verrou transactionnel ; une réservation échouée ne doit laisser ni confirmation ni réservation partielle.
 - Ces voyants et ce contrôle seront alimentés exclusivement par Inventory, qui reste propriétaire des soldes, mouvements et réservations. Orders reste propriétaire des statuts commerciaux.
+
+
+## 21. Synchronisation avec l'implémentation réelle — 2 décembre 2026
+
+> Cette section remplace les états initiaux des sections 2, 3, 6 et 9 lorsqu'ils indiquent qu'Orders, Sales, Inventory, Delivery ou Finance sont absents/à monter. Les règles de référence restent celles des décisions validées et des spécifications par domaine. Le registre opérationnel courant est docs/IMPLEMENTATION_STATUS_2026-12-02.md.
+
+### 21.1 Fonctionnalités V1 présentes dans le dépôt
+
+| Domaine | État documenté au 2 décembre 2026 | Limites à ne pas masquer |
+|---|---|---|
+| Identity / rôles | Parcours et périmètres Root, super_admin affecté, cooperative_admin, user et customer présents ; règles de gestion des comptes et profils documentées | Validation exhaustive des routes, policies et écrans par rôle encore nécessaire |
+| Localization | Carnet d'adresses Customer, adresses coopératives, règles de propriété et snapshots de commande raccordés | Contrôles finaux de non-régression à exécuter localement |
+| Products / Catalog / Media | Produits, variantes, unités, prix MAD, médias et images de produits raccordés | Vérifier les parcours complets et les cas de reprise des données historiques |
+| Sales | Panier multi-coopératives, achat direct, aperçu checkout, sélection/création d'adresse, confirmation et sous-commandes | Les parcours et tests locaux doivent être rejoués après les derniers changements |
+| Orders | Commandes globales et sous-commandes, décisions coopératives, substitution administrative, historique, annulation ciblée et cycle de préparation | Les propositions de réduction/remplacement et réponses client restent V2 ; retours V2 |
+| Inventory | Stock par produit simple ou variante, unités/quantités décimales, mouvements et réservations liés à la confirmation | Pas de multi-entrepôts, transferts inter-entrepôts ni fournisseurs en V1 ; vérifier la suite complète |
+| Delivery | Espace transporteur, missions créées depuis le workflow de préparation, affectation et transitions de livraison, encaissement COD émis vers Finance | Connecteurs transporteurs/API, retours et litiges restent hors V1 selon les décisions retenues |
+| Finance | Factures par sous-commande, PDF facture, reçus COD partiels et final consolidé, montant COD exact et accès client/back-office | Contrats/commissions, transferts transporteur, reversements, remboursements et rapprochements non livrés |
+| Notifications | Centre et cloche, compteur, isolation par compte et notifications métier raccordées | Matrice exhaustive des événements/rôles et tests complets à finaliser |
+| Statistics | Domaine de référence et périmètre spécifié | Ne pas déclarer les projections/KPI complets sans implémentation vérifiée |
+| Responsive UI | Feuille CSS commune intégrée aux layouts Root, Admin, User, Customer, Carrier et Storefront | QA visuelle multi-résolutions non exécutée ; ne pas présenter comme recette responsive terminée |
+
+### 21.2 Cycle V1 de commande — règles consolidées
+
+- Le client peut acheter directement depuis une fiche produit ou composer un panier multi-produits/coopératives.
+- Une commande globale est ventilée en sous-commandes par coopérative ; les décisions et annulations sont portées par sous-commande.
+- La confirmation d'une sous-commande déclenche le contrôle de disponibilité et la réservation du stock via Inventory ; aucune réservation n'est créée au simple checkout.
+- La préparation est déclenchée par un acteur autorisé de la coopérative ou par l'intervention Root conforme au workflow.
+- Le passage à « prête à l'expédition » déclenche la création de la mission Delivery.
+- La livraison standard est traitée dans le domaine Delivery. L'intervention exceptionnelle Root sur une mission existante exige un motif et le montant COD exact ; elle ne constitue pas un éditeur arbitraire de statut.
+- L'annulation Root est ciblée sur la sous-commande éligible, jamais sur la commande globale. Elle doit libérer/restaurer les ressources concernées, traiter la mission en attente et conserver l'historique.
+- Le statut de la commande globale est agrégé depuis ses sous-commandes. Le retour/retour-remboursement est V2.
+
+### 21.3 Frontières V1 / V2 confirmées
+
+**V1 :** parcours achat, sous-commandes, décisions coopératives et administratives motivées, réservation, préparation, mission de livraison, confirmation de livraison par le transporteur, intervention Root exceptionnelle sur mission existante, COD exact, factures et reçus COD.
+
+**V2 / différé :** retours, remboursements, propositions de réduction/remplacement avec réponse client, sessions web client révocables depuis son espace, préférences de notifications, API transporteurs, multi-entrepôts et fonctions financières non encore livrées (commissions contractuelles, transferts, reversements, rapprochements).
+
+### 21.4 Niveau de preuve
+
+Les statuts ci-dessus décrivent la présence et le raccordement documentés dans le dépôt ; ils ne valent pas certification d'exécution de PHPUnit, Pint, migrations ou recette navigateur. Les résultats doivent être ajoutés uniquement après exécution locale réelle. Ne pas rétablir les constats datés de novembre comme s'ils décrivaient le dépôt courant.
