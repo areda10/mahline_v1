@@ -63,3 +63,6 @@ Une fonction ne sera déclarée terminée qu'après inspection du code, tests r�
 - Une session d'inventaire active rend les lignes concernées indisponibles.
 - Après confirmation, l'indicateur repose sur la réservation persistante active (ou consommée) ; une réservation libérée, expirée ou retournée pour sécurité n'est plus disponible.
 - La réservation reste distincte de la disponibilité consultative : le checkout ne réserve jamais le stock.
+
+
+> **Registre d'implémentation courant (2 décembre 2026) :** consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../../docs/IMPLEMENTATION_STATUS_2026-12-02.md) pour l'état consolidé du code, les limites V1/V2 et les validations restantes. Les spécifications historiques restent des décisions/contrats et ne valent pas preuve d'implémentation.
