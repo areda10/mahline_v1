@@ -14,6 +14,7 @@ use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderStatusHistory;
+use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -169,6 +170,21 @@ final class RootOrderStatusOverrideService
             // aggregate does not remain stale after a Root correction.
             $order = Order::query()->whereKey($locked->order_id)->lockForUpdate()->firstOrFail();
             app(OrderStatusAggregationService::class)->refresh($order, $root, 'Mise à jour Root du statut de sous-commande : '.$reason);
+
+            if ($status === CooperativeOrderStatus::CANCELLED) {
+                $order->loadMissing('customer');
+                $customer = $order->customer;
+                if ($customer !== null) {
+                    DB::afterCommit(static function () use ($customer, $order, $locked): void {
+                        $customer->notify(new CustomerOrderLifecycleNotification(
+                            $order,
+                            'order.suborder_cancelled',
+                            'Une partie de votre commande a été annulée',
+                            'Une sous-commande a été annulée par le service administratif.',
+                        ));
+                    });
+                }
+            }
 
             return $locked->refresh();
         }, 3);
