@@ -40,3 +40,6 @@ Les règles multi-transporteurs et attribution après 12 heures sont hors périm
 - Sales consomme le contrat dans sa transaction de checkout ; Orders valide le devis non expiré, stocke le snapshot par sous-commande et agrège les montants au niveau de la commande.
 
 
+
+
+> **Registre d'implémentation courant (2 décembre 2026) :** consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../../docs/IMPLEMENTATION_STATUS_2026-12-02.md) pour l'état consolidé du code, les limites V1/V2 et les validations restantes. Les spécifications historiques restent des décisions/contrats et ne valent pas preuve d'implémentation.
