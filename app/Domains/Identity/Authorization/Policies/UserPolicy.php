@@ -171,7 +171,7 @@ final class UserPolicy extends BasePolicy
 
         // Root may resend either an activation invitation to a pending account
         // or a manual verification invitation to an active, unverified account.
-        // Delegated administrators remain limited to pending user accounts.
+        // Delegated super admins may resend pending invitations for users and cooperative administrators in their assigned scope.
         return $isRoot
             || (
                 $actor->hasRole(self::ROLE_SUPER_ADMIN)
