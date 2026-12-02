@@ -836,7 +836,7 @@ final class UserManagementControllerTest extends TestCase
             ->assertSee('value="user"', false);
     }
 
-    public function test_assigned_super_admin_cannot_access_user_creation_form(): void
+    public function test_assigned_super_admin_can_access_user_creation_form(): void
     {
         $cooperative = Cooperative::factory()->create();
         $actor = $this->actor('super_admin', ['users.create']);
@@ -844,7 +844,8 @@ final class UserManagementControllerTest extends TestCase
 
         $this->actingAs($actor)
             ->get(route('backoffice.users.create'))
-            ->assertForbidden();
+            ->assertOk()
+            ->assertSee($cooperative->name);
     }
 
     public function test_super_admin_without_cooperative_assignment_cannot_access_user_creation_form(): void
