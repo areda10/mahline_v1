@@ -148,11 +148,10 @@ final class UserPolicy extends BasePolicy
             return false;
         }
 
-        if ($actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT)) {
-            return true;
-        }
-
-        return false;
+        return $actor->hasAnyRole([
+            self::ROLE_SUPER_ADMIN_ROOT,
+            self::ROLE_SUPER_ADMIN,
+        ]);
     }
 
     public function resendInvitation(User $actor, User $target): bool
@@ -174,10 +173,12 @@ final class UserPolicy extends BasePolicy
         // or a manual verification invitation to an active, unverified account.
         // Delegated administrators remain limited to pending user accounts.
         return $isRoot
-            || ($target->status === UserStatus::Pending
+            || (
+                $actor->hasRole(self::ROLE_SUPER_ADMIN)
+                && $target->status === UserStatus::Pending
                 && $this->targetHasActiveRole($target, 'user')
                 && $this->canAccessUser($actor, $target)
-                && ($actor->hasRole(self::ROLE_SUPER_ADMIN) || $actor->hasRole(self::ROLE_COOPERATIVE_ADMIN)));
+            );
     }
 
     /**
