@@ -1,0 +1,161 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Finance;
+
+use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Finance\Models\Invoice;
+use App\Domains\Finance\Models\InvoiceLine;
+use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
+use App\Domains\Identity\Authorization\Models\Permission;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Users\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+final class FinanceDocumentAccessTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+    }
+
+    public function test_customer_can_download_only_their_own_invoice_as_a_private_pdf(): void
+    {
+        $customer = $this->userWithRole('customer');
+        $otherCustomer = $this->userWithRole('customer');
+        $ownInvoice = $this->invoiceFor($customer);
+        $otherInvoice = $this->invoiceFor($otherCustomer);
+
+        $response = $this->actingAs($customer)
+            ->get(route('customer.finance.invoices.pdf', $ownInvoice));
+
+        $response->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'attachment; filename="'.$ownInvoice->number.'.pdf"')
+            ->assertHeader('Cache-Control', 'private, no-store');
+
+        $this->assertStringStartsWith('%PDF-', $response->getContent());
+
+        $this->actingAs($customer)
+            ->get(route('customer.finance.invoices.pdf', $otherInvoice))
+            ->assertNotFound();
+    }
+
+    public function test_cooperative_admin_can_download_only_invoices_of_their_cooperative(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', $cooperative);
+        $ownInvoice = $this->invoiceFor($this->userWithRole('customer'), $cooperative);
+        $otherInvoice = $this->invoiceFor($this->userWithRole('customer'), $otherCooperative);
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.finance.invoices.pdf', $ownInvoice))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'attachment; filename="'.$ownInvoice->number.'.pdf"')
+            ->assertHeader('Cache-Control', 'private, no-store');
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.finance.invoices.pdf', $otherInvoice))
+            ->assertNotFound();
+    }
+
+    public function test_customer_cannot_download_an_invoice_through_backoffice_route(): void
+    {
+        $customer = $this->userWithRole('customer');
+        $invoice = $this->invoiceFor($customer);
+
+        $this->actingAs($customer)
+            ->get(route('backoffice.finance.invoices.pdf', $invoice))
+            ->assertForbidden();
+    }
+
+    public function test_cooperative_user_without_finance_permission_cannot_download_invoices(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $user = $this->userWithRole('user', $cooperative);
+        $invoice = $this->invoiceFor($this->userWithRole('customer'), $cooperative);
+
+        $this->actingAs($user)
+            ->get(route('backoffice.finance.invoices.pdf', $invoice))
+            ->assertForbidden();
+    }
+
+    private function userWithRole(string $roleSlug, ?Cooperative $cooperative = null): User
+    {
+        $user = User::factory()->create([
+            'email' => Str::ulid().'@example.test',
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+            'cooperative_id' => $cooperative?->getKey(),
+        ]);
+
+        $role = Role::query()->firstOrCreate(
+            ['slug' => $roleSlug],
+            ['name' => str($roleSlug)->replace('_', ' ')->title()->toString(), 'is_active' => true],
+        );
+
+        if (in_array($roleSlug, ['super_admin_root', 'super_admin', 'cooperative_admin'], true)) {
+            $permission = Permission::query()->firstOrCreate(
+                ['slug' => 'finance.invoices.view'],
+                [
+                    'name' => 'Consulter les factures',
+                    'description' => 'Consulter les factures dans le périmètre autorisé',
+                    'is_active' => true,
+                ],
+            );
+            $role->permissions()->syncWithoutDetaching([$permission->getKey()]);
+        }
+
+        $user->roles()->syncWithoutDetaching([$role->getKey()]);
+
+        return $user;
+    }
+
+    private function invoiceFor(User $customer, ?Cooperative $cooperative = null): Invoice
+    {
+        $cooperative ??= Cooperative::factory()->active()->create();
+
+        $invoice = Invoice::query()->create([
+            'order_id' => (string) Str::ulid(),
+            'cooperative_order_id' => (string) Str::ulid(),
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'customer_id' => (string) $customer->getKey(),
+            'number' => 'FAC-'.now()->format('Y').'-'.str_pad((string) random_int(1, 999999), 6, '0', STR_PAD_LEFT),
+            'currency' => 'MAD',
+            'status' => 'issued',
+            'items_subtotal' => '100.00',
+            'delivery_fee' => '25.00',
+            'grand_total' => '125.00',
+            'snapshot' => [
+                'order_reference' => 'CMD-TEST',
+                'cooperative_order_reference' => 'SOUS-CMD-TEST',
+                'cooperative_name' => $cooperative->name,
+                'customer_name' => $customer->display_name,
+                'customer_telephone' => $customer->telephone,
+                'items' => [],
+            ],
+            'issued_at' => now(),
+        ]);
+
+        InvoiceLine::query()->create([
+            'invoice_id' => $invoice->getKey(),
+            'snapshot' => ['product' => ['product_name' => 'Produit de test']],
+            'quantity' => '2.000',
+            'unit' => 'u',
+            'unit_price' => '50.00',
+            'line_total' => '100.00',
+        ]);
+
+        return $invoice->load('lines');
+    }
+}
