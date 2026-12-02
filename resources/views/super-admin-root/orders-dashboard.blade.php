@@ -87,70 +87,81 @@
         @endif
     </section>
 
-    <section class="card" id="pending-cooperative-orders">
+    <section class="card lifecycle" id="order-lifecycle">
         <div class="section-heading">
-            <div>
-                <h2>Commandes en attente de confirmation</h2>
-                <p class="muted">Sous-commandes reçues par les coopératives et dont la décision est encore attendue.</p>
-            </div>
-            <strong>{{ number_format($pendingCooperativeOrdersTotal, 0, ',', ' ') }} en attente</strong>
+            <div><h2>Centre de suivi — cycle complet des commandes</h2><p class="muted">Toutes les sous-commandes, de la réception à la clôture. Sélectionne un statut pour isoler les dossiers concernés ; chaque référence ouvre le détail et l’historique.</p></div>
+            <span class="lifecycle-total">{{ number_format($subordersTotal, 0, ',', ' ') }} sous-commandes</span>
         </div>
-        @if($pendingCooperativeOrders->isEmpty())
-            <p class="empty">Aucune commande n'attend actuellement la confirmation d'une coopérative.</p>
+        <div class="status-summary" aria-label="Compteurs par statut">
+            <a class="status-tile {{ $selectedStatus === 'all' ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => 'all']) }}"><span>Tous les statuts</span><strong>{{ number_format($subordersTotal, 0, ',', ' ') }}</strong></a>
+            @foreach($statusLabels as $statusKey => $statusLabel)
+                <a class="status-tile {{ $selectedStatus === $statusKey ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => $statusKey]) }}"><span>{{ $statusLabel }}</span><strong>{{ number_format((int) ($statusCounts[$statusKey] ?? 0), 0, ',', ' ') }}</strong></a>
+            @endforeach
+        </div>
+        <div class="lifecycle-filter">
+            <label for="lifecycle-status">Filtrer par statut</label>
+            <form method="GET" action="{{ route('root.backoffice.dashboard.orders') }}">
+                <select id="lifecycle-status" name="status" onchange="this.form.submit()">
+                    <option value="all" @selected($selectedStatus === 'all')>Tous les statuts</option>
+                    @foreach($statusLabels as $statusKey => $statusLabel)
+                        <option value="{{ $statusKey }}" @selected($selectedStatus === $statusKey)>{{ $statusLabel }} ({{ (int) ($statusCounts[$statusKey] ?? 0) }})</option>
+                    @endforeach
+                </select>
+                <noscript><button class="button button-small" type="submit">Filtrer</button></noscript>
+            </form>
+        </div>
+        <h3>Vue des commandes principales</h3>
+        <p class="muted">L’état d’une commande client est résumé à partir de ses sous-commandes : entièrement livrée, partiellement livrée, clôturée sans livraison ou en cours. Le détail par coopérative reste indépendant.</p>
+        @if($lifecycleOrders->isEmpty())
+            <p class="empty">Aucune commande client avec sous-commande.</p>
         @else
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr><th>Sous-commande</th><th>Commande</th><th>Client</th><th>Coopérative</th><th>Reçue le</th><th>Échéance</th><th></th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach($pendingCooperativeOrders as $suborder)
-                            <tr>
-                                <th>{{ $suborder->reference }}</th>
-                                <td>{{ $suborder->order?->reference ?? '—' }}</td>
-                                <td>
-                                    {{ $suborder->order?->customer?->display_name ?? 'Client' }}
-                                    <div class="muted">{{ $suborder->order?->customer?->email }}</div>
-                                </td>
-                                <td>{{ $suborder->cooperative?->name ?? '—' }}</td>
-                                <td>{{ $suborder->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                                <td>
-                                    {{ $suborder->response_deadline_at?->format('d/m/Y H:i') ?? 'Non définie' }}
-                                    @if($suborder->response_overdue_at)
-                                        <div class="muted">Délai dépassé</div>
-                                    @endif
-                                </td>
-                                <td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $suborder) }}">Voir le détail</a></td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            <div class="pagination">{{ $pendingCooperativeOrders->links() }}</div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Commande client</th><th>État global calculé</th><th>Nombre de sous-commandes</th><th>Répartition des statuts</th><th>Accès</th></tr></thead>
+                <tbody>
+                @foreach($lifecycleOrders as $parentOrder)
+                    @php($parentSubs = $parentOrder->cooperativeOrders)
+                    @php($parentStatuses = $parentSubs->pluck('status')->map(fn ($status) => $status instanceof \BackedEnum ? $status->value : (string) $status))
+                    @php($parentDelivered = $parentStatuses->filter(fn ($status) => $status === 'delivered')->count())
+                    @php($parentClosed = $parentStatuses->every(fn ($status) => in_array($status, ['refused', 'expired', 'cancelled', 'returned'], true)))
+                    @php($parentGlobalState = $parentDelivered === $parentSubs->count() ? 'Entièrement livrée' : ($parentDelivered > 0 ? 'Partiellement livrée' : ($parentClosed ? 'Clôturée sans livraison' : 'En cours de traitement')))
+                    @php($parentStatusSummary = $parentStatuses->countBy()->map(fn ($count, $status) => ($statusLabels[$status] ?? $status).' : '.$count)->implode(' · '))
+                    @php($firstParentSub = $parentSubs->first())
+                    <tr><th>{{ $parentOrder->reference }}</th><td><strong>{{ $parentGlobalState }}</strong></td><td>{{ $parentSubs->count() }}</td><td>{{ $parentStatusSummary }}</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $firstParentSub) }}">Ouvrir le dossier</a></td></tr>
+                @endforeach
+                </tbody>
+            </table></div>
+            <div class="pagination">{{ $lifecycleOrders->links() }}</div>
         @endif
-    </section>
-
-    <section class="card" id="un-delivered-follow-up">
-        <div class="section-heading"><div><h2>Commandes non livrées — suivi des blocages</h2><p class="muted">Commandes principales et sous-commandes encore dans un parcours actif. Chaque référence ouvre l’historique des statuts et les événements Delivery.</p></div><strong>{{ number_format($followupSubordersTotal, 0, ',', ' ') }} sous-commandes à suivre</strong></div>
-        <h3>Commandes principales concernées</h3>
-        @if($followupOrders->isEmpty())<p class="empty">Aucune commande principale n’a de sous-commande active non livrée.</p>@else
-        <div class="table-wrap"><table><thead><tr><th>Commande client</th><th>Sous-commandes non livrées</th><th>Coopératives / étapes</th><th>Suivi</th></tr></thead><tbody>
-        @foreach($followupOrders as $mainOrder)
-            @php($activeSuborders = $mainOrder->cooperativeOrders)
-            @php($firstActiveSuborder = $activeSuborders->first())
-            <tr><th><a href="{{ route('root.backoffice.orders.cooperative.show', $firstActiveSuborder) }}">{{ $mainOrder->reference }}</a></th><td>{{ $activeSuborders->count() }}</td><td>@foreach($activeSuborders as $activeSuborder)<div><a href="{{ route('root.backoffice.orders.cooperative.show', $activeSuborder) }}">{{ $activeSuborder->cooperative?->name ?? 'Coopérative' }}</a> — {{ str_replace('_', ' ', $activeSuborder->status->value) }}</div>@endforeach</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $firstActiveSuborder) }}">Historique / blocage</a></td></tr>
-        @endforeach
-        </tbody></table></div><div class="pagination">{{ $followupOrders->links() }}</div>@endif
-        <h3>Sous-commandes non livrées</h3>
-        @if($followupSuborders->isEmpty())<p class="empty">Aucune sous-commande active à suivre.</p>@else
-        <div class="table-wrap"><table><thead><tr><th>Sous-commande</th><th>Commande principale</th><th>Coopérative</th><th>Statut</th><th>Point de blocage / étape</th><th>Dernier événement Delivery</th><th></th></tr></thead><tbody>
-        @foreach($followupSuborders as $trackedSuborder)
-            @php($mission = $trackedSuborder->deliveryMission)
-            @php($latestDeliveryEvent = $mission?->events?->last())
-            @php($blocker = match($trackedSuborder->status->value) {'awaiting_cooperative' => 'En attente de décision de la coopérative','confirmed' => 'Confirmation faite — préparation non démarrée','preparing' => 'Préparation en cours par la coopérative','ready_for_shipment' => $mission ? ($mission->status === 'awaiting_pickup' ? 'Prête — attente de prise en charge transporteur' : 'Prête — vérifier l’étape de la mission') : 'Mission Delivery absente : vérifier création / affectation','shipped' => $mission ? ($mission->status === 'picking' ? 'Colis pris en charge — livraison en cours' : 'Expédiée — vérifier la mission transporteur') : 'Expédiée sans mission Delivery liée',default => 'Vérifier le dossier'})
-            <tr><th><a href="{{ route('root.backoffice.orders.cooperative.show', $trackedSuborder) }}">{{ $trackedSuborder->reference }}</a></th><td>{{ $trackedSuborder->order?->reference ?? '—' }}</td><td>{{ $trackedSuborder->cooperative?->name ?? '—' }}</td><td>{{ str_replace('_', ' ', $trackedSuborder->status->value) }}</td><td>{{ $blocker }}</td><td>@if($latestDeliveryEvent){{ str_replace('_', ' ', $latestDeliveryEvent->event_type) }}<div class="muted">{{ $latestDeliveryEvent->occurred_at?->format('d/m/Y H:i') }}</div>@else<span class="muted">Aucun événement transporteur</span>@endif</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $trackedSuborder) }}">Historique détaillé</a></td></tr>
-        @endforeach
-        </tbody></table></div><div class="pagination">{{ $followupSuborders->links() }}</div>@endif
+        <h3>Vue détaillée des sous-commandes</h3>
+        @if($lifecycleSuborders->isEmpty())
+            <p class="empty">Aucune sous-commande pour ce filtre.</p>
+        @else
+            <div class="table-wrap"><table>
+                <thead><tr><th>Sous-commande / commande client</th><th>Coopérative</th><th>Statut Orders</th><th>Étape Delivery / point à contrôler</th><th>Dernier événement</th><th>Historique</th></tr></thead>
+                <tbody>
+                @foreach($lifecycleSuborders as $suborder)
+                    @php($mission = $suborder->deliveryMission)
+                    @php($events = $mission?->events ?? collect())
+                    @php($latestEvent = $events->sortByDesc('occurred_at')->first())
+                    @php($currentStage = match($suborder->status->value) {
+                        'awaiting_cooperative' => 'Décision attendue de la coopérative',
+                        'confirmed' => 'Confirmation enregistrée — préparation à démarrer',
+                        'preparing' => 'Préparation coopérative en cours',
+                        'ready_for_shipment' => $mission ? 'Mission créée — '.$mission->status : 'À contrôler : mission de livraison non liée',
+                        'shipped' => $mission ? 'Suivi transporteur — '.$mission->status : 'À contrôler : aucune mission Delivery liée',
+                        'delivered' => 'Livraison enregistrée',
+                        'refused' => 'Refus — consulter le motif et l’historique',
+                        'expired' => 'Délai dépassé — consulter l’historique',
+                        'cancelled' => 'Annulation — consulter le motif et les opérations',
+                        'returned' => 'Retour (fonction V2) — historique conservé',
+                        default => 'Contrôle administratif requis',
+                    })
+                    <tr><th><a href="{{ route('root.backoffice.orders.cooperative.show', $suborder) }}">{{ $suborder->reference }}</a><div class="muted">{{ $suborder->order?->reference ?? '—' }}</div></th><td>{{ $suborder->cooperative?->name ?? '—' }}</td><td><span class="status-pill">{{ $statusLabels[$suborder->status->value] ?? $suborder->status->value }}</span></td><td>{{ $currentStage }}@if($mission)<div class="muted">Mission : {{ $mission->reference ?? $mission->getKey() }}</div>@endif</td><td>@if($latestEvent){{ $latestEvent->event_type }}<div class="muted">{{ $latestEvent->occurred_at?->format('d/m/Y H:i') ?? '—' }}</div>@else<span class="muted">Aucun événement Delivery</span>@endif</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $suborder) }}">Historique complet</a></td></tr>
+                @endforeach
+                </tbody>
+            </table></div>
+            <div class="pagination">{{ $lifecycleSuborders->links() }}</div>
+        @endif
     </section>
     <section class="card">
         <h2>Les 10 articles les plus commandés</h2>
@@ -187,6 +198,14 @@
 .dashboard-card{display:flex;flex-direction:column;gap:8px;margin:0}
 .dashboard-card strong{font-size:30px;color:#153d34}
 .dashboard-card small{color:#65737e}\n.section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.section-heading h2{margin-bottom:6px}\n.section-heading>strong{white-space:nowrap;color:#153d34}
+.status-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}
+.status-tile{display:flex;flex-direction:column;gap:7px;padding:13px;border:1px solid var(--border-color,#d8e0dc);border-radius:10px;text-decoration:none;color:inherit;background:var(--surface,#fff)}
+.status-tile strong{font-size:24px;color:#153d34}
+.status-tile.is-selected{border:2px solid #153d34;background:#edf5f1}
+.lifecycle-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 20px}
+.lifecycle-filter form{display:flex;gap:8px}
+.lifecycle-filter select{min-width:230px;padding:10px;border:1px solid var(--border-color,#d8e0dc);border-radius:8px}
+.status-pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#edf2ef;font-weight:600;font-size:.9em}
 @media(max-width:640px){.page-header{align-items:flex-start;flex-direction:column}.page-header .actions{width:100%;display:grid;grid-template-columns:1fr}.page-header .actions .button{width:100%;text-align:center}.dashboard-tab{flex:1;justify-content:center}}
 </style>
 @endpush
