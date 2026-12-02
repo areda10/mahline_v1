@@ -50,3 +50,21 @@ Trois lacunes fonctionnelles/UI sont à traiter avant de considérer le back-off
 ## Limites de cet audit
 
 Audit fondé sur les routes, contrôleurs et vues disponibles sur GitHub à la date indiquée. Il ne remplace pas une vérification interactive sous navigateur, ni les tests fonctionnels, responsive et d'accessibilité exécutés dans Laragon. Aucun test n'est déclaré passé.
+
+
+## Mise en œuvre Root — 2 décembre 2026
+
+Les écrans suivants ont été ajoutés sur `feature/Marketplace` après l'audit :
+
+- **Suivi global des livraisons** : `/root/back-office/delivery-missions`, avec compteurs par statut, recherche commande/sous-commande, transporteur, coopérative, COD attendu/encaissé et dates de prise en charge/livraison. L'écran est en lecture seule : il ne remplace pas les actions du transporteur.
+- **Encaissements COD** : `/root/back-office/cod-receipts`, avec recherche, période, montant, date d'émission et détail des ventilations. Les reçus restent immuables et aucun encaissement ne peut être créé depuis cet écran.
+- **Dashboard** : le nombre de coopératives actives est maintenant la valeur principale de la première tuile ; l'activité récente affiche le nom de l'acteur lorsque son compte existe et le type d'objet concerné.
+- **Commandes à valider** : la liste Root conserve le filtre `awaiting_cooperative` ; l'action sur chaque ligne en attente est libellée « Valider la coopérative » et ouvre le détail contenant les formulaires de confirmation/refus administrative.
+
+### Transition Root « en attente » → « coopérative validée »
+
+La validation utilise le parcours existant `administrative-decision` avec `accept=1` et un motif obligatoire. Le service `CooperativeOrderResponseService::decideOnBehalf` verrouille la sous-commande, refuse les doubles décisions, trace l'acteur et le motif, déclenche la réservation du stock et les notifications métier. Root peut intervenir immédiatement, sans attendre H+24. Le statut parent de commande reste calculé par agrégation.
+
+Les transitions Root vers préparation, prêt à l'envoi, livraison exceptionnelle après confirmation transporteur, et annulation continuent de passer par leurs services métier dédiés. Aucun changement vers `SHIPPED`, `RETURNED` ou remboursement n'est ajouté à la V1.
+
+**Vérification restante :** ces modifications ont été poussées sur GitHub, mais les tests PHPUnit, Pint et la vérification visuelle sous Laragon doivent encore être exécutés localement.
