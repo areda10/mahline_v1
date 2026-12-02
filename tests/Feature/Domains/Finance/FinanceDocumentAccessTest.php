@@ -62,9 +62,10 @@ final class FinanceDocumentAccessTest extends TestCase
         $ownInvoice = $this->invoiceFor($this->userWithRole('customer'), $cooperative);
         $otherInvoice = $this->invoiceFor($this->userWithRole('customer'), $otherCooperative);
 
-        $this->actingAs($admin)
-            ->get(route('backoffice.finance.invoices.pdf', $ownInvoice))
-            ->assertOk()
+        $response = $this->actingAs($admin)
+            ->get(route('backoffice.finance.invoices.pdf', $ownInvoice));
+
+        $response->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
             ->assertHeader('Content-Disposition', 'attachment; filename="'.$ownInvoice->number.'.pdf"')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
