@@ -196,20 +196,24 @@ Aucun composant n'est considéré comme terminé tant que ces six étapes ne son
 
 ## État réel du projet
 
+**Registre détaillé à jour :** [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](docs/IMPLEMENTATION_STATUS_2026-12-02.md). Il distingue le code présent, les écarts et les validations locales non encore exécutées.
+
+
 Le développement fonctionnel est en cours sur `feature/Marketplace`. Les domaines sont à des niveaux de maturité différents ; aucun statut global « terminé » n'est déduit de la seule présence d'un dossier ou d'une spécification.
 
 ### Fonctionnalités Marketplace déjà présentes
 
 - Boutique publique, catalogue, produits/variantes, panier et checkout client.
 - Commandes parent et sous-commandes par coopérative, décisions coopératives et suivi de préparation.
-- Livraison V1 par une société globale : missions, picking, confirmation de livraison et contrôle du COD exact.
+- Livraison V1 par une société globale : missions par sous-commande, espace transporteur, picking, suivi, confirmation de livraison et contrôle du COD exact.
+- Back-office Root : décisions immédiates motivées sur les sous-commandes en attente, workflows de préparation/prêt à expédier, annulation ciblée d'une sous-commande et confirmation exceptionnelle de livraison avec COD exact.
 - Finance : facture immuable par sous-commande, numérotation annuelle par coopérative, reçus COD partiels/final, consultation client/back-office, PDF A4 des factures et email avec PDF joint mis en file à l'émission.
 - Espaces et permissions par rôle, sessions d'authentification et notifications intégrées aux parcours déjà réalisés.
 
 ### Travaux encore ouverts connus
 
 - Finance : PDF des reçus, archivage Media, suivi SMTP/rebonds et renvoi, contrats, commissions, transferts, reversements, remboursements, ledger et rapprochements ; arbitrage fiscal HT/TTC et arrondis.
-- Delivery : preuves photographiques, retours, litiges et gestion complète des incidents.
+- Delivery : preuves photographiques, retours et litiges restent hors V1 ; voir le registre d'implémentation pour le périmètre exact.
 - Les autres écarts et statuts sont détaillés dans les spécifications propres à chaque domaine.
 
 ### Documents de référence
