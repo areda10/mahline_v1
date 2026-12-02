@@ -7,6 +7,7 @@ namespace App\Domains\Delivery\Http\Controllers;
 use App\Domains\Delivery\Events\DeliveryCodCollected;
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Delivery\Services\DeliveryMissionReconciliationService;
 use App\Domains\Delivery\Services\DeliveryMissionService;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use Illuminate\Http\RedirectResponse;
@@ -15,9 +16,13 @@ use Illuminate\View\View;
 
 final class DeliveryMissionController
 {
-    public function index(Request $request, OrderDeliveryDetailsReader $detailsReader): View
-    {
+    public function index(
+        Request $request,
+        OrderDeliveryDetailsReader $detailsReader,
+        DeliveryMissionReconciliationService $reconciliation,
+    ): View {
         $carrier = $this->carrierFor($request);
+        $reconciliation->synchronize($carrier);
 
         $missions = DeliveryMission::query()
             ->where('carrier_id', (string) $carrier->getKey())
