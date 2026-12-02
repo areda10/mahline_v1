@@ -359,8 +359,13 @@
                     @if($defaultCooperativeId !== '')
                         <input type="hidden" name="cooperative_id" value="{{ $defaultCooperativeId }}">
                     @else
-                        <label>Identifiant ULID de la coopérative</label>
-                        <input name="cooperative_id" type="text" minlength="26" maxlength="26" required>
+                        <label for="security-report-cooperative">Coopérative</label>
+                        <select id="security-report-cooperative" name="cooperative_id" required>
+                            <option value="">Sélectionner une coopérative</option>
+                            @foreach($rootCooperatives as $cooperative)
+                                <option value="{{ $cooperative->getKey() }}">{{ $cooperative->name }}</option>
+                            @endforeach
+                        </select>
                     @endif
                     <label>Commande coopérative concernée (facultatif)</label>
                     <input name="cooperative_order_id" type="text" minlength="26" maxlength="26">
