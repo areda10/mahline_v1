@@ -121,3 +121,8 @@ Le tableau Root `/root/back-office/dashboard/orders` compte maintenant les comma
 Le dashboard Root affiche les commandes propres à chaque coopérative, les commandes partagées, et une table de détail par référence de commande principale listant ses coopératives destinataires réelles. La logique s'appuie sur les liens parent order_id / coopérative cooperative_id des sous-commandes, pas sur une addition de compteurs.
 
 Validation locale restant à faire : consulter les références et comparer avec les commandes réelles ; exécuter les tests Laravel, Pint et le contrôle navigateur.
+
+
+### Commandes non livrées — suivi Root
+
+Le dashboard Root contient désormais une liste paginée des commandes principales dont au moins une sous-commande reste dans un statut actif non livré, ainsi qu'une liste paginée par sous-commande. Les lignes donnent le statut et le point d'étape estimé (décision coopérative, préparation, attente transporteur ou mission absente), le dernier événement Delivery et un lien vers l'historique Orders/Delivery. Les statuts terminaux refusés, annulés, expirés, retournés et livrés sont exclus du suivi des blocages actifs. Audit : [ROOT_UNDELIVERED_ORDERS_FOLLOWUP_2026-12-02.md](audits/ROOT_UNDELIVERED_ORDERS_FOLLOWUP_2026-12-02.md). Tests, Pint et validation visuelle à exécuter localement.
