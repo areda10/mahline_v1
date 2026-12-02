@@ -49,7 +49,7 @@ final class UserManagementPermissionMatrixTest extends TestCase
         }
     }
 
-    public function test_super_admin_can_manage_assigned_user_statuses_and_invites_but_cannot_create_accounts(): void
+    public function test_super_admin_can_create_invite_and_manage_assigned_user_statuses(): void
     {
         $permissions = $this->permissionSlugs('super_admin');
 
@@ -57,13 +57,13 @@ final class UserManagementPermissionMatrixTest extends TestCase
             'users.view',
             'users.update',
             'users.invite',
+            'users.create',
             'users.deactivate',
             'users.suspend',
         ] as $permission) {
             self::assertContains($permission, $permissions);
         }
 
-        self::assertNotContains('users.create', $permissions);
         self::assertNotContains('users.activate', $permissions);
 
         foreach ([
