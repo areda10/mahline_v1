@@ -1023,23 +1023,46 @@ final class UserManagementControllerTest extends TestCase
         Notification::assertSentOnDemand(UserInvitationNotification::class);
     }
 
-    public function test_assigned_super_admin_cannot_create_cooperative_admin_or_user_accounts(): void
+    public function test_assigned_super_admin_can_create_cooperative_admin_and_user_accounts_and_send_invitations(): void
     {
         Notification::fake();
 
         $assigned = Cooperative::factory()->create();
-        $actor = $this->actor('super_admin', ['users.create']);
+        $actor = $this->actor('super_admin', ['users.create', 'users.invite']);
         $actor->cooperatives()->attach($assigned->getKey());
 
-        $payload = $this->validCreationPayload('user', $assigned->getKey());
+        foreach (['cooperative_admin', 'user'] as $roleSlug) {
+            Role::query()->firstOrCreate(
+                ['slug' => $roleSlug],
+                ['name' => str($roleSlug)->replace('_', ' ')->title()->toString(), 'is_active' => true],
+            );
 
-        $this->actingAs($actor)
-            ->post(route('backoffice.users.store'), $payload)
-            ->assertForbidden();
+            $payload = $this->validCreationPayload($roleSlug, $assigned->getKey());
 
-        $this->assertDatabaseMissing('users', ['email' => $payload['email']]);
-        $this->assertDatabaseCount('user_invitations', 0);
-        Notification::assertNothingSent();
+            $this->actingAs($actor)
+                ->post(route('backoffice.users.store'), $payload)
+                ->assertRedirect(route('backoffice.users.index'))
+                ->assertSessionHas('success');
+
+            $created = User::query()->where('email', $payload['email'])->firstOrFail();
+
+            $this->assertSame(UserStatus::Pending, $created->status);
+            $this->assertSame((string) $assigned->getKey(), (string) $created->cooperative_id);
+            $this->assertTrue($created->roles()->where('slug', $roleSlug)->exists());
+            $this->assertDatabaseHas('user_invitations', [
+                'user_id' => $created->getKey(),
+                'purpose' => 'account_activation',
+                'used_at' => null,
+                'revoked_at' => null,
+            ]);
+            $this->assertDatabaseHas('audit_events', [
+                'event_key' => 'identity.user.created',
+                'actor_id' => $actor->getKey(),
+                'subject_id' => $created->getKey(),
+            ]);
+        }
+
+        Notification::assertSentOnDemand(UserInvitationNotification::class, 2);
     }
 
     public function test_super_admin_without_assignment_cannot_create_user(): void
@@ -1056,7 +1079,7 @@ final class UserManagementControllerTest extends TestCase
 
         $this->actingAs($actor)
             ->post(route('backoffice.users.store'), $payload)
-            ->assertForbidden();
+            ->assertSessionHasErrors('cooperative_id');
 
         $this->assertDatabaseMissing('users', ['email' => $payload['email']]);
         $this->assertDatabaseCount('user_invitations', 0);
@@ -1076,7 +1099,7 @@ final class UserManagementControllerTest extends TestCase
 
         $this->actingAs($actor)
             ->post(route('backoffice.users.store'), $payload)
-            ->assertForbidden();
+            ->assertSessionHasErrors('cooperative_id');
 
         $this->assertDatabaseMissing('users', ['email' => $payload['email']]);
         $this->assertDatabaseCount('user_invitations', 0);
