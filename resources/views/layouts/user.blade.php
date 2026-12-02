@@ -88,7 +88,7 @@
             <a href="{{ route('user.dashboard') }}" @if(request()->routeIs('user.dashboard')) aria-current="page" @endif>Accueil</a>
             <a href="{{ route('backoffice.orders.cooperative.index') }}" @if(request()->routeIs('backoffice.orders.cooperative.*')) aria-current="page" @endif>Commandes à préparer</a>
             <a href="{{ route('backoffice.inventory.index') }}" @if(request()->routeIs('backoffice.inventory.*')) aria-current="page" @endif>Stock</a>
-            <a href="{{ route('notifications.index') }}" @if(request()->routeIs('notifications.*')) aria-current="page" @endif>Notifications</a>
+            
             <a href="{{ route('security.password.edit') }}">Sécurité</a>
         </nav>
     </div>
