@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Réinitialiser le mot de passe - MAHLINE</title>
+    @include('layouts.partials.responsive-ui')
 </head>
 <body>
     <h1>Réinitialiser le mot de passe</h1>
