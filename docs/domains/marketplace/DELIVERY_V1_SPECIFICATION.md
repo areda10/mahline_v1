@@ -303,3 +303,21 @@ Le workflow Delivery de base et la publication de l'événement d'encaissement C
 | 2 coopératives | 80,00 MAD |
 | 3 coopératives | 120,00 MAD |
 
+
+
+## Mise à jour d'implémentation — 2 décembre 2026
+
+### Fonctions raccordées
+- Espace société de livraison avec séparation des commandes à traiter, en cours de livraison et déjà livrées, ainsi que filtres associés.
+- Création d'une mission Delivery lorsque la sous-commande passe par le workflow autorisé « prête à l'expédition ».
+- Raccordement de la mission aux transitions Orders et à la publication de l'événement d'encaissement COD vers Finance.
+- Confirmation Root exceptionnelle sur une mission existante : motif obligatoire, montant COD exact, traitement idempotent et opérations Inventory/Finance associées.
+- Annulation d'une sous-commande éligible : traitement de la mission en attente et libération des réservations selon le workflow métier.
+
+### Limites de périmètre
+- Le transporteur reste responsable du flux standard d'expédition et de livraison ; Root n'a pas de bouton de forçage libre des statuts.
+- Le Root ne force pas directement SHIPPED en V1 ; RETURNED et le workflow de retour sont V2.
+- Les intégrations API transporteurs, preuve photo avancée, litiges, retours et rapprochements financiers transporteur ne doivent pas être considérés comme livrés.
+- Le tarif initial de 40 MAD par expédition coopérative reste la règle de départ validée ; il ne constitue pas un contrat tarifaire versionné complet.
+
+Les tests d'intégration inter-domaines, MySQL/concurrence, suite complète et Pint doivent être exécutés localement après les derniers commits. Voir docs/IMPLEMENTATION_STATUS_2026-12-02.md.
