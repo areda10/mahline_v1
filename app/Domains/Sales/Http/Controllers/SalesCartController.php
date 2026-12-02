@@ -79,7 +79,7 @@ final class SalesCartController
     public function updateItem(Request $request, string $itemId): JsonResponse
     {
         $data = $request->validate([
-            'quantity' => ['required', 'integer', 'min:1', 'max:100'],
+            'quantity' => ['required', 'regex:/^\\d{1,3}(?:\\.0{1,3})?$/', 'numeric', 'min:1', 'max:100'],
             'expected_version' => ['required', 'integer', 'min:1'],
         ]);
 
