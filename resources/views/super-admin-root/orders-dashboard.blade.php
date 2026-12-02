@@ -27,7 +27,7 @@
 
     <section class="card">
         <h2>Commandes et sous-commandes par coopérative</h2>
-        <p class="muted">Une commande principale est comptée une seule fois par coopérative destinataire. Les sous-commandes correspondent au nombre exact de dossiers coopératifs reçus.</p>
+        <p class="muted">Le total général compte les commandes clients uniques. Les lignes par coopérative indiquent combien de commandes principales la coopérative a reçues ; une commande partagée peut apparaître dans plusieurs lignes, mais elle ne compte qu'une fois dans le total général. Les sous-commandes sont comptées individuellement.</p>
         @if($cooperativeOrderStats->isEmpty())
             <p class="empty">Aucune commande enregistrée pour le moment.</p>
         @else
@@ -45,6 +45,15 @@
                             </tr>
                         @endforeach
                     </tbody>
+                    <tfoot>
+                        <tr>
+                            <th>Total général</th>
+                            <td>{{ number_format($ordersReceivedTotal, 0, ',', ' ') }} commandes clients uniques</td>
+                            <td>{{ number_format($subordersTotal, 0, ',', ' ') }} sous-commandes</td>
+                            <td>{{ number_format($deliveredTotal, 0, ',', ' ') }}</td>
+                            <td>{{ number_format($subordersTotal > 0 ? ($deliveredTotal / $subordersTotal) * 100 : 0, 1, ',', ' ') }} %</td>
+                        </tr>
+                    </tfoot>
                 </table>
             </div>
         @endif
