@@ -89,7 +89,7 @@
                                     <div class="muted">Délai dépassé</div>
                                 @endif
                             </td>
-                            <td data-label="Total produits">{{ number_format((float) $suborder->items_subtotal, 2, ',', ' ') }} MAD</td>
+                            <td data-label="Total produits">{{ mahline_money($suborder->items_subtotal) }}</td>
                             <td data-label="Action">
                                 <a class="button button-small" href="{{ route($routePrefix.'.orders.cooperative.show', $suborder) }}">Détail</a>
                             </td>
