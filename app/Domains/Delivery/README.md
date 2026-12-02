@@ -43,3 +43,10 @@ Les règles multi-transporteurs et attribution après 12 heures sont hors périm
 
 
 > **Registre d'implémentation courant (2 décembre 2026) :** consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../../docs/IMPLEMENTATION_STATUS_2026-12-02.md) pour l'état consolidé du code, les limites V1/V2 et les validations restantes. Les spécifications historiques restent des décisions/contrats et ne valent pas preuve d'implémentation.
+
+
+## État d'implémentation — 2 décembre 2026
+
+Delivery comprend les sociétés de livraison, les missions par sous-commande, l'espace transporteur, les listes de missions par étape, le picking, le suivi et la confirmation de livraison. La livraison COD vérifie le montant exact attendu et communique avec Orders, Inventory et Finance via les contrats/événements prévus. Root peut exceptionnellement confirmer une livraison uniquement sur une mission existante avec motif et montant réellement collecté exact ; le parcours normal reste piloté par le transporteur.
+
+Les preuves photographiques, retours, litiges et gestion avancée des incidents ne sont pas déclarés livrés V1. Tests MySQL et navigateur à exécuter. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
