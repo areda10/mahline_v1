@@ -1,0 +1,113 @@
+# MAHLINE — Registre des fonctionnalités V1
+
+- Branche de référence : feature/Marketplace
+- Date de synchronisation : 2 décembre 2026
+- Référence détaillée : docs/IMPLEMENTATION_STATUS_2026-12-02.md
+- Portée : état documenté du code, et non promesse de recette ou de validation de production.
+
+## Légende
+
+- **Présent / raccordé** : le parcours ou le mécanisme est décrit comme implémenté dans le dépôt.
+- **Partiel / à valider** : une partie existe, mais le périmètre complet, les tests ou la recette ne sont pas certifiés.
+- **Non livré / V2** : ne pas exposer comme fonction V1 disponible.
+
+## 1. Fonctionnalités V1 par domaine
+
+| Domaine | Fonctionnalités V1 présentes | Limites / validation restante |
+|---|---|---|
+| Identity | Authentification, rôles internes, comptes Customer, périmètres d'accès, gestion de profils et sécurité | Audit exhaustif des routes, policies, services et vues de tous les rôles à terminer |
+| Cooperatives | Gestion des coopératives, affectations et accès selon périmètre | Rejouer les tests d'isolation et de cycle de vie |
+| Catalog / Products | Catalogue public, produits, variantes, prix MAD, unités, disponibilité et gestion des produits | Cas historiques et parcours complets à revalider |
+| Media | Photos produits, logos/couvertures et photos de profil avec règles d'accès | Antivirus différé ; vérification VPS et QA média à faire |
+| Localization | Pays/régions du Maroc, adresses Customer et coopératives, carnet Customer et snapshots | Tests de non-régression après les derniers changements |
+| Sales | Achat direct, panier, aperçu checkout, adresse ajoutée/sélectionnée, confirmation et frais de livraison par coopérative | Rejouer tests de parcours et cohérence des montants |
+| Orders | Commande globale, sous-commandes par coopérative, décisions, motifs, historique, agrégation, annulation ciblée, préparation | Propositions de réduction/remplacement et réponse client reportées |
+| Inventory | Stock par produit simple ou variante, unités, mouvements, réservations, consommation et libération raccordées aux commandes | Pas de multi-entrepôts/transferts/fournisseurs ; tests concurrence/MySQL à relancer |
+| Delivery | Espace transporteur, missions, suivi des états opérationnels et événements COD | API transporteurs, retours, litiges et preuve avancée non livrés |
+| Finance | Factures par sous-commande, PDF facture, reçus COD partiels/final, contrôle montant exact et accès autorisés | Commissions, transferts, reversements, remboursements, ledger et rapprochements non livrés |
+| Notifications | Centre, cloche, compteur, lecture et isolation des notifications par compte ; événements métier raccordés | Matrice exhaustive par domaine/rôle et tests d'idempotence à terminer |
+| Statistics | Périmètre et spécification de KPI documentés | Ne pas considérer les projections et KPI V1 comme terminés sans audit dédié |
+| Responsive UI | CSS responsive partagé inclus dans les layouts principaux | QA navigateur aux largeurs mobiles/tablette/desktop non exécutée |
+
+## 2. Parcours client V1
+
+1. Consulter la boutique publique et les produits publiés.
+2. Commander directement un produit ou ajouter plusieurs produits au panier.
+3. Consulter le panier et les frais de livraison calculés par sous-commande coopérative.
+4. Se connecter/créer un compte Customer et choisir ou ajouter une adresse de livraison.
+5. Confirmer le checkout en paiement à la livraison (COD).
+6. Consulter la commande globale, ses sous-commandes, leur chronologie et les statuts autorisés.
+7. Consulter les factures et télécharger les PDF des factures.
+8. Consulter les reçus COD disponibles et les notifications liées au compte.
+
+## 3. Cycle de vie V1 des commandes
+
+- La commande globale est ventilée en sous-commandes, une par coopérative.
+- Chaque coopérative traite uniquement ses propres sous-commandes.
+- Root peut intervenir sur une sous-commande selon les règles d'administration, avec motif et historique ; super_admin affecté intervient selon le délai métier et son périmètre.
+- La confirmation déclenche la réservation Inventory ; le checkout seul ne réserve pas le stock.
+- Le démarrage de préparation et le passage à « prête à l'expédition » passent par les services Orders/Inventory/Delivery.
+- « Prête à l'expédition » déclenche la création de la mission Delivery.
+- Le transporteur effectue le flux standard d'expédition/livraison.
+- Root peut exceptionnellement confirmer la livraison d'une mission existante après vérification transporteur, avec motif obligatoire et montant COD exact.
+- L'annulation Root concerne uniquement une sous-commande éligible, jamais la commande globale ; elle doit déclencher les compensations métier nécessaires et conserver l'historique.
+- Le statut global est agrégé depuis les sous-commandes.
+
+## 4. Règles de quantité et de livraison
+
+- Le nombre d'articles/produits commandés est un entier.
+- La quantité mesurée d'un produit peut être décimale jusqu'à trois décimales selon son unité (ex. kg, g, L, ml).
+- Le tarif initial de livraison validé est de 40 MAD par expédition coopérative ; deux coopératives donnent 80 MAD, trois donnent 120 MAD.
+- Le montant COD doit correspondre exactement au montant attendu ; aucun écart silencieux n'est accepté.
+
+## 5. Fonctionnalités non livrées ou reportées en V2
+
+- Retours, workflow RETURNED et remboursements.
+- Propositions de réduction/remplacement d'une ligne et acceptation/refus client.
+- Gestion des sessions web Customer et révocation individuelle depuis son espace.
+- Préférences de notifications Customer.
+- Connecteurs/API transporteurs et automatisations avancées.
+- Multi-entrepôts, transferts inter-entrepôts et gestion fournisseurs.
+- Paiement en ligne et gestion de moyens de paiement en ligne.
+- Contrats complets versionnés de commissions, transferts transporteur, reversements coopératives, ledger et rapprochements.
+- PDF des reçus COD.
+- KPI/Statistics complets tant que leur implémentation, périmètre et tests ne sont pas validés.
+- Antivirus Media, planifié pour V2.
+
+## 6. Règles de sécurité et d'intégrité non négociables
+
+- Customer seul utilise le panier, checkout, adresses de livraison et historique d'achat.
+- user, cooperative_admin, super_admin et super_admin_root ne suivent pas le parcours d'achat Customer.
+- super_admin est limité aux coopératives qui lui sont affectées ; cooperative_admin et user restent limités à leur coopérative et à leurs capacités.
+- Les changements de statut ne sont jamais de simples modifications de texte : ils passent par les services métier propriétaires.
+- Toute intervention administrative sensible exige un acteur identifiable, un motif lorsque requis et un historique.
+- Les mouvements de stock, factures émises, reçus et journaux d'audit conservent leur intégrité ; les corrections utilisent les mécanismes compensatoires prévus.
+- Les statuts parent sont agrégés ; les opérations de sous-commande restent ciblées.
+- Aucune autorisation ne doit reposer uniquement sur le masquage d'un bouton dans l'interface.
+
+## 7. Validation avant release
+
+À exécuter sur l'environnement local avant de déclarer V1 prête :
+
+- Tests ciblés Sales, Orders, Inventory, Delivery, Finance, Identity, Localization, Media et Notifications.
+- Suite complète : php artisan test.
+- Style : vendor/bin/pint --test.
+- Migrations et scénarios transactionnels/concurrents sur MySQL.
+- Parcours navigateur Customer, cooperative_admin, user, super_admin, Root et transporteur.
+- Vérification responsive 360, 390, 768, 1024 et 1440 px.
+- Vérification PDF facture, contrôle d'accès, isolation inter-coopératives et idempotence COD.
+
+**État des tests à cette date :** ce document ne déclare pas PHPUnit, Pint, migrations ou QA navigateur exécutés par cette mise à jour documentaire. Les résultats doivent être enregistrés avec la commande, le résultat réel et le commit testé.
+
+## 8. Documents complémentaires
+
+- docs/IMPLEMENTATION_STATUS_2026-12-02.md — registre technique consolidé.
+- docs/roadmap/MAHLINE_V1_MODULE_BLUEPRINT.md — plan directeur et journal d'évolution.
+- docs/roadmap/FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md — décisions fonctionnelles validées.
+- docs/domains/marketplace/SALES_V1_SPECIFICATION.md
+- docs/domains/marketplace/ORDERS_V1_LIFECYCLE_AUDIT.md
+- docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_TRACKER.md
+- docs/domains/marketplace/DELIVERY_V1_SPECIFICATION.md
+- docs/domains/marketplace/FINANCE_V1_SPECIFICATION.md
+
+Aucune fusion vers main n'est effectuée par cette mise à jour.
