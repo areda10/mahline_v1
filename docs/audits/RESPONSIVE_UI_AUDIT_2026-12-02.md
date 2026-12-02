@@ -58,3 +58,21 @@ Puis effectuer les vérifications visuelles dans le navigateur. Aucun test PHPUn
 ## Mise à jour documentaire — 2 décembre 2026
 
 L'état d'implémentation a évolué depuis la rédaction de cet audit. Pour distinguer les fonctions présentes, les limites V1/V2 et les validations locales restantes, consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../IMPLEMENTATION_STATUS_2026-12-02.md). Les constats datés restent historiques lorsqu'ils décrivent explicitement une révision antérieure.
+
+## Correctif transversal — boutons et liens d'action sur toutes les pages
+
+Suite au débordement observé sur le bouton « Consulter la facture » en mobile, le garde-fou a été généralisé au niveau des styles partagés :
+
+- resources/views/layouts/partials/responsive-ui.blade.php : tous les écrans qui héritent des layouts Root, Admin, User, Customer, Carrier et Storefront.
+- resources/css/app.css : pages publiques et parcours autonomes qui chargent la feuille Vite, notamment l'authentification et la boutique.
+- Boutons, liens .button / .shop-button, liens role=button et commandes submit/reset : largeur maximale 100 %, largeur minimale nulle, texte autorisé à revenir à la ligne et protection contre les libellés longs.
+- Groupes d'actions et formulaires imbriqués : les éléments flexibles peuvent rétrécir et rester dans leur conteneur.
+
+Cela corrige le problème au niveau du socle, sans modifier les routes, les actions, les permissions ou les workflows métier. Les styles particuliers d'un écran peuvent encore nécessiter une vérification visuelle si un composant possède une largeur fixe ou un conteneur non standard.
+
+Commits :
+- c4404e51 — protections transversales dans les layouts partagés.
+- 0d4e09f5 — protections dans la feuille CSS Vite.
+- ff3da294 — correction spécifique du bouton de facture mobile.
+
+La validation navigateur multi-écrans n'a pas été exécutée à distance. Après pull, vérifier les boutons des listes, fiches, formulaires, cartes et barres d'action à 360, 390, 768, 1024 et 1440 px.
