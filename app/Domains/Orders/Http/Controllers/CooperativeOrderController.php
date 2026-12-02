@@ -234,6 +234,18 @@ final class CooperativeOrderController
         $suborder = CooperativeOrder::query()->whereKey($cooperativeOrderId)->firstOrFail();
         $targetStatus = CooperativeOrderStatus::from($data['status']);
 
+        if (in_array($targetStatus, [CooperativeOrderStatus::CONFIRMED, CooperativeOrderStatus::REFUSED], true)
+            && $suborder->status === CooperativeOrderStatus::AWAITING_COOPERATIVE) {
+            $this->responses->decideOnBehalf(
+                $suborder,
+                $request->user(),
+                $targetStatus === CooperativeOrderStatus::CONFIRMED,
+                $data['reason'],
+            );
+
+            return back()->with('success', 'La décision Root a été enregistrée avec les opérations de stock et de notification associées.');
+        }
+
         if ($targetStatus === CooperativeOrderStatus::DELIVERED) {
             $mission = DeliveryMission::query()->where('cooperative_order_id', (string) $suborder->getKey())->firstOrFail();
             $delivered = app(DeliveryMissionService::class)->markDeliveredByRoot(
