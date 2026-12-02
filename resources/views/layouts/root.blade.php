@@ -214,7 +214,7 @@
                 <a href="{{ route('backoffice.finance.invoices.index') }}">Factures</a>
                 <a href="{{ route('root.backoffice.orders.cooperative.index') }}">Commandes</a>
                 <a href="{{ route('root.backoffice.delivery-carrier.create') }}">Société de livraison</a>
-                <a href="{{ route('notifications.index') }}">Notifications</a>
+                
                 <a href="{{ route('root.backoffice.profile.address.edit') }}">Mon adresse</a>
                 <a href="{{ route('security.password.edit') }}">Mot de passe</a>
                 <a href="{{ route('root.backoffice.security.sessions.index') }}">Sessions</a>
