@@ -101,3 +101,16 @@ Statistics possède ses Policies de consultation et un contrat de lecture public
 5. Rétention des événements/projections et politique de replay.
 
 Statistics est **autonome mais non implémenté**. Il ne doit pas être fusionné dans Dashboard.
+
+
+## 9. Mise à jour du statut — 2 décembre 2026
+
+La spécification KPI de ce document reste une cible fonctionnelle. À la date de cette mise à jour, le domaine Statistics ne doit pas être déclaré complet sur la seule base de son README, de ses vues Dashboard ou de données agrégées ponctuelles.
+
+- Les vues Dashboard existantes ne remplacent pas un domaine Statistics autonome.
+- Les projections, contrats d'événements, jobs de reconstruction/replay et KPI validés doivent être audités et testés avant de marquer une métrique comme livrée.
+- Aucun accès analytique Customer n'est activé par défaut.
+- Les périmètres super_admin_root global, super_admin affecté et cooperative_admin de sa coopérative restent obligatoires pour toute métrique métier/financière.
+- Les tests d'exactitude, d'idempotence, de reconstruction, d'isolation et de confidentialité listés à la section 7 restent des critères de clôture.
+
+**Statut : spécification disponible ; implémentation Statistics V1 non certifiée comme terminée.** Voir docs/IMPLEMENTATION_STATUS_2026-12-02.md pour le registre transversal.
