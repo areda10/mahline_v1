@@ -21,14 +21,14 @@ final class CooperativeOrderFulfillmentService
         private readonly OrderStatusAggregationService $statusAggregation,
     ) {}
 
-    public function startPreparation(CooperativeOrder $cooperativeOrder, User $actor): CooperativeOrder
+    public function startPreparation(CooperativeOrder $cooperativeOrder, User $actor, ?string $reason = null): CooperativeOrder
     {
-        return $this->transition($cooperativeOrder, $actor, CooperativeOrderStatus::CONFIRMED, CooperativeOrderStatus::PREPARING);
+        return $this->transition($cooperativeOrder, $actor, CooperativeOrderStatus::CONFIRMED, CooperativeOrderStatus::PREPARING, $reason);
     }
 
-    public function markReadyForShipment(CooperativeOrder $cooperativeOrder, User $actor): CooperativeOrder
+    public function markReadyForShipment(CooperativeOrder $cooperativeOrder, User $actor, ?string $reason = null): CooperativeOrder
     {
-        return $this->transition($cooperativeOrder, $actor, CooperativeOrderStatus::PREPARING, CooperativeOrderStatus::READY_FOR_SHIPMENT);
+        return $this->transition($cooperativeOrder, $actor, CooperativeOrderStatus::PREPARING, CooperativeOrderStatus::READY_FOR_SHIPMENT, $reason);
     }
 
     private function transition(
@@ -36,10 +36,11 @@ final class CooperativeOrderFulfillmentService
         User $actor,
         CooperativeOrderStatus $from,
         CooperativeOrderStatus $to,
+        ?string $reason = null,
     ): CooperativeOrder {
         $this->authorizeFulfillment($actor, $cooperativeOrder);
 
-        return DB::transaction(function () use ($cooperativeOrder, $actor, $from, $to): CooperativeOrder {
+        return DB::transaction(function () use ($cooperativeOrder, $actor, $from, $to, $reason): CooperativeOrder {
             $locked = CooperativeOrder::query()
                 ->whereKey($cooperativeOrder->getKey())
                 ->lockForUpdate()
@@ -67,7 +68,7 @@ final class CooperativeOrderFulfillmentService
                 'to_status' => $to->value,
                 'actor_id' => (string) $actor->getKey(),
                 'actor_role' => $actorRole,
-                'reason' => null,
+                'reason' => $reason === null ? null : trim($reason),
                 'metadata' => ['workflow' => 'cooperative_fulfillment'],
                 'occurred_at' => now(),
             ]);
