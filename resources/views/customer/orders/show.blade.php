@@ -45,6 +45,7 @@
                 <div>
                     <h2>{{ $suborder->cooperative?->name ?? 'Coopérative' }}</h2>
                     <p class="muted">Sous-commande de cette coopérative</p>
+                    <p class="muted">Référence : <strong>{{ $suborder->reference }}</strong></p>
                 </div>
                 <span class="status-pill">{{ $statusLabels[$suborder->status->value] ?? $suborder->status->value }}</span>
             </div>
