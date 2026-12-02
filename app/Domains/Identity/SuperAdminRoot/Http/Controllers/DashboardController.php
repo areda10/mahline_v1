@@ -112,22 +112,58 @@ final class DashboardController
             ->get(['id', 'order_id', 'cooperative_id', 'status']);
 
         $subordersByCooperative = $suborders->groupBy('cooperative_id');
-        $cooperativeOrderStats = Cooperative::query()
-            ->orderBy('name')
-            ->get(['id', 'name'])
-            ->map(function (Cooperative $cooperative) use ($subordersByCooperative): array {
-                $rows = $subordersByCooperative->get((string) $cooperative->getKey(), collect());
+        $cooperatives = Cooperative::query()->orderBy('name')->get(['id', 'name']);
+        $cooperativeNames = $cooperatives->mapWithKeys(
+            fn (Cooperative $cooperative): array => [(string) $cooperative->getKey() => $cooperative->name],
+        );
+
+        // The actual parent-order-to-cooperative map lets the dashboard distinguish
+        // orders exclusive to one cooperative from orders split across cooperatives.
+        $cooperativesByOrder = $suborders->groupBy('order_id')->map(
+            fn (Collection $rows) => $rows->pluck('cooperative_id')->map(fn ($id): string => (string) $id)->unique()->values(),
+        );
+        $orderReferences = Order::query()
+            ->whereIn('id', $suborders->pluck('order_id')->unique())
+            ->get(['id', 'reference'])
+            ->keyBy(fn (Order $order): string => (string) $order->getKey());
+
+        $cooperativeOrderStats = $cooperatives
+            ->map(function (Cooperative $cooperative) use ($subordersByCooperative, $cooperativesByOrder): array {
+                $cooperativeId = (string) $cooperative->getKey();
+                $rows = $subordersByCooperative->get($cooperativeId, collect());
+                $receivedOrderIds = $rows->pluck('order_id')->map(fn ($id): string => (string) $id)->unique();
+                $exclusiveOrders = $receivedOrderIds->filter(
+                    fn (string $orderId): bool => $cooperativesByOrder->get($orderId, collect())->count() === 1,
+                )->count();
+                $sharedOrders = $receivedOrderIds->count() - $exclusiveOrders;
                 $delivered = $rows->where('status', CooperativeOrderStatus::DELIVERED)->count();
 
                 return [
                     'cooperative' => $cooperative->name,
-                    'orders_received' => $rows->pluck('order_id')->unique()->count(),
+                    'orders_received' => $receivedOrderIds->count(),
+                    'exclusive_orders' => $exclusiveOrders,
+                    'shared_orders' => $sharedOrders,
                     'suborders_received' => $rows->count(),
                     'delivered' => $delivered,
                     'delivery_rate' => $rows->isEmpty() ? 0 : round(($delivered / $rows->count()) * 100, 1),
                 ];
             })
             ->values();
+
+        $realOrderDistribution = $cooperativesByOrder->map(
+            function (Collection $cooperativeIds, $orderId) use ($suborders, $cooperativeNames, $orderReferences): array {
+                $orderRows = $suborders->where('order_id', $orderId);
+
+                return [
+                    'reference' => $orderReferences->get((string) $orderId)?->reference ?? (string) $orderId,
+                    'cooperatives' => $cooperativeIds->map(
+                        fn (string $cooperativeId): string => $cooperativeNames->get($cooperativeId, 'Coopérative inconnue'),
+                    )->implode(', '),
+                    'cooperative_count' => $cooperativeIds->count(),
+                    'suborders_count' => $orderRows->count(),
+                ];
+            }
+        )->values();
 
         $pendingCooperativeOrders = CooperativeOrder::query()
             ->with(['cooperative', 'order.customer'])
@@ -167,6 +203,7 @@ final class DashboardController
         return view('super-admin-root.orders-dashboard', [
             'ordersTotal' => Order::query()->count(),
             'ordersReceivedTotal' => $suborders->pluck('order_id')->unique()->count(),
+            'realOrderDistribution' => $realOrderDistribution,
             'subordersTotal' => $suborders->count(),
             'deliveredTotal' => $suborders->where('status', CooperativeOrderStatus::DELIVERED)->count(),
             'cooperativeOrderStats' => $cooperativeOrderStats,
