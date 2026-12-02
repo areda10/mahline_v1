@@ -11,6 +11,7 @@
           content="Connectez-vous à votre espace professionnel MAHLINE.">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('layouts.partials.responsive-ui')
 </head>
 <body class="auth-page">
 
