@@ -1236,3 +1236,10 @@ Cette création est un scaffold documentaire/applicatif de racine, pas une impl�
 Le développement Marketplace a progressé au-delà de l'inventaire initial de cette feuille de route. Sales, Orders, Inventory, Delivery et Finance possèdent maintenant des implémentations et des intégrations V1 substantielles : checkout, sous-commandes, réservations, fulfillment, missions, livraison COD, factures et reçus. Root dispose de workflows administratifs encadrés. Les espaces de rôles partagent désormais un socle CSS responsive.
 
 Ne pas réutiliser les anciens statuts de ce document comme preuve de l'état actuel sans les comparer au code. Le registre à jour est `docs/IMPLEMENTATION_STATUS_2026-12-02.md`. Les spécifications et ADR restent normatifs ; les tests non exécutés ne sont pas déclarés validés.
+
+
+## Mise à jour de l'état réel — 2 décembre 2026
+
+Le développement Marketplace a progressé au-delà de l'inventaire initial. Sales, Orders, Inventory, Delivery et Finance possèdent des implémentations et intégrations V1 substantielles : checkout, sous-commandes, réservations, fulfillment, missions, livraison COD, factures et reçus. Root dispose de workflows administratifs encadrés. Les espaces de rôles partagent un socle CSS responsive.
+
+Ne pas réutiliser les anciens statuts comme preuve de l'état actuel sans comparaison au code. Le registre à jour est `docs/IMPLEMENTATION_STATUS_2026-12-02.md`. Les spécifications/ADR restent normatifs ; les tests non exécutés ne sont pas validés.
