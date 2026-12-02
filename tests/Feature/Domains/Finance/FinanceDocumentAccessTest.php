@@ -40,8 +40,12 @@ final class FinanceDocumentAccessTest extends TestCase
         $response->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
             ->assertHeader('Content-Disposition', 'attachment; filename="'.$ownInvoice->number.'.pdf"')
-            ->assertHeader('Cache-Control', 'private, no-store')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $this->assertEqualsCanonicalizing(
+            ['private', 'no-store'],
+            array_map('trim', explode(',', (string) $response->headers->get('Cache-Control'))),
+        );
 
         $this->assertStringStartsWith('%PDF-', $response->getContent());
 
@@ -63,8 +67,12 @@ final class FinanceDocumentAccessTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
             ->assertHeader('Content-Disposition', 'attachment; filename="'.$ownInvoice->number.'.pdf"')
-            ->assertHeader('Cache-Control', 'private, no-store')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $this->assertEqualsCanonicalizing(
+            ['private', 'no-store'],
+            array_map('trim', explode(',', (string) $response->headers->get('Cache-Control'))),
+        );
 
         $this->actingAs($admin)
             ->get(route('backoffice.finance.invoices.pdf', $otherInvoice))
