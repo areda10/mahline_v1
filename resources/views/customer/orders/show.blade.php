@@ -71,7 +71,7 @@
                         @if (!empty($item->product_snapshot['variant_label']))
                             <div class="muted">{{ $item->product_snapshot['variant_label'] }}</div>
                         @endif
-                        <div class="muted">{{ number_format((float) $item->quantity, 3, ',', ' ') }} {{ $item->product_snapshot['unit_label'] ?? $item->unit }}</div>
+                        <div class="muted">{{ number_format((float) $item->quantity, 0, ',', ' ') }} {{ $item->product_snapshot['unit_label'] ?? $item->unit }}</div>
                         <div class="muted">État : {{ $statusLabels[$item->status->value] ?? $item->status->value }}</div>
                     </div>
                     <strong>{{ mahline_money($item->line_total, $order->currency) }}</strong>
@@ -79,7 +79,7 @@
             @endforeach
             <div class="total-row">
                 <span>Total de cette coopérative</span>
-                <strong>{{ number_format((float) $suborder->grand_total, 2, ',', ' ') }} {{ $order->currency }}</strong>
+                <strong>{{ mahline_money($suborder->grand_total, $order->currency) }}</strong>
             </div>
 
             @if ($suborder->status->value === 'awaiting_cooperative')
