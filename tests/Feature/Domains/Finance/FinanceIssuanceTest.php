@@ -30,6 +30,18 @@ final class FinanceIssuanceTest extends TestCase
         $this->assertDatabaseCount('finance_invoices', 1);
     }
 
+    public function test_invoice_uses_the_original_issued_at_timestamp_when_backfilled(): void
+    {
+        $issuedAt = now()->subYear()->startOfMonth();
+        $snapshot = $this->invoiceSnapshot();
+        $snapshot['issued_at'] = $issuedAt->toIso8601String();
+
+        $invoice = app(InvoiceIssuanceService::class)->issue($snapshot);
+
+        $this->assertTrue($invoice->issued_at->equalTo($issuedAt));
+        $this->assertStringStartsWith('FAC-'.$issuedAt->format('Y').'-', $invoice->number);
+    }
+
     public function test_invoice_number_sequence_is_independent_for_each_cooperative(): void
     {
         $first = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
