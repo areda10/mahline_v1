@@ -99,6 +99,12 @@ Effectuer également les tests navigateur responsive et les scénarios de bout e
 Le classement des 129 fichiers Markdown présents au début de l'audit, les contradictions détectées et les actions recommandées sont consignés dans [MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md](audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md). Le rapport est un audit documentaire/statique et ne certifie pas les tests applicatifs.
 
 
+### Espace Customer — tableau des reçus
+
+La page `/customer/finance/receipts` a été mise en forme : lignes mieux séparées et contrastées sur desktop, badges de type, montant mis en évidence, action « Consulter le reçu » visible. En mobile, le tableau devient une liste de cartes avec libellés et action pleine largeur. La pagination et les routes restent inchangées.
+
+Commit : `d06896d1`. Tests et vérification visuelle à effectuer localement après pull.
+
 ## 5. SEO / référencement naturel — état au 2 décembre 2026
 
 Le Lot A de préparation SEO a été ajouté sur `feature/Marketplace`.
