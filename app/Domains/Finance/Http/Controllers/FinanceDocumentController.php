@@ -23,7 +23,7 @@ final class FinanceDocumentController
 
         $query = $this->scopeInvoices(Invoice::query(), $request->user());
 
-        $invoices = $query->orderBy('order_id')->orderByDesc('issued_at')->paginate(20);
+        $invoices = $query->orderByDesc('issued_at')->orderByDesc('id')->paginate(20);
         $invoicesByOrder = $invoices->getCollection()->groupBy('order_id');
 
         return view('finance.invoices.index', compact('invoices', 'invoicesByOrder'));
