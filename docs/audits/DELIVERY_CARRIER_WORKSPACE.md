@@ -39,3 +39,9 @@ Les filtres de période `Du` et `Au` s’appliquent à la date de création de l
 ## Vérifications restantes
 
 Le code et les vues ont été mis à jour sur `feature/Marketplace`. Les tests automatisés et la vérification visuelle dans Laragon doivent être exécutés localement avant validation fonctionnelle.
+
+
+
+## Synchronisation du workflow — 2 décembre 2026
+
+Les trois files « à traiter », « en cours de livraison » et « livrées » correspondent à l'organisation V1 attendue de l'espace transporteur. Le picking reste requis avant la livraison et l'encaissement COD doit correspondre exactement au montant attendu. Le flux est maintenant raccordé aux sous-commandes Orders, aux réservations/consommations Inventory et aux reçus Finance partiels/final. L'audit reste à compléter par les tests d'isolation par société, d'idempotence, de concurrence et par une recette navigateur ; aucun test n'est réputé exécuté par cette mise à jour documentaire.
