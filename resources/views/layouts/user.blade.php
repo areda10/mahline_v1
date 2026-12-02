@@ -61,6 +61,7 @@
         @media(max-width:600px){.user-topbar{padding:12px}.user-topbar-inner{gap:10px}.user-brand{font-size:20px}.user-account{margin-left:auto}.user-account .user-profile span:last-child{display:none}.user-nav{gap:3px}.user-nav a{font-size:13px;padding:9px}.user-main{width:calc(100% - 20px);margin:16px auto 32px}.card{padding:15px;border-radius:11px}.form-grid{grid-template-columns:minmax(0,1fr);gap:10px}.button{min-height:44px}.actions>*{max-width:100%}.page-header{gap:9px}}
     </style>
     @stack('styles')
+    @include('layouts.partials.responsive-ui')
 </head>
 <body>
 <div class="user-shell">
