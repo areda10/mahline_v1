@@ -303,6 +303,25 @@ final class UserManagementController
         $this->authorizeRoot($request);
         Gate::authorize('activate', $user);
 
+        $isCustomer = $user->roles()
+            ->where('roles.slug', 'customer')
+            ->where('roles.is_active', true)
+            ->exists();
+
+        if ($isCustomer) {
+            try {
+                $userManagementService->reactivateCustomer($request->user(), $user);
+            } catch (\\DomainException $exception) {
+                return redirect()
+                    ->route('root.backoffice.users.index')
+                    ->with('error', $exception->getMessage());
+            }
+
+            return redirect()
+                ->route('root.backoffice.users.index')
+                ->with('success', 'Le compte client a été réactivé. Les anciennes sessions et les anciens jetons restent révoqués.');
+        }
+
         try {
             $activeUser = $userManagementService->activateUser($request->user(), $user);
             $invitationService->sendInvitation($activeUser, 'root_manual_verification');
