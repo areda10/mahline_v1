@@ -85,7 +85,8 @@ final class CustomerOrderHistoryTest extends TestCase
             ->get(route('customer.orders.show', $order))
             ->assertOk()
             ->assertSee('MH-DETAIL-001')
-            ->assertSee('Commande confirmée')
+            ->assertSee('Validée')
+            ->assertSee('Étape actuelle : Validée')
             ->assertSee('Article de test')
             ->assertSee('Format 500 g')
             ->assertSee('Avenue Hassan II')
@@ -107,6 +108,8 @@ final class CustomerOrderHistoryTest extends TestCase
 
         // Both purchases come from the same cooperative, but each keeps its
         // own suborder and status history.
+        $firstSuborder->forceFill(['status' => CooperativeOrderStatus::PREPARING])->save();
+        $secondSuborder->forceFill(['status' => CooperativeOrderStatus::READY_FOR_SHIPMENT])->save();
         $secondSuborder->forceFill([
             'cooperative_id' => $firstSuborder->cooperative_id,
         ])->save();
@@ -138,14 +141,14 @@ final class CustomerOrderHistoryTest extends TestCase
         $this->actingAs($customer)
             ->get(route('customer.orders.show', $firstOrder))
             ->assertOk()
-            ->assertSee('Historique propre à la première commande.')
-            ->assertDontSee('Historique propre à la deuxième commande.')
+            ->assertSee('Étape actuelle : En préparation')
+            ->assertDontSee('Étape actuelle : Prête à être expédiée')
             ->assertDontSee($secondOrder->reference);
 
         $this->get(route('customer.orders.show', $secondOrder))
             ->assertOk()
-            ->assertSee('Historique propre à la deuxième commande.')
-            ->assertDontSee('Historique propre à la première commande.')
+            ->assertSee('Étape actuelle : Prête à être expédiée')
+            ->assertDontSee('Étape actuelle : En préparation')
             ->assertDontSee($firstOrder->reference);
     }
 
