@@ -132,6 +132,7 @@ final class CooperativeOrderController
     public function show(Request $request, string $cooperativeOrderId): View
     {
         $suborder = $this->visibleSuborders($request->user())
+            ->with('order.cooperativeOrders')
             ->whereKey($cooperativeOrderId)
             ->firstOrFail();
 
