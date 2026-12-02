@@ -347,3 +347,7 @@ Référence : `DELIVERY_V1_SPECIFICATION.md`.
 - À réception d'un retour, Delivery fournit un résultat d'inspection par produit ; Inventory seul décide/enregistre la réintégration des produits acceptés ou la mise en quarantaine des produits refusés, selon ses règles métier.
 - Les contrats doivent être orientés et publics. Delivery ne peut pas écrire dans les tables Inventory ; Inventory ne peut pas écrire dans les tables Delivery.
 - Aucun contrat de ce type n'est actuellement intégré au code. L'implémentation est bloquée sur le choix du fait de consommation et les transitions de retour, qui doivent être validés avant les migrations/handlers correspondants.
+
+
+
+> **AVERTISSEMENT — document de cadrage initial, état historique.** Les décisions métier validées du 21 novembre 2026 dans INVENTORY_V1_DECISIONS_2026-11-21.md prévalent sur toute règle contradictoire de ce document. Le tracker INVENTORY_V1_IMPLEMENTATION_TRACKER.md et le registre docs/IMPLEMENTATION_STATUS_2026-12-02.md décrivent l'état d'implémentation courant. Les passages « absent/non intégré » des sections 7, 8 et 11 se rapportent à la photographie initiale et ne doivent pas être lus comme l'état du code actuel. En particulier, Orders/Inventory/Delivery sont maintenant raccordés pour réservation, consommation et libération selon les transitions V1. Les retours restent hors V1 et ne doivent pas être réactivés à partir des modèles candidats de ce document.
