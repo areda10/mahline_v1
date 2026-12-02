@@ -204,6 +204,21 @@ final class UserPolicyTest extends TestCase
         );
     }
 
+    public function test_super_admin_can_resend_invitation_to_cooperative_admin_in_assigned_scope(): void
+    {
+        $cooperative = $this->createCooperative();
+        $admin = $this->userWithRoleAndPermissions('super_admin', ['users.invite']);
+        $admin->cooperatives()->attach($cooperative->getKey());
+
+        $target = $this->userWithRoleAndPermissions('cooperative_admin', [], [
+            'cooperative_id' => $cooperative->getKey(),
+            'status' => UserStatus::Pending,
+            'email_verified_at' => null,
+        ]);
+
+        self::assertTrue(Gate::forUser($admin)->allows('resendInvitation', $target));
+    }
+
     public function test_super_admin_cannot_resend_invitation_outside_assigned_cooperatives(): void
     {
         $cooperative = $this->createCooperative();
