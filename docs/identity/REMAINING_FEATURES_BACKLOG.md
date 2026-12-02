@@ -405,3 +405,23 @@ Le changement ne modifie pas les workflows d'invitation ni le changement volonta
 | 11 novembre 2026 | 5.8 | Correction d'une collision de fixture dans `UserManagementServiceTest` : le helper `createCooperative()` réutilise désormais le pays Maroc `MA` via `firstOrCreate` au lieu de tenter de créer plusieurs pays portant le même code unique. Contrainte SQL et factories métier conservées. Commit `2fee6eaa768bb34a983d86d02bd4e9cfc1744d9e`. L'utilisateur confirme `php artisan test --filter=UserManagementServiceTest` et Pint VERTS. |
 | 11 novembre 2026 | 5.9 | API-04 à API-08 validés après confirmation des suites `ApiTokenServiceTest`, `UserInvitationControllerTest`, `ApiTokenControllerTest`, `ApiTokenManagementControllerTest`, `UserManagementServiceTest` et Pint. Quotas, métadonnées, abilities, contrôles Gate/Policy et révocations d'événements sensibles documentés. EMG-01 à EMG-04 cochés comme déjà implémentés et testés. La suite complète Identity n'est pas déclarée validée par cette étape. |
 | 11 novembre 2026 | 6.0 | Audit préalable USR-02/USR-03 terminé sans modification applicative. Cartographie des routes, contrôleurs, services, User/Address, migrations, Policy/Gates, Audit, sessions, layouts, notifications et tests enregistrée en section 20.71. Points structurants : allowlist de profil nécessaire, ne pas réutiliser `updateUserAccount()` qui révoque les accès, Address existant à relier proprement, absence de domaine Media et préférences à coordonner avec NOT-01/NOT-03. Écart USR-04 confirmé : cooperative_admin voit actuellement des données personnelles malgré la décision 91. USR-02/03 restent non implémentés ; aucun merge ni test exécuté pendant l'audit. |
+
+
+
+## Réconciliation avec le code courant — 2 décembre 2026
+
+> Les sections de backlog ci-dessus sont des snapshots historiques, principalement datés des 8–11 novembre 2026. Elles ne doivent plus être utilisées telles quelles comme liste de tâches actives. La branche active est désormais feature/Marketplace, et non feature/Identity.
+
+### Capacités dont le statut a évolué depuis la rédaction du backlog
+
+Les éléments suivants ont depuis été intégrés ou étendus dans le dépôt et ne doivent pas rester marqués « non commencé » sans nouvelle vérification : gestion des comptes et transitions de statut Root, affectations coopératives, sessions Web multiples et révocations, tokens API et révocations, verrouillage d'urgence Root, historique de connexion, profil Customer, photo privée, carnet d'adresses, centre/cloche de notifications et parcours de profil pour les rôles coopératifs.
+
+### Éléments explicitement reportés / restant à auditer
+
+- Sessions web Customer consultables/révocables individuellement depuis son propre espace : V2.
+- Préférences de notifications Customer : V2.
+- Les autres items du backlog doivent être reclassés un par un selon le code, les tests et les décisions récentes ; aucune ligne historique ne devient automatiquement une tâche active.
+
+### Règle d'autorité
+
+Pour l'état courant, utiliser docs/IMPLEMENTATION_STATUS_2026-12-02.md et les audits récents. Pour les règles métier validées, utiliser les standards Identity à jour et USER_MANAGEMENT_DECISIONS_AND_TRACKING.md après réconciliation. Les tests anciens confirmés verts restent des preuves datées, pas une certification de la suite actuelle. Conserver ce backlog comme historique jusqu'à sa refonte structurée ; ne pas supprimer ses entrées sans traçabilité.
