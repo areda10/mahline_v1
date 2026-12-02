@@ -557,11 +557,11 @@ final class CooperativeOrderControllerTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create();
         $order = $this->makeOrder($customer, $cooperative, 'ROOT-SUBORDER-ONLY-CANCEL-001');
         $suborder = $order->cooperativeOrders->firstOrFail();
-        $suborder->forceFill(['status' => CooperativeOrderStatus::CONFIRMED])->save();
 
         $this->actingAs($root)
             ->get(route('root.backoffice.orders.cooperative.show', $suborder))
             ->assertOk()
+            ->assertSeeInOrder(['Intervention administrative', 'Confirmer administrativement', 'Intervention Root — sous-commande'])
             ->assertSee('Annuler cette sous-commande')
             ->assertDontSee('Annuler toute la commande')
             ->assertDontSee('Intervention Root — commande principale');
