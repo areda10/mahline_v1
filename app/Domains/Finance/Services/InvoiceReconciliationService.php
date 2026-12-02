@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domains\Finance\Services;
 
 use App\Domains\Finance\Models\Invoice;
-use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Contracts\ConfirmedCooperativeOrderInvoiceSnapshotReader;
 
 final class InvoiceReconciliationService
@@ -19,14 +18,14 @@ final class InvoiceReconciliationService
      * Backfill missing invoices for this customer's previously confirmed suborders.
      * Orders owns the order/item read model; Finance owns invoice idempotency.
      */
-    public function reconcileCustomer(User $customer): void
+    public function reconcileCustomer(string $customerId): void
     {
         $existingSuborderIds = Invoice::query()
-            ->where('customer_id', (string) $customer->getKey())
+            ->where('customer_id', $customerId)
             ->pluck('cooperative_order_id')
             ->flip();
 
-        foreach ($this->snapshots->forCustomer((string) $customer->getKey()) as $snapshot) {
+        foreach ($this->snapshots->forCustomer($customerId) as $snapshot) {
             $suborderId = (string) $snapshot['cooperative_order_id'];
 
             if ($existingSuborderIds->has($suborderId)) {
