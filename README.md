@@ -241,3 +241,12 @@ Tous les développements doivent respecter les conventions et l'architecture dé
 # Version
 
 **MAHLINE V7.0 — Architecture gelée, implémentation progressive**
+
+
+
+## Références V1 — mise à jour du 2 décembre 2026
+
+- Registre lisible des fonctionnalités : docs/FONCTIONNALITES_V1.md.
+- Plan directeur V1 synchronisé : docs/roadmap/MAHLINE_V1_MODULE_BLUEPRINT.md.
+- Décisions et cadrage fonctionnel : docs/roadmap/FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md.
+- État technique et limites par domaine : docs/IMPLEMENTATION_STATUS_2026-12-02.md.
