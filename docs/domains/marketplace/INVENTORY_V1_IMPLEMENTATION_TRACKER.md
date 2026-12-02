@@ -70,3 +70,8 @@ Les exécutions GitHub Actions déclenchées pendant cette séquence étaient en
 ## Mise à jour de statut — 2 décembre 2026
 
 Inventory est raccordé au cycle Orders : confirmation coopérative/administrative avec réservation atomique, consommation lors de l'exécution de livraison, libération sur annulation éligible et coordination avec les missions Delivery. Le Root ne modifie pas directement les soldes ; les transitions appellent les services de domaine. Le contrôle final reste la validation locale des tests ciblés, MySQL/concurrence, suite complète et Pint. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
+
+
+## Mise à jour — 2 décembre 2026
+
+Inventory est raccordé au cycle Orders : réservation atomique à la confirmation, consommation lors de l'exécution de livraison, libération sur annulation éligible et coordination avec Delivery. Root agit via les services de domaine et ne modifie pas directement les soldes. Les tests ciblés, MySQL/concurrence, suite complète et Pint restent à exécuter localement. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
