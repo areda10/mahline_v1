@@ -21,7 +21,7 @@
         <p class="muted">Chaque commande possède son propre historique. Le suivi de chaque coopérative reste séparé dans le détail de la commande.</p>
 
         <form class="orders-toolbar" method="GET" action="{{ route('customer.orders.index') }}">
-            <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="80" placeholder="Référence de commande">
+            <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="80" placeholder="Référence de commande" aria-label="Rechercher par référence de commande">
             <select name="status" aria-label="Filtrer par statut">
                 <option value="">Tous les statuts</option>
                 @foreach ($statusLabels as $value => $label)
