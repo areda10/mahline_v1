@@ -22,6 +22,8 @@ use App\Domains\Inventory\Models\InventoryReservation;
 use App\Domains\Inventory\Models\InventoryReservationAllocation;
 use App\Domains\Inventory\Models\InventoryReservationItem;
 use App\Domains\Inventory\Models\InventoryStock;
+use App\Domains\Delivery\Models\DeliveryCarrier;
+use App\Domains\Delivery\Models\DeliveryMission;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
 use App\Shared\DTOs\ActorContext;
@@ -278,7 +280,7 @@ final class InventoryReservationService extends BaseService implements Inventory
             ->where('cooperative_order_id', $cooperativeOrderId)
             ->firstOrFail();
         $actor = $this->actors->forUserId($actorId);
-        $this->authorizeManager($actor, (string) $reservation->cooperative_id, 'inventory.reservations.consume');
+        $this->authorizeConsumption($actor, (string) $reservation->cooperative_id, $cooperativeOrderId);
 
         return DB::transaction(function () use (
             $cooperativeOrderId,
@@ -814,6 +816,31 @@ final class InventoryReservationService extends BaseService implements Inventory
         }
 
         $this->authorizeManager($actor, $cooperativeId, 'inventory.reservations.release');
+    }
+
+    private function authorizeConsumption(ActorContext $actor, string $cooperativeId, string $cooperativeOrderId): void
+    {
+        if ($actor->hasRole('delivery_carrier')) {
+            $carrier = DeliveryCarrier::query()
+                ->where('user_id', $actor->id)
+                ->where('is_global', true)
+                ->where('is_active', true)
+                ->first();
+
+            $mission = DeliveryMission::query()
+                ->where('cooperative_order_id', $cooperativeOrderId)
+                ->where('carrier_id', $carrier?->getKey())
+                ->whereIn('status', ['awaiting_pickup', 'picking'])
+                ->exists();
+
+            if ($carrier === null || ! $mission) {
+                throw new AuthorizationException('The delivery carrier is not assigned to this shipment.');
+            }
+
+            return;
+        }
+
+        $this->authorizeManager($actor, $cooperativeId, 'inventory.reservations.consume');
     }
 
     private function authorizeManager(ActorContext $actor, string $cooperativeId, string $permission): void
