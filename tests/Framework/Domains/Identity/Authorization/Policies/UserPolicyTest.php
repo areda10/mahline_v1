@@ -147,13 +147,13 @@ final class UserPolicyTest extends TestCase
         self::assertFalse(Gate::forUser($admin)->allows('viewAny', User::class));
     }
 
-    public function test_only_root_can_create_managed_accounts(): void
+    public function test_root_and_super_admin_can_create_managed_accounts_with_permission(): void
     {
         $root = $this->userWithRoleAndPermissions('super_admin_root', ['users.create']);
         $superAdmin = $this->userWithRoleAndPermissions('super_admin', ['users.create']);
 
         self::assertTrue(Gate::forUser($root)->allows('create', User::class));
-        self::assertFalse(Gate::forUser($superAdmin)->allows('create', User::class));
+        self::assertTrue(Gate::forUser($superAdmin)->allows('create', User::class));
     }
 
     public function test_cooperative_admin_cannot_create_users(): void
@@ -224,7 +224,7 @@ final class UserPolicyTest extends TestCase
         );
     }
 
-    public function test_cooperative_admin_can_resend_invitation_to_user_in_own_cooperative(): void
+    public function test_cooperative_admin_cannot_resend_invitation_even_to_user_in_own_cooperative(): void
     {
         $cooperative = $this->createCooperative();
 
@@ -240,7 +240,7 @@ final class UserPolicyTest extends TestCase
             'email_verified_at' => null,
         ]);
 
-        self::assertTrue(
+        self::assertFalse(
             Gate::forUser($admin)->allows('resendInvitation', $target),
         );
     }
