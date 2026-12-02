@@ -109,3 +109,8 @@ Le Lot A de préparation SEO a été ajouté sur `feature/Marketplace`.
 ## Audit navigation et écrans — 2 décembre 2026
 
 - Audit des écrans et navigation par rôle (super_admin, cooperative_admin, user, customer) : [ROLE_SCREENS_NAVIGATION_AUDIT_2026-12-02.md](docs/audits/ROLE_SCREENS_NAVIGATION_AUDIT_2026-12-02.md).
+
+
+### Correctif Root — compteurs commandes et sous-commandes
+
+Le tableau Root `/root/back-office/dashboard/orders` compte maintenant les commandes principales directement dans `orders` (distinctes des sous-commandes), et les sous-commandes directement dans `cooperative_orders`. Dans les statistiques par coopérative, le compteur de commandes est distinct par ID parent ; le compteur de sous-commandes est le nombre exact reçu. Voir `docs/audits/ROOT_BACKOFFICE_SCREENS_AUDIT_2026-12-02.md`. Tests locaux à exécuter après pull ; aucun test n'a été exécuté à distance.
