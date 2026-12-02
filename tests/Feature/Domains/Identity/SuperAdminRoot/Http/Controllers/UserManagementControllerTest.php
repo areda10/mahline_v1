@@ -960,6 +960,52 @@ final class UserManagementControllerTest extends TestCase
         }
     }
 
+    public function test_root_can_reactivate_an_inactive_customer_without_resetting_verified_email_or_password(): void
+    {
+        $root = $this->actor('super_admin_root', ['users.view', 'users.activate']);
+        $customerRole = $this->ensureRole('customer');
+        $target = User::factory()->create([
+            'display_name' => 'Client réactivable',
+            'first_name' => 'Salma',
+            'last_name' => 'Test',
+            'email' => 'client.reactivation@example.test',
+            'status' => UserStatus::Inactive,
+            'email_verified_at' => now()->subDay(),
+            'must_change_password' => false,
+        ]);
+        $target->roles()->attach($customerRole->getKey());
+
+        [$session, $token] = $this->createAccessCredentials($target);
+        $originalPassword = (string) $target->password;
+        $verifiedAt = $target->email_verified_at;
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.users.index'))
+            ->assertOk()
+            ->assertSee('Client réactivable')
+            ->assertSee('Réactiver le client');
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.users.activate', $target))
+            ->assertRedirect(route('root.backoffice.users.index'))
+            ->assertSessionHas('success');
+
+        $reactivated = $target->fresh();
+
+        $this->assertSame(UserStatus::Active, $reactivated->status);
+        $this->assertSame($verifiedAt?->toISOString(), $reactivated->email_verified_at?->toISOString());
+        $this->assertSame($originalPassword, $reactivated->password);
+        $this->assertFalse($reactivated->must_change_password);
+        $this->assertNotNull($session->fresh()->revoked_at);
+        $this->assertNotNull($token->fresh()->revoked_at);
+
+        $this->assertDatabaseHas('audit_events', [
+            'event_key' => 'identity.customer.reactivated_by_root',
+            'actor_id' => $root->getKey(),
+            'subject_id' => $target->getKey(),
+        ]);
+    }
+
     public function test_root_cannot_activate_and_verify_its_own_account(): void
     {
         $root = $this->actor('super_admin_root', ['users.activate']);
