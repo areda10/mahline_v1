@@ -5,14 +5,6 @@
 @section('content')
     <div class="page-header">
         <div><h1>Tableau de bord</h1><p class="muted">Vue globale de la plateforme MAHLINE</p></div>
-        <div class="actions">
-            <a class="button" href="{{ route('root.backoffice.dashboard.orders') }}">Commandes</a>
-            <a class="button" href="{{ route('root.backoffice.cooperatives.index') }}">Gérer les coopératives</a>
-            <a class="button button-secondary" href="{{ route('root.backoffice.users.index') }}">Gérer les utilisateurs</a>
-            <a class="button button-secondary" href="{{ route('root.backoffice.categories.index') }}">Catégories globales</a>
-            <a class="button button-secondary" href="{{ route('backoffice.inventory.index') }}">Inventaire</a>
-            <a class="button button-secondary" href="{{ route('root.backoffice.security.authentication-lockouts.index') }}">Sécurité des accès</a>
-        </div>
     </div>
     <section class="dashboard-grid root-overview-grid" aria-label="Indicateurs globaux">
         <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.cooperatives.index') }}">
@@ -31,15 +23,6 @@
         <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.users.index') }}">
             <span class="muted">Utilisateurs</span><strong>{{ $userTotal }}</strong>
             <small>E-mails à vérifier : {{ $unverifiedUsers }}</small><span class="dashboard-card-action">Gérer les comptes →</span>
-        </a>
-        <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.dashboard') }}">
-            <span class="muted">Catalogues</span><strong>{{ $catalogTotal }}</strong><small>Actifs : {{ $activeCatalogTotal }}</small>
-        </a>
-        <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.dashboard') }}">
-            <span class="muted">Produits</span><strong>{{ $productTotal }}</strong><small>Actifs : {{ $activeProductTotal }}</small>
-        </a>
-        <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.categories.index') }}">
-            <span class="muted">Catégories</span><strong>{{ $categoryTotal }}</strong><small>Globales : {{ $globalCategoryTotal }} · Locales : {{ $localCategoryTotal }}</small>
         </a>
     </section>
     <div class="dashboard-columns root-dashboard-columns">
