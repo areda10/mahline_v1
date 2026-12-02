@@ -31,7 +31,7 @@
 <div class="page-header">
     <div>
         <h1>Commandes à traiter</h1>
-        <p class="muted">Sous-commandes des coopératives accessibles à votre compte.</p>
+        <p class="muted">{{ auth()->user()->hasRole('super_admin_root') ? 'Vue globale : toutes les sous-commandes de toutes les coopératives.' : 'Sous-commandes des coopératives accessibles à votre compte.' }}</p>
     </div>
 </div>
 
@@ -138,7 +138,7 @@
                             </td>
                             <td data-label="Total produits">{{ mahline_money($suborder->items_subtotal) }}</td>
                             <td data-label="Action">
-                                <a class="button button-small" href="{{ route($routePrefix.'.orders.cooperative.show', $suborder) }}">Détail</a>
+                                <a class="button button-small" href="{{ route($routePrefix.'.orders.cooperative.show', $suborder) }}">{{ auth()->user()->hasRole('super_admin_root') && $suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::AWAITING_COOPERATIVE ? 'Valider la coopérative' : 'Détail' }}</a>
                             </td>
                         </tr>
                     @endforeach
