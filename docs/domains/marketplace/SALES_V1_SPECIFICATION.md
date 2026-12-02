@@ -774,3 +774,8 @@ Lorsqu'un Customer ajoute une adresse depuis le formulaire intégré au checkout
 - Cette sélection ne modifie pas l'adresse principale du carnet : une nouvelle adresse reste secondaire si une adresse principale existait déjà.
 - La commande confirmée transmet toujours le `delivery_address_id` sélectionné au serveur ; Localization vérifie propriété et activité, puis Orders conserve le snapshot d'adresse.
 - Le test Feature associé vérifie le retour de l'identifiant, la présence de l'adresse dans l'aperçu et la conservation de l'adresse principale. Il reste à exécuter localement.
+
+
+## État du code au 2 décembre 2026
+
+La spécification reste la référence des règles métier, mais plusieurs parcours sont maintenant implémentés : boutique/panier/checkout, création de sous-commandes, réservations Inventory à la confirmation, préparation, missions Delivery, livraison COD exacte, factures et reçus COD. Cette liste ne transforme pas les éléments encore ouverts de la spécification en fonctionnalités livrées. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md` pour l'état du code et les limites.
