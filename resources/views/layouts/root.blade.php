@@ -252,6 +252,8 @@
                     <summary>Finance & livraison</summary>
                     <div class="root-nav-menu">
                         <a href="{{ route('backoffice.finance.invoices.index') }}">Factures</a>
+                        <a href="{{ route('root.backoffice.cod-receipts.index') }}">Encaissements COD</a>
+                        <a href="{{ route('root.backoffice.delivery-missions.index') }}">Suivi des livraisons</a>
                         <a href="{{ route('root.backoffice.delivery-carrier.create') }}">Société de livraison</a>
                     </div>
                 </details>
