@@ -27,8 +27,7 @@
         }
 
         .topbar a { color: #fff; }
-        .topbar-notification { position:absolute; top:12px; right:24px; margin:0; }
-        @media(max-width:600px){.topbar-notification{top:10px;right:12px}.topbar .brand{padding-right:54px}}
+        .topbar .brand{padding-right:54px}}
         .brand { font-size: 22px; font-weight: bold; }
         .container { max-width: 1200px; margin: 28px auto; padding: 0 20px; }
         .nav { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; }
@@ -179,94 +178,62 @@
             .topbar .nav > a { font-size: 13px; }
         }
     </style>
+    
+    <style>
+      /* Navigation role alignée sur le modèle Root : menus regroupés et actions de compte à droite. */
+      .role-header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+      .role-header-brand{font-size:22px;font-weight:800;white-space:nowrap}
+      .role-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto}
+      .role-logout{min-height:42px;padding:8px 13px;border:1px solid rgba(255,255,255,.55);border-radius:8px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+      .role-logout:hover{background:rgba(255,255,255,.12)}
+      .role-menu{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px}
+      .role-menu-home,.role-menu-group>summary{display:inline-flex;align-items:center;min-height:40px;padding:8px 11px;border-radius:7px;color:#fff;cursor:pointer;list-style:none;white-space:nowrap}
+      .role-menu-group>summary::-webkit-details-marker{display:none}
+      .role-menu-group>summary:after{content:'⌄';margin-left:8px;font-size:12px;opacity:.8}
+      .role-menu-home:hover,.role-menu-group>summary:hover,.role-menu-group[open]>summary{background:rgba(255,255,255,.13);text-decoration:none}
+      .role-menu-group{position:relative}
+      .role-menu-dropdown{position:absolute;z-index:100;top:calc(100% + 5px);left:0;display:grid;min-width:210px;max-width:calc(100vw - 24px);padding:7px;background:#fff;border:1px solid #dce5e0;border-radius:9px;box-shadow:0 12px 28px rgba(0,0,0,.2)}
+      .role-menu-dropdown a{display:flex;align-items:center;min-height:40px;padding:9px 11px;border-radius:6px;color:#173d34!important;white-space:normal}
+      .role-menu-dropdown a:hover,.role-menu-dropdown a:focus-visible{background:#edf5f1;text-decoration:none}
+      @media(max-width:768px){.role-header{align-items:flex-start}.role-header-actions{margin-left:auto}.role-menu{flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;padding:3px 0 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.role-menu-group{flex:0 0 auto}.role-menu-dropdown{max-width:calc(100vw - 24px)}}
+      @media(max-width:520px){.role-header-brand{font-size:20px}.role-header-actions{gap:7px}.role-logout{min-height:44px;padding:7px 10px;font-size:13px}.role-menu{gap:5px}.role-menu-home,.role-menu-group>summary{font-size:13px;padding:7px 9px}.role-menu-group[open] .role-menu-dropdown{position:static;margin:3px 0 8px;width:min(100%,320px);box-shadow:none}}
+    </style>
+
     @stack('styles')
     @include('layouts.partials.responsive-ui')
 </head>
 <body>
 <header class="topbar">
-    <div class="brand">
-        <a href="@auth{{ auth()->user()->hasRole('delivery_carrier') ? route('delivery.missions.index') : (auth()->user()->hasRole('super_admin_root') ? route('root.backoffice.dashboard') : (auth()->user()->hasRole('user') ? route('user.dashboard') : route('backoffice.dashboard'))) }}@else{{ url('/') }}@endauth">MAHLINE</a>
-    </div>
-
     @auth
-        @if(!auth()->user()->hasRole('delivery_carrier'))
-            <div class="topbar-notification">@include('notifications._bell')</div>
-        @endif
         @php($currentUser = auth()->user())
-
-        <nav class="nav" aria-label="Navigation du compte">
-            @if($currentUser->hasRole('delivery_carrier'))
-                <a href="{{ route('delivery.missions.index') }}">Missions de livraison</a>
-                <a href="{{ route('security.password.edit') }}">Changer le mot de passe</a>
-                <form method="POST" action="{{ route('authentication.logout') }}" style="display:inline">@csrf<button class="button button-secondary" type="submit">Déconnexion</button></form>
-            @elseif($currentUser->hasRole('super_admin_root'))
-                <a href="{{ route('root.backoffice.dashboard') }}">Tableau de bord</a>
-                <a href="{{ route('backoffice.inventory.index') }}">Inventaire</a>
-            @elseif($currentUser->hasRole('super_admin'))
-                <a href="{{ route('backoffice.dashboard') }}">Tableau de bord</a>
-                <a href="{{ route('backoffice.cooperatives.index') }}">Coopératives</a>
-                <a href="{{ route('backoffice.users.index') }}">Utilisateurs</a>
-                <a href="{{ route('backoffice.inventory.index') }}">Inventaire</a>
-                <a href="{{ route('backoffice.orders.cooperative.index') }}">Commandes à préparer</a>
-            @elseif($currentUser->hasRole('cooperative_admin'))
-                <a href="{{ route('backoffice.dashboard') }}">Tableau de bord</a>
-                <a href="{{ route('backoffice.cooperatives.index') }}">Ma coopérative</a>
-                <a href="{{ route('backoffice.users.index') }}">Utilisateurs</a>
-                <a href="{{ route('backoffice.inventory.index') }}">Inventaire</a>
-                <a href="{{ route('backoffice.orders.cooperative.index') }}">Commandes à préparer</a>
-            @elseif($currentUser->hasRole('user'))
-                <a href="{{ route('user.dashboard') }}">Mon tableau de bord</a>
-                <a href="{{ route('backoffice.orders.cooperative.index') }}">Commandes à préparer</a>
-                <a href="{{ route('backoffice.inventory.index') }}">Disponibilité du stock</a>
-            @endif
-
-            @can('finance.invoices.view')
-                <a href="{{ route('backoffice.finance.invoices.index') }}">Factures</a>
-            @endcan
-
-            @if(!$currentUser->hasRole('delivery_carrier'))
-            
-            @if($currentUser->hasAnyRole(['cooperative_admin', 'user']))
-                <a class="profile-nav-link" href="{{ route('backoffice.profile.edit') }}">
-                    @if($currentUser->profileImage)
-                        <img class="profile-nav-avatar" src="{{ route('media.private', $currentUser->profileImage) }}?variant=thumbnail" alt="" width="28" height="28">
-                    @else
-                        <span class="profile-nav-placeholder" aria-hidden="true">{{ mb_strtoupper(mb_substr($currentUser->first_name ?: 'U', 0, 1)) }}</span>
-                    @endif
-                    <span>Mon profil</span>
-                </a>
-            @else
-                <a href="{{ route('backoffice.profile.address.edit') }}">Mon adresse</a>
-            @endif
-            <a href="{{ route('security.password.edit') }}">Mot de passe</a>
-            <a href="{{ route('backoffice.security.sessions.index') }}">Sessions</a>
-            <a href="{{ route('backoffice.security.devices.index') }}">Appareils de confiance</a>
-            <a href="{{ route('backoffice.security.api-tokens.index') }}">Jetons API</a>
-            <form method="POST" action="{{ route('authentication.logout') }}" style="display:inline">
-                @csrf
-                <button class="button button-secondary" type="submit">Déconnexion</button>
-            </form>
-            @endif
-        </nav>
-    @endauth
-
-    @if(isset($cooperative) && auth()->user()?->hasAnyRole(['super_admin', 'cooperative_admin']))
-        <div class="muted" style="color:#d9e9e2; margin-top:6px">
-            Coopérative : {{ $cooperative->name }}
+        <div class="role-header">
+            <div class="brand"><a href="{{ $currentUser->hasRole('super_admin_root') ? route('root.backoffice.dashboard') : ($currentUser->hasRole('user') ? route('user.dashboard') : route('backoffice.dashboard')) }}">MAHLINE</a></div>
+            <div class="role-header-actions">
+                @if(!$currentUser->hasRole('delivery_carrier')) @include('notifications._bell') @endif
+                <form method="POST" action="{{ route('authentication.logout') }}">@csrf<button class="role-logout" type="submit">Déconnexion</button></form>
+            </div>
         </div>
-
-        <nav class="nav" aria-label="Gestion de la coopérative">
-            @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)
-                <a href="{{ route('backoffice.catalogs.index', ['cooperative' => $cooperative->getKey()]) }}">Catalogues</a>
-            @endcan
-            @can('viewAny', \App\Domains\Categories\Models\Category::class)
-                <a href="{{ route('backoffice.categories.index', ['cooperative' => $cooperative->getKey()]) }}">Catégories</a>
-            @endcan
-            @can('viewAny', \App\Domains\Products\Models\Product::class)
-                <a href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">Produits</a>
-            @endcan
-        </nav>
-    @endif
+        @if($currentUser->hasRole('delivery_carrier'))
+            <nav class="role-menu" aria-label="Espace transporteur"><a class="role-menu-home" href="{{ route('delivery.missions.index') }}">Missions</a><details class="role-menu-group"><summary>Mon compte</summary><div class="role-menu-dropdown"><a href="{{ route('security.password.edit') }}">Mot de passe</a></div></details></nav>
+        @elseif($currentUser->hasRole('super_admin'))
+            <nav class="role-menu" aria-label="Navigation super administrateur">
+                <a class="role-menu-home" href="{{ route('backoffice.dashboard') }}">Tableau de bord</a>
+                <details class="role-menu-group"><summary>Gestion</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.cooperatives.index') }}">Coopératives affectées</a><a href="{{ route('backoffice.users.index') }}">Utilisateurs</a></div></details>
+                <details class="role-menu-group"><summary>Activité</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.inventory.index') }}">Inventaire</a><a href="{{ route('backoffice.orders.cooperative.index') }}">Commandes</a>@can('finance.invoices.view')<a href="{{ route('backoffice.finance.invoices.index') }}">Factures</a>@endcan</div></details>
+                <details class="role-menu-group"><summary>Mon compte</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.address.edit') }}">Mon adresse</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">Sessions</a><a href="{{ route('backoffice.security.devices.index') }}">Appareils de confiance</a><a href="{{ route('backoffice.security.api-tokens.index') }}">Jetons API</a></div></details>
+            </nav>
+        @elseif($currentUser->hasRole('cooperative_admin'))
+            <nav class="role-menu" aria-label="Navigation responsable coopérative">
+                <a class="role-menu-home" href="{{ route('backoffice.dashboard') }}">Tableau de bord</a>
+                <details class="role-menu-group"><summary>Ma coopérative</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.cooperatives.index') }}">Fiche coopérative</a>@if(isset($cooperative))@can('viewAny', \App\Domains\Catalog\Models\Catalog::class)<a href="{{ route('backoffice.catalogs.index', ['cooperative'=>$cooperative->getKey()]) }}">Catalogues</a>@endcan@can('viewAny', \App\Domains\Categories\Models\Category::class)<a href="{{ route('backoffice.categories.index', ['cooperative'=>$cooperative->getKey()]) }}">Catégories</a>@endcan@can('viewAny', \App\Domains\Products\Models\Product::class)<a href="{{ route('backoffice.products.index', ['cooperative'=>$cooperative->getKey()]) }}">Produits</a>@endcan@endif</div></details>
+                <details class="role-menu-group"><summary>Opérations</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.inventory.index') }}">Inventaire</a><a href="{{ route('backoffice.orders.cooperative.index') }}">Commandes</a>@can('finance.invoices.view')<a href="{{ route('backoffice.finance.invoices.index') }}">Factures</a>@endcan</div></details>
+                <details class="role-menu-group"><summary>Mon compte</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">Profil</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">Sessions</a><a href="{{ route('backoffice.security.devices.index') }}">Appareils de confiance</a><a href="{{ route('backoffice.security.api-tokens.index') }}">Jetons API</a></div></details>
+            </nav>
+        @elseif($currentUser->hasRole('user'))
+            <nav class="role-menu" aria-label="Navigation collaborateur"><a class="role-menu-home" href="{{ route('user.dashboard') }}">Tableau de bord</a><details class="role-menu-group"><summary>Activité</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.orders.cooperative.index') }}">Commandes à préparer</a><a href="{{ route('backoffice.inventory.index') }}">Stock</a></div></details><details class="role-menu-group"><summary>Mon compte</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">Profil</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">Sessions</a><a href="{{ route('backoffice.security.devices.index') }}">Appareils de confiance</a></div></details></nav>
+        @endif
+    @endauth
+    @if(isset($cooperative) && auth()->user()?->hasAnyRole(['super_admin','cooperative_admin']))<div class="muted" style="color:#d9e9e2;margin-top:8px">Coopérative active : {{ $cooperative->name }}</div>@endif
 </header>
 
 <main class="container">
