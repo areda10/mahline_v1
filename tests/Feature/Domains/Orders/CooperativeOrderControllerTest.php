@@ -550,6 +550,23 @@ final class CooperativeOrderControllerTest extends TestCase
             ->assertSee($suborder->reference);
     }
 
+    public function test_root_detail_offers_cancellation_only_for_the_current_suborder(): void
+    {
+        $customer = $this->userWithRole('customer');
+        $root = $this->userWithRole('super_admin_root');
+        $cooperative = Cooperative::factory()->active()->create();
+        $order = $this->makeOrder($customer, $cooperative, 'ROOT-SUBORDER-ONLY-CANCEL-001');
+        $suborder = $order->cooperativeOrders->firstOrFail();
+        $suborder->forceFill(['status' => CooperativeOrderStatus::CONFIRMED])->save();
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.orders.cooperative.show', $suborder))
+            ->assertOk()
+            ->assertSee('Annuler cette sous-commande')
+            ->assertDontSee('Annuler toute la commande')
+            ->assertDontSee('Intervention Root — commande principale');
+    }
+
     public function test_root_uses_the_orders_fulfillment_workflow_and_creates_delivery_mission(): void
     {
         Notification::fake();
