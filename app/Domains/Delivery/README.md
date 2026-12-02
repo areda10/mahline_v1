@@ -50,3 +50,9 @@ Les règles multi-transporteurs et attribution après 12 heures sont hors périm
 Delivery comprend les sociétés de livraison, les missions par sous-commande, l'espace transporteur, les listes de missions par étape, le picking, le suivi et la confirmation de livraison. La livraison COD vérifie le montant exact attendu et communique avec Orders, Inventory et Finance via les contrats/événements prévus. Root peut exceptionnellement confirmer une livraison uniquement sur une mission existante avec motif et montant réellement collecté exact ; le parcours normal reste piloté par le transporteur.
 
 Les preuves photographiques, retours, litiges et gestion avancée des incidents ne sont pas déclarés livrés V1. Tests MySQL et navigateur à exécuter. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
+
+
+
+## Rectification du statut initial — 2 décembre 2026
+
+La première ligne de statut en tête de ce README est historique sur deux points : le reçu COD partiel/final est désormais émis par Finance et les événements Delivery/Finance sont raccordés. Le rendu PDF des reçus COD, l'archivage Media, le suivi des emails et les rapprochements restent à réaliser. La facture PDF ne doit pas être confondue avec le reçu COD PDF. Référence : docs/IMPLEMENTATION_STATUS_2026-12-02.md et docs/domains/marketplace/FINANCE_V1_SPECIFICATION.md.
