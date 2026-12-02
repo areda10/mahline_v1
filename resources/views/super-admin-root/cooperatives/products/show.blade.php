@@ -17,7 +17,7 @@
     <p><strong>Coopérative :</strong> {{ $cooperative->name }}</p>
     <p><strong>Type :</strong> {{ ($product->product_type ?? 'simple') === 'variant' ? 'Produit avec variantes' : 'Produit simple' }}</p>
     @if(($product->product_type ?? 'simple') === 'simple')
-        <p><strong>Prix :</strong> {{ $product->price !== null ? number_format((float) $product->price, 2, ',', ' ') . ' MAD' : 'Non défini' }}</p>
+        <p><strong>Prix :</strong> {{ $product->price !== null ? mahline_money($product->price) : 'Non défini' }}</p>
         <p><strong>Unité :</strong> {{ $product->unit?->label ?? 'Non définie' }}</p>
     @endif
     <p><strong>Slug :</strong> {{ $product->slug }}</p>
@@ -63,7 +63,7 @@
                 <div>
                     <strong>{{ $variant->label }}</strong>
                     @if($variant->sku)<p class="muted">SKU : {{ $variant->sku }}</p>@endif
-                    <p>Prix : {{ $variant->effectivePrice() !== null ? number_format((float) $variant->effectivePrice(), 2, ',', ' ') . ' MAD' : 'Non défini' }}</p>
+                    <p>Prix : {{ $variant->effectivePrice() !== null ? mahline_money($variant->effectivePrice()) : 'Non défini' }}</p>
                     <p>Unité : {{ $variant->unit?->label ?? 'Non définie' }}</p>
                     <p>État :
                         @if($variant->trashed())
