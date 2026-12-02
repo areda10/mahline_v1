@@ -74,7 +74,7 @@ Le champ de recherche de `customer/orders/index.blade.php` dispose maintenant d'
 - `finance/receipts/index.blade.php` et `finance/receipts/show.blade.php`
 - les layouts et tableaux de bord des rôles.
 
-La page détail facture a été réorganisée en résumé lisible, tableau des lignes, retour à la liste et action PDF. Les variantes et la devise sont visibles dans le détail et le PDF.
+La page détail facture a été réorganisée en résumé lisible, tableau des lignes, retour à la liste et action PDF. Le layout Root est sélectionné pour `super_admin_root` et le lien « Factures » a été ajouté à sa navigation. Les variantes et la devise sont visibles dans le détail et le PDF.
 
 ## 3. Liaisons entre domaines vérifiées
 
@@ -111,7 +111,7 @@ Les contrôleurs Sales utilisent désormais les contrats Cooperatives et Localiz
 
 Le contrôle d'accès est appliqué dans `FinanceDocumentController::scopeInvoices()` pour la liste, le détail et le PDF. Une facture hors périmètre renvoie 404 afin de ne pas révéler son existence.
 
-La réconciliation des factures utilise désormais le contrat `Orders\Contracts\ConfirmedCooperativeOrderInvoiceSnapshotReader`. Orders construit le snapshot à partir de ses propres modèles ; Finance ne lit plus directement `CooperativeOrder` ou `OrderItem` et reste propriétaire de l'émission et de l'idempotence des factures.
+La réconciliation des missions Delivery utilise le contrat `Orders\\Contracts\\ReadyForShipmentSuborderReader` ; le domaine Delivery ne requête plus directement le modèle `CooperativeOrder`.\n\nLa réconciliation des factures utilise désormais le contrat `Orders\Contracts\ConfirmedCooperativeOrderInvoiceSnapshotReader`. Orders construit le snapshot à partir de ses propres modèles ; Finance ne lit plus directement `CooperativeOrder` ou `OrderItem` et reste propriétaire de l'émission et de l'idempotence des factures.
 
 ## 4. Factures PDF
 
