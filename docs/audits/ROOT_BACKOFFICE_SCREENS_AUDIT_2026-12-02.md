@@ -68,3 +68,7 @@ La validation utilise le parcours existant `administrative-decision` avec `accep
 Les transitions Root vers préparation, prêt à l'envoi, livraison exceptionnelle après confirmation transporteur, et annulation continuent de passer par leurs services métier dédiés. Aucun changement vers `SHIPPED`, `RETURNED` ou remboursement n'est ajouté à la V1.
 
 **Vérification restante :** ces modifications ont été poussées sur GitHub, mais les tests PHPUnit, Pint et la vérification visuelle sous Laragon doivent encore être exécutés localement.
+
+## Mise à jour documentaire — 2 décembre 2026
+
+L'état d'implémentation a évolué depuis la rédaction de cet audit. Pour distinguer les fonctions présentes, les limites V1/V2 et les validations locales restantes, consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../IMPLEMENTATION_STATUS_2026-12-02.md). Les constats datés restent historiques lorsqu'ils décrivent explicitement une révision antérieure.
