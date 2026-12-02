@@ -246,6 +246,29 @@ final class OrderCreationServiceTest extends TestCase
         }
     }
 
+    public function test_orders_domain_rejects_fractional_requested_item_quantity(): void
+    {
+        $customer = $this->customer();
+        $cooperative = Cooperative::factory()->active()->create();
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'price' => '20.00',
+            'currency' => 'MAD',
+            'unit_id' => ProductUnit::query()->where('code', 'u')->value('id'),
+        ]);
+        $this->stock($cooperative, 'product', (string) $product->getKey(), 'u', '10.000');
+
+        $this->expectException(ValidationException::class);
+
+        app(OrderCreationService::class)->createFromCheckout($customer, $this->withDeliveryQuotes([
+            'idempotency_key' => 'test-order-fractional-quantity-01',
+            'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
+            'items' => [[
+                'product_id' => (string) $product->getKey(),
+                'quantity' => '1.250',
+            ]],
+        ]));
+    }
+
     public function test_checkout_uses_variant_override_price_and_rejects_unpriced_products(): void
     {
         $customer = $this->customer();
