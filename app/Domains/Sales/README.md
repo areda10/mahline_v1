@@ -80,3 +80,6 @@ Le profil est porté par Identity / Customer et Localization :
 L'édition individuelle des adresses secondaires et l'upload d'une photo de profil ne sont pas présents dans l'interface Customer identifiée ; leur inclusion dans V1 reste à confirmer.
 
 Voir [l'audit d'implémentation Customer V1](../../../docs/domains/marketplace/CUSTOMER_V1_IMPLEMENTATION_AUDIT.md) et [les règles du carnet Localization](../../../docs/domains/localization/ADDRESS_BOOK_V1.md).
+
+
+> **Registre d'implémentation courant (2 décembre 2026) :** consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../../docs/IMPLEMENTATION_STATUS_2026-12-02.md) pour l'état consolidé du code, les limites V1/V2 et les validations restantes. Les spécifications historiques restent des décisions/contrats et ne valent pas preuve d'implémentation.
