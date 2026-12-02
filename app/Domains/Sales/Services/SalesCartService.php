@@ -527,13 +527,15 @@ final class SalesCartService implements SalesCartManager
     private function quantityToMilli(string|int|float $quantity): int
     {
         $value = trim((string) $quantity);
-        if (! preg_match('/^\\d{1,3}(?:\\.\\d{1,3})?$/', $value)) {
+        if (! preg_match('/^\\d{1,3}(?:\\.\\d{1,10})?$/', $value)) {
             throw ValidationException::withMessages([
                 'quantity' => ['La quantité doit être un nombre entier positif.'],
             ]);
         }
 
         [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
+        // Database drivers may return a decimal with a wider scale (e.g. 1.000000).
+        // Accept that representation only when every fractional digit is zero.
         if ($fraction !== '' && trim($fraction, '0') !== '') {
             throw ValidationException::withMessages([
                 'quantity' => ['La quantité doit être un nombre entier positif.'],
