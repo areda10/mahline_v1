@@ -6,12 +6,13 @@ namespace App\Domains\Delivery\Services;
 
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
-use App\Domains\Orders\Enums\CooperativeOrderStatus;
-use App\Domains\Orders\Models\CooperativeOrder;
+use App\Domains\Orders\Contracts\ReadyForShipmentSuborderReader;
 use Illuminate\Support\Facades\DB;
 
 final class DeliveryMissionReconciliationService
 {
+    public function __construct(private readonly ReadyForShipmentSuborderReader $readySuborders) {}
+
     /**
      * Recover shipment-ready suborders that became ready before the carrier
      * was configured or while the delivery event listener was unavailable.
@@ -26,38 +27,34 @@ final class DeliveryMissionReconciliationService
         return DB::transaction(function () use ($carrier): int {
             $createdOrAssigned = 0;
 
-            CooperativeOrder::query()
-                ->where('status', CooperativeOrderStatus::READY_FOR_SHIPMENT)
-                ->orderBy('id')
-                ->chunkById(100, function ($orders) use ($carrier, &$createdOrAssigned): void {
-                    foreach ($orders as $order) {
-                        $mission = DeliveryMission::query()
-                            ->where('cooperative_order_id', (string) $order->getKey())
-                            ->lockForUpdate()
-                            ->first();
+            foreach ($this->readySuborders->forDeliveryReconciliation() as $suborder) {
+                $suborderId = (string) $suborder['cooperative_order_id'];
+                $mission = DeliveryMission::query()
+                    ->where('cooperative_order_id', $suborderId)
+                    ->lockForUpdate()
+                    ->first();
 
-                        if ($mission === null) {
-                            DeliveryMission::query()->create([
-                                'carrier_id' => (string) $carrier->getKey(),
-                                'cooperative_order_id' => (string) $order->getKey(),
-                                'status' => 'awaiting_pickup',
-                                'cod_expected_amount' => (string) $order->grand_total,
-                            ]);
+                if ($mission === null) {
+                    DeliveryMission::query()->create([
+                        'carrier_id' => (string) $carrier->getKey(),
+                        'cooperative_order_id' => $suborderId,
+                        'status' => 'awaiting_pickup',
+                        'cod_expected_amount' => (string) $suborder['grand_total'],
+                    ]);
 
-                            $createdOrAssigned++;
+                    $createdOrAssigned++;
 
-                            continue;
-                        }
+                    continue;
+                }
 
-                        if ($mission->carrier_id === null) {
-                            $mission->forceFill([
-                                'carrier_id' => (string) $carrier->getKey(),
-                            ])->save();
+                if ($mission->carrier_id === null) {
+                    $mission->forceFill([
+                        'carrier_id' => (string) $carrier->getKey(),
+                    ])->save();
 
-                            $createdOrAssigned++;
-                        }
-                    }
-                });
+                    $createdOrAssigned++;
+                }
+            }
 
             return $createdOrAssigned;
         }, 3);
