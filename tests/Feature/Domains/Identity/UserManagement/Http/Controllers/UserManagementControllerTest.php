@@ -1097,7 +1097,7 @@ final class UserManagementControllerTest extends TestCase
 
         $this->actingAs($actor)
             ->post(route('backoffice.users.store'), $payload)
-            ->assertSessionHasErrors('cooperative_id');
+            ->assertForbidden();
 
         $this->assertDatabaseMissing('users', ['email' => $payload['email']]);
         $this->assertDatabaseCount('user_invitations', 0);
