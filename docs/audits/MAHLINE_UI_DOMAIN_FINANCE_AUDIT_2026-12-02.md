@@ -113,7 +113,7 @@ Les contrôleurs Sales utilisent désormais les contrats Cooperatives et Localiz
 
 Le contrôle d'accès est appliqué dans `FinanceDocumentController::scopeInvoices()` pour la liste, le détail et le PDF. Une facture hors périmètre renvoie 404 afin de ne pas révéler son existence.
 
-La réconciliation des missions Delivery utilise le contrat `Orders\Contracts\\ReadyForShipmentSuborderReader` ; le domaine Delivery ne requête plus directement le modèle `CooperativeOrder`.
+La réconciliation des missions Delivery utilise le contrat `Orders\Contracts\ReadyForShipmentSuborderReader` ; le domaine Delivery ne requête plus directement le modèle `CooperativeOrder`.
 
 La réconciliation des factures utilise désormais le contrat `Orders\Contracts\ConfirmedCooperativeOrderInvoiceSnapshotReader`. Orders construit le snapshot à partir de ses propres modèles ; Finance ne lit plus directement `CooperativeOrder` ou `OrderItem` et reste propriétaire de l'émission et de l'idempotence des factures.
 
