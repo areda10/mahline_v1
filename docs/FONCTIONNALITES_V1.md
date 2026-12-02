@@ -111,3 +111,8 @@
 - docs/domains/marketplace/FINANCE_V1_SPECIFICATION.md
 
 Aucune fusion vers main n'est effectuée par cette mise à jour.
+
+
+## Audit exhaustif du référentiel Markdown
+
+Le classement des 129 fichiers Markdown présents au début de l'audit, les contradictions détectées et les actions recommandées sont consignés dans [MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md](audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md). Le rapport est un audit documentaire/statique et ne certifie pas les tests applicatifs.
