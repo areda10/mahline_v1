@@ -14,7 +14,7 @@
         <label for="cooperative-status-filter">Statut</label>
         <select id="cooperative-status-filter" name="status">
             <option value="">Tous les statuts</option>
-            @foreach(\\App\\Domains\\Cooperatives\\Enums\\CooperativeStatus::cases() as $status)
+            @foreach(\App\Domains\Cooperatives\Enums\CooperativeStatus::cases() as $status)
                 <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ ucfirst($status->value) }}</option>
             @endforeach
         </select>
