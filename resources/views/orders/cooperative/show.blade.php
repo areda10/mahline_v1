@@ -42,9 +42,9 @@
         <dt>Créée le</dt><dd>{{ $suborder->created_at?->format('d/m/Y H:i') }}</dd>
         <dt>Réponse attendue avant</dt><dd>{{ $suborder->response_deadline_at?->format('d/m/Y H:i') ?? 'Non définie' }}</dd>
         <dt>Réponse enregistrée le</dt><dd>{{ $suborder->responded_at?->format('d/m/Y H:i') ?? 'En attente' }}</dd>
-        <dt>Sous-total produits</dt><dd>{{ number_format((float) $suborder->items_subtotal, 2, ',', ' ') }} MAD</dd>
-        <dt>Frais de livraison enregistrés</dt><dd>{{ number_format((float) $suborder->delivery_fee, 2, ',', ' ') }} MAD</dd>
-        <dt>Total enregistré</dt><dd>{{ number_format((float) $suborder->grand_total, 2, ',', ' ') }} MAD</dd>
+        <dt>Sous-total produits</dt><dd>{{ mahline_money($suborder->items_subtotal) }}</dd>
+        <dt>Frais de livraison enregistrés</dt><dd>{{ mahline_money($suborder->delivery_fee) }}</dd>
+        <dt>Total enregistré</dt><dd>{{ mahline_money($suborder->grand_total) }}</dd>
         @if($suborder->refusal_reason)
             <dt>Motif du refus</dt><dd>{{ $suborder->refusal_reason }}</dd>
         @endif
@@ -70,8 +70,8 @@
                             @endif
                         </td>
                         <td>{{ $item->quantity }} {{ $snapshot['unit_label'] ?? $item->unit }}</td>
-                        <td>{{ number_format((float) $item->unit_price, 2, ',', ' ') }} MAD</td>
-                        <td>{{ number_format((float) $item->line_total, 2, ',', ' ') }} MAD</td>
+                        <td>{{ mahline_money($item->unit_price) }}</td>
+                        <td>{{ mahline_money($item->line_total) }}</td>
                     </tr>
                 @endforeach
             </tbody>
