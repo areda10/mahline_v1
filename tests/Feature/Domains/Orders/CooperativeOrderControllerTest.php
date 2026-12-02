@@ -536,6 +536,60 @@ final class CooperativeOrderControllerTest extends TestCase
             ->assertSee($suborder->reference);
     }
 
+    public function test_root_uses_the_orders_fulfillment_workflow_and_creates_delivery_mission(): void
+    {
+        Notification::fake();
+
+        $customer = $this->userWithRole('customer');
+        $root = $this->userWithRole('super_admin_root');
+        $cooperative = Cooperative::factory()->active()->create();
+        $order = $this->makeOrder($customer, $cooperative, 'ROOT-FULFILLMENT-WORKFLOW-001');
+        $suborder = $order->cooperativeOrders->firstOrFail();
+        $suborder->forceFill([
+            'status' => CooperativeOrderStatus::CONFIRMED,
+            'confirmed_at' => now(),
+        ])->save();
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), [
+                'status' => CooperativeOrderStatus::PREPARING->value,
+                'reason' => 'Root supervise la préparation.',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(CooperativeOrderStatus::PREPARING, $suborder->fresh()->status);
+        $this->assertDatabaseHas('order_status_histories', [
+            'subject_type' => 'cooperative_order',
+            'subject_id' => $suborder->getKey(),
+            'to_status' => CooperativeOrderStatus::PREPARING->value,
+            'actor_id' => $root->getKey(),
+            'actor_role' => 'super_admin_root',
+        ]);
+        Notification::assertSentTo($customer, OrderPreparationStartedNotification::class);
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), [
+                'status' => CooperativeOrderStatus::READY_FOR_SHIPMENT->value,
+                'reason' => 'Préparation contrôlée par Root.',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(CooperativeOrderStatus::READY_FOR_SHIPMENT, $suborder->fresh()->status);
+        $this->assertDatabaseHas('delivery_missions', [
+            'cooperative_order_id' => $suborder->getKey(),
+            'status' => 'awaiting_pickup',
+            'cod_expected_amount' => $suborder->grand_total,
+        ]);
+        Notification::assertSentTo($customer, OrderReadyForShipmentNotification::class);
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), [
+                'status' => CooperativeOrderStatus::SHIPPED->value,
+                'reason' => 'Tentative de forçage direct interdite.',
+            ])
+            ->assertSessionHasErrors('status');
+    }
+
     public function test_root_can_create_the_single_global_delivery_carrier_account(): void
     {
         $root = $this->userWithRole('super_admin_root');
