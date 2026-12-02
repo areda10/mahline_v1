@@ -136,6 +136,37 @@
             select, textarea { padding-inline: 10px; }
         }
     </style>
+    <style>
+        /* Keep the role navigation usable on narrow screens without hiding destinations. */
+        @media (max-width: 768px) {
+            .topbar .nav {
+                display: flex;
+                flex-wrap: nowrap;
+                width: 100%;
+                max-width: 100%;
+                overflow-x: auto;
+                overflow-y: hidden;
+                gap: 8px 12px;
+                padding: 4px 0 8px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: thin;
+            }
+            .topbar .nav > a,
+            .topbar .nav > form,
+            .topbar .nav > form button {
+                flex: 0 0 auto;
+                white-space: nowrap;
+            }
+            .topbar .nav > a,
+            .topbar .nav > form button {
+                min-height: 42px;
+            }
+        }
+        @media (max-width: 420px) {
+            .topbar .nav { gap: 6px 9px; }
+            .topbar .nav > a { font-size: 13px; }
+        }
+    </style>
     @stack('styles')
 </head>
 <body>
