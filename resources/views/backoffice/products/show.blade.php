@@ -30,7 +30,7 @@
 @if(($product->product_type ?? 'simple') === 'variant')
         <p><strong>Type :</strong> Produit avec variantes</p>
     @else
-        <p><strong>Prix :</strong> {{ $product->price !== null ? number_format((float) $product->price, 2, ',', ' ') . ' MAD' : 'Non défini' }}</p>
+        <p><strong>Prix :</strong> {{ $product->price !== null ? mahline_money($product->price) : 'Non défini' }}</p>
     @endif
     <p><strong>Slug :</strong> {{ $product->slug }}</p>
     <p>
@@ -72,7 +72,7 @@
     @forelse($product->variants as $variant)
         <div class="variant-row" style="border-top:1px solid #e5e7eb;padding:12px 0">
             <strong>{{ $variant->label }}</strong>
-            <span>{{ number_format((float) $variant->price, 2, ',', ' ') }} MAD</span>
+            <span>{{ mahline_money($variant->price) }}</span>
             <span>{{ $variant->unit?->label ?? 'Unité indisponible' }}</span>
             @if($variant->sku)<span>SKU : {{ $variant->sku }}</span>@endif
             <span class="badge {{ $variant->trashed() || !$variant->is_active ? 'badge-inactive' : '' }}">{{ $variant->trashed() ? 'Supprimée' : ($variant->is_active ? 'Active' : 'Inactive') }}</span>
