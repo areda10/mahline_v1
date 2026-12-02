@@ -1,0 +1,75 @@
+# Audit et corrections — workflow Root des commandes
+
+Date : 2026-12-02  
+Branche : `feature/Marketplace`
+
+## Objectif
+
+Garantir que les interventions de `super_admin_root` respectent les workflows métier et les frontières entre Orders, Inventory, Delivery et Finance. Le Root dispose d'une autorité globale, mais ne doit pas pouvoir forcer un statut qui contourne les opérations physiques ou financières.
+
+## Corrections appliquées
+
+### Orders
+
+- Les actions Root « Commencer la préparation » et « Marquer comme prête à l'envoi » passent maintenant par `CooperativeOrderFulfillmentService`.
+- Le service de préparation autorise explicitement `super_admin_root` globalement et conserve l'autorisation limitée aux coopératives affectées pour `super_admin`, ainsi que la portée coopérative pour `cooperative_admin` et `user`.
+- L'acteur Root est enregistré sous le rôle `super_admin_root` dans l'historique.
+- Le motif saisi par Root est conservé dans l'historique des transitions de préparation.
+- Le service générique de correction Root ne permet plus les décisions, l'expiration, la préparation ou l'expédition. Il est limité à l'annulation des sous-commandes admissibles.
+- Le statut de la commande principale reste calculé depuis les sous-commandes ; Root peut uniquement demander l'annulation globale via le workflow dédié.
+- L'annulation globale est refusée si une sous-commande est expédiée, livrée ou en retour, et si aucune sous-commande n'est encore annulable.
+
+### Delivery et Inventory
+
+- Le passage Root à « prête à l'envoi » émet le même événement `CooperativeOrderReadyForShipment` que le parcours coopérative.
+- Le listener Delivery crée la mission de manière idempotente.
+- Root ne peut confirmer une livraison que par `DeliveryMissionService::markDeliveredByRoot`, après saisie du montant COD exact.
+- La confirmation Root consomme la réservation Inventory, marque la mission et la sous-commande comme livrées, et conserve un événement de livraison avec le motif Root.
+- L'annulation Root d'une sous-commande libère la réservation active et publie `CooperativeOrderCancelled`. Delivery annule la mission encore en attente de prise en charge.
+- L'écran Root affiche le transporteur, le statut de mission, les montants COD, les dates de prise en charge/livraison et les événements transporteur. Le formulaire de confirmation est masqué si la mission est absente.
+
+### Finance
+
+- Finance écoute désormais `CooperativeOrderCancelled`.
+- Après validation de l'annulation, Finance relit le nombre de sous-commandes encore éligibles au parcours COD via `OrderDeliveryDetailsReader`, puis réévalue le reçu final.
+- Cela permet de finaliser le reçu global lorsqu'une sous-commande a été livrée et encaissée et que les sous-commandes restantes sont ensuite annulées.
+- Les reçus partiels et finaux restent créés de manière idempotente ; aucun reçu émis n'est modifié.
+
+## Relations inter-domaines vérifiées
+
+| Domaine émetteur | Contrat / événement | Domaine consommateur | Effet |
+|---|---|---|---|
+| Orders | `CooperativeOrderReadyForShipment` | Delivery | Création idempotente de mission |
+| Orders | `CooperativeOrderCancelled` | Delivery | Annulation d'une mission en attente de prise en charge |
+| Orders | `CooperativeOrderCancelled` | Finance | Réévaluation de la finalisation du reçu COD |
+| Orders | `InventoryReservationManager` | Inventory | Réservation/libération pilotée par les services Orders |
+| Delivery | `InventoryReservationManager` | Inventory | Consommation de la réservation au pickup ou à la confirmation Root |
+| Delivery | `OrderDeliveryStatusUpdater` | Orders | Synchronisation des statuts expédié/livré |
+| Delivery | `DeliveryCodCollected` | Finance | Création du reçu partiel et tentative de reçu final |
+| Finance | `OrderDeliveryDetailsReader` | Orders | Lecture du snapshot de commande et du nombre de sous-commandes éligibles |
+
+Aucun accès direct au modèle Inventory depuis le domaine Delivery n'a été ajouté. Finance utilise l'événement Orders et le contrat de lecture Orders, sans modifier les modèles Orders.
+
+## Tests ajoutés
+
+- `CooperativeOrderControllerTest::test_root_uses_the_orders_fulfillment_workflow_and_creates_delivery_mission`
+- `CooperativeOrderControllerTest::test_root_delivery_confirmation_requires_exact_cod_and_is_idempotent_across_domains`
+- `CooperativeOrderControllerTest::test_root_cancellation_releases_stock_and_cancels_pending_delivery_mission`
+- `FinanceIssuanceTest::test_partial_cod_receipt_is_finalized_when_remaining_suborder_is_cancelled`
+
+Ces tests couvrent les transitions Root, les événements Delivery, la libération/consommation du stock, le contrôle COD exact, l'idempotence et la finalisation Finance après annulation.
+
+## Vérification locale requise
+
+Les fichiers et relations ont été relus après les modifications via la branche GitHub. L'exécution de PHP/PHPUnit sur l'environnement Laragon de l'utilisateur n'est pas disponible depuis cette session ; **aucun test n'est déclaré passé ici**.
+
+À exécuter localement depuis `C:\\laragon\\www\\Mahline_v1` :
+
+```bash
+php artisan test tests/Feature/Domains/Orders/CooperativeOrderControllerTest.php
+php artisan test tests/Feature/Domains/Finance/FinanceIssuanceTest.php
+php artisan test
+vendor/bin/pint --test
+```
+
+Vérifier ensuite manuellement le parcours Root : décision H+24 → préparation → prête à l'envoi → mission Delivery → confirmation transporteur + montant COD exact → reçu Finance ; puis tester l'annulation avant pickup et vérifier mission annulée + stock libéré.
