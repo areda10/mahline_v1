@@ -20,9 +20,10 @@
             <span class="muted">Commandes en attente</span><strong>{{ number_format($pendingOrdersTotal, 0, ',', ' ') }}</strong>
             <small>En attente de réponse coopérative</small><span class="dashboard-card-action">Voir les commandes →</span>
         </a>
-        <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.users.index') }}">
-            <span class="muted">Utilisateurs</span><strong>{{ $userTotal }}</strong>
-            <small>E-mails à vérifier : {{ $unverifiedUsers }}</small><span class="dashboard-card-action">Gérer les comptes →</span>
+        <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.dashboard.orders') }}">
+            <span class="muted">Commandes livrées</span><strong>{{ number_format($deliveredOrdersTotal, 0, ',', ' ') }}</strong>
+            <small>Sous-commandes livrées : {{ number_format($deliveredSubordersTotal, 0, ',', ' ') }}</small>
+            <span class="dashboard-card-action">Suivre les livraisons →</span>
         </a>
     </section>
     <div class="dashboard-columns root-dashboard-columns">
