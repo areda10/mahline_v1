@@ -103,6 +103,7 @@ return [
 
             'users.view',
             'users.update',
+            'users.create',
             'users.invite',
             'users.deactivate',
             'users.suspend',
