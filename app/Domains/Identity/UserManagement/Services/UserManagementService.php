@@ -647,6 +647,60 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
      * Activate a pending, inactive, or suspended account.
      * This lifecycle transition is reserved to the root administrator.
      */
+    /**
+     * Root-only reactivation for an existing customer account.
+     * The customer's previously verified email remains verified; no new
+     * invitation or password reset is issued. Old credentials stay revoked.
+     */
+    public function reactivateCustomer(User $actor, User $target): User
+    {
+        $this->assertActorIsActive($actor);
+        $this->assertSuperAdminRoot($actor);
+
+        return DB::transaction(function () use ($actor, $target): User {
+            $lockedTarget = User::query()
+                ->whereKey($target->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if ($lockedTarget === null) {
+                throw new DomainException('The customer does not exist or is deleted.');
+            }
+
+            $customerRole = $lockedTarget->roles()
+                ->where('roles.is_active', true)
+                ->pluck('roles.slug')
+                ->all();
+
+            if ($customerRole !== ['customer']) {
+                throw new DomainException('This operation is reserved for customer accounts.');
+            }
+
+            if ($lockedTarget->status !== UserStatus::Inactive) {
+                throw new DomainException('Only an inactive customer account can be reactivated.');
+            }
+
+            $oldStatus = $lockedTarget->status;
+            $lockedTarget->status = UserStatus::Active;
+            $lockedTarget->save();
+
+            $this->recordLifecycleAudit(
+                actor: $actor,
+                target: $lockedTarget,
+                eventKey: 'identity.customer.reactivated_by_root',
+                action: 'reactivated',
+                oldValues: ['status' => $oldStatus->value],
+                newValues: ['status' => UserStatus::Active->value],
+                metadata: ['operation' => 'root_customer_reactivation'],
+            );
+
+            // Reactivation never restores an old web session or API token.
+            $this->revokeAccessCredentials($actor, $lockedTarget, 'customer_reactivated');
+
+            return $lockedTarget->fresh();
+        });
+    }
+
     public function activateUser(User $actor, User $target): User
     {
         $this->assertActorIsActive($actor);
