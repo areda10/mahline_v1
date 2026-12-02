@@ -45,15 +45,16 @@ Canaux validés : notification dans l'espace MAHLINE et email. Les SMS sont hors
 - Total général, devise et conditions de paiement.
 
 ### 2.4 PDF et accès
-- Le PDF est généré à la demande depuis le snapshot immuable et téléchargeable dans les espaces client et back-office, selon les mêmes autorisations que la facture.
-- À l'émission, le PDF est joint à un email automatiquement mis en file vers l'adresse du compte client.
-- Une clé unique par facture empêche les doublons de mise en file de l'envoi initial. L'archivage privé Media, le suivi de livraison/rebonds et le renvoi manuel restent à implémenter.
+- Le PDF de facture est généré à la demande au format A4 depuis le snapshot immuable avec Dompdf, puis téléchargeable dans les espaces client et back-office selon le même filtrage d'accès que la facture.
+- À l'émission, le PDF est joint à un email mis en file vers l'adresse du compte client.
+- Une contrainte unique par facture évite de remettre en file l'envoi initial lors d'une répétition de l'événement d'émission. Le dispatch conserve l'horodatage de mise en file, pas le résultat SMTP.
+- L'archivage privé Media, le suivi de livraison/rebonds et le renvoi manuel restent à implémenter. Le PDF peut être régénéré depuis le snapshot tant que l'archivage n'existe pas.
 - Le client consulte et télécharge ses propres factures.
 - Le `cooperative_admin` consulte les factures de sa coopérative.
 - Le `super_admin` consulte les factures des coopératives qui lui sont assignées.
 - Le `super_admin_root` dispose d'un accès global.
 - Le PDF est envoyé automatiquement au client par email à l'émission.
-- Tracer la date, le destinataire et le résultat de l'envoi. En cas d'échec, la facture reste disponible dans MAHLINE et l'envoi peut être retenté.
+- À ce stade, seule la date de mise en file est conservée pour l'envoi initial. Le destinataire est l'adresse email du compte client au moment de la mise en file. Le résultat SMTP, les rebonds et les tentatives de renvoi ne sont pas encore tracés.
 
 ## 3. Paiements et contrats
 
@@ -112,11 +113,11 @@ Les règles doivent être configurables et traçables par contrat. Chaque calcul
 
 ### 4.3 Reçu global de paiement COD — choix B validé
 - Pour une commande parent multi-coopératives, un reçu partiel peut être émis pour chaque sous-commande livrée et encaissée. Il identifie la commande parent, la sous-commande, les articles, les frais de livraison, le montant dû et le montant réellement encaissé.
-- À la livraison de la dernière sous-commande, un reçu final consolidé récapitule toutes les sous-commandes et tous les montants encaissés, y compris ceux des reçus partiels antérieurs.
-- Les reçus partiels et le reçu final sont des documents distincts, immuables et archivés ; le reçu final ne remplace ni ne modifie les reçus partiels.
+- Lorsque toutes les sous-commandes éligibles de la commande parent sont résolues, Finance émet un reçu final consolidé des sous-commandes effectivement livrées/encaissées. Les sous-commandes refusées, expirées ou annulées ne bloquent pas la clôture ; les reçus partiels déjà émis restent inchangés.
+- Les reçus partiels et le reçu final sont des documents distincts et immuables ; le reçu final ne remplace ni ne modifie les reçus partiels. L'archivage Media n'est pas encore livré.
 - L'émission est idempotente afin qu'une répétition d'événement ne génère pas de doublon.
 - Ces reçus prouvent les encaissements COD ; ils ne remplacent pas les factures commerciales/fiscales de Finance.
-- Le socle d'émission des reçus partiels et finaux est implémenté dans Finance ; la génération PDF et l'archivage privé restent à livrer.
+- Le socle d'émission des reçus partiels et finaux est implémenté dans Finance. Leur génération PDF, leur téléchargement et leur archivage privé restent à livrer.
 - Le client consulte/télécharge uniquement ses propres reçus.
 - Finance reste propriétaire de la comptabilisation, des rapprochements, de la part transporteur et des transferts vers MAHLINE.
 
@@ -125,7 +126,7 @@ Les règles antérieures de sélection entre plusieurs sociétés, de délai de 
 
 ## 5. Points restant à préciser / livrer
 
-- PDF des factures et reçus, archivage privé via Media et téléchargement sécurisé (à livrer).
+- PDF/téléchargement des reçus et archivage privé des factures et reçus via Media (à livrer). Le PDF et le téléchargement des factures sont déjà implémentés.
 - Matrice des preuves photographiques, retours physiques, contrôles produit par produit et litiges Delivery (à livrer après validation de leurs règles techniques).
 - Parcours d'incident lorsqu'un livreur ne peut pas encaisser le montant exact : la validation COD normale est refusée ; le traitement opérationnel et l'audit de l'incident restent à spécifier.
 - Définition précise des pièces justificatives et du rapprochement des transferts financiers.
@@ -142,4 +143,4 @@ Ce document consigne les décisions fonctionnelles validées et l'état d'implé
 
 ## 7. Spécification Delivery consolidée (20 novembre 2026)
 
-Les règles Delivery déjà validées dans ce document et dans le registre fonctionnel sont consolidées dans `DELIVERY_V1_SPECIFICATION.md`. Les chantiers non encore implémentés comprennent notamment les preuves photographiques, les retours, les litiges et le reçu COD global. Ce document ne remplace pas le registre de décisions `FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md`.
+Les règles Delivery déjà validées dans ce document et dans le registre fonctionnel sont consolidées dans `DELIVERY_V1_SPECIFICATION.md`. Les chantiers non encore implémentés comprennent notamment les preuves photographiques, les retours et les litiges. L'émission des reçus COD partiels et finaux est désormais prise en charge par Finance ; leur rendu PDF et leur archivage restent à livrer. Ce document ne remplace pas le registre de décisions `FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md`.
