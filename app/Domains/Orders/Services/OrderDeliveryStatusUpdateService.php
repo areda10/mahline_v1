@@ -28,6 +28,50 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
         $this->record($cooperativeOrderId, $actorUserId, CooperativeOrderStatus::SHIPPED, CooperativeOrderStatus::DELIVERED);
     }
 
+    public function markDeliveredByRoot(string $cooperativeOrderId, User $root, string $reason): void
+    {
+        abort_unless($root->hasRole('super_admin_root'), 403);
+
+        DB::transaction(function () use ($cooperativeOrderId, $root, $reason): void {
+            $locked = CooperativeOrder::query()->whereKey($cooperativeOrderId)->lockForUpdate()->firstOrFail();
+            $from = $locked->status;
+            if (! in_array($from, [CooperativeOrderStatus::READY_FOR_SHIPMENT, CooperativeOrderStatus::SHIPPED], true)) {
+                throw ValidationException::withMessages(['mission' => ['La sous-commande doit être prête à l’envoi ou prise en charge pour être déclarée livrée.']]);
+            }
+
+            $locked->forceFill([
+                'status' => CooperativeOrderStatus::DELIVERED,
+                'updated_by' => (string) $root->getKey(),
+            ])->save();
+
+            OrderStatusHistory::query()->create([
+                'subject_type' => 'cooperative_order',
+                'subject_id' => (string) $locked->getKey(),
+                'from_status' => $from->value,
+                'to_status' => CooperativeOrderStatus::DELIVERED->value,
+                'actor_id' => (string) $root->getKey(),
+                'actor_role' => 'super_admin_root',
+                'reason' => 'Confirmation transporteur par téléphone : '.$reason,
+                'metadata' => ['workflow' => 'root_carrier_confirmation', 'carrier_confirmation' => true],
+                'occurred_at' => now(),
+            ]);
+
+            $order = Order::query()->with('customer')->findOrFail($locked->order_id);
+            $this->aggregation->refresh($order, $root, 'Livraison confirmée par Root après confirmation du transporteur.');
+            if ($order->customer !== null) {
+                $customer = $order->customer;
+                DB::afterCommit(static function () use ($customer, $order): void {
+                    $customer->notify(new CustomerOrderLifecycleNotification(
+                        $order,
+                        'order.delivered',
+                        'Votre commande a été livrée',
+                        'La livraison de votre sous-commande a été confirmée.',
+                    ));
+                });
+            }
+        }, 3);
+    }
+
     private function record(string $cooperativeOrderId, string $actorUserId, CooperativeOrderStatus $from, CooperativeOrderStatus $to): void
     {
         DB::transaction(function () use ($cooperativeOrderId, $actorUserId, $from, $to): void {
