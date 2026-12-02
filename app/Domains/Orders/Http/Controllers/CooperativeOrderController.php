@@ -246,6 +246,18 @@ final class CooperativeOrderController
             return back()->with('success', 'La décision Root a été enregistrée avec les opérations de stock et de notification associées.');
         }
 
+        if ($targetStatus === CooperativeOrderStatus::PREPARING) {
+            $this->fulfillment->startPreparation($suborder, $request->user());
+
+            return back()->with('success', 'La préparation a été lancée par Root via le workflow Orders.');
+        }
+
+        if ($targetStatus === CooperativeOrderStatus::READY_FOR_SHIPMENT) {
+            $this->fulfillment->markReadyForShipment($suborder, $request->user());
+
+            return back()->with('success', 'La sous-commande est prête à l’envoi ; la mission Delivery sera créée par le workflow.');
+        }
+
         if ($targetStatus === CooperativeOrderStatus::DELIVERED) {
             $mission = DeliveryMission::query()->where('cooperative_order_id', (string) $suborder->getKey())->firstOrFail();
             $delivered = app(DeliveryMissionService::class)->markDeliveredByRoot(
