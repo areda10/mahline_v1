@@ -21,5 +21,6 @@ final class FinanceServiceProvider extends ServiceProvider
         Event::listen(CooperativeOrderConfirmedForInvoicing::class, EmailIssuedInvoiceToCustomer::class);
         Event::listen(DeliveryCodCollected::class, IssueCodReceiptsForDelivery::class);
         Event::listen(CooperativeOrderDecisionRecorded::class, FinalizeCodReceiptAfterOrderDecision::class);
+        Event::listen(CooperativeOrderCancelled::class, FinalizeCodReceiptAfterCooperativeOrderCancellation::class);
     }
 }
