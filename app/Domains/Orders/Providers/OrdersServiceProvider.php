@@ -15,8 +15,8 @@ use App\Domains\Orders\Services\ConfirmedCooperativeOrderInvoiceSnapshotQuerySer
 use App\Domains\Orders\Services\OrderCheckoutService;
 use App\Domains\Orders\Services\OrderDeliveryDetailsQueryService;
 use App\Domains\Orders\Services\OrderDeliveryStatusUpdateService;
-use App\Domains\Orders\Services\ReadyForShipmentSuborderQueryService;
 use App\Domains\Orders\Services\OrderSafetyHoldService;
+use App\Domains\Orders\Services\ReadyForShipmentSuborderQueryService;
 use App\Shared\Contracts\OrderSafetyHoldManager;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;

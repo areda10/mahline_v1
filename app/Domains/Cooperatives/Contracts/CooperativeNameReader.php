@@ -7,7 +7,7 @@ namespace App\Domains\Cooperatives\Contracts;
 interface CooperativeNameReader
 {
     /**
-     * @param list<string> $cooperativeIds
+     * @param  list<string>  $cooperativeIds
      * @return array<string, string>
      */
     public function namesFor(array $cooperativeIds): array;
