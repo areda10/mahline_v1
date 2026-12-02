@@ -1,0 +1,80 @@
+# MAHLINE — État consolidé de l'implémentation
+
+- **Date de référence :** 2 décembre 2026
+- **Branche :** `feature/Marketplace`
+- **Périmètre :** état observé dans l'arbre de code et les vues partagés de cette branche.
+- **Validation :** audit documentaire/statique. Ce document ne prétend pas qu'une suite PHPUnit, Pint, migration ou validation navigateur a été exécutée localement.
+
+> Ce registre complète les spécifications métier. Le code et les tests présents sont la source pour décrire l'implémentation ; les règles validées et les reports V2 restent les contraintes fonctionnelles. Un test écrit mais non exécuté n'est pas un test validé.
+
+## 1. Statut des domaines
+
+| Domaine | État du code observé | Limites / vérifications restantes |
+|---|---|---|
+| Identity | Authentification, rôles, permissions, sessions/appareils, profils et notifications sont présents dans plusieurs parcours. | Vérifier la suite complète, les flux de récupération et l'isolation de chaque rôle. |
+| Localization | Adresses personnelles et coopératives, pays Maroc/régions, règles d'appartenance et intégrations présentes. | Contrôles MySQL, politiques et cas limites d'adresses. |
+| Products / Catalog / Categories | Catalogue, produits, variantes, unités, images et périmètres coopératifs sont intégrés aux parcours Marketplace. | Audit final des écrans, permissions, limites d'images et cohérence des stocks. |
+| Media | Contrats et intégrations de médias privés/publics, images de profil/produit et validations de médias sont présents. | Antivirus différé V2 ; vérifier stockage VPS, sauvegarde, nettoyage et en-têtes en production. |
+| Sales | Boutique publique, panier client, aperçu checkout, commande directe et parcours panier → checkout, calcul livraison et création Orders via contrat. | Tests end-to-end navigateur, cas multi-coopératives, idempotence et arrondis. |
+| Orders | Commandes parent et sous-commandes, historique, décisions coopératives et administratives, escalade, préparation, prêt à expédier, agrégation, annulation client et workflows Root présents. | Tests locaux et contrôle des transitions sur chaque statut. Les changements Root sont des actions métier encadrées, jamais un champ statut libre. |
+| Inventory | Soldes, mouvements, réservations, consommation/libération, inventaire physique, quarantaine, alertes, signalements, rapports et garde-fous sont présents. | Vérifier l'intégration effective du safety hold dans la transition Delivery, concurrence MySQL et exports. |
+| Delivery | Sociétés de livraison, missions par sous-commande, espace transporteur, picking, suivi des missions, confirmation de livraison et contrôle COD sont présents. | Preuves photographiques, incidents/litiges et retours sont hors périmètre V1 retenu. |
+| Finance | Factures par sous-commande, numérotation annuelle par coopérative, lignes/snapshots, reçus COD partiels/final, PDF facture et mise en file de l'email facture présents. | PDF reçus, archivage Media, suivi SMTP/rebonds/renvoi, contrats, commissions, transferts, reversements, remboursements, ledger et rapprochements restent à faire ; fiscalité à arbitrer. |
+| Notifications | Centre de notifications et événements des parcours implémentés présents. | Compléter l'audit de couverture par domaine, destinataire, canal, idempotence et préférences. |
+| Statistics | Domaine et spécifications présents. | Ne pas déduire la complétude fonctionnelle de la présence du dossier ; vérifier chaque indicateur et son périmètre. |
+
+## 2. Workflow Orders / Inventory / Delivery / Finance
+
+1. Sales valide panier, produits/variantes, adresse et devis de livraison puis demande la création à Orders.
+2. Orders crée une commande parent et une sous-commande par coopérative ; le checkout ne réserve pas le stock.
+3. La coopérative peut confirmer/refuser sa sous-commande. Le `super_admin` affecté peut intervenir à partir de H+12 ; Root peut intervenir immédiatement. Les décisions administratives exigent un motif et passent par le workflow Orders.
+4. La confirmation vérifie et réserve toutes les lignes de la sous-commande via Inventory. La réservation est transactionnelle et non partielle.
+5. Le parcours de préparation conduit à `PREPARING`, puis `READY_FOR_SHIPMENT`. Cette dernière transition déclenche la création idempotente d'une mission Delivery.
+6. La société de livraison pilote la mission et la remise. Le statut parent est agrégé depuis les sous-commandes ; il ne doit pas être forcé indépendamment.
+7. Le contrôle COD exact est obligatoire pour une confirmation normale de livraison. Une intervention Root exceptionnelle exige une mission existante, un motif et le montant exact réellement collecté ; elle déclenche les opérations Delivery, Inventory, Orders et Finance raccordées.
+8. Finance produit les factures par sous-commande et les reçus COD partiels/final selon les sous-commandes réellement livrées/encaissées et celles sorties du périmètre.
+
+### Contrôle Root V1
+
+Root peut confirmer/refuser une sous-commande en attente immédiatement avec motif, démarrer la préparation, marquer la sous-commande prête à expédier, annuler une sous-commande éligible avec motif, et confirmer exceptionnellement une livraison existante avec montant COD exact. Les transitions passent par les services métiers concernés, l'historique et les effets inter-domaines requis.
+
+- L'annulation Root présentée sur la page détail cible uniquement la sous-commande affichée, jamais la commande parent entière.
+- Le panneau « Intervention administrative » précède « Intervention Root — sous-commande ».
+- La validation Root d'une sous-commande en attente est disponible dans le panneau Root et utilise le workflow de décision avec motif.
+- Root ne dispose pas en V1 d'un changement arbitraire de statut ni d'une transition directe vers `SHIPPED`.
+- Les retours / `RETURNED` sont reportés en V2.
+
+## 3. Responsive UI
+
+Le partial partagé `resources/views/layouts/partials/responsive-ui.blade.php` est inclus par les layouts Root, Admin, User, Customer, Carrier et Storefront. Le socle couvre les points de rupture mobile (≤680 px), tablette (681–1023 px) et bureau (≥1024 px), les conteneurs fluides, grilles, actions, formulaires, tableaux à défilement local, pagination, focus et réduction des animations.
+
+La présence de règles CSS communes ne prouve pas que chaque écran a été visuellement validé. Les tests navigateur restent à exécuter aux largeurs 360, 390, 768, 1024 et 1440 px.
+
+## 4. Hors V1 / V2 confirmé
+
+- Retours physiques, refus à la livraison et litiges de retour.
+- Remboursements.
+- Intervention Root directe pour marquer une sous-commande `SHIPPED` sans passer par la mission Delivery.
+- Propositions de réduction/remplacement client si elles ne sont pas finalisées dans le parcours actuel.
+- Antivirus Media et gestion avancée des preuves photo/incidents.
+
+## 5. Validation à effectuer localement
+
+Depuis Laragon, après récupération de la branche :
+
+```bash
+git pull origin feature/Marketplace
+php artisan view:clear
+npm run build
+php artisan test
+vendor/bin/pint --test
+```
+
+Effectuer également les tests navigateur responsive et les scénarios de bout en bout. Les commandes ci-dessus sont des instructions, pas des résultats revendiqués par ce document.
+
+## 6. Règle documentaire
+
+- Les spécifications et ADR décrivent les décisions et contrats ; elles ne sont pas réécrites pour prétendre que toutes les exigences sont codées.
+- Les README et trackers décrivent le code réellement présent et ses écarts.
+- Toute différence entre ce registre et un test ou un audit plus récent doit être résolue en faveur de la preuve la plus récente et vérifiable.
+- Aucun merge vers `main` n'est autorisé sans accord explicite.
