@@ -33,12 +33,14 @@
         @else
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Coopérative</th><th>Commandes principales reçues (distinctes)</th><th>Sous-commandes reçues (total exact)</th><th>Livrées</th><th>Taux de livraison</th></tr></thead>
+                    <thead><tr><th>Coopérative</th><th>Commandes principales distinctes</th><th>Dont propres à cette coopérative</th><th>Dont partagées</th><th>Sous-commandes exactes</th><th>Livrées</th><th>Taux de livraison</th></tr></thead>
                     <tbody>
                         @foreach($cooperativeOrderStats as $stat)
                             <tr>
                                 <th>{{ $stat['cooperative'] }}</th>
                                 <td>{{ number_format($stat['orders_received'], 0, ',', ' ') }}</td>
+                                <td>{{ number_format($stat['exclusive_orders'], 0, ',', ' ') }}</td>
+                                <td>{{ number_format($stat['shared_orders'], 0, ',', ' ') }}</td>
                                 <td>{{ number_format($stat['suborders_received'], 0, ',', ' ') }}</td>
                                 <td>{{ number_format($stat['delivered'], 0, ',', ' ') }}</td>
                                 <td>{{ number_format($stat['delivery_rate'], 1, ',', ' ') }} %</td>
@@ -49,11 +51,37 @@
                         <tr>
                             <th>Total général</th>
                             <td>{{ number_format($ordersReceivedTotal, 0, ',', ' ') }} commandes clients uniques</td>
+                            <td>—</td>
+                            <td>—</td>
                             <td>{{ number_format($subordersTotal, 0, ',', ' ') }} sous-commandes</td>
                             <td>{{ number_format($deliveredTotal, 0, ',', ' ') }}</td>
                             <td>{{ number_format($subordersTotal > 0 ? ($deliveredTotal / $subordersTotal) * 100 : 0, 1, ',', ' ') }} %</td>
                         </tr>
                     </tfoot>
+                </table>
+            </div>
+        @endif
+    </section>
+
+    <section class="card" id="real-order-distribution">
+        <h2>Répartition réelle des commandes clients</h2>
+        <p class="muted">Chaque ligne représente une commande principale distincte. Les coopératives listées sont celles qui ont réellement reçu une sous-commande liée à cette commande. Cette liste permet d'identifier précisément les commandes partagées.</p>
+        @if($realOrderDistribution->isEmpty())
+            <p class="empty">Aucune commande principale rattachée à une sous-commande.</p>
+        @else
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Référence commande client</th><th>Coopératives destinataires réelles</th><th>Nombre de coopératives</th><th>Sous-commandes liées</th></tr></thead>
+                    <tbody>
+                        @foreach($realOrderDistribution as $distribution)
+                            <tr>
+                                <th>{{ $distribution['reference'] }}</th>
+                                <td>{{ $distribution['cooperatives'] }}</td>
+                                <td>{{ number_format($distribution['cooperative_count'], 0, ',', ' ') }}</td>
+                                <td>{{ number_format($distribution['suborders_count'], 0, ',', ' ') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
                 </table>
             </div>
         @endif
