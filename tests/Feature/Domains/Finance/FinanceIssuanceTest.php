@@ -92,6 +92,24 @@ final class FinanceIssuanceTest extends TestCase
         $this->assertDatabaseCount('finance_cod_receipts', 3);
     }
 
+    public function test_cod_receipt_number_preserves_a_full_ulid_order_reference(): void
+    {
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '80.00');
+        $delivery['order_reference'] = 'ORD-'.(string) Str::ulid();
+
+        [$receipt] = app(CodReceiptIssuanceService::class)->issueForDeliveredSuborder($delivery);
+
+        $this->assertSame(
+            'REC-'.$delivery['order_reference'].'-'.substr($receipt->number, -8),
+            $receipt->number,
+        );
+        $this->assertGreaterThan(40, strlen($receipt->number));
+        $this->assertDatabaseHas('finance_cod_receipts', [
+            'id' => $receipt->getKey(),
+            'number' => $receipt->number,
+        ]);
+    }
+
     public function test_issued_cod_receipt_cannot_be_modified(): void
     {
         [$partial] = app(CodReceiptIssuanceService::class)
