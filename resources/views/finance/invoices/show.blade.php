@@ -40,15 +40,15 @@
         </div>
         <div class="invoice-summary-item">
             <span>Total des articles</span>
-            <strong>{{ number_format((float) $invoice->items_subtotal, 2, ',', ' ') }} {{ $invoice->currency }}</strong>
+            <strong>{{ mahline_money($invoice->items_subtotal, $invoice->currency) }}</strong>
         </div>
         <div class="invoice-summary-item">
             <span>Livraison</span>
-            <strong>{{ number_format((float) $invoice->delivery_fee, 2, ',', ' ') }} {{ $invoice->currency }}</strong>
+            <strong>{{ mahline_money($invoice->delivery_fee, $invoice->currency) }}</strong>
         </div>
         <div class="invoice-summary-item">
             <span>Total à payer</span>
-            <strong>{{ number_format((float) $invoice->grand_total, 2, ',', ' ') }} {{ $invoice->currency }}</strong>
+            <strong>{{ mahline_money($invoice->grand_total, $invoice->currency) }}</strong>
         </div>
     </div>
 </section>
@@ -75,8 +75,8 @@
                             @endif
                         </td>
                         <td>{{ $line->quantity }} {{ $line->unit }}</td>
-                        <td>{{ number_format((float) $line->unit_price, 2, ',', ' ') }} {{ $invoice->currency }}</td>
-                        <td><strong>{{ number_format((float) $line->line_total, 2, ',', ' ') }} {{ $invoice->currency }}</strong></td>
+                        <td>{{ mahline_money($line->unit_price, $invoice->currency) }}</td>
+                        <td><strong>{{ mahline_money($line->line_total, $invoice->currency) }}</strong></td>
                     </tr>
                 @empty
                     <tr><td colspan="4" class="empty">Aucun article n’est enregistré sur cette facture.</td></tr>
