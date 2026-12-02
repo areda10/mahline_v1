@@ -32,7 +32,7 @@ final class FinanceIssuanceTest extends TestCase
 
     public function test_invoice_uses_the_original_issued_at_timestamp_when_backfilled(): void
     {
-        $issuedAt = now()->subYear()->startOfMonth();
+        $issuedAt = now()->subYear()->startOfMonth()->startOfDay();
         $snapshot = $this->invoiceSnapshot();
         $snapshot['issued_at'] = $issuedAt->toIso8601String();
 
