@@ -104,3 +104,8 @@ Le Lot A de préparation SEO a été ajouté sur `feature/Marketplace`.
 - Les lots B à H (multilingue, métadonnées, sitemap, URLs coopératives/catégories, JSON-LD, performance et indexation) restent à faire.
 - Aucun test PHPUnit, Pint ou navigateur n'a été exécuté pour le Lot A.
 - Détail : `docs/SEO/SEO_V1_IMPLEMENTATION_PLAN.md`.
+
+
+## Audit navigation et écrans — 2 décembre 2026
+
+- Audit des écrans et navigation par rôle (super_admin, cooperative_admin, user, customer) : [ROLE_SCREENS_NAVIGATION_AUDIT_2026-12-02.md](docs/audits/ROLE_SCREENS_NAVIGATION_AUDIT_2026-12-02.md).
