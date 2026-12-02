@@ -90,3 +90,9 @@ Voir [l'audit d'implémentation Customer V1](../../../docs/domains/marketplace/C
 Le code Sales comprend la boutique publique, panier client, aperçu du checkout, parcours de commande directe et parcours panier → commande, validation des produits/variantes et des adresses, devis de livraison, puis création de commande via le contrat public Orders. Le checkout ne réserve pas le stock : la réservation intervient à la confirmation de la sous-commande dans Orders/Inventory.
 
 Les tests ciblés et scénarios navigateur restent à exécuter localement. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
+
+
+
+## Rectification du statut Customer — 2 décembre 2026
+
+Le statut initial mentionnant deux écarts P0 du profil/carnet d'adresses est historique. Le découplage des données personnelles et du carnet d'adresses, la modification individuelle des adresses secondaires et la sélection automatique d'une adresse ajoutée au checkout sont maintenant documentés comme corrigés dans le code. Les parcours achat direct et panier → checkout sont présents. Les tests ciblés doivent être rejoués localement ; leur présence ne vaut pas résultat vert.
