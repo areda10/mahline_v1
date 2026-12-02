@@ -57,6 +57,20 @@ final class ProductStorefrontTest extends TestCase
         $this->assertNotNull($inactiveCatalogProduct->getKey());
     }
 
+    public function test_public_shop_product_card_wires_the_add_to_cart_action_for_guests(): void
+    {
+        [$product] = $this->publishedProduct('Miel prêt à ajouter');
+
+        $response = $this->get(route('storefront.products.index'));
+
+        $response->assertOk()
+            ->assertSee('data-add-cart', false)
+            ->assertSee('data-product-id="'.$product->getKey().'"', false)
+            ->assertSee(route('sales.cart.show'), false)
+            ->assertSee(route('sales.cart.items.store'), false)
+            ->assertSee('Produit ajouté à votre panier.', false);
+    }
+
     public function test_public_shop_search_and_category_filter_return_matching_products(): void
     {
         [$first, $catalog] = $this->publishedProduct('Miel de montagne');
