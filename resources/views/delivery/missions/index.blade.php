@@ -114,9 +114,9 @@
                         <td><span class="badge">{{ match($mission->status) {'awaiting_pickup' => 'À récupérer', 'picking' => 'En cours de livraison', 'delivered' => 'Livrée', default => $mission->status} }}</span></td>
                         <td>
                             @if($status === 'delivered' && $mission->cod_collected_amount !== null)
-                                {{ number_format((float) $mission->cod_collected_amount, 2, ',', ' ') }} MAD
+                                {{ mahline_money($mission->cod_collected_amount) }}
                             @else
-                                {{ number_format((float) $mission->cod_expected_amount, 2, ',', ' ') }} MAD
+                                {{ mahline_money($mission->cod_expected_amount) }}
                             @endif
                         </td>
                         <td><a class="button button-small" href="{{ route('delivery.missions.show', $mission) }}">Ouvrir</a></td>
