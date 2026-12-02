@@ -114,3 +114,10 @@ Le Lot A de préparation SEO a été ajouté sur `feature/Marketplace`.
 ### Correctif Root — compteurs commandes et sous-commandes
 
 Le tableau Root `/root/back-office/dashboard/orders` compte maintenant les commandes principales directement dans `orders` (distinctes des sous-commandes), et les sous-commandes directement dans `cooperative_orders`. Dans les statistiques par coopérative, le compteur de commandes est distinct par ID parent ; le compteur de sous-commandes est le nombre exact reçu. Voir `docs/audits/ROOT_BACKOFFICE_SCREENS_AUDIT_2026-12-02.md`. Tests locaux à exécuter après pull ; aucun test n'a été exécuté à distance.
+
+
+### Répartition réelle des commandes principales par coopérative
+
+Le dashboard Root affiche les commandes propres à chaque coopérative, les commandes partagées, et une table de détail par référence de commande principale listant ses coopératives destinataires réelles. La logique s'appuie sur les liens parent order_id / coopérative cooperative_id des sous-commandes, pas sur une addition de compteurs.
+
+Validation locale restant à faire : consulter les références et comparer avec les commandes réelles ; exécuter les tests Laravel, Pint et le contrôle navigateur.
