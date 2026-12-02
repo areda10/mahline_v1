@@ -90,6 +90,7 @@
 </div>
 @endif
 
+@if($isAwaiting && $adminDecisionAvailable)
 <div class="card" style="border-left:4px solid #2563eb">
     <h2>Intervention administrative</h2>
     @if(auth()->user()->hasRole('super_admin_root'))
@@ -116,6 +117,7 @@
         </form>
     </div>
 </div>
+@endif
 @if($isRoot)
 <div class="card" style="border-left:4px solid #64748b">
     <h2>Intervention Root — sous-commande</h2>
