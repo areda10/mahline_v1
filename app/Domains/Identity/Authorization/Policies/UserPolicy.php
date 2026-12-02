@@ -148,10 +148,12 @@ final class UserPolicy extends BasePolicy
             return false;
         }
 
-        return $actor->hasAnyRole([
-            self::ROLE_SUPER_ADMIN_ROOT,
-            self::ROLE_SUPER_ADMIN,
-        ]);
+        if ($actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT)) {
+            return true;
+        }
+
+        return $actor->hasRole(self::ROLE_SUPER_ADMIN)
+            && $this->assignments->cooperativeIdsFor((string) $actor->getKey()) !== [];
     }
 
     public function resendInvitation(User $actor, User $target): bool
