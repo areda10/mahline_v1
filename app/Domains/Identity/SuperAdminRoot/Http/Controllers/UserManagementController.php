@@ -415,7 +415,7 @@ final class UserManagementController
         }
 
         return redirect()
-            ->route('root.backoffice.users.show', $user)
+            ->to($destination)
             ->with('success', 'Le compte a été archivé. Ses sessions et jetons API ont été révoqués.');
     }
 
@@ -440,7 +440,7 @@ final class UserManagementController
         }
 
         return redirect()
-            ->route('root.backoffice.users.show', $user)
+            ->to($destination)
             ->with('success', 'Le compte a été restauré en attente. Choisissez ensuite l’une des deux méthodes d’activation. Les anciens accès restent révoqués.');
     }
 
