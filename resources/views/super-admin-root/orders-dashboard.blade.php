@@ -106,7 +106,7 @@
                             <tr>
                                 <th>{{ $item['name'] }}</th>
                                 <td>{{ $item['variant'] ?: '—' }}</td>
-                                <td>{{ number_format($item['quantity'], 3, ',', ' ') }}</td>
+                                <td>{{ number_format($item['quantity'], 0, ',', ' ') }}</td>
                                 <td>{{ $item['unit'] }}</td>
                                 <td>{{ number_format($item['orders'], 0, ',', ' ') }}</td>
                             </tr>
