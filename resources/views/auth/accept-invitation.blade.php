@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Accepter votre invitation - MAHLINE</title>
+    @include('layouts.partials.responsive-ui')
 </head>
 <body>
     <main>
