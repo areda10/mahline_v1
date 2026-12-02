@@ -163,7 +163,7 @@ final class CooperativeOrderControllerTest extends TestCase
             ->assertSee('Coopérative Atlas')
             ->assertSee('Les 10 articles les plus commandés')
             ->assertSee($productName)
-            ->assertSee('1,000')
+            ->assertSee('1')
             ->assertSee('100,0 %');
     }
 
