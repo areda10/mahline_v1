@@ -43,13 +43,13 @@
             <span class="status-pill">{{ $statusLabels[$order->status->value] ?? $order->status->value }}</span>
         </div>
         <div class="total-row">
-            <span>Sous-total des articles</span><strong>{{ number_format((float) $order->items_subtotal, 2, ',', ' ') }} {{ $order->currency }}</strong>
+            <span>Sous-total des articles</span><strong>{{ mahline_money($order->items_subtotal, $order->currency) }}</strong>
         </div>
         <div class="total-row">
-            <span>Livraison</span><strong>{{ number_format((float) $order->delivery_total, 2, ',', ' ') }} {{ $order->currency }}</strong>
+            <span>Livraison</span><strong>{{ mahline_money($order->delivery_total, $order->currency) }}</strong>
         </div>
         <div class="total-row">
-            <span>Total de la commande</span><strong>{{ number_format((float) $order->grand_total, 2, ',', ' ') }} {{ $order->currency }}</strong>
+            <span>Total de la commande</span><strong>{{ mahline_money($order->grand_total, $order->currency) }}</strong>
         </div>
     </section>
 
@@ -74,7 +74,7 @@
                         <div class="muted">{{ number_format((float) $item->quantity, 3, ',', ' ') }} {{ $item->product_snapshot['unit_label'] ?? $item->unit }}</div>
                         <div class="muted">État : {{ $statusLabels[$item->status->value] ?? $item->status->value }}</div>
                     </div>
-                    <strong>{{ number_format((float) $item->line_total, 2, ',', ' ') }} {{ $order->currency }}</strong>
+                    <strong>{{ mahline_money($item->line_total, $order->currency) }}</strong>
                 </div>
             @endforeach
             <div class="total-row">
