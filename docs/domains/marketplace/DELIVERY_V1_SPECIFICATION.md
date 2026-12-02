@@ -4,7 +4,7 @@
 - **Version :** 0.3 — workflow opérationnel transporteur unique implémenté
 - **Date :** 1 décembre 2026
 - **Branche :** feature/Marketplace
-- **Statut :** workflow opérationnel V1 de base implémenté sur `feature/Marketplace` (compte transporteur, mission, picking, delivered, COD par sous-commande, intégration Orders) ; reçu COD global, preuves photo, retours et litiges restent à livrer.
+- **Statut :** workflow opérationnel V1 de base implémenté sur `feature/Marketplace` (compte transporteur, mission, picking, delivered, contrôle COD exact et intégration Orders/Finance) ; preuves photo, retours, litiges et rendu PDF/archivage des reçus restent à livrer.
 - **Références métier :** docs/roadmap/FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md (FR-005 à FR-009, FR-014), docs/domains/marketplace/ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md.
 - **Références architecture :** ADR-009, ADR-011, ADR-012, ADR-017 et ADR-021.
 
@@ -276,7 +276,7 @@ Le domaine ne peut être déclaré gelé qu'après :
 - tests MySQL transactionnels/concurrents, tests d'architecture, Pint et suite complète verte ;
 - audit final des références, imports, routes, policies, middleware, permissions, événements et documentation.
 
-Le code initial Delivery est présent ; la spécification reste ouverte pour les preuves, retours, litiges et reçu COD global.
+Le workflow Delivery de base et la publication de l'événement d'encaissement COD vers Finance sont implémentés. Finance émet les reçus COD partiels et le reçu final consolidé ; Delivery ne possède pas ces documents. La spécification reste ouverte pour les preuves photo, retours, litiges et la gestion opérationnelle des incidents de collecte.
 
 
 ### 2.3.1 Tarif initial provisoire — 40 DH par expédition coopérative (décision utilisateur du 23 novembre 2026)
