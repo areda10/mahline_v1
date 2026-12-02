@@ -63,7 +63,7 @@
         @method('PATCH')
         <label>Statut de la commande
             <select name="status" required>
-                @foreach(\\App\\Domains\\Orders\\Enums\\OrderStatus::cases() as $orderStatus)
+                @foreach(\App\Domains\Orders\Enums\OrderStatus::cases() as $orderStatus)
                     <option value="{{ $orderStatus->value }}" @selected($suborder->order->status === $orderStatus)>{{ ucfirst(str_replace('_', ' ', $orderStatus->value)) }}</option>
                 @endforeach
             </select>
@@ -82,7 +82,7 @@
         @method('PATCH')
         <label>Statut de la sous-commande
             <select name="status" required>
-                @foreach(\\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::cases() as $suborderStatus)
+                @foreach(\App\Domains\Orders\Enums\CooperativeOrderStatus::cases() as $suborderStatus)
                     <option value="{{ $suborderStatus->value }}" @selected($suborder->status === $suborderStatus)>{{ ucfirst(str_replace('_', ' ', $suborderStatus->value)) }}</option>
                 @endforeach
             </select>
