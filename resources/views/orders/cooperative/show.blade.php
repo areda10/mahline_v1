@@ -90,6 +90,10 @@
         <label>Motif obligatoire
             <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
         </label>
+        <label>Montant COD réellement encaissé (MAD) — obligatoire si le statut est « livrée »
+            <input type="number" name="collected_amount" min="0" step="0.01" value="{{ old('collected_amount') }}" placeholder="Ex. 250.00">
+        </label>
+        <p class="muted">Vérifiez d’abord la confirmation du transporteur. Le montant doit correspondre exactement au COD attendu. L’opération sera historisée et transmise à Finance.</p>
         <button class="button button-danger" type="submit">Modifier le statut de la sous-commande</button>
     </form>
 </div>
