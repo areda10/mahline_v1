@@ -233,7 +233,16 @@
             <nav class="role-menu" aria-label="Navigation collaborateur"><a class="role-menu-home" href="{{ route('user.dashboard') }}">Tableau de bord</a><details class="role-menu-group"><summary>Activité</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.orders.cooperative.index') }}">Commandes à préparer</a><a href="{{ route('backoffice.inventory.index') }}">Stock</a></div></details><details class="role-menu-group"><summary>Mon compte</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">Profil</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">Sessions</a><a href="{{ route('backoffice.security.devices.index') }}">Appareils de confiance</a></div></details></nav>
         @endif
     @endauth
-    @if(isset($cooperative) && auth()->user()?->hasAnyRole(['super_admin','cooperative_admin']))<div class="muted" style="color:#d9e9e2;margin-top:8px">Coopérative active : {{ $cooperative->name }}</div>@endif
+    @if(isset($cooperative) && auth()->user()?->hasAnyRole(['super_admin','cooperative_admin']))
+        <div class="muted" style="color:#d9e9e2;margin-top:8px">Coopérative active : {{ $cooperative->name }}</div>
+        <nav class="role-menu" aria-label="Navigation du catalogue de la coopérative">
+            <details class="role-menu-group"><summary>Catalogue</summary><div class="role-menu-dropdown">
+                @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)<a href="{{ route('backoffice.catalogs.index', ['cooperative'=>$cooperative->getKey()]) }}">Catalogues</a>@endcan
+                @can('viewAny', \App\Domains\Categories\Models\Category::class)<a href="{{ route('backoffice.categories.index', ['cooperative'=>$cooperative->getKey()]) }}">Catégories</a>@endcan
+                @can('viewAny', \App\Domains\Products\Models\Product::class)<a href="{{ route('backoffice.products.index', ['cooperative'=>$cooperative->getKey()]) }}">Produits</a>@endcan
+            </div></details>
+        </nav>
+    @endif
 </header>
 
 <main class="container">
