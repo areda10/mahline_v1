@@ -33,7 +33,7 @@
             @if ($hasVariants)
                 Sélectionnez une variante
             @else
-                {{ number_format((float) ($product->price ?? 0), 2, ',', ' ') }} DH
+                {{ mahline_money($product->price ?? 0, 'DH') }}
             @endif
         </div>
         <p class="shop-muted" id="selected-unit" style="font-size:12px;margin:3px 0 20px">
@@ -60,7 +60,7 @@
                         <option value="" data-price="" data-unit="">Sélectionnez une option</option>
                         @foreach ($product->activeVariants as $variant)
                             <option value="{{ $variant->getKey() }}" data-price="{{ $variant->price ?? $product->price }}" data-unit="{{ $variant->unit?->label }}" data-label="{{ $variant->label }}">
-                                {{ $variant->label }} — {{ number_format((float) ($variant->price ?? $product->price), 2, ',', ' ') }} DH / {{ $variant->unit?->label }}
+                                {{ $variant->label }} — {{ mahline_money($variant->price ?? $product->price, 'DH') }} / {{ $variant->unit?->label }}
                             </option>
                         @endforeach
                     </select>
@@ -132,7 +132,7 @@
                         @endif
                         <div class="shop-product-body">
                             <h3 style="font-size:14px;margin:0 0 7px">{{ $related->name }}</h3>
-                            <div class="shop-price">{{ number_format((float) $related->price, 2, ',', ' ') }} DH</div>
+                            <div class="shop-price">{{ mahline_money($related->price, 'DH') }}</div>
                         </div>
                     </a>
                 </article>
@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (directVariant) directVariant.value = variant.value || '';
         if (price) {
             price.textContent = option.dataset.price
-                ? Number(option.dataset.price).toLocaleString('fr-MA', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH'
+                ? Number(option.dataset.price).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH'
                 : 'Sélectionnez une variante';
         }
         if (unit) unit.textContent = option.dataset.unit ? 'Par ' + option.dataset.unit : '';
