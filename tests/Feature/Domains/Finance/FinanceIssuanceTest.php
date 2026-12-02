@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Finance;
 
 use App\Domains\Finance\Services\CodReceiptIssuanceService;
+use App\Domains\Finance\Listeners\FinalizeCodReceiptAfterCooperativeOrderCancellation;
+use App\Domains\Finance\Models\CodReceipt;
+use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
+use App\Domains\Orders\DTOs\DeliveryOrderDetails;
+use App\Domains\Orders\Events\CooperativeOrderCancelled;
 use App\Domains\Finance\Services\InvoiceIssuanceService;
 use App\Domains\Finance\Services\InvoicePdfService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -143,14 +148,14 @@ final class FinanceIssuanceTest extends TestCase
             new CooperativeOrderCancelled($delivery['cooperative_order_id'], (string) Str::ulid(), 'Annulation Root test.'),
         );
 
-        $final = \\App\\Domains\\Finance\\Models\\CodReceipt::query()
+        $final = CodReceipt::query()
             ->where('order_id', $delivery['order_id'])
             ->where('receipt_type', 'final')
             ->firstOrFail();
 
         $this->assertSame('60.00', $final->amount);
         $this->assertCount(1, $final->allocations);
-        $this->assertSame($partial->getKey(), $final->allocations->first()->receipt_id === $partial->getKey() ? $partial->getKey() : $partial->getKey());
+        $this->assertSame($partial->cooperative_order_id, $final->allocations->first()->cooperative_order_id);
     }
 
     public function test_cod_receipt_number_preserves_a_full_ulid_order_reference(): void
