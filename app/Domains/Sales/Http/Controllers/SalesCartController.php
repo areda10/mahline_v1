@@ -14,6 +14,7 @@ use App\Domains\Sales\Services\SalesCheckoutService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -152,16 +153,23 @@ final class SalesCartController
             'quantity' => ['required', 'regex:/^\\d{1,3}(?:\\.0{1,10})?$/', 'numeric', 'min:1', 'max:100'],
         ]);
 
-        $created = $this->carts->createGuestCart();
-        $cartId = (string) $created['cart']->getKey();
+        // Create the isolated direct-checkout cart and its first line atomically.
+        // Invalid products must not leave empty guest carts behind.
+        $created = DB::transaction(function () use ($data): array {
+            $created = $this->carts->createGuestCart();
+            $cartId = (string) $created['cart']->getKey();
 
-        $this->carts->addItem(
-            $cartId,
-            $data['product_id'],
-            $data['product_variant_id'] ?? null,
-            (string) $data['quantity'],
-            1,
-        );
+            $this->carts->addItem(
+                $cartId,
+                $data['product_id'],
+                $data['product_variant_id'] ?? null,
+                (string) $data['quantity'],
+                1,
+            );
+
+            return $created;
+        });
+        $cartId = (string) $created['cart']->getKey();
 
         $request->session()->put('sales.direct_checkouts.'.$cartId, $created['guest_token']);
 
@@ -172,7 +180,16 @@ final class SalesCartController
     {
         $user = $request->user();
         abort_unless($user instanceof User && $user->hasRole('customer'), 403);
-        abort_unless(is_string($request->session()->get('sales.direct_checkouts.'.$cartId)), 404);
+        $directToken = $request->session()->get('sales.direct_checkouts.'.$cartId);
+        abort_unless(is_string($directToken) && $directToken !== '', 404);
+
+        // The session key alone is not enough: verify that its secret token still
+        // owns this unmerged, non-expired guest cart.
+        $directCart = $this->carts->findGuestCart($directToken);
+        abort_unless(
+            $directCart !== null && hash_equals((string) $directCart->getKey(), $cartId),
+            404,
+        );
 
         $cart = $this->carts->refresh($cartId);
 
