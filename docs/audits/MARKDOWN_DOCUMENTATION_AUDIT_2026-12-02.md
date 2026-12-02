@@ -32,7 +32,7 @@
 - **AUDIT STATIQUE — tests ouverts :** 3
 - **AUDIT STATIQUE — responsive QA ouverte :** 1
 - **RÉFÉRENCE — validation MySQL ouverte :** 1
-- **À revalider :** 19
+- **STANDARD IDENTITY — conserver / revalider :** 18
 - **RÉFÉRENCE — statut Identity :** 1
 - **CORRIGÉ — règle de session :** 1
 - **CORRIGÉ — règle de restauration :** 1
@@ -61,11 +61,12 @@
 - **GELÉ — checklist :** 1
 - **ACTUALISÉ — périmètre différé :** 1
 - **HISTORIQUE — reclassé :** 1
+- **À REVALIDER :** 1
 - **HISTORIQUE — réconcilié partiellement :** 1
 - **RÉFÉRENCE FONCTIONNELLE — conserver :** 1
 - **ACTUALISÉ — référence V1 :** 1
 
-Les catégories détaillées sont données fichier par fichier ci-dessous. « Historique » ne signifie pas qu'il faut supprimer le document : il faut le conserver comme trace, mais ne plus l'utiliser comme état courant. « Gelé » signifie que le standard ou la décision est préservé ; il ne faut pas le réécrire pour refléter les fonctions métier récentes.
+Les catégories détaillées/s sont données fichier par fichier ci-dessous. « Historique » ne signifie pas qu'il faut supprimer le document : il faut le conserver comme trace, mais ne plus l'utiliser comme état courant. « Gelé » signifie que le standard ou la décision est préservé ; il ne faut pas le réécrire pour refléter les fonctions métier récentes.
 
 ## 2. Sources d'autorité à utiliser
 
