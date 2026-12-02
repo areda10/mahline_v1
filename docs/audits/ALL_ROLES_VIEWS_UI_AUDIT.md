@@ -87,12 +87,15 @@ Les vues partagées sont conservées lorsqu'elles représentent le même parcour
 
 ### Règles Identity de création et d'invitation
 
-Le correctif de `UserPolicy` autorise désormais :
-- `super_admin_root` à créer des utilisateurs et renvoyer les invitations selon ses permissions globales.
-- `super_admin` à créer des utilisateurs et renvoyer les invitations uniquement pour les comptes relevant de ses coopératives affectées ; le contrôle de périmètre d'une invitation existante passe par `canAccessUser()`.
-- `cooperative_admin` ne peut ni créer un utilisateur ni renvoyer une invitation, même si une permission lui est attribuée par erreur.
+Le flux de création et d'invitation est désormais câblé de bout en bout :
+- `super_admin_root` conserve la création globale, y compris des comptes `super_admin`, `cooperative_admin` et `user`.
+- `super_admin` reçoit `users.create` et `users.invite`, peut créer des comptes `cooperative_admin` et `user`, et envoyer/renvoyer leurs invitations uniquement dans ses coopératives affectées.
+- La liste des coopératives du formulaire est limitée par `Cooperative::visibleTo()`.
+- `CreateUserRequest` valide l'affectation dans `super_admin_cooperative`; `UserManagementService` répète le contrôle dans la transaction avant la création, en verrouillant l'affectation.
+- `cooperative_admin` ne peut ni créer ni inviter, même si une permission lui est attribuée manuellement.
+- Un nouveau compte reste obligatoirement `pending`; l'invitation d'activation est envoyée par le service dédié.
 
-**Point d'intégration obligatoire :** la méthode Policy `create(User $actor)` autorise le rôle, mais ne reçoit pas encore l'identifiant de la coopérative cible. Le cas d'usage/service de création doit donc valider explicitement que la coopérative demandée est affectée au `super_admin` avant toute création, et ne jamais faire confiance à un `cooperative_id` fourni sans contrôle. Les permissions restent requises dans tous les cas.
+Les tests Policy et Feature couvrent la création, l'invitation, le périmètre affecté et le refus hors périmètre. L'exécution locale de ces tests reste à confirmer.
 
 ## 6. Vérifications locales indispensables
 
