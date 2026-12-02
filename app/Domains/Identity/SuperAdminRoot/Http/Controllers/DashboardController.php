@@ -165,21 +165,39 @@ final class DashboardController
             }
         )->values();
 
-        $pendingCooperativeOrders = CooperativeOrder::query()
-            ->with(['cooperative', 'order.customer'])
-            ->where('status', CooperativeOrderStatus::AWAITING_COOPERATIVE)
+        // Unified Root order lifecycle: every suborder status is represented,
+        // including closed outcomes, with a filter and status counters.
+        $statusLabels = [
+            CooperativeOrderStatus::AWAITING_COOPERATIVE->value => 'En attente coopérative',
+            CooperativeOrderStatus::CONFIRMED->value => 'Confirmée',
+            CooperativeOrderStatus::REFUSED->value => 'Refusée',
+            CooperativeOrderStatus::EXPIRED->value => 'Expirée',
+            CooperativeOrderStatus::PREPARING->value => 'En préparation',
+            CooperativeOrderStatus::READY_FOR_SHIPMENT->value => 'Prête à expédier',
+            CooperativeOrderStatus::SHIPPED->value => 'En livraison',
+            CooperativeOrderStatus::DELIVERED->value => 'Livrée',
+            CooperativeOrderStatus::RETURNED->value => 'Retournée (V2)',
+            CooperativeOrderStatus::CANCELLED->value => 'Annulée',
+        ];
+        $statusCounts = CooperativeOrder::query()
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+        $selectedStatus = (string) $request->query('status', 'all');
+        if ($selectedStatus !== 'all' && ! array_key_exists($selectedStatus, $statusLabels)) {
+            $selectedStatus = 'all';
+        }
+        $lifecycleQuery = CooperativeOrder::query()
+            ->with(['cooperative', 'order.customer', 'deliveryMission.carrier', 'deliveryMission.events'])
+            ->when($selectedStatus !== 'all', fn ($query) => $query->where('status', $selectedStatus))
+            ->latest('created_at');
+        $lifecycleSuborders = $lifecycleQuery->paginate(25, ['*'], 'lifecycle_page')->withQueryString();
+        $lifecycleOrders = Order::query()
+            ->with(['cooperativeOrders' => fn ($query) => $query->with('cooperative')->orderBy('created_at')])
+            ->whereHas('cooperativeOrders')
             ->latest('created_at')
-            ->paginate(15, ['*'], 'pending_page');
-
-        // Active suborders still expected to progress toward delivery; closed outcomes are excluded.
-        $followupStatuses = [CooperativeOrderStatus::AWAITING_COOPERATIVE, CooperativeOrderStatus::CONFIRMED, CooperativeOrderStatus::PREPARING, CooperativeOrderStatus::READY_FOR_SHIPMENT, CooperativeOrderStatus::SHIPPED];
-        $followupSubordersQuery = CooperativeOrder::query()->with(['cooperative', 'order.customer', 'deliveryMission.carrier', 'deliveryMission.events'])->whereIn('status', $followupStatuses)->latest('created_at');
-        $followupSubordersTotal = (clone $followupSubordersQuery)->count();
-        $followupSuborders = $followupSubordersQuery->paginate(15, ['*'], 'followup_suborders_page')->withQueryString();
-        $followupOrders = Order::query()
-            ->with(['cooperativeOrders' => fn ($query) => $query->whereIn('status', $followupStatuses)->with('cooperative')->orderBy('created_at')])
-            ->whereHas('cooperativeOrders', fn ($query) => $query->whereIn('status', $followupStatuses))
-            ->latest('created_at')->paginate(10, ['*'], 'followup_orders_page')->withQueryString();
+            ->paginate(15, ['*'], 'lifecycle_orders_page')
+            ->withQueryString();
 
         $popularItems = OrderItem::query()
             ->whereHas('cooperativeOrder')
@@ -217,13 +235,11 @@ final class DashboardController
             'subordersTotal' => $suborders->count(),
             'deliveredTotal' => $suborders->where('status', CooperativeOrderStatus::DELIVERED)->count(),
             'cooperativeOrderStats' => $cooperativeOrderStats,
-            'pendingCooperativeOrders' => $pendingCooperativeOrders,
-            'followupSuborders' => $followupSuborders,
-            'followupSubordersTotal' => $followupSubordersTotal,
-            'followupOrders' => $followupOrders,
-            'pendingCooperativeOrdersTotal' => CooperativeOrder::query()
-                ->where('status', CooperativeOrderStatus::AWAITING_COOPERATIVE)
-                ->count(),
+            'statusLabels' => $statusLabels,
+            'statusCounts' => $statusCounts,
+            'selectedStatus' => $selectedStatus,
+            'lifecycleSuborders' => $lifecycleSuborders,
+            'lifecycleOrders' => $lifecycleOrders,
             'popularItems' => $popularItems,
         ]);
     }
