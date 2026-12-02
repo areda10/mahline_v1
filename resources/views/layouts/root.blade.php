@@ -91,6 +91,15 @@
         .table-wrap table { min-width: 640px; }
         img, video { max-width: 100%; }
         @media (max-width: 768px) {
+            .card > table {
+                display: block;
+                width: 100%;
+                max-width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .card > table th, .card > table td { white-space: normal; }
+
             .topbar { padding: 14px 12px; }
             .topbar-inner { align-items: center; }
             .brand { font-size: 20px; }
