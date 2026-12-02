@@ -8,7 +8,7 @@
         <h1>Utilisateurs</h1>
         <p class="muted">Comptes utilisateurs accessibles selon votre périmètre d’autorisation.</p>
     </div>
-    @can('create', \\App\\Domains\\Identity\\Users\\Models\\User::class)
+    @can('create', \App\Domains\Identity\Users\Models\User::class)
         <a class="button" href="{{ route('backoffice.users.create') }}">Créer un utilisateur</a>
     @endcan
 </div>
