@@ -177,6 +177,7 @@
         }
     </style>
     @stack('styles')
+    @include('layouts.partials.responsive-ui')
 </head>
 <body>
 <header class="topbar">
