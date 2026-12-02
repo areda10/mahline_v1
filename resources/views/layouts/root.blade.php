@@ -146,6 +146,36 @@
             select, textarea { padding-inline: 10px; }
         }
     </style>
+    <style>
+        /* Navigation et contenus administrateur Root : adaptation tactile sans retirer de liens. */
+        .topbar-inner,.nav,.container,.card,.page-header,.actions,.form-grid,.table-wrap{min-width:0;max-width:100%}
+        .topbar-inner{gap:12px}
+        .nav{align-items:center;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+        .nav a,.logout-button{min-height:42px}
+        .button,.logout-button{max-width:100%;overflow-wrap:anywhere}
+        input,select,textarea,button{max-width:100%}
+        table{max-width:100%}
+        @media(max-width:768px){
+            .topbar-inner{align-items:flex-start;flex-direction:column}
+            .topbar-inner>.brand{max-width:100%}
+            .nav{width:100%;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:3px 0 8px;gap:7px 10px}
+            .nav a{flex:0 0 auto;white-space:nowrap;padding:8px 10px}
+            .topbar-inner .mahline-notification{align-self:flex-end}
+            .page-header{align-items:flex-start}
+            .actions{gap:8px}
+            .actions>*{flex:0 1 auto}
+            .table-wrap{margin-inline:-2px}
+        }
+        @media(max-width:520px){
+            .topbar{padding:12px}
+            .container{padding-inline:10px}
+            .card{padding:13px}
+            h1{font-size:clamp(21px,6vw,26px);line-height:1.25}
+            h2{font-size:18px}
+            .button,.logout-button{min-height:44px}
+            .pagination nav{flex-wrap:wrap}
+        }
+    </style>
     @stack('styles')
 </head>
 <body>
