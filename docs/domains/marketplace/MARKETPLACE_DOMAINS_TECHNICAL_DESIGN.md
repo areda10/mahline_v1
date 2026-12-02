@@ -349,3 +349,9 @@ Sales (panier et checkout) et Inventory (soldes/réservations) sont conçus en p
 ## Référence canonique
 
 Cette version consolidée remplace la lecture isolée du document initial FOUR_DOMAINS_TECHNICAL_DESIGN.md pour le périmètre global Marketplace. Les spécifications fonctionnelles par domaine restent les références détaillées de codage : SALES_V1_SPECIFICATION.md, INVENTORY_V1_SPECIFICATION.md, FINANCE_V1_SPECIFICATION.md, STATISTICS_V1_SPECIFICATION.md et DELIVERY_V1_SPECIFICATION.md.
+
+
+
+## Avis de lecture — 2 décembre 2026
+
+Cette conception consolidée est un document de cible et d'audit initial, non une photographie de l'état actuel du code. Les sections d'inventaire qui déclarent Sales, Inventory, Delivery ou Finance absents, leurs routes « proposées » et les contrats « non intégrés » doivent être interprétés à la date de l'audit initial. Les intégrations actuelles sont suivies dans docs/IMPLEMENTATION_STATUS_2026-12-02.md et les spécifications propres à chaque domaine. Ne pas implémenter à nouveau un élément déjà raccordé sur la seule base de cette conception historique.
