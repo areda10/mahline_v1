@@ -90,10 +90,36 @@
 </div>
 @endif
 
+<div class="card" style="border-left:4px solid #2563eb">
+    <h2>Intervention administrative</h2>
+    @if(auth()->user()->hasRole('super_admin_root'))
+        <p class="muted">Décidez au nom de la coopérative pour cette sous-commande. Cette décision est historisée et déclenche la réservation du stock ou les opérations de refus nécessaires.</p>
+    @else
+        <p class="muted">Le délai de réponse de la coopérative est dépassé. En tant que super administrateur affecté, vous pouvez intervenir sur cette sous-commande. Un motif est obligatoire.</p>
+    @endif
+    <div class="form-grid">
+        <form method="POST" action="{{ route($routeBase.'.administrative-decision', $suborder) }}">
+            @csrf
+            <input type="hidden" name="accept" value="1">
+            <label>Motif de la confirmation administrative
+                <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
+            </label>
+            <button class="button" type="submit">Confirmer administrativement</button>
+        </form>
+        <form method="POST" action="{{ route($routeBase.'.administrative-decision', $suborder) }}">
+            @csrf
+            <input type="hidden" name="accept" value="0">
+            <label>Motif du refus administratif
+                <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
+            </label>
+            <button class="button button-danger" type="submit">Refuser administrativement</button>
+        </form>
+    </div>
+</div>
 @if($isRoot)
-<div class="card">
+<div class="card" style="border-left:4px solid #64748b">
     <h2>Intervention Root — sous-commande</h2>
-    <p class="muted">Les actions passent par les services métier Orders, Delivery et Inventory. Les statuts ne peuvent pas être forcés arbitrairement.</p>
+    <p class="muted">Pilotage opérationnel de cette sous-commande uniquement. Les actions passent par les services métier Orders, Delivery et Inventory ; les statuts ne peuvent pas être forcés arbitrairement.</p>
     @if($suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::CONFIRMED)
         <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
             @csrf
@@ -206,35 +232,6 @@
             <p class="muted">Le délai de réponse est dépassé. La confirmation ou le refus par la coopérative n'est plus disponible.</p>
         @endif
     </div>
-    @endif
-
-    @if($adminDecisionAvailable)
-        <div class="card">
-            <h2>Intervention administrative</h2>
-            @if(auth()->user()->hasRole('super_admin_root'))
-                <p class="muted">Vous pouvez confirmer ou refuser cette sous-commande à tout moment, sans attendre H+24. La coopérative conserve son échéance de réponse ; votre intervention anticipée est tracée et déclenche les opérations métier associées. Si H+24 est atteint, vous pouvez toujours intervenir de la même manière. Vous devez saisir un motif.</p>
-            @else
-                <p class="muted">Le délai de 12 heures de la coopérative est dépassé. En tant que super_admin affecté, vous pouvez confirmer ou refuser cette sous-commande tant qu'aucune décision n'a été enregistrée. Un motif est obligatoire.</p>
-            @endif
-            <div class="form-grid">
-                <form method="POST" action="{{ route($routeBase.'.administrative-decision', $suborder) }}">
-                    @csrf
-                    <input type="hidden" name="accept" value="1">
-                    <label>Motif de la confirmation administrative
-                        <textarea name="reason" required minlength="3" maxlength="2000"></textarea>
-                    </label>
-                    <button class="button" type="submit">Confirmer administrativement</button>
-                </form>
-                <form method="POST" action="{{ route($routeBase.'.administrative-decision', $suborder) }}">
-                    @csrf
-                    <input type="hidden" name="accept" value="0">
-                    <label>Motif du refus administratif
-                        <textarea name="reason" required minlength="3" maxlength="2000"></textarea>
-                    </label>
-                    <button class="button button-danger" type="submit">Refuser administrativement</button>
-                </form>
-            </div>
-        </div>
     @endif
 
     @if($isAdmin && $fixedMaximum && $fixedMaximum->isFuture())
