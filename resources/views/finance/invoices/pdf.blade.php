@@ -37,7 +37,20 @@
             <td><strong>Sous-commande</strong><br>{{ $invoice->snapshot['cooperative_order_reference'] ?? '—' }}</td>
         </tr>
         @if(!empty($invoice->snapshot['delivery_address']))
-        <tr><td colspan="2"><strong>Adresse de livraison</strong><br>{{ is_array($invoice->snapshot['delivery_address']) ? implode(', ', array_filter($invoice->snapshot['delivery_address'])) : $invoice->snapshot['delivery_address'] }}</td></tr>
+        @php($deliveryAddress = $invoice->snapshot['delivery_address'])
+        <tr>
+            <td colspan="2">
+                <strong>Adresse de livraison</strong><br>
+                {{ trim(implode(', ', array_filter([
+                    trim(($deliveryAddress['number'] ?? '').' '.($deliveryAddress['street'] ?? '')),
+                    $deliveryAddress['floor'] ?? null,
+                    $deliveryAddress['postal_code'] ?? null,
+                    $deliveryAddress['city'] ?? null,
+                    $deliveryAddress['region'] ?? null,
+                    $deliveryAddress['country_name'] ?? null,
+                ]))) }}
+            </td>
+        </tr>
         @endif
     </table>
     <table class="items">
@@ -45,7 +58,12 @@
         <tbody>
         @foreach($invoice->lines as $line)
             <tr>
-                <td>{{ $line->snapshot['product']['product_name'] ?? $line->snapshot['product']['name'] ?? 'Article' }}</td>
+                <td>
+                    {{ $line->snapshot['product']['product_name'] ?? $line->snapshot['product']['name'] ?? 'Article' }}
+                    @if(!empty($line->snapshot['product']['variant_label']))
+                        <div class="muted">{{ $line->snapshot['product']['variant_label'] }}</div>
+                    @endif
+                </td>
                 <td>{{ $line->quantity }} {{ $line->unit }}</td>
                 <td class="num">{{ number_format((float) $line->unit_price, 2, ',', ' ') }} {{ $invoice->currency }}</td>
                 <td class="num">{{ number_format((float) $line->line_total, 2, ',', ' ') }} {{ $invoice->currency }}</td>
