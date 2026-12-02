@@ -986,3 +986,9 @@ L'arborescence `app/Domains/` contient désormais les cinq racines suivantes, ch
 Les liaisons métier suivantes sont présentes dans la branche : Sales → Orders (contrat de création checkout), Sales → Delivery (devis), Orders → Inventory (réservation/consommation/libération), Orders → Delivery (événement prêt à expédier et contrats de lecture/mise à jour), Delivery → Orders/Inventory/Finance (statuts, stock et COD), Finance → événements de livraison/encaissement. Les domaines communiquent via contrats, DTO et événements ; ne pas exposer les modèles Eloquent privés d'un domaine voisin.
 
 La présence des bindings ne suffit pas à valider les scénarios transactionnels/concurrents. Exécuter les tests ciblés et vérifier les événements idempotents sur MySQL. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
+
+
+
+## Rebaselining des intégrations — 2 décembre 2026
+
+Les sections d'inventaire initial datées du 19 novembre 2026 sont des photographies historiques. Depuis, les contrats et événements de collaboration Marketplace sont présents dans le cycle : Sales → Orders (création checkout), Sales → Delivery (devis), Orders → Inventory (réservation/consommation/libération), Orders → Delivery (prêt à expédier / missions), Delivery → Orders/Inventory/Finance (statuts, stock et COD), Finance → faits de livraison/encaissement. Ces intégrations ne valent pas certification de conformité de toutes les dépendances statiques : les imports Eloquent inter-domaines, l'ownership SQL, les providers, les contrats, les transactions et les événements doivent être recontrôlés sur le HEAD courant. Toute matrice antérieure doit être lue à sa date d'audit. Les tests d'architecture et MySQL/concurrence restent à exécuter localement.
