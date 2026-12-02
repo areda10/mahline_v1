@@ -74,7 +74,7 @@ Finance ne possède ni commandes/statuts commerciaux (Orders), ni missions et ex
 ## 3. Modèle cible à concevoir
 
 Candidats à valider au schéma :
-- Invoice, InvoiceLine, InvoiceNumberSequence, InvoiceDeliveryAttempt ;
+- Invoice, InvoiceLine, InvoiceNumberSequence, InvoiceEmailDispatch ;
 - PaymentCollection, PaymentAllocation ;
 - PartnerContract, PartnerContractVersion ;
 - CommissionCalculation ;
@@ -103,7 +103,7 @@ Les événements critiques utilisent l'Outbox et l'idempotence. Finance ne chang
 - Transactions et verrouillage pour éviter doubles allocations et doubles paiements.
 - Audit obligatoire des actions sensibles, avec acteur, périmètre, motif et références non secrètes.
 - Aucune donnée bancaire ou personnelle superflue dans les événements/statistiques/logs.
-- PDF privé servi via contrat Media, autorisé par Policy Finance.
+- À terme, les PDF archivés devront être servis via le contrat Media privé et les autorisations Finance ; le téléchargement actuel des factures applique directement le filtrage d'accès du contrôleur Finance.
 
 ## 6. Routes et autorisations
 
@@ -131,9 +131,9 @@ Le client est filtré par son identifiant. Le back-office applique le périmètr
 3. Règles précises de traitement des transferts incomplets, écarts, contestations et preuves.
 4. Cycle de remboursement et lien avec retours physiques Delivery/Inventory.
 5. Définition des contrats en vigueur lorsqu'une version change avec des commandes déjà engagées.
-6. Reçus COD : décision validée — reçus partiels par sous-commande livrée, puis reçu final consolidé à la dernière livraison (implémentation de base réalisée).
+6. Reçus COD : décision validée — reçus partiels par sous-commande livrée, puis reçu final consolidé lorsque toutes les sous-commandes éligibles sont résolues (implémentation de base réalisée).
 7. Procédure opérationnelle de gestion d'un incident empêchant l'encaissement exact (sans valider une collecte COD avec écart).
 
-Décision reçus COD : reçus partiels par sous-commande livrée/encaissée, puis reçu final consolidé à la dernière livraison. Les reçus partiels restent immuables et sont conservés avec le reçu final.
+Décision reçus COD : reçus partiels par sous-commande livrée/encaissée, puis reçu final consolidé lorsque toutes les sous-commandes éligibles sont résolues. Les reçus partiels restent immuables et sont conservés avec le reçu final.
 
 État réellement présent dans le code : factures immuables par sous-commande, numérotation annuelle par coopérative, lignes/snapshots, reçus COD partiels et finaux idempotents, contrôle du montant COD exact, consultation client/back-office, génération PDF A4 à la demande pour les factures et email de facture avec PDF joint mis en file à l'émission. Le dispatch initial est dédoublonné par facture. Ne sont pas encore livrés : PDF/téléchargement des reçus, archivage privé Media, suivi SMTP/rebonds et renvoi manuel, contrats versionnés, commissions, transferts transporteur, reversements coopératives, remboursements, ledger et rapprochements. Fiscalité HT/TTC, taux et arrondis restent à arbitrer.
