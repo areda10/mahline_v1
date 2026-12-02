@@ -8,8 +8,8 @@
     </div>
     <section class="dashboard-grid root-overview-grid" aria-label="Indicateurs globaux">
         <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.cooperatives.index') }}">
-            <span class="muted">Coopératives</span><strong>{{ $cooperativeTotal }}</strong>
-            <small>Actives : {{ $cooperativeStatuses['active'] ?? 0 }} / {{ $cooperativeTotal }}</small>
+            <span class="muted">Coopératives actives</span><strong>{{ $cooperativeStatuses['active'] ?? 0 }}</strong>
+            <small>Total des coopératives : {{ $cooperativeTotal }}</small>
             <span class="dashboard-card-action">Voir les coopératives →</span>
         </a>
         <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.dashboard.orders') }}">
