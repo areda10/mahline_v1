@@ -12,6 +12,8 @@ use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\UserManagement\Services\UserManagementService;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Localization\Models\Country;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,7 +32,11 @@ final class UserManagementServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
+        $this->seed([
+            RoleSeeder::class,
+            PermissionSeeder::class,
+            RolePermissionSeeder::class,
+        ]);
 
         $this->service = app(UserManagementService::class);
     }
@@ -63,16 +69,13 @@ final class UserManagementServiceTest extends TestCase
         );
     }
 
-    public function test_super_admin_cannot_create_user_even_in_an_assigned_cooperative(): void
+    public function test_super_admin_can_create_user_in_an_assigned_cooperative(): void
     {
         $superAdmin = $this->createUserWithRole('super_admin');
         $cooperative = $this->createCooperative();
         $superAdmin->cooperatives()->attach($cooperative->getKey());
 
-        $this->expectException(\DomainException::class);
-        $this->expectExceptionMessage('Only the super admin root can perform this action.');
-
-        $this->service->createUser(
+        $user = $this->service->createUser(
             $superAdmin,
             [
                 'first_name' => 'Jane',
@@ -83,6 +86,9 @@ final class UserManagementServiceTest extends TestCase
             ],
             'user',
         );
+
+        self::assertSame($cooperative->getKey(), $user->cooperative_id);
+        self::assertTrue($user->hasRole('user'));
     }
 
     public function test_super_admin_cannot_create_user_in_unassigned_cooperative(): void
@@ -125,7 +131,7 @@ final class UserManagementServiceTest extends TestCase
 
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessage(
-            'Only the super admin root can perform this action.',
+            'Only the super admin root or a super admin can create users.',
         );
 
         $this->service->createUser(
@@ -512,7 +518,7 @@ final class UserManagementServiceTest extends TestCase
 
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessage(
-            'Only the super admin root can perform this action.',
+            'Only the super admin root or a super admin can create users.',
         );
 
         $this->service->createUser(
@@ -544,7 +550,7 @@ final class UserManagementServiceTest extends TestCase
 
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessage(
-            'Only the super admin root can perform this action.',
+            'Only the super admin root or a super admin can create users.',
         );
 
         $this->service->createUser(
@@ -896,7 +902,7 @@ final class UserManagementServiceTest extends TestCase
         $superAdmin->cooperatives()->attach($cooperative->getKey());
 
         $this->expectException(\DomainException::class);
-        $this->expectExceptionMessage('Only the super admin root can perform this action.');
+        $this->expectExceptionMessage('Only the super admin root or a super admin can create users.');
 
         $this->service->createUser(
             $superAdmin,
