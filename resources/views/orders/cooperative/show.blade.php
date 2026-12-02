@@ -102,8 +102,8 @@
             </label>
             <button class="button" type="submit">Marquer comme prête à l’envoi</button>
         </form>
-    @elseif($suborder->status === \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT)
-        <p class="muted">Confirmez la livraison uniquement après vérification auprès du transporteur et saisissez le montant COD réellement encaissé.</p>
+    @elseif(in_array($suborder->status, [\\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT, \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::SHIPPED], true))
+        <p class="muted">La mission est prête ou prise en charge. Confirmez la livraison uniquement après vérification auprès du transporteur et saisissez le montant COD réellement encaissé.</p>
         <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
             @csrf
             @method('PATCH')
