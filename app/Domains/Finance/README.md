@@ -23,3 +23,10 @@ Restent à terminer : archivage PDF via Media privé, suivi des tentatives et re
 
 
 > **Registre d'implémentation courant (2 décembre 2026) :** consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../../docs/IMPLEMENTATION_STATUS_2026-12-02.md) pour l'état consolidé du code, les limites V1/V2 et les validations restantes. Les spécifications historiques restent des décisions/contrats et ne valent pas preuve d'implémentation.
+
+
+## État d'implémentation — 2 décembre 2026
+
+Le code Finance comprend les factures immuables par sous-commande, numérotation annuelle par coopérative, lignes et snapshots, consultation client/back-office, génération et téléchargement PDF A4 des factures, mise en file d'un email avec PDF joint, ainsi que les reçus COD partiels et finaux idempotents liés aux sous-commandes livrées/encaissées. Le contrôle du COD exact est assuré dans le flux Delivery puis revérifié côté Finance.
+
+Restent à livrer : PDF/téléchargement des reçus, archivage Media, suivi SMTP/rebonds/renvoi, contrats versionnés, commissions, transferts transporteur, reversements coopératives, remboursements, ledger et rapprochements. Fiscalité HT/TTC et arrondis restent à arbitrer. Tests à exécuter localement. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
