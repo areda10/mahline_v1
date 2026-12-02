@@ -527,28 +527,33 @@ final class SalesCartService implements SalesCartManager
     private function quantityToMilli(string|int|float $quantity): int
     {
         $value = trim((string) $quantity);
-        if (! preg_match('/^\\d{1,3}(?:\\.\\d{1,10})?$/', $value)) {
+
+        // Decimal columns and PHP numeric values may be represented differently
+        // by the database driver (fixed scale, integer, float or scientific form).
+        // Normalize numerically, while enforcing the domain precision of 3 decimals.
+        if ($value === '' || ! is_numeric($value)) {
             throw ValidationException::withMessages([
-                'quantity' => ['La quantité doit être un nombre entier positif.'],
+                'quantity' => ['La quantité doit être un nombre positif avec au maximum 3 décimales.'],
             ]);
         }
 
-        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
-        // Database drivers may return a decimal with a wider scale (e.g. 1.000000).
-        // Accept that representation only when every fractional digit is zero.
-        if ($fraction !== '' && trim($fraction, '0') !== '') {
+        $numeric = (float) $value;
+        if (! is_finite($numeric) || $numeric <= 0 || $numeric > 100) {
             throw ValidationException::withMessages([
-                'quantity' => ['La quantité doit être un nombre entier positif.'],
+                'quantity' => ['La quantité doit être supérieure à zéro et ne pas dépasser 100 unités par ligne.'],
             ]);
         }
-        $milli = ((int) $whole * 1000) + (int) str_pad($fraction, 3, '0');
+
+        $scaled = $numeric * 1000;
+        $milli = (int) round($scaled);
+
+        if (abs($scaled - $milli) > 0.000001) {
+            throw ValidationException::withMessages([
+                'quantity' => ['La quantité ne peut pas dépasser 3 décimales.'],
+            ]);
+        }
+
         $this->assertQuantityLimit($milli);
-
-        if ($milli <= 0) {
-            throw ValidationException::withMessages([
-                'quantity' => ['La quantité doit être strictement positive.'],
-            ]);
-        }
 
         return $milli;
     }
