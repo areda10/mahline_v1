@@ -2,8 +2,8 @@
 
 - **Branche :** `feature/Marketplace`
 - **Commit audité :** `d23907b2f033d23ea2023a5eb52b5a751c94eed7`
-- **Date de documentation :** 1 décembre 2026
-- **État :** fondation métier et premiers services implémentés ; domaine incomplet, non validé par exécution locale des tests.
+- **Date de documentation :** 2 décembre 2026
+- **État :** workflow V1 largement raccordé à Sales, Inventory, Delivery et Finance ; tests locaux à exécuter avant toute clôture.
 
 ## 1. Responsabilité et frontières
 
@@ -57,7 +57,7 @@ Les clés étrangères des produits, variantes, coopératives et utilisateurs pr
 Fonctions actuellement présentes :
 - `confirmByCooperative()` : demande de confirmation d'une sous-commande par un acteur autorisé.
 - `refuseByCooperative()` : refus avec motif.
-- `decideOnBehalf()` : décision de substitution motivée, avec deux fenêtres strictes : `super_admin` affecté à partir de H+12 tant qu'aucune décision n'est enregistrée ; `super_admin_root` à partir de H+24.
+- `decideOnBehalf()` : décision de substitution motivée, avec deux fenêtres strictes : `super_admin` affecté à partir de H+12 ; `super_admin_root` peut intervenir immédiatement. Toute décision de substitution exige un motif.
 - `extendResponseDeadline()` : prolongation motivée, réservée à root ou au super_admin affecté, avec échéance future et plafond de 24 heures.
 - `refreshGlobalOrderStatus()` : agrégation du statut de la commande globale à partir des décisions des sous-commandes.
 
@@ -105,13 +105,11 @@ La stratégie d'atomicité inter-domaines (transaction DB commune ou orchestrati
 
 ## 6. Fonctions non encore livrées / limites constatées
 
-- Pas encore de contrôle ni de réservation Inventory à la confirmation.
-- Pas de calcul des voyants de disponibilité ni de présentation UI associée.
-- Pas de contrôleurs, routes ou vues de gestion des commandes repérés dans le périmètre audité.
+- Les workflows de réservation Inventory, contrôleurs, routes, vues et espaces de commandes sont présents ; les tests d'intégration et de concurrence restent à exécuter localement.
 - Pas de parcours client complet pour consulter les commandes, annuler, accepter/refuser une proposition ou suivre les sous-commandes.
 - Les propositions de modification sont modélisées, mais leur cycle complet (création, réponse client, expiration, notifications et concurrence) reste à implémenter.
 - Le mécanisme d'escalade H+12/H+24 est implémenté avec notifications in-app, horodatages idempotents et historique ; les notifications email et le tableau de bord global de supervision restent à compléter.
-- Le workflow Delivery de base est raccordé : Orders publie `CooperativeOrderReadyForShipment` après commit, expose `OrderDeliveryDetailsReader` et `OrderDeliveryStatusUpdater`, puis conserve SHIPPED/DELIVERED dans l'historique propre à chaque sous-commande.
+- Le workflow Delivery V1 est raccordé : Orders publie `CooperativeOrderReadyForShipment` après commit ; Delivery crée une mission par sous-commande et met à jour les statuts SHIPPED/DELIVERED via contrats dédiés.
 - Les missions, le picking, l'encaissement COD et l'interface transporteur appartiennent à Delivery ; le reçu COD global et le rapprochement appartiennent à Finance.
 - Les retours, litiges et preuves photographiques restent à livrer dans Delivery.
 - Pas de facture ou de logique financière dans Orders, conformément aux frontières de domaine.
@@ -140,11 +138,15 @@ La stratégie d'atomicité inter-domaines (transaction DB commune ou orchestrati
 | `tests/Feature/Domains/Orders/Services/OrderCreationServiceTest.php` | Tests de création et contrat Products |
 | `tests/Feature/Domains/Orders/Services/CooperativeOrderResponseServiceTest.php` | Tests de réponse coopérative et intervention admin |
 
-## 9. Prochaine étape du projet
+## 9. État consolidé au 2 décembre 2026
 
-Le cadrage Orders documente désormais les fonctions effectivement présentes et les fonctions restant à livrer. La prochaine étape est le domaine Inventory : audit des conventions de données et autorisations, validation du modèle de stock, puis migrations, modèles, services, policies, tests et raccordement contrôlé à Orders.
+Le flux Orders ne doit plus être décrit comme un simple socle initial : les parcours client, les décisions coopératives/administratives, la préparation, l'annulation par sous-commande, la création de mission, les transitions de livraison, le contrôle COD et les intégrations Inventory/Finance sont présents dans la branche.
 
-**Orders n'est pas déclaré terminé.** Le domaine ne sera clos qu'après livraison des parcours requis, intégration Inventory, exécution des tests ciblés et de la suite de non-régression.
+Root peut décider immédiatement sur une sous-commande en attente avec motif obligatoire. Le panneau « Intervention administrative » précède « Intervention Root — sous-commande ». Le bouton de validation Root agit sur la sous-commande affichée ; l'annulation Root est également limitée à cette sous-commande. La commande parent reste une agrégation des sous-commandes.
+
+Les changements Root passent par les services métier et déclenchent les effets inter-domaines appropriés. Pas de changement arbitraire de statut. La transition Root directe vers `SHIPPED`, les retours et remboursements restent V2.
+
+**Orders reste à tester et à valider localement ; il n'est pas déclaré terminé.** Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
 
 
 ## 3.3 Annulation client V1 — `CustomerOrderCancellationService`
