@@ -34,7 +34,7 @@ final class UserManagementController
         $actor = $request->user();
 
         $allowedRoles = $actor->hasRole('super_admin_root')
-            ? ['super_admin', 'cooperative_admin', 'user']
+            ? ['super_admin', 'cooperative_admin', 'user', 'delivery_carrier']
             : ['cooperative_admin', 'user'];
 
         $roles = Role::query()
@@ -67,7 +67,7 @@ final class UserManagementController
             'user' => $user,
             'roles' => Role::query()
                 ->where('is_active', true)
-                ->whereIn('slug', ['super_admin', 'cooperative_admin', 'user'])
+                ->whereIn('slug', ['super_admin', 'cooperative_admin', 'user', 'delivery_carrier'])
                 ->orderBy('name')
                 ->get(['name', 'slug']),
             'cooperatives' => Cooperative::query()
@@ -91,9 +91,9 @@ final class UserManagementController
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->getKey())],
             'telephone' => ['required', 'string', 'max:255'],
-            'role_slug' => ['required', Rule::in(['super_admin', 'cooperative_admin', 'user'])],
+            'role_slug' => ['required', Rule::in(['super_admin', 'cooperative_admin', 'user', 'delivery_carrier'])],
             'cooperative_id' => [
-                Rule::requiredIf(fn (): bool => $request->input('role_slug') !== 'super_admin'),
+                Rule::requiredIf(fn (): bool => ! in_array($request->input('role_slug'), ['super_admin', 'delivery_carrier'], true)),
                 'nullable',
                 'string',
                 Rule::exists('cooperatives', 'id')->whereNull('deleted_at'),
