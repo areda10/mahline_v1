@@ -512,10 +512,10 @@ final class CooperativeOrderControllerTest extends TestCase
             'actor_role' => 'delivery_carrier',
         ]);
 
-        $service->markDelivered($mission->fresh(), (string) $carrierUser->getKey(), '0.01');
+        $service->markDelivered($mission->fresh(), (string) $carrierUser->getKey(), (string) $mission->cod_expected_amount);
 
         $this->assertSame('delivered', $mission->fresh()->status);
-        $this->assertSame('0.01', $mission->fresh()->cod_collected_amount);
+        $this->assertSame((string) $mission->cod_expected_amount, $mission->fresh()->cod_collected_amount);
         $this->assertSame(CooperativeOrderStatus::DELIVERED, $suborder->fresh()->status);
         $this->assertSame(OrderStatus::COMPLETED, $order->fresh()->status);
         $this->assertDatabaseHas('delivery_shipment_events', [
