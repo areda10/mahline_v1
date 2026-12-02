@@ -43,7 +43,7 @@
                     <div class="order-meta">
                         <span>{{ optional($order->placed_at ?? $order->created_at)->format('d/m/Y à H:i') }}</span>
                         <span>{{ $order->cooperative_orders_count }} coopérative(s)</span>
-                        <span>{{ number_format((float) $order->grand_total, 2, ',', ' ') }} {{ $order->currency }}</span>
+                        <span>{{ mahline_money($order->grand_total, $order->currency) }}</span>
                     </div>
                     <p><span class="status-pill">{{ $statusLabels[$order->status->value] ?? $order->status->value }}</span></p>
                 </div>
