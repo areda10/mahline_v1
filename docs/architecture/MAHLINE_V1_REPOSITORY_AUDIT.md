@@ -56,3 +56,9 @@ Le dépôt n'ayant jamais été déployé, les migrations initiales peuvent êtr
 6. Vérifier les scénarios HTTP de création, modification, suppression et restauration dans les espaces Root, super_admin, cooperative_admin, user et customer.
 
 **Aucun test n'est déclaré vert dans cet audit.** Les modifications sont écrites sur feature/Marketplace, mais l'exécution PHP/PHPUnit/Pint n'a pas été effectuée par cette passe. Aucune fusion vers main n'a été réalisée.
+
+
+
+## Avis de lecture — 2 décembre 2026
+
+Cet audit est une photographie du dépôt au 17 novembre 2026 (HEAD mentionné dans son en-tête). Il est conservé comme historique de la première passe et ne doit pas être présenté comme l'état courant de MAHLINE. Pour le statut des domaines et des parcours implémentés, consulter docs/IMPLEMENTATION_STATUS_2026-12-02.md ; pour les dépendances inter-domaines, consulter DOMAIN_DEPENDENCY_AUDIT.md et ses addenda ; pour les écrans et la recette, consulter les audits datés du 2 décembre. Les étapes et absences de code rapportées ici doivent être revalidées avant toute action.
