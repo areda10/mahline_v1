@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Finance\\Listeners;
+namespace App\Domains\Finance\Listeners;
 
-use App\\Domains\\Finance\\Services\\CodReceiptIssuanceService;
-use App\\Domains\\Orders\\Contracts\\OrderDeliveryDetailsReader;
-use App\\Domains\\Orders\\Events\\CooperativeOrderCancelled;
+use App\Domains\Finance\Services\CodReceiptIssuanceService;
+use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
+use App\Domains\Orders\Events\CooperativeOrderCancelled;
 
 final class FinalizeCodReceiptAfterCooperativeOrderCancellation
 {
