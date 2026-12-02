@@ -137,4 +137,81 @@
     </div>
     <div style="margin-top:24px">{{ $products->links() }}</div>
 @endif
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const formatCount = value => Number(value || 0).toLocaleString('fr-MA');
+
+    document.querySelectorAll('[data-add-cart]').forEach(button => {
+        button.addEventListener('click', async () => {
+            const productId = button.dataset.productId;
+            const feedback = document.querySelector('[data-cart-feedback="' + CSS.escape(productId) + '"]');
+            if (!productId || button.disabled) return;
+
+            button.disabled = true;
+            button.textContent = 'Ajout…';
+            if (feedback) {
+                feedback.className = 'shop-muted';
+                feedback.textContent = '';
+            }
+
+            try {
+                const cartResponse = await fetch(@json(route('sales.cart.show')), {
+                    headers: {'Accept': 'application/json'},
+                    credentials: 'same-origin'
+                });
+                const cartPayload = await cartResponse.json();
+                if (!cartResponse.ok) {
+                    throw new Error(cartPayload.message || 'Impossible d’accéder au panier.');
+                }
+
+                const response = await fetch(@json(route('sales.cart.items.store')), {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrf
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        product_id: productId,
+                        product_variant_id: null,
+                        quantity: '1',
+                        expected_version: cartPayload.data.version
+                    })
+                });
+                const payload = await response.json();
+                if (!response.ok) {
+                    const errors = Object.values(payload.errors || {}).flat();
+                    throw new Error(payload.message || errors.join(' ') || 'Impossible d’ajouter ce produit au panier.');
+                }
+
+                const count = (payload.data?.items || []).reduce(
+                    (total, item) => total + Number(item.quantity || 0), 0
+                );
+                document.querySelectorAll('[data-cart-count]').forEach(element => {
+                    element.textContent = formatCount(count);
+                });
+
+                button.textContent = 'Ajouté au panier';
+                if (feedback) {
+                    feedback.className = 'shop-alert';
+                    feedback.textContent = 'Produit ajouté à votre panier.';
+                }
+            } catch (error) {
+                button.disabled = false;
+                button.textContent = 'Ajouter au panier';
+                if (feedback) {
+                    feedback.className = 'shop-alert shop-error';
+                    feedback.textContent = error.message;
+                }
+            }
+        });
+    });
+});
+</script>
+@endpush
+
 @endsection
