@@ -597,12 +597,30 @@ final class CooperativeOrderControllerTest extends TestCase
         ]);
         Notification::assertSentTo($customer, OrderReadyForShipmentNotification::class);
 
+        foreach ([
+            CooperativeOrderStatus::SHIPPED,
+            CooperativeOrderStatus::RETURNED,
+            CooperativeOrderStatus::EXPIRED,
+        ] as $forbiddenStatus) {
+            $this->actingAs($root)
+                ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), [
+                    'status' => $forbiddenStatus->value,
+                    'reason' => 'Transition non disponible dans V1.',
+                ])
+                ->assertSessionHasErrors('status');
+
+            $this->assertSame(CooperativeOrderStatus::READY_FOR_SHIPMENT, $suborder->fresh()->status);
+        }
+
+        // Root must provide a reason even when using a valid fulfillment transition.
         $this->actingAs($root)
             ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), [
-                'status' => CooperativeOrderStatus::SHIPPED->value,
-                'reason' => 'Tentative de forçage direct interdite.',
+                'status' => CooperativeOrderStatus::CANCELLED->value,
+                'reason' => '  ',
             ])
-            ->assertSessionHasErrors('status');
+            ->assertSessionHasErrors('reason');
+
+        $this->assertSame(CooperativeOrderStatus::READY_FOR_SHIPMENT, $suborder->fresh()->status);
     }
 
     public function test_root_delivery_confirmation_requires_exact_cod_and_is_idempotent_across_domains(): void
