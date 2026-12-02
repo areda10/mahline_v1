@@ -20,6 +20,7 @@ final class CooperativesServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(CooperativeStatusReader::class, CooperativeStatusReaderService::class);
+        $this->app->bind(CooperativeNameReader::class, CooperativeNameQueryService::class);
         $this->app->bind(CooperativeIdentityReference::class, CooperativeIdentityReferenceService::class);
         $this->app->bind(CooperativeAddressOwnerGateway::class, CooperativeAddressOwnerGatewayService::class);
     }
