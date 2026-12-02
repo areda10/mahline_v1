@@ -6,6 +6,8 @@ namespace App\Domains\Orders\Services;
 
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryReservationManager;
+use App\Domains\Inventory\Enums\InventoryReservationStatus;
+use App\Domains\Inventory\Models\InventoryReservation;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
@@ -23,32 +25,34 @@ final class RootOrderStatusOverrideService
         $this->assertRoot($root);
         $reason = $this->reason($reason);
 
-        return DB::transaction(function () use ($order, $root, $status, $reason): Order {
-            $locked = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
-            $from = $locked->status;
-
-            if ($from === $status) {
-                throw ValidationException::withMessages(['status' => ['La commande possède déjà ce statut.']]);
-            }
-
-            $locked->status = $status;
-            if ($status === OrderStatus::CONFIRMED && $locked->confirmed_at === null) {
-                $locked->confirmed_at = now();
-            }
-            if ($status === OrderStatus::CANCELLED) {
-                $locked->cancelled_at = now();
-                $locked->cancellation_reason = $reason;
-            } elseif ($locked->cancelled_at !== null) {
-                $locked->cancelled_at = null;
-                $locked->cancellation_reason = null;
-            }
-
-            $locked->forceFill(['updated_by' => (string) $root->getKey()])->save();
-            $this->history('order', (string) $locked->getKey(), $from->value, $status->value, $root, $reason, [
-                'root_manual_status_override' => true,
+        if ($status !== OrderStatus::CANCELLED) {
+            throw ValidationException::withMessages([
+                'status' => ['Le statut global est calculé à partir des sous-commandes. Pour modifier le workflow, intervenez sur chaque sous-commande ; seule l’annulation globale est propagée automatiquement.'],
             ]);
+        }
 
-            return $locked->refresh();
+        return DB::transaction(function () use ($order, $root, $reason): Order {
+            $locked = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
+            $suborders = $locked->cooperativeOrders()->lockForUpdate()->get();
+
+            if ($suborders->isEmpty()) {
+                throw ValidationException::withMessages(['status' => ['Une commande sans sous-commande ne peut pas être annulée par ce workflow.']]);
+            }
+
+            foreach ($suborders as $suborder) {
+                if (in_array($suborder->status, [CooperativeOrderStatus::SHIPPED, CooperativeOrderStatus::DELIVERED], true)) {
+                    throw ValidationException::withMessages(['status' => ['Annulation globale impossible : une sous-commande est déjà prise en charge ou livrée.']]);
+                }
+            }
+
+            foreach ($suborders as $suborder) {
+                if (in_array($suborder->status, [CooperativeOrderStatus::CANCELLED, CooperativeOrderStatus::REFUSED, CooperativeOrderStatus::EXPIRED], true)) {
+                    continue;
+                }
+                $this->updateSuborder($suborder, $root, CooperativeOrderStatus::CANCELLED, $reason);
+            }
+
+            return Order::query()->whereKey($locked->getKey())->firstOrFail();
         }, 3);
     }
 
@@ -63,6 +67,10 @@ final class RootOrderStatusOverrideService
 
             if ($from === $status) {
                 throw ValidationException::withMessages(['status' => ['La sous-commande possède déjà ce statut.']]);
+            }
+
+            if ($status === CooperativeOrderStatus::CANCELLED && in_array($from, [CooperativeOrderStatus::SHIPPED, CooperativeOrderStatus::DELIVERED], true)) {
+                throw ValidationException::withMessages(['status' => ['Une sous-commande déjà prise en charge ou livrée ne peut pas être annulée par une simple intervention Root.']]);
             }
 
             $locked->status = $status;
@@ -94,12 +102,26 @@ final class RootOrderStatusOverrideService
                 CooperativeOrderStatus::CANCELLED,
                 CooperativeOrderStatus::DELIVERED,
             ], true)) {
-                $this->inventoryReservations->releaseForSuborder(
-                    (string) $locked->getKey(),
-                    hash('sha256', (string) $locked->getKey().'|root-release|'.$status->value.'|v1'),
-                    'Libération du stock après intervention Root : '.$reason,
-                    (string) $root->getKey(),
-                );
+                $reservation = InventoryReservation::query()
+                    ->where('cooperative_order_id', (string) $locked->getKey())
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($reservation?->status === InventoryReservationStatus::ACTIVE->value) {
+                    $this->inventoryReservations->releaseForSuborder(
+                        (string) $locked->getKey(),
+                        hash('sha256', (string) $locked->getKey().'|root-release|'.$status->value.'|v1'),
+                        'Libération du stock après intervention Root : '.$reason,
+                        (string) $root->getKey(),
+                    );
+                } elseif ($status === CooperativeOrderStatus::CANCELLED && $reservation?->status === InventoryReservationStatus::CONSUMED->value) {
+                    $this->inventoryReservations->restoreAfterSafetyCancellation(
+                        (string) $locked->getKey(),
+                        hash('sha256', (string) $locked->getKey().'|root-safety-return|v1'),
+                        'Retour de stock après annulation de sécurité par Root : '.$reason,
+                        (string) $root->getKey(),
+                    );
+                }
             }
 
             $locked->forceFill(['updated_by' => (string) $root->getKey()])->save();
