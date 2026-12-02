@@ -557,7 +557,7 @@ final class OrderCreationService
             ]);
         }
 
-        return ((int) $whole * 1000);
+        return (int) $whole * 1000;
     }
 
     private function formatMoney(int $cents): string
