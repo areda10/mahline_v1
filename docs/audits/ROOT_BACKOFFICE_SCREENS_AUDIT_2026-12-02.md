@@ -81,3 +81,12 @@ Sur `/root/back-office/dashboard/orders`, le compteur global « Commandes client
 Dans le tableau par coopérative, « Commandes principales reçues (distinctes) » est le nombre d'identifiants parent distincts associés à cette coopérative ; « Sous-commandes reçues (total exact) » est le nombre exact de lignes de sous-commandes reçues. Les libellés expliquent cette distinction dans l'interface.
 
 Validation locale à exécuter : `php artisan test` et vérifier le tableau avec une commande client comportant 2+ coopératives : elle doit ajouter 1 à « Commandes clients », le nombre de sous-commandes à « Sous-commandes coopératives », et 1 commande principale dans chaque ligne coopérative concernée.
+
+
+## Répartition réelle par commande principale — 2 décembre 2026
+
+Le dashboard /root/back-office/dashboard/orders affiche maintenant, pour chaque coopérative, le nombre de commandes principales distinctes, celles exclusivement rattachées à cette coopérative et celles partagées avec d'autres coopératives. Une seconde table liste chaque référence de commande principale et les coopératives réellement liées à ses sous-commandes, calculées à partir des colonnes order_id et cooperative_id de cooperative_orders.
+
+Le total général de commandes liées aux coopératives utilise les IDs parent uniques dans les sous-commandes ; le total de sous-commandes reste le nombre exact de dossiers. Ces données rendent visible la répartition sans déduire des répartitions arbitraires à partir des seuls totaux.
+
+Vérification locale requise : pull de feature/Marketplace, puis ouvrir le tableau Root et contrôler les références, les destinataires et les colonnes exclusives/partagées. PHPUnit et validation navigateur n'ont pas été exécutés à distance.
