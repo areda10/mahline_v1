@@ -266,7 +266,6 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             $actor,
             $roleSlug,
             $initialStatus,
-            $isRoot,
             $isSuperAdmin,
         ): User {
             if ($roleSlug !== self::ROLE_SUPER_ADMIN) {
