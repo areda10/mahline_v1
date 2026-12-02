@@ -127,3 +127,12 @@ Le Root peut intervenir immédiatement sur une sous-commande en attente avec mot
 La transition directe Root vers `SHIPPED`, les retours (`RETURNED`) et les remboursements sont hors V1. Le statut de la commande parent est agrégé depuis ses sous-commandes.
 
 Les sections antérieures décrivant Finance comme absent, Delivery comme non raccordé ou les routes/vues comme absentes doivent être lues comme photographie de l'audit initial, et non comme état actuel. État courant : `docs/IMPLEMENTATION_STATUS_2026-12-02.md`. Tests et contrôles locaux restent à exécuter.
+
+
+## Rectification de l'état du code — 2 décembre 2026
+
+Cet audit initial contient des constats désormais historiques. Orders ↔ Inventory, Orders ↔ Delivery et Orders ↔ Finance sont maintenant raccordés dans la branche. Les missions Delivery par sous-commande, picking, confirmation de livraison, COD exact, factures et reçus COD sont présents. Les routes et vues Root existent.
+
+Root peut intervenir immédiatement sur une sous-commande en attente avec motif obligatoire. L'annulation Root cible uniquement la sous-commande affichée. Le panneau « Intervention administrative » précède « Intervention Root — sous-commande ». La confirmation Root passe par le service de décision Orders ; préparation et prêt à expédier utilisent le fulfillment ; la confirmation exceptionnelle de livraison requiert une mission existante et le montant COD exact.
+
+La transition Root directe vers `SHIPPED`, les retours (`RETURNED`) et remboursements sont hors V1. Le statut parent est agrégé depuis les sous-commandes. Les anciens constats indiquant Finance absent, Delivery non raccordé ou routes/vues absentes décrivent l'audit initial uniquement. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`. Tests locaux à exécuter.
