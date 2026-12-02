@@ -56,7 +56,7 @@
                 </tr>
                 <tr class="receipt-total">
                     <th scope="row">Total encaissé</th>
-                    <td>{{ number_format((float) $receipt->amount, 2, ',', ' ') }} {{ $receipt->currency }}</td>
+                    <td>{{ mahline_money($receipt->amount, $receipt->currency) }}</td>
                 </tr>
             </tbody>
         </table>
