@@ -69,6 +69,22 @@ Ces tests couvrent les transitions Root, les événements Delivery, la libérati
 - La page de détail présente les actions Root de confirmation/refus dès qu'une sous-commande est en attente, que l'on soit avant ou après H+24.
 - Le test qui interdisait la décision Root avant H+24 a été inversé pour vérifier qu'une décision anticipée est acceptée. Le test H+24 reste en place pour vérifier que l'intervention reste possible après l'escalade.
 
+## Périmètre des transitions Root — V1 validé
+
+| Statut actuel | Action Root autorisée en V1 | Workflow exécuté |
+|---|---|---|
+| `AWAITING_COOPERATIVE` | Confirmer ou refuser | `CooperativeOrderResponseService::decideOnBehalf` ; réservation Inventory à la confirmation, motif/historique et notifications |
+| `CONFIRMED` | Démarrer la préparation | `CooperativeOrderFulfillmentService::startPreparation` ; historique et notification client |
+| `PREPARING` | Marquer prête à l'envoi | `CooperativeOrderFulfillmentService::markReadyForShipment` ; événement Orders puis création idempotente de mission Delivery |
+| `READY_FOR_SHIPMENT` | Annuler avant prise en charge, ou confirmer exceptionnellement la livraison si mission existante | Annulation : libération stock + annulation mission en attente. Livraison : mission Delivery, consommation stock, statut Orders et reçu COD Finance |
+| `SHIPPED` | Confirmer exceptionnellement la livraison après confirmation du transporteur et COD exact | Workflow Delivery + Inventory + Orders + Finance ; aucune modification manuelle du statut expédié |
+| `DELIVERED` | Aucune nouvelle transition V1 | Statut final ; répétition de la même confirmation de livraison idempotente |
+| `REFUSED`, `EXPIRED`, `CANCELLED` | Aucune nouvelle transition | États terminaux pour le workflow V1 |
+
+Les statuts `SHIPPED` (pilotage direct Root), `RETURNED` et les remboursements ne sont pas des actions Root V1. Le transporteur reste seul responsable du passage normal à `SHIPPED` et `DELIVERED`. Le Root peut uniquement confirmer exceptionnellement une livraison après appel au transporteur, avec le montant COD exact. Le statut de la commande principale demeure une agrégation des sous-commandes ; aucune action Root ne le force directement.
+
+Le test de workflow Root vérifie aussi explicitement le rejet des tentatives de forçage `SHIPPED`, `RETURNED` et `EXPIRED`, ainsi que le caractère obligatoire du motif.
+
 ## Vérification locale requise
 
 Les fichiers et relations ont été relus après les modifications via la branche GitHub. L'exécution de PHP/PHPUnit sur l'environnement Laragon de l'utilisateur n'est pas disponible depuis cette session ; **aucun test n'est déclaré passé ici**.
