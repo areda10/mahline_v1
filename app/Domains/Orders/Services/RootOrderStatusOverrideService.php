@@ -69,6 +69,30 @@ final class RootOrderStatusOverrideService
                 throw ValidationException::withMessages(['status' => ['La sous-commande possède déjà ce statut.']]);
             }
 
+            $allowedPreviousStatuses = match ($status) {
+                CooperativeOrderStatus::CONFIRMED,
+                CooperativeOrderStatus::REFUSED,
+                CooperativeOrderStatus::EXPIRED => [CooperativeOrderStatus::AWAITING_COOPERATIVE],
+                CooperativeOrderStatus::PREPARING => [CooperativeOrderStatus::CONFIRMED],
+                CooperativeOrderStatus::READY_FOR_SHIPMENT => [CooperativeOrderStatus::PREPARING],
+                CooperativeOrderStatus::CANCELLED => [
+                    CooperativeOrderStatus::AWAITING_COOPERATIVE,
+                    CooperativeOrderStatus::CONFIRMED,
+                    CooperativeOrderStatus::PREPARING,
+                    CooperativeOrderStatus::READY_FOR_SHIPMENT,
+                ],
+                CooperativeOrderStatus::SHIPPED,
+                CooperativeOrderStatus::DELIVERED,
+                CooperativeOrderStatus::RETURNED => [],
+                default => [],
+            };
+
+            if (! in_array($from, $allowedPreviousStatuses, true)) {
+                throw ValidationException::withMessages([
+                    'status' => ['Cette transition Root doit passer par le service métier dédié (décision, préparation ou livraison).'],
+                ]);
+            }
+
             if ($status === CooperativeOrderStatus::CANCELLED && in_array($from, [CooperativeOrderStatus::SHIPPED, CooperativeOrderStatus::DELIVERED], true)) {
                 throw ValidationException::withMessages(['status' => ['Une sous-commande déjà prise en charge ou livrée ne peut pas être annulée par une simple intervention Root.']]);
             }
