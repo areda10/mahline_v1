@@ -66,7 +66,17 @@ final class DashboardController
             ->distinct('order_id')
             ->count('order_id');
 
+        $recentActivities = AuditEvent::query()
+            ->orderByDesc('occurred_at')
+            ->limit(8)
+            ->get(['id', 'event_key', 'actor_id', 'subject_type', 'subject_id', 'occurred_at']);
+        $recentActivityActors = User::query()
+            ->whereIn('id', $recentActivities->pluck('actor_id')->filter()->unique())
+            ->get(['id', 'display_name', 'email'])
+            ->keyBy(fn (User $user): string => (string) $user->getKey());
+
         return view('super-admin-root.dashboard', [
+            'recentActivityActors' => $recentActivityActors,
             'cooperativeTotal' => Cooperative::query()->count(),
             'ordersTotal' => $ordersTotal,
             'subordersTotal' => $subordersTotal,
@@ -86,10 +96,7 @@ final class DashboardController
             'categoryTotal' => Category::query()->count(),
             'globalCategoryTotal' => Category::query()->whereNull('cooperative_id')->count(),
             'localCategoryTotal' => Category::query()->whereNotNull('cooperative_id')->count(),
-            'recentActivities' => AuditEvent::query()
-                ->orderByDesc('occurred_at')
-                ->limit(8)
-                ->get(['id', 'event_key', 'actor_id', 'subject_id', 'occurred_at']),
+            'recentActivities' => $recentActivities,
         ]);
     }
 
