@@ -50,6 +50,11 @@ Le partial partagé `resources/views/layouts/partials/responsive-ui.blade.php` e
 
 La présence de règles CSS communes ne prouve pas que chaque écran a été visuellement validé. Les tests navigateur restent à exécuter aux largeurs 360, 390, 768, 1024 et 1440 px.
 
+### Correctif responsive transversal des boutons
+
+Un garde-fou partagé est ajouté aux contrôles d'action sur les écrans utilisant les layouts communs et la feuille CSS Vite : boutons et liens d'action restent dans leur conteneur, peuvent rétrécir dans les groupes flexibles et leur libellé revient à la ligne en cas de besoin. Le correctif cible le débordement constaté sur le bouton de facture mobile et prévient le même type de défaut sur les autres pages.
+
+Références : commits c4404e51, 0d4e09f5, ff3da294. Le rendu de chaque écran doit encore être vérifié dans le navigateur local ; aucune validation multi-viewport n'est déclarée exécutée.
 ## 4. Hors V1 / V2 confirmé
 
 - Retours physiques, refus à la livraison et litiges de retour.
