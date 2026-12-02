@@ -83,6 +83,7 @@
         <div class="carrier-topbar-inner">
             <a class="carrier-brand" href="{{ route('delivery.missions.index') }}">MAHLINE · LIVRAISON</a>
             <nav class="carrier-nav" aria-label="Espace transporteur">
+                @include('notifications._bell')
                 <a href="{{ route('delivery.missions.index') }}" @if(request()->routeIs('delivery.missions.index')) aria-current="page" @endif>Missions</a>
                 <a href="{{ route('security.password.edit') }}">Sécurité</a>
                 <form method="POST" action="{{ route('authentication.logout') }}">
