@@ -11,6 +11,7 @@ use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 final class CooperativeOrder extends BaseModel
@@ -57,7 +58,7 @@ final class CooperativeOrder extends BaseModel
         return $this->belongsTo(Cooperative::class, 'cooperative_id');
     }
 
-    public function deliveryMission(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function deliveryMission(): HasOne
     {
         return $this->hasOne(DeliveryMission::class, 'cooperative_order_id');
     }
