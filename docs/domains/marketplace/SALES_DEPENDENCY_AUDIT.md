@@ -243,3 +243,9 @@ Le formulaire PUT du profil Customer exige aussi les champs de l'adresse alors q
 ### Tests
 
 Le 25 novembre 2026, l'utilisateur a déclaré verts localement les tests SalesCheckoutService, OrderCreationService, SalesCustomerCheckoutFlows, CooperativeOrderResponseService, CooperativeOrderController et CustomerOrderHistory. Cela ne confirme pas les tests CustomerProfile / CustomerEmailChange ni la suite complète.
+
+
+
+## Rectification des constats Customer — 2 décembre 2026
+
+Les constats de la section 10.4 sur la sélection de l'adresse principale après ajout au checkout et sur le formulaire profil imposant une adresse sont historiques. Ils ont été corrigés : l'adresse nouvellement créée est sélectionnée pour le checkout sans modifier l'adresse principale du carnet, et les données personnelles sont découplées du formulaire d'adresse. Les tests ciblés associés doivent être rejoués localement. Les autres constats de cet audit restent à traiter uniquement s'ils ne sont pas explicitement clos dans le registre courant. Voir docs/IMPLEMENTATION_STATUS_2026-12-02.md et CUSTOMER_V1_IMPLEMENTATION_AUDIT.md.
