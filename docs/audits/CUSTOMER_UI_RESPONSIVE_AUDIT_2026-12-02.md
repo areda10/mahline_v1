@@ -50,3 +50,14 @@ Le CSS mobile de la vue partagée `resources/views/finance/invoices/index.blade.
 Commit correctif : `89b7a5f882e385330159daa62ce526d4762741c5`.
 
 Le rendu doit être rechargé et vérifié dans le navigateur local ; ce commit n'a pas été exécuté dans Laragon ni validé visuellement après modification.
+## Reçus client — contraste du tableau et action consulter
+
+Vue améliorée : `resources/views/finance/receipts/index.blade.php`.
+- Tableau desktop : en-tête contrasté, séparateurs horizontaux renforcés, alternance de fond et survol des lignes.
+- Référence mise en évidence ; type de reçu présenté en badge ; montant avec chiffres tabulaires.
+- Action « Consulter le reçu » stylée comme un bouton principal, avec cible tactile suffisante.
+- Mobile : lignes converties en cartes indépendantes, libellés de colonnes visibles, bouton pleine largeur contenu dans la carte.
+- Pagination conservée et affichée sous le tableau.
+
+Commit : `d06896d18e162db4b4ed617ef2e82890b31d0bd5`.
+Tests et validation navigateur mobile/desktop non exécutés à distance.
