@@ -243,7 +243,8 @@
                     <summary>Activité</summary>
                     <div class="root-nav-menu">
                         <a href="{{ route('backoffice.inventory.index') }}">Inventaire</a>
-                        <a href="{{ route('root.backoffice.orders.cooperative.index') }}">Commandes</a>
+                        <a href="{{ route('root.backoffice.orders.cooperative.index') }}">Toutes les commandes</a>
+                        <a href="{{ route('root.backoffice.orders.cooperative.index', ['status' => 'awaiting_cooperative']) }}">Commandes à valider</a>
                     </div>
                 </details>
 
