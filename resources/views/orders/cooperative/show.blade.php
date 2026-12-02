@@ -54,6 +54,43 @@
     </dl>
 </div>
 
+@if($isRoot)
+<div class="card">
+    <h2>Suivi opérationnel Delivery</h2>
+    @if($deliveryMission)
+        <dl>
+            <dt>Mission</dt><dd>{{ $deliveryMission->getKey() }}</dd>
+            <dt>Transporteur</dt><dd>{{ $deliveryMission->carrier?->name ?? 'Transporteur non affecté' }}</dd>
+            <dt>Statut de la mission</dt><dd>{{ ucfirst(str_replace('_', ' ', $deliveryMission->status)) }}</dd>
+            <dt>COD attendu</dt><dd>{{ mahline_money($deliveryMission->cod_expected_amount) }}</dd>
+            <dt>COD encaissé</dt><dd>{{ $deliveryMission->cod_collected_amount !== null ? mahline_money($deliveryMission->cod_collected_amount) : 'Pas encore encaissé' }}</dd>
+            <dt>Prise en charge</dt><dd>{{ $deliveryMission->picked_at?->format('d/m/Y H:i') ?? 'Non enregistrée' }}</dd>
+            <dt>Livraison</dt><dd>{{ $deliveryMission->delivered_at?->format('d/m/Y H:i') ?? 'Non enregistrée' }}</dd>
+        </dl>
+        @if($deliveryMission->events->isNotEmpty())
+            <h3>Événements transporteur</h3>
+            @foreach($deliveryMission->events as $deliveryEvent)
+                <div class="muted" style="padding:8px 0;border-bottom:1px solid #e5eaed">
+                    {{ ucfirst(str_replace('_', ' ', $deliveryEvent->event_type)) }}
+                    — {{ $deliveryEvent->occurred_at?->format('d/m/Y H:i') }}
+                    @if($deliveryEvent->metadata['root_reason'] ?? false)
+                        <div>Motif Root : {{ $deliveryEvent->metadata['root_reason'] }}</div>
+                    @endif
+                </div>
+            @endforeach
+        @endif
+    @else
+        <p class="muted">Aucune mission Delivery n’est encore liée à cette sous-commande.</p>
+        @if(in_array($suborder->status, [
+            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT,
+            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::SHIPPED,
+        ], true))
+            <p class="muted">Attention : le statut Orders indique une expédition, mais la mission Delivery est absente. Ne confirmez pas une livraison sans mission.</p>
+        @endif
+    @endif
+</div>
+@endif
+
 @if($isRoot && $suborder->order)
 @php
     $globalCancellationAllowed = $suborder->order->cooperativeOrders->contains(fn ($child) => in_array($child->status, [
@@ -108,7 +145,7 @@
             </label>
             <button class="button" type="submit">Marquer comme prête à l’envoi</button>
         </form>
-    @elseif(in_array($suborder->status, [\\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT, \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::SHIPPED], true))
+    @elseif(in_array($suborder->status, [\\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT, \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::SHIPPED], true) && $deliveryMission !== null)
         <p class="muted">La mission est prête ou prise en charge. Confirmez la livraison uniquement après vérification auprès du transporteur et saisissez le montant COD réellement encaissé.</p>
         <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
             @csrf
