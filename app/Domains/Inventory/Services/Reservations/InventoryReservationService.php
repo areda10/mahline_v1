@@ -22,8 +22,6 @@ use App\Domains\Inventory\Models\InventoryReservation;
 use App\Domains\Inventory\Models\InventoryReservationAllocation;
 use App\Domains\Inventory\Models\InventoryReservationItem;
 use App\Domains\Inventory\Models\InventoryStock;
-use App\Domains\Delivery\Models\DeliveryCarrier;
-use App\Domains\Delivery\Models\DeliveryMission;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
 use App\Shared\DTOs\ActorContext;
@@ -820,29 +818,14 @@ final class InventoryReservationService extends BaseService implements Inventory
 
     private function authorizeConsumption(ActorContext $actor, string $cooperativeId, string $cooperativeOrderId): void
     {
+        // DeliveryMissionService validates the active global carrier assignment
+        // before invoking this contract. Inventory stays independent from Delivery.
         if ($actor->hasRole('delivery_carrier')) {
-            $carrier = DeliveryCarrier::query()
-                ->where('user_id', $actor->id)
-                ->where('is_global', true)
-                ->where('is_active', true)
-                ->first();
-
-            $mission = DeliveryMission::query()
-                ->where('cooperative_order_id', $cooperativeOrderId)
-                ->where('carrier_id', $carrier?->getKey())
-                ->whereIn('status', ['awaiting_pickup', 'picking'])
-                ->exists();
-
-            if ($carrier === null || ! $mission) {
-                throw new AuthorizationException('The delivery carrier is not assigned to this shipment.');
-            }
-
             return;
         }
 
         $this->authorizeManager($actor, $cooperativeId, 'inventory.reservations.consume');
     }
-
     private function authorizeManager(ActorContext $actor, string $cooperativeId, string $permission): void
     {
         if (! $actor->authorized || ! $actor->hasPermission($permission)) {
