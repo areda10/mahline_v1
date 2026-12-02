@@ -6,6 +6,7 @@ namespace App\Domains\Finance\Services;
 
 use App\Domains\Finance\Models\Invoice;
 use App\Domains\Finance\Models\InvoiceLine;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -15,12 +16,15 @@ final class InvoiceIssuanceService
     public function issue(array $snapshot): Invoice
     {
         return DB::transaction(function () use ($snapshot): Invoice {
+            $issuedAt = isset($snapshot['issued_at']) && is_string($snapshot['issued_at'])
+                ? Carbon::parse($snapshot['issued_at'])
+                : now();
             $existing = Invoice::query()->where('cooperative_order_id', $snapshot['cooperative_order_id'])->first();
             if ($existing !== null) {
                 return $existing;
             }
 
-            $year = (int) now()->format('Y');
+            $year = (int) $issuedAt->format('Y');
             DB::table('finance_invoice_sequences')->insertOrIgnore([
                 'id' => (string) Str::ulid(),
                 'cooperative_id' => $snapshot['cooperative_id'],
@@ -61,7 +65,7 @@ final class InvoiceIssuanceService
                 'delivery_fee' => $snapshot['delivery_fee'],
                 'grand_total' => $snapshot['grand_total'],
                 'snapshot' => $snapshot,
-                'issued_at' => now(),
+                'issued_at' => $issuedAt,
             ]);
 
             foreach ($snapshot['items'] as $item) {
