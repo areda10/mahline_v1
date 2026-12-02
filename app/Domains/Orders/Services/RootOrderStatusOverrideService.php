@@ -72,10 +72,10 @@ final class RootOrderStatusOverrideService
             }
 
             $allowedPreviousStatuses = match ($status) {
+                // Decisions, expiration and fulfillment each have dedicated domain workflows.
                 CooperativeOrderStatus::CONFIRMED,
                 CooperativeOrderStatus::REFUSED,
-                CooperativeOrderStatus::EXPIRED => [CooperativeOrderStatus::AWAITING_COOPERATIVE],
-                // Fulfillment transitions must use CooperativeOrderFulfillmentService.
+                CooperativeOrderStatus::EXPIRED,
                 CooperativeOrderStatus::PREPARING,
                 CooperativeOrderStatus::READY_FOR_SHIPMENT => [],
                 CooperativeOrderStatus::CANCELLED => [
