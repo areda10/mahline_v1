@@ -97,4 +97,154 @@
             justify-content: center;
         }
     }
+
+
+    /* =========================================================
+       MAHLINE — Responsive system for all role workspaces
+       Desktop >= 1024px | Tablet 681-1023px | Mobile <= 680px
+       ========================================================= */
+    :root {
+        --mahline-content-gutter: clamp(12px, 2.4vw, 28px);
+        --mahline-card-padding: clamp(14px, 2vw, 22px);
+    }
+    html, body { width: 100%; max-width: 100%; }
+    body { overflow-wrap: break-word; }
+    main, .container, .user-main, .carrier-main {
+        width: min(100% - (var(--mahline-content-gutter) * 2), 1320px);
+        margin-inline: auto;
+    }
+    :where(.card, .panel, .dashboard-card, .shop-card, .form-section, .stat-card) {
+        min-width: 0;
+        max-width: 100%;
+        padding: var(--mahline-card-padding);
+    }
+    :where(.dashboard-grid, .dashboard-cards, .stats-grid, .summary-grid, .quick-grid) {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+        gap: clamp(10px, 1.6vw, 18px);
+    }
+    :where(.page-header, .section-header, .card-header) {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        min-width: 0;
+    }
+    :where(.actions, .form-actions, .toolbar, .filters-actions) {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-width: 0;
+    }
+    :where(.actions, .form-actions, .toolbar) > * { min-width: 0; max-width: 100%; }
+    :where(.field, .form-field, .form-group, .form-grid > *, .form-row > *) { min-width: 0; }
+    :where(.form-grid, .form-row, .filters-grid, .filter-grid) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    :where(pre, code, .reference, .identifier, .url, .breakable) {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+    :where(img, video, iframe, canvas) { max-width: 100%; }
+    :where(.table-responsive, .table-wrap, .overflow-x-auto) {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+    :where(.table-responsive, .table-wrap, .overflow-x-auto) > table {
+        width: 100%;
+        min-width: 640px;
+        border-collapse: collapse;
+    }
+    :where(.table-responsive, .table-wrap, .overflow-x-auto) :is(th, td) {
+        overflow-wrap: anywhere;
+        vertical-align: top;
+    }
+    :where(.pagination, .pagination nav) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    :where(.pagination a, .pagination button) { min-height: 40px; }
+    :where(.modal, dialog, .dropdown-menu, .popover) { max-width: min(96vw, 720px); }
+    :where(input, select, textarea, button) { max-width: 100%; }
+    :where(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]), select, textarea) {
+        width: 100%;
+        min-width: 0;
+    }
+
+    @media (min-width: 681px) and (max-width: 1023px) {
+        :where(.container, .user-main, .carrier-main, main) {
+            width: calc(100% - 32px);
+        }
+        :where(.nav, .user-nav, .carrier-nav) { gap: 6px 10px; }
+        :where(.form-grid, .form-row, .filters-grid, .filter-grid) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 680px) {
+        :where(.container, .user-main, .carrier-main, main) {
+            width: calc(100% - 24px);
+            margin-block: 16px 30px;
+            padding-inline: 0;
+        }
+        :where(.card, .panel, .dashboard-card, .shop-card, .form-section) {
+            padding: 14px;
+            border-radius: 12px;
+        }
+        :where(.page-header, .section-header, .card-header) {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        :where(.page-header .actions, .section-header .actions) { width: 100%; }
+        :where(.actions, .form-actions, .toolbar, .filters-actions) {
+            align-items: stretch;
+        }
+        :where(.actions, .form-actions, .toolbar, .filters-actions) > :is(a, button, .button, form) {
+            flex: 1 1 auto;
+        }
+        :where(.actions, .form-actions, .toolbar) form button { width: 100%; }
+        :where(.form-grid, .form-row, .filters-grid, .filter-grid) {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 12px;
+        }
+        :where(.dashboard-grid, .dashboard-cards, .stats-grid, .summary-grid, .quick-grid) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        :where(.table-responsive, .table-wrap, .overflow-x-auto) {
+            margin-inline: 0;
+        }
+        :where(.table-responsive, .table-wrap, .overflow-x-auto) > table {
+            min-width: 600px;
+        }
+        :where(.nav, .user-nav, .carrier-nav) {
+            max-width: 100%;
+        }
+        :where(.pagination, .pagination nav) { justify-content: center; }
+        :where(.pagination nav > *) { flex: 0 1 auto; }
+        :where(h1) { font-size: clamp(22px, 6vw, 28px); line-height: 1.25; }
+        :where(h2) { font-size: clamp(18px, 5vw, 22px); line-height: 1.3; }
+        :where(button, .button, a[role="button"], input[type="submit"]) {
+            min-height: 44px;
+        }
+    }
+    @media (max-width: 380px) {
+        :where(.container, .user-main, .carrier-main, main) {
+            width: calc(100% - 20px);
+        }
+        :where(.card, .panel, .dashboard-card, .shop-card, .form-section) {
+            padding: 12px;
+        }
+        :where(.actions, .form-actions, .toolbar) > :is(a, button, .button) {
+            flex-basis: 100%;
+            width: 100%;
+        }
+    }
+
 </style>
