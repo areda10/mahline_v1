@@ -39,7 +39,7 @@
                 <td>{{ $item['name'] }}
                     @if(!empty($item['variant']))<div class="muted">{{ $item['variant'] }}</div>@endif
                 </td>
-                <td>{{ $item['quantity'] }} {{ $item['unit'] }}</td>
+                <td>{{ number_format((float) $item['quantity'], 0, ',', ' ') }} {{ $item['unit'] }}</td>
                 <td>{{ mahline_money($item['line_total']) }}</td>
             </tr>
         @endforeach
