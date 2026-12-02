@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Domains\Orders\Services;
 
 use App\Domains\Identity\Users\Models\User;
-use App\Domains\Orders\Events\CooperativeOrderCancelled;
 use App\Domains\Inventory\Contracts\InventoryReservationManager;
 use App\Domains\Inventory\Enums\InventoryReservationStatus;
 use App\Domains\Inventory\Models\InventoryReservation;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Enums\OrderStatus;
+use App\Domains\Orders\Events\CooperativeOrderCancelled;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderStatusHistory;

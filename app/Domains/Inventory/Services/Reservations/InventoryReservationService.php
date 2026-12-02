@@ -826,6 +826,7 @@ final class InventoryReservationService extends BaseService implements Inventory
 
         $this->authorizeManager($actor, $cooperativeId, 'inventory.reservations.consume');
     }
+
     private function authorizeManager(ActorContext $actor, string $cooperativeId, string $permission): void
     {
         if (! $actor->authorized || ! $actor->hasPermission($permission)) {
