@@ -590,6 +590,64 @@ final class CooperativeOrderControllerTest extends TestCase
             ->assertSessionHasErrors('status');
     }
 
+    public function test_root_cancellation_releases_stock_and_cancels_pending_delivery_mission(): void
+    {
+        Notification::fake();
+
+        $customer = $this->userWithRole('customer');
+        $root = $this->userWithRole('super_admin_root');
+        $cooperative = Cooperative::factory()->active()->create();
+        $order = $this->makeOrder($customer, $cooperative, 'ROOT-CANCEL-CROSS-DOMAIN-001');
+        $suborder = $order->cooperativeOrders->firstOrFail();
+        $suborder->forceFill([
+            'created_at' => now()->subHours(25),
+            'response_deadline_at' => now()->subHours(13),
+        ])->save();
+
+        $this->actingAs($root)
+            ->post(route('root.backoffice.orders.cooperative.administrative-decision', $suborder), [
+                'accept' => true,
+                'reason' => 'Confirmation Root après escalade H+24.',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('inventory_reservations', [
+            'cooperative_order_id' => $suborder->getKey(),
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), [
+                'status' => CooperativeOrderStatus::PREPARING->value,
+                'reason' => 'Root lance la préparation.',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), [
+                'status' => CooperativeOrderStatus::READY_FOR_SHIPMENT->value,
+                'reason' => 'Root valide la préparation.',
+            ])
+            ->assertRedirect();
+
+        $mission = DeliveryMission::query()->where('cooperative_order_id', $suborder->getKey())->firstOrFail();
+        $this->assertSame('awaiting_pickup', $mission->status);
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), [
+                'status' => CooperativeOrderStatus::CANCELLED->value,
+                'reason' => 'Annulation Root avant prise en charge.',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(CooperativeOrderStatus::CANCELLED, $suborder->fresh()->status);
+        $this->assertSame('cancelled', $mission->fresh()->status);
+        $this->assertDatabaseHas('inventory_reservations', [
+            'cooperative_order_id' => $suborder->getKey(),
+            'status' => 'released',
+        ]);
+    }
+
     public function test_root_can_create_the_single_global_delivery_carrier_account(): void
     {
         $root = $this->userWithRole('super_admin_root');
