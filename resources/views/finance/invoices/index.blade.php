@@ -9,7 +9,7 @@
 .invoice-filter-grid label{display:flex;flex-direction:column;gap:6px;min-width:0}
 .invoice-filter-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:2px}
 .invoice-filter-actions .button{min-height:44px;min-width:150px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-.invoice-table .invoice-document-action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;border:1px solid var(--border-color,#d8e0dc);border-radius:9px;text-decoration:none;font-weight:600;white-space:nowrap}
+.invoice-table .invoice-document-action{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid var(--border-color,#d8e0dc);border-radius:9px;text-decoration:none;font-weight:600;white-space:normal;overflow-wrap:anywhere;text-align:center;}
 .invoice-table td,.invoice-table th{vertical-align:middle}
 @media(max-width:680px){
 .invoice-filter-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch}
@@ -19,12 +19,12 @@
 .invoice-table thead{display:none}
 .invoice-table tbody{display:grid;gap:12px}
 .invoice-table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;border:1px solid var(--border-color,#d8e0dc);border-radius:12px;background:var(--surface,#fff)}
-.invoice-table tbody td{display:flex;flex-direction:column;gap:5px;min-width:0;padding:0;border:0;overflow-wrap:anywhere}
+.invoice-table tbody td{display:flex;flex-direction:column;gap:5px;min-width:0;max-width:100%;padding:0;border:0;overflow-wrap:anywhere}
 .invoice-table tbody td:first-child,.invoice-table tbody td:nth-child(2),.invoice-table tbody td:nth-child(3),.invoice-table tbody td:last-child{grid-column:1/-1}
 .invoice-table tbody td:last-child{padding-top:8px;border-top:1px solid var(--border-color,#d8e0dc)}
 .invoice-table tbody td::before{content:attr(data-label);font-size:.78rem;color:var(--text-muted,#65737e);font-weight:600}
 .invoice-table tbody td[colspan]::before{content:none}
-.invoice-table .invoice-document-action{width:100%;white-space:normal}
+.invoice-table .invoice-document-action{display:flex;flex:1 1 auto;width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 }
 @media(max-width:380px){.invoice-filter-actions{grid-template-columns:1fr}}
 </style>
