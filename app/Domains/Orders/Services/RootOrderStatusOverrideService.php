@@ -42,8 +42,8 @@ final class RootOrderStatusOverrideService
             }
 
             foreach ($suborders as $suborder) {
-                if (in_array($suborder->status, [CooperativeOrderStatus::SHIPPED, CooperativeOrderStatus::DELIVERED], true)) {
-                    throw ValidationException::withMessages(['status' => ['Annulation globale impossible : une sous-commande est déjà prise en charge ou livrée.']]);
+                if (in_array($suborder->status, [CooperativeOrderStatus::SHIPPED, CooperativeOrderStatus::DELIVERED, CooperativeOrderStatus::RETURNED], true)) {
+                    throw ValidationException::withMessages(['status' => ['Annulation globale impossible : une sous-commande est déjà prise en charge, livrée ou en retour.']]);
                 }
             }
 
