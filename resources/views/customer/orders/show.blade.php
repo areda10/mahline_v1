@@ -148,20 +148,7 @@
                 @endif
             </div>
 
-            @if ($suborder->statusHistories->isNotEmpty())
-                <h3>Historique détaillé de cette sous-commande</h3>
-                <div class="timeline">
-                    @foreach ($suborder->statusHistories as $event)
-                        <div class="timeline-entry">
-                            <strong>{{ $statusLabels[$event->to_status] ?? $event->to_status }}</strong>
-                            <div class="muted">{{ $event->occurred_at?->format('d/m/Y à H:i') }}</div>
-                            @if ($event->reason)
-                                <p>{{ $event->reason }}</p>
-                            @endif
-                        </div>
-                    @endforeach
-                </div>
-            @endif
+
         </section>
     @endforeach
 
@@ -186,20 +173,5 @@
         </section>
     @endif
 
-    @if ($order->statusHistories->isNotEmpty())
-        <section class="card">
-            <h2>Historique global de cette commande</h2>
-            <div class="timeline">
-                @foreach ($order->statusHistories as $event)
-                    <div class="timeline-entry">
-                        <strong>{{ $statusLabels[$event->to_status] ?? $event->to_status }}</strong>
-                        <div class="muted">{{ $event->occurred_at?->format('d/m/Y à H:i') }}</div>
-                        @if ($event->reason)
-                            <p>{{ $event->reason }}</p>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        </section>
-    @endif
+
 @endsection
