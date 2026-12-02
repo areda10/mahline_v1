@@ -88,6 +88,15 @@
         img, video { max-width: 100%; }
         input, select, textarea, button { max-width: 100%; }
         @media (max-width: 768px) {
+            .card > table {
+                display: block;
+                width: 100%;
+                max-width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .card > table th, .card > table td { white-space: normal; }
+
             .topbar { padding: 14px 12px; }
             .brand { font-size: 20px; }
             .nav { gap: 8px 12px; }
