@@ -37,3 +37,16 @@ Les pages Customer de commandes, profil, notifications, sécurité, factures et 
 - Le libellé peut revenir à la ligne (`white-space: normal`, `overflow-wrap: anywhere`) afin d'éviter sa coupure et le débordement horizontal.
 - Correction du 2026-12-02 : commit `ff3da29407d351d77b186f5d0beb1df30d3ec863`.
 - Validation visuelle sur navigateur et tests locaux : à effectuer après récupération du commit.
+## Correctif confirmé par la capture iPhone — carte facture trop large
+
+La capture DevTools montrait que la règle générale ne supprimait pas la largeur minimale du tableau héritée de `.table-wrap table` dans le partial responsive. Le tableau de factures restait donc plus large que le viewport, même si le lien d'action avait `max-width: 100%`.
+
+Le CSS mobile de la vue partagée `resources/views/finance/invoices/index.blade.php` a été corrigé pour :
+- surcharger explicitement `min-width` du tableau à 0 et `width` à 100 % avec un sélecteur plus spécifique ;
+- garder les cartes et pistes Grid en `minmax(0, 1fr)` ;
+- permettre aux références de commande et aux montants de se casser à la ligne sans agrandir la carte ;
+- faire occuper au bouton toute la largeur disponible dans sa cellule, sans dépasser.
+
+Commit correctif : `89b7a5f882e385330159daa62ce526d4762741c5`.
+
+Le rendu doit être rechargé et vérifié dans le navigateur local ; ce commit n'a pas été exécuté dans Laragon ni validé visuellement après modification.
