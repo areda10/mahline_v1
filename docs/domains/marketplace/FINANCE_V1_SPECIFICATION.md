@@ -10,7 +10,7 @@
 ## 1. Responsabilité et frontières
 
 Finance possède :
-- Invoicing : factures, lignes, numérotation, snapshots, PDF émis, états et historique d'envoi ;
+- Invoicing : factures, lignes, numérotation, snapshots et rendu PDF à la demande ; une table de dispatch mémorise la mise en file initiale de l'email (elle ne constitue pas un historique de livraison SMTP) ;
 - Payments : encaissements COD, sommes dues, allocations, remboursements et rapprochements ;
 - Commissions : contrats financiers versionnés et calculs ;
 - Settlements : transferts des sociétés de livraison vers MAHLINE et reversements MAHLINE vers coopératives ;
@@ -46,11 +46,11 @@ Finance ne possède ni commandes/statuts commerciaux (Orders), ni missions et ex
 - Le transporteur encaisse exactement le montant attendu. Delivery refuse la transition « livrée » si le montant soumis diffère, et Finance revérifie l'égalité avant toute émission de reçu. Aucun encaissement partiel ou excédentaire n'est enregistré comme collecte normale.
 - Delivery conserve le montant COD attendu et le montant effectivement encaissé par mission/sous-commande, avec les horodatages et l'acteur transporteur.
 - Le transporteur doit encaisser exactement le montant COD attendu. La validation de livraison COD est refusée si le montant soumis diffère, même d'un centime ; aucun reçu financier normal ne peut être émis pour un écart.
-- Finance doit émettre un **reçu COD global immuable par commande parent**, distinct de la facture commerciale : montant des articles, frais de livraison, total dû, montant effectivement encaissé, devise, référence de commande et date/heure.
+- Finance émet des reçus COD partiels immuables par sous-commande livrée et encaissée, puis un reçu final consolidé par commande parent lorsque toutes les sous-commandes éligibles sont résolues. Le reçu final reprend les ventilations des sous-commandes effectivement livrées ; les sous-commandes refusées, expirées ou annulées ne bloquent pas sa clôture.
 - Pour une commande multi-coopératives, Finance autorise des reçus partiels : chaque sous-commande livrée et encaissée peut donner lieu à un reçu partiel immuable, rattaché à la commande parent et ventilé par sous-commande.
-- À la livraison de la dernière sous-commande, Finance émet un reçu final consolidé qui récapitule toutes les sous-commandes, les encaissements partiels antérieurs et le total effectivement encaissé. Il ne remplace ni ne modifie les reçus partiels déjà émis.
+- Lorsque toutes les sous-commandes éligibles de la commande parent sont résolues (livrées ou sorties du périmètre par refus, expiration ou annulation), Finance émet un reçu final consolidé à partir des sous-commandes effectivement livrées et encaissées. Il reprend les ventilations des reçus partiels et ne remplace ni ne modifie les reçus déjà émis.
 - L'émission est idempotente par événement de livraison/encaissement et par périmètre de reçu ; aucun double reçu ne doit être créé lors d'une reprise d'événement.
-- Le reçu est remis au client par la société de livraison et consultable/téléchargeable dans l'espace client ; Finance est propriétaire de son émission, de son immutabilité et de son archivage.
+- Le reçu est consultable dans l'espace client. La génération PDF, le téléchargement et l'archivage Media des reçus ne sont pas encore implémentés.
 
 ### 2.3 Contrats et commissions
 - Contrat MAHLINE–coopérative et contrat MAHLINE–transporteur indépendants, datés et historisés.
@@ -105,14 +105,13 @@ Les événements critiques utilisent l'Outbox et l'idempotence. Finance ne chang
 - Aucune donnée bancaire ou personnelle superflue dans les événements/statistiques/logs.
 - PDF privé servi via contrat Media, autorisé par Policy Finance.
 
-## 6. Routes et policies à construire
+## 6. Routes et autorisations
 
-Routes candidates :
-- client : `finance.invoices.*` ;
-- back-office : `backoffice.finance.invoices.*`, `backoffice.finance.remittances.*`, `backoffice.finance.payouts.*`, `backoffice.finance.contracts.*` ;
-- root : `root.backoffice.finance.*`.
+Routes existantes :
+- client : routes `customer.finance.*` pour l'index, le détail et le téléchargement PDF des factures, ainsi que la consultation des reçus ;
+- back-office : routes `backoffice.finance.invoices.*` pour l'index, le détail et le téléchargement PDF.
 
-Policies Finance séparées pour Invoice, PartnerContract, PaymentCollection, Remittance, Payout et Refund. Les middlewares authentifient la session et vérifient rôle/permission générale ; les Policies vérifient possession, coopérative, affectation et action financière spécifique. Les slugs exacts seront alignés sur le registre de permissions avant ajout.
+Le client est filtré par son identifiant. Le back-office applique le périmètre root global, super_admin affecté et cooperative_admin de sa coopérative. Les routes back-office utilisent `finance.invoices.view`. Les écrans de contrats, reversements, remboursements et rapprochements ne sont pas encore livrés.
 
 ## 7. Tests requis
 
@@ -137,4 +136,4 @@ Policies Finance séparées pour Invoice, PartnerContract, PaymentCollection, Re
 
 Décision reçus COD : reçus partiels par sous-commande livrée/encaissée, puis reçu final consolidé à la dernière livraison. Les reçus partiels restent immuables et sont conservés avec le reçu final.
 
-Le socle Finance implémente les factures par sous-commande, la numérotation annuelle par coopérative, les reçus COD partiels/final et la consultation client/back-office. Les PDF archivés via Media, emails, contrats, commissions, transferts, reversements, remboursements et ledger restent à terminer ; la fiscalité reste à arbitrer.
+État réellement présent dans le code : factures immuables par sous-commande, numérotation annuelle par coopérative, lignes/snapshots, reçus COD partiels et finaux idempotents, contrôle du montant COD exact, consultation client/back-office, génération PDF A4 à la demande pour les factures et email de facture avec PDF joint mis en file à l'émission. Le dispatch initial est dédoublonné par facture. Ne sont pas encore livrés : PDF/téléchargement des reçus, archivage privé Media, suivi SMTP/rebonds et renvoi manuel, contrats versionnés, commissions, transferts transporteur, reversements coopératives, remboursements, ledger et rapprochements. Fiscalité HT/TTC, taux et arrondis restent à arbitrer.
