@@ -232,19 +232,19 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
 
         $this->assertActorIsActive($actor);
 
+        $isRoot = $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT);
+        $isSuperAdmin = ! $isRoot && $actor->hasRole(self::ROLE_SUPER_ADMIN);
+
+        if (! $isRoot && ! $isSuperAdmin) {
+            throw new DomainException('Only the super admin root or a super admin can create users.');
+        }
+
         if (! $actor->hasPermission('users.create')) {
             throw new DomainException('The actor does not have permission to create users.');
         }
 
         if ($roleSlug === self::ROLE_SUPER_ADMIN_ROOT) {
             throw new DomainException('The super admin root role cannot be assigned through user management.');
-        }
-
-        $isRoot = $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT);
-        $isSuperAdmin = ! $isRoot && $actor->hasRole(self::ROLE_SUPER_ADMIN);
-
-        if (! $isRoot && ! $isSuperAdmin) {
-            throw new DomainException('Only the super admin root or a super admin can create users.');
         }
 
         $allowedRoleSlugs = $isRoot
