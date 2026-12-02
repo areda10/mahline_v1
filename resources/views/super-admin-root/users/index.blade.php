@@ -140,6 +140,24 @@
                                         </form>
                                     @endcan
                                 @endif
+                                @if($user->roles->contains('slug', 'customer'))
+                                    @can('archive', $user)
+                                        <form method="POST" action="{{ route('root.backoffice.users.archive', $user) }}"
+                                              onsubmit="return confirm('Archiver ce compte client ? Ses sessions et ses jetons seront révoqués.');">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="button button-secondary" type="submit">Archiver</button>
+                                        </form>
+                                    @endcan
+                                    @can('restore', $user)
+                                        <form method="POST" action="{{ route('root.backoffice.users.restore', $user) }}"
+                                              onsubmit="return confirm('Restaurer ce compte client en attente ? Une nouvelle activation sera nécessaire.');">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="button" type="submit">Restaurer en attente</button>
+                                        </form>
+                                    @endcan
+                                @endif
                                 @can('deactivate', $user)
                                     <form method="POST" action="{{ route('root.backoffice.users.deactivate', $user) }}"
                                           onsubmit="return confirm('Désactiver ce compte ? Ses sessions Web et ses jetons API seront révoqués.');">
