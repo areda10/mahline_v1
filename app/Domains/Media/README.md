@@ -148,3 +148,9 @@ Ne déclarer MEDIA V1 conforme qu’après exécution réussie des tests ciblés
 - Le parcours de création du produit reste transactionnel et inchangé : les images sont ajoutées depuis la fiche produit après création. Aucune modification de stock, de prix ou de variante n'est impliquée.
 
 La fonctionnalité doit être validée localement avec les tests Media, Products, les tests de vues, la suite complète et Pint avant clôture V1.
+
+
+
+## Synchronisation du périmètre — 2 décembre 2026
+
+Le statut d'ouverture « EN COURS » reste valable pour la clôture globale du domaine, mais ne signifie pas que toutes les fonctions Media V1 sont absentes. Les parcours d'images produits (galerie, image principale, accès brouillon privé), logos/couvertures et photos de profil Customer sont intégrés. Le périmètre vidéo doit être suivi séparément à partir de MEDIA_VIDEO_IMPLEMENTATION_STATUS.md : ne pas annoncer la chaîne complète de transcodage/diffusion comme livrée sans audit du code, tests FFmpeg et recette VPS. Antivirus/quarantaine antivirus restent différés V2. Les validations PHP/GD/WebP, suite complète et Pint restent à exécuter localement.
