@@ -37,7 +37,9 @@ final class DashboardController
                 )->count(),
             ]);
 
-        $ordersTotal = CooperativeOrder::query()->distinct('order_id')->count('order_id');
+        // Count the parent order records directly: one customer order remains one,
+        // even when it is split into several cooperative suborders.
+        $ordersTotal = Order::query()->count();
         $subordersTotal = CooperativeOrder::query()->count();
         $pendingSubordersTotal = CooperativeOrder::query()
             ->where('status', CooperativeOrderStatus::AWAITING_COOPERATIVE)
@@ -162,7 +164,7 @@ final class DashboardController
             ->values();
 
         return view('super-admin-root.orders-dashboard', [
-            'ordersTotal' => $suborders->pluck('order_id')->unique()->count(),
+            'ordersTotal' => Order::query()->count(),
             'subordersTotal' => $suborders->count(),
             'deliveredTotal' => $suborders->where('status', CooperativeOrderStatus::DELIVERED)->count(),
             'cooperativeOrderStats' => $cooperativeOrderStats,
