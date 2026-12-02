@@ -87,10 +87,14 @@ Les providers sont enregistrés dans `bootstrap/providers.php`.
 | Sales | `DeliveryQuoteProvider` | Delivery | Binding vers le devis V1 forfaitaire |
 | Sales | `CheckoutAddressReader` | Localization | Binding vers le snapshot d'adresse |
 | Sales | `CheckoutCatalog` | Products | Binding vers `ProductService` |
+| Sales | `CooperativeNameReader` | Cooperatives | Lecture des noms affichés dans le panier et l'aperçu checkout |
+| Sales | `CustomerCheckoutAddressListReader` | Localization | Liste des adresses client disponibles au checkout |
 | Orders | `InventoryReservationManager` | Inventory | Réservation appelée avant confirmation définitive |
 | Inventory | `InventoryDomainEvent` | Orders | Listener `HandleInventoryDomainEvent` enregistré |
 | Orders | `CooperativeOrderConfirmedForInvoicing` | Finance | Événement après confirmation et réservation ; Finance émet la facture et programme l'e-mail |
 | Orders | `CooperativeOrderReadyForShipment` | Delivery | Listener de création de mission enregistré |
+| Orders | `ReadyForShipmentSuborderReader` | Delivery | Réconciliation des missions sans import direct du modèle Orders dans Delivery |
+| Orders | `ConfirmedCooperativeOrderInvoiceSnapshotReader` | Finance | Réconciliation des factures sans import direct des modèles Orders dans Finance |
 | Delivery | `OrderDeliveryStatusUpdater` | Orders | Mise à jour des statuts expédié/livré et historique |
 | Delivery | `DeliveryCodCollected` | Finance | Émission du reçu COD partiel, puis finalisation après décisions de sous-commandes |
 | Identity | rôles, permissions et compte connecté | Finance | Middleware de rôle/permission et filtrage par propriétaire/périmètre |
@@ -103,7 +107,7 @@ Les providers sont enregistrés dans `bootstrap/providers.php`.
 - `super_admin_root` : accès global.
 - `user` et transporteur : pas d'accès aux routes de factures back-office.
 
-Le contrôle d'accès est appliqué dans `FinanceDocumentController::scopeInvoices()` pour la liste, le détail et le PDF. Une facture hors périmètre renvoie 404 afin de ne pas révéler son existence.
+Les contrôleurs Sales utilisent désormais les contrats Cooperatives et Localization pour afficher les noms des coopératives et les adresses du checkout, plutôt que d'interroger directement leurs modèles.\n\nLe contrôle d'accès est appliqué dans `FinanceDocumentController::scopeInvoices()` pour la liste, le détail et le PDF. Une facture hors périmètre renvoie 404 afin de ne pas révéler son existence.
 
 La réconciliation des factures utilise désormais le contrat `Orders\Contracts\ConfirmedCooperativeOrderInvoiceSnapshotReader`. Orders construit le snapshot à partir de ses propres modèles ; Finance ne lit plus directement `CooperativeOrder` ou `OrderItem` et reste propriétaire de l'émission et de l'idempotence des factures.
 
