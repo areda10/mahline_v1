@@ -55,47 +55,84 @@
 </div>
 
 @if($isRoot && $suborder->order)
+@php
+    $globalCancellationAllowed = $suborder->order->cooperativeOrders->isNotEmpty()
+        && $suborder->order->cooperativeOrders->every(fn ($child) => !in_array($child->status, [
+            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::SHIPPED,
+            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::DELIVERED,
+        ], true));
+@endphp
 <div class="card">
-    <h2>Correction Root — commande principale</h2>
-    <p class="muted">Modification administrative du statut global. Le motif sera inscrit dans l’historique de la commande.</p>
-    <form method="POST" action="{{ route('root.backoffice.orders.cooperative.order-status', $suborder) }}" class="form-grid">
-        @csrf
-        @method('PATCH')
-        <label>Statut de la commande
-            <select name="status" required>
-                @foreach(\App\Domains\Orders\Enums\OrderStatus::cases() as $orderStatus)
-                    <option value="{{ $orderStatus->value }}" @selected($suborder->order->status === $orderStatus)>{{ ucfirst(str_replace('_', ' ', $orderStatus->value)) }}</option>
-                @endforeach
-            </select>
-        </label>
-        <label>Motif obligatoire
-            <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
-        </label>
-        <button class="button" type="submit">Modifier le statut principal</button>
-    </form>
+    <h2>Intervention Root — commande principale</h2>
+    <p class="muted">Le statut global est calculé automatiquement depuis les sous-commandes. Root peut uniquement demander une annulation globale lorsqu’aucune sous-commande n’est déjà prise en charge ou livrée.</p>
+    @if($globalCancellationAllowed)
+        <form method="POST" action="{{ route('root.backoffice.orders.cooperative.order-status', $suborder) }}" class="form-grid">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="status" value="{{ \\App\\Domains\\Orders\\Enums\\OrderStatus::CANCELLED->value }}">
+            <label>Motif obligatoire de l’annulation
+                <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
+            </label>
+            <button class="button button-danger" type="submit">Annuler toute la commande</button>
+        </form>
+    @else
+        <p class="muted">L’annulation globale est bloquée : une sous-commande est déjà en livraison ou livrée.</p>
+    @endif
 </div>
 <div class="card">
-    <h2>Correction Root — sous-commande</h2>
-    <p class="muted">Cette modification est historisée et le statut global de la commande sera recalculé à partir de ses sous-commandes. Vérifiez les effets sur les stocks et la livraison avant de valider.</p>
-    <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
-        @csrf
-        @method('PATCH')
-        <label>Statut de la sous-commande
-            <select name="status" required>
-                @foreach(\App\Domains\Orders\Enums\CooperativeOrderStatus::cases() as $suborderStatus)
-                    <option value="{{ $suborderStatus->value }}" @selected($suborder->status === $suborderStatus)>{{ ucfirst(str_replace('_', ' ', $suborderStatus->value)) }}</option>
-                @endforeach
-            </select>
-        </label>
-        <label>Motif obligatoire
-            <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
-        </label>
-        <label>Montant COD réellement encaissé (MAD) — obligatoire si le statut est « livrée »
-            <input type="number" name="collected_amount" min="0" step="0.01" value="{{ old('collected_amount') }}" placeholder="Ex. 250.00">
-        </label>
-        <p class="muted">Vérifiez d’abord la confirmation du transporteur. Le montant doit correspondre exactement au COD attendu. L’opération sera historisée et transmise à Finance.</p>
-        <button class="button button-danger" type="submit">Modifier le statut de la sous-commande</button>
-    </form>
+    <h2>Intervention Root — sous-commande</h2>
+    <p class="muted">Les actions passent par les services métier Orders, Delivery et Inventory. Les statuts ne peuvent pas être forcés arbitrairement.</p>
+    @if($suborder->status === \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::CONFIRMED)
+        <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="status" value="{{ \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::PREPARING->value }}">
+            <label>Motif de démarrage de préparation
+                <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
+            </label>
+            <button class="button" type="submit">Commencer la préparation</button>
+        </form>
+    @elseif($suborder->status === \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::PREPARING)
+        <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="status" value="{{ \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT->value }}">
+            <label>Motif de validation de préparation
+                <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
+            </label>
+            <button class="button" type="submit">Marquer comme prête à l’envoi</button>
+        </form>
+    @elseif($suborder->status === \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT)
+        <p class="muted">Confirmez la livraison uniquement après vérification auprès du transporteur et saisissez le montant COD réellement encaissé.</p>
+        <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="status" value="{{ \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::DELIVERED->value }}">
+            <label>Montant COD réellement encaissé (MAD)
+                <input type="number" name="collected_amount" min="0" step="0.01" required value="{{ old('collected_amount') }}" placeholder="Ex. 250.00">
+            </label>
+            <label>Confirmation du transporteur et motif obligatoire
+                <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
+            </label>
+            <button class="button" type="submit">Confirmer la livraison et l’encaissement</button>
+        </form>
+    @endif
+    @if(in_array($suborder->status, [
+        \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::AWAITING_COOPERATIVE,
+        \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::CONFIRMED,
+        \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::PREPARING,
+        \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::READY_FOR_SHIPMENT,
+    ], true))
+        <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="status" value="{{ \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::CANCELLED->value }}">
+            <label>Motif obligatoire de l’annulation
+                <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
+            </label>
+            <button class="button button-danger" type="submit">Annuler cette sous-commande</button>
+        </form>
+    @endif
 </div>
 @endif
 
