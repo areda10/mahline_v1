@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Changer le mot de passe — MAHLINE</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('layouts.partials.responsive-ui')
 </head>
 <body class="auth-page">
 <main class="auth-shell">
