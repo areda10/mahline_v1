@@ -11,7 +11,7 @@
         .header { border-bottom: 2px solid #26364a; padding-bottom: 16px; margin-bottom: 20px; }
         .meta { width: 100%; margin: 18px 0; }
         .meta td { vertical-align: top; width: 50%; padding: 4px 0; }
-        table.items { width: 100%; border-collapse: collapse; margin-top: 18px; }
+        table.items { width: 100%; border-collapse: collapse; margin-top: 18px; }\n        .items thead { display: table-header-group; }\n        .items tr { page-break-inside: avoid; }\n        .totals { page-break-inside: avoid; }
         .items th { background: #eef2f6; text-align: left; }
         .items th, .items td { border-bottom: 1px solid #d9e0e8; padding: 9px 7px; }
         .num { text-align: right; }
