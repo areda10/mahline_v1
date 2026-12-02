@@ -3,11 +3,57 @@
 @section('title', 'Factures')
 
 @section('content')
+@push('styles')
+<style>
+.invoice-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.invoice-filter-grid label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.invoice-filter-actions{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.invoice-filter-actions .button{min-height:42px}
+@media(max-width:680px){.invoice-filter-actions{display:grid;grid-template-columns:1fr}.invoice-filter-actions .button{width:100%;text-align:center}}
+</style>
+@endpush
 <div class="page-header">
     <div>
         <h1>{{ request()->routeIs('customer.*') ? 'Mes factures' : 'Factures' }}</h1>
         <p class="muted">Retrouvez les factures, leurs commandes et les montants correspondants.</p>
     </div>
+</div>
+
+<div class="card">
+    <form method="GET" action="{{ url()->current() }}" class="form-grid invoice-filter-grid">
+        <label>
+            Recherche facture / commande
+            <input type="search" name="q" value="{{ request('q') }}" maxlength="120" placeholder="N° facture ou référence commande">
+        </label>
+        <label>
+            Coopérative
+            <input type="search" name="cooperative" value="{{ request('cooperative') }}" maxlength="120" placeholder="Nom de la coopérative">
+        </label>
+        <label>
+            Statut
+            <input type="search" name="status" value="{{ request('status') }}" maxlength="40" placeholder="Ex. issued">
+        </label>
+        <label>
+            Émise à partir du
+            <input type="date" name="issued_from" value="{{ request('issued_from') }}">
+        </label>
+        <label>
+            Émise jusqu'au
+            <input type="date" name="issued_to" value="{{ request('issued_to') }}">
+        </label>
+        <label>
+            Montant TTC min. (MAD)
+            <input type="number" name="amount_min" min="0" step="0.01" inputmode="decimal" value="{{ request('amount_min') }}" placeholder="0.00">
+        </label>
+        <label>
+            Montant TTC max. (MAD)
+            <input type="number" name="amount_max" min="0" step="0.01" inputmode="decimal" value="{{ request('amount_max') }}" placeholder="—">
+        </label>
+        <div class="actions invoice-filter-actions">
+            <button class="button" type="submit">Appliquer les filtres</button>
+            <a class="button button-secondary" href="{{ url()->current() }}">Tout effacer</a>
+        </div>
+    </form>
 </div>
 
 <div class="card">
@@ -53,7 +99,7 @@
 
     @if($invoices->hasPages())
         <div class="pagination-wrap">
-            {{ $invoices->links() }}
+            {{ $invoices->withQueryString()->links() }}
         </div>
     @endif
 </div>
