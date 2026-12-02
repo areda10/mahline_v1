@@ -66,8 +66,8 @@ final class ProductStorefrontTest extends TestCase
         $response->assertOk()
             ->assertSee('data-add-cart', false)
             ->assertSee('data-product-id="'.$product->getKey().'"', false)
-            ->assertSee(route('sales.cart.show'), false)
-            ->assertSee(route('sales.cart.items.store'), false)
+            ->assertSee(route('sales.cart.show', [], false), false)
+            ->assertSee(route('sales.cart.items.store', [], false), false)
             ->assertSee('Produit ajouté à votre panier.', false);
     }
 
