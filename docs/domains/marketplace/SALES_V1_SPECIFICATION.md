@@ -779,3 +779,17 @@ Lorsqu'un Customer ajoute une adresse depuis le formulaire intégré au checkout
 ## État du code au 2 décembre 2026
 
 La spécification reste la référence des règles métier, mais plusieurs parcours sont maintenant implémentés : boutique/panier/checkout, création de sous-commandes, réservations Inventory à la confirmation, préparation, missions Delivery, livraison COD exacte, factures et reçus COD. Cette liste ne transforme pas les éléments encore ouverts de la spécification en fonctionnalités livrées. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md` pour l'état du code et les limites.
+
+
+## 19. Synchronisation finale — 2 décembre 2026
+
+Cette section prévaut sur les constats antérieurs de la section 17 qui indiquaient encore que la modification des données personnelles Customer dépendait de champs d'adresse obligatoires.
+
+- Le profil personnel Customer est désormais découplé du carnet d'adresses : modifier les informations personnelles ne doit pas exiger de modifier/saisir une adresse.
+- Le carnet d'adresses conserve ses formulaires indépendants, avec modification individuelle d'une adresse secondaire.
+- Au checkout, l'adresse nouvellement créée est sélectionnée explicitement dans le formulaire après rafraîchissement de l'aperçu ; l'adresse principale existante n'est pas remplacée implicitement.
+- Les deux parcours commerciaux V1 sont pris en charge : achat direct depuis une fiche produit et panier multi-articles/multi-coopératives suivi du checkout.
+- Le checkout présente les frais de livraison par sous-commande coopérative, le total articles, le total livraison et le total à payer ; le tarif initial validé est 40 MAD par expédition coopérative.
+- Les statuts et opérations après checkout appartiennent à Orders, Inventory, Delivery et Finance ; Sales ne doit pas modifier directement leurs tables ni leurs statuts.
+
+Les tests ciblés CustomerProfile, AddressService/Policy et SalesCustomerCheckoutFlows doivent être rejoués localement après synchronisation. Les résultats verts historiques ne certifient pas la suite complète actuelle. Voir docs/IMPLEMENTATION_STATUS_2026-12-02.md.
