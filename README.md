@@ -1,14 +1,14 @@
-# MAHLINE Framework
+# MAHLINE — Plateforme coopérative et marketplace
 
-> Documentation officielle du framework **MAHLINE**
+> Documentation du projet **MAHLINE V7.0** — monolithe modulaire Laravel 13 en cours de développement.
 
 ---
 
 # Présentation
 
-MAHLINE est un framework métier construit sur **Laravel 13** destiné au développement d'une plateforme de marketplace moderne, modulaire et évolutive.
+MAHLINE est une plateforme SaaS de gestion des coopératives et une marketplace publique construite sur **Laravel 13**. Le projet adopte un monolithe modulaire : chaque domaine possède ses responsabilités métier, ses modèles, ses migrations, ses services, ses contrats et ses tests.
 
-Son objectif est de fournir une architecture robuste permettant de développer rapidement des applications métier tout en garantissant :
+Les objectifs sont :
 
 * une architecture claire ;
 * une forte maintenabilité ;
@@ -71,9 +71,12 @@ Domains/
 ├── Inventory
 ├── Sales
 ├── Finance
-├── Communication
-├── Audit
-└── CMS
+├── Orders
+├── Delivery
+├── Finance
+├── Media
+├── Notifications
+└── Audit
 ```
 
 Chaque domaine est autonome et respecte les conventions du framework.
@@ -191,35 +194,32 @@ Aucun composant n'est considéré comme terminé tant que ces six étapes ne son
 
 ---
 
-# État du projet
+## État réel du projet
 
-## Foundation
+Le développement fonctionnel est en cours sur `feature/Marketplace`. Les domaines sont à des niveaux de maturité différents ; aucun statut global « terminé » n'est déduit de la seule présence d'un dossier ou d'une spécification.
 
-✅ Terminée
+### Fonctionnalités Marketplace déjà présentes
 
-## Shared
+- Boutique publique, catalogue, produits/variantes, panier et checkout client.
+- Commandes parent et sous-commandes par coopérative, décisions coopératives et suivi de préparation.
+- Livraison V1 par une société globale : missions, picking, confirmation de livraison et contrôle du COD exact.
+- Finance : facture immuable par sous-commande, numérotation annuelle par coopérative, reçus COD partiels/final, consultation client/back-office, PDF A4 des factures et email avec PDF joint mis en file à l'émission.
+- Espaces et permissions par rôle, sessions d'authentification et notifications intégrées aux parcours déjà réalisés.
 
-🔄 À développer
+### Travaux encore ouverts connus
 
-## Domains
+- Finance : PDF des reçus, archivage Media, suivi SMTP/rebonds et renvoi, contrats, commissions, transferts, reversements, remboursements, ledger et rapprochements ; arbitrage fiscal HT/TTC et arrondis.
+- Delivery : preuves photographiques, retours, litiges et gestion complète des incidents.
+- Les autres écarts et statuts sont détaillés dans les spécifications propres à chaque domaine.
 
-🔄 En préparation
+### Documents de référence
 
----
+- `docs/domains/marketplace/FINANCE_V1_SPECIFICATION.md`
+- `docs/domains/marketplace/DELIVERY_V1_SPECIFICATION.md`
+- `docs/domains/marketplace/ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md`
+- `docs/roadmap/FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md`
 
-# Feuille de route
-
-Les prochains domaines seront développés dans l'ordre suivant :
-
-1. Identity
-2. Localization
-3. Catalog
-4. Inventory
-5. Sales
-6. Finance
-7. Communication
-8. Audit
-9. CMS
+Un test ajouté n'est pas considéré comme validé tant qu'il n'a pas été exécuté dans l'environnement de développement.
 
 ---
 
@@ -233,6 +233,4 @@ Tous les développements doivent respecter les conventions et l'architecture dé
 
 # Version
 
-**MAHLINE Framework V1.0**
-
-Statut : **Foundation officiellement gelée**
+**MAHLINE V7.0 — Architecture gelée, implémentation progressive**
