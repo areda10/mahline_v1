@@ -42,9 +42,16 @@ final class InventoryWorkspaceController
             ->all();
 
         $actor = $actors->forUserId($actorId);
-        $isRoot = $actor->hasRole('super_admin_root');
-        $rootCooperatives = $isRoot
-            ? Cooperative::query()->where('status', CooperativeStatus::ACTIVE)->orderBy('name')->get(['id', 'name'])
+        $canSelectCooperative = $actor->hasAnyRole(['super_admin_root', 'super_admin']);
+        $assignedCooperativeIds = $actor->hasRole('super_admin')
+            ? $request->user()->cooperatives()->pluck('cooperatives.id')->map(static fn ($id): string => (string) $id)->all()
+            : [];
+        $rootCooperatives = $canSelectCooperative
+            ? Cooperative::query()
+                ->visibleTo($request->user(), $assignedCooperativeIds)
+                ->where('status', CooperativeStatus::ACTIVE)
+                ->orderBy('name')
+                ->get(['id', 'name'])
             : collect();
         $inventoryOptionsByCooperative = $rootCooperatives->mapWithKeys(
             fn (Cooperative $cooperative): array => [
