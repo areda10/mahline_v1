@@ -17,6 +17,7 @@
         a{color:#176b57}
         @media(max-width:620px){main{margin:16px;padding:22px}}
     </style>
+    @include('layouts.partials.responsive-ui')
 </head>
 <body>
 <main>
