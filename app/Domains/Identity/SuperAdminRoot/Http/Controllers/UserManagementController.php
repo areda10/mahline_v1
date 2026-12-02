@@ -441,7 +441,9 @@ final class UserManagementController
 
         return redirect()
             ->to($destination)
-            ->with('success', 'Le compte a été restauré en attente. Choisissez ensuite l’une des deux méthodes d’activation. Les anciens accès restent révoqués.');
+            ->with('success', $isCustomer
+                ? 'Le compte client a été restauré au statut inactif. Le Root peut le réactiver explicitement ; les anciens accès restent révoqués.'
+                : 'Le compte a été restauré en attente. Choisissez ensuite l’une des deux méthodes d’activation. Les anciens accès restent révoqués.');
     }
 
     public function destroy(Request $request, User $user, UserManagementService $service): RedirectResponse
