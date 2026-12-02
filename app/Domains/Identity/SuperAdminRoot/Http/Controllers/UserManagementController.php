@@ -400,13 +400,17 @@ final class UserManagementController
         UserManagementService $userManagementService,
     ): RedirectResponse {
         $this->authorizeRoot($request);
+        $isCustomer = $user->roles()->where('roles.slug', 'customer')->exists();
+        $destination = $isCustomer
+            ? route('root.backoffice.users.index')
+            : route('root.backoffice.users.show', $user);
         Gate::authorize('archive', $user);
 
         try {
             $userManagementService->archiveUser($request->user(), $user);
         } catch (\DomainException) {
             return redirect()
-                ->route('root.backoffice.users.show', $user)
+                ->to($destination)
                 ->with('error', 'Le compte ne peut plus être archivé : son état a changé ou cette action n’est plus autorisée.');
         }
 
@@ -421,13 +425,17 @@ final class UserManagementController
         UserManagementService $userManagementService,
     ): RedirectResponse {
         $this->authorizeRoot($request);
+        $isCustomer = $user->roles()->where('roles.slug', 'customer')->exists();
+        $destination = $isCustomer
+            ? route('root.backoffice.users.index')
+            : route('root.backoffice.users.show', $user);
         Gate::authorize('restore', $user);
 
         try {
             $userManagementService->restoreArchivedUser($request->user(), $user);
         } catch (\DomainException $exception) {
             return redirect()
-                ->route('root.backoffice.users.show', $user)
+                ->to($destination)
                 ->with('error', $exception->getMessage());
         }
 
