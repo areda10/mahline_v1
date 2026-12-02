@@ -11,7 +11,6 @@
             <a class="button button-secondary" href="{{ route('root.backoffice.users.index') }}">Gérer les utilisateurs</a>
             <a class="button button-secondary" href="{{ route('root.backoffice.categories.index') }}">Catégories globales</a>
             <a class="button button-secondary" href="{{ route('backoffice.inventory.index') }}">Inventaire</a>
-            <a class="button button-secondary" href="{{ route('notifications.index') }}">Notifications</a>
             <a class="button button-secondary" href="{{ route('root.backoffice.security.authentication-lockouts.index') }}">Sécurité des accès</a>
         </div>
     </div>
