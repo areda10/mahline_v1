@@ -20,12 +20,15 @@
         a:hover { text-decoration: underline; }
 
         .topbar {
+            position: relative;
             background: #153d34;
             color: #fff;
             padding: 16px 24px;
         }
 
         .topbar a { color: #fff; }
+        .topbar-notification { position:absolute; top:12px; right:24px; margin:0; }
+        @media(max-width:600px){.topbar-notification{top:10px;right:12px}.topbar .brand{padding-right:54px}}
         .brand { font-size: 22px; font-weight: bold; }
         .container { max-width: 1200px; margin: 28px auto; padding: 0 20px; }
         .nav { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; }
@@ -187,7 +190,7 @@
 
     @auth
         @if(!auth()->user()->hasRole('delivery_carrier'))
-            <div style="display:flex;justify-content:flex-end;margin-top:10px">@include('notifications._bell')</div>
+            <div class="topbar-notification">@include('notifications._bell')</div>
         @endif
         @php($currentUser = auth()->user())
 
@@ -222,7 +225,7 @@
             @endcan
 
             @if(!$currentUser->hasRole('delivery_carrier'))
-            <a href="{{ route('notifications.index') }}">Notifications</a>
+            
             @if($currentUser->hasAnyRole(['cooperative_admin', 'user']))
                 <a class="profile-nav-link" href="{{ route('backoffice.profile.edit') }}">
                     @if($currentUser->profileImage)
