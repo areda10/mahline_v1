@@ -7,6 +7,7 @@ namespace App\Domains\Delivery\Services;
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Models\DeliveryShipmentEvent;
+use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -80,6 +81,62 @@ final class DeliveryMissionService
 
             $this->orderStatusUpdater->markDelivered((string) $locked->cooperative_order_id, $actorUserId);
 
+            return $locked->refresh();
+        }, 3);
+    }
+
+    public function markDeliveredByRoot(DeliveryMission $mission, User $root, string $collectedAmount, string $reason): DeliveryMission
+    {
+        abort_unless($root->hasRole('super_admin_root'), 403);
+        $reason = trim($reason);
+        if (mb_strlen($reason) < 3) {
+            throw ValidationException::withMessages(['reason' => ['Le motif de confirmation Root est obligatoire (3 caractères minimum).']]);
+        }
+
+        return DB::transaction(function () use ($mission, $root, $collectedAmount, $reason): DeliveryMission {
+            $locked = DeliveryMission::query()->whereKey($mission->getKey())->lockForUpdate()->firstOrFail();
+            $expected = $this->amountInMinorUnits((string) $locked->cod_expected_amount);
+            $collected = $this->amountInMinorUnits($collectedAmount);
+            if ($collected !== $expected) {
+                throw ValidationException::withMessages([
+                    'collected_amount' => ['Le montant saisi doit être exactement égal au COD attendu ('.$this->formatMinorUnits($expected).' MAD).'],
+                ]);
+            }
+
+            if ($locked->status === 'delivered') {
+                if ($this->amountInMinorUnits((string) $locked->cod_collected_amount) !== $collected) {
+                    throw ValidationException::withMessages(['collected_amount' => ['Cette mission est déjà livrée avec un montant COD définitif.']]);
+                }
+                return $locked->refresh();
+            }
+
+            if (! in_array($locked->status, ['awaiting_pickup', 'picking'], true)) {
+                throw ValidationException::withMessages(['mission' => ['La mission ne permet pas une confirmation de livraison dans son état actuel.']]);
+            }
+
+            $locked->forceFill([
+                'status' => 'delivered',
+                'cod_collected_amount' => $this->formatMinorUnits($collected),
+                'picked_at' => $locked->picked_at ?? now(),
+                'delivered_at' => now(),
+            ])->save();
+
+            DeliveryShipmentEvent::query()->create([
+                'delivery_mission_id' => (string) $locked->getKey(),
+                'event_type' => 'delivered',
+                'actor_user_id' => (string) $root->getKey(),
+                'metadata' => [
+                    'reported_by_root' => true,
+                    'carrier_confirmation' => true,
+                    'root_reason' => $reason,
+                    'cod_expected_amount' => $this->formatMinorUnits($expected),
+                    'cod_collected_amount' => $this->formatMinorUnits($collected),
+                    'currency' => 'MAD',
+                ],
+                'occurred_at' => now(),
+            ]);
+
+            $this->orderStatusUpdater->markDeliveredByRoot((string) $locked->cooperative_order_id, $root, $reason);
             return $locked->refresh();
         }, 3);
     }
