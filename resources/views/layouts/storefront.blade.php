@@ -152,6 +152,7 @@
     </style>
 
     @stack('styles')
+    @include('layouts.partials.responsive-ui')
 </head>
 <body class="shop-page">
 <header class="shop-topbar">
