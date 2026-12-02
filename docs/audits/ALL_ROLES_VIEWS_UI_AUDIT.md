@@ -91,6 +91,7 @@ Le flux de création et d'invitation est désormais câblé de bout en bout :
 - `super_admin_root` conserve la création globale, y compris des comptes `super_admin`, `cooperative_admin` et `user`.
 - `super_admin` reçoit `users.create` et `users.invite`, peut créer des comptes `cooperative_admin` et `user`, et envoyer/renvoyer leurs invitations uniquement dans ses coopératives affectées.
 - La liste des coopératives du formulaire est limitée par `Cooperative::visibleTo()`.
+- La liste `backoffice.users.index` affiche l'action « Créer un utilisateur » uniquement lorsque la Policy `create` l'autorise.
 - `CreateUserRequest` valide l'affectation dans `super_admin_cooperative`; `UserManagementService` répète le contrôle dans la transaction avant la création, en verrouillant l'affectation.
 - `cooperative_admin` ne peut ni créer ni inviter, même si une permission lui est attribuée manuellement.
 - Un nouveau compte reste obligatoirement `pending`; l'invitation d'activation est envoyée par le service dédié.
