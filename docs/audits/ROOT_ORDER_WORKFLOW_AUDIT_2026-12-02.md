@@ -59,6 +59,16 @@ Aucun accès direct au modèle Inventory depuis le domaine Delivery n'a été aj
 
 Ces tests couvrent les transitions Root, les événements Delivery, la libération/consommation du stock, le contrôle COD exact, l'idempotence et la finalisation Finance après annulation.
 
+
+### Décision Root immédiate ou à H+24
+
+- Le Root peut désormais confirmer ou refuser toute sous-commande encore au statut `AWAITING_COOPERATIVE`, sans attendre H+24.
+- H+24 reste le seuil d'escalade et de notification ; il n'est plus une condition d'autorisation pour Root.
+- La décision Root exige toujours un motif et passe par `CooperativeOrderResponseService::decideOnBehalf` : confirmation = réservation Inventory + événements/notifications habituels ; refus = motif, historique et agrégation Orders.
+- Le menu Root expose maintenant un accès direct « Commandes à valider » filtré sur les sous-commandes en attente.
+- La page de détail présente les actions Root de confirmation/refus dès qu'une sous-commande est en attente, que l'on soit avant ou après H+24.
+- Le test qui interdisait la décision Root avant H+24 a été inversé pour vérifier qu'une décision anticipée est acceptée. Le test H+24 reste en place pour vérifier que l'intervention reste possible après l'escalade.
+
 ## Vérification locale requise
 
 Les fichiers et relations ont été relus après les modifications via la branche GitHub. L'exécution de PHP/PHPUnit sur l'environnement Laragon de l'utilisateur n'est pas disponible depuis cette session ; **aucun test n'est déclaré passé ici**.
