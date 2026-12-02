@@ -1010,3 +1010,26 @@ La migration dédiée est 2026_11_10_000001_add_emergency_lock_fields_to_users_t
 ## 47. Restoration and credential non-reactivation
 
 Restoring an archived account returns it to `pending`, clears email verification and does not restore prior invitations, Web sessions or API tokens. Restoring a soft-deleted account follows the same pending/unverified state. Both restoration paths defensively revoke any session or token that is still marked active using reason `user_restored`; the operation is transactional and audited. The account must complete a fresh activation flow and reconnect. Previously revoked credentials remain revoked.
+
+## 48. Réactivation d'un compte client inactif par le root
+
+Le rôle `super_admin_root` est le seul autorisé à effectuer la transition :
+
+```text
+customer: inactive → active
+```
+
+Cette action est distincte du parcours « Activer + valider email » utilisé pour les comptes qui doivent encore vérifier leur adresse ou recevoir un mot de passe temporaire.
+
+Règles de la réactivation simple d'un client :
+
+- le compte cible doit posséder exclusivement le rôle opérationnel actif `customer` ;
+- le statut source doit être exactement `inactive` ;
+- le statut devient `active` ;
+- le mot de passe et la vérification email existants sont conservés ;
+- aucune session Web ni aucun jeton API antérieur n'est restauré ;
+- les anciennes sessions et les anciens jetons sont révoqués défensivement ;
+- une nouvelle authentification du client reste obligatoire ;
+- l'opération est enregistrée dans Audit sous `identity.customer.reactivated_by_root`.
+
+Cette permission ne donne pas à `super_admin`, `cooperative_admin` ou `user` le droit de réactiver un compte client. Elle ne permet pas non plus de réactiver directement un client suspendu ou archivé.
