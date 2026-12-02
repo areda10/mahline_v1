@@ -13,6 +13,7 @@ use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
+use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderItem;
 use App\Domains\Products\Models\Product;
 use Illuminate\Database\Eloquent\Model;
@@ -37,7 +38,7 @@ final class DashboardController
                 )->count(),
             ]);
 
-        // Count the parent order records directly: one customer order remains one,
+        // Count parent order records directly: one customer order remains one,
         // even when it is split into several cooperative suborders.
         $ordersTotal = Order::query()->count();
         $subordersTotal = CooperativeOrder::query()->count();
@@ -178,13 +179,13 @@ final class DashboardController
 
     /**
      * @param  class-string<Model>  $model
-     * @param  array<int, \BackedEnum>  $statuses
+     * @param  array<int, \\BackedEnum>  $statuses
      * @return Collection<string, int>
      */
     private function countByStatus(string $model, array $statuses): Collection
     {
         return collect($statuses)->mapWithKeys(
-            fn (\BackedEnum $status): array => [
+            fn (\\BackedEnum $status): array => [
                 (string) $status->value => $model::query()
                     ->where('status', $status->value)
                     ->count(),
