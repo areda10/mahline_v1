@@ -74,7 +74,7 @@ Le champ de recherche de `customer/orders/index.blade.php` dispose maintenant d'
 - `finance/receipts/index.blade.php` et `finance/receipts/show.blade.php`
 - les layouts et tableaux de bord des rôles.
 
-La page détail facture a été réorganisée en résumé lisible, tableau des lignes, retour à la liste et action PDF. Le layout Root est sélectionné pour `super_admin_root` et le lien « Factures » a été ajouté à sa navigation. Les variantes et la devise sont visibles dans le détail et le PDF.
+Le snapshot de facturation inclut l'adresse e-mail client ; le listener Finance utilise cette donnée d'événement plutôt que de requêter directement le modèle Identity.\n\nLa page détail facture a été réorganisée en résumé lisible, tableau des lignes, retour à la liste et action PDF. Le layout Root est sélectionné pour `super_admin_root` et le lien « Factures » a été ajouté à sa navigation. Les variantes et la devise sont visibles dans le détail et le PDF.
 
 ## 3. Liaisons entre domaines vérifiées
 
@@ -91,7 +91,7 @@ Les providers sont enregistrés dans `bootstrap/providers.php`.
 | Sales | `CustomerCheckoutAddressListReader` | Localization | Liste des adresses client disponibles au checkout |
 | Orders | `InventoryReservationManager` | Inventory | Réservation appelée avant confirmation définitive |
 | Inventory | `InventoryDomainEvent` | Orders | Listener `HandleInventoryDomainEvent` enregistré |
-| Orders | `CooperativeOrderConfirmedForInvoicing` | Finance | Événement après confirmation et réservation ; Finance émet la facture et programme l'e-mail |
+| Orders | `CooperativeOrderConfirmedForInvoicing` | Finance | Événement après confirmation et réservation ; Finance émet la facture et programme l'e-mail à partir de l'adresse client incluse dans le snapshot Orders |
 | Orders | `CooperativeOrderReadyForShipment` | Delivery | Listener de création de mission enregistré |
 | Orders | `ReadyForShipmentSuborderReader` | Delivery | Réconciliation des missions sans import direct du modèle Orders dans Delivery |
 | Orders | `ConfirmedCooperativeOrderInvoiceSnapshotReader` | Finance | Réconciliation des factures sans import direct des modèles Orders dans Finance |
