@@ -231,10 +231,24 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
         }
 
         $this->assertActorIsActive($actor);
-        $this->assertSuperAdminRoot($actor);
+
+        if (! $actor->hasPermission('users.create')) {
+            throw new DomainException('The actor does not have permission to create users.');
+        }
 
         if ($roleSlug === self::ROLE_SUPER_ADMIN_ROOT) {
             throw new DomainException('The super admin root role cannot be assigned through user management.');
+        }
+
+        $isRoot = $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT);
+        $isSuperAdmin = $actor->hasRole(self::ROLE_SUPER_ADMIN);
+
+        if (! $isRoot && ! $isSuperAdmin) {
+            throw new DomainException('Only the super admin root or a super admin can create users.');
+        }
+
+        if (! $isRoot && ! in_array($roleSlug, [self::ROLE_COOPERATIVE_ADMIN, self::ROLE_USER], true)) {
+            throw new DomainException('A super admin can create only cooperative administrators or users.');
         }
 
         $role = $this->findRole($roleSlug);
@@ -252,10 +266,26 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             $actor,
             $roleSlug,
             $initialStatus,
+            $isRoot,
+            $isSuperAdmin,
         ): User {
             if ($roleSlug !== self::ROLE_SUPER_ADMIN) {
-                if (! $this->cooperatives->lockNotDeleted((string) $attributes['cooperative_id'])) {
+                $cooperativeId = (string) $attributes['cooperative_id'];
+
+                if (! $this->cooperatives->lockNotDeleted($cooperativeId)) {
                     throw new DomainException('The cooperative does not exist or is no longer available.');
+                }
+
+                if ($isSuperAdmin) {
+                    $assignment = SuperAdminCooperative::query()
+                        ->where('super_admin_id', $actor->getKey())
+                        ->where('cooperative_id', $cooperativeId)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($assignment === null) {
+                        throw new DomainException('The super admin cannot create users outside its assigned cooperative scope.');
+                    }
                 }
             }
 
