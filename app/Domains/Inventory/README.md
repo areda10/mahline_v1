@@ -66,3 +66,9 @@ Une fonction ne sera déclarée terminée qu'après inspection du code, tests r�
 
 
 > **Registre d'implémentation courant (2 décembre 2026) :** consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../../docs/IMPLEMENTATION_STATUS_2026-12-02.md) pour l'état consolidé du code, les limites V1/V2 et les validations restantes. Les spécifications historiques restent des décisions/contrats et ne valent pas preuve d'implémentation.
+
+
+
+## Rectification du statut — 2 décembre 2026
+
+Le statut initial « socle et intégrations en cours de vérification » doit être lu comme un constat antérieur. Le socle Inventory est maintenant raccordé au cycle Orders : réservation atomique à la confirmation, consommation lors de la livraison et libération sur annulation éligible. La clôture reste conditionnée aux tests locaux MySQL/concurrence, suite complète et Pint. Le tracker est la référence de détail ; ne pas reprendre les états d'absence des sections initiales comme état courant.
