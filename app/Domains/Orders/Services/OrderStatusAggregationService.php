@@ -104,6 +104,7 @@ final class OrderStatusAggregationService
 
         $executable = $statuses->reject(static fn (string $status): bool => in_array($status, [
             CooperativeOrderStatus::REFUSED->value,
+            CooperativeOrderStatus::EXPIRED->value,
             CooperativeOrderStatus::CANCELLED->value,
         ], true));
 
