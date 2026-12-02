@@ -32,6 +32,7 @@ final class InvoiceReconciliationService
                     }
 
                     $items = $suborder->items
+                        ->filter(static fn (OrderItem $item): bool => $item->status->value === 'active')
                         ->map(static function (OrderItem $item): array {
                             return [
                                 'product' => is_array($item->product_snapshot) ? $item->product_snapshot : [],
