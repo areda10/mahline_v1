@@ -1317,3 +1317,10 @@ Aucune fonction Inventory ne doit être considérée comme réalisée sur la seu
 - Le domaine Delivery est absent de `app/Domains` et ne possède aucun provider, modèle, migration, route, Policy ou middleware dans le code inspecté.
 - Les points bloquants et la matrice des dépendances sont détaillés dans la spécification et dans `docs/architecture/DOMAIN_DEPENDENCY_AUDIT.md`.
 - **Statut :** conception initiale, non gelée, aucun code Delivery créé, aucun test exécuté.
+
+
+## Mise à jour de l'état réel — 2 décembre 2026
+
+Le développement Marketplace a progressé au-delà de l'inventaire initial de cette feuille de route. Sales, Orders, Inventory, Delivery et Finance possèdent maintenant des implémentations et des intégrations V1 substantielles : checkout, sous-commandes, réservations, fulfillment, missions, livraison COD, factures et reçus. Root dispose de workflows administratifs encadrés. Les espaces de rôles partagent désormais un socle CSS responsive.
+
+Ne pas réutiliser les anciens statuts de ce document comme preuve de l'état actuel sans les comparer au code. Le registre à jour est `docs/IMPLEMENTATION_STATUS_2026-12-02.md`. Les spécifications et ADR restent normatifs ; les tests non exécutés ne sont pas déclarés validés.
