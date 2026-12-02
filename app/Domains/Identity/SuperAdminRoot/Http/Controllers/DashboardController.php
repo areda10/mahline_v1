@@ -145,6 +145,7 @@ final class DashboardController
                     'name' => (string) ($snapshot['product_name'] ?? 'Article sans nom'),
                     'variant' => $snapshot['variant_label'] ?? null,
                     'unit' => (string) ($snapshot['unit_label'] ?? $snapshot['unit'] ?? $items->first()->unit),
+                    'unit_code' => (string) ($snapshot['unit'] ?? $items->first()->unit),
                     'quantity' => $quantity,
                     'orders' => $items->count(),
                 ];
