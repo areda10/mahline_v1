@@ -196,6 +196,9 @@ Aucun composant n'est considéré comme terminé tant que ces six étapes ne son
 
 ## État réel du projet
 
+**Registre détaillé à jour :** [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](docs/IMPLEMENTATION_STATUS_2026-12-02.md). Il distingue code présent, écarts V1/V2 et validations locales non exécutées.
+
+
 **Registre détaillé à jour :** [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](docs/IMPLEMENTATION_STATUS_2026-12-02.md). Il distingue le code présent, les écarts et les validations locales non encore exécutées.
 
 
