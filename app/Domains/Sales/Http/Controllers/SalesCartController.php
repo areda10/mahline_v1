@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domains\Sales\Http\Controllers;
 
-use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Cooperatives\Contracts\CooperativeNameReader;
 use App\Domains\Identity\Users\Models\User;
-use App\Domains\Localization\Models\Address;
+use App\Domains\Localization\Contracts\CustomerCheckoutAddressListReader;
 use App\Domains\Sales\Contracts\SalesCartManager;
 use App\Domains\Sales\Exceptions\SalesCartVersionConflict;
 use App\Domains\Sales\Models\SalesCart;
@@ -27,6 +27,8 @@ final class SalesCartController
     public function __construct(
         private readonly SalesCartManager $carts,
         private readonly SalesCheckoutService $checkout,
+        private readonly CooperativeNameReader $cooperativeNames,
+        private readonly CustomerCheckoutAddressListReader $checkoutAddresses,
     ) {}
 
     public function show(Request $request): JsonResponse
@@ -228,9 +230,7 @@ final class SalesCartController
             ->unique()
             ->values()
             ->all();
-        $cooperativeNames = Cooperative::query()
-            ->whereIn('id', $cooperativeIds)
-            ->pluck('name', 'id');
+        $cooperativeNames = $this->cooperativeNames->namesFor($cooperativeIds);
 
         foreach (['groups', 'excluded_groups'] as $groupKey) {
             $preview[$groupKey] = array_map(static function (array $group) use ($cooperativeNames): array {
@@ -240,25 +240,7 @@ final class SalesCartController
             }, $preview[$groupKey] ?? []);
         }
 
-        $addresses = Address::query()
-            ->with('country')
-            ->where('user_id', (string) $user->getKey())
-            ->whereNull('cooperative_id')
-            ->whereHas('country', static fn ($query) => $query->where('is_active', true))
-            ->orderByDesc('is_primary')
-            ->orderBy('created_at')
-            ->get()
-            ->map(static fn (Address $address): array => [
-                'id' => (string) $address->getKey(),
-                'label' => trim(implode(', ', array_filter([
-                    $address->number,
-                    $address->street,
-                    $address->city,
-                    $address->region,
-                    $address->country?->name,
-                ]))),
-                'is_primary' => (bool) $address->is_primary,
-            ])->values();
+        $addresses = $this->checkoutAddresses->listForCustomer((string) $user->getKey());
 
         return response()->json(['data' => $preview + ['addresses' => $addresses]]);
     }
@@ -360,9 +342,9 @@ final class SalesCartController
 
     private function cartResponse(SalesCart $cart): JsonResponse
     {
-        $cooperativeNames = Cooperative::query()
-            ->whereIn('id', $cart->activeItems->pluck('cooperative_id')->unique())
-            ->pluck('name', 'id');
+        $cooperativeNames = $this->cooperativeNames->namesFor(
+            $cart->activeItems->pluck('cooperative_id')->map(static fn ($id): string => (string) $id)->unique()->values()->all(),
+        );
 
         return response()->json([
             'data' => [
