@@ -12,6 +12,7 @@ use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
+use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderItem;
@@ -183,6 +184,27 @@ final class DashboardController
             ->selectRaw('status, COUNT(*) as aggregate')
             ->groupBy('status')
             ->pluck('aggregate', 'status');
+        $parentStatusLabels = [
+            OrderStatus::AWAITING_COOPERATIVES->value => 'Attente des coopératives',
+            OrderStatus::PARTIALLY_CONFIRMED->value => 'Partiellement confirmée',
+            OrderStatus::CONFIRMED->value => 'Confirmée',
+            OrderStatus::PARTIALLY_REFUSED->value => 'Partiellement refusée',
+            OrderStatus::REFUSED->value => 'Refusée',
+            OrderStatus::PREPARING->value => 'En préparation',
+            OrderStatus::PARTIALLY_SHIPPED->value => 'Partiellement expédiée',
+            OrderStatus::SHIPPED->value => 'Expédiée',
+            OrderStatus::COMPLETED->value => 'Terminée / livrée',
+            OrderStatus::PARTIALLY_CANCELLED->value => 'Partiellement annulée',
+            OrderStatus::CANCELLED->value => 'Annulée',
+        ];
+        $parentStatusCounts = Order::query()
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+        $selectedParentStatus = (string) $request->query('order_status', 'all');
+        if ($selectedParentStatus !== 'all' && ! array_key_exists($selectedParentStatus, $parentStatusLabels)) {
+            $selectedParentStatus = 'all';
+        }
         $selectedStatus = (string) $request->query('status', 'all');
         if ($selectedStatus !== 'all' && ! array_key_exists($selectedStatus, $statusLabels)) {
             $selectedStatus = 'all';
@@ -195,6 +217,7 @@ final class DashboardController
         $lifecycleOrders = Order::query()
             ->with(['cooperativeOrders' => fn ($query) => $query->with('cooperative')->orderBy('created_at')])
             ->whereHas('cooperativeOrders')
+            ->when($selectedParentStatus !== 'all', fn ($query) => $query->where('status', $selectedParentStatus))
             ->latest('created_at')
             ->paginate(15, ['*'], 'lifecycle_orders_page')
             ->withQueryString();
@@ -238,6 +261,9 @@ final class DashboardController
             'statusLabels' => $statusLabels,
             'statusCounts' => $statusCounts,
             'selectedStatus' => $selectedStatus,
+            'parentStatusLabels' => $parentStatusLabels,
+            'parentStatusCounts' => $parentStatusCounts,
+            'selectedParentStatus' => $selectedParentStatus,
             'lifecycleSuborders' => $lifecycleSuborders,
             'lifecycleOrders' => $lifecycleOrders,
             'popularItems' => $popularItems,
