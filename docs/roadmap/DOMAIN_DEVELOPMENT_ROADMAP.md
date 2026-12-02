@@ -1324,3 +1324,12 @@ Aucune fonction Inventory ne doit être considérée comme réalisée sur la seu
 Le développement Marketplace a progressé au-delà de l'inventaire initial de cette feuille de route. Sales, Orders, Inventory, Delivery et Finance possèdent maintenant des implémentations et des intégrations V1 substantielles : checkout, sous-commandes, réservations, fulfillment, missions, livraison COD, factures et reçus. Root dispose de workflows administratifs encadrés. Les espaces de rôles partagent désormais un socle CSS responsive.
 
 Ne pas réutiliser les anciens statuts de ce document comme preuve de l'état actuel sans les comparer au code. Le registre à jour est `docs/IMPLEMENTATION_STATUS_2026-12-02.md`. Les spécifications et ADR restent normatifs ; les tests non exécutés ne sont pas déclarés validés.
+
+
+
+## Références V1 — mise à jour du 2 décembre 2026
+
+- Registre lisible des fonctionnalités : docs/FONCTIONNALITES_V1.md.
+- Plan directeur V1 synchronisé : docs/roadmap/MAHLINE_V1_MODULE_BLUEPRINT.md.
+- Décisions et cadrage fonctionnel : docs/roadmap/FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md.
+- État technique et limites par domaine : docs/IMPLEMENTATION_STATUS_2026-12-02.md.
