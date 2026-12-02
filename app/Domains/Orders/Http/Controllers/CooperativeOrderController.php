@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Domains\Orders\Http\Controllers;
 
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Delivery\Events\DeliveryCodCollected;
+use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Delivery\Services\DeliveryMissionService;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Enums\OrderStatus;
@@ -12,10 +15,12 @@ use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Services\CooperativeOrderFulfillmentService;
 use App\Domains\Orders\Services\CooperativeOrderResponseService;
 use App\Domains\Orders\Services\RootOrderStatusOverrideService;
+use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
 
 final class CooperativeOrderController
@@ -224,10 +229,39 @@ final class CooperativeOrderController
         $data = $request->validate([
             'status' => ['required', Rule::in(array_map(static fn (CooperativeOrderStatus $status): string => $status->value, CooperativeOrderStatus::cases()))],
             'reason' => ['required', 'string', 'min:3', 'max:2000'],
+            'collected_amount' => ['required_if:status,delivered', 'nullable', 'numeric', 'min:0', 'decimal:0,2'],
         ]);
         $suborder = CooperativeOrder::query()->whereKey($cooperativeOrderId)->firstOrFail();
-        $this->rootStatusOverride->updateSuborder($suborder, $request->user(), CooperativeOrderStatus::from($data['status']), $data['reason']);
+        $targetStatus = CooperativeOrderStatus::from($data['status']);
 
+        if ($targetStatus === CooperativeOrderStatus::DELIVERED) {
+            $mission = DeliveryMission::query()->where('cooperative_order_id', (string) $suborder->getKey())->firstOrFail();
+            $delivered = app(DeliveryMissionService::class)->markDeliveredByRoot(
+                $mission, $request->user(), (string) $data['collected_amount'], $data['reason'],
+            );
+            $details = app(OrderDeliveryDetailsReader::class)
+                ->forSuborders([(string) $delivered->cooperative_order_id])[(string) $delivered->cooperative_order_id] ?? abort(404);
+
+            Event::dispatch(new DeliveryCodCollected([
+                'order_id' => $details->orderId,
+                'cooperative_order_id' => $details->cooperativeOrderId,
+                'cooperative_id' => $details->cooperativeId,
+                'customer_id' => $details->customerId,
+                'order_reference' => $details->orderReference,
+                'cooperative_order_reference' => $details->cooperativeOrderReference,
+                'expected_amount' => (string) $delivered->cod_expected_amount,
+                'collected_amount' => (string) $delivered->cod_collected_amount,
+                'expected_suborder_count' => $details->cooperativeOrderCount,
+                'items_subtotal' => $details->itemsSubtotal,
+                'delivery_fee' => $details->deliveryFee,
+                'grand_total' => $details->grandTotal,
+                'items' => $details->items,
+            ]));
+
+            return back()->with('success', 'Livraison confirmée après vérification auprès du transporteur ; encaissement COD transmis à Finance.');
+        }
+
+        $this->rootStatusOverride->updateSuborder($suborder, $request->user(), $targetStatus, $data['reason']);
         return back()->with('success', 'Le statut de la sous-commande a été modifié par Root.');
     }
 
