@@ -29,7 +29,7 @@ final class DashboardController
         $cooperativeStatuses = $this->countByStatus(Cooperative::class, CooperativeStatus::cases());
         $userStatuses = $this->countByStatus(User::class, UserStatus::cases());
 
-        $usersByRole = collect(['super_admin_root', 'super_admin', 'cooperative_admin', 'user'])
+        $usersByRole = collect(['super_admin_root', 'super_admin', 'cooperative_admin', 'user', 'customer', 'delivery_carrier'])
             ->mapWithKeys(fn (string $role): array => [
                 $role => User::query()->whereHas(
                     'roles',
@@ -37,8 +37,15 @@ final class DashboardController
                 )->count(),
             ]);
 
+        $ordersTotal = CooperativeOrder::query()->distinct('order_id')->count('order_id');
+        $pendingOrdersTotal = CooperativeOrder::query()
+            ->where('status', CooperativeOrderStatus::AWAITING_COOPERATIVE)
+            ->count();
+
         return view('super-admin-root.dashboard', [
             'cooperativeTotal' => Cooperative::query()->count(),
+            'ordersTotal' => $ordersTotal,
+            'pendingOrdersTotal' => $pendingOrdersTotal,
             'cooperativeStatuses' => $cooperativeStatuses,
             'userTotal' => User::query()->count(),
             'userStatuses' => $userStatuses,
