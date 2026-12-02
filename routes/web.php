@@ -796,6 +796,8 @@ Route::prefix('root/back-office/orders/cooperative')
         Route::get('/{cooperativeOrderId}', [CooperativeOrderController::class, 'show'])->whereUlid('cooperativeOrderId')->name('show');
         Route::post('/{cooperativeOrderId}/administrative-decision', [CooperativeOrderController::class, 'administrativeDecision'])->whereUlid('cooperativeOrderId')->name('administrative-decision');
         Route::post('/{cooperativeOrderId}/extend-deadline', [CooperativeOrderController::class, 'extendDeadline'])->whereUlid('cooperativeOrderId')->name('extend-deadline');
+        Route::patch('/{cooperativeOrderId}/order-status', [CooperativeOrderController::class, 'rootUpdateOrderStatus'])->whereUlid('cooperativeOrderId')->name('order-status');
+        Route::patch('/{cooperativeOrderId}/suborder-status', [CooperativeOrderController::class, 'rootUpdateSuborderStatus'])->whereUlid('cooperativeOrderId')->name('suborder-status');
     });
 
 Route::prefix('back-office/orders/cooperative')
