@@ -138,6 +138,7 @@
     </style>
 
     @stack('styles')
+    @include('layouts.partials.responsive-ui')
 </head>
 <body>
 @php($customerAvatar = auth()->user()?->profileImage)
