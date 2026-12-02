@@ -38,9 +38,14 @@ final class DashboardController
             ]);
 
         $ordersTotal = CooperativeOrder::query()->distinct('order_id')->count('order_id');
-        $pendingOrdersTotal = CooperativeOrder::query()
+        $subordersTotal = CooperativeOrder::query()->count();
+        $pendingSubordersTotal = CooperativeOrder::query()
             ->where('status', CooperativeOrderStatus::AWAITING_COOPERATIVE)
             ->count();
+        $pendingOrdersTotal = CooperativeOrder::query()
+            ->where('status', CooperativeOrderStatus::AWAITING_COOPERATIVE)
+            ->distinct('order_id')
+            ->count('order_id');
 
         $deliveredSubordersTotal = CooperativeOrder::query()
             ->where('status', CooperativeOrderStatus::DELIVERED)
@@ -64,7 +69,9 @@ final class DashboardController
         return view('super-admin-root.dashboard', [
             'cooperativeTotal' => Cooperative::query()->count(),
             'ordersTotal' => $ordersTotal,
+            'subordersTotal' => $subordersTotal,
             'pendingOrdersTotal' => $pendingOrdersTotal,
+            'pendingSubordersTotal' => $pendingSubordersTotal,
             'deliveredOrdersTotal' => $deliveredOrdersTotal,
             'deliveredSubordersTotal' => $deliveredSubordersTotal,
             'cooperativeStatuses' => $cooperativeStatuses,
