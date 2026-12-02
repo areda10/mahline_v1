@@ -83,3 +83,10 @@ Voir [l'audit d'implémentation Customer V1](../../../docs/domains/marketplace/C
 
 
 > **Registre d'implémentation courant (2 décembre 2026) :** consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../../docs/IMPLEMENTATION_STATUS_2026-12-02.md) pour l'état consolidé du code, les limites V1/V2 et les validations restantes. Les spécifications historiques restent des décisions/contrats et ne valent pas preuve d'implémentation.
+
+
+## État d'implémentation — 2 décembre 2026
+
+Le code Sales comprend la boutique publique, panier client, aperçu du checkout, parcours de commande directe et parcours panier → commande, validation des produits/variantes et des adresses, devis de livraison, puis création de commande via le contrat public Orders. Le checkout ne réserve pas le stock : la réservation intervient à la confirmation de la sous-commande dans Orders/Inventory.
+
+Les tests ciblés et scénarios navigateur restent à exécuter localement. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
