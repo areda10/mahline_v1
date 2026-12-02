@@ -241,14 +241,18 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
         }
 
         $isRoot = $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT);
-        $isSuperAdmin = $actor->hasRole(self::ROLE_SUPER_ADMIN);
+        $isSuperAdmin = ! $isRoot && $actor->hasRole(self::ROLE_SUPER_ADMIN);
 
         if (! $isRoot && ! $isSuperAdmin) {
             throw new DomainException('Only the super admin root or a super admin can create users.');
         }
 
-        if (! $isRoot && ! in_array($roleSlug, [self::ROLE_COOPERATIVE_ADMIN, self::ROLE_USER], true)) {
-            throw new DomainException('A super admin can create only cooperative administrators or users.');
+        $allowedRoleSlugs = $isRoot
+            ? [self::ROLE_SUPER_ADMIN, self::ROLE_COOPERATIVE_ADMIN, self::ROLE_USER]
+            : [self::ROLE_COOPERATIVE_ADMIN, self::ROLE_USER];
+
+        if (! in_array($roleSlug, $allowedRoleSlugs, true)) {
+            throw new DomainException('The actor cannot create an account with the requested role.');
         }
 
         $role = $this->findRole($roleSlug);
