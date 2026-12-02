@@ -26,6 +26,7 @@ use App\Domains\Identity\SuperAdminRoot\Http\Controllers\CatalogProductControlle
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\CooperativeCategoryController as SuperAdminRootCooperativeCategoryController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\CooperativeController as SuperAdminRootCooperativeController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\DashboardController as SuperAdminRootDashboardController;
+use App\Domains\Identity\SuperAdminRoot\Http\Controllers\RootOperationsController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\GlobalCategoryController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\ProductController as SuperAdminRootProductController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\ProductVariantController as SuperAdminRootProductVariantController;
@@ -389,6 +390,8 @@ Route::prefix('root/back-office')
 
         Route::get('dashboard/orders', [SuperAdminRootDashboardController::class, 'orders'])
             ->name('dashboard.orders');
+        Route::get('delivery-missions', [RootOperationsController::class, 'deliveryMissions'])->name('delivery-missions.index');
+        Route::get('cod-receipts', [RootOperationsController::class, 'codReceipts'])->name('cod-receipts.index');
 
         Route::get('profile/address', [PersonalAddressController::class, 'edit'])->name('profile.address.edit');
         Route::put('profile/address', [PersonalAddressController::class, 'update'])->name('profile.address.update');
