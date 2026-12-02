@@ -63,30 +63,6 @@
         @endif
     </section>
 
-    <section class="card" id="real-order-distribution">
-        <h2>Répartition réelle des commandes clients</h2>
-        <p class="muted">Chaque ligne représente une commande principale distincte. Les coopératives listées sont celles qui ont réellement reçu une sous-commande liée à cette commande. Cette liste permet d'identifier précisément les commandes partagées.</p>
-        @if($realOrderDistribution->isEmpty())
-            <p class="empty">Aucune commande principale rattachée à une sous-commande.</p>
-        @else
-            <div class="table-wrap">
-                <table>
-                    <thead><tr><th>Référence commande client</th><th>Coopératives destinataires réelles</th><th>Nombre de coopératives</th><th>Sous-commandes liées</th></tr></thead>
-                    <tbody>
-                        @foreach($realOrderDistribution as $distribution)
-                            <tr>
-                                <th>{{ $distribution['reference'] }}</th>
-                                <td>{{ $distribution['cooperatives'] }}</td>
-                                <td>{{ number_format($distribution['cooperative_count'], 0, ',', ' ') }}</td>
-                                <td>{{ number_format($distribution['suborders_count'], 0, ',', ' ') }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-    </section>
-
     <section class="card lifecycle" id="order-lifecycle">
         <div class="section-heading">
             <div><h2>Centre de suivi — cycle complet des commandes</h2><p class="muted">Toutes les sous-commandes, de la réception à la clôture. Sélectionne un statut pour isoler les dossiers concernés ; chaque référence ouvre le détail et l’historique.</p></div>
