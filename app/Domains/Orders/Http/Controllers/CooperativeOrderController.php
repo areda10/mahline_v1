@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domains\Orders\Http\Controllers;
 
+use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
-use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Orders\Services\CooperativeOrderFulfillmentService;
 use App\Domains\Orders\Services\CooperativeOrderResponseService;
 use Illuminate\Database\Eloquent\Builder;
