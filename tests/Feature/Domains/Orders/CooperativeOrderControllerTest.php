@@ -240,7 +240,7 @@ final class CooperativeOrderControllerTest extends TestCase
         $this->assertSame((string) $superAdmin->getKey(), (string) $suborder->fresh()->substituted_by_admin_id);
     }
 
-    public function test_root_cannot_make_a_substitute_decision_before_h24(): void
+    public function test_root_can_make_a_substitute_decision_before_h24(): void
     {
         $customer = $this->userWithRole('customer');
         $root = $this->userWithRole('super_admin_root');
@@ -251,11 +251,12 @@ final class CooperativeOrderControllerTest extends TestCase
         $this->actingAs($root)
             ->post(route('root.backoffice.orders.cooperative.administrative-decision', $suborder), [
                 'accept' => false,
-                'reason' => 'Décision prématurée.',
+                'reason' => 'Décision Root anticipée avec contrôle du dossier.',
             ])
-            ->assertSessionHasErrors('cooperative_order');
+            ->assertRedirect();
 
-        $this->assertSame(CooperativeOrderStatus::AWAITING_COOPERATIVE, $suborder->fresh()->status);
+        $this->assertSame(CooperativeOrderStatus::REFUSED, $suborder->fresh()->status);
+        $this->assertSame('Décision Root anticipée avec contrôle du dossier.', $suborder->fresh()->substitution_reason);
     }
 
     public function test_root_can_make_a_reasoned_substitute_decision_at_h24(): void
