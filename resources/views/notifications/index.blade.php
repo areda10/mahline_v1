@@ -1,4 +1,4 @@
-@extends(auth()->user()->hasRole('customer') ? 'layouts.customer' : (auth()->user()->hasRole('super_admin_root') ? 'layouts.root' : 'layouts.admin'))
+@extends(auth()->user()->hasRole('customer') ? 'layouts.customer' : (auth()->user()->hasRole('super_admin_root') ? 'layouts.root' : (auth()->user()->hasRole('user') ? 'layouts.user' : 'layouts.admin')))
 
 @section('title', 'Mes notifications')
 
@@ -51,10 +51,10 @@
 <style>
 .notification-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #e8eeeb}
 .notification-row.is-unread{border-left:3px solid #176b57;padding-left:13px}
-.notification-content{min-width:0}
+.notification-content{min-width:0;overflow-wrap:anywhere}
 .notification-content p{margin:7px 0}
 .notification-destination{display:inline-block;margin-top:7px;color:#176b57;font-weight:600}
 .notification-content small{display:block}
-@media(max-width:600px){.notification-row{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.notification-row{align-items:flex-start;flex-direction:column;width:100%}.notification-row form{width:100%}.notification-row form button{min-height:44px}}
 </style>
 @endpush
