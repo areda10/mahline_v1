@@ -14,17 +14,22 @@
 @media(max-width:680px){
 .invoice-filter-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch}
 .invoice-filter-actions .button{width:100%;min-width:0;padding-inline:10px}
-.invoice-table-wrap{overflow:visible}
-.invoice-table,.invoice-table tbody{display:block;width:100%}
+
+/* Override the shared .table-wrap table min-width: mobile invoices render as cards. */
+.invoice-table-wrap{width:100%;max-width:100%;min-width:0;overflow:visible!important}
+.invoice-table-wrap>.invoice-table,
+.invoice-table-wrap table.invoice-table{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed}
 .invoice-table thead{display:none}
-.invoice-table tbody{display:grid;gap:12px}
-.invoice-table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;border:1px solid var(--border-color,#d8e0dc);border-radius:12px;background:var(--surface,#fff)}
-.invoice-table tbody td{display:flex;flex-direction:column;gap:5px;min-width:0;max-width:100%;padding:0;border:0;overflow-wrap:anywhere}
-.invoice-table tbody td:first-child,.invoice-table tbody td:nth-child(2),.invoice-table tbody td:nth-child(3),.invoice-table tbody td:last-child{grid-column:1/-1}
+.invoice-table tbody{display:grid!important;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0}
+.invoice-table tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:14px;border:1px solid var(--border-color,#d8e0dc);border-radius:12px;background:var(--surface,#fff)}
+.invoice-table tbody td{display:flex!important;flex-direction:column;gap:5px;min-width:0!important;width:auto;max-width:100%;box-sizing:border-box;padding:0;border:0;overflow-wrap:anywhere;word-break:break-word}
+.invoice-table tbody td:first-child,.invoice-table tbody td:nth-child(2),.invoice-table tbody td:nth-child(3),.invoice-table tbody td:nth-child(6),.invoice-table tbody td:last-child{grid-column:1/-1}
+.invoice-table tbody td:nth-child(4),.invoice-table tbody td:nth-child(5){grid-column:auto}
 .invoice-table tbody td:last-child{padding-top:8px;border-top:1px solid var(--border-color,#d8e0dc)}
 .invoice-table tbody td::before{content:attr(data-label);font-size:.78rem;color:var(--text-muted,#65737e);font-weight:600}
+.invoice-table tbody td:last-child::before{content:"Document"}
 .invoice-table tbody td[colspan]::before{content:none}
-.invoice-table .invoice-document-action{display:flex;flex:1 1 auto;width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.invoice-table .invoice-document-action{display:flex!important;flex:0 1 auto;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;white-space:normal!important;overflow-wrap:anywhere;text-align:center}
 }
 @media(max-width:380px){.invoice-filter-actions{grid-template-columns:1fr}}
 </style>
