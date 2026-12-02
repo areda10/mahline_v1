@@ -6,7 +6,6 @@ namespace App\Domains\Finance\Listeners;
 
 use App\Domains\Finance\Mail\InvoiceIssuedMail;
 use App\Domains\Finance\Services\InvoiceIssuanceService;
-use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Events\CooperativeOrderConfirmedForInvoicing;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
