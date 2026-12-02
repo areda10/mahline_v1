@@ -110,23 +110,40 @@
                 <noscript><button class="button button-small" type="submit">Filtrer</button></noscript>
             </form>
         </div>
+        <h3>Statuts des commandes principales (agrégées)</h3>
+        <div class="status-summary" aria-label="Compteurs des commandes principales par statut">
+            <a class="status-tile {{ $selectedParentStatus === 'all' ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => $selectedStatus, 'order_status' => 'all']) }}"><span>Toutes les commandes principales</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong></a>
+            @foreach($parentStatusLabels as $parentStatusKey => $parentStatusLabel)
+                <a class="status-tile {{ $selectedParentStatus === $parentStatusKey ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => $selectedStatus, 'order_status' => $parentStatusKey]) }}"><span>{{ $parentStatusLabel }}</span><strong>{{ number_format((int) ($parentStatusCounts[$parentStatusKey] ?? 0), 0, ',', ' ') }}</strong></a>
+            @endforeach
+        </div>
+        <div class="lifecycle-filter">
+            <label for="lifecycle-parent-status">Filtrer les commandes principales</label>
+            <form method="GET" action="{{ route('root.backoffice.dashboard.orders') }}">
+                <input type="hidden" name="status" value="{{ $selectedStatus }}">
+                <select id="lifecycle-parent-status" name="order_status" onchange="this.form.submit()">
+                    <option value="all" @selected($selectedParentStatus === 'all')>Tous les statuts principaux</option>
+                    @foreach($parentStatusLabels as $parentStatusKey => $parentStatusLabel)
+                        <option value="{{ $parentStatusKey }}" @selected($selectedParentStatus === $parentStatusKey)>{{ $parentStatusLabel }} ({{ (int) ($parentStatusCounts[$parentStatusKey] ?? 0) }})</option>
+                    @endforeach
+                </select>
+                <noscript><button class="button button-small" type="submit">Filtrer</button></noscript>
+            </form>
+        </div>
         <h3>Vue des commandes principales</h3>
         <p class="muted">L’état d’une commande client est résumé à partir de ses sous-commandes : entièrement livrée, partiellement livrée, clôturée sans livraison ou en cours. Le détail par coopérative reste indépendant.</p>
         @if($lifecycleOrders->isEmpty())
             <p class="empty">Aucune commande client avec sous-commande.</p>
         @else
             <div class="table-wrap"><table>
-                <thead><tr><th>Commande client</th><th>État global calculé</th><th>Nombre de sous-commandes</th><th>Répartition des statuts</th><th>Accès</th></tr></thead>
+                <thead><tr><th>Commande client</th><th>Statut réel de la commande</th><th>Nombre de sous-commandes</th><th>Répartition des statuts</th><th>Accès</th></tr></thead>
                 <tbody>
                 @foreach($lifecycleOrders as $parentOrder)
                     @php($parentSubs = $parentOrder->cooperativeOrders)
                     @php($parentStatuses = $parentSubs->pluck('status')->map(fn ($status) => $status instanceof \BackedEnum ? $status->value : (string) $status))
-                    @php($parentDelivered = $parentStatuses->filter(fn ($status) => $status === 'delivered')->count())
-                    @php($parentClosed = $parentStatuses->every(fn ($status) => in_array($status, ['refused', 'expired', 'cancelled', 'returned'], true)))
-                    @php($parentGlobalState = $parentDelivered === $parentSubs->count() ? 'Entièrement livrée' : ($parentDelivered > 0 ? 'Partiellement livrée' : ($parentClosed ? 'Clôturée sans livraison' : 'En cours de traitement')))
                     @php($parentStatusSummary = $parentStatuses->countBy()->map(fn ($count, $status) => ($statusLabels[$status] ?? $status).' : '.$count)->implode(' · '))
                     @php($firstParentSub = $parentSubs->first())
-                    <tr><th>{{ $parentOrder->reference }}</th><td><strong>{{ $parentGlobalState }}</strong></td><td>{{ $parentSubs->count() }}</td><td>{{ $parentStatusSummary }}</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $firstParentSub) }}">Ouvrir le dossier</a></td></tr>
+                    <tr><th>{{ $parentOrder->reference }}</th><td><strong>{{ $parentStatusLabels[$parentOrder->status->value] ?? $parentOrder->status->value }}</strong></td><td>{{ $parentSubs->count() }}</td><td>{{ $parentStatusSummary }}</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $firstParentSub) }}">Ouvrir le dossier</a></td></tr>
                 @endforeach
                 </tbody>
             </table></div>
