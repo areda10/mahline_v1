@@ -7,6 +7,9 @@ namespace App\Domains\Orders\Http\Controllers;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
+use App\Domains\Orders\Enums\OrderStatus;
+use App\Domains\Orders\Models\Order;
+use App\Domains\Orders\Services\RootOrderStatusOverrideService;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Services\CooperativeOrderFulfillmentService;
 use App\Domains\Orders\Services\CooperativeOrderResponseService;
@@ -21,6 +24,7 @@ final class CooperativeOrderController
     public function __construct(
         private readonly CooperativeOrderResponseService $responses,
         private readonly CooperativeOrderFulfillmentService $fulfillment,
+        private readonly RootOrderStatusOverrideService $rootStatusOverride,
     ) {}
 
     public function index(Request $request): View
@@ -200,6 +204,32 @@ final class CooperativeOrderController
         $this->fulfillment->markReadyForShipment($suborder, $request->user());
 
         return back()->with('success', 'La commande est prête à être envoyée. Le client a été notifié.');
+    }
+
+    public function rootUpdateOrderStatus(Request $request, string $cooperativeOrderId)
+    {
+        abort_unless($request->user()->hasRole('super_admin_root'), 403);
+        $data = $request->validate([
+            'status' => ['required', Rule::in(array_map(static fn (OrderStatus $status): string => $status->value, OrderStatus::cases()))],
+            'reason' => ['required', 'string', 'min:3', 'max:2000'],
+        ]);
+        $suborder = CooperativeOrder::query()->with('order')->whereKey($cooperativeOrderId)->firstOrFail();
+        $this->rootStatusOverride->updateOrder($suborder->order, $request->user(), OrderStatus::from($data['status']), $data['reason']);
+
+        return back()->with('success', 'Le statut de la commande principale a été modifié par Root.');
+    }
+
+    public function rootUpdateSuborderStatus(Request $request, string $cooperativeOrderId)
+    {
+        abort_unless($request->user()->hasRole('super_admin_root'), 403);
+        $data = $request->validate([
+            'status' => ['required', Rule::in(array_map(static fn (CooperativeOrderStatus $status): string => $status->value, CooperativeOrderStatus::cases()))],
+            'reason' => ['required', 'string', 'min:3', 'max:2000'],
+        ]);
+        $suborder = CooperativeOrder::query()->whereKey($cooperativeOrderId)->firstOrFail();
+        $this->rootStatusOverride->updateSuborder($suborder, $request->user(), CooperativeOrderStatus::from($data['status']), $data['reason']);
+
+        return back()->with('success', 'Le statut de la sous-commande a été modifié par Root.');
     }
 
     private function visibleSuborders(User $actor): Builder
