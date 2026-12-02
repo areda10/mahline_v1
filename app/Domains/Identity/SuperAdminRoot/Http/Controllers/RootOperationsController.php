@@ -54,8 +54,10 @@ final class RootOperationsController
             ->when($filters['to'] ?? null, fn ($builder, $date) => $builder->whereDate('issued_at', '<=', $date))
             ->when(trim((string) ($filters['q'] ?? '')) !== '', function ($builder) use ($filters): void {
                 $term = '%'.trim($filters['q']).'%';
-                $builder->where('id', 'like', $term)
-                    ->orWhere('customer_id', 'like', $term);
+                $builder->where(function ($nested) use ($term): void {
+                    $nested->where('id', 'like', $term)
+                        ->orWhere('customer_id', 'like', $term);
+                });
             });
 
         $receipts = $query->paginate(20)->withQueryString();
