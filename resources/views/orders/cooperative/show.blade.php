@@ -16,6 +16,7 @@
         $isRoot
         || auth()->user()->hasRole('super_admin') && !$deadlineOpen
     );
+    $fixedMaximum = $suborder->created_at?->copy()->addHours(24);
 @endphp
 
 <div class="page-header">
