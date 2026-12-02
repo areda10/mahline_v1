@@ -269,7 +269,7 @@ final class UserPolicy extends BasePolicy
         return $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT)
             && $this->hasPermission($actor, 'users.archive')
             && ! $target->trashed()
-            && $this->isInternalManagedTarget($target)
+            && $this->isRootStatusTarget($target)
             && $target->status !== UserStatus::Archived;
     }
 
@@ -278,7 +278,7 @@ final class UserPolicy extends BasePolicy
         return $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT)
             && $this->hasPermission($actor, 'users.restore')
             && ! $target->trashed()
-            && $this->isInternalManagedTarget($target)
+            && $this->isRootStatusTarget($target)
             && $target->status === UserStatus::Archived;
     }
 
