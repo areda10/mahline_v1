@@ -116,3 +116,14 @@ Règle validée par l'utilisateur le 25 novembre 2026 :
 - Les transitions réelles `SHIPPED` et `DELIVERED` restent à fournir par le domaine Delivery ; aucun faux événement de livraison n'est créé par Orders.
 
 Un test Feature couvre les étapes préparation, expédition partielle, expédition complète et livraison complète. Son exécution locale est requise avant validation finale.
+
+
+## 7. Rectification de l'état du code — 2 décembre 2026
+
+Cet audit initial contient des constats désormais obsolètes. Depuis sa révision initiale, les intégrations Orders ↔ Inventory, Orders ↔ Delivery et Orders ↔ Finance ont été développées. Les missions Delivery par sous-commande, le picking, la confirmation de livraison, l'encaissement COD exact, les factures et reçus COD sont présents dans la branche. Les écrans et routes Root existent également.
+
+Le Root peut intervenir immédiatement sur une sous-commande en attente avec motif obligatoire. L'annulation Root cible uniquement la sous-commande affichée. Le panneau « Intervention administrative » est placé avant « Intervention Root — sous-commande ». La confirmation Root passe par le service de décision Orders ; la préparation et le prêt à expédier utilisent le workflow de fulfillment ; la confirmation exceptionnelle de livraison requiert une mission existante et le montant COD exact.
+
+La transition directe Root vers `SHIPPED`, les retours (`RETURNED`) et les remboursements sont hors V1. Le statut de la commande parent est agrégé depuis ses sous-commandes.
+
+Les sections antérieures décrivant Finance comme absent, Delivery comme non raccordé ou les routes/vues comme absentes doivent être lues comme photographie de l'audit initial, et non comme état actuel. État courant : `docs/IMPLEMENTATION_STATUS_2026-12-02.md`. Tests et contrôles locaux restent à exécuter.
