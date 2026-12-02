@@ -12,10 +12,8 @@
     $deadlineOpen = $suborder->response_deadline_at !== null && $suborder->response_deadline_at->isFuture();
     $routeBase = $routePrefix.'.orders.cooperative';
     $address = $suborder->order?->delivery_address_snapshot ?? [];
-    $fixedMaximum = $suborder->created_at?->copy()->addHours(24);
-    $rootEscalationReached = $fixedMaximum !== null && $fixedMaximum->lessThanOrEqualTo(now());
     $adminDecisionAvailable = $isAdmin && (
-        $isRoot && $rootEscalationReached
+        $isRoot
         || auth()->user()->hasRole('super_admin') && !$deadlineOpen
     );
 @endphp
@@ -243,7 +241,7 @@
         <div class="card">
             <h2>Intervention administrative</h2>
             @if(auth()->user()->hasRole('super_admin_root'))
-                <p class="muted">Le délai de 24 heures est dépassé. Vous pouvez également prendre une décision à la place de la coopérative. Un motif est obligatoire.</p>
+                <p class="muted">Vous pouvez confirmer ou refuser cette sous-commande à tout moment, sans attendre H+24. La coopérative conserve son échéance de réponse ; votre intervention anticipée est tracée et déclenche les opérations métier associées. Si H+24 est atteint, vous pouvez toujours intervenir de la même manière. Vous devez saisir un motif.</p>
             @else
                 <p class="muted">Le délai de 12 heures de la coopérative est dépassé. En tant que super_admin affecté, vous pouvez confirmer ou refuser cette sous-commande tant qu'aucune décision n'a été enregistrée. Un motif est obligatoire.</p>
             @endif
