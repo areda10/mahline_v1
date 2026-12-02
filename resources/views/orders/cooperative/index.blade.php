@@ -5,6 +5,11 @@
 @push('styles')
 <style>
 .order-inbox-table{min-width:760px}
+.order-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.order-filter-grid label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.order-filter-actions{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.order-filter-actions .button{min-height:42px}
+@media(max-width:680px){.order-filter-actions{display:grid;grid-template-columns:1fr}.order-filter-actions .button{width:100%;text-align:center}}
 @media(max-width:680px){
 .order-inbox-table{min-width:0}
 .order-inbox-table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -31,10 +36,27 @@
 </div>
 
 <div class="card">
-    <form method="GET" action="{{ route($routePrefix.'.orders.cooperative.index') }}" class="form-grid">
+    <form method="GET" action="{{ route($routePrefix.'.orders.cooperative.index') }}" class="form-grid order-filter-grid">
         <label>
-            Référence, client ou e-mail
-            <input type="text" name="q" value="{{ request('q') }}" maxlength="100">
+            Sous-commande
+            <input type="search" name="suborder" value="{{ request('suborder') }}" placeholder="Référence de sous-commande" maxlength="100">
+        </label>
+        <label>
+            Commande
+            <input type="search" name="order" value="{{ request('order') }}" placeholder="Référence de commande" maxlength="100">
+        </label>
+        <label>
+            Client
+            <input type="search" name="customer" value="{{ request('customer') }}" placeholder="Nom ou e-mail" maxlength="150">
+        </label>
+        <label>
+            Coopérative
+            <select name="cooperative">
+                <option value="">Toutes les coopératives accessibles</option>
+                @foreach($cooperatives as $cooperative)
+                    <option value="{{ $cooperative->id }}" @selected(request('cooperative') === (string) $cooperative->id)>{{ $cooperative->name }}</option>
+                @endforeach
+            </select>
         </label>
         <label>
             Statut
@@ -47,9 +69,34 @@
                 @endforeach
             </select>
         </label>
-        <div class="actions">
-            <button class="button" type="submit">Filtrer</button>
-            <a class="button button-secondary" href="{{ route($routePrefix.'.orders.cooperative.index') }}">Réinitialiser</a>
+        <label>
+            Échéance
+            <select name="deadline_state">
+                <option value="">Toutes les échéances</option>
+                <option value="overdue" @selected(request('deadline_state') === 'overdue')>Délai dépassé (sans réponse)</option>
+                <option value="upcoming" @selected(request('deadline_state') === 'upcoming')>Réponse encore attendue</option>
+                <option value="undefined" @selected(request('deadline_state') === 'undefined')>Non définie</option>
+            </select>
+        </label>
+        <label>
+            Échéance à partir du
+            <input type="date" name="deadline_from" value="{{ request('deadline_from') }}">
+        </label>
+        <label>
+            Échéance jusqu'au
+            <input type="date" name="deadline_to" value="{{ request('deadline_to') }}">
+        </label>
+        <label>
+            Total produits min. (MAD)
+            <input type="number" name="total_min" min="0" step="0.01" inputmode="decimal" value="{{ request('total_min') }}" placeholder="0.00">
+        </label>
+        <label>
+            Total produits max. (MAD)
+            <input type="number" name="total_max" min="0" step="0.01" inputmode="decimal" value="{{ request('total_max') }}" placeholder="—">
+        </label>
+        <div class="actions order-filter-actions">
+            <button class="button" type="submit">Appliquer les filtres</button>
+            <a class="button button-secondary" href="{{ route($routePrefix.'.orders.cooperative.index') }}">Tout effacer</a>
         </div>
     </form>
 </div>
