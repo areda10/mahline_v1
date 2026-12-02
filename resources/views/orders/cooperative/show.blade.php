@@ -69,7 +69,7 @@
                                 <div class="muted">{{ $snapshot['variant_label'] }}</div>
                             @endif
                         </td>
-                        <td>{{ $item->quantity }} {{ $snapshot['unit_label'] ?? $item->unit }}</td>
+                        <td>{{ number_format((float) $item->quantity, 0, ',', ' ') }} {{ $snapshot['unit_label'] ?? $item->unit }}</td>
                         <td>{{ mahline_money($item->unit_price) }}</td>
                         <td>{{ mahline_money($item->line_total) }}</td>
                     </tr>
