@@ -49,7 +49,12 @@
         @else
             <div class="table-wrap"><table><thead><tr><th>Événement</th><th>Acteur</th><th>Élément concerné</th><th>Date</th></tr></thead><tbody>
                 @foreach($recentActivities as $activity)
-                    <tr><td>{{ $activity->event_key }}</td><td>{{ $activity->actor_id ?? 'Système' }}</td><td>{{ $activity->subject_id ?? '—' }}</td><td>{{ $activity->occurred_at?->format('d/m/Y H:i') ?? '—' }}</td></tr>
+                    <tr>
+                        <td>{{ str($activity->event_key)->replace(['_', '.'], ' ')->headline() }}</td>
+                        <td>{{ $recentActivityActors->get((string) $activity->actor_id)?->display_name ?? ($activity->actor_id ? 'Compte indisponible' : 'Système') }}</td>
+                        <td>{{ $activity->subject_type ? class_basename($activity->subject_type) : '—' }} <span class="muted">{{ $activity->subject_id ? str($activity->subject_id)->limit(12, '…') : '' }}</span></td>
+                        <td>{{ $activity->occurred_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                    </tr>
                 @endforeach
             </tbody></table></div>
         @endif
