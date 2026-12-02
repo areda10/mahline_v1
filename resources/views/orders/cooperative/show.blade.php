@@ -60,6 +60,7 @@
         && $suborder->order->cooperativeOrders->every(fn ($child) => !in_array($child->status, [
             \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::SHIPPED,
             \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::DELIVERED,
+            \\App\\Domains\\Orders\\Enums\\CooperativeOrderStatus::RETURNED,
         ], true));
 @endphp
 <div class="card">
