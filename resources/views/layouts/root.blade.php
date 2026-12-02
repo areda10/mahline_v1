@@ -185,6 +185,28 @@
             .pagination nav{flex-wrap:wrap}
         }
     </style>
+    <style>
+        /* Menus Root regroupés : navigation courte, dropdown clavier/tactile. */
+        .root-nav{display:flex;align-items:center;gap:10px 14px}
+        .root-nav-home,.root-nav-group>summary{min-height:40px;display:inline-flex;align-items:center;padding:8px 11px;border-radius:7px;font-size:15px;cursor:pointer;white-space:nowrap;list-style:none}
+        .root-nav-group>summary::-webkit-details-marker{display:none}
+        .root-nav-group>summary::after{content:'⌄';margin-left:8px;font-size:13px;opacity:.8}
+        .root-nav-home:hover,.root-nav-group>summary:hover,.root-nav-group[open]>summary{background:rgba(255,255,255,.12);text-decoration:none}
+        .root-nav-group{position:relative}
+        .root-nav-menu{position:absolute;z-index:100;top:calc(100% + 5px);left:0;display:grid;min-width:205px;padding:7px;background:#fff;border:1px solid #dce5e0;border-radius:9px;box-shadow:0 12px 28px rgba(0,0,0,.2)}
+        .root-nav-menu a{display:flex;align-items:center;min-height:40px;padding:9px 11px;border-radius:6px;color:#173d34!important;white-space:normal}
+        .root-nav-menu a:hover,.root-nav-menu a:focus-visible{background:#edf5f1;text-decoration:none}
+        @media(max-width:768px){
+            .root-nav{flex-wrap:wrap;overflow:visible}
+            .root-nav-group{position:relative}
+            .root-nav-menu{left:0;max-width:calc(100vw - 24px)}
+        }
+        @media(max-width:520px){
+            .root-nav{gap:5px}
+            .root-nav-home,.root-nav-group>summary{font-size:14px;padding:7px 9px}
+            .root-nav-group[open] .root-nav-menu{position:static;margin:3px 0 8px;width:min(100%,320px);box-shadow:none}
+        }
+    </style>
     @stack('styles')
     @include('layouts.partials.responsive-ui')
 </head>
@@ -205,22 +227,45 @@
 
     @auth
         @if(auth()->user()->hasRole('super_admin_root'))
-            <nav class="nav" aria-label="Navigation Root">
-                <a href="{{ route('root.backoffice.dashboard') }}">Tableau de bord</a>
-                <a href="{{ route('root.backoffice.categories.index') }}">Catégories globales</a>
-                <a href="{{ route('root.backoffice.cooperatives.index') }}">Coopératives</a>
-                <a href="{{ route('root.backoffice.users.index') }}">Utilisateurs</a>
-                <a href="{{ route('backoffice.inventory.index') }}">Inventaire</a>
-                <a href="{{ route('backoffice.finance.invoices.index') }}">Factures</a>
-                <a href="{{ route('root.backoffice.orders.cooperative.index') }}">Commandes</a>
-                <a href="{{ route('root.backoffice.delivery-carrier.create') }}">Société de livraison</a>
-                
-                <a href="{{ route('root.backoffice.profile.address.edit') }}">Mon adresse</a>
-                <a href="{{ route('security.password.edit') }}">Mot de passe</a>
-                <a href="{{ route('root.backoffice.security.sessions.index') }}">Sessions</a>
-                <a href="{{ route('root.backoffice.security.devices.index') }}">Appareils de confiance</a>
-                <a href="{{ route('root.backoffice.security.api-tokens.index') }}">Jetons API</a>
-                <a href="{{ route('root.backoffice.security.authentication-lockouts.index') }}">Déverrouillage des accès</a>
+            <nav class="nav root-nav" aria-label="Navigation Root">
+                <a class="root-nav-home" href="{{ route('root.backoffice.dashboard') }}">Tableau de bord</a>
+
+                <details class="root-nav-group">
+                    <summary>Gestion</summary>
+                    <div class="root-nav-menu">
+                        <a href="{{ route('root.backoffice.categories.index') }}">Catégories globales</a>
+                        <a href="{{ route('root.backoffice.cooperatives.index') }}">Coopératives</a>
+                        <a href="{{ route('root.backoffice.users.index') }}">Utilisateurs</a>
+                    </div>
+                </details>
+
+                <details class="root-nav-group">
+                    <summary>Activité</summary>
+                    <div class="root-nav-menu">
+                        <a href="{{ route('backoffice.inventory.index') }}">Inventaire</a>
+                        <a href="{{ route('root.backoffice.orders.cooperative.index') }}">Commandes</a>
+                    </div>
+                </details>
+
+                <details class="root-nav-group">
+                    <summary>Finance & livraison</summary>
+                    <div class="root-nav-menu">
+                        <a href="{{ route('backoffice.finance.invoices.index') }}">Factures</a>
+                        <a href="{{ route('root.backoffice.delivery-carrier.create') }}">Société de livraison</a>
+                    </div>
+                </details>
+
+                <details class="root-nav-group">
+                    <summary>Mon compte</summary>
+                    <div class="root-nav-menu">
+                        <a href="{{ route('root.backoffice.profile.address.edit') }}">Mon adresse</a>
+                        <a href="{{ route('security.password.edit') }}">Mot de passe</a>
+                        <a href="{{ route('root.backoffice.security.sessions.index') }}">Sessions</a>
+                        <a href="{{ route('root.backoffice.security.devices.index') }}">Appareils de confiance</a>
+                        <a href="{{ route('root.backoffice.security.api-tokens.index') }}">Jetons API</a>
+                        <a href="{{ route('root.backoffice.security.authentication-lockouts.index') }}">Déverrouillage des accès</a>
+                    </div>
+                </details>
             </nav>
         @endif
     @endauth
