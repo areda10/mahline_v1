@@ -33,6 +33,8 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
 
     private const ROLE_USER = 'user';
 
+    private const ROLE_DELIVERY_CARRIER = 'delivery_carrier';
+
     public function __construct(
         private readonly AuditWriter $audit,
         private readonly SessionService $sessions,
@@ -115,7 +117,7 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
 
                 $cooperativeId = $lockedTarget->cooperative_id;
             } else {
-                $cooperativeId = $roleSlug === self::ROLE_SUPER_ADMIN
+                $cooperativeId = in_array($roleSlug, [self::ROLE_SUPER_ADMIN, self::ROLE_DELIVERY_CARRIER], true)
                     ? null
                     : ($attributes['cooperative_id'] ?? null);
 
@@ -252,7 +254,7 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
         $role = $this->findRole($roleSlug);
 
         $allowedRoleSlugs = $isRoot
-            ? [self::ROLE_SUPER_ADMIN, self::ROLE_COOPERATIVE_ADMIN, self::ROLE_USER]
+            ? [self::ROLE_SUPER_ADMIN, self::ROLE_COOPERATIVE_ADMIN, self::ROLE_USER, self::ROLE_DELIVERY_CARRIER]
             : [self::ROLE_COOPERATIVE_ADMIN, self::ROLE_USER];
 
         if (! in_array($roleSlug, $allowedRoleSlugs, true)) {
@@ -263,7 +265,7 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             );
         }
 
-        if ($roleSlug === self::ROLE_SUPER_ADMIN) {
+        if (in_array($roleSlug, [self::ROLE_SUPER_ADMIN, self::ROLE_DELIVERY_CARRIER], true)) {
             $attributes['cooperative_id'] = null;
         } else {
             $cooperativeId = $attributes['cooperative_id'] ?? null;
@@ -278,7 +280,7 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             $initialStatus,
             $isSuperAdmin,
         ): User {
-            if ($roleSlug !== self::ROLE_SUPER_ADMIN) {
+            if (! in_array($roleSlug, [self::ROLE_SUPER_ADMIN, self::ROLE_DELIVERY_CARRIER], true)) {
                 $cooperativeId = (string) $attributes['cooperative_id'];
 
                 if (! $this->cooperatives->lockNotDeleted($cooperativeId)) {
