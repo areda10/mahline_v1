@@ -74,7 +74,7 @@
                                 <span class="invoice-line-variant">{{ $line->snapshot['product']['variant_label'] }}</span>
                             @endif
                         </td>
-                        <td>{{ $line->quantity }} {{ $line->unit }}</td>
+                        <td>{{ number_format((float) $line->quantity, 0, ',', ' ') }} {{ $line->unit }}</td>
                         <td>{{ mahline_money($line->unit_price, $invoice->currency) }}</td>
                         <td><strong>{{ mahline_money($line->line_total, $invoice->currency) }}</strong></td>
                     </tr>
