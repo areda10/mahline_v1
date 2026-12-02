@@ -564,6 +564,7 @@ final class CooperativeOrderControllerTest extends TestCase
             'to_status' => CooperativeOrderStatus::PREPARING->value,
             'actor_id' => $root->getKey(),
             'actor_role' => 'super_admin_root',
+            'reason' => 'Root supervise la préparation.',
         ]);
         Notification::assertSentTo($customer, OrderPreparationStartedNotification::class);
 
