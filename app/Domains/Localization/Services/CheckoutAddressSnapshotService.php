@@ -10,8 +10,31 @@ use App\Domains\Localization\DTOs\CheckoutAddressSnapshot;
 use App\Domains\Localization\Models\Address;
 use Illuminate\Validation\ValidationException;
 
-final class CheckoutAddressSnapshotService extends BaseService implements CheckoutAddressReader
+final class CheckoutAddressSnapshotService extends BaseService implements CheckoutAddressReader, CustomerCheckoutAddressListReader
 {
+    public function listForCustomer(string $customerId): array
+    {
+        return Address::query()
+            ->with('country')
+            ->where('user_id', $customerId)
+            ->whereNull('cooperative_id')
+            ->whereHas('country', static fn ($query) => $query->where('is_active', true))
+            ->orderByDesc('is_primary')
+            ->orderBy('created_at')
+            ->get()
+            ->map(static fn (Address $address): array => [
+                'id' => (string) $address->getKey(),
+                'label' => trim(implode(', ', array_filter([
+                    $address->number,
+                    $address->street,
+                    $address->city,
+                    $address->region,
+                    $address->country?->name,
+                ]))),
+                'is_primary' => (bool) $address->is_primary,
+            ])->values()->all();
+    }
+
     public function snapshotForCustomer(string $customerId, string $addressId): CheckoutAddressSnapshot
     {
         $address = Address::query()
