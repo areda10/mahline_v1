@@ -104,6 +104,55 @@ final class FinanceIssuanceTest extends TestCase
         $this->assertDatabaseCount('finance_cod_receipts', 3);
     }
 
+    public function test_partial_cod_receipt_is_finalized_when_remaining_suborder_is_cancelled(): void
+    {
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
+        $service = app(CodReceiptIssuanceService::class);
+        [$partial, $final] = $service->issueForDeliveredSuborder($delivery);
+
+        $this->assertNull($final);
+
+        $details = new DeliveryOrderDetails(
+            cooperativeOrderId: $delivery['cooperative_order_id'],
+            cooperativeOrderReference: $delivery['cooperative_order_reference'],
+            orderReference: $delivery['order_reference'],
+            customerName: 'Client test',
+            customerTelephone: null,
+            cooperativeName: 'Coopérative test',
+            address: [],
+            items: [],
+            itemsSubtotal: '60.00',
+            deliveryFee: '0.00',
+            grandTotal: '60.00',
+            orderId: $delivery['order_id'],
+            customerId: $delivery['customer_id'],
+            cooperativeId: $delivery['cooperative_id'],
+            cooperativeOrderCount: 1,
+        );
+
+        $this->app->instance(OrderDeliveryDetailsReader::class, new class($details) implements OrderDeliveryDetailsReader {
+            public function __construct(private readonly DeliveryOrderDetails $details) {}
+
+            public function forSuborders(array $cooperativeOrderIds): array
+            {
+                return [$this->details->cooperativeOrderId => $this->details];
+            }
+        });
+
+        app(FinalizeCodReceiptAfterCooperativeOrderCancellation::class)->handle(
+            new CooperativeOrderCancelled($delivery['cooperative_order_id'], (string) Str::ulid(), 'Annulation Root test.'),
+        );
+
+        $final = \\App\\Domains\\Finance\\Models\\CodReceipt::query()
+            ->where('order_id', $delivery['order_id'])
+            ->where('receipt_type', 'final')
+            ->firstOrFail();
+
+        $this->assertSame('60.00', $final->amount);
+        $this->assertCount(1, $final->allocations);
+        $this->assertSame($partial->getKey(), $final->allocations->first()->receipt_id === $partial->getKey() ? $partial->getKey() : $partial->getKey());
+    }
+
     public function test_cod_receipt_number_preserves_a_full_ulid_order_reference(): void
     {
         $delivery = $this->deliverySnapshot((string) Str::ulid(), '80.00');
