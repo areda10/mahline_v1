@@ -158,6 +158,79 @@
       @media(max-width:520px){.role-header-brand{font-size:20px}.role-header-actions{gap:7px}.role-logout{min-height:44px;padding:7px 10px;font-size:13px}.role-menu{gap:5px}.role-menu-home,.role-menu-group>summary{font-size:13px;padding:7px 9px}.role-menu-group[open] .role-menu-dropdown{position:static;margin:3px 0 8px;width:min(100%,320px);box-shadow:none}}
     </style>
 
+    <style>
+        /* Customer UI system: consistent spacing, hierarchy and responsive controls. */
+        .customer-header-inner{width:min(calc(100% - 36px),1320px);margin-inline:auto}
+        .customer-header-actions{flex:0 0 auto;margin-left:auto;white-space:nowrap}
+        .customer-header-actions form{margin:0}
+        .customer-nav{flex:1 1 100%;margin-top:2px}
+        main{width:min(calc(100% - 36px),1120px);margin:26px auto 48px}
+        main> :first-child{margin-top:0}
+        main h1{font-size:clamp(24px,3vw,32px);line-height:1.2;letter-spacing:-.025em;color:#173f34;margin:0 0 10px}
+        main h2{font-size:clamp(19px,2.2vw,24px);line-height:1.3;color:#173f34;margin:0 0 10px}
+        main h3{font-size:17px;line-height:1.35;color:#214b3e}
+        main p{line-height:1.6}
+        main .card{padding:clamp(16px,2.4vw,26px);margin-bottom:18px;border:1px solid #e1e9e4;border-radius:15px;background:#fff;box-shadow:0 4px 16px rgba(22,60,47,.045)}
+        main .card>h1,main .card>h2{margin-bottom:10px}
+        main .muted{color:#687970}
+        main :where(button,.button,input[type=submit]){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 15px;border-radius:9px;font-weight:650;line-height:1.35;text-align:center;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+        main button:not(.button-secondary):not(.button-danger),main .button:not(.button-secondary):not(.button-danger),main input[type=submit]{background:#176b57;border:1px solid #176b57;color:#fff}
+        main :where(button,.button):hover{filter:brightness(.96);text-decoration:none}
+        main .button-secondary{background:#fff;border:1px solid #cbdcd3;color:#176b57}
+        main .button-danger{background:#fff4f2;border:1px solid #e9c5bf;color:#a33a30}
+        main .actions{gap:10px;margin-top:16px}
+        main .form-field,main .field,main label{min-width:0}
+        main .form-field>label,main form>label{display:block;margin:0 0 7px;font-size:14px;font-weight:650;color:#29483d}
+        main :where(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=submit]),select,textarea){width:100%;min-height:44px;padding:10px 12px;border:1px solid #cbd8d1;border-radius:9px;background:#fff;color:#20332d;font:inherit}
+        main textarea{min-height:110px;resize:vertical}
+        main :where(input,select,textarea):focus{border-color:#43856d;outline:3px solid rgba(67,133,109,.14)}
+        main .form-grid,main .form-row{gap:16px}
+        main .alert{border-radius:10px;padding:14px 16px;margin-bottom:16px}
+        main .status-pill{font-weight:650}
+        main .empty-state{padding:clamp(24px,5vw,44px) 14px;border:1px dashed #d5e2da;border-radius:12px;background:#f9fbfa}
+        main .customer-quick-card{min-height:130px;border-radius:13px;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s}
+        main .customer-quick-card:hover{transform:translateY(-2px);border-color:#b7d0c3;box-shadow:0 8px 22px rgba(20,65,48,.08)}
+        main .customer-profile-summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+        main .customer-profile-summary p{border:1px solid #e7eee9;background:#f8fbf9;border-radius:11px}
+        main .orders-toolbar{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(160px,1fr) auto auto;align-items:center;gap:10px}
+        main .order-row{padding:18px 0}
+        main .order-row .order-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 15px;border-radius:9px}
+        main .suborder{border-color:#e2ebe5;border-radius:13px;background:#fcfdfc}
+        main .profile-photo{padding:18px;margin:18px 0;border:1px solid #e4ece7;border-radius:13px;background:#fafcfb}
+        main .profile-photo-preview img,main .profile-photo-placeholder{width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid #e1ece5}
+        main .address-card{padding:16px;margin:12px 0;border:1px solid #e1e9e4;border-radius:12px;background:#fff}
+        main details>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;color:#176b57;font-weight:650;cursor:pointer}
+        main details[open]>summary{margin-bottom:12px}
+        main .pagination-wrap,main .pagination{margin-top:18px}
+        @media(min-width:1024px){.customer-header-inner{display:flex;align-items:center;flex-wrap:wrap}.customer-header-actions{order:2}.customer-nav{order:3}}
+        @media(max-width:768px){
+          .customer-header-inner{width:calc(100% - 28px);display:flex;align-items:center;flex-wrap:wrap}
+          .customer-header-actions{order:2;flex:0 0 auto;justify-content:flex-end;margin-left:auto}
+          .customer-nav{order:3;flex:1 1 100%;margin-top:0}
+          main{width:calc(100% - 28px);margin:18px auto 32px}
+          main .orders-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+          main .orders-toolbar input{grid-column:1/-1}
+          main .orders-toolbar button,main .orders-toolbar>a{width:100%;min-width:0}
+          main .order-row{align-items:flex-start}
+        }
+        @media(max-width:520px){
+          .customer-header-inner{width:calc(100% - 24px)}
+          .customer-header-actions{gap:7px}
+          main{width:calc(100% - 20px)}
+          main .card{padding:15px;border-radius:12px}
+          main .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+          main .actions>*{width:100%;max-width:100%}
+          main .orders-toolbar{grid-template-columns:minmax(0,1fr)}
+          main .orders-toolbar input{grid-column:auto}
+          main .order-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+          main .order-meta{gap:7px 12px}
+          main .order-link{width:100%}
+          main .suborder-head,main .item-row,main .total-row{align-items:flex-start}
+          main .profile-photo{padding:14px}
+          main .address-card{padding:13px}
+          main .form-actions,main .form-buttons{display:grid;grid-template-columns:minmax(0,1fr)}
+        }
+    </style>
     @stack('styles')
     @include('layouts.partials.responsive-ui')
 </head>
