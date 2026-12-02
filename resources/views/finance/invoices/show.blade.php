@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header"><div><h1>Facture {{ $invoice->number }}</h1><p class="muted">Commande {{ $invoice->snapshot['order_reference'] ?? '—' }} — {{ $invoice->snapshot['cooperative_name'] ?? 'Coopérative' }}</p></div></div>
 <div class="card">
-    <p><a class="btn btn-primary" href="{{ route(request()->routeIs('customer.*') ? 'customer.finance.invoices.pdf' : 'backoffice.finance.invoices.pdf', $invoice->getKey()) }}">Télécharger la facture PDF</a></p>
+    <p><a class="button" href="{{ route(request()->routeIs('customer.*') ? 'customer.finance.invoices.pdf' : 'backoffice.finance.invoices.pdf', $invoice->getKey()) }}">Télécharger la facture PDF</a></p>
     <p><strong>Date d'émission :</strong> {{ $invoice->issued_at?->format('d/m/Y H:i') }}</p>
     <p><strong>Montant des articles :</strong> {{ number_format((float) $invoice->items_subtotal, 2, ',', ' ') }} {{ $invoice->currency }}</p>
     <p><strong>Livraison :</strong> {{ number_format((float) $invoice->delivery_fee, 2, ',', ' ') }} {{ $invoice->currency }}</p>
