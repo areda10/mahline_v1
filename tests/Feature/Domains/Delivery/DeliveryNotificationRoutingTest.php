@@ -75,8 +75,11 @@ final class DeliveryNotificationRoutingTest extends TestCase
             'cod_expected_amount' => '60.00',
         ]);
 
-        app(DeliveryMissionAssignmentNotifier::class)->notify($mission);
+        $notifier = app(DeliveryMissionAssignmentNotifier::class);
+        $notifier->notify($mission);
+        $notifier->notify($mission);
 
+        Notification::assertSentToTimes($carrierUser, DeliveryMissionAssignedNotification::class, 1);
         Notification::assertSentTo(
             $carrierUser,
             DeliveryMissionAssignedNotification::class,
