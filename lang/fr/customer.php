@@ -41,4 +41,7 @@ return [
     'reset_success' => 'Votre mot de passe a été réinitialisé. Vous pouvez vous connecter.',
     'language' => 'Langue',
     'security' => 'Votre connexion est protégée.',
+    'auth_failed' => 'Adresse e-mail ou mot de passe incorrect.',
+    'reset_invalid' => 'Le lien de réinitialisation est invalide, expiré ou déjà utilisé.',
+    'password_policy_error' => 'Le mot de passe ne respecte pas les exigences de sécurité.',
 ];
