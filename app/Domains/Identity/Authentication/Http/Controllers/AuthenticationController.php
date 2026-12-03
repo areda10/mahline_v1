@@ -85,7 +85,7 @@ final class AuthenticationController
             return redirect()->route('customer.dashboard');
         }
 
-        return view('auth.login');
+        return view('customer.auth.login');
     }
 
     public function login(AuthenticationRequest $request): JsonResponse|RedirectResponse
