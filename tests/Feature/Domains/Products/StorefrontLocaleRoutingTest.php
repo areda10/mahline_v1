@@ -41,7 +41,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $this->get('/fr/customer/login')
             ->assertOk()
             ->assertSee('<html lang="fr" dir="ltr">', false)
-            ->assertSee('Customer sign', false);
+            ->assertSee('Connexion client', false);
 
         $this->get('/ar/customer/register')
             ->assertOk()
