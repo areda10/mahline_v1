@@ -78,6 +78,8 @@ final class AuthenticationController
                 403,
             );
 
+            URL::defaults(['locale' => null]);
+
             if ($user?->must_change_password) {
                 return redirect()->route('customer.password.force-change.edit');
             }
@@ -135,6 +137,10 @@ final class AuthenticationController
         }
 
         $user = Auth::user();
+
+        if ($customerOnly) {
+            URL::defaults(['locale' => null]);
+        }
 
         if ($user === null) {
             if ($request->expectsJson()) {
