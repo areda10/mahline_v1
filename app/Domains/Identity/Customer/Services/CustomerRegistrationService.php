@@ -302,7 +302,7 @@ final class CustomerRegistrationService extends BaseService implements CustomerE
 
         try {
             Notification::route('mail', $user->email)->notify(
-                new CustomerEmailVerificationNotification($verificationUrl),
+                new CustomerEmailVerificationNotification($verificationUrl, $user->locale),
             );
         } catch (Throwable $exception) {
             CustomerEmailVerification::query()
