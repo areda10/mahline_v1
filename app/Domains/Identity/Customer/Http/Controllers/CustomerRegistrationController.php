@@ -36,7 +36,7 @@ final class CustomerRegistrationController
             $this->registration->register($request->validated());
         } catch (InvalidArgumentException $exception) {
             return back()
-                ->withErrors(['password' => $exception->getMessage()])
+                ->withErrors(['password' => __('customer.password_policy_error')])
                 ->withInput($request->safe()->except(['password', 'password_confirmation']));
         } catch (CustomerVerificationDeliveryException) {
             // Keep the public response generic. The pending account can request
