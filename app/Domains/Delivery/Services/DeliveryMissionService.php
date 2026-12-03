@@ -115,6 +115,8 @@ final class DeliveryMissionService
                     throw ValidationException::withMessages(['collected_amount' => ['Cette mission est déjà livrée avec un montant COD définitif.']]);
                 }
 
+                $this->scheduleCodReceiptEvent($locked, $expected, $collected);
+
                 return $locked->refresh();
             }
 
@@ -152,27 +154,7 @@ final class DeliveryMissionService
 
             $this->orderStatusUpdater->markDeliveredByRoot((string) $locked->cooperative_order_id, $root, $reason);
 
-            $details = $this->deliveryDetails->forSuborders([(string) $locked->cooperative_order_id])[(string) $locked->cooperative_order_id] ?? null;
-            if ($details !== null) {
-                $delivery = [
-                    'order_id' => $details->orderId,
-                    'cooperative_order_id' => $details->cooperativeOrderId,
-                    'cooperative_id' => $details->cooperativeId,
-                    'customer_id' => $details->customerId,
-                    'order_reference' => $details->orderReference,
-                    'cooperative_order_reference' => $details->cooperativeOrderReference,
-                    'expected_amount' => $this->formatMinorUnits($expected),
-                    'collected_amount' => $this->formatMinorUnits($collected),
-                    'expected_suborder_count' => $details->cooperativeOrderCount,
-                    'items_subtotal' => $details->itemsSubtotal,
-                    'delivery_fee' => $details->deliveryFee,
-                    'grand_total' => $details->grandTotal,
-                    'items' => $details->items,
-                ];
-                DB::afterCommit(static function () use ($delivery): void {
-                    event(new DeliveryCodCollected($delivery));
-                });
-            }
+            $this->scheduleCodReceiptEvent($locked, $expected, $collected);
 
             return $locked->refresh();
         }, 3);
@@ -217,6 +199,34 @@ final class DeliveryMissionService
 
             return $locked->refresh();
         }, 3);
+    }
+
+    private function scheduleCodReceiptEvent(DeliveryMission $mission, int $expected, int $collected): void
+    {
+        $details = $this->deliveryDetails->forSuborders([(string) $mission->cooperative_order_id])[(string) $mission->cooperative_order_id] ?? null;
+        if ($details === null) {
+            return;
+        }
+
+        $delivery = [
+            'order_id' => $details->orderId,
+            'cooperative_order_id' => $details->cooperativeOrderId,
+            'cooperative_id' => $details->cooperativeId,
+            'customer_id' => $details->customerId,
+            'order_reference' => $details->orderReference,
+            'cooperative_order_reference' => $details->cooperativeOrderReference,
+            'expected_amount' => $this->formatMinorUnits($expected),
+            'collected_amount' => $this->formatMinorUnits($collected),
+            'expected_suborder_count' => $details->cooperativeOrderCount,
+            'items_subtotal' => $details->itemsSubtotal,
+            'delivery_fee' => $details->deliveryFee,
+            'grand_total' => $details->grandTotal,
+            'items' => $details->items,
+        ];
+
+        DB::afterCommit(static function () use ($delivery): void {
+            event(new DeliveryCodCollected($delivery));
+        });
     }
 
     private function formatMinorUnits(int $amount): string
