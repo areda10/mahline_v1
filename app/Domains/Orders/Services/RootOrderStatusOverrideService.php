@@ -191,6 +191,7 @@ final class RootOrderStatusOverrideService
                             'order.suborder_cancelled',
                             'Une partie de votre commande a été annulée',
                             'Une sous-commande a été annulée par le service administratif.',
+                            $suborder,
                         ));
                     });
                 }
