@@ -102,39 +102,8 @@ Route::prefix('authentication')
 Route::prefix('customer')
     ->name('customer.')
     ->group(function (): void {
-        Route::middleware('guest')->group(function (): void {
-            Route::get('login', [AuthenticationController::class, 'showCustomerLogin'])
-                ->name('login');
-            Route::post('login', [AuthenticationController::class, 'loginCustomer'])
-                ->middleware('throttle:5,1')
-                ->name('login.store');
-            Route::get('register', [CustomerRegistrationController::class, 'create'])
-                ->name('register');
-            Route::post('register', [CustomerRegistrationController::class, 'store'])
-                ->middleware('throttle:5,1')
-                ->name('register.store');
-
-            Route::get('password/forgot', [PasswordResetController::class, 'showForgotForm'])
-                ->name('password.request');
-            Route::post('password/forgot', [PasswordResetController::class, 'forgot'])
-                ->middleware('throttle:5,1')
-                ->name('password.email');
-            Route::get('password/reset', [PasswordResetController::class, 'showResetForm'])
-                ->name('password.reset');
-            Route::post('password/reset', [PasswordResetController::class, 'reset'])
-                ->middleware('throttle:10,1')
-                ->name('password.update');
-        });
-
-        Route::get('verification/notice', [CustomerRegistrationController::class, 'notice'])
-            ->name('verification.notice');
-        Route::get('verification/verify', [CustomerRegistrationController::class, 'verify'])
-            ->middleware('throttle:10,1')
-            ->name('verification.verify');
-        Route::post('verification/resend', [CustomerRegistrationController::class, 'resend'])
-            ->middleware('throttle:10,1')
-            ->name('verification.resend');
-
+        // Customer access screens are localized; all original security middleware and
+        // throttles are preserved. Private customer workspace routes remain unlocalized.
         Route::get('email/change/verify', [CustomerProfileController::class, 'verifyEmailChange'])
             ->middleware('throttle:10,1')
             ->name('email.change.verify');
@@ -174,6 +143,23 @@ Route::permanentRedirect('/boutique/produits/{product}', '/fr/boutique/produits/
 Route::permanentRedirect('/panier', '/fr/panier');
 
 Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetStorefrontLocale::class)->group(function (): void {
+    Route::middleware('guest')->prefix('customer')->name('customer.')->group(function (): void {
+        Route::get('login', [AuthenticationController::class, 'showCustomerLogin'])->name('login');
+        Route::post('login', [AuthenticationController::class, 'loginCustomer'])->middleware('throttle:5,1')->name('login.store');
+        Route::get('register', [CustomerRegistrationController::class, 'create'])->name('register');
+        Route::post('register', [CustomerRegistrationController::class, 'store'])->middleware('throttle:5,1')->name('register.store');
+        Route::get('password/forgot', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
+        Route::post('password/forgot', [PasswordResetController::class, 'forgot'])->middleware('throttle:5,1')->name('password.email');
+        Route::get('password/reset', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+        Route::post('password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
+    });
+
+    Route::prefix('customer')->name('customer.')->group(function (): void {
+        Route::get('verification/notice', [CustomerRegistrationController::class, 'notice'])->name('verification.notice');
+        Route::get('verification/verify', [CustomerRegistrationController::class, 'verify'])->middleware('throttle:10,1')->name('verification.verify');
+        Route::post('verification/resend', [CustomerRegistrationController::class, 'resend'])->middleware('throttle:10,1')->name('verification.resend');
+    });
+
     Route::view('/', 'welcome')->name('storefront.home');
     Route::get('/boutique', [ProductStorefrontController::class, 'index'])->name('storefront.products.index');
     Route::get('/boutique/produits/{product}', [ProductStorefrontController::class, 'show'])->whereUlid('product')->name('storefront.products.show');
