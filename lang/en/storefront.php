@@ -154,4 +154,8 @@ return [
     'line_attention' => 'This item needs your attention.',
     'checkout_blocked' => 'Remove or correct unavailable items before continuing.',
     'confirm_clear_cart' => 'Are you sure you want to clear the cart?',
+    'login_to_order' => 'Sign in to order directly',
+    'customer_login' => 'Customer sign in',
+    'login_to_checkout' => 'Sign in to place an order',
+    'view_orders' => 'View my orders',
 ];
