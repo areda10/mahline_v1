@@ -51,12 +51,17 @@ final class CustomerOrderLifecycleNotification extends Notification implements S
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
+        $mail = (new MailMessage)
             ->subject($this->title.' — MAHLINE')
             ->greeting('Bonjour,')
             ->line($this->message)
-            ->line('Référence de commande : '.$this->order->reference)
-            ->when($this->cooperativeOrder !== null, fn (MailMessage $mail) => $mail->line('Sous-commande : '.$this->cooperativeOrder->reference))
+            ->line('Référence de commande : '.$this->order->reference);
+
+        if ($this->cooperativeOrder !== null) {
+            $mail->line('Sous-commande : '.$this->cooperativeOrder->reference);
+        }
+
+        return $mail
             ->action('Consulter ma commande', route('customer.orders.show', $this->order->getKey()))
             ->salutation('L’équipe MAHLINE');
     }
