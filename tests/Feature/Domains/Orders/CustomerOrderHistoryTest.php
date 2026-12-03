@@ -264,6 +264,30 @@ final class CustomerOrderHistoryTest extends TestCase
         );
     }
 
+    public function test_shipped_and_delivered_lifecycle_notifications_target_the_exact_suborder(): void
+    {
+        $customer = $this->customer();
+        $order = $this->order($customer, OrderStatus::CONFIRMED, 'MH-NOTIFY-DELIVERY-EXACT-001');
+        $suborder = $order->cooperativeOrders()->firstOrFail();
+
+        $notification = new CustomerOrderLifecycleNotification(
+            $order,
+            'order.shipped',
+            'Votre commande est prise en charge',
+            'Le transporteur a récupéré votre sous-commande.',
+            $suborder,
+        );
+        $data = $notification->toDatabase($customer);
+
+        $this->assertSame((string) $suborder->getKey(), $data['cooperative_order_id']);
+        $this->assertSame($suborder->reference, $data['cooperative_order_reference']);
+        $this->assertSame(
+            route('customer.orders.show', $order, absolute: false).'#cooperative-order-'.$suborder->getKey(),
+            $data['url'],
+        );
+        $this->assertStringContainsString($suborder->reference, $data['message']);
+    }
+
     public function test_customer_is_notified_once_when_order_becomes_confirmed(): void
     {
         Notification::fake();
