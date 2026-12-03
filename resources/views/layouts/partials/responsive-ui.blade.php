@@ -382,4 +382,113 @@
         }
     }
 
+
+
+    /* =========================================================
+       V1 shared polish: visible form boundaries, dependable
+       actions, and a gentle spring at the natural page end.
+       ========================================================= */
+    :root {
+        --mahline-field-border: #b9cbc0;
+        --mahline-field-focus: #176b57;
+        --mahline-field-surface: #fff;
+        --mahline-field-shadow: 0 1px 2px rgb(21 61 52 / 5%);
+    }
+    :where(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+           select, textarea, .form-control) {
+        border: 1px solid var(--mahline-field-border) !important;
+        border-radius: 8px;
+        background-color: var(--mahline-field-surface);
+        box-shadow: var(--mahline-field-shadow);
+        color: #20332d;
+        transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+    }
+    :where(input, select, textarea, .form-control)::placeholder {
+        color: #82918a;
+        opacity: 1;
+    }
+    :where(input, select, textarea, .form-control):hover:not(:disabled):not([readonly]) {
+        border-color: #8fa99a !important;
+    }
+    :where(input, select, textarea, .form-control):focus,
+    :where(input, select, textarea, .form-control):focus-visible {
+        border-color: var(--mahline-field-focus) !important;
+        outline: 0;
+        box-shadow: 0 0 0 3px rgb(23 107 87 / 13%);
+    }
+    :where(input, select, textarea, .form-control):disabled,
+    :where(input, select, textarea, .form-control)[readonly] {
+        background-color: #f1f5f2;
+        color: #64736b;
+        cursor: not-allowed;
+    }
+    :where(label, .form-label, legend) {
+        color: #30483c;
+        font-weight: 650;
+        line-height: 1.45;
+    }
+    :where(fieldset, .form-section, .form-panel) {
+        min-width: 0;
+        border-color: #d5e1d9;
+    }
+    :where(.button, .btn, button, a[role="button"], input[type="submit"], input[type="button"]) {
+        border-radius: 8px;
+        font-weight: 650;
+        transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
+    }
+    :where(.button, .btn, button, a[role="button"], input[type="submit"], input[type="button"]):not(:disabled):not([aria-disabled="true"]):hover {
+        filter: brightness(.97);
+    }
+    :where(.button, .btn, button, a[role="button"], input[type="submit"], input[type="button"]):not(:disabled):not([aria-disabled="true"]):active {
+        transform: translateY(1px);
+    }
+    :where(.button, .btn, button, a[role="button"], input[type="submit"], input[type="button"]):disabled,
+    :where(.button, .btn, button, a[role="button"], input[type="submit"], input[type="button"])[aria-disabled="true"] {
+        opacity: .58;
+        cursor: not-allowed;
+    }
+    :where(.form-actions, .form-buttons, .actions, .button-group) {
+        row-gap: 10px;
+    }
+    :where(.form-actions, .form-buttons, .actions, .button-group) :where(a, button, .button, .btn) {
+        flex-shrink: 1;
+    }
+    :where(.form-check, .checkbox-row, .radio-row) {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        min-width: 0;
+    }
+    :where(input[type="checkbox"], input[type="radio"]) {
+        accent-color: #176b57;
+        flex: 0 0 auto;
+        margin-top: .2em;
+    }
+    :where(.footer, footer, .page-footer) {
+        position: relative;
+        transform-origin: 50% 100%;
+        animation: mahline-page-end-spring .72s cubic-bezier(.22,.8,.25,1) both;
+    }
+    @keyframes mahline-page-end-spring {
+        0% { transform: translateY(12px) scaleY(.985); opacity: .65; }
+        58% { transform: translateY(-3px) scaleY(1.008); opacity: 1; }
+        78% { transform: translateY(1px) scaleY(.998); }
+        100% { transform: translateY(0) scaleY(1); opacity: 1; }
+    }
+    html { overscroll-behavior-y: auto; }
+    body { overscroll-behavior-y: auto; }
+    @media (max-width: 680px) {
+        :where(.form-actions, .form-buttons, .actions, .button-group) {
+            gap: 8px;
+        }
+        :where(.form-actions, .form-buttons, .actions, .button-group) :where(a, button, .button, .btn) {
+            min-width: 0;
+            max-width: 100%;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        :where(.footer, footer, .page-footer) { animation: none !important; }
+        :where(input, select, textarea, .form-control, .button, .btn, button) { transition: none !important; }
+    }
+
 </style>
