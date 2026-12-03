@@ -7,6 +7,8 @@ Le clic sur une notification du Customer pouvait ouvrir directement l'URL absolu
 - Ajout d'une route authentifiée `notifications.open` protégée par les mêmes middlewares de session active et de rôle que le centre de notifications.
 - Le contrôleur récupère la notification depuis la relation du compte courant (isolation utilisateur), la marque comme lue, puis redirige vers son chemin local au lieu de conserver le hostname d'origine.
 - Les destinations sans chemin local valide sont refusées et renvoient au centre de notifications.
+- Les URL absolues ne sont acceptées que si leur hôte correspond à l'hôte courant ou à un hôte local historique (`localhost`, `127.0.0.1`, `::1`). Un domaine externe est rejeté, même si son chemin commence par `/`.
+- Le test du chemin historique vérifie l'URL absolue effectivement produite par Laravel (`url('/...')`) : `RedirectResponse::getTargetUrl()` normalise le chemin relatif en URL absolue.
 - Les liens du menu déroulant et du centre de notifications passent désormais par cette route de lecture.
 
 ## Tests ajoutés
