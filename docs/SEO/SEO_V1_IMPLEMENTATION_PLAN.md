@@ -175,7 +175,8 @@ Périmètre de validation : ces deux fichiers de tests uniquement. La suite comp
 Code ajouté sur `feature/Marketplace` :
 
 - Routage localisé des écrans client : `/{locale}/customer/login`, `register`, `password/forgot`, `password/reset`, `verification/notice`, `verification/verify` et `verification/resend`.
-- Traductions PHP FR/AR/EN pour les écrans d'accès client et les textes de la boutique, des fiches produit, du panier et du checkout.
+- Traductions PHP FR/AR/EN pour les écrans d'accès client, les textes de la boutique, des fiches produit, du panier, du checkout et les principaux messages de validation.
+- E-mails de vérification et de réinitialisation du mot de passe client traduits selon la langue enregistrée du compte.
 - Direction `rtl` pour l'arabe et `ltr` pour le français/anglais ; sélecteurs de langue sur les écrans client.
 - Les liens de vérification et de réinitialisation sont générés avec la langue du compte. La configuration `app.password_reset_url` reste prise en compte.
 - Les anciennes URL GET d'accès client redirigent vers leur équivalent français.
