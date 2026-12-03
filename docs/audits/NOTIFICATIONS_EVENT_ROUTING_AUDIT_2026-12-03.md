@@ -109,7 +109,8 @@ Les rôles ne reçoivent pas les notifications des autres parcours par simple ap
 
 ## 6. Tests de régression ajoutés ou adaptés
 
-- `tests/Feature/Domains/Delivery/DeliveryNotificationRoutingTest.php` : destinataire transporteur, canal Database, mission et destination exacte.
+- `tests/Feature/Domains/Delivery/DeliveryNotificationRoutingTest.php` : destinataire transporteur, canal Database, mission, destination exacte et idempotence.
+- `tests/Feature/Domains/Delivery/DeliveryRootCodEventTest.php` : publication COD après commit sur confirmation Root et rejeu sans nouvelle transition physique.
 - `tests/Feature/Domains/Finance/FinanceIssuanceTest.php` : notifications partielles/finales COD, notification facture, idempotence et routes des documents.
 - `tests/Feature/Domains/Orders/CustomerOrderHistoryTest.php` : ciblage exact de la sous-commande et absence de notification parent en double pendant la préparation.
 - `tests/Feature/Domains/Orders/Services/CooperativeOrderResponseServiceTest.php` : exclusion des comptes inactifs, non vérifiés et verrouillés pour les notifications de préparation.
