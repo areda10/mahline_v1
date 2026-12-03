@@ -170,9 +170,9 @@
             <a class="shop-cart-link" href="{{ route('sales.cart.page') }}">{{ __('storefront.cart') }} <span data-cart-count>0</span></a>
             @auth
                 @if (auth()->user()->hasRole('customer'))
-                    <a href="{{ route('customer.dashboard') }}">{{ __('storefront.account') }}</a>
-                    <a href="{{ route('customer.orders.index') }}">{{ __('storefront.orders') }}</a>
-                    <a href="{{ route('customer.profile.edit') }}">{{ __('storefront.profile') }}</a>
+                    <a href="{{ url('/customer/dashboard') }}">{{ __('storefront.account') }}</a>
+                    <a href="{{ url('/customer/orders') }}">{{ __('storefront.orders') }}</a>
+                    <a href="{{ url('/customer/profile') }}">{{ __('storefront.profile') }}</a>
                 @else
                     <a href="{{ url('/') }}">{{ __('storefront.space') }}</a>
                 @endif
