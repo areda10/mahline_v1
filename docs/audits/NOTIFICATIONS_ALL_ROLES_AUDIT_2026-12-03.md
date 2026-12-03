@@ -10,7 +10,7 @@ Audit du centre commun de notifications et de son intégration dans les espaces 
 - `customer`
 - `delivery_carrier`
 
-Fichiers examinés : contrôleur du centre, déclaration des routes, vue du centre, composant de cloche, cinq layouts de rôle, notification « prête à être livrée », service de préparation des sous-commandes et tests du centre.
+Fichiers examinés : contrôleur du centre, déclaration des routes, vue du centre, composant de cloche, cinq layouts partagés par les six rôles, notifications de préparation et de disponibilité, service de préparation des sous-commandes et tests concernés.
 
 ## Matrice des espaces
 
@@ -65,9 +65,12 @@ Les cinq layouts vérifiés incluent `notifications._bell`. La cloche affiche le
 
 Dans `tests/Feature/Domains/Notifications/NotificationCenterTest.php` :
 - anciennes notifications « préparation commencée » et « prête à être livrée » : redirection vers la bonne sous-commande ;
-- nouvelle notification de début de préparation : libellé, coopérative, référence et URL ciblés ;
 - présence de `delivery_carrier` dans le middleware du centre ;
 - impossibilité d'ouvrir la notification d'un autre compte.
+
+Dans `tests/Feature/Domains/Orders/CustomerOrderHistoryTest.php` :
+- nouvelle notification de début de préparation : événement, identifiants parent/sous-commande, référence et URL ciblée ;
+- notification « prête à être livrée » : lien vers l'ancre de la sous-commande exacte.
 
 Les tests déjà présents couvrent également :
 - isolation de la liste et du compteur de cloche ;
