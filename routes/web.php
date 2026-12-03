@@ -141,6 +141,13 @@ Route::prefix('customer')
 Route::permanentRedirect('/boutique', '/fr/boutique');
 Route::permanentRedirect('/boutique/produits/{product}', '/fr/boutique/produits/{product}')->whereUlid('product');
 Route::permanentRedirect('/panier', '/fr/panier');
+Route::permanentRedirect('/customer/login', '/fr/customer/login');
+Route::permanentRedirect('/customer/register', '/fr/customer/register');
+Route::permanentRedirect('/customer/password/forgot', '/fr/customer/password/forgot');
+Route::permanentRedirect('/customer/verification/notice', '/fr/customer/verification/notice');
+Route::get('/customer/password/reset', function (): \Illuminate\Http\RedirectResponse {
+    return redirect('/fr/customer/password/reset?'.http_build_query(request()->query()), 301);
+});
 
 Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetStorefrontLocale::class)->group(function (): void {
     Route::middleware('guest')->prefix('customer')->name('customer.')->group(function (): void {
