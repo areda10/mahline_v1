@@ -37,7 +37,7 @@ final class NotificationCenterController extends BaseController
         // rebuild the canonical deep link instead of sending customers to an
         // ambiguous parent-order view.
         if (
-            data_get($notification->data, 'event') === 'order.ready_for_shipment'
+            in_array(data_get($notification->data, 'event'), ['order.ready_for_shipment', 'order.preparation_started'], true)
             && is_string(data_get($notification->data, 'order_id'))
             && data_get($notification->data, 'order_id') !== ''
             && is_string(data_get($notification->data, 'cooperative_order_id'))
