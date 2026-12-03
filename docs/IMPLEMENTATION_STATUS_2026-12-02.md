@@ -172,3 +172,6 @@ La résolution des paramètres locale/produit est corrigée. Ces résultats ne v
 - Tests ajoutés dans `StorefrontLocaleRoutingTest.php` pour les écrans client FR/AR/EN, le noindex et l'absence de routes privées localisées.
 
 **État de validation :** les changements sont poussés sur `feature/Marketplace`. Les nouveaux tests, la suite complète, Pint et les parcours navigateur restent à exécuter localement. Ne pas interpréter les validations précédentes de Lot B comme couvrant ces nouveaux changements.
+
+
+- Les e-mails de vérification et de réinitialisation du mot de passe client sont traduits selon la langue enregistrée du compte ; les autres flux de réinitialisation conservent leur contenu actuel.
