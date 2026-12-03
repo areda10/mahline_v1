@@ -155,3 +155,16 @@ Statut : implémentation initiale du routage public livrée sur `feature/Marketp
 - Authentification, espaces client et back-office restent hors du groupe localisé.
 
 Limites : ce lot établit le routage et la direction d'affichage ; il ne traduit pas encore l'ensemble des textes de la boutique, du panier et du checkout. Canonical/hreflang seront traités au Lot C ; sitemap au Lot D.
+
+
+### Validation locale du Lot B — 3 décembre 2026
+
+Validation communiquée après exécution sur Laragon par le développeur :
+
+- `php artisan test tests/Feature/Domains/Products/StorefrontLocaleRoutingTest.php` : **PASS**.
+- `php artisan test tests/Feature/Domains/Products/ProductStorefrontTest.php` : **PASS**.
+- Le test des fiches produits a confirmé la correction de la signature du contrôleur localisé : `show(string $locale, string $product)`. Le paramètre de langue n'est plus utilisé comme identifiant produit.
+- Les règles de visibilité/publication du catalogue n'ont pas été assouplies.
+- Commit de correction testé : `72d3256d84ca63f60df5701956836034703a5327`.
+
+Périmètre de validation : ces deux fichiers de tests uniquement. La suite complète, Pint, la traduction exhaustive et la vérification navigateur restent à effectuer.
