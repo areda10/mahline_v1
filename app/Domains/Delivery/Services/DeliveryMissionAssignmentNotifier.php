@@ -25,9 +25,12 @@ final class DeliveryMissionAssignmentNotifier
             ->where('status', UserStatus::Active->value)
             ->whereNotNull('email_verified_at')
             ->whereNull('emergency_locked_at')
+            ->whereHas('roles', static fn ($roles) => $roles
+                ->where('slug', 'delivery_carrier')
+                ->where('roles.is_active', true))
             ->first();
 
-        if ($carrierUser === null || ! $carrierUser->hasRole('delivery_carrier')) {
+        if ($carrierUser === null) {
             return;
         }
 
