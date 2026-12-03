@@ -202,4 +202,25 @@ final class NotificationCenterTest extends TestCase
         );
     }
 
+
+    public function test_user_cannot_open_another_users_notification(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $notification = $other->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => 'private_event',
+            'data' => [
+                'title' => 'Privé',
+                'url' => '/notifications',
+            ],
+        ]);
+
+        Auth::login($owner);
+
+        $this->expectException(ModelNotFoundException::class);
+
+        app(NotificationCenterController::class)->open($notification->getKey());
+    }
+
 }
