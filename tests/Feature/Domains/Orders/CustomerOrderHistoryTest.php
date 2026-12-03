@@ -117,6 +117,27 @@ final class CustomerOrderHistoryTest extends TestCase
             ->assertSee('id="cooperative-order-'.$suborder->getKey().'"', false);
     }
 
+
+    public function test_preparation_started_notification_targets_the_exact_cooperative_suborder(): void
+    {
+        $customer = $this->customer();
+        $order = $this->order($customer, OrderStatus::CONFIRMED, 'MH-NOTIFY-PREPARING-EXACT-001');
+        $suborder = $order->cooperativeOrders()->firstOrFail();
+        $suborder->load(['cooperative', 'order']);
+
+        $notification = new OrderPreparationStartedNotification($suborder);
+        $data = $notification->toDatabase($customer);
+
+        $this->assertSame('order.preparation_started', $data['event']);
+        $this->assertSame((string) $order->getKey(), $data['order_id']);
+        $this->assertSame((string) $suborder->getKey(), $data['cooperative_order_id']);
+        $this->assertStringContainsString($suborder->reference, $data['message']);
+        $this->assertSame(
+            route('customer.orders.show', $order, absolute: false).'#cooperative-order-'.$suborder->getKey(),
+            $data['url'],
+        );
+    }
+
     public function test_customer_history_is_isolated_per_order_even_for_the_same_cooperative(): void
     {
         $customer = $this->customer();
