@@ -19,6 +19,7 @@ use App\Domains\Orders\Models\Order;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class DeliveryNotificationRoutingTest extends TestCase
@@ -77,6 +78,13 @@ final class DeliveryNotificationRoutingTest extends TestCase
 
         $notifier = app(DeliveryMissionAssignmentNotifier::class);
         $notifier->notify($mission);
+        // Notification::fake() intercepts database writes, so persist a row to
+        // exercise the notifier's database-backed idempotency guard.
+        $carrierUser->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => DeliveryMissionAssignedNotification::class,
+            'data' => ['delivery_mission_id' => (string) $mission->getKey()],
+        ]);
         $notifier->notify($mission);
 
         Notification::assertSentToTimes($carrierUser, DeliveryMissionAssignedNotification::class, 1);
