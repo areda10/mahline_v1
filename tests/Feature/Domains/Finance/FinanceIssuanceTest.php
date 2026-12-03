@@ -4,16 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Finance;
 
+use App\Domains\Finance\Listeners\EmailIssuedInvoiceToCustomer;
 use App\Domains\Finance\Listeners\FinalizeCodReceiptAfterCooperativeOrderCancellation;
 use App\Domains\Finance\Models\CodReceipt;
+use App\Domains\Finance\Notifications\CodReceiptIssuedNotification;
+use App\Domains\Finance\Notifications\InvoiceIssuedNotification;
 use App\Domains\Finance\Services\CodReceiptIssuanceService;
 use App\Domains\Finance\Services\InvoiceIssuanceService;
 use App\Domains\Finance\Services\InvoicePdfService;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\DTOs\DeliveryOrderDetails;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Events\CooperativeOrderCancelled;
+use App\Domains\Orders\Events\CooperativeOrderConfirmedForInvoicing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use LogicException;
 use Tests\TestCase;
 
@@ -203,6 +211,60 @@ final class FinanceIssuanceTest extends TestCase
 
         $this->assertStringStartsWith('%PDF-', $pdf);
         $this->assertGreaterThan(500, strlen($pdf));
+    }
+
+    public function test_cod_receipt_notifications_are_sent_once_for_partial_and_final_receipts(): void
+    {
+        Notification::fake();
+
+        $customer = $this->customerWithRole();
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
+        $delivery['customer_id'] = (string) $customer->getKey();
+        $delivery['expected_suborder_count'] = 1;
+
+        $service = app(CodReceiptIssuanceService::class);
+        $service->issueForDeliveredSuborder($delivery);
+        $service->issueForDeliveredSuborder($delivery);
+
+        Notification::assertSentToTimes($customer, CodReceiptIssuedNotification::class, 2);
+        Notification::assertSentTo(
+            $customer,
+            CodReceiptIssuedNotification::class,
+            static fn (CodReceiptIssuedNotification $notification, array $channels): bool => $channels === ['database'],
+        );
+    }
+
+    public function test_invoice_issued_notification_is_idempotent_and_customer_scoped(): void
+    {
+        Mail::fake();
+        Notification::fake();
+
+        $customer = $this->customerWithRole();
+        $snapshot = $this->invoiceSnapshot();
+        $snapshot['customer_id'] = (string) $customer->getKey();
+        $snapshot['customer_email'] = $customer->email;
+        $event = new CooperativeOrderConfirmedForInvoicing($snapshot);
+        $listener = app(EmailIssuedInvoiceToCustomer::class);
+
+        $listener->handle($event);
+        $listener->handle($event);
+
+        Notification::assertSentToTimes($customer, InvoiceIssuedNotification::class, 1);
+        $this->assertDatabaseCount('finance_invoice_notification_dispatches', 1);
+    }
+
+    private function customerWithRole(): User
+    {
+        $role = Role::query()->firstOrCreate(
+            ['slug' => 'customer'],
+            ['name' => 'Customer', 'is_active' => true],
+        );
+        $customer = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
+        $customer->roles()->attach($role->getKey());
+
+        return $customer;
     }
 
     /** @return array<string, mixed> */
