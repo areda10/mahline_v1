@@ -1,77 +1,77 @@
 @extends('layouts.storefront')
 
-@section('title', 'Boutique')
-@section('meta_description', 'Parcourez les produits proposés par les coopératives marocaines.')
+@section('title', __('storefront.store_title'))
+@section('meta_description', __('storefront.store_desc'))
 
 @section('content')
 <section style="padding:30px 0 24px">
-    <span class="shop-eyebrow">Le meilleur du savoir-faire coopératif</span>
-    <h1 class="shop-title">La boutique MAHLINE</h1>
-    <p class="shop-muted" style="max-width:650px;margin:0">Découvrez des produits proposés par des coopératives marocaines. Parcourez librement la boutique, comparez les offres et ajoutez vos produits au panier sans créer de compte.</p>
+    <span class="shop-eyebrow">{{ __('storefront.eyebrow') }}</span>
+    <h1 class="shop-title">{{ __('storefront.store_title') }}</h1>
+    <p class="shop-muted" style="max-width:650px;margin:0">{{ __('storefront.store_intro') }}</p>
 </section>
 
 <form method="GET" action="{{ route('storefront.products.index') }}" class="shop-card shop-filters" style="padding:18px;margin-bottom:24px">
     <div class="shop-filter-grid">
         <div>
-            <label class="shop-label" for="q">Recherche</label>
-            <input class="shop-input" id="q" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Produit, description, coopérative…">
+            <label class="shop-label" for="q">{{ __('storefront.search') }}</label>
+            <input class="shop-input" id="q" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('storefront.search_placeholder') }}">
         </div>
         <div id="categories">
-            <label class="shop-label" for="category_id">Catégorie</label>
+            <label class="shop-label" for="category_id">{{ __('storefront.category') }}</label>
             <select class="shop-input" id="category_id" name="category_id">
-                <option value="">Toutes</option>
+                <option value="">{{ __('storefront.all') }}</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->getKey() }}" @selected(($filters['category_id'] ?? '') === (string) $category->getKey())>{{ $category->name }}</option>
                 @endforeach
             </select>
         </div>
         <div id="cooperatives">
-            <label class="shop-label" for="cooperative_id">Coopérative</label>
+            <label class="shop-label" for="cooperative_id">{{ __('storefront.cooperative') }}</label>
             <select class="shop-input" id="cooperative_id" name="cooperative_id">
-                <option value="">Toutes</option>
+                <option value="">{{ __('storefront.all') }}</option>
                 @foreach ($cooperatives as $cooperative)
                     <option value="{{ $cooperative->getKey() }}" @selected(($filters['cooperative_id'] ?? '') === (string) $cooperative->getKey())>{{ $cooperative->name }}</option>
                 @endforeach
             </select>
         </div>
         <div>
-            <label class="shop-label" for="min_price">Prix min. (DH)</label>
+            <label class="shop-label" for="min_price">{{ __('storefront.min_price') }}</label>
             <input class="shop-input" id="min_price" name="min_price" type="number" min="0" step="0.01" value="{{ $filters['min_price'] ?? '' }}">
         </div>
         <div>
-            <label class="shop-label" for="max_price">Prix max. (DH)</label>
+            <label class="shop-label" for="max_price">{{ __('storefront.max_price') }}</label>
             <input class="shop-input" id="max_price" name="max_price" type="number" min="0" step="0.01" value="{{ $filters['max_price'] ?? '' }}">
         </div>
     </div>
     <div class="shop-filter-footer">
         <div class="shop-sort-control">
-            <label class="shop-label" for="sort" style="margin:0">Trier par</label>
+            <label class="shop-label" for="sort" style="margin:0">{{ __('storefront.sort') }}</label>
             <select class="shop-input" id="sort" name="sort" style="width:auto;min-width:170px">
-                <option value="newest" @selected(($filters['sort'] ?? 'newest') === 'newest')>Plus récents</option>
-                <option value="price_asc" @selected(($filters['sort'] ?? '') === 'price_asc')>Prix croissant</option>
-                <option value="price_desc" @selected(($filters['sort'] ?? '') === 'price_desc')>Prix décroissant</option>
-                <option value="name" @selected(($filters['sort'] ?? '') === 'name')>Nom A à Z</option>
+                <option value="newest" @selected(($filters['sort'] ?? 'newest') === 'newest')>{{ __('storefront.newest') }}</option>
+                <option value="price_asc" @selected(($filters['sort'] ?? '') === 'price_asc')>{{ __('storefront.price_asc') }}</option>
+                <option value="price_desc" @selected(($filters['sort'] ?? '') === 'price_desc')>{{ __('storefront.price_desc') }}</option>
+                <option value="name" @selected(($filters['sort'] ?? '') === 'name')>{{ __('storefront.name_sort') }}</option>
             </select>
         </div>
         <div class="shop-filter-actions">
-            <a class="shop-button shop-button-secondary" href="{{ route('storefront.products.index') }}">Réinitialiser</a>
-            <button class="shop-button" type="submit">Appliquer les filtres</button>
+            <a class="shop-button shop-button-secondary" href="{{ route('storefront.products.index') }}">{{ __('storefront.reset') }}</a>
+            <button class="shop-button" type="submit">{{ __('storefront.apply') }}</button>
         </div>
     </div>
 </form>
 
 <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px">
     <div>
-        <h2 style="font-size:20px;margin:0">Nos produits</h2>
-        <p class="shop-muted" style="margin:3px 0 0;font-size:12px">{{ $products->total() }} résultat(s)</p>
+        <h2 style="font-size:20px;margin:0">{{ __('storefront.products') }}</h2>
+        <p class="shop-muted" style="margin:3px 0 0;font-size:12px">{{ $products->total() }} {{ __('storefront.results') }}</p>
     </div>
 </div>
 
 @if ($products->isEmpty())
     <div class="shop-card" style="padding:42px 20px;text-align:center">
-        <h2 style="margin:0 0 8px">Aucun produit trouvé</h2>
-        <p class="shop-muted">Modifiez votre recherche ou retirez certains filtres.</p>
-        <a class="shop-button shop-button-secondary" href="{{ route('storefront.products.index') }}">Voir tous les produits</a>
+        <h2 style="margin:0 0 8px">{{ __('storefront.none') }}</h2>
+        <p class="shop-muted">{{ __('storefront.change_filters') }}</p>
+        <a class="shop-button shop-button-secondary" href="{{ route('storefront.products.index') }}">{{ __('storefront.all_products') }}</a>
     </div>
 @else
     <div class="shop-grid">
@@ -89,7 +89,7 @@
                     @if ($product->primaryImage)
                         <img class="shop-product-image" loading="lazy" src="{{ route('media.variant', ['media' => $product->primaryImage, 'variant' => 'medium']) }}" alt="{{ $product->name }}">
                     @else
-                        <div class="shop-placeholder">Image à venir</div>
+                        <div class="shop-placeholder">{{ __('storefront.image_soon') }}</div>
                     @endif
                 </a>
                 <div class="shop-product-body">
@@ -97,36 +97,36 @@
                     <h3 style="font-size:15px;line-height:1.35;margin:10px 0 7px">
                         <a href="{{ route('storefront.products.show', $product) }}" style="text-decoration:none">{{ $product->name }}</a>
                     </h3>
-                    <div class="shop-price">@if ($product->activeVariants->isNotEmpty()) À partir de @endif {{ mahline_money($displayPrice, 'DH') }}</div>
+                    <div class="shop-price">@if ($product->activeVariants->isNotEmpty()) {{ __('storefront.from') }} @endif {{ mahline_money($displayPrice, 'DH') }}</div>
                     @if ($product->unit)
                         <div class="shop-muted" style="font-size:11px">Par {{ $product->unit->label }}</div>
                     @elseif ($product->activeVariants->isNotEmpty())
-                        <div class="shop-muted" style="font-size:11px">Plusieurs variantes disponibles</div>
+                        <div class="shop-muted" style="font-size:11px">{{ __('storefront.variants') }}</div>
                     @endif
-                    <a href="{{ route('storefront.products.show', $product) }}" class="shop-button shop-button-secondary" style="width:100%;margin-top:13px">Voir le produit</a>
+                    <a href="{{ route('storefront.products.show', $product) }}" class="shop-button shop-button-secondary" style="width:100%;margin-top:13px">{{ __('storefront.view_product') }}</a>
                     @if ($product->activeVariants->isEmpty())
                         @auth
                             @if (auth()->user()->hasRole('customer'))
-                                <button type="button" class="shop-button shop-button-secondary" data-add-cart data-product-id="{{ $product->getKey() }}" data-cart-url="{{ route('sales.cart.show', [], false) }}" data-cart-store-url="{{ route('sales.cart.items.store', [], false) }}" style="width:100%;margin-top:8px">Ajouter au panier</button>
+                                <button type="button" class="shop-button shop-button-secondary" data-add-cart data-product-id="{{ $product->getKey() }}" data-cart-url="{{ route('sales.cart.show', [], false) }}" data-cart-store-url="{{ route('sales.cart.items.store', [], false) }}" style="width:100%;margin-top:8px">{{ __('storefront.add_cart') }}</button>
                                 <form method="POST" action="{{ route('sales.cart.checkout.direct.start') }}" style="margin-top:8px">
                                     @csrf
                                     <input type="hidden" name="product_id" value="{{ $product->getKey() }}">
                                     <input type="hidden" name="quantity" value="1">
-                                    <button class="shop-button" type="submit" style="width:100%">Commander</button>
+                                    <button class="shop-button" type="submit" style="width:100%">{{ __('storefront.order') }}</button>
                                 </form>
                             @elseif (auth()->user()->hasRole('user') || auth()->user()->hasRole('cooperative_admin') || auth()->user()->hasRole('super_admin') || auth()->user()->hasRole('super_admin_root'))
-                                <span class="shop-muted" style="display:block;margin-top:8px;font-size:11px">Achat réservé à l’espace client.</span>
+                                <span class="shop-muted" style="display:block;margin-top:8px;font-size:11px">{{ __('storefront.customer_only') }}</span>
                             @endif
                         @else
-                            <button type="button" class="shop-button shop-button-secondary" data-add-cart data-product-id="{{ $product->getKey() }}" data-cart-url="{{ route('sales.cart.show', [], false) }}" data-cart-store-url="{{ route('sales.cart.items.store', [], false) }}" style="width:100%;margin-top:8px">Ajouter au panier</button>
+                            <button type="button" class="shop-button shop-button-secondary" data-add-cart data-product-id="{{ $product->getKey() }}" data-cart-url="{{ route('sales.cart.show', [], false) }}" data-cart-store-url="{{ route('sales.cart.items.store', [], false) }}" style="width:100%;margin-top:8px">{{ __('storefront.add_cart') }}</button>
                         @endauth
                     @else
-                        <a href="{{ route('storefront.products.show', $product) }}" class="shop-button shop-button-secondary" style="width:100%;margin-top:8px">Choisir une variante</a>
+                        <a href="{{ route('storefront.products.show', $product) }}" class="shop-button shop-button-secondary" style="width:100%;margin-top:8px">{{ __('storefront.choose_variant') }}</a>
                         @auth
                             @if (auth()->user()->hasRole('customer'))
-                                <a href="{{ route('storefront.products.show', $product) }}" class="shop-button" style="width:100%;margin-top:8px">Commander — choisir une variante</a>
+                                <a href="{{ route('storefront.products.show', $product) }}" class="shop-button" style="width:100%;margin-top:8px">{{ __('storefront.choose_order_variant') }}</a>
                             @elseif (auth()->user()->hasRole('user') || auth()->user()->hasRole('cooperative_admin') || auth()->user()->hasRole('super_admin') || auth()->user()->hasRole('super_admin_root'))
-                                <span class="shop-muted" style="display:block;margin-top:8px;font-size:11px">Achat réservé à l’espace client.</span>
+                                <span class="shop-muted" style="display:block;margin-top:8px;font-size:11px">{{ __('storefront.customer_only') }}</span>
                             @endif
                         @endauth
                     @endif
@@ -142,7 +142,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
-    const formatCount = value => Number(value || 0).toLocaleString('fr-MA');
+    const formatCount = value => Number(value || 0).toLocaleString(document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA'));
 
     document.querySelectorAll('[data-add-cart]').forEach(button => {
         button.addEventListener('click', async () => {
@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!productId || button.disabled) return;
 
             button.disabled = true;
-            button.textContent = 'Ajout…';
+            button.textContent = '{{ __('storefront.adding') }}';
             if (feedback) {
                 feedback.className = 'shop-muted';
                 feedback.textContent = '';
@@ -164,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 const cartPayload = await cartResponse.json();
                 if (!cartResponse.ok) {
-                    throw new Error(cartPayload.message || 'Impossible d’accéder au panier.');
+                    throw new Error(cartPayload.message || '{{ __('storefront.cart_error') }}');
                 }
 
                 const response = await fetch(button.dataset.cartStoreUrl, {
@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const payload = await response.json();
                 if (!response.ok) {
                     const errors = Object.values(payload.errors || {}).flat();
-                    throw new Error(payload.message || errors.join(' ') || 'Impossible d’ajouter ce produit au panier.');
+                    throw new Error(payload.message || errors.join(' ') || '{{ __('storefront.add_error') }}');
                 }
 
                 const count = (payload.data?.items || []).reduce(
@@ -195,14 +195,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     element.textContent = formatCount(count);
                 });
 
-                button.textContent = 'Ajouté au panier';
+                button.textContent = '{{ __('storefront.added') }}';
                 if (feedback) {
                     feedback.className = 'shop-alert';
-                    feedback.textContent = 'Produit ajouté à votre panier.';
+                    feedback.textContent = '{{ __('storefront.added_feedback') }}';
                 }
             } catch (error) {
                 button.disabled = false;
-                button.textContent = 'Ajouter au panier';
+                button.textContent = '{{ __('storefront.add_cart') }}';
                 if (feedback) {
                     feedback.className = 'shop-alert shop-error';
                     feedback.textContent = error.message;
