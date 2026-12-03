@@ -31,10 +31,10 @@
             @if (auth()->user()->hasRole('customer'))
                 <a class="shop-button" href="{{ route('sales.cart.checkout.page') }}" style="width:100%;margin-top:9px">Commander le panier</a>
             @else
-                <a class="shop-button shop-button-secondary" href="{{ route('customer.login') }}" style="width:100%;margin-top:9px">Connexion espace client</a>
+                <a class="shop-button shop-button-secondary" href="{{ route('customer.login') }}" style="width:100%;margin-top:9px">{{ __('storefront.customer_login') }}</a>
             @endif
         @else
-            <a id="cart-checkout" class="shop-button" href="{{ route('customer.login') }}" style="width:100%;margin-top:9px">Se connecter pour commander</a>
+            <a id="cart-checkout" class="shop-button" href="{{ route('customer.login') }}" style="width:100%;margin-top:9px">{{ __('storefront.login_to_checkout') }}</a>
         @endauth
         <a class="shop-button shop-button-secondary" href="{{ route('storefront.products.index') }}" style="width:100%;margin-top:9px">Continuer mes achats</a>
         <button id="cart-clear" type="button" class="shop-button shop-button-secondary" style="width:100%;margin-top:9px;border-color:#e5c9c9;color:#9a3535">{{ __('storefront.clear_cart') }}</button>
