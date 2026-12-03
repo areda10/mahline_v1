@@ -6,6 +6,8 @@ namespace App\Domains\Finance\Services;
 
 use App\Domains\Finance\Models\CodReceipt;
 use App\Domains\Finance\Models\CodReceiptAllocation;
+use App\Domains\Finance\Notifications\CodReceiptIssuedNotification;
+use App\Domains\Identity\Users\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -39,6 +41,10 @@ final class CodReceiptIssuanceService
                     'issued_at' => now(),
                 ],
             );
+
+            if ($partial->wasRecentlyCreated) {
+                $this->notifyCustomer($partial);
+            }
 
             CodReceiptAllocation::query()->firstOrCreate(
                 [
@@ -104,6 +110,10 @@ final class CodReceiptIssuanceService
             ],
         );
 
+        if ($final->wasRecentlyCreated) {
+            $this->notifyCustomer($final);
+        }
+
         foreach ($allocations as $allocation) {
             CodReceiptAllocation::query()->firstOrCreate(
                 [
@@ -119,6 +129,16 @@ final class CodReceiptIssuanceService
         }
 
         return $final->load('allocations');
+    }
+
+    private function notifyCustomer(CodReceipt $receipt): void
+    {
+        $customer = User::query()
+            ->whereKey($receipt->customer_id)
+            ->whereHas('roles', static fn ($roles) => $roles->where('slug', 'customer')->where('roles.is_active', true))
+            ->first();
+
+        $customer?->notify(new CodReceiptIssuedNotification($receipt));
     }
 
     private function formatMinorUnits(int $amount): string
