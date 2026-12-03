@@ -145,7 +145,7 @@ Route::permanentRedirect('/customer/login', '/fr/customer/login');
 Route::permanentRedirect('/customer/register', '/fr/customer/register');
 Route::permanentRedirect('/customer/password/forgot', '/fr/customer/password/forgot');
 Route::permanentRedirect('/customer/verification/notice', '/fr/customer/verification/notice');
-Route::get('/customer/verification/verify', function (): \\Illuminate\\Http\\RedirectResponse {
+Route::get('/customer/verification/verify', function (): \Illuminate\Http\RedirectResponse {
     return redirect('/fr/customer/verification/verify?'.http_build_query(request()->query()), 301);
 })->middleware('throttle:10,1');
 Route::get('/customer/password/reset', function (): \Illuminate\Http\RedirectResponse {
