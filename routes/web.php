@@ -237,6 +237,8 @@ Route::prefix('notifications')
     ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root,super_admin,cooperative_admin,user,customer'])
     ->group(function (): void {
         Route::get('/', [NotificationCenterController::class, 'index'])->name('index');
+        Route::get('/{notificationId}/open', [NotificationCenterController::class, 'open'])
+            ->whereUuid('notificationId')->name('open');
         Route::post('/read-all', [NotificationCenterController::class, 'markAllRead'])->name('read-all');
         Route::post('/{notificationId}/read', [NotificationCenterController::class, 'markRead'])
             ->whereUuid('notificationId')->name('read');
