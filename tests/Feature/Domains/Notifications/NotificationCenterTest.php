@@ -191,6 +191,33 @@ final class NotificationCenterTest extends TestCase
         $this->assertNotNull($notification->fresh()->read_at);
     }
 
+
+    public function test_opening_legacy_preparation_notification_targets_its_exact_cooperative_suborder(): void
+    {
+        $owner = User::factory()->create();
+        $orderId = '01h00000000000000000000000';
+        $cooperativeOrderId = '01h00000000000000000000001';
+        $notification = $owner->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => 'order_preparation_started',
+            'data' => [
+                'event' => 'order.preparation_started',
+                'order_id' => $orderId,
+                'cooperative_order_id' => $cooperativeOrderId,
+                'url' => 'http://localhost/customer/orders/'.$orderId,
+            ],
+        ]);
+
+        Auth::login($owner);
+
+        $response = app(NotificationCenterController::class)->open($notification->getKey());
+
+        $this->assertSame(
+            url('/customer/orders/'.$orderId.'#cooperative-order-'.$cooperativeOrderId),
+            $response->getTargetUrl(),
+        );
+    }
+
     public function test_notification_routes_include_delivery_carrier_role(): void
     {
         $route = app('router')->getRoutes()->getByName('notifications.index');
