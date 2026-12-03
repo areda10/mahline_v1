@@ -42,7 +42,7 @@ final class ProductStorefrontTest extends TestCase
         [$inactiveCatalogProduct, $inactiveCatalog] = $this->publishedProduct('Produit catalogue fermé');
         $inactiveCatalog->forceFill(['is_active' => false])->save();
 
-        $response = $this->get(route('storefront.products.index'));
+        $response = $this->get(route('storefront.products.index', ['locale' => 'fr']));
 
         $response->assertOk()
             ->assertViewIs('storefront.products.index')
@@ -61,13 +61,13 @@ final class ProductStorefrontTest extends TestCase
     {
         [$product] = $this->publishedProduct('Miel prêt à ajouter');
 
-        $response = $this->get(route('storefront.products.index'));
+        $response = $this->get(route('storefront.products.index', ['locale' => 'fr']));
 
         $response->assertOk()
             ->assertSee('data-add-cart', false)
             ->assertSee('data-product-id="'.$product->getKey().'"', false)
-            ->assertSee('data-cart-url="'.route('sales.cart.show', [], false).'"', false)
-            ->assertSee('data-cart-store-url="'.route('sales.cart.items.store', [], false).'"', false)
+            ->assertSee('data-cart-url="'.route('sales.cart.show', ['locale' => 'fr'], false).'"', false)
+            ->assertSee('data-cart-store-url="'.route('sales.cart.items.store', ['locale' => 'fr'], false).'"', false)
             ->assertSee('Produit ajouté à votre panier.', false);
     }
 
@@ -109,12 +109,12 @@ final class ProductStorefrontTest extends TestCase
             'is_active' => false,
         ]);
 
-        $this->get(route('storefront.products.index'))
+        $this->get(route('storefront.products.index', ['locale' => 'fr']))
             ->assertOk()
             ->assertSee('Huile d’olive')
             ->assertSee('À partir de');
 
-        $this->get(route('storefront.products.show', $product))
+        $this->get(route('storefront.products.show', ['locale' => 'fr', 'product' => $product]))
             ->assertOk()
             ->assertViewIs('storefront.products.show')
             ->assertSee('Choisir une variante')
@@ -129,7 +129,7 @@ final class ProductStorefrontTest extends TestCase
         [$product, $catalog] = $this->publishedProduct('Produit sans catalogue actif');
         $catalog->forceFill(['is_active' => false])->save();
 
-        $this->get(route('storefront.products.show', $product))
+        $this->get(route('storefront.products.show', ['locale' => 'fr', 'product' => $product]))
             ->assertOk()
             ->assertSee('Produit sans catalogue actif');
     }
@@ -139,7 +139,7 @@ final class ProductStorefrontTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create(['name' => 'Coopérative sans produit']);
         $category = Category::factory()->global()->create(['name' => 'Catégorie sans produit', 'is_active' => true]);
 
-        $this->get(route('storefront.products.index'))
+        $this->get(route('storefront.products.index', ['locale' => 'fr']))
             ->assertOk()
             ->assertSee('Coopérative sans produit')
             ->assertSee('Catégorie sans produit');
@@ -210,7 +210,7 @@ final class ProductStorefrontTest extends TestCase
 
         $sessionCookieName = config('session.cookie');
 
-        $shopResponse = $this->get(route('storefront.products.index'));
+        $shopResponse = $this->get(route('storefront.products.index', ['locale' => 'fr']));
 
         $dashboardResponse = $this->get(route('customer.dashboard'));
     }
