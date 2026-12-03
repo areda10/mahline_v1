@@ -19,6 +19,7 @@ use App\Domains\Orders\Models\OrderItem;
 use App\Domains\Orders\Models\OrderStatusHistory;
 use App\Domains\Orders\Notifications\CustomerOrderCancelledNotification;
 use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
+use App\Domains\Orders\Notifications\OrderPreparationStartedNotification;
 use App\Domains\Orders\Services\OrderStatusAggregationService;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
