@@ -1,4 +1,4 @@
-@extends(auth()->user()->hasRole('customer') ? 'layouts.customer' : (auth()->user()->hasRole('super_admin_root') ? 'layouts.root' : (auth()->user()->hasRole('user') ? 'layouts.user' : 'layouts.admin')))
+@extends(auth()->user()->hasRole('delivery_carrier') ? 'layouts.carrier' : (auth()->user()->hasRole('customer') ? 'layouts.customer' : (auth()->user()->hasRole('super_admin_root') ? 'layouts.root' : (auth()->user()->hasRole('user') ? 'layouts.user' : 'layouts.admin'))))
 
 @section('title', 'Mes notifications')
 
