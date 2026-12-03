@@ -224,6 +224,7 @@ Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetStoref
             ->name('checkout.confirm');
     });
     });
+});
 
 Route::middleware([
     'auth',
