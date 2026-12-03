@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -159,6 +159,9 @@
     <nav class="shop-nav" aria-label="Navigation principale">
         <a class="shop-brand" href="{{ route('storefront.products.index') }}">MAHLINE<span>.</span></a>
         <div class="shop-links">
+            <a href="{{ url('/fr') }}" lang="fr" hreflang="fr">FR</a>
+            <a href="{{ url('/ar') }}" lang="ar" hreflang="ar" dir="rtl">العربية</a>
+            <a href="{{ url('/en') }}" lang="en" hreflang="en">EN</a>
             <a href="{{ route('storefront.products.index') }}">Boutique</a>
             <a href="{{ route('storefront.products.index') }}#categories">Catégories</a>
             <a href="{{ route('storefront.products.index') }}#cooperatives">Coopératives</a>
@@ -196,7 +199,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const response = await fetch(@json(route('sales.cart.show')), {headers:{'Accept':'application/json'}});
         if (!response.ok) return;
         const payload = await response.json();
-        count.textContent = (payload.data?.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0).toLocaleString('fr-MA');
+        count.textContent = (payload.data?.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0).toLocaleString(document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA'));
     } catch (_) {}
 });
 </script>

@@ -57,6 +57,7 @@ use App\Domains\Products\Http\Controllers\ProductStorefrontController;
 use App\Domains\Products\Http\Controllers\ProductVariantController as BackofficeProductVariantController;
 use App\Domains\Sales\Http\Controllers\SalesCartController;
 use App\Domains\Sales\Http\Controllers\SalesCartPageController;
+use App\Support\Http\Middleware\SetStorefrontLocale;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -168,15 +169,17 @@ Route::prefix('customer')
             });
     });
 
-Route::get('/boutique', [ProductStorefrontController::class, 'index'])
-    ->name('storefront.products.index');
-Route::get('/boutique/produits/{product}', [ProductStorefrontController::class, 'show'])
-    ->whereUlid('product')
-    ->name('storefront.products.show');
-Route::get('/panier', [SalesCartPageController::class, 'show'])
-    ->name('sales.cart.page');
+Route::permanentRedirect('/boutique', '/fr/boutique');
+Route::permanentRedirect('/boutique/produits/{product}', '/fr/boutique/produits/{product}')->whereUlid('product');
+Route::permanentRedirect('/panier', '/fr/panier');
 
-Route::prefix('cart')->name('sales.cart.')->group(function (): void {
+Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetStorefrontLocale::class)->group(function (): void {
+    Route::view('/', 'welcome')->name('storefront.home');
+    Route::get('/boutique', [ProductStorefrontController::class, 'index'])->name('storefront.products.index');
+    Route::get('/boutique/produits/{product}', [ProductStorefrontController::class, 'show'])->whereUlid('product')->name('storefront.products.show');
+    Route::get('/panier', [SalesCartPageController::class, 'show'])->name('sales.cart.page');
+
+    Route::prefix('cart')->name('sales.cart.')->group(function (): void {
     Route::get('/', [SalesCartController::class, 'show'])
         ->middleware('throttle:120,1')
         ->name('show');
@@ -220,7 +223,7 @@ Route::prefix('cart')->name('sales.cart.')->group(function (): void {
             ->middleware('throttle:10,1')
             ->name('checkout.confirm');
     });
-});
+    });
 
 Route::middleware([
     'auth',
@@ -297,7 +300,7 @@ Route::get('/security/password', [ForcedPasswordChangeController::class, 'edit']
 
 Route::get('/', function () {
     if (! auth()->check()) {
-        return view('welcome');
+        return redirect()->route('storefront.home', ['locale' => 'fr']);
     }
 
     $user = auth()->user();
