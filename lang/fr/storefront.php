@@ -154,4 +154,8 @@ return [
     'line_attention' => 'Cette ligne nécessite votre attention.',
     'checkout_blocked' => 'Retirez ou corrigez les lignes indisponibles avant de poursuivre.',
     'confirm_clear_cart' => 'Voulez-vous vraiment vider le panier ?',
+    'login_to_order' => 'Se connecter pour commander directement',
+    'customer_login' => 'Connexion espace client',
+    'login_to_checkout' => 'Se connecter pour commander',
+    'view_orders' => 'Consulter mes commandes',
 ];
