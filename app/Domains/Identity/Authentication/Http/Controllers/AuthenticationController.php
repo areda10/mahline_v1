@@ -219,9 +219,9 @@ final class AuthenticationController
                 ], 401);
             }
 
-            return redirect()->route($request->routeIs('customer.logout')
-                ? 'customer.login'
-                : 'authentication.login');
+            return $request->routeIs('customer.logout')
+                ? redirect()->route('customer.login', ['locale' => 'fr'])
+                : redirect()->route('authentication.login');
         }
 
         abort_if(
