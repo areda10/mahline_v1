@@ -36,11 +36,15 @@ final class NotificationCenterController extends BaseController
         $path = is_string($destination) ? parse_url($destination, PHP_URL_PATH) : null;
         $query = is_string($destination) ? parse_url($destination, PHP_URL_QUERY) : null;
         $fragment = is_string($destination) ? parse_url($destination, PHP_URL_FRAGMENT) : null;
+        $destinationHost = is_string($destination) ? parse_url($destination, PHP_URL_HOST) : null;
 
-        // Notifications can contain absolute links created under an old local
-        // hostname (localhost vs LAN IP). Keep only a safe same-site path so
-        // the browser retains the current host's session cookie.
-        if (! is_string($path) || $path === '' || ! str_starts_with($path, '/') || str_starts_with($path, '//')) {
+        // Accept relative URLs, the current host, and historical localhost
+        // links. Never turn an arbitrary external URL into a local redirect.
+        $allowedHosts = [request()->getHost(), 'localhost', '127.0.0.1', '::1'];
+        $hasUntrustedHost = is_string($destinationHost)
+            && ! in_array(strtolower($destinationHost), array_map('strtolower', $allowedHosts), true);
+
+        if ($hasUntrustedHost || ! is_string($path) || $path === '' || ! str_starts_with($path, '/') || str_starts_with($path, '//')) {
             return redirect()->route('notifications.index')
                 ->with('success', 'Notification marquée comme lue.');
         }
