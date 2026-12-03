@@ -4,7 +4,7 @@
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) $product->description), 155))
 
 @section('content')
-<div style="margin-bottom:18px;font-size:12px"><a href="{{ route('storefront.products.index') }}" style="color:#52675c">Boutique</a> <span class="shop-muted">/</span> {{ $product->name }}</div>
+<div style="margin-bottom:18px;font-size:12px"><a href="{{ route('storefront.products.index') }}" style="color:#52675c">{{ __('storefront.shop_breadcrumb') }}</a> <span class="shop-muted">/</span> {{ $product->name }}</div>
 
 <div class="shop-product-detail" style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:34px;align-items:start">
     <section>
@@ -22,7 +22,7 @@
                 </div>
             @endif
         @else
-            <div class="shop-placeholder" style="aspect-ratio:4/3;border-radius:14px">Image à venir</div>
+            <div class="shop-placeholder" style="aspect-ratio:4/3;border-radius:14px">{{ __('storefront.image_soon') }}</div>
         @endif
     </section>
 
@@ -31,7 +31,7 @@
         <h1 class="shop-title" style="font-size:clamp(26px,3vw,36px)">{{ $product->name }}</h1>
         <div class="shop-price" id="selected-price" style="font-size:26px">
             @if ($hasVariants)
-                Sélectionnez une variante
+                {{ __('storefront.select_variant') }}
             @else
                 {{ mahline_money($product->price ?? 0, 'DH') }}
             @endif
@@ -55,18 +55,18 @@
         @if ($hasVariants)
             <div style="margin-top:20px">
                 @if ($variantsAvailable)
-                    <label class="shop-label" for="product-variant">Choisir une variante</label>
+                    <label class="shop-label" for="product-variant">{{ __('storefront.choose_variant') }}</label>
                     <select class="shop-input" id="product-variant" required>
-                        <option value="" data-price="" data-unit="">Sélectionnez une option</option>
+                        <option value="" data-price="" data-unit="">{{ __('storefront.select_option') }}</option>
                         @foreach ($product->activeVariants as $variant)
                             <option value="{{ $variant->getKey() }}" data-price="{{ $variant->price ?? $product->price }}" data-unit="{{ $variant->unit?->label }}" data-label="{{ $variant->label }}">
                                 {{ $variant->label }} — {{ mahline_money($variant->price ?? $product->price, 'DH') }} / {{ $variant->unit?->label }}
                             </option>
                         @endforeach
                     </select>
-                    <p class="shop-muted" style="font-size:11px;margin:6px 0 0">Chaque variante possède son propre prix et son unité de vente.</p>
+                    <p class="shop-muted" style="font-size:11px;margin:6px 0 0">{{ __('storefront.variant_note') }}</p>
                 @else
-                    <p class="shop-alert shop-error" style="margin:0">Ce produit possède des variantes, mais aucune n’est actuellement disponible.</p>
+                    <p class="shop-alert shop-error" style="margin:0">{{ __('storefront.no_variants') }}</p>
                     <input type="hidden" id="product-variant" value="">
                 @endif
             </div>
@@ -76,17 +76,17 @@
 
         <div style="display:flex;gap:12px;align-items:end;margin-top:18px">
             <div style="width:130px">
-                <label class="shop-label" for="product-quantity">Quantité</label>
+                <label class="shop-label" for="product-quantity">{{ __('storefront.quantity') }}</label>
                 <input class="shop-input" id="product-quantity" type="number" min="1" max="100" step="1" value="1" required>
             </div>
             @auth
                 @if (auth()->user()->hasRole('customer'))
-                    <button class="shop-button shop-button-secondary" id="add-to-cart" type="button" style="flex:1;min-height:43px" @disabled($hasVariants && ! $variantsAvailable)>Ajouter au panier</button>
+                    <button class="shop-button shop-button-secondary" id="add-to-cart" type="button" style="flex:1;min-height:43px" @disabled($hasVariants && ! $variantsAvailable)>{{ __('storefront.add_cart') }}</button>
                 @else
-                    <span class="shop-muted" style="font-size:11px">Achat réservé à l’espace client.</span>
+                    <span class="shop-muted" style="font-size:11px">{{ __('storefront.customer_only') }}</span>
                 @endif
             @else
-                <button class="shop-button shop-button-secondary" id="add-to-cart" type="button" style="flex:1;min-height:43px" @disabled($hasVariants && ! $variantsAvailable)>Ajouter au panier</button>
+                <button class="shop-button shop-button-secondary" id="add-to-cart" type="button" style="flex:1;min-height:43px" @disabled($hasVariants && ! $variantsAvailable)>{{ __('storefront.add_cart') }}</button>
             @endauth
         </div>
         @auth
@@ -96,10 +96,10 @@
                     <input type="hidden" name="product_id" value="{{ $product->getKey() }}">
                     <input type="hidden" name="product_variant_id" id="direct-product-variant" value="">
                     <input type="hidden" name="quantity" id="direct-product-quantity" value="1">
-                    <button class="shop-button" id="buy-now" type="submit" style="width:100%;min-height:45px" @disabled($hasVariants && ! $variantsAvailable)>Commander directement</button>
+                    <button class="shop-button" id="buy-now" type="submit" style="width:100%;min-height:45px" @disabled($hasVariants && ! $variantsAvailable)>{{ __('storefront.buy_now') }}</button>
                 </form>
             @else
-                <p class="shop-muted" style="font-size:11px;margin-top:10px">La commande est réservée aux comptes Customer.</p>
+                <p class="shop-muted" style="font-size:11px;margin-top:10px">{{ __('storefront.customer_only') }}</p>
             @endif
         @else
             <a class="shop-button" href="{{ route('customer.login') }}" style="display:block;text-align:center;margin-top:10px">Se connecter pour commander directement</a>
@@ -112,7 +112,7 @@
             @endif
             <div>
                 <strong style="font-size:12px">{{ $product->cooperative->name }}</strong>
-                <div class="shop-muted" style="font-size:11px">Produit proposé par une coopérative active</div>
+                <div class="shop-muted" style="font-size:11px">{{ __('storefront.active_coop_product') }}</div>
             </div>
         </div>
     </section>
@@ -120,7 +120,7 @@
 
 @if ($relatedProducts->isNotEmpty())
     <section style="margin-top:44px">
-        <h2 style="font-size:21px;margin-bottom:16px">À découvrir également</h2>
+        <h2 style="font-size:21px;margin-bottom:16px">{{ __('storefront.related_products') }}</h2>
         <div class="shop-grid">
             @foreach ($relatedProducts as $related)
                 <article class="shop-card">
@@ -128,7 +128,7 @@
                         @if ($related->primaryImage)
                             <img class="shop-product-image" loading="lazy" src="{{ route('media.variant', ['media' => $related->primaryImage, 'variant' => 'medium']) }}" alt="{{ $related->name }}">
                         @else
-                            <div class="shop-placeholder">Image à venir</div>
+                            <div class="shop-placeholder">{{ __('storefront.image_soon') }}</div>
                         @endif
                         <div class="shop-product-body">
                             <h3 style="font-size:14px;margin:0 0 7px">{{ $related->name }}</h3>
@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (price) {
             price.textContent = option.dataset.price
                 ? Number(option.dataset.price).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH'
-                : 'Sélectionnez une variante';
+                : '{{ __('storefront.select_variant') }}';
         }
         if (unit) unit.textContent = option.dataset.unit ? 'Par ' + option.dataset.unit : '';
     });
@@ -177,41 +177,41 @@ document.addEventListener('DOMContentLoaded', () => {
         const variantId = variant?.value || '';
         if (variant?.tagName === 'SELECT' && !variantId) {
             event.preventDefault();
-            feedback.textContent = 'Veuillez choisir une variante avant de commander.';
+            feedback.textContent = '{{ __('storefront.select_variant_error') }}';
             return;
         }
         const amount = Number(quantity.value);
         if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !/^[0-9]{1,3}$/.test(quantity.value)) {
             event.preventDefault();
-            feedback.textContent = 'La quantité doit être un nombre entier entre 1 et 100.';
+            feedback.textContent = '{{ __('storefront.quantity_error') }}';
             return;
         }
         directVariant.value = variantId;
         directQuantity.value = quantity.value;
         buyNow.disabled = true;
-        buyNow.textContent = 'Préparation…';
+        buyNow.textContent = '{{ __('storefront.preparing') }}';
     });
 
     add?.addEventListener('click', async () => {
         feedback.textContent = '';
         const variantId = variant?.value || null;
         if (variant?.tagName === 'SELECT' && !variantId) {
-            feedback.textContent = 'Veuillez choisir une variante.';
+            feedback.textContent = '{{ __('storefront.select_variant_error') }}';
             return;
         }
         const amount = Number(quantity.value);
         if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !/^[0-9]{1,3}$/.test(quantity.value)) {
-            feedback.textContent = 'La quantité doit être un nombre entier entre 1 et 100.';
+            feedback.textContent = '{{ __('storefront.quantity_error') }}';
             return;
         }
 
         add.disabled = true;
-        add.textContent = 'Ajout…';
+        add.textContent = '{{ __('storefront.adding') }}';
         try {
             const headers = {'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content};
             const cartResponse = await fetch(@json(route('sales.cart.show')), {headers:{'Accept':'application/json'}});
             const cartPayload = await cartResponse.json();
-            if (!cartResponse.ok) throw new Error(cartPayload.message || 'Le panier est inaccessible.');
+            if (!cartResponse.ok) throw new Error(cartPayload.message || '{{ __('storefront.cart_error') }}');
             const response = await fetch(@json(route('sales.cart.items.store')), {
                 method:'POST', headers,
                 body:JSON.stringify({
@@ -222,12 +222,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 })
             });
             const payload = await response.json();
-            if (!response.ok) throw new Error(payload.message || Object.values(payload.errors || {}).flat().join(' ') || 'Impossible d’ajouter ce produit.');
+            if (!response.ok) throw new Error(payload.message || Object.values(payload.errors || {}).flat().join(' ') || '{{ __('storefront.add_error') }}');
             window.location.href = @json(route('sales.cart.page'));
         } catch (error) {
             feedback.textContent = error.message;
             add.disabled = false;
-            add.textContent = 'Ajouter au panier';
+            add.textContent = '{{ __('storefront.add_cart') }}';
         }
     });
 });
