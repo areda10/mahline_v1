@@ -13,6 +13,7 @@ use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Exceptions\OrderFulfillmentBlocked;
 use App\Domains\Orders\Notifications\CooperativeOrderWorkflowNotification;
+use App\Domains\Orders\Services\CooperativeOrderEscalationService;
 use App\Domains\Orders\Services\CooperativeOrderResponseService;
 use App\Domains\Orders\Services\OrderAvailabilityQueryService;
 use App\Domains\Orders\Services\OrderCreationService;
@@ -96,6 +97,61 @@ final class CooperativeOrderResponseServiceTest extends TestCase
         Notification::assertNotSentTo($inactiveUser, CooperativeOrderWorkflowNotification::class);
         Notification::assertNotSentTo($unverifiedUser, CooperativeOrderWorkflowNotification::class);
         Notification::assertNotSentTo($lockedUser, CooperativeOrderWorkflowNotification::class);
+    }
+
+    public function test_order_escalations_notify_only_assigned_verified_active_super_admins_and_active_roots(): void
+    {
+        Notification::fake();
+
+        $customer = $this->userWithRole('customer');
+        $cooperative = Cooperative::factory()->active()->create();
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'price' => '35.00',
+            'currency' => 'MAD',
+            'unit_id' => ProductUnit::query()->where('code', 'u')->value('id'),
+        ]);
+        $this->stockFor($cooperative, $product);
+        $order = app(OrderCreationService::class)->createFromCheckout($customer, $this->withDeliveryQuotes([
+            'idempotency_key' => 'test-order-escalation-notification-recipient-filter',
+            'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
+            'items' => [['product_id' => (string) $product->getKey(), 'quantity' => '1']],
+        ]));
+        $suborder = $order->cooperativeOrders()->firstOrFail();
+        $suborder->forceFill([
+            'created_at' => now()->subHours(25),
+            'response_deadline_at' => now()->subHours(13),
+        ])->save();
+
+        $assignedAdmin = $this->userWithRole('super_admin');
+        $assignedAdmin->cooperatives()->attach($cooperative->getKey());
+        $unassignedAdmin = $this->userWithRole('super_admin');
+        $unassignedAdmin->cooperatives()->detach();
+        $unverifiedAdmin = $this->userWithRole('super_admin', ['email_verified_at' => null]);
+        $unverifiedAdmin->cooperatives()->attach($cooperative->getKey());
+        $lockedAdmin = $this->userWithRole('super_admin', ['emergency_locked_at' => now()]);
+        $lockedAdmin->cooperatives()->attach($cooperative->getKey());
+
+        $root = $this->userWithRole('super_admin_root');
+        $unverifiedRoot = $this->userWithRole('super_admin_root', ['email_verified_at' => null]);
+        $lockedRoot = $this->userWithRole('super_admin_root', ['emergency_locked_at' => now()]);
+
+        app(CooperativeOrderEscalationService::class)->escalateOverdue();
+
+        Notification::assertSentTo(
+            $assignedAdmin,
+            CooperativeOrderWorkflowNotification::class,
+            static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($assignedAdmin)['event'] === 'order.cooperative_response_overdue',
+        );
+        Notification::assertNotSentTo($unassignedAdmin, CooperativeOrderWorkflowNotification::class);
+        Notification::assertNotSentTo($unverifiedAdmin, CooperativeOrderWorkflowNotification::class);
+        Notification::assertNotSentTo($lockedAdmin, CooperativeOrderWorkflowNotification::class);
+        Notification::assertSentTo(
+            $root,
+            CooperativeOrderWorkflowNotification::class,
+            static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($root)['event'] === 'order.cooperative_response_escalated_to_root',
+        );
+        Notification::assertNotSentTo($unverifiedRoot, CooperativeOrderWorkflowNotification::class);
+        Notification::assertNotSentTo($lockedRoot, CooperativeOrderWorkflowNotification::class);
     }
 
     public function test_cooperative_admin_can_confirm_own_suborder_and_global_status_is_recalculated(): void
