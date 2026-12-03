@@ -65,9 +65,13 @@ final class CustomerRegistrationService extends BaseService implements CustomerE
         }
 
         $token = bin2hex(random_bytes(32));
+        $routeLocale = request()->route('locale');
+        $locale = is_string($routeLocale) && in_array($routeLocale, ['fr', 'ar', 'en'], true)
+            ? $routeLocale
+            : 'fr';
 
         try {
-            $user = DB::transaction(function () use ($attributes, $email, $password, $token): User {
+            $user = DB::transaction(function () use ($attributes, $email, $password, $token, $locale): User {
                 $role = Role::query()
                     ->where('slug', 'customer')
                     ->where('is_active', true)
@@ -88,7 +92,7 @@ final class CustomerRegistrationService extends BaseService implements CustomerE
                     'telephone' => trim((string) $attributes['telephone']),
                     'password' => $password,
                     'status' => UserStatus::Pending,
-                    'locale' => app()->getLocale(),
+                    'locale' => $locale,
                     'timezone' => 'Africa/Casablanca',
                 ]);
 
