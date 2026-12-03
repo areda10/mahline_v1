@@ -32,7 +32,25 @@ final class NotificationCenterController extends BaseController
             $notification->markAsRead();
         }
 
-        $destination = data_get($notification->data, 'url');
+        // Older ready-for-shipment notifications stored the parent order URL only.
+        // Their payload already contains the exact cooperative suborder ID, so
+        // rebuild the canonical deep link instead of sending customers to an
+        // ambiguous parent-order view.
+        if (
+            data_get($notification->data, 'event') === 'order.ready_for_shipment'
+            && is_string(data_get($notification->data, 'order_id'))
+            && data_get($notification->data, 'order_id') !== ''
+            && is_string(data_get($notification->data, 'cooperative_order_id'))
+            && data_get($notification->data, 'cooperative_order_id') !== ''
+        ) {
+            $destination = route(
+                'customer.orders.show',
+                data_get($notification->data, 'order_id'),
+                absolute: false,
+            ).'#cooperative-order-'.data_get($notification->data, 'cooperative_order_id');
+        } else {
+            $destination = data_get($notification->data, 'url');
+        }
         $path = is_string($destination) ? parse_url($destination, PHP_URL_PATH) : null;
         $query = is_string($destination) ? parse_url($destination, PHP_URL_QUERY) : null;
         $fragment = is_string($destination) ? parse_url($destination, PHP_URL_FRAGMENT) : null;
