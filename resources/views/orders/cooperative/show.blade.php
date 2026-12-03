@@ -3,6 +3,23 @@
 @section('title', 'Détail de la sous-commande')
 
 @section('content')
+<style>
+.root-order-detail{--line:#e1e9e4;--muted:#687a70;max-width:100%;min-width:0;color:#20352d}.root-order-detail *{min-width:0}
+.root-order-detail .page-header{align-items:center;padding:clamp(16px,3vw,26px);margin:0 0 20px;background:linear-gradient(125deg,#153d34,#225b49);border-radius:16px;color:#fff;box-shadow:0 8px 22px #153d341f}
+.root-order-detail .page-header h1{font-size:clamp(21px,3vw,30px);line-height:1.2;overflow-wrap:anywhere;color:#fff}.root-order-detail .page-header p{margin:8px 0 0;color:#dcebe4;line-height:1.5;overflow-wrap:anywhere}.root-order-detail .page-header .button{flex-shrink:0;border-color:#ffffff55;background:#ffffff16;color:#fff}
+.root-order-detail .card{padding:clamp(16px,2.5vw,24px);border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 14px #18372a0b;margin-bottom:18px;overflow:hidden}
+.root-order-detail .card h2{display:flex;align-items:center;gap:10px;margin:0 0 17px;font-size:clamp(17px,2vw,21px);line-height:1.3;color:#183f34}.root-order-detail .card h2:before{content:"";width:4px;height:22px;border-radius:5px;background:#4d9475;flex:0 0 4px}
+.root-order-detail dl{display:grid;grid-template-columns:minmax(145px,.7fr) minmax(0,1.5fr);gap:0;margin:0;border:1px solid var(--line);border-radius:11px;overflow:hidden}.root-order-detail dt,.root-order-detail dd{margin:0;padding:12px 15px;border-bottom:1px solid var(--line);line-height:1.5;overflow-wrap:anywhere}.root-order-detail dt{background:#f0f5f2;color:#52675c;font-size:13px;font-weight:700}.root-order-detail dd{background:#fff;font-size:14px;font-weight:550}.root-order-detail dl>*:nth-last-child(-n+2){border-bottom:0}
+.root-order-detail .muted{color:var(--muted);line-height:1.55}.root-order-detail .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.root-order-detail form{min-width:0}.root-order-detail label{display:grid;gap:8px;margin:0 0 12px;font-size:13px;font-weight:700;color:#365447;line-height:1.45}
+.root-order-detail input:not([type=hidden]),.root-order-detail textarea,.root-order-detail select{width:100%;max-width:100%;min-width:0;border:1px solid #cbd9d0;border-radius:9px;background:#fff;padding:11px 12px;color:#20352d;font:inherit}.root-order-detail textarea{min-height:104px;resize:vertical}.root-order-detail input:focus,.root-order-detail textarea:focus,.root-order-detail select:focus{outline:3px solid #176b5725;border-color:#39836c}
+.root-order-detail .button{display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:42px;padding:10px 15px;border-radius:9px;white-space:normal;overflow-wrap:anywhere;text-align:center;font-weight:700;line-height:1.35}.root-order-detail .actions{gap:10px}
+.root-order-detail .table-wrap{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:11px}.root-order-detail .table-wrap table{width:100%;min-width:520px;border-collapse:separate;border-spacing:0}.root-order-detail .table-wrap thead th{background:#edf4f0;color:#284b3d;padding:13px 14px;border-bottom:2px solid #cbdcd2;font-size:12px;text-align:left}.root-order-detail .table-wrap tbody td{padding:13px 14px;border-bottom:1px solid #e0e9e3;line-height:1.45;vertical-align:middle}.root-order-detail .table-wrap tbody tr:nth-child(even) td{background:#f7faf8}.root-order-detail .table-wrap tbody tr:last-child td{border-bottom:0}
+.root-order-detail .history-entry,.root-order-detail .delivery-event{position:relative;margin:0;padding:14px 16px 14px 22px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.root-order-detail .history-entry:last-child,.root-order-detail .delivery-event:last-child{border-bottom:0}.root-order-detail .history-entry:before,.root-order-detail .delivery-event:before{content:"";position:absolute;left:5px;top:20px;width:7px;height:7px;border-radius:50%;background:#4b9474;box-shadow:0 0 0 4px #eaf3ed}.root-order-detail .history-entry strong{display:block;margin-bottom:5px;color:#244a3a}
+.root-order-detail .status-panel{border-left:4px solid #6d9d84!important;background:linear-gradient(120deg,#fff,#f8fbf9)}.root-order-detail .status-panel.admin{border-left-color:#5388d8!important}.root-order-detail .status-panel.root{border-left-color:#718096!important}.root-order-detail .status-panel form{padding:14px;background:#fff;border:1px solid var(--line);border-radius:11px}.root-order-detail .status-panel .button-danger{background:#a83232;color:#fff}.root-order-detail .address-panel{padding:16px 18px;border-radius:11px;background:#f5f8f6;border:1px solid var(--line);line-height:1.75;overflow-wrap:anywhere}
+@media(max-width:720px){.root-order-detail .page-header{align-items:stretch;flex-direction:column}.root-order-detail .page-header .button{width:100%}.root-order-detail dl{grid-template-columns:minmax(0,1fr)}.root-order-detail dt{padding:9px 12px 3px;border-bottom:0;background:#f3f7f4}.root-order-detail dd{padding:5px 12px 12px}.root-order-detail dl>*:nth-last-child(-n+2){border-bottom:1px solid var(--line)}.root-order-detail dl>*:last-child{border-bottom:0}.root-order-detail .form-grid{grid-template-columns:minmax(0,1fr)}.root-order-detail .status-panel form .button{width:100%}.root-order-detail .table-wrap table{min-width:560px}}
+@media(max-width:420px){.root-order-detail .card{padding:14px}.root-order-detail .page-header{padding:16px}.root-order-detail .history-entry,.root-order-detail .delivery-event{padding-right:6px}}
+</style>
+<div class="root-order-detail">
 @php
     $isAdmin = auth()->user()->hasAnyRole(['super_admin_root', 'super_admin']);
     $isCooperativeAdmin = auth()->user()->hasRole('cooperative_admin');
@@ -34,7 +51,7 @@
 @endif
 
 <div class="card">
-    <h2>Résumé</h2>
+    <h2>Résumé de la sous-commande</h2>
     <dl>
         <dt>Statut</dt><dd>{{ ucfirst(str_replace('_', ' ', $suborder->status->value)) }}</dd>
         <dt>Client</dt><dd>{{ $suborder->order?->customer?->display_name }} — {{ $suborder->order?->customer?->email }}</dd>
@@ -69,7 +86,7 @@
         @if($deliveryMission->events->isNotEmpty())
             <h3>Événements transporteur</h3>
             @foreach($deliveryMission->events as $deliveryEvent)
-                <div class="muted" style="padding:8px 0;border-bottom:1px solid #e5eaed">
+                <div class="muted" class="delivery-event">
                     {{ ucfirst(str_replace('_', ' ', $deliveryEvent->event_type)) }}
                     — {{ $deliveryEvent->occurred_at?->format('d/m/Y H:i') }}
                     @if($deliveryEvent->metadata['root_reason'] ?? false)
@@ -91,7 +108,7 @@
 @endif
 
 @if($isAwaiting && $adminDecisionAvailable)
-<div class="card" style="border-left:4px solid #2563eb">
+<div class="card" class="status-panel admin">
     <h2>Intervention administrative</h2>
     @if(auth()->user()->hasRole('super_admin_root'))
         <p class="muted">Décidez au nom de la coopérative pour cette sous-commande. Cette décision est historisée et déclenche la réservation du stock ou les opérations de refus nécessaires.</p>
@@ -119,7 +136,7 @@
 </div>
 @endif
 @if($isRoot)
-<div class="card" style="border-left:4px solid #64748b">
+<div class="card" class="status-panel root">
     <h2>Intervention Root — sous-commande</h2>
     <p class="muted">Pilotage opérationnel de cette sous-commande uniquement. Les actions passent par les services métier Orders, Delivery et Inventory ; les statuts ne peuvent pas être forcés arbitrairement.</p>
     @if($suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::AWAITING_COOPERATIVE)
@@ -214,12 +231,12 @@
 
 <div class="card">
     <h2>Adresse de livraison enregistrée</h2>
-    <p>
+    <div class="address-panel">
         {{ $address['address'] ?? '' }}
         {{ $address['address_line_2'] ?? '' }}<br>
         {{ $address['postal_code'] ?? '' }} {{ $address['city'] ?? '' }}<br>
         {{ $address['region'] ?? '' }} {{ $address['country'] ?? '' }}
-    </p>
+    </div>
 </div>
 
 @if($isAwaiting)
@@ -295,7 +312,7 @@
 <div class="card">
     <h2>Historique des décisions</h2>
     @forelse($suborder->statusHistories as $history)
-        <div style="padding:12px 0;border-bottom:1px solid #e5eaed">
+        <div class="history-entry">
             <strong>{{ $history->from_status ?? 'Création' }} → {{ $history->to_status }}</strong>
             <div class="muted">{{ $history->occurred_at?->format('d/m/Y H:i') }} — {{ $history->actor_role ?? 'système' }}</div>
             @if($history->reason)<p>{{ $history->reason }}</p>@endif
@@ -303,5 +320,6 @@
     @empty
         <p class="muted">Aucun événement historisé.</p>
     @endforelse
+</div>
 </div>
 @endsection
