@@ -67,7 +67,11 @@ final class CooperativeOrderEscalationService
                 && $suborder->super_admin_notified_at === null) {
                 $recipients = User::query()
                     ->where('status', 'active')
-                    ->whereHas('roles', static fn ($query) => $query->where('slug', 'super_admin'))
+                    ->whereNotNull('email_verified_at')
+                    ->whereNull('emergency_locked_at')
+                    ->whereHas('roles', static fn ($query) => $query
+                        ->where('slug', 'super_admin')
+                        ->where('roles.is_active', true))
                     ->whereHas('cooperatives', static fn ($query) => $query->whereKey($suborder->cooperative_id))
                     ->get();
 
@@ -108,7 +112,11 @@ final class CooperativeOrderEscalationService
                 && $suborder->root_escalated_at === null) {
                 $recipients = User::query()
                     ->where('status', 'active')
-                    ->whereHas('roles', static fn ($query) => $query->where('slug', 'super_admin_root'))
+                    ->whereNotNull('email_verified_at')
+                    ->whereNull('emergency_locked_at')
+                    ->whereHas('roles', static fn ($query) => $query
+                        ->where('slug', 'super_admin_root')
+                        ->where('roles.is_active', true))
                     ->get();
 
                 Notification::send($recipients, new CooperativeOrderWorkflowNotification(
