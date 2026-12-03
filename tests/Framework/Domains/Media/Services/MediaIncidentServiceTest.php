@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Framework\Domains\Media\Services;
 
 use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Media\Enums\MediaIncidentStatus;
 use App\Domains\Media\Models\MediaIncident;
+use App\Domains\Media\Notifications\MediaIncidentNotification;
 use App\Domains\Media\Services\MediaIncidentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -46,6 +48,32 @@ final class MediaIncidentServiceTest extends TestCase
         self::assertSame(MediaIncidentStatus::OPEN, $incident->status);
         self::assertNotNull($incident->reopened_at);
         self::assertNull($incident->closed_at);
+    }
+
+    public function test_media_incident_notifications_exclude_inactive_unverified_and_locked_roots(): void
+    {
+        Notification::fake();
+
+        $root = $this->rootUser();
+        $role = $root->roles()->firstOrFail();
+
+        $inactive = User::factory()->create(['status' => UserStatus::Inactive]);
+        $inactive->roles()->attach($role->getKey());
+        $unverified = User::factory()->create(['email_verified_at' => null]);
+        $unverified->roles()->attach($role->getKey());
+        $locked = User::factory()->create(['emergency_locked_at' => now()]);
+        $locked->roles()->attach($role->getKey());
+
+        app(MediaIncidentService::class)->create(
+            $root,
+            'Security incident recipient test',
+            'Verify that only authorized active Root accounts are notified.',
+        );
+
+        Notification::assertSentTo($root, MediaIncidentNotification::class);
+        Notification::assertNotSentTo($inactive, MediaIncidentNotification::class);
+        Notification::assertNotSentTo($unverified, MediaIncidentNotification::class);
+        Notification::assertNotSentTo($locked, MediaIncidentNotification::class);
     }
 
     public function test_incident_attachment_is_private_and_uploaded_without_antivirus_in_v1(): void
