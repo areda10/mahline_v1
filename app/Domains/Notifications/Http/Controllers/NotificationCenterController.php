@@ -40,9 +40,13 @@ final class NotificationCenterController extends BaseController
 
         // Accept relative URLs, the current host, and historical localhost
         // links. Never turn an arbitrary external URL into a local redirect.
-        $allowedHosts = [request()->getHost(), 'localhost', '127.0.0.1', '::1'];
-        $hasUntrustedHost = is_string($destinationHost)
-            && ! in_array(strtolower($destinationHost), array_map('strtolower', $allowedHosts), true);
+        $normalizedHost = is_string($destinationHost) ? strtolower($destinationHost) : null;
+        $allowedHosts = [strtolower(request()->getHost()), 'localhost', '127.0.0.1', '::1'];
+        $isLocalPrivateIp = is_string($normalizedHost) && filter_var($normalizedHost, FILTER_VALIDATE_IP) !== false
+            && filter_var($normalizedHost, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+        $hasUntrustedHost = is_string($normalizedHost)
+            && ! in_array($normalizedHost, $allowedHosts, true)
+            && ! $isLocalPrivateIp;
 
         if ($hasUntrustedHost || ! is_string($path) || $path === '' || ! str_starts_with($path, '/') || str_starts_with($path, '//')) {
             return redirect()->route('notifications.index')
