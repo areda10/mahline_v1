@@ -39,11 +39,11 @@ Les cinq layouts vérifiés incluent `notifications._bell`. La cloche affiche le
 
 **Correction :** sélection explicite de `layouts.carrier` lorsque le compte possède le rôle `delivery_carrier`. Les autres correspondances de rôle sont conservées.
 
-### 3. Anciennes notifications « prête à être livrée » sans ciblage de sous-commande
+### 3. Notifications de préparation et de disponibilité sans ciblage de sous-commande
 
-**Constat :** les notifications récentes contiennent `event=order.ready_for_shipment`, `order_id` et `cooperative_order_id`. Les anciennes notifications de ce même événement pouvaient encore stocker une URL vers la commande parent sans fragment de sous-commande.
+**Constat :** les notifications récentes contiennent `event=order.ready_for_shipment` ou `event=order.preparation_started`, avec `order_id` et `cooperative_order_id`. Les anciennes notifications de ces événements pouvaient encore stocker une URL vers la commande parent sans fragment de sous-commande.
 
-**Correction :** à l'ouverture, le contrôleur reconstruit le lien canonique `customer.orders.show` avec l'ancre `#cooperative-order-{id}` à partir des identifiants persistés. Cette compatibilité corrige également les notifications déjà enregistrées ; il n'est pas nécessaire de recréer l'événement pour obtenir la bonne destination.
+**Correction :** à l'ouverture, le contrôleur reconstruit le lien canonique `customer.orders.show` avec l'ancre `#cooperative-order-{id}` à partir des identifiants persistés. La même règle est appliquée aux notifications « préparation commencée » et « prête à être livrée ». Cette compatibilité corrige également les notifications déjà enregistrées ; il n'est pas nécessaire de recréer l'événement pour obtenir la bonne destination.
 
 ### 4. Isolation des notifications
 
@@ -64,7 +64,8 @@ Les cinq layouts vérifiés incluent `notifications._bell`. La cloche affiche le
 ## Tests de régression ajoutés
 
 Dans `tests/Feature/Domains/Notifications/NotificationCenterTest.php` :
-- ancienne notification de préparation : redirection vers la bonne sous-commande ;
+- anciennes notifications « préparation commencée » et « prête à être livrée » : redirection vers la bonne sous-commande ;
+- nouvelle notification de début de préparation : libellé, coopérative, référence et URL ciblés ;
 - présence de `delivery_carrier` dans le middleware du centre ;
 - impossibilité d'ouvrir la notification d'un autre compte.
 
