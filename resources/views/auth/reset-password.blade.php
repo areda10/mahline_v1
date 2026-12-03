@@ -1,7 +1,14 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{{ __('customer.reset_title') }} — MAHLINE</title>@vite(['resources/css/app.css','resources/js/app.js'])@include('layouts.partials.responsive-ui')</head>
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#f3f7f3;font-family:Arial,sans-serif;color:#20332d"><main style="width:100%;max-width:500px;padding:32px;background:#fff;border:1px solid #dfe9e3;border-radius:18px">
-<h1>{{ __('customer.reset_title') }}</h1>@if($errors->any())<div role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
+<h1>{{ __('customer.reset_title') }}</h1>
+    @if (request()->routeIs('customer.password.*'))
+        <nav aria-label="{{ __('customer.language') }}" style="display:flex;gap:10px;margin:12px 0 18px">
+            <a href="{{ route('customer.password.reset', array_merge(request()->query(), ['locale'=>'fr'])) }}">FR</a>
+            <a href="{{ route('customer.password.reset', array_merge(request()->query(), ['locale'=>'ar'])) }}" lang="ar">العربية</a>
+            <a href="{{ route('customer.password.reset', array_merge(request()->query(), ['locale'=>'en'])) }}">EN</a>
+        </nav>
+    @endif@if($errors->any())<div role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
 <form method="POST" action="{{ request()->routeIs('customer.password.reset') ? route('customer.password.update') : route('password.update') }}">@csrf<input type="hidden" name="token" value="{{ old('token',$token) }}">
 <label for="email">{{ __('customer.email') }}</label><input id="email" style="display:block;box-sizing:border-box;width:100%;min-height:46px;padding:12px;margin:8px 0 16px" type="email" name="email" value="{{ old('email',$email) }}" autocomplete="email" required dir="ltr">
 <label for="password">{{ __('customer.new_password') }}</label><input id="password" style="display:block;box-sizing:border-box;width:100%;min-height:46px;padding:12px;margin:8px 0 16px" type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128" required dir="ltr">
