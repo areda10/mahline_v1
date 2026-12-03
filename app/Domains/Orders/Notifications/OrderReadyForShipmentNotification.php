@@ -23,14 +23,14 @@ final class OrderReadyForShipmentNotification extends Notification
     {
         return [
             'event' => 'order.ready_for_shipment',
-            'title' => 'Votre commande est prête à être livrée',
-            'message' => 'La coopérative a terminé la préparation de votre commande.',
+            'title' => 'Votre sous-commande est prête à être livrée',
+            'message' => 'La coopérative '.(string) ($this->cooperativeOrder->cooperative?->name ?? 'concernée').' a terminé la préparation de votre sous-commande '.$this->cooperativeOrder->reference.'.',
             'order_id' => (string) $this->cooperativeOrder->order_id,
             'order_reference' => (string) $this->cooperativeOrder->order?->reference,
             'cooperative_order_id' => (string) $this->cooperativeOrder->getKey(),
             'cooperative_order_reference' => (string) $this->cooperativeOrder->reference,
             'cooperative_id' => (string) $this->cooperativeOrder->cooperative_id,
-            'url' => route('customer.orders.show', $this->cooperativeOrder->order_id),
+            'url' => route('customer.orders.show', $this->cooperativeOrder->order_id, absolute: false).'#cooperative-order-'.$this->cooperativeOrder->getKey(),
         ];
     }
 }
