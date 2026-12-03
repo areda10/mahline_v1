@@ -11,7 +11,10 @@ use Illuminate\Support\Facades\DB;
 
 final class DeliveryMissionReconciliationService
 {
-    public function __construct(private readonly ReadyForShipmentSuborderReader $readySuborders) {}
+    public function __construct(
+        private readonly ReadyForShipmentSuborderReader $readySuborders,
+        private readonly DeliveryMissionAssignmentNotifier $notifier,
+    ) {}
 
     /**
      * Recover shipment-ready suborders that became ready before the carrier
@@ -35,12 +38,13 @@ final class DeliveryMissionReconciliationService
                     ->first();
 
                 if ($mission === null) {
-                    DeliveryMission::query()->create([
+                    $mission = DeliveryMission::query()->create([
                         'carrier_id' => (string) $carrier->getKey(),
                         'cooperative_order_id' => $suborderId,
                         'status' => 'awaiting_pickup',
                         'cod_expected_amount' => (string) $suborder['grand_total'],
                     ]);
+                    $this->notifier->notify($mission);
 
                     $createdOrAssigned++;
 
@@ -51,6 +55,7 @@ final class DeliveryMissionReconciliationService
                     $mission->forceFill([
                         'carrier_id' => (string) $carrier->getKey(),
                     ])->save();
+                    $this->notifier->notify($mission);
 
                     $createdOrAssigned++;
                 }
