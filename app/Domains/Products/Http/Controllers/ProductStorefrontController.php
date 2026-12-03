@@ -140,7 +140,25 @@ final class ProductStorefrontController
             ->whereKey($product)
             ->where('is_active', true);
 
+        dump([
+            'route_product' => $product,
+            'key_name' => (new Product())->getKeyName(),
+            'by_key' => Product::query()->whereKey($product)->exists(),
+            'with_trashed_by_key' => Product::withTrashed()->whereKey($product)->exists(),
+            'raw_by_id' => \\Illuminate\\Support\\Facades\\DB::table('products')
+                ->where('id', $product)
+                ->exists(),
+            'query_before_visibility' => $query->toSql(),
+            'bindings_before_visibility' => $query->getBindings(),
+        ]);
+
         $this->applyPublishedVisibility($query);
+
+        dump([
+            'query_after_visibility' => $query->toSql(),
+            'bindings_after_visibility' => $query->getBindings(),
+            'exists_after_visibility' => (clone $query)->exists(),
+        ]);
 
         $productModel = $query->firstOrFail();
 
