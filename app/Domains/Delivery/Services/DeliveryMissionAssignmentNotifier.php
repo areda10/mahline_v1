@@ -31,6 +31,13 @@ final class DeliveryMissionAssignmentNotifier
             return;
         }
 
-        $carrierUser->notify(new DeliveryMissionAssignedNotification($mission));
+        $alreadyNotified = $carrierUser->notifications()
+            ->where('type', DeliveryMissionAssignedNotification::class)
+            ->where('data->delivery_mission_id', (string) $mission->getKey())
+            ->exists();
+
+        if (! $alreadyNotified) {
+            $carrierUser->notify(new DeliveryMissionAssignedNotification($mission));
+        }
     }
 }
