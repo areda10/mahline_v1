@@ -87,7 +87,7 @@ final class PasswordResetService extends BaseService
             ]);
 
         Notification::route('mail', $user->email)->notify(
-            new PasswordResetLinkNotification($resetUrl),
+            new PasswordResetLinkNotification($resetUrl, $user->locale, $customerOnly),
         );
 
         return $token;
