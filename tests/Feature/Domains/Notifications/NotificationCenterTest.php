@@ -143,5 +143,4 @@ final class NotificationCenterTest extends TestCase
         $this->assertSame(route('notifications.index'), $response->getTargetUrl());
         $this->assertNotNull($notification->fresh()->read_at);
     }
-
 }
