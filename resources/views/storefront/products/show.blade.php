@@ -102,7 +102,7 @@
                 <p class="shop-muted" style="font-size:11px;margin-top:10px">{{ __('storefront.customer_only') }}</p>
             @endif
         @else
-            <a class="shop-button" href="{{ route('customer.login') }}" style="display:block;text-align:center;margin-top:10px">Se connecter pour commander directement</a>
+            <a class="shop-button" href="{{ route('customer.login') }}" style="display:block;text-align:center;margin-top:10px">{{ __('storefront.login_to_order') }}</a>
         @endauth
         <p id="add-cart-feedback" role="status" class="shop-muted" style="font-size:12px;min-height:20px;margin:10px 0 0"></p>
 
