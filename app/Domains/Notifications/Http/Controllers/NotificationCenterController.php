@@ -32,10 +32,9 @@ final class NotificationCenterController extends BaseController
             $notification->markAsRead();
         }
 
-        // Older ready-for-shipment notifications stored the parent order URL only.
-        // Their payload already contains the exact cooperative suborder ID, so
-        // rebuild the canonical deep link instead of sending customers to an
-        // ambiguous parent-order view.
+        // Older suborder lifecycle notifications may store only the parent order URL.
+        // When their payload contains the exact cooperative suborder ID, rebuild
+        // the canonical deep link instead of sending customers to an ambiguous view.
         if (
             in_array(data_get($notification->data, 'event'), ['order.ready_for_shipment', 'order.preparation_started', 'order.shipped', 'order.delivered', 'order.suborder_cancelled', 'order.customer_cancelled'], true)
             && is_string(data_get($notification->data, 'order_id'))
