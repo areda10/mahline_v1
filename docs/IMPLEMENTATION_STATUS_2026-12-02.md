@@ -159,3 +159,16 @@ Résultats communiqués après exécution sur Laragon, sur le commit applicatif 
 - `php artisan test tests/Feature/Domains/Products/ProductStorefrontTest.php` : PASS.
 
 La résolution des paramètres locale/produit est corrigée. Ces résultats ne valent pas validation de la suite complète, de Pint ou des parcours navigateur.
+
+
+### SEO — extension du Lot B : traductions et accès client
+
+- Ajout des traductions FR/AR/EN pour les vues existantes d'accueil, boutique, fiche produit, panier, checkout et accès client.
+- Les pages de connexion, inscription, vérification d'e-mail et récupération/réinitialisation du mot de passe client sont localisées.
+- Les liens de vérification et de réinitialisation utilisent la locale du compte ; le paramètre de configuration `app.password_reset_url` est conservé.
+- Les écrans d'accès, panier et checkout sont marqués `noindex,nofollow`.
+- Les routes authentifiées du client (dashboard, commandes, profil, finance), les espaces coopératifs, Root et transporteur restent hors du groupe localisé.
+- Les anciennes URL GET d'accès client redirigent vers les URLs françaises.
+- Tests ajoutés dans `StorefrontLocaleRoutingTest.php` pour les écrans client FR/AR/EN, le noindex et l'absence de routes privées localisées.
+
+**État de validation :** les changements sont poussés sur `feature/Marketplace`. Les nouveaux tests, la suite complète, Pint et les parcours navigateur restent à exécuter localement. Ne pas interpréter les validations précédentes de Lot B comme couvrant ces nouveaux changements.
