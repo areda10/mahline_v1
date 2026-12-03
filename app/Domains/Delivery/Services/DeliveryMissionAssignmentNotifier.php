@@ -22,7 +22,7 @@ final class DeliveryMissionAssignmentNotifier
 
         $carrierUser = User::query()
             ->whereKey($userId)
-            ->where('status', UserStatus::Active)
+            ->where('status', UserStatus::Active->value)
             ->whereNotNull('email_verified_at')
             ->whereNull('emergency_locked_at')
             ->first();
