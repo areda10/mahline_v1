@@ -26,7 +26,7 @@
                 <div class="notification-content">
                     <strong>{{ $title }}</strong>
                     @if($url = data_get($notification->data, 'url'))
-                        <a href="{{ $url }}" class="notification-destination">Consulter</a>
+                        <a href="{{ route('notifications.open', $notification->getKey()) }}" class="notification-destination">Consulter</a>
                     @endif
                     @if($message)<p>{{ $message }}</p>@endif
                     <small class="muted">{{ $notification->created_at?->format('d/m/Y à H:i') }}</small>
