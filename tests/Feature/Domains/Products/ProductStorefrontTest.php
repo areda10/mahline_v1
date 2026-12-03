@@ -78,10 +78,11 @@ final class ProductStorefrontTest extends TestCase
         $category = Category::factory()->global()->create(['name' => 'Produits de la ruche']);
         $first->categories()->attach($category);
 
-        $search = $this->get(route('storefront.products.index', ['q' => 'Miel']));
+        $search = $this->get(route('storefront.products.index', ['locale' => 'fr', 'q' => 'Miel']));
         $search->assertOk()->assertSee('Miel de montagne')->assertDontSee('Savon naturel');
 
         $filtered = $this->get(route('storefront.products.index', [
+            'locale' => 'fr',
             'category_id' => (string) $category->getKey(),
         ]));
         $filtered->assertOk()->assertSee('Miel de montagne')->assertDontSee('Savon naturel');
@@ -114,7 +115,7 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('Huile d’olive')
             ->assertSee('À partir de');
 
-        $this->get(route('storefront.products.show', ['locale' => 'fr', 'product' => $product]))
+        $this->get(route('storefront.products.show', ['locale' => 'fr', 'product' => (string) $product->getRouteKey()]))
             ->assertOk()
             ->assertViewIs('storefront.products.show')
             ->assertSee('Choisir une variante')
