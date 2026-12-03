@@ -22,7 +22,7 @@ final class CreateDeliveryMission
 
         $carrier = DeliveryCarrier::query()->where('is_global', true)->where('is_active', true)->first();
 
-        [$mission, $created] = DeliveryMission::query()->firstOrCreate(
+        $mission = DeliveryMission::query()->firstOrCreate(
             ['cooperative_order_id' => $event->cooperativeOrderId],
             [
                 'carrier_id' => $carrier?->getKey(),
@@ -31,7 +31,7 @@ final class CreateDeliveryMission
             ],
         );
 
-        if ($created && $mission->carrier_id !== null) {
+        if ($mission->wasRecentlyCreated && $mission->carrier_id !== null) {
             $this->notifier->notify($mission);
         }
     }
