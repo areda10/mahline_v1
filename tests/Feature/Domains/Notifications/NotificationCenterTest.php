@@ -127,6 +127,26 @@ final class NotificationCenterTest extends TestCase
         $this->assertNotNull($notification->fresh()->read_at);
     }
 
+    public function test_opening_notification_created_on_a_private_lan_ip_uses_the_current_host(): void
+    {
+        $owner = User::factory()->create();
+        $notification = $owner->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => 'customer_order_update',
+            'data' => [
+                'title' => 'Votre commande est prête à être livrée',
+                'url' => 'http://192.168.11.145:8000/customer/orders/01h00000000000000000000000',
+            ],
+        ]);
+
+        Auth::login($owner);
+
+        $response = app(NotificationCenterController::class)->open($notification->getKey());
+
+        $this->assertSame(url('/customer/orders/01h00000000000000000000000'), $response->getTargetUrl());
+        $this->assertNotNull($notification->fresh()->read_at);
+    }
+
     public function test_opening_notification_without_internal_destination_returns_to_notification_center(): void
     {
         $owner = User::factory()->create();
