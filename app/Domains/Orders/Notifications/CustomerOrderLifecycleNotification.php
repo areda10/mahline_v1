@@ -36,7 +36,7 @@ final class CustomerOrderLifecycleNotification extends Notification implements S
             'message' => $this->message,
             'order_id' => (string) $this->order->getKey(),
             'order_reference' => (string) $this->order->reference,
-            'url' => route('customer.orders.show', $this->order->getKey()),
+            'url' => route('customer.orders.show', $this->order->getKey(), absolute: false),
             'priority' => in_array($this->event, ['order.created', 'order.confirmed'], true) ? 'high' : 'medium',
         ];
     }
