@@ -6,7 +6,7 @@
     <style>
         .order-heading{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
         .status-pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#edf3ef;color:#25483b;font-size:13px}
-        .suborder{border:1px solid #e0e8e3;border-radius:9px;padding:18px;margin:16px 0}
+        .suborder{border:1px solid #e0e8e3;border-radius:9px;padding:18px;margin:16px 0;scroll-margin-top:24px}
         .suborder-head,.item-row,.total-row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
         .item-row{padding:12px 0;border-bottom:1px solid #edf1ee}
         .item-row:last-child{border-bottom:0}
@@ -54,7 +54,7 @@
     </section>
 
     @foreach ($order->cooperativeOrders as $suborder)
-        <section class="card">
+        <section class="card suborder" id="cooperative-order-{{ $suborder->getKey() }}" tabindex="-1" aria-label="Sous-commande {{ $suborder->reference }}">
             <div class="suborder-head">
                 <div>
                     <h2>{{ $suborder->cooperative?->name ?? 'Coopérative' }}</h2>
