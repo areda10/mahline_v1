@@ -124,6 +124,7 @@ Les rôles ne reçoivent pas les notifications des autres parcours par simple ap
 - `tests/Feature/Domains/Notifications/InternalNotificationCenterTest.php` : accès au centre et marquage lu pour les six rôles.
 - `tests/Feature/Domains/Inventory/InventoryNotificationRoutingTest.php` : routage existant des alertes de stock et de sécurité, avec exclusions de rôles et comptes.
 - `tests/Framework/Domains/Media/Services/MediaIncidentServiceTest.php` : exclusions des comptes Root inactifs, non vérifiés et verrouillés.
+- `tests/Framework/Domains/Identity/Authentication/Services/DeviceTrustServiceTest.php` : contenu Database visible pour la révocation d'appareil.
 
 ## 7. Points restant à arbitrer ou à couvrir
 
