@@ -6,6 +6,7 @@ namespace App\Domains\Delivery\Http\Controllers;
 
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Delivery\Services\DeliveryMissionAssignmentNotifier;
 use App\Domains\Identity\Contracts\DeliveryCarrierAccountProvisioner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ final class DeliveryCarrierManagementController
         ]);
     }
 
-    public function store(Request $request, DeliveryCarrierAccountProvisioner $accounts): RedirectResponse
+    public function store(Request $request, DeliveryCarrierAccountProvisioner $accounts, DeliveryMissionAssignmentNotifier $notifier): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:160'],
@@ -56,9 +57,11 @@ final class DeliveryCarrierManagementController
                 'is_active' => true,
             ]);
 
-            DeliveryMission::query()->whereNull('carrier_id')->update([
-                'carrier_id' => (string) $carrier->getKey(),
-            ]);
+            $unassignedMissions = DeliveryMission::query()->whereNull('carrier_id')->lockForUpdate()->get();
+            foreach ($unassignedMissions as $mission) {
+                $mission->forceFill(['carrier_id' => (string) $carrier->getKey()])->save();
+                $notifier->notify($mission);
+            }
         }, 3);
 
         return redirect()->route('root.backoffice.delivery-carrier.create')
