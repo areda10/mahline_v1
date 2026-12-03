@@ -32,6 +32,8 @@ Cette campagne corrige les destinations ambiguës des notifications rattachées 
 | `finance.cod_receipt.final_issued` | Reçu final émis lorsque toutes les sous-commandes comptabilisées sont livrées ou exclues par annulation | Client propriétaire | Database | Reçu final |
 | `inventory.stock_alert.triggered` | Publication de l'événement Inventory outbox | `cooperative_admin`, `user` de la coopérative et `super_admin` affectés | Database | Module Inventaire |
 | `inventory.security_report.*` | Création, escalade, clôture ou réouverture du signalement | Root, `cooperative_admin` de la coopérative et `super_admin` affectés | Database | Signalements de sécurité |
+| `media.incident.*` | Ouverture, transition ou réouverture d'un incident MEDIA | `super_admin_root` actif, vérifié et non verrouillé | Mail | Incident MEDIA |
+| `media.security.private_access_denied` | Seuil d'accès privé suspect atteint | `super_admin_root` actif, vérifié et non verrouillé | Mail | Incidents MEDIA |
 | `device_trust_revoked` | Révocation d'un appareil de confiance | Propriétaire du compte | Database + Mail | Notification informative, sans lien sensible |
 | Nouvelle connexion appareil | Première détection d'un appareil | Propriétaire du compte | Mail | E-mail de sécurité |
 | Vérification/changement e-mail, invitation, réinitialisation | Workflow Identity correspondant | Utilisateur concerné | Mail | Lien sécurisé exclusivement dans l'e-mail |
@@ -70,7 +72,11 @@ La réconciliation silencieuse d'une ancienne facture à l'ouverture de l'espace
 
 Les anciennes notifications de livraison qui ne contiennent aucun `cooperative_order_id` ne permettent pas de déterminer avec certitude la sous-commande historique. Elles restent donc sur la page parent plutôt que de deviner un identifiant.
 
-### 3.5 Identity — révocation d'appareil
+### 3.5 Media / Identity — alertes de sécurité et révocation d'appareil
+
+Les alertes MEDIA sont envoyées par e-mail uniquement aux comptes Root. Le routage a été renforcé pour exclure les comptes inactifs, non vérifiés, verrouillés ou dont le rôle Root est désactivé. Les empreintes d'acteur et d'adresse IP restent utilisées pour l'alerte d'accès privé ; aucun secret brut n'est ajouté à la notification.
+
+
 
 `DeviceTrustRevokedNotification` utilisait déjà Database + Mail, mais son payload Database ne contenait ni titre ni message. La cloche affichait donc une notification peu explicite. Le payload contient maintenant un titre et un message informatifs, sans exposer de lien de sécurité ou de jeton.
 
@@ -117,6 +123,7 @@ Les rôles ne reçoivent pas les notifications des autres parcours par simple ap
 - `tests/Feature/Domains/Notifications/NotificationCenterTest.php` : redirection des notifications historiques vers la bonne sous-commande et isolation du centre.
 - `tests/Feature/Domains/Notifications/InternalNotificationCenterTest.php` : accès au centre et marquage lu pour les six rôles.
 - `tests/Feature/Domains/Inventory/InventoryNotificationRoutingTest.php` : routage existant des alertes de stock et de sécurité, avec exclusions de rôles et comptes.
+- `tests/Framework/Domains/Media/Services/MediaIncidentServiceTest.php` : exclusions des comptes Root inactifs, non vérifiés et verrouillés.
 
 ## 7. Points restant à arbitrer ou à couvrir
 
