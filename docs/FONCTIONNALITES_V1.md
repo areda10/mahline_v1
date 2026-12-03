@@ -158,3 +158,6 @@ Résultats communiqués par le développeur après test sur le commit applicatif
 ### SEO / localisation — extension du Lot B (3 décembre 2026)
 
 Le routage et les traductions des vues existantes ont été étendus à l'accueil, la boutique, les fiches produits, le panier, le checkout et les écrans d'accès client. Les liens e-mail de vérification et de réinitialisation reprennent la langue du compte. Les espaces privés du client et les back-offices restent hors du préfixe public. Les tests ciblés nouvellement ajoutés restent à exécuter sur Laragon ; aucune validation n'est présumée.
+
+
+- Les e-mails de vérification et de réinitialisation du mot de passe client sont traduits selon la langue enregistrée du compte ; les autres flux de réinitialisation conservent leur contenu actuel.
