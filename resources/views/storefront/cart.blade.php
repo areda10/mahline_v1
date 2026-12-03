@@ -1,32 +1,32 @@
 @extends('layouts.storefront')
 
-@section('title', 'Mon panier')
+@section('title', '{{ __('storefront.my_cart') }}')
 
 @section('content')
 <div style="margin-bottom:25px">
-    <span class="shop-eyebrow">Votre sélection</span>
-    <h1 class="shop-title">Mon panier</h1>
-    <p class="shop-muted">Vérifiez vos produits et ajustez les quantités avant de poursuivre.</p>
+    <span class="shop-eyebrow">{{ __('storefront.cart_selection') }}</span>
+    <h1 class="shop-title">{{ __('storefront.my_cart') }}</h1>
+    <p class="shop-muted">{{ __('storefront.cart_intro') }}</p>
 </div>
 
 <div id="cart-feedback" role="status" aria-live="polite"></div>
 <div id="cart-loading" class="shop-card" style="padding:30px;text-align:center">Chargement de votre panier…</div>
 <div id="cart-empty" class="shop-card" style="display:none;padding:42px 20px;text-align:center">
-    <h2 style="margin-top:0">Votre panier est vide</h2>
-    <p class="shop-muted">Parcourez la boutique et ajoutez les produits qui vous intéressent.</p>
-    <a class="shop-button" href="{{ route('storefront.products.index') }}">Découvrir la boutique</a>
+    <h2 style="margin-top:0">{{ __('storefront.empty_cart') }}</h2>
+    <p class="shop-muted">{{ __('storefront.browse_add') }}</p>
+    <a class="shop-button" href="{{ route('storefront.products.index') }}">{{ __('storefront.discover_shop') }}</a>
 </div>
 <div id="cart-content" style="display:none;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start">
     <section id="cart-items" style="display:grid;gap:12px"></section>
     <aside class="shop-card" style="padding:20px">
-        <h2 style="font-size:18px;margin:0 0 15px">Récapitulatif</h2>
+        <h2 style="font-size:18px;margin:0 0 15px">{{ __('storefront.summary') }}</h2>
         <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:13px">
             <span class="shop-muted">Articles</span><strong id="cart-count">0</strong>
         </div>
         <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:14px;font-size:13px">
             <span class="shop-muted">Sous-total indicatif</span><strong id="cart-subtotal">0,00 DH</strong>
         </div>
-        <p class="shop-muted" style="font-size:11px;border-top:1px solid var(--shop-line);padding-top:13px">Les frais de livraison sont calculés par coopérative à l’étape de validation, à partir des devis du serveur.</p>
+        <p class="shop-muted" style="font-size:11px;border-top:1px solid var(--shop-line);padding-top:13px">{{ __('storefront.delivery_quote') }}</p>
         @auth
             @if (auth()->user()->hasRole('customer'))
                 <a class="shop-button" href="{{ route('sales.cart.checkout.page') }}" style="width:100%;margin-top:9px">Commander le panier</a>
@@ -37,7 +37,7 @@
             <a id="cart-checkout" class="shop-button" href="{{ route('customer.login') }}" style="width:100%;margin-top:9px">Se connecter pour commander</a>
         @endauth
         <a class="shop-button shop-button-secondary" href="{{ route('storefront.products.index') }}" style="width:100%;margin-top:9px">Continuer mes achats</a>
-        <button id="cart-clear" type="button" class="shop-button shop-button-secondary" style="width:100%;margin-top:9px;border-color:#e5c9c9;color:#9a3535">Vider le panier</button>
+        <button id="cart-clear" type="button" class="shop-button shop-button-secondary" style="width:100%;margin-top:9px;border-color:#e5c9c9;color:#9a3535">{{ __('storefront.clear_cart') }}</button>
     </aside>
 </div>
 @endsection
@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const items = cart?.items || [];
         empty.style.display = items.length ? 'none' : 'block';
         content.style.display = items.length ? 'grid' : 'none';
-        document.querySelectorAll('[data-cart-count]').forEach(el => el.textContent = items.reduce((sum,item)=>sum+Number(item.quantity),0).toLocaleString('fr-MA'));
+        document.querySelectorAll('[data-cart-count]').forEach(el => el.textContent = items.reduce((sum,item)=>sum+Number(item.quantity),0).toLocaleString(document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA')));
         if (!items.length) return;
 
         itemsElement.innerHTML = items.map(item => {
@@ -96,17 +96,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 price_and_commercial_change_pending:'Le prix et les caractéristiques commerciales ont changé. Votre accord est nécessaire.'
             };
             const alert = unavailable ? '<div class="shop-alert shop-error" style="margin:10px 0;font-size:11px">'+escapeHtml(reasonLabels[unavailable] || 'Cette ligne nécessite votre attention.')+'</div>' : '';
-            const accept = item.requires_acceptance ? '<button type="button" data-accept="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary" style="margin-top:8px">Accepter les changements</button>' : '';
+            const accept = item.requires_acceptance ? '<button type="button" data-accept="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary" style="margin-top:8px">{{ __('storefront.accept_changes') }}</button>' : '';
             return '<article class="shop-card" style="padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px">'+
                 '<div><span class="shop-pill">'+escapeHtml(cooperative)+'</span><h3 style="margin:8px 0 3px;font-size:15px">'+escapeHtml(name)+'</h3>'+
                 (variant ? '<div class="shop-muted" style="font-size:11px">'+escapeHtml(variant)+'</div>' : '')+
                 '<div class="shop-muted" style="font-size:11px;margin-top:4px">'+money(displayedUnitPrice)+' / '+escapeHtml(snapshot.unit_label || item.unit_code || 'unité')+'</div>'+
                 alert+
                 '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px">'+
-                '<label style="font-size:11px;font-weight:700" for="qty-'+escapeHtml(item.id)+'">Quantité</label>'+
+                '<label style="font-size:11px;font-weight:700" for="qty-'+escapeHtml(item.id)+'">{{ __('storefront.quantity') }}</label>'+
                 '<input id="qty-'+escapeHtml(item.id)+'" data-quantity="'+escapeHtml(item.id)+'" class="shop-input" style="width:112px;min-height:36px" type="number" min="1" max="100" step="1" value="'+escapeHtml(Number.isInteger(Number(item.quantity)) ? String(Number(item.quantity)) : item.quantity)+'" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>'+
-                '<button type="button" data-update="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">Mettre à jour</button>'+
-                '<button type="button" data-remove="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">Retirer</button></div>'+accept+'</div>'+
+                '<button type="button" data-update="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">{{ __('storefront.update') }}</button>'+
+                '<button type="button" data-remove="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">{{ __('storefront.remove') }}</button></div>'+accept+'</div>'+
                 '<strong style="white-space:nowrap">'+money(lineTotal)+'</strong></article>';
         }).join('');
 
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             render();
             feedback.className = 'shop-alert';
-            feedback.textContent = 'Panier mis à jour.';
+            feedback.textContent = '{{ __('storefront.cart_updated') }}';
         } catch (error) {
             feedback.className = 'shop-alert shop-error';
             feedback.textContent = error.message;
@@ -164,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.currentTarget.getAttribute('aria-disabled') === 'true') {
             event.preventDefault();
             feedback.className = 'shop-alert shop-error';
-            feedback.textContent = 'Retirez les lignes indisponibles ou corrigez les changements commerciaux avant de poursuivre.';
+            feedback.textContent = '{{ __('storefront.unavailable_items') }}';
         }
     });
 
@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cart = await request(@json(route('sales.cart.clear')), 'DELETE', {expected_version:cart.version});
             render();
             feedback.className = 'shop-alert';
-            feedback.textContent = 'Votre panier est vide.';
+            feedback.textContent = '{{ __('storefront.empty_cart') }}.';
         } catch (error) {
             feedback.className = 'shop-alert shop-error';
             feedback.textContent = error.message;
