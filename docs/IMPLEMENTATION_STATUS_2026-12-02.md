@@ -149,3 +149,13 @@ Le dashboard commandes rassemble désormais tous les statuts de commande princip
 Implémentation initiale ajoutée sur `feature/Marketplace` : middleware de locale public, accueil `/fr`, `/ar`, `/en`, préfixes sur boutique/produit/panier, redirection racine vers `/fr`, redirections 301 des anciennes URL publiques et attributs HTML `lang` / `dir` dynamiques. Les routes privées restent hors du groupe localisé.
 
 Validation locale encore requise. Les traductions complètes, canonical/hreflang, Open Graph, JSON-LD et sitemap restent non terminés.
+
+
+### SEO — validation locale du Lot B (3 décembre 2026)
+
+Résultats communiqués après exécution sur Laragon, sur le commit applicatif `72d3256d84ca63f60df5701956836034703a5327` :
+
+- `php artisan test tests/Feature/Domains/Products/StorefrontLocaleRoutingTest.php` : PASS.
+- `php artisan test tests/Feature/Domains/Products/ProductStorefrontTest.php` : PASS.
+
+La résolution des paramètres locale/produit est corrigée. Ces résultats ne valent pas validation de la suite complète, de Pint ou des parcours navigateur.
