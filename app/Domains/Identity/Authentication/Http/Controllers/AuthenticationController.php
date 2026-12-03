@@ -264,9 +264,10 @@ final class AuthenticationController
             ], 200);
         }
 
-        return redirect()->route($user->hasRole('customer')
-            ? 'customer.login'
-            : 'authentication.login');
+        return redirect()->route(
+            $user->hasRole('customer') ? 'customer.login' : 'authentication.login',
+            $user->hasRole('customer') ? ['locale' => (in_array($user->locale, ['fr', 'ar', 'en'], true) ? $user->locale : 'fr')] : [],
+        );
     }
 
     /**
