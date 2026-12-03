@@ -115,6 +115,7 @@ Les rôles ne reçoivent pas les notifications des autres parcours par simple ap
 - `tests/Feature/Domains/Orders/CustomerOrderHistoryTest.php` : ciblage exact de la sous-commande et absence de notification parent en double pendant la préparation.
 - `tests/Feature/Domains/Orders/Services/CooperativeOrderResponseServiceTest.php` : exclusion des comptes inactifs, non vérifiés et verrouillés pour les notifications de préparation.
 - `tests/Feature/Domains/Notifications/NotificationCenterTest.php` : redirection des notifications historiques vers la bonne sous-commande et isolation du centre.
+- `tests/Feature/Domains/Notifications/InternalNotificationCenterTest.php` : accès au centre et marquage lu pour les six rôles.
 - `tests/Feature/Domains/Inventory/InventoryNotificationRoutingTest.php` : routage existant des alertes de stock et de sécurité, avec exclusions de rôles et comptes.
 
 ## 7. Points restant à arbitrer ou à couvrir
