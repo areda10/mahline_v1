@@ -283,4 +283,103 @@
         overflow-wrap: anywhere;
     }
 
+
+    /* =========================================================
+       Shared data-table readability and row-action presentation
+       Applies to role workspaces: Root, Admin, User, Customer,
+       Delivery and data tables in the public storefront.
+       ========================================================= */
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) table,
+    table.data-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        color: #263a31;
+        background: #fff;
+        font-size: 14px;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) table thead th,
+    table.data-table thead th {
+        padding: 13px 15px;
+        border-bottom: 2px solid #cbdcd2;
+        background: #edf4f0;
+        color: #244b3d;
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: .025em;
+        text-align: start;
+        vertical-align: middle;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) table tbody td,
+    table.data-table tbody td {
+        padding: 13px 15px;
+        border-bottom: 1px solid #dce6df;
+        background-clip: padding-box;
+        vertical-align: middle;
+        line-height: 1.45;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) table tbody tr:nth-child(even) td,
+    table.data-table tbody tr:nth-child(even) td {
+        background-color: #f6f9f7;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) table tbody tr:hover td,
+    table.data-table tbody tr:hover td {
+        background-color: #eaf3ed;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) table tbody tr:last-child td,
+    table.data-table tbody tr:last-child td {
+        border-bottom-color: #cbdcd2;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) table td :where(.button, .button-small, .button-secondary, .button-danger),
+    table.data-table td :where(.button, .button-small, .button-secondary, .button-danger) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 38px;
+        max-width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #176b57;
+        border-radius: 8px;
+        background: #176b57;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.35;
+        text-align: center;
+        text-decoration: none;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        box-sizing: border-box;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) table td :where(.button-secondary, .secondary, .btn-secondary),
+    table.data-table td :where(.button-secondary, .secondary, .btn-secondary) {
+        border-color: #cbdcd2;
+        background: #f0f5f2;
+        color: #244b3d;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) table td :where(.button-danger, .danger, .btn-danger),
+    table.data-table td :where(.button-danger, .danger, .btn-danger) {
+        border-color: #a83232;
+        background: #a83232;
+        color: #fff;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) table td :where(.button, .button-small, .button-secondary, .button-danger):hover,
+    table.data-table td :where(.button, .button-small, .button-secondary, .button-danger):hover {
+        filter: brightness(.94);
+        text-decoration: none;
+    }
+    @media (max-width: 680px) {
+        :where(.table-wrap, .table-responsive, .table-container, .table-scroll) table thead th,
+        :where(.table-wrap, .table-responsive, .table-container, .table-scroll) table tbody td,
+        table.data-table thead th,
+        table.data-table tbody td {
+            padding: 11px 12px;
+        }
+        :where(.table-wrap, .table-responsive, .table-container, .table-scroll) table td :where(.button, .button-small, .button-secondary, .button-danger),
+        table.data-table td :where(.button, .button-small, .button-secondary, .button-danger) {
+            min-height: 42px;
+        }
+    }
+
 </style>
