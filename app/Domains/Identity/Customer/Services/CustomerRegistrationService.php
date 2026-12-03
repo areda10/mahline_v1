@@ -88,7 +88,7 @@ final class CustomerRegistrationService extends BaseService implements CustomerE
                     'telephone' => trim((string) $attributes['telephone']),
                     'password' => $password,
                     'status' => UserStatus::Pending,
-                    'locale' => 'fr',
+                    'locale' => app()->getLocale(),
                     'timezone' => 'Africa/Casablanca',
                 ]);
 
