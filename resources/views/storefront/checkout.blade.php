@@ -90,18 +90,18 @@ document.addEventListener('DOMContentLoaded', () => {
             groupsElement.innerHTML = (preview.groups || []).map(group => {
                 const lines = (group.items || []).map(item => {
                     const snapshot = item.product || {};
-                    const name = snapshot.name || snapshot.product_name || 'Produit';
+                    const name = snapshot.name || snapshot.product_name || '{{ __('storefront.product') }}';
                     const variant = snapshot.variant_label || snapshot.variant || '';
-                    return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--shop-line)"><div><strong>'+escapeHtml(name)+'</strong>'+(variant ? '<div class="shop-muted" style="font-size:11px">'+escapeHtml(variant)+'</div>' : '')+'<div class="shop-muted" style="font-size:11px">Quantité : '+escapeHtml(item.quantity)+'</div></div><strong>'+money(item.line_total)+'</strong></div>';
+                    return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--shop-line)"><div><strong>'+escapeHtml(name)+'</strong>'+(variant ? '<div class="shop-muted" style="font-size:11px">'+escapeHtml(variant)+'</div>' : '')+'<div class="shop-muted" style="font-size:11px">{{ __('storefront.quantity_label') }} '+escapeHtml(item.quantity)+'</div></div><strong>'+money(item.line_total)+'</strong></div>';
                 }).join('');
-                return '<article><h3 style="font-size:14px;margin:0 0 8px">'+escapeHtml(group.cooperative_name || @json(__('storefront.cooperative')))+'</h3>'+lines+'<div style="display:flex;justify-content:space-between;gap:12px;padding-top:8px"><span class="shop-muted">Sous-total</span><strong>'+money(group.subtotal)+'</strong></div><div style="display:flex;justify-content:space-between;gap:12px;padding-top:5px"><span class="shop-muted">Livraison de cette coopérative</span><strong>'+money(group.delivery)+'</strong></div></article>';
+                return '<article><h3 style="font-size:14px;margin:0 0 8px">'+escapeHtml(group.cooperative_name || @json(__('storefront.cooperative')))+'</h3>'+lines+'<div style="display:flex;justify-content:space-between;gap:12px;padding-top:8px"><span class="shop-muted">{{ __('storefront.subtotal') }}</span><strong>'+money(group.subtotal)+'</strong></div><div style="display:flex;justify-content:space-between;gap:12px;padding-top:5px"><span class="shop-muted">{{ __('storefront.coop_delivery') }}</span><strong>'+money(group.delivery)+'</strong></div></article>';
             }).join('');
 
             if ((!preview.groups || preview.groups.length === 0) && preview.items?.length) {
                 groupsElement.innerHTML = preview.items.map(item => {
                     const snapshot = item.product || {};
-                    const name = snapshot.name || snapshot.product_name || 'Produit';
-                    return '<article class="shop-alert shop-error" style="margin:0"><strong>'+escapeHtml(name)+'</strong><div style="font-size:12px;margin-top:4px">Cet article ne peut pas être commandé dans son état actuel. Retournez au panier pour le corriger ou le retirer.</div></article>';
+                    const name = snapshot.name || snapshot.product_name || '{{ __('storefront.product') }}';
+                    return '<article class="shop-alert shop-error" style="margin:0"><strong>'+escapeHtml(name)+'</strong><div style="font-size:12px;margin-top:4px">{{ __('storefront.item_not_orderable') }}</div></article>';
                 }).join('');
             }
 
@@ -109,11 +109,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const excludedHtml = preview.excluded_groups.map(group => {
                     const lines = (group.items || []).map(item => {
                         const snapshot = item.product || {};
-                        const name = snapshot.name || snapshot.product_name || 'Produit';
+                        const name = snapshot.name || snapshot.product_name || '{{ __('storefront.product') }}';
                         const variant = snapshot.variant_label || snapshot.variant || '';
-                        return '<div style="padding:7px 0;border-top:1px solid var(--shop-line)"><strong>'+escapeHtml(name)+'</strong>'+(variant ? '<div class="shop-muted" style="font-size:11px">'+escapeHtml(variant)+'</div>' : '')+'<div class="shop-muted" style="font-size:11px">Quantité conservée dans le panier : '+escapeHtml(item.quantity)+'</div></div>';
+                        return '<div style="padding:7px 0;border-top:1px solid var(--shop-line)"><strong>'+escapeHtml(name)+'</strong>'+(variant ? '<div class="shop-muted" style="font-size:11px">'+escapeHtml(variant)+'</div>' : '')+'<div class="shop-muted" style="font-size:11px">{{ __('storefront.quantity_kept') }} '+escapeHtml(item.quantity)+'</div></div>';
                     }).join('');
-                    return '<article class="shop-alert" style="margin:0"><h3 style="font-size:14px;margin:0 0 8px">'+escapeHtml(group.cooperative_name || @json(__('storefront.cooperative')))+' — stock insuffisant</h3>'+lines+'</article>';
+                    return '<article class="shop-alert" style="margin:0"><h3 style="font-size:14px;margin:0 0 8px">'+escapeHtml(group.cooperative_name || @json(__('storefront.cooperative')))+' — {{ __('storefront.stock_insufficient') }}</h3>'+lines+'</article>';
                 }).join('');
                 groupsElement.innerHTML += excludedHtml;
             }
@@ -123,9 +123,9 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('checkout-total').textContent = money(preview.grand_total);
 
             if (!preview.addresses || preview.addresses.length === 0) {
-                addressesElement.innerHTML = '<p class="shop-alert shop-error">Vous devez ajouter une adresse de livraison avant de commander.</p>';
+                addressesElement.innerHTML = '<p class="shop-alert shop-error">{{ __('storefront.no_address') }}</p>';
             } else {
-                addressesElement.innerHTML = '<label class="shop-label" for="delivery-address">Choisir une adresse</label><select class="shop-input" id="delivery-address" required>'+preview.addresses.map(address => '<option value="'+escapeHtml(address.id)+'" '+((preferredAddressId !== null ? String(address.id) === String(preferredAddressId) : address.is_primary) ? 'selected' : '')+'>'+escapeHtml(address.label)+(address.is_primary ? ' — ' + @json(__('storefront.primary')) : '')+'</option>').join('')+'</select>';
+                addressesElement.innerHTML = '<label class="shop-label" for="delivery-address">{{ __('storefront.choose_address') }}</label><select class="shop-input" id="delivery-address" required>'+preview.addresses.map(address => '<option value="'+escapeHtml(address.id)+'" '+((preferredAddressId !== null ? String(address.id) === String(preferredAddressId) : address.is_primary) ? 'selected' : '')+'>'+escapeHtml(address.label)+(address.is_primary ? ' — ' + @json(__('storefront.primary')) : '')+'</option>').join('')+'</select>';
             }
             confirmButton.disabled = preview.checkout_allowed !== true || !preview.addresses?.length;
         } catch (error) {
