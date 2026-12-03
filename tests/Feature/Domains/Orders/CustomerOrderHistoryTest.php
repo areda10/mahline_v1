@@ -309,12 +309,11 @@ final class CustomerOrderHistoryTest extends TestCase
         );
     }
 
-    public function test_customer_is_notified_when_order_enters_preparation(): void
+    public function test_global_preparation_aggregation_does_not_emit_a_duplicate_parent_notification(): void
     {
         Notification::fake();
 
         $customer = $this->customer();
-        $otherCustomer = $this->customer();
         $order = $this->order($customer, OrderStatus::CONFIRMED, 'MH-NOTIFY-PREPARING-001');
         $order->cooperativeOrders()->firstOrFail()->forceFill([
             'status' => CooperativeOrderStatus::PREPARING,
@@ -322,13 +321,7 @@ final class CustomerOrderHistoryTest extends TestCase
 
         app(OrderStatusAggregationService::class)->refresh($order, $customer, 'La préparation commence.');
 
-        Notification::assertSentTo($customer, CustomerOrderLifecycleNotification::class);
-        Notification::assertNotSentTo($otherCustomer, CustomerOrderLifecycleNotification::class);
-        Notification::assertSentTo(
-            $customer,
-            CustomerOrderLifecycleNotification::class,
-            static fn (CustomerOrderLifecycleNotification $notification): bool => $notification->toDatabase($customer)['event'] === 'order.preparing',
-        );
+        Notification::assertNotSentTo($customer, CustomerOrderLifecycleNotification::class);
     }
 
     public function test_customer_cannot_cancel_a_suborder_after_cooperative_confirmation(): void
