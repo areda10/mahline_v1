@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Boutique') — MAHLINE</title>
-    <meta name="description" content="@yield('meta_description', 'Découvrez les produits des coopératives marocaines sur MAHLINE.')">
+    @if (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))<meta name="robots" content="noindex,nofollow">@endif
+    <title>@yield('title', __('storefront.shop')) — MAHLINE</title>
+    <meta name="description" content="@yield('meta_description', __('storefront.store_desc'))">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root{--shop-green:#173f35;--shop-green-dark:#102f28;--shop-gold:#c9a66b;--shop-bg:#f7f8f5;--shop-ink:#202923;--shop-muted:#718078;--shop-line:#e4e9e4}
@@ -156,26 +157,27 @@
 </head>
 <body class="shop-page">
 <header class="shop-topbar">
-    <nav class="shop-nav" aria-label="Navigation principale">
+    <nav class="shop-nav" aria-label="{{ __('storefront.nav') }}">
         <a class="shop-brand" href="{{ route('storefront.products.index') }}">MAHLINE<span>.</span></a>
         <div class="shop-links">
-            <a href="{{ url('/fr') }}" lang="fr" hreflang="fr">FR</a>
-            <a href="{{ url('/ar') }}" lang="ar" hreflang="ar" dir="rtl">العربية</a>
-            <a href="{{ url('/en') }}" lang="en" hreflang="en">EN</a>
-            <a href="{{ route('storefront.products.index') }}">Boutique</a>
-            <a href="{{ route('storefront.products.index') }}#categories">Catégories</a>
-            <a href="{{ route('storefront.products.index') }}#cooperatives">Coopératives</a>
-            <a class="shop-cart-link" href="{{ route('sales.cart.page') }}">Panier <span data-cart-count>0</span></a>
+            @php($currentRoute = request()->route()->getName())
+            @foreach (['fr' => 'FR', 'ar' => 'العربية', 'en' => 'EN'] as $language => $label)
+                <a href="{{ route($currentRoute, array_merge(request()->route()->parameters(), request()->query(), ['locale' => $language])) }}" lang="{{ $language }}" hreflang="{{ $language }}" @if($language === 'ar') dir="rtl" @endif>{{ $label }}</a>
+            @endforeach
+            <a href="{{ route('storefront.products.index') }}">{{ __('storefront.shop') }}</a>
+            <a href="{{ route('storefront.products.index') }}#categories">{{ __('storefront.categories') }}</a>
+            <a href="{{ route('storefront.products.index') }}#cooperatives">{{ __('storefront.cooperatives') }}</a>
+            <a class="shop-cart-link" href="{{ route('sales.cart.page') }}">{{ __('storefront.cart') }} <span data-cart-count>0</span></a>
             @auth
                 @if (auth()->user()->hasRole('customer'))
-                    <a href="{{ route('customer.dashboard') }}">Mon compte</a>
-                    <a href="{{ route('customer.orders.index') }}">Mes commandes</a>
-                    <a href="{{ route('customer.profile.edit') }}">Mon profil</a>
+                    <a href="{{ route('customer.dashboard') }}">{{ __('storefront.account') }}</a>
+                    <a href="{{ route('customer.orders.index') }}">{{ __('storefront.orders') }}</a>
+                    <a href="{{ route('customer.profile.edit') }}">{{ __('storefront.profile') }}</a>
                 @else
-                    <a href="{{ url('/') }}">Mon espace</a>
+                    <a href="{{ url('/') }}">{{ __('storefront.space') }}</a>
                 @endif
             @else
-                <a href="{{ route('customer.login') }}">Connexion</a>
+                <a href="{{ route('customer.login') }}">{{ __('storefront.login') }}</a>
             @endauth
         </div>
     </nav>
@@ -189,7 +191,7 @@
     @endif
     @yield('content')
 </main>
-<footer class="shop-footer">MAHLINE — Des produits de coopératives marocaines, réunis dans une même boutique.</footer>
+<footer class="shop-footer">{{ __('storefront.footer') }}</footer>
 @stack('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
