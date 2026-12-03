@@ -55,10 +55,11 @@ final class DeliveryMissionReconciliationService
                     $mission->forceFill([
                         'carrier_id' => (string) $carrier->getKey(),
                     ])->save();
-                    $this->notifier->notify($mission);
 
                     $createdOrAssigned++;
                 }
+
+                $this->notifier->notify($mission);
             }
 
             return $createdOrAssigned;
