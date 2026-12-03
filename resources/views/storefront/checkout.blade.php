@@ -37,7 +37,7 @@
             <div class="shop-summary-row"><span>Articles</span><strong id="checkout-subtotal">—</strong></div>
             <div class="shop-summary-row"><span>Livraison</span><strong id="checkout-delivery">—</strong></div>
             <div class="shop-summary-row" style="border-top:1px solid var(--shop-line);padding-top:13px;margin-top:10px;font-size:17px"><span>{{ __('storefront.payable_total') }}</span><strong id="checkout-total">—</strong></div>
-            <div class="shop-summary-row" style="font-size:12px;margin-top:14px"><span class="shop-muted">{{ __('storefront.payment') }}</span><strong>{{ __('storefront.payment') }} à la livraison</strong></div>
+            <div class="shop-summary-row" style="font-size:12px;margin-top:14px"><span class="shop-muted">{{ __('storefront.payment') }}</span><strong>{{ __('storefront.cod') }}</strong></div>
             <button id="checkout-confirm" type="button" class="shop-button" style="width:100%;margin-top:18px" disabled>{{ __('storefront.confirm_order') }}</button>
             <p class="shop-muted" style="font-size:11px;margin:10px 0 0">{{ __('storefront.server_recheck') }}</p>
         </aside>
@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const addressesElement = document.getElementById('checkout-addresses');
     const confirmButton = document.getElementById('checkout-confirm');
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
-    const money = value => Number(value || 0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH';
+    const money = value => Number(value || 0).toLocaleString((document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA')), {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH';
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     const previewUrl = @json(route('sales.cart.checkout.preview')) + (directCartId ? '?direct_cart_id=' + encodeURIComponent(directCartId) : '');
     let preview = null;
