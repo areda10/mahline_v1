@@ -218,6 +218,32 @@ final class NotificationCenterTest extends TestCase
         );
     }
 
+    public function test_opening_legacy_delivery_lifecycle_notification_targets_its_exact_suborder(): void
+    {
+        $owner = User::factory()->create();
+        $orderId = '01h00000000000000000000000';
+        $cooperativeOrderId = '01h00000000000000000000001';
+        $notification = $owner->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => 'customer_order_lifecycle',
+            'data' => [
+                'event' => 'order.delivered',
+                'order_id' => $orderId,
+                'cooperative_order_id' => $cooperativeOrderId,
+                'url' => '/customer/orders/'.$orderId,
+            ],
+        ]);
+
+        Auth::login($owner);
+
+        $response = app(NotificationCenterController::class)->open($notification->getKey());
+
+        $this->assertSame(
+            url('/customer/orders/'.$orderId.'#cooperative-order-'.$cooperativeOrderId),
+            $response->getTargetUrl(),
+        );
+    }
+
     public function test_notification_routes_include_delivery_carrier_role(): void
     {
         $route = app('router')->getRoutes()->getByName('notifications.index');
