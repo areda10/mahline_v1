@@ -297,6 +297,7 @@ final class CustomerRegistrationService extends BaseService implements CustomerE
             ->value('expires_at');
 
         $verificationUrl = route('customer.verification.verify', [
+            'locale' => in_array($user->locale, ['fr', 'ar', 'en'], true) ? $user->locale : 'fr',
             'token' => $token,
         ]);
 
