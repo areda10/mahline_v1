@@ -66,6 +66,7 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
                         'order.delivered',
                         'Votre commande a été livrée',
                         'La livraison de votre sous-commande a été confirmée.',
+                        $locked,
                     ));
                 });
             }
@@ -113,7 +114,7 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
                     ? 'Le transporteur a récupéré votre sous-commande.'
                     : 'Le transporteur a confirmé la remise de votre sous-commande.';
                 DB::afterCommit(static function () use ($customer, $order, $event, $title, $message): void {
-                    $customer->notify(new CustomerOrderLifecycleNotification($order, $event, $title, $message));
+                    $customer->notify(new CustomerOrderLifecycleNotification($order, $event, $title, $message, $locked));
                 });
             }
         }, 3);
