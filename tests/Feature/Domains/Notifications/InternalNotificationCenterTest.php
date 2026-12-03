@@ -24,9 +24,9 @@ final class InternalNotificationCenterTest extends TestCase
         $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
     }
 
-    public function test_cooperative_admin_and_user_can_open_their_notification_center_and_mark_notifications_read(): void
+    public function test_all_six_roles_can_open_their_notification_center_and_mark_notifications_read(): void
     {
-        foreach (['cooperative_admin', 'user'] as $roleSlug) {
+        foreach (['super_admin_root', 'super_admin', 'cooperative_admin', 'user', 'customer', 'delivery_carrier'] as $roleSlug) {
             $user = $this->userWithRole($roleSlug);
 
             $notification = $user->notifications()->create([
