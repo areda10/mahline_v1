@@ -70,17 +70,11 @@ final class OrderStatusAggregationService
             }
         }
 
-        if ($next === OrderStatus::PREPARING && $previous !== OrderStatus::PREPARING) {
-            $customer = $lockedOrder->customer;
-            if ($customer !== null) {
-                $customer->notify(new CustomerOrderLifecycleNotification(
-                    $lockedOrder,
-                    'order.preparing',
-                    'La préparation de votre commande a commencé',
-                    'Votre commande est en cours de préparation par les coopératives.',
-                ));
-            }
-        }
+        // PREPARING is notified per cooperative suborder by
+        // CooperativeOrderFulfillmentService. Do not emit a second parent-level
+        // notification here: multi-cooperative orders would otherwise create
+        // an ambiguous duplicate as soon as the first suborder starts.
+
 
         return $lockedOrder->refresh();
     }
