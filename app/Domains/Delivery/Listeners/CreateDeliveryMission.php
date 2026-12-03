@@ -31,7 +31,7 @@ final class CreateDeliveryMission
             ],
         );
 
-        if ($mission->wasRecentlyCreated && $mission->carrier_id !== null) {
+        if ($mission->carrier_id !== null) {
             $this->notifier->notify($mission);
         }
     }
