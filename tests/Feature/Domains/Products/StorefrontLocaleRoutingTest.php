@@ -64,6 +64,17 @@ final class StorefrontLocaleRoutingTest extends TestCase
             ->assertSee('تحقق من بريدك الإلكتروني');
     }
 
+    public function test_legacy_customer_verification_and_reset_links_keep_their_query_parameters(): void
+    {
+        $this->get('/customer/verification/verify?token=legacy-token')
+            ->assertStatus(301)
+            ->assertRedirect('/fr/customer/verification/verify?token=legacy-token');
+
+        $this->get('/customer/password/reset?token=reset-token&email=client%40example.test')
+            ->assertStatus(301)
+            ->assertRedirect('/fr/customer/password/reset?token=reset-token&email=client%40example.test');
+    }
+
     public function test_customer_access_pages_are_not_indexable_and_private_routes_stay_outside_locales(): void
     {
         $this->get('/fr/customer/login')
