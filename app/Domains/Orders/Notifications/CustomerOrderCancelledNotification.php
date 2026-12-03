@@ -36,7 +36,7 @@ final class CustomerOrderCancelledNotification extends Notification implements S
             'cooperative_order_reference' => (string) $this->cooperativeOrder->reference,
             'cancellation_reason' => $this->reason,
             'priority' => 'high',
-            'url' => route('customer.orders.show', $this->cooperativeOrder->order_id),
+            'url' => route('customer.orders.show', $this->cooperativeOrder->order_id, absolute: false).'#cooperative-order-'.$this->cooperativeOrder->getKey(),
         ];
     }
 
