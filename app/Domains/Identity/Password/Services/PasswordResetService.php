@@ -75,11 +75,16 @@ final class PasswordResetService extends BaseService
             '/',
         );
 
-        $resetPath = $customerOnly ? '/customer/password/reset' : '/password/reset';
-        $resetUrl = $resetBaseUrl.$resetPath.'?'.http_build_query([
-            'token' => $token,
-            'email' => $user->email,
-        ]);
+        $resetUrl = $customerOnly
+            ? route('customer.password.reset', [
+                'locale' => in_array($user->locale, ['fr', 'ar', 'en'], true) ? $user->locale : 'fr',
+                'token' => $token,
+                'email' => $user->email,
+            ], true)
+            : $resetBaseUrl.'/password/reset?'.http_build_query([
+                'token' => $token,
+                'email' => $user->email,
+            ]);
 
         Notification::route('mail', $user->email)->notify(
             new PasswordResetLinkNotification($resetUrl),
