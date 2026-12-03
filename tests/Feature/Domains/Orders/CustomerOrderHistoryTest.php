@@ -260,7 +260,8 @@ final class CustomerOrderHistoryTest extends TestCase
             $customer,
             CustomerOrderCancelledNotification::class,
             static fn (CustomerOrderCancelledNotification $notification, array $channels): bool => $channels === ['database', 'mail']
-                && $notification->toDatabase($customer)['cancellation_reason'] === 'Je souhaite annuler cette coopérative.',
+                && $notification->toDatabase($customer)['cancellation_reason'] === 'Je souhaite annuler cette coopérative.'
+                && $notification->toDatabase($customer)['url'] === route('customer.orders.show', $order, absolute: false).'#cooperative-order-'.$suborder->getKey(),
         );
     }
 
