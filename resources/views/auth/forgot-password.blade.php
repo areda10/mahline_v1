@@ -1,49 +1,8 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mot de passe oublié - MAHLINE</title>
-    @include('layouts.partials.responsive-ui')
-</head>
-<body>
-    <h1>Mot de passe oublié</h1>
-
-    @if (session('status'))
-        <p role="status">{{ session('status') }}</p>
-    @endif
-
-    @if ($errors->any())
-        <ul>
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    @endif
-
-    <p>Indiquez votre adresse e-mail pour recevoir un lien de réinitialisation.</p>
-
-    <form method="POST" action="{{ request()->routeIs('customer.password.request') ? route('customer.password.email') : route('password.email') }}">
-        @csrf
-
-        <div>
-            <label for="email">Adresse e-mail</label>
-            <input
-                id="email"
-                type="email"
-                name="email"
-                value="{{ old('email') }}"
-                autocomplete="email"
-                required
-                autofocus
-            >
-        </div>
-
-        <button type="submit">Envoyer le lien</button>
-    </form>
-
-    <p>
-        <a href="{{ request()->routeIs('customer.password.request') ? route('customer.login') : route('authentication.login') }}">Retour à la connexion</a>
-    </p>
-</body>
-</html>
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{{ __('customer.forgot_title') }} — MAHLINE</title>@vite(['resources/css/app.css','resources/js/app.js'])@include('layouts.partials.responsive-ui')</head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#f3f7f3;font-family:Arial,sans-serif;color:#20332d"><main style="width:100%;max-width:500px;padding:32px;background:#fff;border:1px solid #dfe9e3;border-radius:18px">
+<h1>{{ __('customer.forgot_title') }}</h1><p>{{ __('customer.forgot_intro') }}</p>
+@if(session('status'))<p role="status">{{ session('status') }}</p>@endif
+@if($errors->any())<div role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
+<form method="POST" action="{{ request()->routeIs('customer.password.request') ? route('customer.password.email') : route('password.email') }}">@csrf<label for="email">{{ __('customer.email') }}</label><input id="email" style="display:block;box-sizing:border-box;width:100%;min-height:46px;padding:12px;margin:8px 0 18px" type="email" name="email" value="{{ old('email') }}" autocomplete="email" required autofocus dir="ltr"><button style="width:100%;min-height:46px;background:#176b57;color:#fff;border:0;border-radius:8px" type="submit">{{ __('customer.send_link') }}</button></form>
+<p><a href="{{ request()->routeIs('customer.password.request') ? route('customer.login') : route('authentication.login') }}">{{ __('customer.back_login') }}</a></p></main></body></html>
