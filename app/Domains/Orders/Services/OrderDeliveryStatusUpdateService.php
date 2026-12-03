@@ -64,7 +64,7 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
                     $customer->notify(new CustomerOrderLifecycleNotification(
                         $order,
                         'order.delivered',
-                        'Votre commande a été livrée',
+                        'Votre sous-commande a été livrée',
                         'La livraison de votre sous-commande a été confirmée.',
                         $locked,
                     ));
@@ -109,7 +109,7 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
             $customer = $order->customer;
             if ($customer !== null) {
                 $event = $to === CooperativeOrderStatus::SHIPPED ? 'order.shipped' : 'order.delivered';
-                $title = $to === CooperativeOrderStatus::SHIPPED ? 'Votre commande est prise en charge' : 'Votre commande a été livrée';
+                $title = $to === CooperativeOrderStatus::SHIPPED ? 'Votre sous-commande est prise en charge' : 'Votre sous-commande a été livrée';
                 $message = $to === CooperativeOrderStatus::SHIPPED
                     ? 'Le transporteur a récupéré votre sous-commande.'
                     : 'Le transporteur a confirmé la remise de votre sous-commande.';
