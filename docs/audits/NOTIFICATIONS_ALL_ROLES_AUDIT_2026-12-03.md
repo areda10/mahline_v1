@@ -94,3 +94,12 @@ php artisan test
 ```
 
 Ne pas fusionner dans `main`. Les tests doivent être exécutés localement sur la branche `feature/Marketplace`.
+
+
+## Complément d'audit événementiel — 3 décembre 2026
+
+Le périmètre événement par événement a ensuite été approfondi et les corrections métier associées sont documentées dans :
+
+- `docs/audits/NOTIFICATIONS_EVENT_ROUTING_AUDIT_2026-12-03.md`
+
+Ce complément couvre les producteurs et consommateurs réels de Orders, Delivery, Finance, Inventory et Identity, les destinataires par rôle, les canaux, les destinations, l'idempotence et les tests ajoutés. Il remplace la limite de périmètre signalée dans la première version de cet audit.
