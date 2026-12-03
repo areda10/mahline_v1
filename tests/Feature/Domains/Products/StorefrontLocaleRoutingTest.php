@@ -10,7 +10,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
 {
     public function test_root_redirects_guests_to_the_french_storefront(): void
     {
-        $this->get('/')->assertRedirect('/fr');
+        $this->get('/')->assertRedirect(route('storefront.home', ['locale' => 'fr']));
     }
 
     public function test_storefront_homepage_sets_the_correct_language_and_direction(): void
@@ -32,7 +32,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
 
     public function test_legacy_public_storefront_urls_redirect_to_french_urls(): void
     {
-        $this->get('/boutique')->assertStatus(301)->assertRedirect('/fr/boutique');
-        $this->get('/panier')->assertStatus(301)->assertRedirect('/fr/panier');
+        $this->get('/boutique')->assertStatus(301)->assertRedirect(url('/fr/boutique'));
+        $this->get('/panier')->assertStatus(301)->assertRedirect(url('/fr/panier'));
     }
 }
