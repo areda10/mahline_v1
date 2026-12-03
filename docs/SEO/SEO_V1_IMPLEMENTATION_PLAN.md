@@ -152,9 +152,9 @@ Statut : implémentation initiale du routage public livrée sur `feature/Marketp
 - Les anciennes URL publiques `/boutique`, `/boutique/produits/{product}` et `/panier` redirigent en 301 vers leurs chemins français.
 - Le middleware `SetStorefrontLocale` limite les locales à `fr`, `ar`, `en`, applique la locale Laravel et fournit le paramètre aux liens nommés.
 - Le layout public expose `lang` et `dir` dynamiques : arabe RTL, français et anglais LTR.
-- Authentification, espaces client et back-office restent hors du groupe localisé.
+- Les écrans d'accès client (connexion, inscription, vérification e-mail, mot de passe oublié/réinitialisation) sont inclus dans le groupe localisé. Le tableau de bord, les commandes, le profil, la finance et les autres espaces authentifiés restent hors de ce groupe.
 
-Limites : ce lot établit le routage et la direction d'affichage ; il ne traduit pas encore l'ensemble des textes de la boutique, du panier et du checkout. Canonical/hreflang seront traités au Lot C ; sitemap au Lot D.
+Les vues d'accueil, boutique, fiche produit, panier, checkout et accès client disposent maintenant de contenus FR/AR/EN. Les écrans d'accès et les parcours transactionnels sont `noindex,nofollow`. Les pages catégories et coopératives dédiées ne sont pas encore des routes existantes. Canonical/hreflang seront traités au Lot C ; sitemap au Lot D.
 
 
 ### Validation locale du Lot B — 3 décembre 2026
@@ -168,3 +168,18 @@ Validation communiquée après exécution sur Laragon par le développeur :
 - Commit de correction testé : `72d3256d84ca63f60df5701956836034703a5327`.
 
 Périmètre de validation : ces deux fichiers de tests uniquement. La suite complète, Pint, la traduction exhaustive et la vérification navigateur restent à effectuer.
+
+
+### Extension du Lot B — traduction des pages et accès client
+
+Code ajouté sur `feature/Marketplace` :
+
+- Routage localisé des écrans client : `/{locale}/customer/login`, `register`, `password/forgot`, `password/reset`, `verification/notice`, `verification/verify` et `verification/resend`.
+- Traductions PHP FR/AR/EN pour les écrans d'accès client et les textes de la boutique, des fiches produit, du panier et du checkout.
+- Direction `rtl` pour l'arabe et `ltr` pour le français/anglais ; sélecteurs de langue sur les écrans client.
+- Les liens de vérification et de réinitialisation sont générés avec la langue du compte. La configuration `app.password_reset_url` reste prise en compte.
+- Les anciennes URL GET d'accès client redirigent vers leur équivalent français.
+- Les pages d'accès, panier et checkout portent `noindex,nofollow`. Les routes du tableau de bord, commandes, profil, finance et back-office ne sont pas déplacées sous le préfixe de langue.
+- Les middlewares `guest`, les limitations `throttle`, la validation des jetons, l'expiration des liens et les règles d'activation restent en place.
+
+**Validation à effectuer par le développeur localement :** les nouveaux tests de routage client, les tests Identity/password/registration, la suite complète, Pint et les parcours navigateur FR/AR/EN. Aucun de ces résultats n'est déclaré PASS par cette mise à jour distante.
