@@ -230,7 +230,14 @@ final class FinanceIssuanceTest extends TestCase
         Notification::assertSentTo(
             $customer,
             CodReceiptIssuedNotification::class,
-            static fn (CodReceiptIssuedNotification $notification, array $channels): bool => $channels === ['database'],
+            static fn (CodReceiptIssuedNotification $notification, array $channels): bool => $channels === ['database']
+                && $notification->toDatabase($customer)['event'] === 'finance.cod_receipt.partial_issued'
+                && str_starts_with($notification->toDatabase($customer)['url'], '/customer/finance/receipts/'),
+        );
+        Notification::assertSentTo(
+            $customer,
+            CodReceiptIssuedNotification::class,
+            static fn (CodReceiptIssuedNotification $notification): bool => $notification->toDatabase($customer)['event'] === 'finance.cod_receipt.final_issued',
         );
     }
 
@@ -250,6 +257,13 @@ final class FinanceIssuanceTest extends TestCase
         $listener->handle($event);
 
         Notification::assertSentToTimes($customer, InvoiceIssuedNotification::class, 1);
+        Notification::assertSentTo(
+            $customer,
+            InvoiceIssuedNotification::class,
+            static fn (InvoiceIssuedNotification $notification, array $channels): bool => $channels === ['database']
+                && $notification->toDatabase($customer)['event'] === 'finance.invoice.issued'
+                && str_starts_with($notification->toDatabase($customer)['url'], '/customer/finance/invoices/'),
+        );
         $this->assertDatabaseCount('finance_invoice_notification_dispatches', 1);
     }
 
