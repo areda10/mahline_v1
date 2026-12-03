@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (directVariant) directVariant.value = variant.value || '';
         if (price) {
             price.textContent = option.dataset.price
-                ? Number(option.dataset.price).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH'
+                ? Number(option.dataset.price).toLocaleString(document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA'), {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH'
                 : '{{ __('storefront.select_variant') }}';
         }
         if (unit) unit.textContent = option.dataset.unit ? 'Par ' + option.dataset.unit : '';
