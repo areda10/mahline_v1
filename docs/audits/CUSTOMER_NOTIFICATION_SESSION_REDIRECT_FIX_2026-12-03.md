@@ -24,3 +24,11 @@ php artisan test tests/Feature/Domains/Notifications/NotificationCenterTest.php
 php artisan test
 ```
 Tester en ouvrant MAHLINE via exactement le même hostname/IP que la session Customer, puis cliquer sur une notification récente et une notification plus ancienne.
+
+## Ciblage de la sous-commande « prête à être livrée »
+
+- La notification `OrderReadyForShipmentNotification` est émise depuis une `CooperativeOrder`, pas depuis une commande parent isolée.
+- Son URL pointe désormais vers la commande parent avec un fragment `#cooperative-order-{id}` correspondant à l'identifiant exact de la sous-commande concernée.
+- La page `customer.orders.show` expose cet identifiant sur chaque bloc de sous-commande, permettant au navigateur d'ouvrir directement la bonne coopérative dans une commande multi-coopératives.
+- Le titre et le message de notification précisent qu'il s'agit d'une sous-commande et incluent la coopérative et sa référence.
+- Test de régression ajouté dans `CustomerOrderHistoryTest` pour vérifier l'association commande/sous-commande et la présence de l'ancre cible.
