@@ -136,7 +136,10 @@ Le classement des 129 fichiers Markdown présents au début de l'audit, les cont
 - [x] Redirection de la racine vers l'accueil français pour les visiteurs.
 - [x] Direction RTL pour l'arabe et LTR pour le français/anglais dans le layout public.
 - [x] Redirections 301 des anciennes URL publiques de boutique et panier vers les URL françaises.
-- [ ] Traduction exhaustive des contenus et parcours panier/checkout dans les trois langues.
+- [x] Traductions FR/AR/EN ajoutées pour accueil, boutique, fiche produit, panier, checkout et écrans d'accès client.
+- [x] Connexion, inscription, vérification e-mail et récupération/réinitialisation du mot de passe client sous préfixe `/fr`, `/ar`, `/en`.
+- [x] Écrans d'accès, panier et checkout marqués `noindex,nofollow` ; espaces authentifiés privés conservés hors des routes localisées.
+- [ ] Vérification exhaustive des messages de validation et des parcours navigateur dans les trois langues.
 - [ ] Canonical, hreflang, Open Graph et données structurées (Lot C).
 - [ ] Sitemap dynamique (Lot D).
 
@@ -150,3 +153,8 @@ Le classement des 129 fichiers Markdown présents au début de l'audit, les cont
 - [ ] Métadonnées SEO du Lot C.
 
 Résultats communiqués par le développeur après test sur le commit applicatif `72d3256d84ca63f60df5701956836034703a5327`.
+
+
+### SEO / localisation — extension du Lot B (3 décembre 2026)
+
+Le routage et les traductions des vues existantes ont été étendus à l'accueil, la boutique, les fiches produits, le panier, le checkout et les écrans d'accès client. Les liens e-mail de vérification et de réinitialisation reprennent la langue du compte. Les espaces privés du client et les back-offices restent hors du préfixe public. Les tests ciblés nouvellement ajoutés restent à exécuter sur Laragon ; aucune validation n'est présumée.
