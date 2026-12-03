@@ -76,11 +76,11 @@ final class PasswordResetService extends BaseService
         );
 
         $resetUrl = $customerOnly
-            ? route('customer.password.reset', [
+            ? $resetBaseUrl.route('customer.password.reset', [
                 'locale' => in_array($user->locale, ['fr', 'ar', 'en'], true) ? $user->locale : 'fr',
                 'token' => $token,
                 'email' => $user->email,
-            ], true)
+            ], false)
             : $resetBaseUrl.'/password/reset?'.http_build_query([
                 'token' => $token,
                 'email' => $user->email,
