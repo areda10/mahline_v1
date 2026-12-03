@@ -35,4 +35,43 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $this->get('/boutique')->assertStatus(301)->assertRedirect(url('/fr/boutique'));
         $this->get('/panier')->assertStatus(301)->assertRedirect(url('/fr/panier'));
     }
+
+    public function test_customer_access_pages_are_available_in_all_supported_locales(): void
+    {
+        $this->get('/fr/customer/login')
+            ->assertOk()
+            ->assertSee('<html lang="fr" dir="ltr">', false)
+            ->assertSee('Customer sign', false);
+
+        $this->get('/ar/customer/register')
+            ->assertOk()
+            ->assertSee('<html lang="ar" dir="rtl">', false)
+            ->assertSee('إنشاء حساب الزبون');
+
+        $this->get('/en/customer/password/forgot')
+            ->assertOk()
+            ->assertSee('<html lang="en" dir="ltr">', false)
+            ->assertSee('Forgot password');
+
+        $this->get('/fr/customer/password/reset?token=test-token&email=client@example.test')
+            ->assertOk()
+            ->assertSee('name="token"', false)
+            ->assertSee('test-token');
+
+        $this->get('/ar/customer/verification/notice')
+            ->assertOk()
+            ->assertSee('<html lang="ar" dir="rtl">', false)
+            ->assertSee('تحقق من بريدك الإلكتروني');
+    }
+
+    public function test_customer_access_pages_are_not_indexable_and_private_routes_stay_outside_locales(): void
+    {
+        $this->get('/fr/customer/login')
+            ->assertOk()
+            ->assertSee('name="robots" content="noindex,nofollow"', false);
+
+        $this->get('/ar/customer/dashboard')->assertNotFound();
+        $this->get('/en/customer/orders')->assertNotFound();
+        $this->get('/fr/customer/profile')->assertNotFound();
+    }
 }
