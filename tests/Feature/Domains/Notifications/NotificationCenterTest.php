@@ -123,7 +123,7 @@ final class NotificationCenterTest extends TestCase
 
         $response = app(NotificationCenterController::class)->open($notification->getKey());
 
-        $this->assertSame('/customer/orders/01h00000000000000000000000', $response->getTargetUrl());
+        $this->assertSame(url('/customer/orders/01h00000000000000000000000'), $response->getTargetUrl());
         $this->assertNotNull($notification->fresh()->read_at);
     }
 
