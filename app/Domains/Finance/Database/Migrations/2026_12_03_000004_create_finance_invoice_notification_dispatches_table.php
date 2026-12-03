@@ -12,7 +12,7 @@ return new class extends Migration
     {
         Schema::create('finance_invoice_notification_dispatches', function (Blueprint $table): void {
             $table->ulid('id')->primary();
-            $table->char('invoice_id', 26)->unique();
+            $table->ulid('invoice_id')->unique();
             $table->timestamp('dispatched_at');
             $table->timestamps();
 
