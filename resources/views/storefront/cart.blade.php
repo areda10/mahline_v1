@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
     let cart = null;
 
-    const money = value => Number(value || 0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH';
+    const money = value => Number(value || 0).toLocaleString((document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA')), {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH';
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     const headers = {'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf};
 
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const response = await fetch(url, {method, headers, ...(body ? {body:JSON.stringify(body)} : {})});
         const payload = await response.json();
         if (!response.ok) {
-            const message = payload.message || Object.values(payload.errors || {}).flat().join(' ') || 'Une erreur est survenue.';
+            const message = payload.message || Object.values(payload.errors || {}).flat().join(' ') || '{{ __('storefront.generic_error') }}';
             if (response.status === 409) await loadCart();
             throw new Error(message);
         }
@@ -81,21 +81,21 @@ document.addEventListener('DOMContentLoaded', () => {
             const unavailable = item.unavailable_reason;
             const displayedUnitPrice = item.requires_acceptance ? (item.accepted_unit_price ?? item.unit_price) : item.unit_price;
             const lineTotal = Number(displayedUnitPrice || 0) * Number(item.quantity || 0);
-            const name = snapshot.name || snapshot.product_name || 'Produit';
-            const cooperative = item.cooperative_name || 'Coopérative';
+            const name = snapshot.name || snapshot.product_name || '{{ __('storefront.product') }}';
+            const cooperative = item.cooperative_name || '{{ __('storefront.cooperative') }}';
             const variant = snapshot.variant_label || snapshot.variant || '';
             const reasonLabels = {
-                cooperative_unavailable:'Coopérative indisponible : retirez cette ligne pour commander les autres articles.',
-                product_deleted:'Produit supprimé.',
-                product_unavailable:'Produit indisponible.',
-                variant_deleted:'Variante supprimée.',
-                variant_unavailable:'Variante indisponible.',
-                variant_required:'Une variante doit être sélectionnée.',
-                price_change_pending:'Le prix a augmenté. Votre accord est nécessaire.',
-                commercial_change_pending:'Les caractéristiques commerciales ont changé. Votre accord est nécessaire.',
-                price_and_commercial_change_pending:'Le prix et les caractéristiques commerciales ont changé. Votre accord est nécessaire.'
+                cooperative_unavailable:'{{ __('storefront.cooperative_unavailable') }}',
+                product_deleted:'{{ __('storefront.product_deleted') }}',
+                product_unavailable:'{{ __('storefront.product_unavailable') }}',
+                variant_deleted:'{{ __('storefront.variant_deleted') }}',
+                variant_unavailable:'{{ __('storefront.variant_unavailable') }}',
+                variant_required:'{{ __('storefront.variant_required') }}',
+                price_change_pending:'{{ __('storefront.price_change_pending') }}',
+                commercial_change_pending:'{{ __('storefront.commercial_change_pending') }}',
+                price_and_commercial_change_pending:'{{ __('storefront.price_and_commercial_change_pending') }}'
             };
-            const alert = unavailable ? '<div class="shop-alert shop-error" style="margin:10px 0;font-size:11px">'+escapeHtml(reasonLabels[unavailable] || 'Cette ligne nécessite votre attention.')+'</div>' : '';
+            const alert = unavailable ? '<div class="shop-alert shop-error" style="margin:10px 0;font-size:11px">'+escapeHtml(reasonLabels[unavailable] || '{{ __('storefront.line_attention') }}')+'</div>' : '';
             const accept = item.requires_acceptance ? '<button type="button" data-accept="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary" style="margin-top:8px">{{ __('storefront.accept_changes') }}</button>' : '';
             return '<article class="shop-card" style="padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px">'+
                 '<div><span class="shop-pill">'+escapeHtml(cooperative)+'</span><h3 style="margin:8px 0 3px;font-size:15px">'+escapeHtml(name)+'</h3>'+
@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (checkout) {
             checkout.style.opacity = hasUnavailable ? '.55' : '1';
             checkout.setAttribute('aria-disabled', String(hasUnavailable));
-            checkout.title = hasUnavailable ? 'Retirez ou corrigez les lignes indisponibles avant de poursuivre.' : '';
+            checkout.title = hasUnavailable ? '{{ __('storefront.checkout_blocked') }}' : '';
         }
     }
 
@@ -144,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             if (updateId) {
                 const quantity = document.querySelector('[data-quantity="'+CSS.escape(id)+'"]').value;
-                if (!/^\d{1,3}$/.test(quantity) || Number(quantity)<1 || Number(quantity)>100) throw new Error('La quantité doit être un nombre entier entre 1 et 100.');
+                if (!/^\d{1,3}$/.test(quantity) || Number(quantity)<1 || Number(quantity)>100) throw new Error('{{ __('storefront.quantity_error') }}');
                 cart = await request(@json(route('sales.cart.items.update', ['itemId' => '__ITEM__'])).replace('__ITEM__', id), 'PATCH', {quantity, expected_version:cart.version});
             } else if (removeId) {
                 cart = await request(@json(route('sales.cart.items.destroy', ['itemId' => '__ITEM__'])).replace('__ITEM__', id), 'DELETE', {expected_version:cart.version});
@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('cart-clear').addEventListener('click', async () => {
-        if (!cart || !window.confirm('Voulez-vous vraiment vider le panier ?')) return;
+        if (!cart || !window.confirm('{{ __('storefront.confirm_clear_cart') }}')) return;
         try {
             cart = await request(@json(route('sales.cart.clear')), 'DELETE', {expected_version:cart.version});
             render();
