@@ -68,11 +68,11 @@ final class StorefrontLocaleRoutingTest extends TestCase
     {
         $this->get('/customer/verification/verify?token=legacy-token')
             ->assertStatus(301)
-            ->assertRedirect('/fr/customer/verification/verify?token=legacy-token');
+            ->assertRedirect(url('/fr/customer/verification/verify?token=legacy-token'));
 
         $this->get('/customer/password/reset?token=reset-token&email=client%40example.test')
             ->assertStatus(301)
-            ->assertRedirect('/fr/customer/password/reset?token=reset-token&email=client%40example.test');
+            ->assertRedirect(url('/fr/customer/password/reset?token=reset-token&email=client%40example.test'));
     }
 
     public function test_customer_access_pages_are_not_indexable_and_private_routes_stay_outside_locales(): void
