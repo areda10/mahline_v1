@@ -12,6 +12,7 @@ use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Exceptions\OrderFulfillmentBlocked;
+use App\Domains\Orders\Notifications\CooperativeOrderWorkflowNotification;
 use App\Domains\Orders\Services\CooperativeOrderResponseService;
 use App\Domains\Orders\Services\OrderAvailabilityQueryService;
 use App\Domains\Orders\Services\OrderCreationService;
@@ -25,6 +26,7 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -47,6 +49,53 @@ final class CooperativeOrderResponseServiceTest extends TestCase
                 'is_active' => true,
             ],
         );
+    }
+
+    public function test_preparation_notification_excludes_inactive_unverified_and_locked_cooperative_users(): void
+    {
+        $customer = $this->userWithRole('customer');
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $activeUser = $this->userWithRole('user', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $inactiveUser = $this->userWithRole('user', [
+            'cooperative_id' => $cooperative->getKey(),
+            'status' => UserStatus::Inactive,
+        ]);
+        $unverifiedUser = $this->userWithRole('user', [
+            'cooperative_id' => $cooperative->getKey(),
+            'email_verified_at' => null,
+        ]);
+        $lockedUser = $this->userWithRole('user', [
+            'cooperative_id' => $cooperative->getKey(),
+            'emergency_locked_at' => now(),
+        ]);
+
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'price' => '35.00',
+            'currency' => 'MAD',
+            'unit_id' => ProductUnit::query()->where('code', 'u')->value('id'),
+        ]);
+        $this->stockFor($cooperative, $product);
+        $order = app(OrderCreationService::class)->createFromCheckout($customer, $this->withDeliveryQuotes([
+            'idempotency_key' => 'test-preparation-notification-recipient-filter',
+            'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
+            'items' => [['product_id' => (string) $product->getKey(), 'quantity' => '1']],
+        ]));
+
+        Notification::fake();
+        app(CooperativeOrderResponseService::class)->confirmByCooperative(
+            $order->cooperativeOrders()->firstOrFail(),
+            $admin,
+        );
+
+        Notification::assertSentTo($activeUser, CooperativeOrderWorkflowNotification::class);
+        Notification::assertNotSentTo($inactiveUser, CooperativeOrderWorkflowNotification::class);
+        Notification::assertNotSentTo($unverifiedUser, CooperativeOrderWorkflowNotification::class);
+        Notification::assertNotSentTo($lockedUser, CooperativeOrderWorkflowNotification::class);
     }
 
     public function test_cooperative_admin_can_confirm_own_suborder_and_global_status_is_recalculated(): void
