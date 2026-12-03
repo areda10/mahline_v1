@@ -163,4 +163,43 @@ final class NotificationCenterTest extends TestCase
         $this->assertSame(route('notifications.index'), $response->getTargetUrl());
         $this->assertNotNull($notification->fresh()->read_at);
     }
+
+    public function test_opening_legacy_ready_notification_targets_its_exact_cooperative_suborder(): void
+    {
+        $owner = User::factory()->create();
+        $orderId = '01h00000000000000000000000';
+        $cooperativeOrderId = '01h00000000000000000000001';
+        $notification = $owner->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => 'order_ready_for_shipment',
+            'data' => [
+                'event' => 'order.ready_for_shipment',
+                'order_id' => $orderId,
+                'cooperative_order_id' => $cooperativeOrderId,
+                'url' => '/customer/orders/'.$orderId,
+            ],
+        ]);
+
+        Auth::login($owner);
+
+        $response = app(NotificationCenterController::class)->open($notification->getKey());
+
+        $this->assertSame(
+            url('/customer/orders/'.$orderId.'#cooperative-order-'.$cooperativeOrderId),
+            $response->getTargetUrl(),
+        );
+        $this->assertNotNull($notification->fresh()->read_at);
+    }
+
+    public function test_notification_routes_include_delivery_carrier_role(): void
+    {
+        $route = app('router')->getRoutes()->getByName('notifications.index');
+
+        $this->assertNotNull($route);
+        $this->assertContains(
+            'role:super_admin_root,super_admin,cooperative_admin,user,customer,delivery_carrier',
+            $route->gatherMiddleware(),
+        );
+    }
+
 }
