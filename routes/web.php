@@ -234,7 +234,7 @@ Route::middleware([
 
 Route::prefix('notifications')
     ->name('notifications.')
-    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root,super_admin,cooperative_admin,user,customer'])
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root,super_admin,cooperative_admin,user,customer,delivery_carrier'])
     ->group(function (): void {
         Route::get('/', [NotificationCenterController::class, 'index'])->name('index');
         Route::get('/{notificationId}/open', [NotificationCenterController::class, 'open'])
