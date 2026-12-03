@@ -239,9 +239,14 @@ final class MediaIncidentService
     private function notifyRoots(MediaIncident $incident, string $event): void
     {
         $roots = User::query()
-            ->whereHas('roles', static fn ($query) => $query->where('slug', 'super_admin_root'))
-            ->whereNotNull('email')
-            ->get();
+            ->where('status', 'active')
+        ->whereNotNull('email_verified_at')
+        ->whereNull('emergency_locked_at')
+        ->whereNotNull('email')
+        ->whereHas('roles', static fn ($query) => $query
+            ->where('slug', 'super_admin_root')
+            ->where('roles.is_active', true))
+        ->get();
 
         try {
             Notification::send($roots, new MediaIncidentNotification($incident, $event));
