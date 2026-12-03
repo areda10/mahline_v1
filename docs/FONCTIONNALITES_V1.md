@@ -128,3 +128,14 @@ Le classement des 129 fichiers Markdown présents au début de l'audit, les cont
 - **Limite actuelle :** application locale ; pas d'indexation Google possible depuis localhost. Domaine et Search Console à configurer après déploiement.
 - **Validation :** Lot A est documentaire + robots ; aucun test PHPUnit/Pint/navigateur n'est déclaré exécuté.
 - **Référence :** `docs/SEO/SEO_V1_IMPLEMENTATION_PLAN.md`.
+
+
+### SEO / localisation — état du Lot B
+
+- [x] Routage public préfixé `/fr`, `/ar`, `/en` pour accueil, boutique, fiches produits et panier.
+- [x] Redirection de la racine vers l'accueil français pour les visiteurs.
+- [x] Direction RTL pour l'arabe et LTR pour le français/anglais dans le layout public.
+- [x] Redirections 301 des anciennes URL publiques de boutique et panier vers les URL françaises.
+- [ ] Traduction exhaustive des contenus et parcours panier/checkout dans les trois langues.
+- [ ] Canonical, hreflang, Open Graph et données structurées (Lot C).
+- [ ] Sitemap dynamique (Lot D).

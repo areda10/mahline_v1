@@ -142,3 +142,10 @@ Le dashboard Root contient désormais une liste paginée des commandes principal
 ### Vue centrale du cycle de vie des commandes Root
 
 Le dashboard commandes rassemble désormais tous les statuts de commande principale (Enum `OrderStatus`) et de sous-commande (Enum `CooperativeOrderStatus`) dans un centre de suivi, avec compteurs, filtres GET indépendants, tableau des commandes principales et tableau détaillé par sous-commande, liens vers les historiques Orders/Delivery. Les statuts parent sont affichés depuis l’agrégation métier existante. Voir l’audit `ROOT_UNDELIVERED_ORDERS_FOLLOWUP_2026-12-02.md`. Tests, Pint et validation visuelle Laragon restent à exécuter.
+
+
+## SEO — Lot B (socle multilingue)
+
+Implémentation initiale ajoutée sur `feature/Marketplace` : middleware de locale public, accueil `/fr`, `/ar`, `/en`, préfixes sur boutique/produit/panier, redirection racine vers `/fr`, redirections 301 des anciennes URL publiques et attributs HTML `lang` / `dir` dynamiques. Les routes privées restent hors du groupe localisé.
+
+Validation locale encore requise. Les traductions complètes, canonical/hreflang, Open Graph, JSON-LD et sitemap restent non terminés.

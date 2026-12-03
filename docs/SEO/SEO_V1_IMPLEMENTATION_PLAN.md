@@ -140,3 +140,18 @@ Les tests doivent vérifier les statuts HTTP, le contenu HTML/XML et l'absence d
 - [ ] Achat domaine et indexation : après déploiement.
 
 **Validation Lot A :** préparation documentaire et directive robots uniquement. Aucun test Laravel/PHPUnit ni test navigateur n'a été exécuté par cette modification.
+
+
+## Lot B — socle de routage multilingue
+
+Statut : implémentation initiale du routage public livrée sur `feature/Marketplace`, validation locale requise.
+
+- Français par défaut : `/` redirige vers `/fr` pour les visiteurs.
+- Accueils publics : `/fr`, `/ar`, `/en`.
+- Boutique, fiches produits, panier et endpoints du panier utilisent le préfixe de langue.
+- Les anciennes URL publiques `/boutique`, `/boutique/produits/{product}` et `/panier` redirigent en 301 vers leurs chemins français.
+- Le middleware `SetStorefrontLocale` limite les locales à `fr`, `ar`, `en`, applique la locale Laravel et fournit le paramètre aux liens nommés.
+- Le layout public expose `lang` et `dir` dynamiques : arabe RTL, français et anglais LTR.
+- Authentification, espaces client et back-office restent hors du groupe localisé.
+
+Limites : ce lot établit le routage et la direction d'affichage ; il ne traduit pas encore l'ensemble des textes de la boutique, du panier et du checkout. Canonical/hreflang seront traités au Lot C ; sitemap au Lot D.
