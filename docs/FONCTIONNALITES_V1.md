@@ -139,3 +139,14 @@ Le classement des 129 fichiers Markdown présents au début de l'audit, les cont
 - [ ] Traduction exhaustive des contenus et parcours panier/checkout dans les trois langues.
 - [ ] Canonical, hreflang, Open Graph et données structurées (Lot C).
 - [ ] Sitemap dynamique (Lot D).
+
+
+### SEO / localisation — validation locale du Lot B (3 décembre 2026)
+
+- [x] `StorefrontLocaleRoutingTest.php` exécuté localement : PASS.
+- [x] `ProductStorefrontTest.php` exécuté localement : PASS.
+- [ ] Suite complète, Pint et vérification navigateur responsive.
+- [ ] Traductions exhaustives des contenus et parcours.
+- [ ] Métadonnées SEO du Lot C.
+
+Résultats communiqués par le développeur après test sur le commit applicatif `72d3256d84ca63f60df5701956836034703a5327`.
