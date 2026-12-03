@@ -41,4 +41,7 @@ return [
     'reset_success' => 'Your password has been reset. You can now sign in.',
     'language' => 'Language',
     'security' => 'Your sign-in is protected.',
+    'auth_failed' => 'The email address or password is incorrect.',
+    'reset_invalid' => 'The password reset link is invalid, expired or has already been used.',
+    'password_policy_error' => 'The password does not meet the security requirements.',
 ];
