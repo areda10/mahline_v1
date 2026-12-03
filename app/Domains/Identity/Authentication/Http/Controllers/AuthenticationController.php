@@ -123,13 +123,13 @@ final class AuthenticationController
         } catch (AuthenticationFailedException|DeviceTrustException) {
             if ($request->expectsJson()) {
                 return response()->json([
-                    'message' => 'Authentication failed.',
+                    'message' => $customerOnly ? __('customer.auth_failed') : 'Authentication failed.',
                 ], 401);
             }
 
             return back()
                 ->withErrors([
-                    'email' => 'Authentication failed.',
+                    'email' => $customerOnly ? __('customer.auth_failed') : 'Authentication failed.',
                 ])
                 ->withInput($request->only('email'));
         }
@@ -139,13 +139,13 @@ final class AuthenticationController
         if ($user === null) {
             if ($request->expectsJson()) {
                 return response()->json([
-                    'message' => 'Authentication failed.',
+                    'message' => $customerOnly ? __('customer.auth_failed') : 'Authentication failed.',
                 ], 401);
             }
 
             return back()
                 ->withErrors([
-                    'email' => 'Authentication failed.',
+                    'email' => $customerOnly ? __('customer.auth_failed') : 'Authentication failed.',
                 ])
                 ->withInput($request->only('email'));
         }
