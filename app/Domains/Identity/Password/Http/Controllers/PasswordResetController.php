@@ -53,7 +53,7 @@ final class PasswordResetController
             );
         }
 
-        $message = 'If the email address exists, a password reset link has been sent.';
+        $message = $customerOnly ? __('customer.reset_sent') : 'If the email address exists, a password reset link has been sent.';
 
         if ($this->wantsJson($request)) {
             return response()->json([
@@ -113,7 +113,7 @@ final class PasswordResetController
             ->route($request->routeIs('customer.password.update')
                 ? 'customer.login'
                 : 'authentication.login')
-            ->with('status', 'Password has been reset successfully.');
+            ->with('status', $request->routeIs('customer.password.update') ? __('customer.reset_success') : 'Password has been reset successfully.');
     }
 
     private function wantsJson(Request $request): bool
