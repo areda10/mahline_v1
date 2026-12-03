@@ -282,7 +282,13 @@ final class CooperativeOrderResponseService
             if ($accept) {
                 User::query()
                     ->where('cooperative_id', (string) $locked->cooperative_id)
-                    ->whereHas('roles', static fn ($query) => $query->where('slug', 'user'))
+                    ->where('status', 'active')
+                    ->whereNotNull('email_verified_at')
+                    ->whereNull('emergency_locked_at')
+                    ->whereHas('cooperative', static fn ($cooperative) => $cooperative->where('status', 'active'))
+                    ->whereHas('roles', static fn ($query) => $query
+                        ->where('slug', 'user')
+                        ->where('roles.is_active', true))
                     ->get()
                     ->each(fn (User $recipient) => $recipient->notify(new CooperativeOrderWorkflowNotification(
                         $locked,
