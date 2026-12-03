@@ -154,4 +154,8 @@ return [
     'line_attention' => 'هذا العنصر يتطلب انتباهك.',
     'checkout_blocked' => 'أزل العناصر غير المتاحة أو صححها قبل المتابعة.',
     'confirm_clear_cart' => 'هل تريد حقاً إفراغ السلة؟',
+    'login_to_order' => 'سجّل الدخول للطلب مباشرة',
+    'customer_login' => 'دخول الزبون',
+    'login_to_checkout' => 'سجّل الدخول لإرسال الطلب',
+    'view_orders' => 'عرض طلباتي',
 ];
