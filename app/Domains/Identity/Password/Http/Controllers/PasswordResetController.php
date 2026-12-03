@@ -78,27 +78,35 @@ final class PasswordResetController
                 customerOnly: $request->routeIs('customer.password.update'),
             );
         } catch (InvalidPasswordResetTokenException $exception) {
+            $message = $request->routeIs('customer.password.update')
+                ? __('customer.reset_invalid')
+                : $exception->getMessage();
+
             if ($this->wantsJson($request)) {
                 return response()->json([
-                    'message' => $exception->getMessage(),
+                    'message' => $message,
                 ], 422);
             }
 
             return back()
                 ->withErrors([
-                    'token' => $exception->getMessage(),
+                    'token' => $message,
                 ])
                 ->withInput($request->only('email', 'token'));
         } catch (InvalidArgumentException $exception) {
+            $message = $request->routeIs('customer.password.update')
+                ? __('customer.password_policy_error')
+                : $exception->getMessage();
+
             if ($this->wantsJson($request)) {
                 return response()->json([
-                    'message' => $exception->getMessage(),
+                    'message' => $message,
                 ], 422);
             }
 
             return back()
                 ->withErrors([
-                    'password' => $exception->getMessage(),
+                    'password' => $message,
                 ])
                 ->withInput($request->only('email', 'token'));
         }
