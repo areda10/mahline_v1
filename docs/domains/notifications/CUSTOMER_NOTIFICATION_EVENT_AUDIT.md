@@ -83,3 +83,14 @@ Les lots B et D restent ouverts jusqu'à l'existence des transitions Delivery et
 ## Rectification des lots Delivery et Finance — 2 décembre 2026
 
 Le statut de fin du document, qui indique que les lots B (Delivery) et D (Finance) restent ouverts jusqu'à l'existence des transitions/services correspondants, est désormais partiellement historique : les transitions de livraison standard, l'événement d'encaissement COD et les reçus Finance partiels/final sont maintenant présents et raccordés dans la branche. Il reste à vérifier fichier par fichier les producteurs exacts, les destinataires, les canaux, les liens profonds, l'idempotence et les tests de non-régression ; ne pas considérer la matrice entière comme clôturée sur la seule base de l'intégration Orders/Delivery/Finance. Mettre à jour les lignes B et D après vérification des listeners et tests locaux. Référence : docs/IMPLEMENTATION_STATUS_2026-12-02.md.
+
+
+## Mise à jour de référence — 3 décembre 2026
+
+Les statuts historiques des lots B (Delivery) et D (Finance) ci-dessus sont remplacés par l'audit événement-par-événement actualisé :
+
+- `docs/audits/NOTIFICATIONS_EVENT_ROUTING_AUDIT_2026-12-03.md`
+
+Cette campagne a ajouté le routage Database vers le transporteur lors de l'affectation d'une mission, les notifications client de facture et de reçus COD, la publication COD également sur le parcours de confirmation Root, le ciblage exact des notifications de livraison par sous-commande et les filtres de sécurité des destinataires d'escalade/préparation.
+
+Le présent document reste la référence historique du lot Customer du 26 novembre ; pour l'état actuel de Delivery, Finance, Identity, Inventory et les six rôles, utiliser l'audit du 3 décembre.
