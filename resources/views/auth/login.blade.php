@@ -296,7 +296,7 @@
                 </div>
             </div>
 
-            <p class="customer-register-link" style="text-align:center;margin-top:18px">Vous êtes client ? <a href="{{ route('customer.register') }}">Créer un compte client</a></p>
+            <p class="customer-register-link" style="text-align:center;margin-top:18px">Vous êtes client ? <a href="{{ route('customer.register', ['locale' => 'fr']) }}">Créer un compte client</a></p>
 
                 <footer class="form-footer">
                 <span data-i18n="footerText">
