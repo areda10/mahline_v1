@@ -45,7 +45,7 @@
     <div id="checkout-success" class="shop-card" style="display:none;padding:28px;text-align:center">
         <h2>{{ __('storefront.order_confirmed') }}</h2>
         <p id="checkout-success-reference" class="shop-muted"></p>
-        <a href="{{ route('customer.orders.index') }}" class="shop-button">Consulter mes commandes</a>
+        <a href="{{ route('customer.orders.index') }}" class="shop-button">{{ __('storefront.view_orders') }}</a>
     </div>
 </section>
 @endsection
@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
         submit.disabled = true;
         addressFeedback.textContent = @json(__('storefront.saving'));
         try {
-            const response = await fetch(@json(route('customer.profile.addresses.store')), {
+            const response = await fetch(@json(url('/customer/profile/addresses')), {
                 method:'POST',
                 headers:{'Accept':'application/json','X-CSRF-TOKEN':csrf},
                 body:new FormData(form)
