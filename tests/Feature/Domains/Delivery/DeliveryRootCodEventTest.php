@@ -110,7 +110,7 @@ final class DeliveryRootCodEventTest extends TestCase
         );
         $detailsReader = \Mockery::mock(OrderDeliveryDetailsReader::class);
         $detailsReader->shouldReceive('forSuborders')
-            ->once()
+            ->twice()
             ->with([(string) $suborder->getKey()])
             ->andReturn([(string) $suborder->getKey() => $details]);
 
@@ -118,14 +118,24 @@ final class DeliveryRootCodEventTest extends TestCase
         $this->app->instance(OrderDeliveryStatusUpdater::class, $statusUpdater);
         $this->app->instance(OrderDeliveryDetailsReader::class, $detailsReader);
 
-        app(DeliveryMissionService::class)->markDeliveredByRoot(
+        $service = app(DeliveryMissionService::class);
+        $service->markDeliveredByRoot(
             $mission,
+            $root,
+            '60.00',
+            'Confirmation transporteur vérifiée.',
+        );
+        // Replaying the same Root confirmation retries downstream Finance work
+        // without duplicating the physical delivery transition.
+        $service->markDeliveredByRoot(
+            $mission->fresh(),
             $root,
             '60.00',
             'Confirmation transporteur vérifiée.',
         );
 
         $this->assertSame('delivered', $mission->fresh()->status);
+        Event::assertDispatchedTimes(DeliveryCodCollected::class, 2);
         Event::assertDispatched(
             DeliveryCodCollected::class,
             static fn (DeliveryCodCollected $event): bool => $event->delivery['customer_id'] === (string) $customer->getKey()
