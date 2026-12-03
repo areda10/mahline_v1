@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domains\Delivery\Services;
 
+use App\Domains\Delivery\Events\DeliveryCodCollected;
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Models\DeliveryShipmentEvent;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryReservationManager;
+use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -18,6 +20,7 @@ final class DeliveryMissionService
     public function __construct(
         private readonly OrderDeliveryStatusUpdater $orderStatusUpdater,
         private readonly InventoryReservationManager $inventoryReservations,
+        private readonly OrderDeliveryDetailsReader $deliveryDetails,
     ) {}
 
     public function markPicked(DeliveryMission $mission, string $actorUserId): DeliveryMission
@@ -148,6 +151,28 @@ final class DeliveryMissionService
             ]);
 
             $this->orderStatusUpdater->markDeliveredByRoot((string) $locked->cooperative_order_id, $root, $reason);
+
+            $details = $this->deliveryDetails->forSuborders([(string) $locked->cooperative_order_id])[(string) $locked->cooperative_order_id] ?? null;
+            if ($details !== null) {
+                $delivery = [
+                    'order_id' => $details->orderId,
+                    'cooperative_order_id' => $details->cooperativeOrderId,
+                    'cooperative_id' => $details->cooperativeId,
+                    'customer_id' => $details->customerId,
+                    'order_reference' => $details->orderReference,
+                    'cooperative_order_reference' => $details->cooperativeOrderReference,
+                    'expected_amount' => $this->formatMinorUnits($expected),
+                    'collected_amount' => $this->formatMinorUnits($collected),
+                    'expected_suborder_count' => $details->cooperativeOrderCount,
+                    'items_subtotal' => $details->itemsSubtotal,
+                    'delivery_fee' => $details->deliveryFee,
+                    'grand_total' => $details->grandTotal,
+                    'items' => $details->items,
+                ];
+                DB::afterCommit(static function () use ($delivery): void {
+                    event(new DeliveryCodCollected($delivery));
+                });
+            }
 
             return $locked->refresh();
         }, 3);
