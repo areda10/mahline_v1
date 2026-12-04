@@ -4,8 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Products;
 
+use App\Domains\Categories\Models\Category;
+use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Finance\Models\Invoice;
+use App\Domains\Finance\Notifications\InvoiceIssuedNotification;
+use App\Domains\Products\Models\Product;
 use App\Support\Http\Middleware\ApplyUserLocale;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
 
 final class StorefrontLocaleRoutingTest extends TestCase
@@ -173,6 +180,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
 
         $this->assertSame(config('app.locale'), app()->getLocale());
     }
+
     public function test_customer_translation_dictionaries_have_matching_keys(): void
     {
         $french = require lang_path('fr/customer.php');
@@ -187,7 +195,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
 
     public function test_customer_locale_preference_route_is_registered(): void
     {
-        $this->assertTrue(\Illuminate\Support\Facades\Route::has('customer.profile.locale.update'));
+        $this->assertTrue(Route::has('customer.profile.locale.update'));
     }
 
     public function test_finance_and_navigation_translation_dictionaries_have_matching_keys(): void
@@ -221,7 +229,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
 
     public function test_shared_internal_locale_preference_route_is_registered(): void
     {
-        $this->assertTrue(\Illuminate\Support\Facades\Route::has('preferences.locale.update'));
+        $this->assertTrue(Route::has('preferences.locale.update'));
     }
 
     public function test_notification_translation_dictionaries_have_matching_keys(): void
@@ -240,7 +248,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
 
         try {
             app()->setLocale('ar');
-            $validator = \Illuminate\\Support\\Facades\\Validator::make([], ['email' => ['required']]);
+            $validator = Validator::make([], ['email' => ['required']]);
 
             $this->assertStringContainsString('مطلوب', $validator->errors()->first('email'));
         } finally {
@@ -284,7 +292,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $originalLocale = app()->getLocale();
 
         try {
-            $product = new \App\\Domains\\Products\\Models\\Product([
+            $product = new Product([
                 'name' => 'Produit français',
                 'description' => 'Description française',
                 'translations' => [
@@ -292,11 +300,11 @@ final class StorefrontLocaleRoutingTest extends TestCase
                     'en' => ['name' => 'English product', 'description' => 'English description'],
                 ],
             ]);
-            $category = new \App\\Domains\\Categories\\Models\\Category([
+            $category = new Category([
                 'name' => 'Catégorie française',
                 'translations' => ['ar' => ['name' => 'فئة عربية']],
             ]);
-            $cooperative = new \App\\Domains\\Cooperatives\\Models\\Cooperative([
+            $cooperative = new Cooperative([
                 'name' => 'Coopérative française',
                 'translations' => ['en' => ['name' => 'English cooperative']],
             ]);
@@ -328,7 +336,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
 
     public function test_finance_notification_uses_the_recipient_locale(): void
     {
-        $invoice = new \App\\Domains\\Finance\\Models\\Invoice;
+        $invoice = new Invoice;
         $invoice->setAttribute('id', '01J00000000000000000000000');
         $invoice->setAttribute('number', 'INV-001');
         $invoice->setAttribute('grand_total', 1234.5);
@@ -337,12 +345,11 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $invoice->setAttribute('cooperative_id', '01J00000000000000000000003');
         $invoice->setAttribute('snapshot', []);
 
-        $payload = (new \App\\Domains\\Finance\\Notifications\\InvoiceIssuedNotification($invoice))
+        $payload = (new InvoiceIssuedNotification($invoice))
             ->toDatabase((object) ['locale' => 'ar']);
 
         $this->assertSame('finance', $payload['domain']);
         $this->assertStringContainsString('فاتورتك', $payload['message']);
         $this->assertStringContainsString('INV-001', $payload['message']);
     }
-
 }
