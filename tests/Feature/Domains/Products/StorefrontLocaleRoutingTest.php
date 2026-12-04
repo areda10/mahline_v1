@@ -292,4 +292,23 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $this->assertSame(array_keys($french), array_keys($english));
     }
 
+    public function test_finance_notification_uses_the_recipient_locale(): void
+    {
+        $invoice = new \\App\\Domains\\Finance\\Models\\Invoice;
+        $invoice->setAttribute('id', '01J00000000000000000000000');
+        $invoice->setAttribute('number', 'INV-001');
+        $invoice->setAttribute('grand_total', 1234.5);
+        $invoice->setAttribute('order_id', '01J00000000000000000000001');
+        $invoice->setAttribute('cooperative_order_id', '01J00000000000000000000002');
+        $invoice->setAttribute('cooperative_id', '01J00000000000000000000003');
+        $invoice->setAttribute('snapshot', []);
+
+        $payload = (new \\App\\Domains\\Finance\\Notifications\\InvoiceIssuedNotification($invoice))
+            ->toDatabase((object) ['locale' => 'ar']);
+
+        $this->assertSame('finance', $payload['domain']);
+        $this->assertStringContainsString('فاتورتك', $payload['message']);
+        $this->assertStringContainsString('INV-001', $payload['message']);
+    }
+
 }
