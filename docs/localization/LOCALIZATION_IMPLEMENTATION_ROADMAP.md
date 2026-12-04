@@ -19,12 +19,12 @@ Langue par défaut : français. Arabe : RTL. Français et anglais : LTR.
 |---|---|---|
 | L0 | Code poussé — tests locaux en attente | Français par défaut dans la configuration et le modèle d'environnement ; stabilité de la locale ; vérifier le .env réel et les appels de génération d'URL. |
 | L1 | Socle poussé — extension progressive | Middleware de résolution de locale, format monétaire serveur, dictionnaires de validation communs FR/AR/EN et tests de contrat. Compléter les règles métier et les formats JS/dates au fil des écrans. |
-| L2 | À réaliser | Storefront et accès client : toutes les validations et erreurs, formulaires POST, messages JSON, sélecteur de langue, RTL réel, cohérence des prix navigateur/serveur. |
-| L3 | À réaliser | Espace client privé : dashboard, commandes, annulations, profil, adresses, sécurité, factures, reçus, historique et notifications. Langue du compte conservée après connexion ; balises HTML et direction dynamiques. |
-| L4 | À réaliser | Espaces root, super administrateur, administrateur coopérative, collaborateur et transporteur. Dictionnaires partagés puis dictionnaires par domaine ; ne modifier aucune policy ni permission. |
-| L5 | À réaliser | E-mails et notifications : changement d'e-mail, commandes, préparation, livraison, finance, sécurité, invitations. Résolution explicite de locale du destinataire dans les jobs et notifications en queue. |
-| L6 | À réaliser | Contenu multilingue du catalogue avec langue source, traductions facultatives et fallback non destructif ; SEO hreflang/canonical/sitemap pour les seules pages publiques indexables. |
-| L7 | À réaliser | Tests de parité, tests de routes et formulaires, tests d'e-mails/notifications, validation RTL desktop/mobile, formats date/nombre/devise, Pint, suite PHPUnit complète et contrôle navigateur. |
+| L2 | Partiel avancé | Panier/checkout, libellés storefront, validation, format monétaire JS, RTL global, canonical/hreflang ; compléter les formulaires et erreurs JSON. |
+| L3 | Partiel avancé | Sélecteur de langue persistant, layout, dashboard, commandes, profil/adresses, factures et reçus ; poursuivre l’inventaire des pages client restantes. |
+| L4 | Partiel | Layouts et navigation des rôles, dashboards principaux et missions transporteur ; traduire les écrans métiers restants sans modifier les policies. |
+| L5 | Partiel | E-mails changement d'adresse, facture, reçu COD, annulation, préparation et prêt à expédier ; terminer les événements génériques et l’inventaire complet. |
+| L6 | Fondation partielle | Champs JSON facultatifs, formulaires AR/EN, fallback source et affichage public produits/catégories/coopératives ; traduire les variantes et contrôler le sitemap. |
+| L7 | Tests ajoutés — exécution en attente | Parité dictionnaires, middleware, validation, formats, catalogue, notification facture et SEO ; exécuter PHPUnit, Pint, migration et contrôle RTL local. |
 
 ## Ordre d'exécution
 
@@ -55,3 +55,8 @@ Puis exécuter :
     vendor/bin/pint --test
 
 En cas d'échec, transmettre la sortie complète avant de poursuivre les lots suivants. Ensuite, lancer la suite complète avec php artisan test lorsque les tests ciblés sont verts.
+
+
+## Audit après implémentation
+
+Le rapport de contrôle statique après L0 à L6 est disponible dans docs/audits/LOCALIZATION_IMPLEMENTATION_AUDIT_2026-12-04.md. Il distingue les lots partiels des lots réellement clôturés et donne les commandes de validation Laragon. Aucun test n'a été exécuté par l'assistant et aucun merge vers main.
