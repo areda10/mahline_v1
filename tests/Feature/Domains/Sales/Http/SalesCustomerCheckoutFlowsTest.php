@@ -47,21 +47,21 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->get(route('sales.cart.checkout.page'))
+            ->get(route('sales.cart.checkout.page', ['locale' => 'fr']))
             ->assertOk()
             ->assertViewIs('storefront.checkout')
             ->assertViewHas('directCartId', null);
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->getJson(route('sales.cart.checkout.preview'))
+            ->getJson(route('sales.cart.checkout.preview', ['locale' => 'fr']))
             ->assertOk()
             ->assertJsonPath('data.checkout_allowed', true)
             ->assertJsonCount(2, 'data.groups');
 
         $response = $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->postJson(route('sales.cart.checkout.confirm'), [
+            ->postJson(route('sales.cart.checkout.confirm', ['locale' => 'fr']), [
                 'delivery_address_id' => (string) $address->getKey(),
                 'idempotency_key' => 'feature-cart-checkout-flow-0001',
             ])
@@ -103,7 +103,7 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
 
         $start = $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->post(route('sales.cart.checkout.direct.start'), [
+            ->post(route('sales.cart.checkout.direct.start', ['locale' => 'fr']), [
                 'product_id' => (string) $directProduct->getKey(),
                 'quantity' => '2.000',
             ])
@@ -131,21 +131,21 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->get(route('sales.cart.checkout.direct', ['cartId' => $directCartId]))
+            ->get(route('sales.cart.checkout.direct', ['locale' => 'fr', 'cartId' => $directCartId]))
             ->assertOk()
             ->assertViewIs('storefront.checkout')
             ->assertViewHas('directCartId', $directCartId);
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->getJson(route('sales.cart.checkout.preview', ['direct_cart_id' => $directCartId]))
+            ->getJson(route('sales.cart.checkout.preview', ['locale' => 'fr', 'direct_cart_id' => $directCartId]))
             ->assertOk()
             ->assertJsonPath('data.checkout_allowed', true)
             ->assertJsonPath('data.groups.0.items.0.product.product_id', (string) $directProduct->getKey());
 
         $response = $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->postJson(route('sales.cart.checkout.confirm'), [
+            ->postJson(route('sales.cart.checkout.confirm', ['locale' => 'fr']), [
                 'direct_cart_id' => $directCartId,
                 'delivery_address_id' => (string) $address->getKey(),
                 'idempotency_key' => 'feature-direct-checkout-flow-0001',
@@ -191,13 +191,13 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->get(route('sales.cart.checkout.page'))
+            ->get(route('sales.cart.checkout.page', ['locale' => 'fr']))
             ->assertOk()
             ->assertSee('loadPreview(createdAddressId)', false);
 
         $created = $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->postJson(route('customer.profile.addresses.store'), [
+            ->postJson(route('customer.profile.addresses.store', ['locale' => 'fr']), [
                 'street' => 'Nouvelle adresse checkout',
                 'city' => 'Rabat',
                 'region' => 'Rabat-Salé-Kénitra',
@@ -215,7 +215,7 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->getJson(route('sales.cart.checkout.preview'))
+            ->getJson(route('sales.cart.checkout.preview', ['locale' => 'fr']))
             ->assertOk()
             ->assertJsonFragment(['id' => $newAddressId]);
     }
