@@ -25,6 +25,7 @@ final class CooperativeStatusReaderService implements CooperativeStatusReader
             isActive: ! $cooperative->trashed()
                 && $cooperative->status === CooperativeStatus::ACTIVE,
             isDeleted: $cooperative->trashed(),
+            isMarketplacePublished: $cooperative->marketplace_published_at !== null,
         );
     }
 }
