@@ -7,6 +7,14 @@
     @if (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))<meta name="robots" content="noindex,nofollow">@endif
     <title>@yield('title', __('storefront.shop')) — MAHLINE</title>
     <meta name="description" content="@yield('meta_description', __('storefront.store_desc'))">
+    @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
+        <link rel="canonical" href="{{ url()->current() }}">
+        @php($seoRoute = request()->route()->getName())
+        @foreach (['fr' => 'fr-MA', 'ar' => 'ar-MA', 'en' => 'en-MA'] as $seoLocale => $hreflang)
+            <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ route($seoRoute, array_merge(request()->route()->parameters(), request()->query(), ['locale' => $seoLocale])) }}">
+        @endforeach
+        <link rel="alternate" hreflang="x-default" href="{{ route($seoRoute, array_merge(request()->route()->parameters(), request()->query(), ['locale' => 'fr'])) }}">
+    @endunless
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root{--shop-green:#173f35;--shop-green-dark:#102f28;--shop-gold:#c9a66b;--shop-bg:#f7f8f5;--shop-ink:#202923;--shop-muted:#718078;--shop-line:#e4e9e4}
