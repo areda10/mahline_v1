@@ -40,7 +40,7 @@ final class StorefrontContactMessage extends Mailable
                 'senderName' => $this->name,
                 'senderPhone' => $this->phone,
                 'senderEmail' => $this->email,
-                'messageSubject' => $this->subject,
+                'messageSubject' => $this->messageSubject,
                 'messageBody' => $this->messageBody,
             ],
         );
