@@ -140,6 +140,7 @@ Route::prefix('customer')
             });
     });
 
+Route::permanentRedirect('/contact', '/fr/contact');
 Route::permanentRedirect('/boutique', '/fr/boutique');
 Route::permanentRedirect('/boutique/produits/{product}', '/fr/boutique/produits/{product}')->whereUlid('product');
 Route::permanentRedirect('/panier', '/fr/panier');
