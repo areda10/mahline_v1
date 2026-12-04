@@ -43,4 +43,5 @@ return [
     'root_navigation' => 'قائمة المدير الرئيسي',
     'central_admin_footer' => 'MAHLINE — الإدارة المركزية',
     'cooperative_admin_footer' => 'MAHLINE — إدارة التعاونيات',
+    'language_updated' => 'تم تحديث لغة الواجهة.',
 ];
