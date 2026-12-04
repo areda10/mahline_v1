@@ -1,11 +1,11 @@
 @extends('layouts.storefront')
 
-@section('title', '{{ __('storefront.checkout_title') }}')
+@section('title', __('storefront.checkout_title'))
 
 @section('content')
 <section style="max-width:900px;margin:0 auto">
     <div style="margin-bottom:24px">
-        <span class="shop-eyebrow">Espace client</span>
+        <span class="shop-eyebrow">{{ __('storefront.checkout_eyebrow') }}</span>
         <h1 class="shop-title">{{ __('storefront.checkout_title') }}</h1>
         <p class="shop-muted">{{ $directCartId ? __('storefront.direct_checkout') : __('storefront.checkout_intro') }}</p>
     </div>
@@ -20,7 +20,7 @@
             <h2 style="font-size:19px;margin:0 0 15px">{{ __('storefront.delivery_address') }}</h2>
             <div id="checkout-addresses"></div>
             <details style="margin-top:14px">
-                <summary style="cursor:pointer;font-weight:700;font-size:13px">Ajouter une nouvelle adresse</summary>
+                <summary style="cursor:pointer;font-weight:700;font-size:13px">{{ __('storefront.add_new_address') }}</summary>
                 <form id="checkout-address-form" style="display:grid;gap:10px;margin-top:13px">
                     <div><label class="shop-label" for="address-number">{{ __('storefront.optional_number') }}</label><input class="shop-input" id="address-number" name="number" maxlength="50"></div>
                     <div><label class="shop-label" for="address-street">{{ __('storefront.street_address') }}</label><input class="shop-input" id="address-street" name="street" maxlength="255" required></div>
@@ -34,8 +34,8 @@
         </section>
         <aside class="shop-card" style="padding:22px">
             <h2 style="font-size:19px;margin:0 0 15px">{{ __('storefront.order_total') }}</h2>
-            <div class="shop-summary-row"><span>Articles</span><strong id="checkout-subtotal">—</strong></div>
-            <div class="shop-summary-row"><span>Livraison</span><strong id="checkout-delivery">—</strong></div>
+            <div class="shop-summary-row"><span>{{ __('storefront.articles') }}</span><strong id="checkout-subtotal">—</strong></div>
+            <div class="shop-summary-row"><span>{{ __('storefront.delivery') }}</span><strong id="checkout-delivery">—</strong></div>
             <div class="shop-summary-row" style="border-top:1px solid var(--shop-line);padding-top:13px;margin-top:10px;font-size:17px"><span>{{ __('storefront.payable_total') }}</span><strong id="checkout-total">—</strong></div>
             <div class="shop-summary-row" style="font-size:12px;margin-top:14px"><span class="shop-muted">{{ __('storefront.payment') }}</span><strong>{{ __('storefront.cod') }}</strong></div>
             <button id="checkout-confirm" type="button" class="shop-button" style="width:100%;margin-top:18px" disabled>{{ __('storefront.confirm_order') }}</button>
@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const addressesElement = document.getElementById('checkout-addresses');
     const confirmButton = document.getElementById('checkout-confirm');
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
-    const money = value => Number(value || 0).toLocaleString((document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA')), {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH';
+    const money = value => window.mahlineFormatMoney(value);
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     const previewUrl = @json(route('sales.cart.checkout.preview')) + (directCartId ? '?direct_cart_id=' + encodeURIComponent(directCartId) : '');
     let preview = null;
