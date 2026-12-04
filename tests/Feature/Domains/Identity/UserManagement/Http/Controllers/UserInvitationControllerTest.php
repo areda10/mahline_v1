@@ -56,8 +56,9 @@ final class UserInvitationControllerTest extends TestCase
 
         $this->createInvitation($user, $token);
 
-        $this->get(route('user-invitations.show', ['token' => $token]))
+        $this->get(route('user-invitations.show', ['token' => $token, 'locale' => 'ar']))
             ->assertOk()
+            ->assertSee('<html lang="ar" dir="rtl">', false)
             ->assertSee('class="mahline-language-select"', false)
             ->assertSee('locale=ar', false)
             ->assertSee($token, false)
