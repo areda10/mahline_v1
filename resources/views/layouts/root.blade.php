@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,6 +30,11 @@
         .logout-form { margin: 0; }
         .logout-button { border: 1px solid rgba(255,255,255,.55); border-radius: 6px; padding: 8px 12px; background: transparent; color: #fff; cursor: pointer; font: inherit; }
         .logout-button:hover { background: rgba(255,255,255,.12); }
+        .locale-preference-form{margin:0;display:inline-flex;align-items:center}
+        .locale-preference-form select{min-height:38px;max-width:100px;padding:6px 9px;background:#153d34;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:7px}
+        html[dir=rtl] body{direction:rtl;text-align:start}
+        html[dir=rtl] .root-nav-menu{left:auto;right:0}
+        html[dir=rtl] .root-nav-group>summary::after{margin-left:0;margin-right:8px}
         .brand { font-size: 22px; font-weight: bold; }
         .nav { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; }
         .container { max-width: 1200px; margin: 28px auto; padding: 0 20px; }
@@ -217,56 +222,57 @@
             <a href="{{ route('root.backoffice.dashboard') }}">MAHLINE ROOT</a>
         </div>
         @auth
+            <form method="POST" action="{{ route('preferences.locale.update') }}" class="locale-preference-form">@csrf @method('PATCH')<label class="sr-only" for="internal-locale">{{ __('navigation.language') }}</label><select id="internal-locale" name="locale" onchange="this.form.submit()" aria-label="{{ __('navigation.language') }}"><option value="fr" @selected(app()->getLocale() === 'fr')>FR</option><option value="ar" @selected(app()->getLocale() === 'ar')>العربية</option><option value="en" @selected(app()->getLocale() === 'en')>EN</option></select></form>
             @include('notifications._bell')
             <form class="logout-form" method="POST" action="{{ route('authentication.logout') }}">
                 @csrf
-                <button class="logout-button" type="submit">Déconnexion</button>
+                <button class="logout-button" type="submit">{{ __('navigation.logout') }}</button>
             </form>
         @endauth
     </div>
 
     @auth
         @if(auth()->user()->hasRole('super_admin_root'))
-            <nav class="nav root-nav" aria-label="Navigation Root">
-                <a class="root-nav-home" href="{{ route('root.backoffice.dashboard') }}">Tableau de bord</a>
+            <nav class="nav root-nav" aria-label="{{ __('navigation.root_navigation') }}">
+                <a class="root-nav-home" href="{{ route('root.backoffice.dashboard') }}">{{ __('navigation.dashboard') }}</a>
 
                 <details class="root-nav-group">
-                    <summary>Gestion</summary>
+                    <summary>{{ __('navigation.management') }}</summary>
                     <div class="root-nav-menu">
-                        <a href="{{ route('root.backoffice.categories.index') }}">Catégories globales</a>
+                        <a href="{{ route('root.backoffice.categories.index') }}">{{ __('navigation.global_categories') }}</a>
                         <a href="{{ route('root.backoffice.cooperatives.index') }}">Coopératives</a>
                         <a href="{{ route('root.backoffice.users.index') }}">Utilisateurs</a>
                     </div>
                 </details>
 
                 <details class="root-nav-group">
-                    <summary>Activité</summary>
+                    <summary>{{ __('navigation.activity') }}</summary>
                     <div class="root-nav-menu">
-                        <a href="{{ route('backoffice.inventory.index') }}">Inventaire</a>
-                        <a href="{{ route('root.backoffice.orders.cooperative.index') }}">Toutes les commandes</a>
-                        <a href="{{ route('root.backoffice.orders.cooperative.index', ['status' => 'awaiting_cooperative']) }}">Commandes à valider</a>
+                        <a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>
+                        <a href="{{ route('root.backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>
+                        <a href="{{ route('root.backoffice.orders.cooperative.index', ['status' => 'awaiting_cooperative']) }}">{{ __('navigation.orders_to_validate') }}</a>
                     </div>
                 </details>
 
                 <details class="root-nav-group">
-                    <summary>Finance & livraison</summary>
+                    <summary>{{ __('navigation.finance_delivery') }}</summary>
                     <div class="root-nav-menu">
-                        <a href="{{ route('backoffice.finance.invoices.index') }}">Factures</a>
-                        <a href="{{ route('root.backoffice.cod-receipts.index') }}">Encaissements COD</a>
-                        <a href="{{ route('root.backoffice.delivery-missions.index') }}">Suivi des livraisons</a>
-                        <a href="{{ route('root.backoffice.delivery-carrier.create') }}">Société de livraison</a>
+                        <a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>
+                        <a href="{{ route('root.backoffice.cod-receipts.index') }}">{{ __('navigation.cod_collections') }}</a>
+                        <a href="{{ route('root.backoffice.delivery-missions.index') }}">{{ __('navigation.delivery_tracking') }}</a>
+                        <a href="{{ route('root.backoffice.delivery-carrier.create') }}">{{ __('navigation.delivery_company') }}</a>
                     </div>
                 </details>
 
                 <details class="root-nav-group">
-                    <summary>Mon compte</summary>
+                    <summary>{{ __('navigation.my_account') }}</summary>
                     <div class="root-nav-menu">
-                        <a href="{{ route('root.backoffice.profile.address.edit') }}">Mon adresse</a>
-                        <a href="{{ route('security.password.edit') }}">Mot de passe</a>
-                        <a href="{{ route('root.backoffice.security.sessions.index') }}">Sessions</a>
-                        <a href="{{ route('root.backoffice.security.devices.index') }}">Appareils de confiance</a>
-                        <a href="{{ route('root.backoffice.security.api-tokens.index') }}">Jetons API</a>
-                        <a href="{{ route('root.backoffice.security.authentication-lockouts.index') }}">Déverrouillage des accès</a>
+                        <a href="{{ route('root.backoffice.profile.address.edit') }}">{{ __('navigation.my_address') }}</a>
+                        <a href="{{ route('security.password.edit') }}">{{ __('navigation.password') }}</a>
+                        <a href="{{ route('root.backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a>
+                        <a href="{{ route('root.backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a>
+                        <a href="{{ route('root.backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a>
+                        <a href="{{ route('root.backoffice.security.authentication-lockouts.index') }}">{{ __('navigation.unlock_access') }}</a>
                     </div>
                 </details>
             </nav>
@@ -291,7 +297,7 @@
 </main>
 
 <footer class="footer">
-    MAHLINE — Administration centrale
+    {{ __('navigation.central_admin_footer') }}
 </footer>
 @include('identity.security.session-warning')
 @stack('scripts')
