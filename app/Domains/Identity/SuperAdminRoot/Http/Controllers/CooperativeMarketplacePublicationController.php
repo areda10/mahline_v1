@@ -9,6 +9,7 @@ use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Cooperatives\Services\CooperativeMarketplacePublicationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use DomainException;
 use Illuminate\View\View;
 
 final class CooperativeMarketplacePublicationController
@@ -43,7 +44,12 @@ final class CooperativeMarketplacePublicationController
     {
         abort_unless($request->user()?->hasRole('super_admin_root'), 403);
         $model = Cooperative::query()->findOrFail($cooperative);
-        $this->publication->publish((string) $request->user()->getKey(), $model);
+        try {
+            $this->publication->publish((string) $request->user()->getKey(), $model);
+        } catch (DomainException $exception) {
+            return redirect()->route('root.backoffice.cooperative-publications.index')
+                ->with('error', $exception->getMessage());
+        }
 
         return redirect()->route('root.backoffice.cooperative-publications.index')
             ->with('success', 'La coopérative est maintenant autorisée à apparaître sur la marketplace.');
