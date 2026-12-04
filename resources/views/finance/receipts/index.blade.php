@@ -1,6 +1,6 @@
 @extends('layouts.customer')
 
-@section('title', 'Reçus COD')
+@section('title', __('finance.receipts'))
 
 @section('content')
 @push('styles')
@@ -41,8 +41,8 @@
 
 <div class="page-header">
     <div>
-        <h1>Reçus de paiement</h1>
-        <p class="muted">Justificatifs des encaissements à la livraison</p>
+        <h1>{{ __('finance.receipts') }}</h1>
+        <p class="muted">{{ __('finance.receipt_intro') }}</p>
     </div>
 </div>
 
@@ -50,19 +50,19 @@
     <div class="table-wrap customer-receipts-table-wrap">
         <table class="customer-receipts-table">
             <thead>
-                <tr><th scope="col">Référence</th><th scope="col">Type</th><th scope="col">Date</th><th scope="col">Montant encaissé</th><th scope="col">Document</th></tr>
+                <tr><th scope="col">{{ __('finance.reference') }}</th><th scope="col">{{ __('finance.type') }}</th><th scope="col">{{ __('finance.date') }}</th><th scope="col">{{ __('finance.amount_collected') }}</th><th scope="col">{{ __('finance.document') }}</th></tr>
             </thead>
             <tbody>
                 @forelse($receipts as $receipt)
                     <tr>
-                        <td data-label="Référence"><span class="customer-receipt-number">{{ $receipt->number }}</span></td>
-                        <td data-label="Type"><span class="customer-receipt-type">{{ $receipt->receipt_type === 'final' ? 'Final consolidé' : 'Partiel' }}</span></td>
-                        <td data-label="Date">{{ $receipt->issued_at?->format('d/m/Y à H:i') ?? '—' }}</td>
-                        <td data-label="Montant encaissé"><span class="customer-receipt-amount">{{ mahline_money($receipt->amount, $receipt->currency) }}</span></td>
-                        <td><a class="customer-receipt-action" href="{{ route('customer.finance.receipts.show', $receipt) }}">Consulter le reçu</a></td>
+                        <td data-label="{{ __('finance.reference') }}"><span class="customer-receipt-number">{{ $receipt->number }}</span></td>
+                        <td data-label="{{ __('finance.type') }}"><span class="customer-receipt-type">{{ $receipt->receipt_type === 'final' ? __('finance.final_consolidated') : __('finance.partial') }}</span></td>
+                        <td data-label="{{ __('finance.date') }}">{{ $receipt->issued_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</td>
+                        <td data-label="{{ __('finance.amount_collected') }}"><span class="customer-receipt-amount">{{ mahline_money($receipt->amount, $receipt->currency) }}</span></td>
+                        <td><a class="customer-receipt-action" href="{{ route('customer.finance.receipts.show', $receipt) }}">{{ __('finance.view_receipt') }}</a></td>
                     </tr>
                 @empty
-                    <tr><td class="customer-receipts-empty" colspan="5">Aucun reçu disponible pour le moment.</td></tr>
+                    <tr><td class="customer-receipts-empty" colspan="5">{{ __('finance.no_receipts') }}</td></tr>
                 @endforelse
             </tbody>
         </table>
