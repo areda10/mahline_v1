@@ -282,4 +282,14 @@ final class StorefrontLocaleRoutingTest extends TestCase
         }
     }
 
+    public function test_catalogue_translation_dictionaries_have_matching_keys(): void
+    {
+        $french = require lang_path('fr/catalogue.php');
+        $arabic = require lang_path('ar/catalogue.php');
+        $english = require lang_path('en/catalogue.php');
+
+        $this->assertSame(array_keys($french), array_keys($arabic));
+        $this->assertSame(array_keys($french), array_keys($english));
+    }
+
 }
