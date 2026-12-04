@@ -141,6 +141,7 @@ Route::prefix('customer')
     });
 
 Route::permanentRedirect('/contact', '/fr/contact');
+Route::permanentRedirect('/tarifs', '/fr/tarifs');
 Route::permanentRedirect('/boutique', '/fr/boutique');
 Route::permanentRedirect('/boutique/produits/{product}', '/fr/boutique/produits/{product}')->whereUlid('product');
 Route::permanentRedirect('/panier', '/fr/panier');
@@ -175,6 +176,7 @@ Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetStoref
 
     Route::view('/', 'welcome')->name('storefront.home');
     Route::get('/contact', [StorefrontContactController::class, 'show'])->name('storefront.contact.show');
+    Route::view('/tarifs', 'storefront.pricing')->name('storefront.pricing');
     Route::post('/contact', [StorefrontContactController::class, 'store'])->middleware('throttle:3,10')->name('storefront.contact.store');
     Route::get('/boutique', [ProductStorefrontController::class, 'index'])->name('storefront.products.index');
     Route::get('/boutique/produits/{product}', [ProductStorefrontController::class, 'show'])->whereUlid('product')->name('storefront.products.show');
