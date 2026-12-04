@@ -158,4 +158,13 @@ return [
     'customer_login' => 'دخول الزبون',
     'login_to_checkout' => 'سجّل الدخول لإرسال الطلب',
     'view_orders' => 'عرض طلباتي',
+    'loading_cart' => 'جارٍ تحميل سلة التسوق…',
+    'articles' => 'المنتجات',
+    'indicative_subtotal' => 'المجموع الفرعي التقديري',
+    'cart_checkout' => 'تأكيد سلة التسوق',
+    'continue_shopping' => 'متابعة التسوق',
+    'checkout_eyebrow' => 'فضاء الزبون',
+    'add_new_address' => 'إضافة عنوان جديد',
+    'delivery' => 'التوصيل',
+    'per' => 'لكل',
 ];
