@@ -12,6 +12,12 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('layouts.partials.responsive-ui')
+    <style>
+        .language-switcher{display:flex;align-items:center}
+        .language-switcher-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+        .language-select{min-height:40px;min-width:128px;padding:7px 28px 7px 10px;border:1px solid #d8e3dc;border-radius:8px;background:#fff;color:#24483b;font:inherit;font-size:14px}
+        .language-select:focus-visible{outline:3px solid rgba(201,166,107,.55);outline-offset:2px}
+    </style>
 </head>
 <body class="auth-page">
 
@@ -83,18 +89,13 @@
                     MAHLINE<span>.</span>
                 </span>
 
-                <div class="language-switcher"
-                     role="group"
-                     aria-label="Choisir la langue">
-                    <button type="button" data-language="fr"
-                            class="language-button is-active"
-                            aria-pressed="true">FR</button>
-                    <button type="button" data-language="ar"
-                            class="language-button"
-                            aria-pressed="false">عربي</button>
-                    <button type="button" data-language="en"
-                            class="language-button"
-                            aria-pressed="false">EN</button>
+                <div class="language-switcher">
+                    <label class="language-switcher-label" for="auth-language">Langue</label>
+                    <select id="auth-language" class="language-select" data-language-select aria-label="Langue">
+                        <option value="fr">Français</option>
+                        <option value="ar" lang="ar">العربية</option>
+                        <option value="en">English</option>
+                    </select>
                 </div>
             </header>
 
