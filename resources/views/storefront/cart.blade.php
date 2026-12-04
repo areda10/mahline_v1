@@ -86,6 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const variant = snapshot.variant_label || snapshot.variant || '';
             const reasonLabels = {
                 cooperative_unavailable:'{{ __('storefront.cooperative_unavailable') }}',
+                cooperative_unpublished:'{{ __('storefront.cooperative_unpublished') }}',
                 product_deleted:'{{ __('storefront.product_deleted') }}',
                 product_unavailable:'{{ __('storefront.product_unavailable') }}',
                 variant_deleted:'{{ __('storefront.variant_deleted') }}',
