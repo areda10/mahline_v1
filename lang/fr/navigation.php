@@ -43,4 +43,5 @@ return [
     'root_navigation' => 'Navigation Root',
     'central_admin_footer' => 'MAHLINE — Administration centrale',
     'cooperative_admin_footer' => 'MAHLINE — Gestion des coopératives',
+    'language_updated' => 'Votre langue d’interface a été mise à jour.',
 ];
