@@ -340,7 +340,7 @@ Aucun test PHPUnit ni Pint n’a été exécuté à distance. Le lot sera marqu�
 ## 14. Règles d'URL publiques et changement de langue
 
 - Les URL de base restent /fr, /en et /ar ; / redirige vers /fr.
-- Les paramètres de diagnostic view=welcome et status=200 sont retirés de la page d'accueil par redirection permanente. Ils ne sont jamais propagés dans le sélecteur de langue ni dans les liens hreflang.
+- Les paramètres de diagnostic connus (view=welcome, view=diagnostic, status=200) sont retirés des routes publiques localisées en GET par redirection permanente. Ils ne sont jamais propagés dans le sélecteur de langue ni dans les liens hreflang.
 - Sur la boutique, seuls les filtres réellement fonctionnels (q, category_id, cooperative_id, min_price, max_price, sort, page) peuvent accompagner le changement de langue.
 - Les routes de panier/commande, les tokens de réinitialisation et les tokens d'invitation conservent uniquement les paramètres nécessaires à leur parcours.
 - Les balises canonical continuent de viser l'URL courante sans chaîne de requête.
