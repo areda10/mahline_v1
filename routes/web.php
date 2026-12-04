@@ -359,6 +359,7 @@ Route::prefix('customer/profile')
     ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:customer', EnsureCustomerAccount::class])
     ->group(function (): void {
         Route::get('/', [CustomerProfileController::class, 'edit'])->name('edit');
+        Route::patch('locale', [CustomerProfileController::class, 'updateLocale'])->name('locale.update');
         Route::put('/', [CustomerProfileController::class, 'update'])->name('update');
         Route::post('photo', [CustomerProfileController::class, 'uploadProfileImage'])
             ->middleware('throttle:10,1')
