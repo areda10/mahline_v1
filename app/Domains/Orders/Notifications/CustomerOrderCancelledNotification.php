@@ -9,6 +9,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Lang;
 
 final class CustomerOrderCancelledNotification extends Notification implements ShouldQueue
 {
@@ -26,10 +27,15 @@ final class CustomerOrderCancelledNotification extends Notification implements S
 
     public function toDatabase(object $notifiable): array
     {
+        $locale = $this->recipientLocale($notifiable);
+
         return [
             'event' => 'order.customer_cancelled',
-            'title' => Lang::get('notifications.order_cancelled_title', [], $this->recipientLocale($notifiable)),
-            'message' => Lang::get('notifications.order_cancelled_message', [\n                'reference' => $this->cooperativeOrder->reference,\n                'reason' => $this->reason,\n            ], $this->recipientLocale($notifiable)),
+            'title' => Lang::get('notifications.order_cancelled_title', [], $locale),
+            'message' => Lang::get('notifications.order_cancelled_message', [
+                'reference' => $this->cooperativeOrder->reference,
+                'reason' => $this->reason,
+            ], $locale),
             'order_id' => (string) $this->cooperativeOrder->order_id,
             'order_reference' => (string) $this->cooperativeOrder->order?->reference,
             'cooperative_order_id' => (string) $this->cooperativeOrder->getKey(),
@@ -42,14 +48,25 @@ final class CustomerOrderCancelledNotification extends Notification implements S
 
     public function toMail(object $notifiable): MailMessage
     {
+        $locale = $this->recipientLocale($notifiable);
+
         return (new MailMessage)
-            ->subject('Annulation de votre sous-commande MAHLINE')
-            ->greeting('Bonjour,')
-            ->line('Votre sous-commande '.$this->cooperativeOrder->reference.' a été annulée à votre demande.')
-            ->line('Motif : '.$this->reason)
-            ->line('Commande : '.$this->cooperativeOrder->order?->reference)
-            ->line('Le total de votre commande a été recalculé.')
-            ->action('Consulter ma commande', route('customer.orders.show', $this->cooperativeOrder->order_id))
-            ->salutation('L’équipe MAHLINE');
+            ->subject(Lang::get('notifications.order_cancelled_subject', [], $locale))
+            ->greeting(Lang::get('notifications.mail_greeting', [], $locale))
+            ->line(Lang::get('notifications.order_cancelled_message', [
+                'reference' => $this->cooperativeOrder->reference,
+                'reason' => $this->reason,
+            ], $locale))
+            ->line(Lang::get('notifications.order_reference', [], $locale).' '.$this->cooperativeOrder->order?->reference)
+            ->line(Lang::get('notifications.order_cancelled_total', [], $locale))
+            ->action(Lang::get('notifications.view_order', [], $locale), route('customer.orders.show', $this->cooperativeOrder->order_id))
+            ->salutation(Lang::get('notifications.mail_salutation', [], $locale));
+    }
+
+    private function recipientLocale(object $notifiable): string
+    {
+        $locale = $notifiable->locale ?? config('app.locale', 'fr');
+
+        return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
     }
 }
