@@ -101,4 +101,5 @@ return [
     'no_orders_intro' => 'Vos commandes apparaîtront ici après votre premier achat.',
     'search_reference' => 'Rechercher par référence de commande',
     'filter_status' => 'Filtrer par statut',
+    'language_updated' => 'Votre langue d’interface a été mise à jour.',
 ];
