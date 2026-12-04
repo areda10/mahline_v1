@@ -332,7 +332,7 @@ Exécuter ensuite les tests ciblés sur les fichiers concernés. Ne pas utiliser
 **Commandes à exécuter sous Laragon :**
 ```bash
 php artisan test tests/Feature/Domains/Products/StorefrontLocaleRoutingTest.php
-vendor/bin/pint --test resources/views/welcome.blade.php resources/views/layouts/storefront.blade.php lang/fr/storefront.php lang/ar/storefront.php lang/en/storefront.php tests/Feature/Domains/Products/StorefrontLocaleRoutingTest.php
+vendor/bin/pint --test lang/fr/storefront.php lang/ar/storefront.php lang/en/storefront.php tests/Feature/Domains/Products/StorefrontLocaleRoutingTest.php
 ```
 
 Aucun test PHPUnit ni Pint n’a été exécuté à distance. Le lot sera marqué « Terminé » après réception des résultats locaux.
