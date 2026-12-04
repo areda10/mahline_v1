@@ -222,7 +222,7 @@
             <a href="{{ route('root.backoffice.dashboard') }}">MAHLINE ROOT</a>
         </div>
         @auth
-            <form method="POST" action="{{ route('preferences.locale.update') }}" class="locale-preference-form">@csrf @method('PATCH')<label class="sr-only" for="internal-locale">{{ __('navigation.language') }}</label><select id="internal-locale" name="locale" onchange="this.form.submit()" aria-label="{{ __('navigation.language') }}"><option value="fr" @selected(app()->getLocale() === 'fr')>FR</option><option value="ar" @selected(app()->getLocale() === 'ar')>العربية</option><option value="en" @selected(app()->getLocale() === 'en')>EN</option></select></form>
+            @include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'action' => route('preferences.locale.update'), 'dark' => true])
             @include('notifications._bell')
             <form class="logout-form" method="POST" action="{{ route('authentication.logout') }}">
                 @csrf
