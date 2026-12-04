@@ -10,6 +10,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Lang;
 
 final class CustomerOrderLifecycleNotification extends Notification implements ShouldQueue
 {
@@ -58,7 +59,7 @@ final class CustomerOrderLifecycleNotification extends Notification implements S
             ->subject($this->title.' — MAHLINE')
             ->greeting(Lang::get('notifications.mail_greeting', [], $locale))
             ->line($this->message)
-            ->line('Référence de commande : '.$this->order->reference);
+            ->line(Lang::get('notifications.order_reference', [], $locale).' '.$this->order->reference);
 
         if ($this->cooperativeOrder !== null) {
             $mail->line(Lang::get('notifications.suborder_reference', [], $locale).' '.$this->cooperativeOrder->reference);
@@ -68,6 +69,7 @@ final class CustomerOrderLifecycleNotification extends Notification implements S
             ->action(Lang::get('notifications.view_order', [], $locale), route('customer.orders.show', $this->order->getKey()))
             ->salutation(Lang::get('notifications.mail_salutation', [], $locale));
     }
+
     private function recipientLocale(object $notifiable): string
     {
         $locale = $notifiable->locale ?? config('app.locale', 'fr');
