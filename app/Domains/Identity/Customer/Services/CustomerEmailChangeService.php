@@ -49,19 +49,19 @@ final class CustomerEmailChangeService extends BaseService
 
             if (! Hash::check($password, (string) $lockedCustomer->password)) {
                 throw ValidationException::withMessages([
-                    'current_password' => 'Le mot de passe actuel est incorrect.',
+                    'current_password' => __('customer.current_password_invalid'),
                 ]);
             }
 
             if ($newEmail === mb_strtolower((string) $lockedCustomer->email)) {
                 throw ValidationException::withMessages([
-                    'new_email' => 'Cette adresse e-mail est déjà associée à votre compte.',
+                    'new_email' => __('customer.email_already_current'),
                 ]);
             }
 
             if (User::withTrashed()->where('email', $newEmail)->exists()) {
                 throw ValidationException::withMessages([
-                    'new_email' => 'Cette adresse e-mail est déjà utilisée.',
+                    'new_email' => __('customer.email_already_used'),
                 ]);
             }
 
@@ -99,7 +99,7 @@ final class CustomerEmailChangeService extends BaseService
 
         try {
             Notification::route('mail', $request->new_email)->notify(
-                new CustomerEmailChangeNotification($verificationUrl),
+                new CustomerEmailChangeNotification($verificationUrl, $customer->locale),
             );
         } catch (Throwable $exception) {
             CustomerEmailChangeRequest::query()
@@ -211,6 +211,7 @@ final class CustomerEmailChangeService extends BaseService
             return [
                 'customer_id' => (string) $customer->getKey(),
                 'old_email' => $oldEmail,
+                'locale' => $customer->locale,
             ];
         });
 
@@ -220,7 +221,7 @@ final class CustomerEmailChangeService extends BaseService
 
         try {
             Notification::route('mail', $result['old_email'])->notify(
-                new CustomerEmailChangedNotification,
+                new CustomerEmailChangedNotification($result['locale'])
             );
         } catch (Throwable) {
             // The verified address change and access revocation remain committed.
@@ -233,7 +234,7 @@ final class CustomerEmailChangeService extends BaseService
     {
         if (! $this->isEligibleCustomer($customer)) {
             throw ValidationException::withMessages([
-                'email' => 'Seul un compte client actif et vérifié peut modifier son adresse e-mail.',
+                'email' => __('customer.email_change_only_verified'),
             ]);
         }
     }
