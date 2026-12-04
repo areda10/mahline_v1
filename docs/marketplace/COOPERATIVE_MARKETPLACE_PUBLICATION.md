@@ -44,7 +44,7 @@ Les événements enregistrent l'acteur, la coopérative, les anciennes/nouvelles
 | Checkout classique et direct | La vérification serveur refuse la confirmation si la coopérative n'est plus approuvée ; une requête directe ne contourne pas la règle |
 | Liens localisés/canonical/hreflang | Ne peuvent être rendus pour une fiche produit que si la requête produit a passé le contrôle de publication |
 
-Aucune page publique autonome de profil de coopérative ni route sitemap dédiée n'a été ajoutée dans cette tranche. Si ces surfaces sont introduites, elles devront réutiliser le même prédicat de publication et exclure les coopératives non approuvées.
+Aucune page publique autonome de profil de coopérative ni route sitemap dédiée n'a été ajoutée dans cette tranche. Audit complémentaire : `public/robots.txt` référence `https://mahline.com/sitemap.xml`, mais aucun fichier `public/sitemap.xml` ni route sitemap n'existe dans le dépôt actuel. Ce lien SEO est donc à traiter dans le chantier sitemap ; lorsqu'il sera créé, il devra réutiliser le même prédicat de publication et exclure les coopératives non approuvées. Les liens canonical/hreflang des fiches produits restent soumis au 404 des produits non publiés.
 
 ## Tests ajoutés
 
