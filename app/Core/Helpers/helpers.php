@@ -7,9 +7,9 @@ declare(strict_types=1);
  * This helper never changes persisted values or performs currency conversion.
  */
 if (! function_exists('mahline_money')) {
-    function mahline_money(mixed $amount, string $currency = 'MAD'): string
+    function mahline_money(mixed $amount, string $currency = 'MAD', ?string $locale = null): string
     {
-        $locale = (string) app()->getLocale();
+        $locale = $locale ?? (string) app()->getLocale();
         $number = (float) $amount;
 
         if (class_exists(\NumberFormatter::class)) {
@@ -35,9 +35,9 @@ if (! function_exists('mahline_money')) {
 
 
 if (! function_exists('mahline_number')) {
-    function mahline_number(mixed $value, int $decimals = 0): string
+    function mahline_number(mixed $value, int $decimals = 0, ?string $locale = null): string
     {
-        $locale = (string) app()->getLocale();
+        $locale = $locale ?? (string) app()->getLocale();
         $number = (float) $value;
 
         if (class_exists(\NumberFormatter::class)) {
