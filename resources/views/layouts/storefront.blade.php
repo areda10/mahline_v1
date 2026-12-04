@@ -23,9 +23,8 @@
     @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
         <link rel="canonical" href="{{ url()->current() }}">
         @php($seoRoute = request()->route()->getName())
-        @php($seoRouteParameters = request()->route()->parameters())
+        @php($seoRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true]))
         {{-- Route::view() stores its view name as a default parameter; it must never leak into public URLs. --}}
-        @php(unset($seoRouteParameters['view'], $seoRouteParameters['data']))
         @php($seoQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : [])
         @foreach (['fr' => 'fr-MA', 'ar' => 'ar-MA', 'en' => 'en-MA'] as $seoLocale => $hreflang)
             <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ route($seoRoute, array_merge($seoRouteParameters, $seoQuery, ['locale' => $seoLocale])) }}">
