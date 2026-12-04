@@ -141,7 +141,6 @@ return [
     'reference' => 'Reference:',
     'some_items_left' => 'Some items remain in your cart because their cooperative did not have enough stock.',
     'generic_error' => 'An error occurred.',
-    'product' => 'Product',
     'cooperative_unavailable' => 'Cooperative unavailable: remove this item to order the remaining products.',
     'product_deleted' => 'Product deleted.',
     'product_unavailable' => 'Product unavailable.',
