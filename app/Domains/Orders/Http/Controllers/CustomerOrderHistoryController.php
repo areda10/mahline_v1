@@ -94,7 +94,7 @@ final class CustomerOrderHistoryController
 
         return redirect()
             ->route('customer.orders.show', $order)
-            ->with('success', 'La sous-commande a été annulée. Les frais et le total de la commande ont été recalculés.');
+            ->with('success', __('customer.cancellation_success'));
     }
 
     /**
@@ -102,30 +102,9 @@ final class CustomerOrderHistoryController
      */
     private function statusLabels(): array
     {
-        return [
-            'awaiting_cooperatives' => 'En attente des coopératives',
-            'partially_confirmed' => 'Partiellement confirmée',
-            'confirmed' => 'Confirmée',
-            'partially_refused' => 'Partiellement refusée',
-            'refused' => 'Refusée',
-            'preparing' => 'En préparation',
-            'partially_shipped' => 'Partiellement expédiée',
-            'shipped' => 'Expédiée',
-            'completed' => 'Terminée',
-            'partially_cancelled' => 'Partiellement annulée',
-            'cancelled' => 'Annulée',
-            'awaiting_cooperative' => 'En attente de la coopérative',
-            'expired' => 'Délai de réponse expiré',
-            'ready_for_shipment' => 'Prête à expédier',
-            'delivered' => 'Livrée',
-            'returned' => 'Retournée',
-            'active' => 'Active',
-            'cancelled_item' => 'Annulée',
-            'replaced' => 'Remplacée',
-            'pending_customer' => 'En attente de votre réponse',
-            'accepted' => 'Acceptée',
-            'rejected' => 'Refusée',
-            'expired_proposal' => 'Expirée',
-        ];
+        /** @var array<string, string> $labels */
+        $labels = __('customer.statuses');
+
+        return $labels;
     }
 }
