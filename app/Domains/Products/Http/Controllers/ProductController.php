@@ -90,6 +90,13 @@ final class ProductController
             'product_type' => ['required', Rule::in(['simple', 'variant'])],
             'name' => ['required', 'string', 'max:180'],
             'description' => ['nullable', 'string'],
+            'translations' => ['sometimes', 'array'],
+            'translations.ar' => ['sometimes', 'array'],
+            'translations.ar.name' => ['nullable', 'string', 'max:180'],
+            'translations.ar.description' => ['nullable', 'string'],
+            'translations.en' => ['sometimes', 'array'],
+            'translations.en.name' => ['nullable', 'string', 'max:180'],
+            'translations.en.description' => ['nullable', 'string'],
             'price' => ['required_if:product_type,simple', 'nullable', 'numeric', 'gt:0', 'decimal:0,2'],
             'unit_id' => [
                 'required_if:product_type,simple',
@@ -201,6 +208,13 @@ final class ProductController
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:180'],
             'description' => ['sometimes', 'nullable', 'string'],
+            'translations' => ['sometimes', 'array'],
+            'translations.ar' => ['sometimes', 'array'],
+            'translations.ar.name' => ['nullable', 'string', 'max:180'],
+            'translations.ar.description' => ['nullable', 'string'],
+            'translations.en' => ['sometimes', 'array'],
+            'translations.en.name' => ['nullable', 'string', 'max:180'],
+            'translations.en.description' => ['nullable', 'string'],
             'price' => $isVariantProduct
                 ? ['prohibited']
                 : ['sometimes', 'required', 'numeric', 'gt:0', 'decimal:0,2'],
