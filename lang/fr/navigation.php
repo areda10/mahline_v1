@@ -46,4 +46,10 @@ return [
     'language_updated' => 'Votre langue d’interface a été mise à jour.',
     'language' => 'Langue',
     'my_cooperative' => 'Ma coopérative',
+    'staff_space' => 'Espace collaborateur',
+    'staff_activity' => 'Activité',
+    'carrier_security' => 'Sécurité',
+    'staff_profile' => 'Mon profil',
+    'staff_footer' => 'MAHLINE — Espace collaborateur',
+    'carrier_footer' => 'MAHLINE — Espace société de livraison',
 ];
