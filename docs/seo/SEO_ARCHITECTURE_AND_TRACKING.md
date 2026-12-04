@@ -258,3 +258,53 @@ Exécuter ensuite les tests ciblés sur les fichiers concernés. Ne pas utiliser
 - Configuration du domaine principal après acquisition de `mahline.com`.
 
 **Prochaine étape :** auditer les routes et fichiers SEO du dépôt, renseigner les statuts réels, puis développer les lots manquants dans l’ordre convenu.
+
+
+## 12. Audit initial ciblé — pages prioritaires (4 décembre 2026)
+
+**Périmètre inspecté :** `routes/web.php`, `resources/views/layouts/storefront.blade.php`, `resources/views/welcome.blade.php`, `resources/views/storefront/products/index.blade.php`, `resources/views/storefront/products/show.blade.php`, `app/Domains/Products/Http/Controllers/ProductStorefrontController.php`.
+
+### 12.1 Ordre de traitement retenu
+
+| Rang | Page | Situation constatée | Priorité opérationnelle |
+|---:|---|---|---|
+| 1 | Accueil `/{locale}` | Route et vue présentes | P0 — finaliser contenu et SEO on-page |
+| 2 | Boutique `/{locale}/boutique` | Route, contrôleur, filtres et vue présents | P0 — indexabilité, pagination et contenu SEO |
+| 3 | Fiche produit `/{locale}/boutique/produits/{product}` | Route et vue présentes ; identifiant ULID dans l’URL | P0 — métadonnées, contenu localisé, URL partageable |
+| 4 | Fiche coopérative | Aucun parcours public dédié identifié dans l’extrait de routes audité | P0 — à concevoir après vérification des routes complètes |
+| 5 | Landing page catégorie | Catégories actuellement exposées comme filtres/ancres de boutique ; route dédiée non identifiée dans l’extrait | P1 — créer une vraie page indexable si contenu suffisant |
+
+### 12.2 Constats techniques confirmés
+
+| ID | Constat | État | Action prévue |
+|---|---|---|---|
+| PSEO-01 | Le layout storefront fournit title et meta description par défaut | Présent | Vérifier unicité et pertinence page par page |
+| PSEO-02 | Le layout définit `lang` et `dir` selon la locale | Présent | Vérifier rendu arabe sur toutes les pages P0 |
+| PSEO-03 | Canonical construit à partir de l’URL courante | Présent, à contrôler | Vérifier paramètres, pagination et URLs canoniques |
+| PSEO-04 | Hreflang `fr-MA`, `ar-MA`, `en-MA` est généré systématiquement | Risque confirmé | Ne publier que les traductions réellement disponibles et indexables |
+| PSEO-05 | Le layout n’exclut explicitement du SEO que le panier/checkout dans l’extrait inspecté | Incomplet | Définir robots par type de route et vérifier auth/privé |
+| PSEO-06 | La page produit renseigne title et meta description depuis le contenu localisé | Présent | Corriger/valider la cohérence du H1 et des champs affichés |
+| PSEO-07 | Le H1 de la fiche produit utilise encore `$product->name` alors que le titre utilise `localized_name` | Écart confirmé | Utiliser le contenu de la locale active après validation de disponibilité |
+| PSEO-08 | Les fiches produit utilisent un ULID dans l’URL, pas un slug éditorial | Présent | Décider si un slug SEO localisé est justifié et définir redirections/canonical |
+| PSEO-09 | La boutique propose filtres et pagination avec query string | Présent | Définir stratégie d’indexation des filtres et pages paginées |
+| PSEO-10 | Les catégories et coopératives sont actuellement présentées dans la navigation comme ancres/filtres | Présent | Évaluer et créer des pages publiques dédiées |
+| PSEO-11 | Le layout inspecté ne montre pas de balises Open Graph/Twitter Card ni JSON-LD | À confirmer dans les autres inclusions | Ajouter après stabilisation des métadonnées de base |
+
+### 12.3 Découpage de la première séquence de travail
+
+1. **Page accueil :** H1, contenu, title, description, canonical, hreflang conditionnel, liens internes et CTA.
+2. **Page boutique :** title/description propres, H1, contenu introductif utile, gestion des filtres et pagination, indexabilité.
+3. **Fiche produit :** H1 localisé, title/description, canonical, disponibilité de traduction, image principale/alt, fil d’Ariane, données structurées Product si les données requises sont fiables.
+4. **Fiche coopérative :** audit des modèles et règles de visibilité, puis route et page publique si elles n’existent pas.
+5. **Page catégorie :** route et page dédiées si une description/contenu propre existe ; sinon conserver la catégorie comme filtre non indexable.
+
+### 12.4 Garde-fous
+
+- Ne pas générer de hreflang vers une langue dans laquelle le produit, la catégorie ou la fiche coopérative n’est pas réellement disponible.
+- Ne pas afficher le nom/description d’une autre langue comme une traduction.
+- Ne pas indexer les paramètres de filtres sans décision explicite et tests anti-duplication.
+- Ne pas exposer les informations privées des coopératives ou des clients.
+- Ne pas modifier les règles d’accès, de publication, de stock ou de commande pour des raisons SEO.
+
+**Validation locale :** aucun test PHPUnit, Pint ou contrôle navigateur n’a été exécuté par cet audit distant. Les changements de code restent à implémenter et à valider localement.
+
