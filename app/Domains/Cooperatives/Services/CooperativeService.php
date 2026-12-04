@@ -170,6 +170,7 @@ final class CooperativeService
             }
 
             $before = $this->auditSnapshot($cooperative);
+            $this->revokeMarketplacePublication($actor, $cooperative, 'cooperative_deleted');
             $accessRevocation = $this->memberAccessRevoker->revokeMemberAccess(
                 (string) $cooperative->getKey(),
                 'cooperative_deleted',
@@ -258,6 +259,10 @@ final class CooperativeService
             $previousStatus = $cooperative->status;
             $this->assertAllowedStatusTransition($actor, $previousStatus, $status);
 
+            if ($status !== CooperativeStatus::ACTIVE) {
+                $this->revokeMarketplacePublication($actor, $cooperative, 'cooperative_status_'.$status->value);
+            }
+
             $cooperative->status = $status;
             $cooperative->updated_by = (string) $actor->id;
             $cooperative->save();
@@ -282,6 +287,38 @@ final class CooperativeService
 
             return $cooperative;
         });
+    }
+
+    private function revokeMarketplacePublication(
+        ActorContext $actor,
+        Cooperative $cooperative,
+        string $reason,
+    ): void {
+        if ($cooperative->marketplace_published_at === null) {
+            return;
+        }
+
+        $before = [
+            'marketplace_published_at' => $cooperative->marketplace_published_at->toISOString(),
+            'marketplace_published_by' => $cooperative->marketplace_published_by,
+        ];
+
+        $cooperative->marketplace_published_at = null;
+        $cooperative->marketplace_published_by = null;
+        $cooperative->save();
+
+        $this->record(
+            actor: $actor,
+            cooperative: $cooperative,
+            eventKey: 'cooperatives.marketplace_unpublished',
+            action: 'marketplace_unpublished',
+            oldValues: $before,
+            newValues: [
+                'marketplace_published_at' => null,
+                'marketplace_published_by' => null,
+            ],
+            metadata: ['reason' => $reason, 'automatic' => true],
+        );
     }
 
     private function assertAllowedStatusTransition(
