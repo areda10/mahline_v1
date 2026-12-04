@@ -378,7 +378,10 @@ final class SalesCheckoutService
         foreach ($items as $index => $item) {
             $cooperativeId = (string) $item->cooperative_id;
             $cooperative = $this->cooperatives->findStatus($cooperativeId);
-            if ($cooperative === null || ! $cooperative->isActive || $cooperative->isDeleted || ! $cooperative->isMarketplacePublished) {
+            if ($cooperative === null
+                || ! $cooperative->isActive
+                || $cooperative->isDeleted
+                || ! $cooperative->isMarketplacePublished) {
                 $invalidCooperatives[$cooperativeId] = true;
                 $inactiveCooperatives[$cooperativeId] = true;
 
