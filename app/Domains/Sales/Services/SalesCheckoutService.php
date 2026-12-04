@@ -38,7 +38,7 @@ final class SalesCheckoutService
             $cartQuery->where('customer_id', $customerId);
         } else {
             $cartQuery->whereNull('customer_id')
-                ->where('guest_token_hash', hash('sha256', $directToken))
+                ->where('direct_checkout_customer_id', $directCustomerId)
                 ->whereNull('merged_into_cart_id')
                 ->where('expires_at', '>', now());
         }
