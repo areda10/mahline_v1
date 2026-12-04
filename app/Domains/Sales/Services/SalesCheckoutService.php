@@ -31,10 +31,10 @@ final class SalesCheckoutService
     ) {}
 
     /** @return array<string, mixed> */
-    public function preview(string $customerId, string $cartId, ?string $directToken = null): array
+    public function preview(string $customerId, string $cartId, ?string $directCustomerId = null): array
     {
         $cartQuery = SalesCart::query()->whereKey($cartId);
-        if ($directToken === null) {
+        if ($directCustomerId === null) {
             $cartQuery->where('customer_id', $customerId);
         } else {
             $cartQuery->whereNull('customer_id')
