@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', '{{ __('storefront.my_cart') }}')
+@section('title', __('storefront.my_cart'))
 
 @section('content')
 <div style="margin-bottom:25px">
@@ -10,7 +10,7 @@
 </div>
 
 <div id="cart-feedback" role="status" aria-live="polite"></div>
-<div id="cart-loading" class="shop-card" style="padding:30px;text-align:center">Chargement de votre panier…</div>
+<div id="cart-loading" class="shop-card" style="padding:30px;text-align:center">{{ __('storefront.loading_cart') }}</div>
 <div id="cart-empty" class="shop-card" style="display:none;padding:42px 20px;text-align:center">
     <h2 style="margin-top:0">{{ __('storefront.empty_cart') }}</h2>
     <p class="shop-muted">{{ __('storefront.browse_add') }}</p>
@@ -21,22 +21,22 @@
     <aside class="shop-card" style="padding:20px">
         <h2 style="font-size:18px;margin:0 0 15px">{{ __('storefront.summary') }}</h2>
         <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:13px">
-            <span class="shop-muted">Articles</span><strong id="cart-count">0</strong>
+            <span class="shop-muted">{{ __('storefront.articles') }}</span><strong id="cart-count">0</strong>
         </div>
         <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:14px;font-size:13px">
-            <span class="shop-muted">Sous-total indicatif</span><strong id="cart-subtotal">0,00 DH</strong>
+            <span class="shop-muted">{{ __('storefront.indicative_subtotal') }}</span><strong id="cart-subtotal">0,00 DH</strong>
         </div>
         <p class="shop-muted" style="font-size:11px;border-top:1px solid var(--shop-line);padding-top:13px">{{ __('storefront.delivery_quote') }}</p>
         @auth
             @if (auth()->user()->hasRole('customer'))
-                <a class="shop-button" href="{{ route('sales.cart.checkout.page') }}" style="width:100%;margin-top:9px">Commander le panier</a>
+                <a class="shop-button" href="{{ route('sales.cart.checkout.page') }}" style="width:100%;margin-top:9px">{{ __('storefront.cart_checkout') }}</a>
             @else
                 <a class="shop-button shop-button-secondary" href="{{ route('customer.login') }}" style="width:100%;margin-top:9px">{{ __('storefront.customer_login') }}</a>
             @endif
         @else
             <a id="cart-checkout" class="shop-button" href="{{ route('customer.login') }}" style="width:100%;margin-top:9px">{{ __('storefront.login_to_checkout') }}</a>
         @endauth
-        <a class="shop-button shop-button-secondary" href="{{ route('storefront.products.index') }}" style="width:100%;margin-top:9px">Continuer mes achats</a>
+        <a class="shop-button shop-button-secondary" href="{{ route('storefront.products.index') }}" style="width:100%;margin-top:9px">{{ __('storefront.continue_shopping') }}</a>
         <button id="cart-clear" type="button" class="shop-button shop-button-secondary" style="width:100%;margin-top:9px;border-color:#e5c9c9;color:#9a3535">{{ __('storefront.clear_cart') }}</button>
     </aside>
 </div>
@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
     let cart = null;
 
-    const money = value => Number(value || 0).toLocaleString((document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA')), {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH';
+    const money = value => window.mahlineFormatMoney(value);
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     const headers = {'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf};
 
