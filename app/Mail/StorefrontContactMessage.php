@@ -20,14 +20,14 @@ final class StorefrontContactMessage extends Mailable
         public readonly string $name,
         public readonly string $phone,
         public readonly string $email,
-        public readonly string $subject,
-        public readonly string $message,
+        public readonly string $messageSubject,
+        public readonly string $messageBody,
     ) {}
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Nouveau message depuis MAHLINE : '.$this->subject,
+            subject: 'Nouveau message depuis MAHLINE : '.$this->messageSubject,
             replyTo: [new Address($this->email, $this->name)],
         );
     }
@@ -41,7 +41,7 @@ final class StorefrontContactMessage extends Mailable
                 'senderPhone' => $this->phone,
                 'senderEmail' => $this->email,
                 'messageSubject' => $this->subject,
-                'messageBody' => $this->message,
+                'messageBody' => $this->messageBody,
             ],
         );
     }
