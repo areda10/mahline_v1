@@ -9,6 +9,7 @@ use App\Domains\Identity\Authentication\Http\Middleware\EnsureForcedPasswordChan
 use App\Domains\Identity\Authorization\Http\Middleware\EnsureUserHasRole;
 use App\Domains\Media\Http\Middleware\MediaEnumerationGuard;
 use App\Domains\Media\Http\Middleware\MediaRootAccessAuditMiddleware;
+use App\Support\Http\Middleware\ApplyUserLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -49,6 +50,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             CorrelationIdMiddleware::class,
+            ApplyUserLocale::class,
             EnsureForcedPasswordChangeCompleted::class,
             ApplyRoleBasedSessionCookiePolicy::class,
             ApplyDeviceTrustCookie::class,
