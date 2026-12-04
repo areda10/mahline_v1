@@ -190,6 +190,8 @@
             @endforeach
             @include('layouts.partials.language-select', ['id' => 'storefront-language', 'labelKey' => 'navigation.language', 'options' => $languageOptions, 'dark' => true])
             <a href="{{ route('storefront.products.index') }}">{{ __('storefront.shop') }}</a>
+            <a href="{{ route('storefront.solution') }}">{{ __('storefront.solution_nav') }}</a>
+            <a href="{{ route('storefront.features') }}">{{ __('storefront.features_nav') }}</a>
             <a href="{{ route('storefront.pricing') }}">{{ __('storefront.pricing_nav') }}</a>
             <a href="{{ route('storefront.contact.show') }}">{{ __('storefront.contact_nav') }}</a>
             <a href="{{ route('storefront.products.index') }}#categories">{{ __('storefront.categories') }}</a>
@@ -220,7 +222,12 @@
 </main>
 <footer class="shop-footer">
     <p>{{ __('storefront.footer') }}</p>
-    <p><a href="{{ route('storefront.contact.show') }}" style="color:inherit">{{ __('storefront.contact_nav') }}</a></p>
+    <p style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap">
+        <a href="{{ route('storefront.about') }}" style="color:inherit">{{ __('storefront.about_nav') }}</a>
+        <a href="{{ route('storefront.partners') }}" style="color:inherit">{{ __('storefront.partners_nav') }}</a>
+        <a href="{{ route('storefront.faq') }}" style="color:inherit">{{ __('storefront.faq_nav') }}</a>
+        <a href="{{ route('storefront.contact.show') }}" style="color:inherit">{{ __('storefront.contact_nav') }}</a>
+    </p>
 </footer>
 @stack('scripts')
 <script>
