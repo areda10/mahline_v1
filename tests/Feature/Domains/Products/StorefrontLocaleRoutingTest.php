@@ -272,7 +272,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
 
     public function test_finance_and_navigation_translation_dictionaries_have_matching_keys(): void
     {
-        foreach (['finance', 'navigation', 'cooperative_publications'] as $group) {
+        foreach (['finance', 'navigation', 'cooperative_publications', 'storefront'] as $group) {
             $french = require lang_path('fr/'.$group.'.php');
             $arabic = require lang_path('ar/'.$group.'.php');
             $english = require lang_path('en/'.$group.'.php');
