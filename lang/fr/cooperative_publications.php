@@ -28,6 +28,7 @@ return [
     'root_approval' => 'Approbation Root',
     'action' => 'Action',
     'not_provided' => 'Non renseignée',
+    'root_account' => 'Compte Root',
     'no_approval' => 'Aucune approbation',
     'confirm_unpublish' => 'Retirer cette coopérative de la marketplace ?',
     'unpublish' => 'Retirer',
