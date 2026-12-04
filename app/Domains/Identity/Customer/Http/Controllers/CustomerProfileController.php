@@ -29,6 +29,34 @@ final class CustomerProfileController
         private readonly MediaService $media,
     ) {}
 
+    public function updateLocale(Request $request): RedirectResponse
+    {
+        $customer = $request->user();
+
+        abort_unless(
+            $customer instanceof User
+            && $customer->hasRole('customer')
+            && ! $customer->hasAnyRole([
+                'super_admin_root',
+                'super_admin',
+                'cooperative_admin',
+                'user',
+            ]),
+            403,
+        );
+
+        $data = $request->validate([
+            'locale' => ['required', 'string', 'in:fr,ar,en'],
+        ]);
+
+        $customer->forceFill(['locale' => $data['locale']])->save();
+        app()->setLocale($data['locale']);
+
+        return redirect()
+            ->route('customer.dashboard')
+            ->with('success', __('customer.language_updated'));
+    }
+
     public function edit(Request $request): View
     {
         $customer = $request->user();
