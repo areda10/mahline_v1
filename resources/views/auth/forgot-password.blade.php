@@ -8,12 +8,6 @@
             'ar' => route('customer.password.request', ['locale' => 'ar']),
             'en' => route('customer.password.request', ['locale' => 'en']),
         ]])
-    @else
-        @include('layouts.partials.language-select', ['id' => 'password-language', 'labelKey' => 'customer.language', 'options' => [
-            'fr' => route('password.request', ['locale' => 'fr']),
-            'ar' => route('password.request', ['locale' => 'ar']),
-            'en' => route('password.request', ['locale' => 'en']),
-        ]])
     @endif<p>{{ __('customer.forgot_intro') }}</p>
 @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
 @if($errors->any())<div role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
