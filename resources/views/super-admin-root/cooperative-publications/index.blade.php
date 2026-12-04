@@ -1,6 +1,6 @@
 @extends('layouts.root')
 
-@section('title', '{{ __('cooperative_publications.title') }}')
+@section('title', __('cooperative_publications.title'))
 
 @section('content')
     <div class="page-header">
@@ -25,8 +25,8 @@
                 {{ __('cooperative_publications.cooperative_status') }}
                 <select name="status">
                     <option value="">{{ __('cooperative_publications.all_statuses') }}</option>
-                    @foreach (['pending' => '{{ __('cooperative_publications.statuses.pending') }}', 'active' => '{{ __('cooperative_publications.statuses.active') }}', 'inactive' => '{{ __('cooperative_publications.statuses.inactive') }}', 'suspended' => '{{ __('cooperative_publications.statuses.suspended') }}', 'archived' => '{{ __('cooperative_publications.statuses.archived') }}'] as $value => $label)
-                        <option value="{{ $value }}" @selected(($filter['status'] ?? '') === $value)>{{ $label }}</option>
+                    @foreach (['pending', 'active', 'inactive', 'suspended', 'archived'] as $value => $label)
+                        <option value="{{ $value }}" @selected(($filter['status'] ?? '') === $value)>{{ __('cooperative_publications.statuses.'.$value) }}</option>
                     @endforeach
                 </select>
             </label>
@@ -58,7 +58,7 @@
                                 <div class="muted">{{ $cooperative->email }}</div>
                                 <div class="muted">{{ $cooperative->phone }}</div>
                             </td>
-                            <td><span class="badge">{{ $cooperative->status->value }}</span></td>
+                            <td><span class="badge">{{ __('cooperative_publications.statuses.'.$cooperative->status->value) }}</span></td>
                             <td>
                                 @if ($cooperative->marketplace_published_at)
                                     <span class="badge">{{ __('cooperative_publications.published') }}</span>
@@ -76,7 +76,7 @@
                             <td>
                                 @if ($cooperative->marketplace_published_at)
                                     {{ $cooperative->marketplace_published_at->format('d/m/Y H:i') }}
-                                    <div class="muted">{{ $cooperative->publisher?->display_name ?? $cooperative->publisher?->email ?? 'Compte Root' }}</div>
+                                    <div class="muted">{{ $cooperative->publisher?->display_name ?? $cooperative->publisher?->email ?? __('cooperative_publications.root_account') }}</div>
                                 @else
                                     <span class="muted">{{ __('cooperative_publications.no_approval') }}</span>
                                 @endif
