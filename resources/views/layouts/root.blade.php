@@ -222,7 +222,7 @@
             <a href="{{ route('root.backoffice.dashboard') }}">MAHLINE ROOT</a>
         </div>
         @auth
-            @include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'action' => route('preferences.locale.update'), 'dark' => true])
+            @include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'preferenceAction' => route('preferences.locale.update'), 'dark' => true])
             @include('notifications._bell')
             <form class="logout-form" method="POST" action="{{ route('authentication.logout') }}">
                 @csrf
