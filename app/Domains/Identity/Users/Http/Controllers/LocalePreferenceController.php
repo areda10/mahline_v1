@@ -31,8 +31,21 @@ final class LocalePreferenceController
             default => 'backoffice.dashboard',
         };
 
-        return redirect()
-            ->route($dashboard)
-            ->with('success', __('navigation.language_updated'));
+        $message = __('navigation.language_updated');
+        $returnTo = $request->input('return_to');
+
+        if (
+            is_string($returnTo)
+            && str_starts_with($returnTo, '/')
+            && ! str_starts_with($returnTo, '//')
+            && ! str_contains($returnTo, '\\')
+            && ! preg_match('/[\r\n]/', $returnTo)
+            && parse_url($returnTo, PHP_URL_HOST) === null
+            && parse_url($returnTo, PHP_URL_SCHEME) === null
+        ) {
+            return redirect()->to($returnTo)->with('success', $message);
+        }
+
+        return redirect()->route($dashboard)->with('success', $message);
     }
 }
