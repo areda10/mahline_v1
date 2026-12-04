@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domains\Cooperatives\Services;
 
-use DomainException;
 use App\Domains\Audit\Contracts\AuditWriter;
 use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\DTOs\AuditEntryDTO;
 use Illuminate\Auth\Access\AuthorizationException;
+use DomainException;
 use Illuminate\Support\Facades\DB;
 
 final class CooperativeMarketplacePublicationService
