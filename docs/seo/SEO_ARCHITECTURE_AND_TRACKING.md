@@ -483,6 +483,7 @@ La visibilité Marketplace est désormais conditionnée par une approbation expl
 - Événements d'audit : `cooperatives.marketplace_published` et `cooperatives.marketplace_unpublished`.
 - La boutique filtrée (`/{locale}/boutique`) et la fiche produit (`/{locale}/boutique/produits/{product}`) exigent une coopérative active ET approuvée.
 - Les filtres de coopératives et catégories liées à une coopérative n'exposent que les coopératives approuvées.
+- Les services Sales refusent l'ajout au panier et le checkout si la coopérative n'est plus approuvée ; les lignes existantes deviennent indisponibles.
 - Une désactivation, suspension, archivage ou suppression révoque l'approbation. Une réactivation ultérieure exige donc une nouvelle approbation Root.
 - Les données privées et historiques sont conservées ; retirer la publication ne supprime ni coopérative, ni produit, ni commande.
 
