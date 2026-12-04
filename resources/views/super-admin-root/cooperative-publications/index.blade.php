@@ -3,6 +3,9 @@
 @section('title', __('cooperative_publications.title'))
 
 @section('content')
+    @push('styles')
+        <style>.cooperative-publications-card th,.cooperative-publications-card td{text-align:start}</style>
+    @endpush
     <div class="page-header">
         <div>
             <h1>{{ __('cooperative_publications.title') }}</h1>
@@ -37,7 +40,7 @@
         </form>
     </section>
 
-    <section class="card">
+    <section class="card cooperative-publications-card">
         <div class="table-wrap">
             <table>
                 <thead>
