@@ -29,7 +29,7 @@ final class CodReceiptIssuedNotification extends Notification
             'title' => $this->receipt->receipt_type === 'final'
                 ? 'Reçu COD final disponible'
                 : 'Reçu COD de livraison disponible',
-            'message' => 'Votre reçu '.$this->receipt->number.' d’un montant de '.number_format((float) $this->receipt->amount, 2, ',', ' ').' MAD est disponible.',
+            'message' => Lang::get('notifications.cod_receipt_message', [\n                'number' => $this->receipt->number,\n                'amount' => mahline_money($this->receipt->amount, 'MAD', $this->recipientLocale($notifiable)),\n            ], $this->recipientLocale($notifiable)),
             'receipt_id' => (string) $this->receipt->getKey(),
             'receipt_number' => (string) $this->receipt->number,
             'order_id' => (string) $this->receipt->order_id,
