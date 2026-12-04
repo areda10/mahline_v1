@@ -101,4 +101,5 @@ return [
     'no_orders_intro' => 'ستظهر طلباتك هنا بعد أول عملية شراء.',
     'search_reference' => 'البحث حسب مرجع الطلب',
     'filter_status' => 'تصفية حسب الحالة',
+    'language_updated' => 'تم تحديث لغة الواجهة.',
 ];
