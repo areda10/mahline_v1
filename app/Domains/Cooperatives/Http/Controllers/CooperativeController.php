@@ -56,7 +56,13 @@ final class CooperativeController
     {
         Gate::authorize('create', Cooperative::class);
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'], 'rib' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
+            'translations' => ['sometimes', 'array'],
+            'translations.ar' => ['sometimes', 'array'],
+            'translations.ar.name' => ['nullable', 'string', 'max:255'],
+            'translations.en' => ['sometimes', 'array'],
+            'translations.en.name' => ['nullable', 'string', 'max:255'],
+            'rib' => ['required', 'string', 'max:255'],
             'tax_id' => ['nullable', 'string', 'max:255'], 'number' => ['nullable', 'string', 'max:50'],
             'street' => ['required', 'string', 'max:255'], 'floor' => ['nullable', 'string', 'max:50'],
             'city' => ['required', 'string', 'max:120'], 'region' => ['nullable', 'string', Rule::in(MoroccanRegion::values())],
@@ -100,6 +106,11 @@ final class CooperativeController
         $rules = [
             ...($actor->hasRole('cooperative_admin') ? [] : [
                 'name' => ['sometimes', 'required', 'string', 'max:255'],
+                'translations' => ['sometimes', 'array'],
+                'translations.ar' => ['sometimes', 'array'],
+                'translations.ar.name' => ['nullable', 'string', 'max:255'],
+                'translations.en' => ['sometimes', 'array'],
+                'translations.en.name' => ['nullable', 'string', 'max:255'],
                 'rib' => ['sometimes', 'required', 'string', 'max:255'],
                 'tax_id' => ['sometimes', 'nullable', 'string', 'max:255'],
                 'rc' => ['sometimes', 'nullable', 'string', 'max:255'],
