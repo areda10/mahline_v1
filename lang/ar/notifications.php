@@ -16,4 +16,8 @@ return [
     'order_reference' => 'مرجع الطلب:',
     'suborder_reference' => 'الطلب الفرعي:',
     'order_cancelled_subject' => 'إلغاء طلبك الفرعي على MAHLINE',
+    'order_preparation_started_title' => 'بدأ تحضير طلبك الفرعي',
+    'order_preparation_started_message' => 'تقوم التعاونية :cooperative حالياً بتحضير طلبك الفرعي :reference.',
+    'order_ready_for_shipment_title' => 'طلبك الفرعي جاهز للشحن',
+    'order_ready_for_shipment_message' => 'أنهت التعاونية :cooperative تحضير طلبك الفرعي :reference. وهو الآن جاهز للشحن.',
 ];
