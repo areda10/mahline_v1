@@ -4,6 +4,7 @@ return [
     'logout' => 'تسجيل الخروج',
     'dashboard' => 'لوحة التحكم',
     'management' => 'الإدارة',
+    'cooperative_publications' => 'نشر التعاونيات',
     'global_categories' => 'الفئات العامة',
     'cooperatives' => 'التعاونيات',
     'users' => 'المستخدمون',
