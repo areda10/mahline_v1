@@ -142,6 +142,11 @@ Route::prefix('customer')
 
 Route::permanentRedirect('/contact', '/fr/contact');
 Route::permanentRedirect('/tarifs', '/fr/tarifs');
+Route::permanentRedirect('/a-propos', '/fr/a-propos');
+Route::permanentRedirect('/solution', '/fr/solution');
+Route::permanentRedirect('/fonctionnalites', '/fr/fonctionnalites');
+Route::permanentRedirect('/faq', '/fr/faq');
+Route::permanentRedirect('/partenaires', '/fr/partenaires');
 Route::permanentRedirect('/boutique', '/fr/boutique');
 Route::permanentRedirect('/boutique/produits/{product}', '/fr/boutique/produits/{product}')->whereUlid('product');
 Route::permanentRedirect('/panier', '/fr/panier');
@@ -177,6 +182,11 @@ Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetStoref
     Route::view('/', 'welcome')->name('storefront.home');
     Route::get('/contact', [StorefrontContactController::class, 'show'])->name('storefront.contact.show');
     Route::view('/tarifs', 'storefront.pricing')->name('storefront.pricing');
+    Route::view('/a-propos', 'storefront.institutional', ['page' => 'about'])->name('storefront.about');
+    Route::view('/solution', 'storefront.institutional', ['page' => 'solution'])->name('storefront.solution');
+    Route::view('/fonctionnalites', 'storefront.institutional', ['page' => 'features'])->name('storefront.features');
+    Route::view('/faq', 'storefront.institutional', ['page' => 'faq'])->name('storefront.faq');
+    Route::view('/partenaires', 'storefront.institutional', ['page' => 'partners'])->name('storefront.partners');
     Route::post('/contact', [StorefrontContactController::class, 'store'])->middleware('throttle:3,10')->name('storefront.contact.store');
     Route::get('/boutique', [ProductStorefrontController::class, 'index'])->name('storefront.products.index');
     Route::get('/boutique/produits/{product}', [ProductStorefrontController::class, 'show'])->whereUlid('product')->name('storefront.products.show');
