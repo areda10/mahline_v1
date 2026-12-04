@@ -1,16 +1,16 @@
 @extends('layouts.storefront')
 
-@section('title', $product->name)
-@section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) $product->description), 155))
+@section('title', $product->localized_name)
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) $product->localized_description), 155))
 
 @section('content')
-<div style="margin-bottom:18px;font-size:12px"><a href="{{ route('storefront.products.index') }}" style="color:#52675c">{{ __('storefront.shop_breadcrumb') }}</a> <span class="shop-muted">/</span> {{ $product->name }}</div>
+<div style="margin-bottom:18px;font-size:12px"><a href="{{ route('storefront.products.index') }}" style="color:#52675c">{{ __('storefront.shop_breadcrumb') }}</a> <span class="shop-muted">/</span> {{ $product->localized_name }}</div>
 
 <div class="shop-product-detail" style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:34px;align-items:start">
     <section>
         @if ($product->images->isNotEmpty())
             <div class="shop-card" style="padding:10px">
-                <img id="product-main-image" src="{{ route('media.variant', ['media' => $product->primaryImage ?? $product->images->first(), 'variant' => 'large']) }}" alt="{{ $product->name }}" style="width:100%;max-height:560px;object-fit:contain;background:#f1f4f0;border-radius:10px">
+                <img id="product-main-image" src="{{ route('media.variant', ['media' => $product->primaryImage ?? $product->images->first(), 'variant' => 'large']) }}" alt="{{ $product->localized_name }}" style="width:100%;max-height:560px;object-fit:contain;background:#f1f4f0;border-radius:10px">
             </div>
             @if ($product->images->count() > 1)
                 <div style="display:flex;gap:9px;overflow:auto;margin-top:10px">
@@ -27,7 +27,7 @@
     </section>
 
     <section class="shop-card" style="padding:clamp(20px,4vw,34px)">
-        <span class="shop-eyebrow">{{ $product->cooperative->name }}</span>
+        <span class="shop-eyebrow">{{ $product->cooperative->localized_name }}</span>
         <h1 class="shop-title" style="font-size:clamp(26px,3vw,36px)">{{ $product->name }}</h1>
         <div class="shop-price" id="selected-price" style="font-size:26px">
             @if ($hasVariants)
@@ -43,13 +43,13 @@
         @if ($product->categories->isNotEmpty())
             <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px">
                 @foreach ($product->categories as $category)
-                    <a class="shop-pill" href="{{ route('storefront.products.index', ['category_id' => $category->getKey()]) }}" style="text-decoration:none">{{ $category->name }}</a>
+                    <a class="shop-pill" href="{{ route('storefront.products.index', ['category_id' => $category->getKey()]) }}" style="text-decoration:none">{{ $category->localized_name }}</a>
                 @endforeach
             </div>
         @endif
 
-        @if ($product->description)
-            <div style="padding:17px 0;border-top:1px solid var(--shop-line);border-bottom:1px solid var(--shop-line);white-space:pre-line">{{ $product->description }}</div>
+        @if ($product->localized_description)
+            <div style="padding:17px 0;border-top:1px solid var(--shop-line);border-bottom:1px solid var(--shop-line);white-space:pre-line">{{ $product->localized_description }}</div>
         @endif
 
         @if ($hasVariants)
@@ -126,12 +126,12 @@
                 <article class="shop-card">
                     <a href="{{ route('storefront.products.show', $related) }}" style="text-decoration:none">
                         @if ($related->primaryImage)
-                            <img class="shop-product-image" loading="lazy" src="{{ route('media.variant', ['media' => $related->primaryImage, 'variant' => 'medium']) }}" alt="{{ $related->name }}">
+                            <img class="shop-product-image" loading="lazy" src="{{ route('media.variant', ['media' => $related->primaryImage, 'variant' => 'medium']) }}" alt="{{ $related->localized_name }}">
                         @else
                             <div class="shop-placeholder">{{ __('storefront.image_soon') }}</div>
                         @endif
                         <div class="shop-product-body">
-                            <h3 style="font-size:14px;margin:0 0 7px">{{ $related->name }}</h3>
+                            <h3 style="font-size:14px;margin:0 0 7px">{{ $related->localized_name }}</h3>
                             <div class="shop-price">{{ mahline_money($related->price, 'DH') }}</div>
                         </div>
                     </a>
