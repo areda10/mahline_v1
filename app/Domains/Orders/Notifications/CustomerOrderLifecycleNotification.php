@@ -32,12 +32,14 @@ final class CustomerOrderLifecycleNotification extends Notification implements S
 
     public function toDatabase(object $notifiable): array
     {
+        $locale = $this->recipientLocale($notifiable);
+
         return [
             'event' => $this->event,
             'title' => $this->title,
             'message' => $this->cooperativeOrder === null
                 ? $this->message
-                : $this->message.' Sous-commande : '.$this->cooperativeOrder->reference.'.',
+                : $this->message.' '.Lang::get('notifications.suborder_reference', [], $locale).' '.$this->cooperativeOrder->reference.'.',
             'order_id' => (string) $this->order->getKey(),
             'order_reference' => (string) $this->order->reference,
             'cooperative_order_id' => $this->cooperativeOrder === null ? null : (string) $this->cooperativeOrder->getKey(),
@@ -51,18 +53,25 @@ final class CustomerOrderLifecycleNotification extends Notification implements S
 
     public function toMail(object $notifiable): MailMessage
     {
+        $locale = $this->recipientLocale($notifiable);
         $mail = (new MailMessage)
             ->subject($this->title.' — MAHLINE')
-            ->greeting('Bonjour,')
+            ->greeting(Lang::get('notifications.mail_greeting', [], $locale))
             ->line($this->message)
             ->line('Référence de commande : '.$this->order->reference);
 
         if ($this->cooperativeOrder !== null) {
-            $mail->line('Sous-commande : '.$this->cooperativeOrder->reference);
+            $mail->line(Lang::get('notifications.suborder_reference', [], $locale).' '.$this->cooperativeOrder->reference);
         }
 
         return $mail
-            ->action('Consulter ma commande', route('customer.orders.show', $this->order->getKey()))
-            ->salutation('L’équipe MAHLINE');
+            ->action(Lang::get('notifications.view_order', [], $locale), route('customer.orders.show', $this->order->getKey()))
+            ->salutation(Lang::get('notifications.mail_salutation', [], $locale));
+    }
+    private function recipientLocale(object $notifiable): string
+    {
+        $locale = $notifiable->locale ?? config('app.locale', 'fr');
+
+        return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
     }
 }
