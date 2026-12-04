@@ -6,6 +6,7 @@ namespace App\Domains\Identity\Customer\Notifications;
 
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Lang;
 
 final class CustomerEmailChangeNotification extends Notification
 {
@@ -25,13 +26,22 @@ final class CustomerEmailChangeNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
+        $locale = $this->recipientLocale($notifiable);
+
         return (new MailMessage)
-            ->subject('Confirmation du changement d’adresse e-mail — MAHLINE')
-            ->greeting('Bonjour,')
-            ->line('Une demande de changement d’adresse e-mail a été effectuée pour votre compte MAHLINE.')
-            ->line('Confirmez la nouvelle adresse en utilisant le bouton ci-dessous.')
-            ->action('Confirmer ma nouvelle adresse', $this->verificationUrl)
-            ->line('Ce lien expire dans 30 minutes et ne peut être utilisé qu’une seule fois.')
-            ->line('Si vous n’êtes pas à l’origine de cette demande, ignorez ce message. Votre adresse actuelle restera inchangée.');
+            ->subject(Lang::get('notifications.email_change_subject', [], $locale))
+            ->greeting(Lang::get('notifications.mail_greeting', [], $locale))
+            ->line(Lang::get('notifications.email_change_intro', [], $locale))
+            ->line(Lang::get('notifications.email_change_instructions', [], $locale))
+            ->action(Lang::get('notifications.email_change_action', [], $locale), $this->verificationUrl)
+            ->line(Lang::get('notifications.email_change_expiry', [], $locale))
+            ->line(Lang::get('notifications.email_change_ignore', [], $locale));
+    }
+
+    private function recipientLocale(object $notifiable): string
+    {
+        $locale = $notifiable->locale ?? config('app.locale', 'fr');
+
+        return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
     }
 }
