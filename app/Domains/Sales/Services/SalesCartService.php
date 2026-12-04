@@ -203,7 +203,10 @@ final class SalesCartService implements SalesCartManager
 
         if ($reason === null) {
             $cooperative = $this->cooperatives->findStatus($product->cooperativeId);
-            if ($cooperative === null || ! $cooperative->isActive || $cooperative->isDeleted || ! $cooperative->isMarketplacePublished) {
+            if ($cooperative === null
+                || ! $cooperative->isActive
+                || $cooperative->isDeleted
+                || ! $cooperative->isMarketplacePublished) {
                 $reason = $cooperative !== null && ! $cooperative->isMarketplacePublished ? 'cooperative_unpublished' : 'cooperative_unavailable';
             }
         }
@@ -339,7 +342,9 @@ final class SalesCartService implements SalesCartManager
             $cooperative = $this->cooperatives->findStatus($product->cooperativeId);
             if ($cooperative === null || ! $cooperative->isActive || $cooperative->isDeleted || ! $cooperative->isMarketplacePublished) {
                 throw ValidationException::withMessages([
-                    'product_id' => ['La coopérative propriétaire de ce produit est inactive ou indisponible.'],
+                    'product_id' => [$cooperative !== null && ! $cooperative->isMarketplacePublished
+                        ? 'La coopérative propriétaire de ce produit n’est pas autorisée sur la marketplace.'
+                        : 'La coopérative propriétaire de ce produit est inactive ou indisponible.'],
                 ]);
             }
 
