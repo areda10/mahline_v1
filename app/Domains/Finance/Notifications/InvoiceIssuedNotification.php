@@ -24,8 +24,8 @@ final class InvoiceIssuedNotification extends Notification
         return [
             'domain' => 'finance',
             'event' => 'finance.invoice.issued',
-            'title' => 'Nouvelle facture disponible',
-            'message' => 'Votre facture '.$this->invoice->number.' d’un montant de '.number_format((float) $this->invoice->grand_total, 2, ',', ' ').' MAD est disponible.',
+            'title' => Lang::get('notifications.invoice_issued_title', [], $this->recipientLocale($notifiable)),
+            'message' => Lang::get('notifications.invoice_issued_message', [\n                'number' => $this->invoice->number,\n                'amount' => mahline_money($this->invoice->grand_total, 'MAD', $this->recipientLocale($notifiable)),\n            ], $this->recipientLocale($notifiable)),
             'invoice_id' => (string) $this->invoice->getKey(),
             'invoice_number' => (string) $this->invoice->number,
             'order_id' => (string) $this->invoice->order_id,
