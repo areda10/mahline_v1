@@ -571,6 +571,7 @@ final class CategoryService
             'name' => $category->name,
             'slug' => $category->slug,
             'description' => $category->description,
+            'translations' => $category->translations,
             'is_active' => (bool) $category->is_active,
             'sort_order' => (int) $category->sort_order,
         ];
