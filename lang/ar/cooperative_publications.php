@@ -28,6 +28,7 @@ return [
     'root_approval' => 'موافقة المشرف الجذري',
     'action' => 'الإجراء',
     'not_provided' => 'غير متوفر',
+    'root_account' => 'حساب المشرف الجذري',
     'no_approval' => 'لا توجد موافقة',
     'confirm_unpublish' => 'هل تريد إزالة هذه التعاونية من السوق؟',
     'unpublish' => 'إزالة',
