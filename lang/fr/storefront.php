@@ -166,5 +166,4 @@ return [
     'checkout_eyebrow' => 'Espace client',
     'add_new_address' => 'Ajouter une nouvelle adresse',
     'delivery' => 'Livraison',
-    'per' => 'Par',
 ];
