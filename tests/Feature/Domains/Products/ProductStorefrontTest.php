@@ -57,6 +57,20 @@ final class ProductStorefrontTest extends TestCase
         $this->assertNotNull($inactiveCatalogProduct->getKey());
     }
 
+    public function test_unapproved_cooperative_products_and_cooperative_filters_are_hidden_from_the_public_shop(): void
+    {
+        [$product, , $cooperative] = $this->publishedProduct('Produit en attente de validation');
+        $cooperative->forceFill(['marketplace_published_at' => null])->save();
+
+        $this->get(route('storefront.products.index', ['locale' => 'fr']))
+            ->assertOk()
+            ->assertDontSee('Produit en attente de validation')
+            ->assertDontSee($cooperative->name);
+
+        $this->get(route('storefront.products.show', ['locale' => 'fr', 'product' => (string) $product->getRouteKey()]))
+            ->assertNotFound();
+    }
+
     public function test_public_shop_product_card_wires_the_add_to_cart_action_for_guests(): void
     {
         [$product] = $this->publishedProduct('Miel prêt à ajouter');
@@ -137,7 +151,7 @@ final class ProductStorefrontTest extends TestCase
 
     public function test_shop_filters_list_all_active_categories_and_cooperatives_even_without_products(): void
     {
-        $cooperative = Cooperative::factory()->active()->create(['name' => 'Coopérative sans produit']);
+        $cooperative = Cooperative::factory()->active()->create(['name' => 'Coopérative sans produit', 'marketplace_published_at' => now()]);
         $category = Category::factory()->global()->create(['name' => 'Catégorie sans produit', 'is_active' => true]);
 
         $this->get(route('storefront.products.index', ['locale' => 'fr']))
@@ -219,7 +233,7 @@ final class ProductStorefrontTest extends TestCase
     private function publishedProduct(string $name, array $productAttributes = [], bool $activeCooperative = true): array
     {
         $cooperative = $activeCooperative
-            ? Cooperative::factory()->active()->create()
+            ? Cooperative::factory()->active()->create(['marketplace_published_at' => now()])
             : Cooperative::factory()->inactive()->create();
 
         $catalog = Catalog::factory()->create([
