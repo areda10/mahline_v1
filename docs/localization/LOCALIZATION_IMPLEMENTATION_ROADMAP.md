@@ -67,7 +67,7 @@ Le rapport de contrôle statique après L0 à L6 est disponible dans docs/audits
 - Sélecteur natif déroulant partagé dans la boutique, les écrans d'accès client et les espaces privés (client, utilisateur, transporteur, administrateur et super-administrateur).
 - Libellés complets : Français, العربية, English ; attributs de langue conservés et RTL appliqué par la locale serveur.
 - Sur les pages publiques, le sélecteur conserve la route courante ; seuls les filtres de la boutique sont transmis à la page boutique. Les paramètres de diagnostic ne sont pas recopiés dans les liens hreflang.
-- La paire de diagnostic connue ?view=welcome&status=200 est retirée par redirection 301 sur la seule page d'accueil publique. Les paramètres fonctionnels d'autres routes (ex. statut de commande, token et email de réinitialisation) ne sont pas supprimés.
+- Les paramètres de diagnostic connus (view=welcome, view=diagnostic, status=200) sont retirés par redirection 301 sur les routes publiques localisées en GET. Les paramètres fonctionnels d'autres routes (ex. statut de commande, token et email de réinitialisation) ne sont pas supprimés.
 - Dans les espaces privés, la préférence reste enregistrée sur le compte et le retour s'effectue sur la page courante via un chemin local validé ; aucune règle d'accès n'est modifiée.
 - Le stockage local du sélecteur de la page de connexion professionnelle ne peut plus écraser la langue serveur des autres pages.
 - Tests ajoutés dans StorefrontLocaleRoutingTest. Exécution PHPUnit/Pint locale requise avant clôture ; aucun test Laragon n'est exécuté à distance.
