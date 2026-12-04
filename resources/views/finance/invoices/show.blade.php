@@ -1,6 +1,6 @@
 @extends(request()->routeIs('customer.*') ? 'layouts.customer' : (auth()->user()?->hasRole('super_admin_root') ? 'layouts.root' : 'layouts.admin'))
 
-@section('title', 'Facture '.$invoice->number)
+@section('title', __('finance.invoice').' '.$invoice->number)
 
 @push('styles')
 <style>
@@ -18,68 +18,68 @@
 
 <div class="page-header">
     <div>
-        <h1>Facture {{ $invoice->number }}</h1>
+        <h1>{{ __('finance.invoice') }} {{ $invoice->number }}</h1>
         <p class="muted">
-            Commande {{ $invoice->snapshot['order_reference'] ?? '—' }}
-            — {{ $invoice->snapshot['cooperative_name'] ?? 'Coopérative' }}
+            {{ __('finance.order') }} {{ $invoice->snapshot['order_reference'] ?? '—' }}
+            — {{ $invoice->snapshot['cooperative_name'] ?? __('finance.cooperative') }}
         </p>
     </div>
     <div class="actions">
-        <a class="button button-secondary" href="{{ route($customerSpace ? 'customer.finance.invoices.index' : 'backoffice.finance.invoices.index') }}">Retour aux factures</a>
+        <a class="button button-secondary" href="{{ route($customerSpace ? 'customer.finance.invoices.index' : 'backoffice.finance.invoices.index') }}">{{ __('finance.back_to_invoices') }}</a>
         <a class="button" href="{{ route($customerSpace ? 'customer.finance.invoices.pdf' : 'backoffice.finance.invoices.pdf', $invoice->getKey()) }}">
-            Télécharger la facture PDF
+            {{ __('finance.download_invoice_pdf') }}
         </a>
     </div>
 </div>
 
-<section class="card" aria-label="Résumé de la facture">
+<section class="card" aria-label="{{ __('finance.invoice_summary') }}">
     <div class="invoice-summary-grid">
         <div class="invoice-summary-item">
-            <span>Date d’émission</span>
-            <strong>{{ $invoice->issued_at?->format('d/m/Y à H:i') ?? '—' }}</strong>
+            <span>{{ __('finance.issue_date') }}</span>
+            <strong>{{ $invoice->issued_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</strong>
         </div>
         <div class="invoice-summary-item">
-            <span>Total des articles</span>
+            <span>{{ __('finance.total_items') }}</span>
             <strong>{{ mahline_money($invoice->items_subtotal, $invoice->currency) }}</strong>
         </div>
         <div class="invoice-summary-item">
-            <span>Livraison</span>
+            <span >{{ __('finance.delivery') }}</span>
             <strong>{{ mahline_money($invoice->delivery_fee, $invoice->currency) }}</strong>
         </div>
         <div class="invoice-summary-item">
-            <span>Total à payer</span>
+            <span>{{ __('finance.total_to_pay') }}</span>
             <strong>{{ mahline_money($invoice->grand_total, $invoice->currency) }}</strong>
         </div>
     </div>
 </section>
 
 <section class="card">
-    <h2>Détail des articles</h2>
+    <h2>{{ __('finance.item_details') }}</h2>
     <div class="table-wrap">
         <table>
             <thead>
                 <tr>
-                    <th scope="col">Article</th>
-                    <th scope="col">Quantité</th>
-                    <th scope="col">Prix unitaire</th>
-                    <th scope="col">Total</th>
+                    <th scope="col">{{ __('finance.item') }}</th>
+                    <th scope="col">{{ __('finance.quantity') }}</th>
+                    <th scope="col">{{ __('finance.unit_price') }}</th>
+                    <th scope="col">{{ __('finance.total') }}</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($invoice->lines as $line)
                     <tr>
                         <td>
-                            <span class="invoice-line-name">{{ $line->snapshot['product']['product_name'] ?? $line->snapshot['product']['name'] ?? 'Article' }}</span>
+                            <span class="invoice-line-name">{{ $line->snapshot['product']['product_name'] ?? $line->snapshot['product']['name'] ?? __('finance.item') }}</span>
                             @if(!empty($line->snapshot['product']['variant_label']))
                                 <span class="invoice-line-variant">{{ $line->snapshot['product']['variant_label'] }}</span>
                             @endif
                         </td>
-                        <td>{{ number_format((float) $line->quantity, 0, ',', ' ') }} {{ $line->unit }}</td>
+                        <td>{{ mahline_number($line->quantity) }} {{ $line->unit }}</td>
                         <td>{{ mahline_money($line->unit_price, $invoice->currency) }}</td>
                         <td><strong>{{ mahline_money($line->line_total, $invoice->currency) }}</strong></td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="empty">Aucun article n’est enregistré sur cette facture.</td></tr>
+                    <tr><td colspan="4" class="empty">{{ __('finance.no_invoice_items') }}</td></tr>
                 @endforelse
             </tbody>
         </table>
