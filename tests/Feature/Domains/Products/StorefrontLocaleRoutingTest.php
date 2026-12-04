@@ -116,4 +116,25 @@ final class StorefrontLocaleRoutingTest extends TestCase
         }
     }
 
+    public function test_authenticated_account_locale_is_applied_to_private_requests(): void
+    {
+        $request = Request::create('/customer/dashboard');
+        $request->setUserResolver(fn () => (object) ['locale' => 'ar']);
+
+        $response = (new ApplyUserLocale)->handle($request, fn () => response('ok'));
+
+        $this->assertSame('ok', $response->getContent());
+        $this->assertSame('ar', app()->getLocale());
+    }
+
+    public function test_unsupported_account_locale_falls_back_to_application_locale(): void
+    {
+        $request = Request::create('/private');
+        $request->setUserResolver(fn () => (object) ['locale' => 'es']);
+
+        (new ApplyUserLocale)->handle($request, fn () => response('ok'));
+
+        $this->assertSame(config('app.locale'), app()->getLocale());
+    }
+
 }
