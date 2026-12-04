@@ -8,7 +8,15 @@
             <a href="{{ route('customer.password.reset', array_merge(request()->query(), ['locale'=>'ar'])) }}" lang="ar">العربية</a>
             <a href="{{ route('customer.password.reset', array_merge(request()->query(), ['locale'=>'en'])) }}">EN</a>
         </nav>
-    @endif@if($errors->any())<div role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
+    @endif
+
+    @if ($errors->any())
+        <div role="alert">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
 <form method="POST" action="{{ request()->routeIs('customer.password.reset') ? route('customer.password.update') : route('password.update') }}">@csrf<input type="hidden" name="token" value="{{ old('token',$token) }}">
 <label for="email">{{ __('customer.email') }}</label><input id="email" style="display:block;box-sizing:border-box;width:100%;min-height:46px;padding:12px;margin:8px 0 16px" type="email" name="email" value="{{ old('email',$email) }}" autocomplete="email" required dir="ltr">
 <label for="password">{{ __('customer.new_password') }}</label><input id="password" style="display:block;box-sizing:border-box;width:100%;min-height:46px;padding:12px;margin:8px 0 16px" type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128" required dir="ltr">
