@@ -141,7 +141,6 @@ return [
     'reference' => 'Référence :',
     'some_items_left' => 'Certains articles restent dans votre panier car leur coopérative ne disposait pas du stock suffisant.',
     'generic_error' => 'Une erreur est survenue.',
-    'product' => 'Produit',
     'cooperative_unavailable' => 'Coopérative indisponible : retirez cette ligne pour commander les autres articles.',
     'product_deleted' => 'Produit supprimé.',
     'product_unavailable' => 'Produit indisponible.',
