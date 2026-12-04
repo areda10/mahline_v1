@@ -158,8 +158,8 @@ final class SalesCartController
 
         // Create the isolated direct-checkout cart and its first line atomically.
         // Invalid products must not leave empty guest carts behind.
-        $created = DB::transaction(function () use ($data): array {
-            $created = $this->carts->createGuestCart();
+        $created = DB::transaction(function () use ($data, $user): array {
+            $created = $this->carts->createDirectCheckoutCart((string) $user->getKey());
             $cartId = (string) $created['cart']->getKey();
 
             $this->carts->addItem(
@@ -174,8 +174,6 @@ final class SalesCartController
         });
         $cartId = (string) $created['cart']->getKey();
 
-        $request->session()->put('sales.direct_checkouts.'.$cartId, $created['guest_token']);
-
         return redirect()->route('sales.cart.checkout.direct', ['cartId' => $cartId]);
     }
 
@@ -183,16 +181,14 @@ final class SalesCartController
     {
         $user = $request->user();
         abort_unless($user instanceof User && $user->hasRole('customer'), 403);
-        $directToken = $request->session()->get('sales.direct_checkouts.'.$cartId);
-        abort_unless(is_string($directToken) && $directToken !== '', 404);
-
-        // The session key alone is not enough: verify that its secret token still
-        // owns this unmerged, non-expired guest cart.
-        $directCart = $this->carts->findGuestCart($directToken);
-        abort_unless(
-            $directCart !== null && hash_equals((string) $directCart->getKey(), $cartId),
-            404,
-        );
+        // A cart ULID is not an authorization secret: verify persisted ownership.
+        SalesCart::query()
+            ->whereKey($cartId)
+            ->whereNull('customer_id')
+            ->where('direct_checkout_customer_id', (string) $user->getKey())
+            ->whereNull('merged_into_cart_id')
+            ->where('expires_at', '>', now())
+            ->firstOrFail();
 
         $cart = $this->carts->refresh($cartId);
 
@@ -210,21 +206,20 @@ final class SalesCartController
         }
 
         $directCartId = $request->query('direct_cart_id');
-        $directToken = null;
+        $directCustomerId = null;
         if ($directCartId !== null) {
             abort_unless(is_string($directCartId) && preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/i', $directCartId) === 1, 404);
-            $directToken = $request->session()->get('sales.direct_checkouts.'.$directCartId);
-            abort_unless(is_string($directToken), 404);
+            $directCustomerId = (string) $user->getKey();
             $cartId = $directCartId;
         } else {
             $cartId = (string) $this->resolveCart($request)->getKey();
         }
 
-        if ($directToken !== null) {
+        if ($directCustomerId !== null) {
             $this->carts->refresh($cartId);
         }
 
-        $preview = $this->checkout->preview((string) $user->getKey(), $cartId, $directToken);
+        $preview = $this->checkout->preview((string) $user->getKey(), $cartId, $directCustomerId);
         $cooperativeIds = collect($preview['groups'] ?? [])
             ->pluck('cooperative_id')
             ->merge(collect($preview['excluded_groups'] ?? [])->pluck('cooperative_id'))
@@ -279,7 +274,7 @@ final class SalesCartController
                 $cartId,
                 $data['delivery_address_id'],
                 $data['idempotency_key'],
-                $directToken,
+                $directCustomerId,
             );
         } catch (ValidationException $exception) {
             $errors = $exception->errors();
