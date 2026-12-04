@@ -114,7 +114,7 @@ final class CustomerProfileController
 
         return redirect()
             ->route('customer.profile.edit')
-            ->with('success', 'Votre photo de profil a été mise à jour.');
+            ->with('success', __('customer.photo_updated'));
     }
 
     public function deleteProfileImage(Request $request): RedirectResponse
@@ -138,7 +138,7 @@ final class CustomerProfileController
 
         return redirect()
             ->route('customer.profile.edit')
-            ->with('success', 'Votre photo de profil a été supprimée.');
+            ->with('success', __('customer.photo_removed'));
     }
 
     public function update(UpdateCustomerProfileRequest $request): RedirectResponse
@@ -151,7 +151,7 @@ final class CustomerProfileController
 
         return redirect()
             ->route('customer.profile.edit')
-            ->with('success', 'Vos informations personnelles ont été mises à jour.');
+            ->with('success', __('customer.profile_updated'));
     }
 
     public function storeAddress(Request $request): RedirectResponse|JsonResponse
@@ -170,7 +170,7 @@ final class CustomerProfileController
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Adresse ajoutée à votre carnet.',
+                'message' => __('customer.address_added'),
                 'data' => ['id' => (string) $address->getKey()],
             ], 201);
         }
@@ -199,7 +199,7 @@ final class CustomerProfileController
             $data,
         );
 
-        return redirect()->route('customer.profile.edit')->with('success', 'Adresse mise à jour.');
+        return redirect()->route('customer.profile.edit')->with('success', __('customer.address_updated'));
     }
 
     public function setPrimaryAddress(Request $request, Address $address): RedirectResponse
@@ -208,7 +208,7 @@ final class CustomerProfileController
         abort_unless($customer instanceof User && $customer->hasRole('customer'), 403);
         $this->addresses->setPrimaryForUser((string) $customer->getKey(), (string) $customer->getKey(), (string) $address->getKey());
 
-        return redirect()->route('customer.profile.edit')->with('success', 'Adresse principale mise à jour.');
+        return redirect()->route('customer.profile.edit')->with('success', __('customer.primary_address_updated'));
     }
 
     public function deleteAddress(Request $request, Address $address): RedirectResponse
@@ -217,7 +217,7 @@ final class CustomerProfileController
         abort_unless($customer instanceof User && $customer->hasRole('customer'), 403);
         $this->addresses->deleteForUser((string) $customer->getKey(), (string) $customer->getKey(), (string) $address->getKey());
 
-        return redirect()->route('customer.profile.edit')->with('success', 'Adresse supprimée de votre carnet.');
+        return redirect()->route('customer.profile.edit')->with('success', __('customer.address_deleted'));
     }
 
     public function requestEmailChange(RequestCustomerEmailChange $request): RedirectResponse
@@ -234,7 +234,7 @@ final class CustomerProfileController
 
         return redirect()
             ->route('customer.profile.edit')
-            ->with('success', 'Un lien de confirmation valable 30 minutes a été envoyé à votre nouvelle adresse e-mail.');
+            ->with('success', __('customer.email_change_sent'));
     }
 
     public function verifyEmailChange(Request $request): RedirectResponse
@@ -245,14 +245,14 @@ final class CustomerProfileController
 
         if (! $verified) {
             return redirect()
-                ->route('customer.login')
+                ->route('customer.login', ['locale' => app()->getLocale()])
                 ->withErrors([
-                    'email' => 'Ce lien de changement d’adresse e-mail est invalide, expiré ou déjà utilisé.',
+                    'email' => __('customer.email_change_invalid'),
                 ]);
         }
 
         return redirect()
             ->route('customer.login')
-            ->with('status', 'Votre adresse e-mail a été modifiée. Toutes vos sessions ont été révoquées ; reconnectez-vous avec votre nouvelle adresse.');
+            ->with('status', __('customer.email_change_success'));
     }
 }
