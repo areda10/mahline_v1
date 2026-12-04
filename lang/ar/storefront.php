@@ -166,5 +166,4 @@ return [
     'checkout_eyebrow' => 'فضاء الزبون',
     'add_new_address' => 'إضافة عنوان جديد',
     'delivery' => 'التوصيل',
-    'per' => 'لكل',
 ];
