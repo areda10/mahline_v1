@@ -1,60 +1,60 @@
 @extends('layouts.customer')
 
-@section('title', 'Mon espace client')
+@section('title', __('customer.dashboard'))
 
 @section('content')
     <section class="card customer-welcome">
         <div>
-            <h1>Bonjour {{ $user->first_name ?: 'et bienvenue' }} 👋</h1>
-            <p>Bienvenue dans votre espace client MAHLINE. Retrouvez vos achats, vos commandes et vos documents au même endroit.</p>
+            <h1>{{ __('customer.dashboard_greeting') }} {{ $user->first_name ?: __('customer.welcome_default') }} 👋</h1>
+            <p>{{ __('customer.dashboard_intro') }}</p>
         </div>
-        <a class="button" href="{{ route('storefront.products.index') }}">Découvrir la boutique</a>
+        <a class="button" href="{{ route('storefront.products.index') }}">{{ __('customer.discover_shop') }}</a>
     </section>
 
     <section class="card">
         <div class="customer-section-title">
             <div>
-                <h2>Mes achats</h2>
-                <p class="muted">Tout ce qu’il faut pour commander et suivre vos achats.</p>
+                <h2>{{ __('customer.my_purchases') }}</h2>
+                <p class="muted">{{ __('customer.purchases_intro') }}</p>
             </div>
         </div>
         <div class="customer-quick-grid">
             <a class="customer-quick-card" href="{{ route('storefront.products.index') }}">
-                <strong>Explorer la boutique</strong>
-                <p>Découvrez les produits et les coopératives.</p>
+                <strong>{{ __('customer.explore_shop') }}</strong>
+                <p>{{ __('customer.explore_shop_desc') }}</p>
             </a>
             <a class="customer-quick-card" href="{{ route('sales.cart.page') }}">
-                <strong>Mon panier</strong>
-                <p>Retrouvez les articles ajoutés avant de commander.</p>
+                <strong>{{ __('customer.my_cart') }}</strong>
+                <p>{{ __('customer.cart_desc') }}</p>
             </a>
             <a class="customer-quick-card" href="{{ route('customer.orders.index') }}">
-                <strong>Mes commandes</strong>
-                <p>Consultez chaque commande et son suivi par coopérative.</p>
+                <strong>{{ __('customer.my_orders') }}</strong>
+                <p>{{ __('customer.orders_desc') }}</p>
             </a>
         </div>
     </section>
 
     <section class="card">
-        <h2>Mes documents</h2>
-        <p class="muted">Consultez les factures et les reçus associés à vos commandes.</p>
+        <h2>{{ __('customer.my_documents') }}</h2>
+        <p class="muted">{{ __('customer.documents_intro') }}</p>
         <div class="actions">
-            <a class="button" href="{{ route('customer.finance.invoices.index') }}">Consulter mes factures</a>
-            <a class="button button-secondary" href="{{ route('customer.finance.receipts.index') }}">Consulter mes reçus</a>
+            <a class="button" href="{{ route('customer.finance.invoices.index') }}">{{ __('customer.view_invoices') }}</a>
+            <a class="button button-secondary" href="{{ route('customer.finance.receipts.index') }}">{{ __('customer.view_receipts') }}</a>
         </div>
     </section>
 
     <section class="card">
-        <h2>Mon compte</h2>
+        <h2>{{ __('customer.my_account') }}</h2>
         <div class="customer-profile-summary">
-            <p><strong>Nom</strong><br>{{ $user->display_name ?: trim($user->first_name.' '.$user->last_name) }}</p>
+            <p><strong>{{ __('customer.full_name') }}</strong><br>{{ $user->display_name ?: trim($user->first_name.' '.$user->last_name) }}</p>
             <p><strong>E-mail</strong><br>{{ $user->email }}</p>
-            <p><strong>Téléphone</strong><br>{{ $user->telephone ?: 'Non renseigné' }}</p>
+            <p><strong>{{ __('customer.phone') }}</strong><br>{{ $user->telephone ?: __('customer.not_provided') }}</p>
         </div>
         <div class="actions">
-            <a class="button button-secondary" href="{{ route('customer.profile.edit') }}">Modifier mes informations et mes adresses</a>
-            <a class="button button-secondary" href="{{ route('customer.security.password.edit') }}">Sécurité du compte</a>
-            <a class="button button-secondary" href="{{ route('customer.security.devices.index') }}">Mes appareils</a>
-            <a class="button button-secondary" href="{{ route('notifications.index') }}">Toutes mes notifications</a>
+            <a class="button button-secondary" href="{{ route('customer.profile.edit') }}">{{ __('customer.edit_profile') }}</a>
+            <a class="button button-secondary" href="{{ route('customer.security.password.edit') }}">{{ __('customer.account_security') }}</a>
+            <a class="button button-secondary" href="{{ route('customer.security.devices.index') }}">{{ __('customer.devices') }}</a>
+            <a class="button button-secondary" href="{{ route('notifications.index') }}">{{ __('customer.all_notifications') }}</a>
         </div>
     </section>
 @endsection
