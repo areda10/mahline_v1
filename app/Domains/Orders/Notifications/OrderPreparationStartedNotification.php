@@ -7,6 +7,7 @@ namespace App\Domains\Orders\Notifications;
 use App\Domains\Orders\Models\CooperativeOrder;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Lang;
 
 final class OrderPreparationStartedNotification extends Notification
 {
@@ -21,10 +22,16 @@ final class OrderPreparationStartedNotification extends Notification
 
     public function toDatabase(object $notifiable): array
     {
+        $locale = $this->recipientLocale($notifiable);
+        $cooperative = (string) ($this->cooperativeOrder->cooperative?->name ?? '');
+
         return [
             'event' => 'order.preparation_started',
-            'title' => 'La préparation de votre sous-commande a commencé',
-            'message' => 'La coopérative '.(string) ($this->cooperativeOrder->cooperative?->name ?? 'concernée').' prépare actuellement votre sous-commande '.$this->cooperativeOrder->reference.'.',
+            'title' => Lang::get('notifications.order_preparation_started_title', [], $locale),
+            'message' => Lang::get('notifications.order_preparation_started_message', [
+                'cooperative' => $cooperative,
+                'reference' => $this->cooperativeOrder->reference,
+            ], $locale),
             'order_id' => (string) $this->cooperativeOrder->order_id,
             'order_reference' => (string) $this->cooperativeOrder->order?->reference,
             'cooperative_order_id' => (string) $this->cooperativeOrder->getKey(),
@@ -32,5 +39,12 @@ final class OrderPreparationStartedNotification extends Notification
             'cooperative_id' => (string) $this->cooperativeOrder->cooperative_id,
             'url' => route('customer.orders.show', $this->cooperativeOrder->order_id, absolute: false).'#cooperative-order-'.$this->cooperativeOrder->getKey(),
         ];
+    }
+
+    private function recipientLocale(object $notifiable): string
+    {
+        $locale = $notifiable->locale ?? config('app.locale', 'fr');
+
+        return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
     }
 }
