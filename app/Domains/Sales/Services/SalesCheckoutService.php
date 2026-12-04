@@ -232,7 +232,7 @@ final class SalesCheckoutService
 
             if ($availability['inactive_cooperative_ids'] !== []) {
                 throw ValidationException::withMessages([
-                    'cooperatives' => ['Une coopérative de votre panier est inactive ou fermée. Retirez manuellement les lignes concernées avant de poursuivre. Votre panier a été conservé.'],
+                    'cooperatives' => ['Une coopérative de votre panier est inactive, fermée ou non autorisée sur la marketplace. Retirez manuellement les lignes concernées avant de poursuivre. Votre panier a été conservé.'],
                 ]);
             }
 
@@ -378,7 +378,7 @@ final class SalesCheckoutService
         foreach ($items as $index => $item) {
             $cooperativeId = (string) $item->cooperative_id;
             $cooperative = $this->cooperatives->findStatus($cooperativeId);
-            if ($cooperative === null || ! $cooperative->isActive || $cooperative->isDeleted) {
+            if ($cooperative === null || ! $cooperative->isActive || $cooperative->isDeleted || ! $cooperative->isMarketplacePublished) {
                 $invalidCooperatives[$cooperativeId] = true;
                 $inactiveCooperatives[$cooperativeId] = true;
 
