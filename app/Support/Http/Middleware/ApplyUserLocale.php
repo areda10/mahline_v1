@@ -28,6 +28,14 @@ final class ApplyUserLocale
             return $next($request);
         }
 
+        $queryLocale = $request->query('locale');
+
+        if (! $request->user() && is_string($queryLocale) && in_array($queryLocale, self::SUPPORTED_LOCALES, true)) {
+            app()->setLocale($queryLocale);
+
+            return $next($request);
+        }
+
         $userLocale = $request->user()?->locale;
         $locale = is_string($userLocale) && in_array($userLocale, self::SUPPORTED_LOCALES, true)
             ? $userLocale
