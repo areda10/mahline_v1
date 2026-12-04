@@ -22,8 +22,10 @@ final class SetStorefrontLocale
 
         if (
             $request->routeIs('storefront.home')
-            && $request->query('view') === 'welcome'
-            && (string) $request->query('status') === '200'
+            && (
+                $request->query('view') === 'welcome'
+                || (string) $request->query('status') === '200'
+            )
         ) {
             $query = $request->query();
             unset($query['view'], $query['status']);
