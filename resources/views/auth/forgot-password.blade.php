@@ -3,11 +3,17 @@
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#f3f7f3;font-family:Arial,sans-serif;color:#20332d"><main style="width:100%;max-width:500px;padding:32px;background:#fff;border:1px solid #dfe9e3;border-radius:18px">
 <h1>{{ __('customer.forgot_title') }}</h1>
     @if (request()->routeIs('customer.password.*'))
-        <nav aria-label="{{ __('customer.language') }}" style="display:flex;gap:10px;margin:12px 0 18px">
-            <a href="{{ route('customer.password.request', array_merge(request()->query(), ['locale'=>'fr'])) }}">FR</a>
-            <a href="{{ route('customer.password.request', array_merge(request()->query(), ['locale'=>'ar'])) }}" lang="ar">العربية</a>
-            <a href="{{ route('customer.password.request', array_merge(request()->query(), ['locale'=>'en'])) }}">EN</a>
-        </nav>
+        @include('layouts.partials.language-select', ['id' => 'password-language', 'labelKey' => 'customer.language', 'options' => [
+            'fr' => route('customer.password.request', ['locale' => 'fr']),
+            'ar' => route('customer.password.request', ['locale' => 'ar']),
+            'en' => route('customer.password.request', ['locale' => 'en']),
+        ]])
+    @else
+        @include('layouts.partials.language-select', ['id' => 'password-language', 'labelKey' => 'customer.language', 'options' => [
+            'fr' => route('password.request', ['locale' => 'fr']),
+            'ar' => route('password.request', ['locale' => 'ar']),
+            'en' => route('password.request', ['locale' => 'en']),
+        ]])
     @endif<p>{{ __('customer.forgot_intro') }}</p>
 @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
 @if($errors->any())<div role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
