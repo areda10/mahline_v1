@@ -196,4 +196,8 @@ return [
     'email_change_sent' => 'A confirmation link valid for 30 minutes was sent to your new email address.',
     'email_change_invalid' => 'This email change link is invalid, expired or has already been used.',
     'email_change_success' => 'Your email address has been changed. All your sessions have been revoked; sign in again with your new address.',
+    'email_already_current' => 'This email address is already associated with your account.',
+    'email_already_used' => 'This email address is already in use.',
+    'email_change_only_verified' => 'Only an active, verified customer account can change its email address.',
+    'current_password_invalid' => 'The current password is incorrect.',
 ];
