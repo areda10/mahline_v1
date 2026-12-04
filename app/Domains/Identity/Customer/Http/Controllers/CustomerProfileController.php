@@ -59,7 +59,7 @@ final class CustomerProfileController
             is_string($returnTo)
             && str_starts_with($returnTo, '/')
             && ! str_starts_with($returnTo, '//')
-            && ! str_contains($returnTo, '\\')
+            && ! str_contains($returnTo, chr(92))
             && ! preg_match('/[\r\n]/', $returnTo)
             && parse_url($returnTo, PHP_URL_HOST) === null
             && parse_url($returnTo, PHP_URL_SCHEME) === null
