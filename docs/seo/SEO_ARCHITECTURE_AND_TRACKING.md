@@ -428,3 +428,46 @@ vendor/bin/pint --test tests/Feature/Support/StorefrontPricingPageTest.php
 ```
 
 Les tests n'ont pas été exécutés à distance ; le lot reste « À tester » jusqu'à confirmation des résultats sous Laragon.
+
+
+## 17. Lots P1/P2 — pages institutionnelles (4 décembre 2026)
+
+**Pages ajoutées sur `feature/Marketplace` :**
+- `/{locale}/a-propos` — présentation et ambition de MAHLINE ;
+- `/{locale}/solution` — système d’information coopératif ;
+- `/{locale}/fonctionnalites` — domaines fonctionnels présentés ;
+- `/{locale}/faq` — réponses aux questions fréquentes ;
+- `/{locale}/partenaires` — possibilités de collaboration, sans prétendre qu'un partenariat est déjà conclu.
+
+Les cinq pages sont disponibles en français, arabe et anglais. Elles utilisent un gabarit commun, des contenus localisés, le sens RTL pour l'arabe, les métadonnées du layout storefront et les routes nommées nécessaires au sélecteur de langue. Les URLs sans préfixe redirigent vers leur version française.
+
+**Précautions de contenu :**
+- La page Partenaires présente des pistes de collaboration ; aucun organisme n'est affiché comme partenaire officiel.
+- Les réponses FAQ décrivent le périmètre V1 connu : marché marocain, interface trilingue, consultation de la boutique sans compte, compte client requis pour commander, paiement à la livraison et frais calculés par coopérative.
+- Les pages ne détaillent pas des quotas ou des fonctions exclusives aux plans START/PRO/BUSINESS, qui restent à définir.
+- Les pages légales ne sont pas encore publiées : elles nécessitent les informations exactes de l'entité juridique, de l'hébergeur des données et des traitements concernés.
+
+| Vérification | État du code | Validation locale |
+|---|---|---|
+| 5 routes localisées | Implémentées | À exécuter |
+| Contenus FR/AR/EN | Implémentés | À exécuter |
+| Gabarit responsive et RTL | Implémenté | À exécuter |
+| Navigation et pied de page | Mis à jour | À exécuter |
+| Tests des routes, metas et directions | Ajoutés | À exécuter |
+| Pages légales | Bloquées par informations juridiques à confirmer | Non commencées |
+
+**Fichiers principaux :**
+- `resources/views/storefront/institutional.blade.php`
+- `resources/views/layouts/storefront.blade.php`
+- `routes/web.php`
+- `lang/fr/storefront.php`, `lang/ar/storefront.php`, `lang/en/storefront.php`
+- `tests/Feature/Support/StorefrontInstitutionalPagesTest.php`
+
+**Commandes locales :**
+```bash
+php artisan optimize:clear
+php artisan test tests/Feature/Support/StorefrontInstitutionalPagesTest.php
+vendor/bin/pint --test tests/Feature/Support/StorefrontInstitutionalPagesTest.php
+```
+
+Les tests n'ont pas été exécutés à distance ; ces pages restent « À tester » jusqu'à validation locale.
