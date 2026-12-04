@@ -28,8 +28,8 @@ final class CustomerOrderCancelledNotification extends Notification implements S
     {
         return [
             'event' => 'order.customer_cancelled',
-            'title' => 'Sous-commande annulée',
-            'message' => 'Votre sous-commande '.$this->cooperativeOrder->reference.' a été annulée. Motif : '.$this->reason,
+            'title' => Lang::get('notifications.order_cancelled_title', [], $this->recipientLocale($notifiable)),
+            'message' => Lang::get('notifications.order_cancelled_message', [\n                'reference' => $this->cooperativeOrder->reference,\n                'reason' => $this->reason,\n            ], $this->recipientLocale($notifiable)),
             'order_id' => (string) $this->cooperativeOrder->order_id,
             'order_reference' => (string) $this->cooperativeOrder->order?->reference,
             'cooperative_order_id' => (string) $this->cooperativeOrder->getKey(),
