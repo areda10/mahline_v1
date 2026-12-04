@@ -1,0 +1,260 @@
+# MAHLINE — Architecture SEO et suivi d’implémentation
+
+**Version :** 1.0  
+**Date :** 4 décembre 2026  
+**Projet :** MAHLINE V1 — Maroc  
+**Branche cible :** `feature/Marketplace`  
+**Domaine principal prévu :** `https://mahline.com` (à acquérir)  
+**Langues V1 :** français (`fr`), arabe (`ar`), anglais (`en`)
+
+> Référentiel de suivi. Les statuts « À auditer » ne signifient pas que la fonctionnalité est absente : ils doivent être confirmés par inspection du dépôt et tests locaux.
+
+## 1. Objectifs
+
+- Positionner MAHLINE comme système d’information intégral des coopératives et marketplace.
+- Référencer les pages publiques utiles au Maroc en français, arabe et anglais.
+- Éviter l’indexation des espaces privés et des parcours transactionnels.
+- Assurer des URLs stables, des métadonnées uniques, des données structurées valides et un sitemap fiable.
+- Ne jamais exposer de données privées ni contourner les règles métier pour améliorer le référencement.
+
+## 2. Principes d’architecture
+
+### 2.1 Séparation des espaces
+
+| Espace | Exemples | Indexation |
+|---|---|---|
+| Institutionnel public | Accueil, solution, fonctionnalités, tarifs, contact | Indexable si contenu utile |
+| Marketplace | Boutique, catégories, produits, coopératives | Selon publication et traduction réelle |
+| Éditorial public | Guides, actualités, dossiers régionaux | Indexable après validation |
+| Authentification client | Connexion, inscription, vérification, récupération | `noindex, nofollow` |
+| Espace client | Dashboard, commandes, profil, factures | Non indexable |
+| Gestion | Root, super-admin, coop-admin, utilisateur, transporteur | Non indexable |
+| Transactionnel | Recherche interne, panier, checkout | Non indexable |
+
+### 2.2 Multilingue
+
+- Les pages publiques utilisent les préfixes `/fr`, `/ar`, `/en`; `/` redirige vers `/fr`.
+- `fr` et `en` utilisent LTR ; `ar` utilise RTL.
+- Chaque locale publiée possède son propre title, description, canonical et liens `hreflang`.
+- Ne jamais déclarer une traduction inexistante : l’interface traduite et le contenu saisi par les coopératives sont deux sujets distincts.
+- Une fiche dont le contenu n’est pas traduit dans une langue ne doit pas être présentée comme traduite dans cette langue.
+
+### 2.3 Indexabilité et sécurité
+
+- Indexer uniquement les pages publiques, accessibles sans authentification et présentant un contenu utile.
+- Exclure les pages privées, les pages de compte, le panier, le checkout et les recherches internes sans valeur SEO.
+- `robots.txt` n’est pas un mécanisme de sécurité : les routes privées restent protégées par authentification et autorisation.
+- Les pages supprimées, inactives ou non publiables ne doivent pas rester dans le sitemap.
+- Les données structurées, métadonnées et balises Open Graph ne doivent jamais contenir d’informations privées.
+
+## 3. Architecture des pages publiques à couvrir
+
+Les chemins ci-dessous sont des cibles fonctionnelles à rapprocher des routes réelles avant développement.
+
+### 3.1 Site institutionnel
+
+| Page cible | Objectif | Priorité | Statut |
+|---|---|---:|---|
+| `/{locale}` — Accueil | Présentation de MAHLINE | P0 | À auditer |
+| `/{locale}/solution` | Système d’information coopératif | P1 | À auditer |
+| `/{locale}/fonctionnalites` | Présentation des modules | P1 | À auditer |
+| `/{locale}/tarifs` | Plans et conditions | P1 | À auditer |
+| `/{locale}/a-propos` | Mission et projet | P2 | À auditer |
+| `/{locale}/contact` | Prise de contact | P1 | À auditer |
+| `/{locale}/partenaires` | Partenariats institutionnels | P2 | À auditer |
+| `/{locale}/faq` | Questions fréquentes | P2 | À auditer |
+
+### 3.2 Marketplace
+
+| Page cible | Objectif | Priorité | Statut |
+|---|---|---:|---|
+| `/{locale}/boutique` | Entrée du catalogue | P0 | À auditer |
+| `/{locale}/boutique/categories` | Index des catégories | P1 | À auditer |
+| `/{locale}/boutique/categories/{slug}` | Landing page catégorie | P0 | À auditer |
+| Fiche produit localisée | Présentation et commande | P0 | À auditer |
+| `/{locale}/cooperatives` | Annuaire public | P0 | À auditer |
+| `/{locale}/cooperatives/{slug}` | Fiche publique coopérative | P0 | À auditer |
+
+**Règles catalogue :**
+- Une fiche produit doit respecter les règles existantes d’activité, publication et visibilité.
+- Une traduction doit exister et être validée avant d’afficher le contenu comme disponible dans cette langue.
+- Les variantes doivent disposer de libellés compréhensibles dans la langue affichée.
+- Les règles SEO ne remplacent jamais les politiques d’accès, le stock ou les règles de publication.
+
+### 3.3 Contenu éditorial à planifier
+
+| Page cible | Objectif | Priorité | Statut |
+|---|---|---:|---|
+| `/{locale}/guides` et `/guides/{slug}` | Ressources utiles | P2 | À planifier |
+| `/{locale}/actualites` et `/actualites/{slug}` | Actualités | P3 | À planifier |
+| `/{locale}/regions/{slug}` | Contenu régional original | P2 | À planifier |
+
+Créer ces pages uniquement si MAHLINE peut fournir un contenu original, utile et maintenu. Éviter les pages automatiques pauvres ou dupliquées.
+
+## 4. Pages à exclure
+
+| Groupe | Exemples | Directive |
+|---|---|---|
+| Auth client | Login, inscription, vérification, reset | `noindex, nofollow` |
+| Client | Dashboard, commandes, profil, adresses, factures | `noindex, nofollow` |
+| Commerce | Panier, checkout, confirmation privée | `noindex, nofollow` |
+| Gestion | Tous les espaces par rôle | `noindex, nofollow` |
+| Technique | Endpoints, paramètres, erreurs, recherche interne | Non indexables selon le cas |
+
+## 5. Lots d’implémentation
+
+| Lot | Périmètre | Livrables | Priorité | Statut |
+|---|---|---|---:|---|
+| A | Socle SEO | Configuration, conventions, composant/helper SEO, valeurs par défaut | P0 | À auditer |
+| B | Métadonnées | Title, description, canonical, robots par type de page | P0 | À auditer |
+| C | Sitemap XML | Génération dynamique, locales disponibles, exclusions privées | P0 | À auditer |
+| D | URLs et slugs | Stabilité, unicité, localisation si nécessaire, redirections | P0 | À auditer |
+| E | Pages coopératives | Annuaire, fiches publiques, règles de publication | P0 | À auditer |
+| F | Catégories | Landing pages utiles, pagination et canonical | P1 | À auditer |
+| G | Données structurées | Schema.org : Organization, Product, BreadcrumbList, Article si applicable | P1 | À auditer |
+| H | SEO multilingue | hreflang, canonical par locale, disponibilité réelle des traductions | P1 | À auditer |
+| I | Partage social | Open Graph et Twitter/X cards | P2 | À auditer |
+| J | Performance | Images, CSS/JS, cache et Core Web Vitals | P1 | À auditer |
+| K | Tests et sécurité SEO | Routes, metas, sitemap, locales, pages privées, JSON-LD | P0 | À auditer |
+
+### Ordre recommandé
+
+1. Audit des routes et fichiers SEO existants.
+2. A — Socle SEO.
+3. B — Métadonnées, canonical et robots.
+4. D — URLs et slugs.
+5. E — Pages coopératives.
+6. F — Catégories.
+7. C — Sitemap XML, alimenté par les pages publiques éligibles.
+8. H — Multilingue et hreflang.
+9. G — Données structurées.
+10. I — Open Graph.
+11. J — Performance.
+12. K — Tests finaux et non-régression.
+
+L’ordre peut être ajusté selon les dépendances réelles, sans affaiblir la sécurité ni les règles métier.
+
+## 6. Exigences par page indexable
+
+Selon le type de page, vérifier :
+
+- Un H1 descriptif et cohérent avec le contenu.
+- Un title et une meta description uniques et localisés.
+- Une URL canonical absolue sur le domaine principal.
+- Un attribut `lang` et une direction `dir` corrects.
+- Des liens `hreflang` uniquement vers les versions réellement disponibles et indexables.
+- Des liens internes crawlables vers les pages parentes et connexes.
+- Des images optimisées avec un texte alternatif pertinent.
+- Des données structurées qui correspondent au contenu visible.
+- Un code HTTP adapté : 200, 301, 404 ou 410 selon le cas.
+
+### Canonical et hreflang
+
+- Chaque version linguistique indexable doit normalement avoir une canonical vers elle-même.
+- Les versions traduites se référencent mutuellement via `hreflang`.
+- Ne pas canonicaliser toutes les langues vers le français.
+- Ne pas référencer une traduction absente, non publiée ou non indexable.
+- Définir explicitement le traitement des filtres, paramètres, tris et paginations.
+
+### Sitemap XML
+
+- Inclure uniquement les URLs publiques, canoniques, indexables et répondant en 200.
+- Inclure uniquement les locales réellement disponibles.
+- Exclure login, pages privées, panier, checkout, recherche interne et URLs redirigées.
+- Répercuter publication, modification de slug, dépublication et suppression.
+- Valider le XML, les URLs absolues et les réponses HTTP.
+
+## 7. Référentiel de tests
+
+| ID | Vérification | Résultat attendu | Statut |
+|---|---|---|---|
+| SEO-001 | Accueil fr/ar/en | Routes, langue et direction correctes | À faire |
+| SEO-002 | Title et description | Présents, uniques et localisés | À faire |
+| SEO-003 | Canonical | Absolue et correcte | À faire |
+| SEO-004 | Hreflang | Locales réellement publiées uniquement | À faire |
+| SEO-005 | Sitemap | XML valide, pages publiques uniquement | À faire |
+| SEO-006 | Pages privées | Non indexables et accès protégé | À faire |
+| SEO-007 | Panier/checkout | Non indexables | À faire |
+| SEO-008 | Produit publié | Fiche accessible et métadonnées cohérentes | À faire |
+| SEO-009 | Produit non publiable | Absent du sitemap et non exposé publiquement | À faire |
+| SEO-010 | Catégories | Canonical et pagination cohérentes | À faire |
+| SEO-011 | Coopératives | Annuaire et fiche conformes à la visibilité | À faire |
+| SEO-012 | Traduction absente | Aucun faux contenu traduit ni hreflang erroné | À faire |
+| SEO-013 | Arabe | lang=ar, RTL cohérent desktop/mobile | À faire |
+| SEO-014 | JSON-LD | Valide et fidèle au contenu visible | À faire |
+| SEO-015 | Open Graph | Métadonnées de partage localisées | À faire |
+| SEO-016 | Slug modifié | Redirection maîtrisée, sans chaîne | À faire |
+| SEO-017 | Sécurité | Aucune donnée privée dans HTML, sitemap ou JSON-LD | À faire |
+| SEO-018 | Performance | Optimisations et mesures documentées | À faire |
+
+## 8. Tableau de suivi opérationnel
+
+Un lot ne passe à « Terminé » qu’après revue du code, tests locaux réussis et documentation mise à jour.
+
+| Lot | Audit code | Développement | Tests locaux | Documentation | Statut global |
+|---|---|---|---|---|---|
+| A — Socle SEO | À faire | À faire | À faire | À faire | À auditer |
+| B — Metas/canonical/robots | À faire | À faire | À faire | À faire | À auditer |
+| C — Sitemap XML | À faire | À faire | À faire | À faire | À auditer |
+| D — Slugs/URLs | À faire | À faire | À faire | À faire | À auditer |
+| E — Pages coopératives | À faire | À faire | À faire | À faire | À auditer |
+| F — Catégories | À faire | À faire | À faire | À faire | À auditer |
+| G — Schema.org | À faire | À faire | À faire | À faire | À auditer |
+| H — Multilingue/hreflang | À faire | À faire | À faire | À faire | À auditer |
+| I — Open Graph | À faire | À faire | À faire | À faire | À auditer |
+| J — Performance | À faire | À faire | À faire | À faire | À auditer |
+| K — Tests finaux | À faire | À faire | À faire | À faire | À auditer |
+
+**Légende :**
+- **À auditer** : conformité non vérifiée.
+- **À faire** : absence confirmée après audit.
+- **En cours** : développement commencé.
+- **À tester** : code développé, validation locale en attente.
+- **Bloqué** : dépendance ou décision manquante, documentée.
+- **Terminé** : code revu, tests locaux réussis et documentation mise à jour.
+- **Non applicable** : décision justifiée et consignée.
+
+## 9. Procédure pour chaque lot
+
+1. Inspecter routes, contrôleurs, modèles, vues, middlewares et tests.
+2. Classer chaque élément : conforme, incomplet, absent ou à risque.
+3. Présenter le constat et les fichiers concernés avant toute modification structurante.
+4. Implémenter le périmètre validé sans modifier les permissions ni les règles métier.
+5. Ajouter ou adapter les tests PHPUnit.
+6. Fournir les commandes de validation locale sous Laragon.
+7. Attendre les résultats locaux et corriger les échecs.
+8. Mettre à jour ce référentiel et le journal.
+9. Commiter sur `feature/Marketplace`. Aucun merge dans `main` sans demande explicite.
+
+### Commandes de contrôle
+
+```bash
+git branch --show-current
+git status --short
+php artisan route:list
+php artisan test
+vendor/bin/pint --test
+```
+
+Exécuter ensuite les tests ciblés sur les fichiers concernés. Ne pas utiliser `migrate:fresh` sur la base locale.
+
+## 10. Journal des décisions et interventions
+
+| Date | Lot | Décision / intervention | Commit | Résultat tests locaux |
+|---|---|---|---|---|
+| 2026-12-04 | Référentiel | Architecture et tableau de suivi SEO créés | À renseigner | Non exécutés |
+
+## 11. Points à confirmer pendant l’audit initial
+
+- Inventaire réel des routes publiques localisées.
+- Structure des slugs produits et catégories.
+- Existence et règles de publication des fiches publiques coopératives.
+- Existence et génération du sitemap XML.
+- Gestion actuelle de canonical, robots, hreflang et Open Graph.
+- Présence et validité des données structurées.
+- Traitement des filtres, recherches, paginations et paramètres.
+- État du SEO technique et des performances.
+- Disponibilité effective des traductions dans les trois langues.
+- Configuration du domaine principal après acquisition de `mahline.com`.
+
+**Prochaine étape :** auditer les routes et fichiers SEO du dépôt, renseigner les statuts réels, puis développer les lots manquants dans l’ordre convenu.
