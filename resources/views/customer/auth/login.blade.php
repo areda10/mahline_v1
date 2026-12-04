@@ -24,11 +24,11 @@
 <main>
     <div class="brand">
         <a href="{{ route('storefront.home', ['locale' => app()->getLocale()]) }}">MAHLINE.</a>
-        <nav class="languages" aria-label="{{ __('customer.language') }}">
-            <a href="{{ route('customer.login', ['locale' => 'fr']) }}" lang="fr">FR</a>
-            <a href="{{ route('customer.login', ['locale' => 'ar']) }}" lang="ar" dir="rtl">العربية</a>
-            <a href="{{ route('customer.login', ['locale' => 'en']) }}" lang="en">EN</a>
-        </nav>
+        @include('layouts.partials.language-select', ['id' => 'customer-auth-language', 'labelKey' => 'customer.language', 'options' => [
+            'fr' => route('customer.login', ['locale' => 'fr']),
+            'ar' => route('customer.login', ['locale' => 'ar']),
+            'en' => route('customer.login', ['locale' => 'en']),
+        ]])
     </div>
     <h1>{{ __('customer.login_title') }}</h1>
     <p>{{ __('customer.login_intro') }}</p>
