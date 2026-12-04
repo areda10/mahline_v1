@@ -44,4 +44,5 @@ return [
     'central_admin_footer' => 'MAHLINE — Central administration',
     'cooperative_admin_footer' => 'MAHLINE — Cooperative management',
     'language_updated' => 'Your interface language has been updated.',
+    'language' => 'Language',
 ];
