@@ -29,6 +29,47 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $this->get('/en')->assertOk()->assertSee('<html lang="en" dir="ltr">', false);
     }
 
+    public function test_storefront_homepage_removes_the_known_debug_query_parameters(): void
+    {
+        $this->get('/fr?view=welcome&status=200')
+            ->assertStatus(301)
+            ->assertRedirect(url('/fr'));
+
+        $this->get('/ar?view=welcome&status=200')
+            ->assertStatus(301)
+            ->assertRedirect(url('/ar'));
+    }
+
+    public function test_public_language_selector_is_a_dropdown_and_does_not_propagate_debug_parameters(): void
+    {
+        $response = $this->get('/fr')->assertOk();
+
+        $response->assertSee('id="storefront-language"', false);
+        $response->assertSee('Français');
+        $response->assertSee('العربية');
+        $response->assertSee('English');
+        $response->assertDontSee('view=welcome', false);
+        $response->assertDontSee('status=200', false);
+    }
+
+    public function test_customer_authentication_pages_use_the_language_dropdown(): void
+    {
+        foreach ([
+            '/fr/customer/login',
+            '/ar/customer/register',
+            '/en/customer/password/forgot',
+            '/fr/customer/verification/notice',
+            '/fr/customer/password/reset?token=test-token&email=client%40example.test',
+        ] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('class="mahline-language-select"', false)
+                ->assertSee('Français')
+                ->assertSee('العربية')
+                ->assertSee('English');
+        }
+    }
+
     public function test_homepage_publishes_localized_seo_metadata_and_social_cards(): void
     {
         $expectations = [
