@@ -1,6 +1,6 @@
 @extends('layouts.customer')
 
-@section('title', 'Commande '.$order->reference)
+@section('title', __('customer.order_prefix').' '.$order->reference)
 
 @push('styles')
     <style>
@@ -36,20 +36,20 @@
     <section class="card">
         <div class="order-heading">
             <div>
-                <p><a href="{{ route('customer.orders.index') }}">← Mes commandes</a></p>
-                <h1>Commande {{ $order->reference }}</h1>
-                <p class="muted">Passée le {{ optional($order->placed_at ?? $order->created_at)->format('d/m/Y à H:i') }}</p>
+                <p><a href="{{ route('customer.orders.index') }}">← {{ __('customer.back_orders') }}</a></p>
+                <h1>{{ __('customer.order_prefix') }} {{ $order->reference }}</h1>
+                <p class="muted">{{ __('customer.placed_on') }} {{ ($order->placed_at ?? $order->created_at)->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</p>
             </div>
             <span class="status-pill">{{ $statusLabels[$order->status->value] ?? $order->status->value }}</span>
         </div>
         <div class="total-row">
-            <span>Sous-total des articles</span><strong>{{ mahline_money($order->items_subtotal, $order->currency) }}</strong>
+            <span>{{ __('customer.items_subtotal') }}</span><strong>{{ mahline_money($order->items_subtotal, $order->currency) }}</strong>
         </div>
         <div class="total-row">
-            <span>Livraison</span><strong>{{ mahline_money($order->delivery_total, $order->currency) }}</strong>
+            <span>{{ __('storefront.delivery') }}</span><strong>{{ mahline_money($order->delivery_total, $order->currency) }}</strong>
         </div>
         <div class="total-row">
-            <span>Total de la commande</span><strong>{{ mahline_money($order->grand_total, $order->currency) }}</strong>
+            <span>{{ __('customer.order_total') }}</span><strong>{{ mahline_money($order->grand_total, $order->currency) }}</strong>
         </div>
     </section>
 
@@ -57,22 +57,22 @@
         <section class="card suborder" id="cooperative-order-{{ $suborder->getKey() }}" tabindex="-1" aria-label="Sous-commande {{ $suborder->reference }}">
             <div class="suborder-head">
                 <div>
-                    <h2>{{ $suborder->cooperative?->name ?? 'Coopérative' }}</h2>
-                    <p class="muted">Sous-commande de cette coopérative</p>
+                    <h2>{{ $suborder->cooperative?->name ?? __('customer.cooperative') }}</h2>
+                    <p class="muted">{{ __('customer.suborder') }}</p>
                     <p class="muted">Référence : <strong>{{ $suborder->reference }}</strong></p>
                 </div>
                 <span class="status-pill">{{ $statusLabels[$suborder->status->value] ?? $suborder->status->value }}</span>
             </div>
-            <h3>Articles</h3>
+            <h3>{{ __('customer.items') }}</h3>
             @foreach ($suborder->items as $item)
                 <div class="item-row">
                     <div>
-                        <strong>{{ $item->product_snapshot['name'] ?? $item->product_snapshot['product_name'] ?? 'Article' }}</strong>
+                        <strong>{{ $item->product_snapshot['name'] ?? $item->product_snapshot['product_name'] ?? __('customer.item') }}</strong>
                         @if (!empty($item->product_snapshot['variant_label']))
                             <div class="muted">{{ $item->product_snapshot['variant_label'] }}</div>
                         @endif
-                        <div class="muted">{{ number_format((float) $item->quantity, 0, ',', ' ') }} {{ $item->product_snapshot['unit_label'] ?? $item->unit }}</div>
-                        <div class="muted">État : {{ $statusLabels[$item->status->value] ?? $item->status->value }}</div>
+                        <div class="muted">{{ mahline_number($item->quantity) }} {{ $item->product_snapshot['unit_label'] ?? $item->unit }}</div>
+                        <div class="muted">{{ __('customer.state') }} : {{ $statusLabels[$item->status->value] ?? $item->status->value }}</div>
                     </div>
                     <strong>{{ mahline_money($item->line_total, $order->currency) }}</strong>
                 </div>
@@ -85,23 +85,23 @@
             @if ($suborder->status->value === 'awaiting_cooperative')
                 <form method="POST" action="{{ route('customer.orders.cooperative-orders.cancel', [$order, $suborder]) }}" class="mt-3">
                     @csrf
-                    <label for="cancel-reason-{{ $suborder->getKey() }}">Motif de l'annulation</label>
+                    <label for="cancel-reason-{{ $suborder->getKey() }}">{{ __('customer.cancel_reason') }}</label>
                     <textarea id="cancel-reason-{{ $suborder->getKey() }}" name="reason" required minlength="3" maxlength="2000" rows="3"></textarea>
                     @error('reason')
                         <p role="alert">{{ $message }}</p>
                     @enderror
-                    <button type="submit" onclick="return confirm('Confirmer l’annulation de cette sous-commande ?')">Annuler cette sous-commande</button>
+                    <button type="submit" onclick="return confirm(@json(__('customer.confirm_cancel')))">Annuler cette sous-commande</button>
                 </form>
-                <p class="muted">L'annulation client est possible uniquement avant la décision de la coopérative.</p>
+                <p class="muted">{{ __('customer.cancel_only_pending') }}</p>
             @endif
 
             @php
                 $progressSteps = [
-                    ['status' => 'confirmed', 'label' => 'Validée', 'icon' => '✓'],
-                    ['status' => 'preparing', 'label' => 'En préparation', 'icon' => '⚙'],
-                    ['status' => 'ready_for_shipment', 'label' => 'Prête à être expédiée', 'icon' => '□'],
-                    ['status' => 'shipped', 'label' => 'Expédiée', 'icon' => '↗'],
-                    ['status' => 'delivered', 'label' => 'Livrée', 'icon' => '✓'],
+                    ['status' => 'confirmed', 'label' => __('customer.statuses.confirmed'), 'icon' => '✓'],
+                    ['status' => 'preparing', 'label' => __('customer.statuses.preparing'), 'icon' => '⚙'],
+                    ['status' => 'ready_for_shipment', 'label' => __('customer.statuses.ready_for_shipment'), 'icon' => '□'],
+                    ['status' => 'shipped', 'label' => __('customer.statuses.shipped'), 'icon' => '↗'],
+                    ['status' => 'delivered', 'label' => __('customer.statuses.delivered'), 'icon' => '✓'],
                 ];
                 $progressIndexes = [
                     'confirmed' => 0,
@@ -115,7 +115,7 @@
                 $isProgressException = in_array($suborder->status->value, ['refused', 'expired', 'returned', 'cancelled'], true);
             @endphp
 
-            <div class="order-progress" role="region" aria-label="Progression de la sous-commande" tabindex="0">
+            <div class="order-progress" role="region" aria-label="{{ __('customer.progress') }}" tabindex="0">
                 @if ($isProgressException)
                     <p class="order-progress-exception">
                         {{ $statusLabels[$suborder->status->value] ?? $suborder->status->value }}
@@ -124,7 +124,7 @@
                         @endif
                     </p>
                 @else
-                    <ol class="order-progress-track" aria-label="Étapes de livraison">
+                    <ol class="order-progress-track" aria-label="{{ __('customer.delivery_steps') }}">
                         @foreach ($progressSteps as $stepIndex => $step)
                             @php
                                 $stepEvent = $progressHistory->get($step['status']);
@@ -135,15 +135,15 @@
                                 <span class="order-progress-icon" aria-hidden="true">{{ $isStepComplete ? '✓' : $step['icon'] }}</span>
                                 <span class="order-progress-label">{{ $step['label'] }}</span>
                                 @if ($stepEvent?->occurred_at)
-                                    <time class="order-progress-date" datetime="{{ $stepEvent->occurred_at->toIso8601String() }}">{{ $stepEvent->occurred_at->format('d/m/Y H:i') }}</time>
+                                    <time class="order-progress-date" datetime="{{ $stepEvent->occurred_at->toIso8601String() }}">{{ $stepEvent->occurred_at->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</time>
                                 @endif
                             </li>
                         @endforeach
                     </ol>
                     @if ($currentProgressIndex >= 0)
-                        <p class="order-progress-current">Étape actuelle : {{ $progressSteps[$currentProgressIndex]['label'] }}</p>
+                        <p class="order-progress-current">{{ __('customer.current_step') }} : {{ $progressSteps[$currentProgressIndex]['label'] }}</p>
                     @else
-                        <p class="muted">En attente de validation par la coopérative.</p>
+                        <p class="muted">{{ __('customer.awaiting_validation') }}</p>
                     @endif
                 @endif
             </div>
@@ -154,7 +154,7 @@
 
     @if (is_array($order->delivery_address_snapshot))
         <section class="card">
-            <h2>Adresse de livraison enregistrée</h2>
+            <h2>{{ __('customer.shipping_address') }}</h2>
             @php
                 $addressSnapshot = $order->delivery_address_snapshot;
                 $addressLines = collect([
@@ -162,8 +162,8 @@
                         $addressSnapshot['number'] ?? null,
                         $addressSnapshot['street'] ?? null,
                     ], fn ($value) => $value !== null && trim((string) $value) !== ''))),
-                    filled($addressSnapshot['floor'] ?? null) ? 'Étage : '.$addressSnapshot['floor'] : null,
-                    filled($addressSnapshot['postal_code'] ?? null) ? 'Code postal : '.$addressSnapshot['postal_code'] : null,
+                    filled($addressSnapshot['floor'] ?? null) ? __('customer.floor_label').' : '.$addressSnapshot['floor'] : null,
+                    filled($addressSnapshot['postal_code'] ?? null) ? __('customer.postal_label').' : '.$addressSnapshot['postal_code'] : null,
                     $addressSnapshot['city'] ?? null,
                     $addressSnapshot['region'] ?? null,
                     $addressSnapshot['country_name'] ?? null,
