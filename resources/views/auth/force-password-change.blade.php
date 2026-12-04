@@ -11,7 +11,7 @@
 <main class="auth-shell">
     <section class="auth-form-panel">
         <div style="display:flex;justify-content:flex-end;margin-bottom:16px">
-            @include('layouts.partials.language-select', ['id' => 'forced-password-language', 'labelKey' => 'navigation.language', 'action' => route('preferences.locale.update')])
+            @include('layouts.partials.language-select', ['id' => 'forced-password-language', 'labelKey' => 'navigation.language', 'preferenceAction' => route('preferences.locale.update')])
         </div>
         <h1>{{ __('identity.force_password_title') }}</h1>
         <p>{{ __('identity.force_password_intro') }}</p>
