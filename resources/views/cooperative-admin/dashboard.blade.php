@@ -1,71 +1,71 @@
 @extends('layouts.admin')
 
-@section('title', 'Tableau de bord — Administrateur de coopérative')
+@section('title', __('dashboard.cooperative_title'))
 
 @section('content')
     <div class="page-header">
         <div>
-            <h1>Bienvenue dans votre espace coopérative</h1>
-            <p class="muted">Pilotez les activités de votre coopérative et suivez les opérations qui relèvent de votre périmètre.</p>
+            <h1>{{ __('dashboard.cooperative_welcome') }}</h1>
+            <p class="muted">{{ __('dashboard.cooperative_intro') }}</p>
         </div>
     </div>
 
     <section class="card workspace-actions" aria-labelledby="workspace-actions-heading">
-        <h2 id="workspace-actions-heading">Accès rapides</h2>
-        <p class="muted">Retrouvez les tâches de gestion les plus courantes.</p>
+        <h2 id="workspace-actions-heading">{{ __('dashboard.quick_access') }}</h2>
+        <p class="muted">{{ __('dashboard.management_tasks') }}</p>
         <div class="actions">
-            <a class="button" href="{{ route('backoffice.orders.cooperative.index') }}">Traiter les commandes</a>
-            <a class="button button-secondary" href="{{ route('backoffice.cooperatives.index') }}">Ma coopérative</a>
-            <a class="button button-secondary" href="{{ route('backoffice.users.index') }}">Consulter les utilisateurs</a>
-            <a class="button button-secondary" href="{{ route('backoffice.inventory.index') }}">Gérer le stock</a>
+            <a class="button" href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('dashboard.process_orders') }}</a>
+            <a class="button button-secondary" href="{{ route('backoffice.cooperatives.index') }}">{{ __('dashboard.my_coop') }}</a>
+            <a class="button button-secondary" href="{{ route('backoffice.users.index') }}">{{ __('dashboard.consult_users') }}</a>
+            <a class="button button-secondary" href="{{ route('backoffice.inventory.index') }}">{{ __('dashboard.manage_stock') }}</a>
             @can('finance.invoices.view')
                 <a class="button button-secondary" href="{{ route('backoffice.finance.invoices.index') }}">Factures</a>
             @endcan
         </div>
-        <p class="muted workspace-note">La création et l’invitation de comptes restent réservées aux rôles autorisés par les règles d’accès MAHLINE.</p>
+        <p class="muted workspace-note">{{ __('dashboard.access_policy_note') }}</p>
     </section>
 
     <section class="dashboard-grid" aria-label="Indicateurs de votre périmètre">
         <article class="card dashboard-card">
-            <span class="muted">{{ $cooperativeTotal === 1 ? 'Ma coopérative' : 'Coopératives accessibles' }}</span>
+            <span class="muted">{{ $cooperativeTotal === 1 ? __('dashboard.my_coop') : __('dashboard.accessible_coops') }}</span>
             <strong>{{ $cooperativeTotal }}</strong>
         </article>
         <article class="card dashboard-card">
-            <span class="muted">Utilisateurs</span>
+            <span class="muted">{{ __('navigation.users') }}</span>
             <strong>{{ $userTotal }}</strong>
-            <small>Adresses e-mail à vérifier : {{ $unverifiedUsers }}</small>
+            <small>{{ __('dashboard.unverified_emails') }} : {{ $unverifiedUsers }}</small>
         </article>
         <article class="card dashboard-card">
-            <span class="muted">Catalogues</span>
+            <span class="muted">{{ __('dashboard.catalogues') }}</span>
             <strong>{{ $catalogTotal }}</strong>
-            <small>Actifs : {{ $activeCatalogTotal }}</small>
+            <small>{{ __('dashboard.active') }} : {{ $activeCatalogTotal }}</small>
         </article>
         <article class="card dashboard-card">
-            <span class="muted">Produits</span>
+            <span class="muted">{{ __('dashboard.products') }}</span>
             <strong>{{ $productTotal }}</strong>
             <small>Actifs : {{ $activeProductTotal }}</small>
         </article>
         <article class="card dashboard-card">
-            <span class="muted">Catégories disponibles</span>
+            <span class="muted">{{ __('dashboard.categories_available') }}</span>
             <strong>{{ $categoryTotal }}</strong>
-            <small>Actives : {{ $activeCategoryTotal }}</small>
+            <small>{{ __('dashboard.active_categories') }} : {{ $activeCategoryTotal }}</small>
         </article>
     </section>
 
     <section class="card">
-        <h2>{{ $cooperativeTotal === 1 ? 'Ma coopérative' : 'Mes coopératives accessibles' }}</h2>
+        <h2>{{ $cooperativeTotal === 1 ? __('dashboard.my_coop') : __('dashboard.my_accessible_coops') }}</h2>
         @if($cooperatives->isEmpty())
-            <p class="empty">Aucune coopérative n'est actuellement associée à votre compte. Contactez un administrateur habilité pour vérifier votre affectation.</p>
+            <p class="empty">{{ __('dashboard.no_coops_associated') }}</p>
         @else
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Coopérative</th><th>Statut</th><th>Accès</th></tr></thead>
+                    <thead><tr><th>{{ __('dashboard.cooperative') }}</th><th>{{ __('dashboard.status') }}</th><th>{{ __('dashboard.access') }}</th></tr></thead>
                     <tbody>
                         @foreach($cooperatives as $cooperative)
                             <tr>
                                 <td>{{ $cooperative->name }}</td>
                                 <td><span class="badge">{{ $cooperative->status->value }}</span></td>
-                                <td><a href="{{ route('backoffice.cooperatives.show', $cooperative) }}">Ouvrir la fiche</a></td>
+                                <td><a href="{{ route('backoffice.cooperatives.show', $cooperative) }}">{{ __('dashboard.open_profile') }}</a></td>
                             </tr>
                         @endforeach
                     </tbody>
