@@ -101,4 +101,5 @@ return [
     'no_orders_intro' => 'Your orders will appear here after your first purchase.',
     'search_reference' => 'Search by order reference',
     'filter_status' => 'Filter by status',
+    'language_updated' => 'Your interface language has been updated.',
 ];
