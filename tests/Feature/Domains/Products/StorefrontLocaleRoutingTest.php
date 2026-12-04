@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Products;
 
+use App\Support\Http\Middleware\ApplyUserLocale;
+use Illuminate\Http\Request;
 use Tests\TestCase;
 
 final class StorefrontLocaleRoutingTest extends TestCase
@@ -85,6 +87,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $this->get('/en/customer/orders')->assertNotFound();
         $this->get('/fr/customer/profile')->assertNotFound();
     }
+
     public function test_core_translation_dictionaries_have_matching_validation_keys(): void
     {
         $french = require lang_path('fr/validation.php');
@@ -136,5 +139,4 @@ final class StorefrontLocaleRoutingTest extends TestCase
 
         $this->assertSame(config('app.locale'), app()->getLocale());
     }
-
 }
