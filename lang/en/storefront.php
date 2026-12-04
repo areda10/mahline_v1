@@ -158,4 +158,13 @@ return [
     'customer_login' => 'Customer sign in',
     'login_to_checkout' => 'Sign in to place an order',
     'view_orders' => 'View my orders',
+    'loading_cart' => 'Loading your cart…',
+    'articles' => 'Items',
+    'indicative_subtotal' => 'Estimated subtotal',
+    'cart_checkout' => 'Checkout cart',
+    'continue_shopping' => 'Continue shopping',
+    'checkout_eyebrow' => 'Customer area',
+    'add_new_address' => 'Add a new address',
+    'delivery' => 'Delivery',
+    'per' => 'Per',
 ];
