@@ -39,7 +39,7 @@ return [
     'lte' => ['numeric' => 'Le champ :attribute doit être inférieur ou égal à :value.', 'string' => 'Le champ :attribute ne peut pas dépasser :value caractères.'],
     'max' => ['numeric' => 'Le champ :attribute ne peut pas dépasser :max.', 'file' => 'Le fichier :attribute ne peut pas dépasser :max kilo-octets.', 'string' => 'Le champ :attribute ne peut pas dépasser :max caractères.', 'array' => 'Le champ :attribute ne peut pas contenir plus de :max éléments.'],
     'mimes' => 'Le champ :attribute doit être un fichier de type :values.',
-    ' mimetypes' => 'Le champ :attribute doit être un fichier de type :values.',
+    'mimetypes' => 'Le champ :attribute doit être un fichier de type :values.',
     'min' => ['numeric' => 'Le champ :attribute doit être au moins égal à :min.', 'file' => 'Le fichier :attribute doit peser au moins :min kilo-octets.', 'string' => 'Le champ :attribute doit contenir au moins :min caractères.', 'array' => 'Le champ :attribute doit contenir au moins :min éléments.'],
     'not_in' => 'La valeur sélectionnée pour :attribute est invalide.',
     'not_regex' => 'Le format du champ :attribute est invalide.',
