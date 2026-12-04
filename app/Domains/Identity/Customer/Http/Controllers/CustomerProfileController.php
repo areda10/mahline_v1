@@ -52,9 +52,22 @@ final class CustomerProfileController
         $customer->forceFill(['locale' => $data['locale']])->save();
         app()->setLocale($data['locale']);
 
-        return redirect()
-            ->route('customer.dashboard')
-            ->with('success', __('customer.language_updated'));
+        $message = __('customer.language_updated');
+        $returnTo = $request->input('return_to');
+
+        if (
+            is_string($returnTo)
+            && str_starts_with($returnTo, '/')
+            && ! str_starts_with($returnTo, '//')
+            && ! str_contains($returnTo, '\\')
+            && ! preg_match('/[\r\n]/', $returnTo)
+            && parse_url($returnTo, PHP_URL_HOST) === null
+            && parse_url($returnTo, PHP_URL_SCHEME) === null
+        ) {
+            return redirect()->to($returnTo)->with('success', $message);
+        }
+
+        return redirect()->route('customer.dashboard')->with('success', $message);
     }
 
     public function edit(Request $request): View
