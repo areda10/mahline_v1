@@ -102,10 +102,11 @@ final class CooperativeControllerTest extends TestCase
     public function test_unpublishing_is_audited_and_status_deactivation_revokes_approval(): void
     {
         $root = $this->actor('super_admin_root', ['cooperatives.view', 'cooperatives.update']);
-        $cooperative = Cooperative::factory()->active()->create([
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperative->forceFill([
             'marketplace_published_at' => now(),
             'marketplace_published_by' => $root->getKey(),
-        ]);
+        ])->save();
 
         $this->actingAs($root)
             ->patch(route('root.backoffice.cooperative-publications.unpublish', $cooperative))
