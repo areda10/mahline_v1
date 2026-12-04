@@ -23,11 +23,14 @@
     @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
         <link rel="canonical" href="{{ url()->current() }}">
         @php($seoRoute = request()->route()->getName())
+        @php($seoRouteParameters = request()->route()->parameters())
+        {{-- Route::view() stores its view name as a default parameter; it must never leak into public URLs. --}}
+        @php(unset($seoRouteParameters['view'], $seoRouteParameters['data']))
         @php($seoQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : [])
         @foreach (['fr' => 'fr-MA', 'ar' => 'ar-MA', 'en' => 'en-MA'] as $seoLocale => $hreflang)
-            <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ route($seoRoute, array_merge(request()->route()->parameters(), $seoQuery, ['locale' => $seoLocale])) }}">
+            <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ route($seoRoute, array_merge($seoRouteParameters, $seoQuery, ['locale' => $seoLocale])) }}">
         @endforeach
-        <link rel="alternate" hreflang="x-default" href="{{ route($seoRoute, array_merge(request()->route()->parameters(), $seoQuery, ['locale' => 'fr'])) }}">
+        <link rel="alternate" hreflang="x-default" href="{{ route($seoRoute, array_merge($seoRouteParameters, $seoQuery, ['locale' => 'fr'])) }}">
     @endunless
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
