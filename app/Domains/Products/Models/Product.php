@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Products\Models;
 
+use App\Support\Concerns\HasLocalizedContent;
 use App\Core\Foundation\Models\BaseModel;
 use App\Domains\Catalog\Models\Catalog;
 use App\Domains\Categories\Models\Category;
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 final class Product extends BaseModel
 {
     use HasFactory;
+    use HasLocalizedContent;
     use SoftDeletes;
 
     protected $table = 'products';
@@ -36,6 +38,7 @@ final class Product extends BaseModel
         'currency',
         'unit_id',
         'is_active',
+        'translations',
     ];
 
     protected static function newFactory(): ProductFactory
@@ -47,6 +50,7 @@ final class Product extends BaseModel
     {
         return [
             'is_active' => 'boolean',
+            'translations' => 'array',
             'price' => 'decimal:2',
             'deleted_at' => 'datetime',
         ];
