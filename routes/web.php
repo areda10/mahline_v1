@@ -416,8 +416,10 @@ Route::prefix('root/back-office')
         Route::get('cooperative-publications', [CooperativeMarketplacePublicationController::class, 'index'])
             ->name('cooperative-publications.index');
         Route::patch('cooperative-publications/{cooperative}/publish', [CooperativeMarketplacePublicationController::class, 'publish'])
+            ->whereUlid('cooperative')
             ->name('cooperative-publications.publish');
         Route::patch('cooperative-publications/{cooperative}/unpublish', [CooperativeMarketplacePublicationController::class, 'unpublish'])
+            ->whereUlid('cooperative')
             ->name('cooperative-publications.unpublish');
         Route::get('cod-receipts', [RootOperationsController::class, 'codReceipts'])->name('cod-receipts.index');
 
