@@ -206,7 +206,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
 
         try {
             app()->setLocale('ar');
-            $validator = \\Illuminate\\Support\\Facades\\Validator::make([], ['email' => ['required']]);
+            $validator = \Illuminate\\Support\\Facades\\Validator::make([], ['email' => ['required']]);
 
             $this->assertStringContainsString('مطلوب', $validator->errors()->first('email'));
         } finally {
