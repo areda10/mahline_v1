@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domains\Identity\SuperAdminRoot\Http\Controllers;
 
-use DomainException;
 use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Cooperatives\Services\CooperativeMarketplacePublicationService;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -48,11 +48,11 @@ final class CooperativeMarketplacePublicationController
             $this->publication->publish((string) $request->user()->getKey(), $model);
         } catch (DomainException $exception) {
             return redirect()->route('root.backoffice.cooperative-publications.index')
-                ->with('error', $exception->getMessage());
+                ->with('error', __('cooperative_publications.active_required'));
         }
 
         return redirect()->route('root.backoffice.cooperative-publications.index')
-            ->with('success', 'La coopérative est maintenant autorisée à apparaître sur la marketplace.');
+            ->with('success', __('cooperative_publications.published_success'));
     }
 
     public function unpublish(Request $request, string $cooperative): RedirectResponse
@@ -62,6 +62,6 @@ final class CooperativeMarketplacePublicationController
         $this->publication->unpublish((string) $request->user()->getKey(), $model);
 
         return redirect()->route('root.backoffice.cooperative-publications.index')
-            ->with('success', 'La coopérative a été retirée de la marketplace.');
+            ->with('success', __('cooperative_publications.unpublished_success'));
     }
 }
