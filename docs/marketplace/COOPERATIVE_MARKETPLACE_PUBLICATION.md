@@ -1,0 +1,71 @@
+# Approbation Root de la visibilité des coopératives sur la marketplace
+
+## Décision métier
+
+Une coopérative n'est jamais publiée automatiquement. Le statut `active` est une condition préalable, pas une autorisation de visibilité. Seul un compte authentifié et autorisé portant le rôle `super_admin_root` peut publier ou retirer une coopérative.
+
+Lorsqu'une coopérative passe à `inactive`, `suspended` ou `archived`, ou lorsqu'elle est supprimée, l'approbation est révoquée. Une réactivation ultérieure ne restaure pas automatiquement la visibilité : le Root doit approuver à nouveau.
+
+## Données
+
+Migration : `2026_12_04_180000_add_marketplace_publication_to_cooperatives.php`
+
+- `marketplace_published_at` : date/heure de l'approbation, nullable.
+- `marketplace_published_by` : ULID de l'utilisateur Root approbateur, nullable, FK vers `users` avec `nullOnDelete`.
+- L'absence de date signifie « non publiée ».
+
+## Interface et routes
+
+- Page : `/root/back-office/cooperative-publications`
+- Route GET : `root.backoffice.cooperative-publications.index`
+- Route PATCH publication : `root.backoffice.cooperative-publications.publish`
+- Route PATCH retrait : `root.backoffice.cooperative-publications.unpublish`
+- Entrée de navigation : groupe « Management » de l'espace Root.
+
+Les routes sont imbriquées dans le groupe `auth`, `EnsureActiveAuthenticationSession` et `role:super_admin_root`. Le contrôleur et le service réappliquent également le contrôle Root. Le service verrouille la coopérative pendant la transaction, refuse la publication si son statut n'est pas actif, rend les actions répétées idempotentes et écrit l'événement d'audit dans la même transaction.
+
+## Audit métier
+
+- `cooperatives.marketplace_published`
+- `cooperatives.marketplace_unpublished`
+
+Les événements enregistrent l'acteur, la coopérative, les anciennes/nouvelles métadonnées et le motif lorsqu'un retrait est automatique après changement de statut ou suppression.
+
+## Périmètre public contrôlé
+
+| Surface | Contrôle appliqué |
+|---|---|
+| `/fr/boutique`, `/ar/boutique`, `/en/boutique` | Produits actifs de coopératives actives et approuvées uniquement |
+| Filtres coopératives | Coopératives actives et approuvées uniquement |
+| Filtres catégories | Catégories globales ou catégories de coopératives actives et approuvées |
+| Fiche produit directe `/{locale}/boutique/produits/{product}` | 404 si la coopérative n'est pas active/approuvée |
+| Produits associés | Même règle que la fiche produit |
+| Liens localisés/canonical/hreflang | Ne peuvent être rendus pour une fiche produit que si la requête produit a passé le contrôle de publication |
+
+Aucune page publique autonome de profil de coopérative ni route sitemap dédiée n'a été ajoutée dans cette tranche. Si ces surfaces sont introduites, elles devront réutiliser le même prédicat de publication et exclure les coopératives non approuvées.
+
+## Tests ajoutés
+
+- Page Root de publication accessible et affichant les coopératives.
+- Publication Root d'une coopérative active et traçabilité.
+- Refus d'accès à `super_admin`.
+- Refus de publier une coopérative inactive.
+- Retrait manuel audité.
+- Révocation automatique à la désactivation.
+- Boutique et fiche produit directes masquant une coopérative non approuvée.
+
+## Contrôles locaux à effectuer
+
+Après récupération de `feature/Marketplace` :
+
+```bash
+php artisan migrate
+php artisan test tests/Feature/Domains/Cooperatives/Http/Controllers/CooperativeControllerTest.php
+php artisan test tests/Feature/Domains/Products/ProductStorefrontTest.php
+vendor/bin/pint --test
+php artisan route:list --name=cooperative-publications
+```
+
+Puis vérifier manuellement avec un compte `super_admin_root` : publication d'une coopérative active, visibilité de ses produits dans les trois langues, accès direct à une fiche produit, retrait de publication, puis désactivation/réactivation. Une coopérative réactivée doit rester masquée jusqu'à une nouvelle approbation.
+
+**État :** implémentation committée sur `feature/Marketplace`. Les commandes de validation restent à exécuter dans l'environnement local MAHLINE ; aucun résultat de test local n'est présumé.
