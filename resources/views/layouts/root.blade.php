@@ -241,7 +241,7 @@
                     <div class="root-nav-menu">
                         <a href="{{ route('root.backoffice.categories.index') }}">{{ __('navigation.global_categories') }}</a>
                         <a href="{{ route('root.backoffice.cooperatives.index') }}">Coopératives</a>
-                        <a href="{{ route('root.backoffice.cooperative-publications.index') }}">Publications des coopératives</a>
+                        <a href="{{ route('root.backoffice.cooperative-publications.index') }}">{{ __('navigation.cooperative_publications') }}</a>
                         <a href="{{ route('root.backoffice.users.index') }}">Utilisateurs</a>
                     </div>
                 </details>
