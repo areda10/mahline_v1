@@ -216,7 +216,7 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->getJson(route('sales.cart.checkout.preview'))
+            ->getJson(route('sales.cart.checkout.preview', ['locale' => 'fr']))
             ->assertOk()
             ->assertJsonPath('data.available_cooperative_ids.0', (string) $product->cooperative_id)
             ->assertJsonPath('data.unavailable_cooperative_ids', []);
@@ -235,7 +235,7 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $response = $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->postJson(route('sales.cart.checkout.confirm'), [
+            ->postJson(route('sales.cart.checkout.confirm', ['locale' => 'fr']), [
                 'delivery_address_id' => (string) $address->getKey(),
                 'idempotency_key' => 'http-checkout-partial-stock-0001',
             ])
@@ -271,7 +271,7 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->getJson(route('sales.cart.checkout.preview'))
+            ->getJson(route('sales.cart.checkout.preview', ['locale' => 'fr']))
             ->assertOk()
             ->assertJsonPath('data.checkout_allowed', true)
             ->assertJsonPath('data.available_cooperative_ids.0', (string) $availableCooperative->getKey())
@@ -291,14 +291,14 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->getJson(route('sales.cart.checkout.preview'))
+            ->getJson(route('sales.cart.checkout.preview', ['locale' => 'fr']))
             ->assertOk();
 
         $product->forceFill(['price' => '15.00'])->save();
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->postJson(route('sales.cart.checkout.confirm'), [
+            ->postJson(route('sales.cart.checkout.confirm', ['locale' => 'fr']), [
                 'delivery_address_id' => (string) $address->getKey(),
                 'idempotency_key' => 'http-price-increase-recheck-0001',
             ])
@@ -324,14 +324,14 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->getJson(route('sales.cart.checkout.preview'))
+            ->getJson(route('sales.cart.checkout.preview', ['locale' => 'fr']))
             ->assertOk();
 
         $product->forceFill(['price' => '10.00'])->save();
 
         $response = $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->postJson(route('sales.cart.checkout.confirm'), [
+            ->postJson(route('sales.cart.checkout.confirm', ['locale' => 'fr']), [
                 'delivery_address_id' => (string) $address->getKey(),
                 'idempotency_key' => 'http-price-decrease-recheck-0001',
             ])
@@ -377,7 +377,7 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->getJson(route('sales.cart.checkout.preview'))
+            ->getJson(route('sales.cart.checkout.preview', ['locale' => 'fr']))
             ->assertOk();
 
         $product->forceFill(['is_active' => false])->save();
@@ -385,7 +385,7 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->postJson(route('sales.cart.checkout.confirm'), [
+            ->postJson(route('sales.cart.checkout.confirm', ['locale' => 'fr']), [
                 'delivery_address_id' => (string) $address->getKey(),
                 'idempotency_key' => 'http-product-variant-status-0001',
             ])
@@ -450,7 +450,7 @@ final class SalesCheckoutServiceTest extends TestCase
             $this->withoutExceptionHandling()
                 ->actingAs($customer)
                 ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-                ->postJson(route('sales.cart.checkout.confirm'), [
+                ->postJson(route('sales.cart.checkout.confirm', ['locale' => 'fr']), [
                     'delivery_address_id' => (string) $address->getKey(),
                     'idempotency_key' => 'http-checkout-transaction-failure-01',
                 ]);
