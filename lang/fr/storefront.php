@@ -73,7 +73,7 @@ return [
     'choose' => 'Choisissez vos variantes',
     'choose_desc' => 'Consultez les prix, unités et options disponibles.',
     'compose' => 'Composez votre panier',
-    'compose_desc' => 'Ajoutez vos articles avant de vous connecter pour commander.'
+    'compose_desc' => 'Ajoutez vos articles avant de vous connecter pour commander.',
     'no_variants' => 'Ce produit possède des variantes, mais aucune n’est actuellement disponible.',
     'quantity' => 'Quantité',
     'buy_now' => 'Commander directement',
