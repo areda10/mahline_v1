@@ -47,6 +47,7 @@ final class CustomerProfileController
 
         $data = $request->validate([
             'locale' => ['required', 'string', 'in:fr,ar,en'],
+            'return_to' => ['sometimes', 'nullable', 'string', 'max:2048'],
         ]);
 
         $customer->forceFill(['locale' => $data['locale']])->save();
