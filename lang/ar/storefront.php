@@ -141,7 +141,6 @@ return [
     'reference' => 'المرجع:',
     'some_items_left' => 'بقيت بعض المنتجات في سلتك لأن مخزون التعاونيات المعنية غير كافٍ.',
     'generic_error' => 'حدث خطأ.',
-    'product' => 'المنتج',
     'cooperative_unavailable' => 'التعاونية غير متاحة: أزل هذا العنصر لطلب بقية المنتجات.',
     'product_deleted' => 'تم حذف المنتج.',
     'product_unavailable' => 'المنتج غير متاح.',
