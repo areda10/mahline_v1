@@ -32,3 +32,30 @@ if (! function_exists('mahline_money')) {
         return ($formatted === false ? number_format($number, 2, '.', ',') : $formatted).' '.strtoupper($currency);
     }
 }
+
+
+if (! function_exists('mahline_number')) {
+    function mahline_number(mixed $value, int $decimals = 0): string
+    {
+        $locale = (string) app()->getLocale();
+        $number = (float) $value;
+
+        if (class_exists(\\NumberFormatter::class)) {
+            $formatter = new \\NumberFormatter(match ($locale) {
+                'ar' => 'ar_MA',
+                'en' => 'en_MA',
+                default => 'fr_MA',
+            }, \\NumberFormatter::DECIMAL);
+            $formatter->setAttribute(\\NumberFormatter::MIN_FRACTION_DIGITS, max(0, $decimals));
+            $formatter->setAttribute(\\NumberFormatter::MAX_FRACTION_DIGITS, max(0, $decimals));
+            $formatted = $formatter->format($number);
+        } else {
+            $formatted = match ($locale) {
+                'fr' => number_format($number, max(0, $decimals), ',', "\\u{202F}"),
+                default => number_format($number, max(0, $decimals), '.', ','),
+            };
+        }
+
+        return $formatted === false ? number_format($number, max(0, $decimals), '.', ',') : $formatted;
+    }
+}
