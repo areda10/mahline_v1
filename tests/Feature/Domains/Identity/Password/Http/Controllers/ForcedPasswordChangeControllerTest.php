@@ -87,6 +87,35 @@ final class ForcedPasswordChangeControllerTest extends TestCase
         $this->assertFalse($user->must_change_password);
     }
 
+    public function test_user_can_change_locale_while_forced_password_change_is_required(): void
+    {
+        $user = $this->actor('user', [
+            'password' => 'MahlineMahline',
+            'must_change_password' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('password.force-change.edit'))
+            ->assertOk()
+            ->assertViewIs('identity.password.change')
+            ->assertSee('id="internal-locale"', false)
+            ->assertSee('name="return_to"', false);
+
+        $this->actingAs($user)
+            ->patch(route('preferences.locale.update'), [
+                'locale' => 'ar',
+                'return_to' => '/password/change-required',
+            ])
+            ->assertRedirect(url('/password/change-required'));
+
+        $this->assertSame('ar', $user->fresh()->locale);
+
+        $this->actingAs($user)
+            ->get(route('password.force-change.edit'))
+            ->assertOk()
+            ->assertSee('<html lang="ar" dir="rtl">', false);
+    }
+
     public function test_forced_password_change_preserves_current_session_and_revokes_other_sessions_and_api_tokens(): void
     {
         $user = $this->actor('user', [
