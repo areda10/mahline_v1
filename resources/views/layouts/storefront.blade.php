@@ -4,9 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @php($seoTitle = trim($__env->yieldContent('title', __('storefront.shop'))))
+    @php($seoDescription = trim($__env->yieldContent('meta_description', __('storefront.store_desc'))))
     @if (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))<meta name="robots" content="noindex,nofollow">@endif
-    <title>@yield('title', __('storefront.shop')) — MAHLINE</title>
-    <meta name="description" content="@yield('meta_description', __('storefront.store_desc'))">
+    <title>{{ $seoTitle }} — MAHLINE</title>
+    <meta name="description" content="{{ $seoDescription }}">
+    @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="MAHLINE">
+        <meta property="og:title" content="{{ $seoTitle }} — MAHLINE">
+        <meta property="og:description" content="{{ $seoDescription }}">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:locale" content="{{ ['fr' => 'fr_MA', 'ar' => 'ar_MA', 'en' => 'en_US'][app()->getLocale()] ?? 'fr_MA' }}">
+        <meta name="twitter:card" content="summary">
+        <meta name="twitter:title" content="{{ $seoTitle }} — MAHLINE">
+        <meta name="twitter:description" content="{{ $seoDescription }}">
+    @endunless
     @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
         <link rel="canonical" href="{{ url()->current() }}">
         @php($seoRoute = request()->route()->getName())
