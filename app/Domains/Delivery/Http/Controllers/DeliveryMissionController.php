@@ -25,9 +25,9 @@ final class DeliveryMissionController
         $reconciliation->synchronize($carrier);
 
         $statusLabels = [
-            'awaiting_pickup' => 'À traiter',
-            'picking' => 'En cours de livraison',
-            'delivered' => 'Déjà livrées',
+            'awaiting_pickup' => __('delivery.status.awaiting_pickup'),
+            'picking' => __('delivery.status.picking'),
+            'delivered' => __('delivery.status.delivered'),
         ];
         $status = (string) $request->query('status', 'awaiting_pickup');
         if (! array_key_exists($status, $statusLabels)) {
