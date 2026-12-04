@@ -10,7 +10,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root{--shop-green:#173f35;--shop-green-dark:#102f28;--shop-gold:#c9a66b;--shop-bg:#f7f8f5;--shop-ink:#202923;--shop-muted:#718078;--shop-line:#e4e9e4}
-        body.shop-page{margin:0;background:var(--shop-bg);color:var(--shop-ink);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.55}
+        body.shop-page{margin:0;background:var(--shop-bg);color:var(--shop-ink);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.55;direction:inherit;text-align:start}
         .shop-topbar{background:var(--shop-green);color:#fff}
         .shop-nav{max-width:1240px;margin:auto;padding:15px 24px;display:flex;align-items:center;justify-content:space-between;gap:22px}
         .shop-brand{font-size:23px;font-weight:800;letter-spacing:2px;color:#fff;text-decoration:none}
@@ -42,7 +42,7 @@
         @media(max-width:900px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:760px){.shop-product-detail{grid-template-columns:1fr!important}}
         @media(max-width:600px){.shop-nav{padding:13px 16px;align-items:flex-start;flex-direction:column;gap:12px}.shop-links{gap:13px}.shop-main{padding:24px 15px 45px}.shop-grid{grid-template-columns:1fr 1fr;gap:10px}.shop-product-body{padding:11px}.shop-product-image,.shop-placeholder{aspect-ratio:1/1}}
-        @media(max-width:380px){.shop-grid{grid-template-columns:1fr}}
+        @media(max-width:380px){.shop-grid{grid-template-columns:1fr}}\n        html[dir="rtl"] .shop-page{direction:rtl;text-align:start}\n        html[dir="rtl"] .shop-label{text-align:start}\n        html[dir="rtl"] .shop-input{text-align:start}\n        html[dir="rtl"] .shop-nav{direction:rtl}\n        html[dir="rtl"] .shop-links{direction:rtl}
     </style>
     <style>
 
