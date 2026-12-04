@@ -1,6 +1,6 @@
 @extends('layouts.customer')
 
-@section('title', 'Reçu '.$receipt->number)
+@section('title', __('finance.payment_receipt').' '.$receipt->number)
 
 @section('content')
 <style>
@@ -31,31 +31,31 @@
 
 <div class="receipt-header">
     <div>
-        <h1>Reçu de paiement</h1>
-        <p class="muted" style="margin:0">Justificatif de l'encaissement effectué à la livraison</p>
+        <h1>{{ __('finance.payment_receipt') }}</h1>
+        <p class="muted" style="margin:0">{{ __('finance.receipt_proof') }}</p>
     </div>
-    <span class="receipt-type">{{ $receipt->receipt_type === 'final' ? 'Reçu final consolidé' : 'Reçu partiel de livraison' }}</span>
+    <span class="receipt-type">{{ $receipt->receipt_type === 'final' ? __('finance.final_receipt') : __('finance.partial_receipt') }}</span>
 </div>
 
 <section class="card">
-    <h2 class="receipt-card-title">Récapitulatif du reçu</h2>
+    <h2 class="receipt-card-title">{{ __('finance.receipt_summary') }}</h2>
     <div class="table-wrap">
         <table class="receipt-summary">
             <tbody>
                 <tr>
-                    <th scope="row">N° du reçu</th>
+                    <th scope="row">{{ __('finance.receipt_number') }}</th>
                     <td class="receipt-ref">{{ $receipt->number }}</td>
                 </tr>
                 <tr>
-                    <th scope="row">Commande</th>
+                    <th scope="row">{{ __('finance.order') }}</th>
                     <td>{{ $receipt->snapshot['order_reference'] ?? '—' }}</td>
                 </tr>
                 <tr>
-                    <th scope="row">Date d'émission</th>
-                    <td>{{ $receipt->issued_at?->format('d/m/Y à H:i') ?? '—' }}</td>
+                    <th scope="row">{{ __('finance.issued_date') }}</th>
+                    <td>{{ $receipt->issued_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</td>
                 </tr>
                 <tr class="receipt-total">
-                    <th scope="row">Total encaissé</th>
+                    <th scope="row">{{ __('finance.total_collected') }}</th>
                     <td>{{ mahline_money($receipt->amount, $receipt->currency) }}</td>
                 </tr>
             </tbody>
@@ -64,17 +64,17 @@
 </section>
 
 <section class="card">
-    <h2 class="receipt-card-title">Détail des montants par sous-commande</h2>
+    <h2 class="receipt-card-title">{{ __('finance.suborder_breakdown') }}</h2>
     <div class="table-wrap">
         <table class="receipt-breakdown">
             <thead>
                 <tr>
-                    <th scope="col">Sous-commande</th>
-                    <th scope="col">Articles</th>
-                    <th scope="col" class="amount">Montant articles</th>
-                    <th scope="col" class="amount">Livraison</th>
-                    <th scope="col" class="amount">Total dû</th>
-                    <th scope="col" class="amount">Montant encaissé</th>
+                    <th scope="col">{{ __('finance.suborder') }}</th>
+                    <th scope="col">{{ __('finance.items') }}</th>
+                    <th scope="col" class="amount">{{ __('finance.items_amount') }}</th>
+                    <th scope="col" class="amount">{{ __('finance.delivery') }}</th>
+                    <th scope="col" class="amount">{{ __('finance.total_due') }}</th>
+                    <th scope="col" class="amount">{{ __('finance.amount_collected') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -84,23 +84,23 @@
                         <td>
                             <ul class="receipt-items">
                                 @foreach(($allocation->snapshot['items'] ?? []) as $item)
-                                    <li>{{ $item['name'] ?? 'Article' }} — {{ $item['quantity'] ?? '' }} {{ $item['unit'] ?? '' }}</li>
+                                    <li>{{ $item['name'] ?? __('finance.item') }} — {{ $item['quantity'] ?? '' }} {{ $item['unit'] ?? '' }}</li>
                                 @endforeach
                             </ul>
                         </td>
-                        <td class="amount">{{ number_format((float) ($allocation->snapshot['items_subtotal'] ?? 0), 2, ',', ' ') }} {{ $receipt->currency }}</td>
-                        <td class="amount">{{ number_format((float) ($allocation->snapshot['delivery_fee'] ?? 0), 2, ',', ' ') }} {{ $receipt->currency }}</td>
-                        <td class="amount">{{ number_format((float) ($allocation->snapshot['grand_total'] ?? $allocation->amount), 2, ',', ' ') }} {{ $receipt->currency }}</td>
-                        <td class="amount"><strong>{{ number_format((float) $allocation->amount, 2, ',', ' ') }} {{ $receipt->currency }}</strong></td>
+                        <td class="amount">{{ mahline_number($allocation->snapshot['items_subtotal'] ?? 0, 2) }} {{ $receipt->currency }}</td>
+                        <td class="amount">{{ mahline_number($allocation->snapshot['delivery_fee'] ?? 0, 2) }} {{ $receipt->currency }}</td>
+                        <td class="amount">{{ mahline_number($allocation->snapshot['grand_total'] ?? $allocation->amount, 2) }} {{ $receipt->currency }}</td>
+                        <td class="amount"><strong>{{ mahline_number($allocation->amount, 2) }} {{ $receipt->currency }}</strong></td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="muted">Aucune ventilation disponible pour ce reçu.</td>
+                        <td colspan="6" class="muted">{{ __('finance.no_breakdown') }}</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
-    <p class="muted" style="margin:12px 0 0;font-size:13px">Sur téléphone, faites défiler le tableau horizontalement pour consulter toutes les colonnes.</p>
+    <p class="muted" style="margin:12px 0 0;font-size:13px">{{ __('finance.scroll_table') }}</p>
 </section>
 @endsection
