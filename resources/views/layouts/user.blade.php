@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,6 +19,10 @@
         .user-nav a{color:#edf7f2;padding:9px 11px;border-radius:8px;font-size:14px}
         .user-nav a:hover,.user-nav a[aria-current=page]{background:rgba(255,255,255,.13);text-decoration:none}
         .user-account{display:flex;align-items:center;gap:10px;margin-left:auto}
+        .user-account select{max-width:100px;min-height:38px;padding:6px 9px;background:#153d34;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:7px}
+        html[dir=rtl] body{direction:rtl;text-align:start}
+        html[dir=rtl] .role-menu-dropdown{left:auto;right:0}
+        html[dir=rtl] .role-menu-group>summary:after{margin-left:0;margin-right:8px}
         .user-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#e4eee8;color:#153d34;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
         .user-profile{display:inline-flex;align-items:center;gap:8px;color:#fff}
         .user-logout{border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:9px 12px;background:transparent;color:#fff;font:inherit;cursor:pointer;min-height:40px}
@@ -89,15 +93,15 @@
 <header class="user-topbar"><div class="user-topbar-inner role-header">
     <a class="user-brand role-header-brand" href="{{ route('user.dashboard') }}">MAHLINE</a>
     @php($currentUser = auth()->user())
-    <div class="user-account role-header-actions">@include('notifications._bell')<form method="POST" action="{{ route('authentication.logout') }}">@csrf<button class="user-logout role-logout" type="submit">Déconnexion</button></form></div>
-    <nav class="user-nav role-menu" aria-label="Espace collaborateur"><a class="role-menu-home" href="{{ route('user.dashboard') }}">Tableau de bord</a><details class="role-menu-group"><summary>Activité</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.orders.cooperative.index') }}">Commandes à préparer</a><a href="{{ route('backoffice.inventory.index') }}">Disponibilité du stock</a></div></details><details class="role-menu-group"><summary>Mon compte</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">Mon profil</a><a href="{{ route('security.password.edit') }}">Sécurité</a></div></details></nav>
+    <div class="user-account role-header-actions"><form method="POST" action="{{ route('preferences.locale.update') }}">@csrf @method('PATCH')<label class="sr-only" for="internal-locale">{{ __('navigation.language') }}</label><select id="internal-locale" name="locale" onchange="this.form.submit()" aria-label="{{ __('navigation.language') }}"><option value="fr" @selected(app()->getLocale() === 'fr')>FR</option><option value="ar" @selected(app()->getLocale() === 'ar')>العربية</option><option value="en" @selected(app()->getLocale() === 'en')>EN</option></select></form>@include('notifications._bell')<form method="POST" action="{{ route('authentication.logout') }}">@csrf<button class="user-logout role-logout" type="submit">{{ __('navigation.logout') }}</button></form></div>
+    <nav class="user-nav role-menu" aria-label="{{ __('navigation.staff_space') }}"><a class="role-menu-home" href="{{ route('user.dashboard') }}">{{ __('navigation.dashboard') }}</a><details class="role-menu-group"><summary>{{ __('navigation.staff_activity') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.preparation_orders') }}</a><a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.stock') }}</a></div></details><details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">{{ __('navigation.staff_profile') }}</a><a href="{{ route('security.password.edit') }}">{{ __('navigation.carrier_security') }}</a></div></details></nav>
 </div></header>
 <main class="user-main">
     @if(session('success'))<div class="alert alert-success" role="status">{{ session('success') }}</div>@endif
     @if(session('error'))<div class="alert alert-error" role="alert">{{ session('error') }}</div>@endif
     @yield('content')
 </main>
-<footer class="footer">MAHLINE — Espace collaborateur</footer>
+<footer class="footer">{{ __('navigation.staff_footer') }}</footer>
 </div>
 @include('identity.security.session-warning')
 @stack('scripts')
