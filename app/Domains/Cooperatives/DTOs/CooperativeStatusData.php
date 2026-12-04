@@ -11,5 +11,6 @@ final readonly class CooperativeStatusData
         public string $status,
         public bool $isActive,
         public bool $isDeleted,
+        public bool $isMarketplacePublished = true,
     ) {}
 }
