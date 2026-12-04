@@ -38,6 +38,14 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $this->get('/ar?view=welcome&status=200')
             ->assertStatus(301)
             ->assertRedirect(url('/ar'));
+
+        $this->get('/en?status=200')
+            ->assertStatus(301)
+            ->assertRedirect(url('/en'));
+
+        $this->get('/fr?view=welcome')
+            ->assertStatus(301)
+            ->assertRedirect(url('/fr'));
     }
 
     public function test_public_language_selector_is_a_dropdown_and_does_not_propagate_debug_parameters(): void
