@@ -255,16 +255,15 @@ final class SalesCartController
         ]);
 
         $directCartId = $data['direct_cart_id'] ?? null;
-        $directToken = null;
+        $directCustomerId = null;
         if ($directCartId !== null) {
-            $directToken = $request->session()->get('sales.direct_checkouts.'.$directCartId);
-            abort_unless(is_string($directToken), 404);
+            $directCustomerId = (string) $user->getKey();
             $cartId = $directCartId;
         } else {
             $cartId = (string) $this->resolveCart($request)->getKey();
         }
 
-        if ($directToken !== null) {
+        if ($directCustomerId !== null) {
             $this->carts->refresh($cartId);
         }
 
@@ -286,8 +285,6 @@ final class SalesCartController
             ], 422);
         }
 
-        // Keep the opaque direct-cart token in the customer session so a retried
-        // confirmation can replay the idempotent result after a lost response.
 
         return response()->json(['data' => $result]);
     }
