@@ -70,6 +70,39 @@ final class StorefrontLocaleRoutingTest extends TestCase
         }
     }
 
+    public function test_guest_password_pages_accept_a_supported_locale_query_without_changing_route_paths(): void
+    {
+        $this->get('/password/forgot?locale=ar')
+            ->assertOk()
+            ->assertSee('<html lang="ar" dir="rtl">', false)
+            ->assertSee('class="mahline-language-select"', false);
+
+        $this->get('/password/reset?token=reset-token&email=client%40example.test&locale=en')
+            ->assertOk()
+            ->assertSee('<html lang="en" dir="ltr">', false)
+            ->assertSee('class="mahline-language-select"', false)
+            ->assertSee('reset-token');
+    }
+
+    public function test_storefront_language_selector_preserves_only_boutique_filters(): void
+    {
+        $this->get('/fr/boutique?q=artisanat&status=200&view=diagnostic')
+            ->assertOk()
+            ->assertSee('q=artisanat', false)
+            ->assertDontSee('status=200', false)
+            ->assertDontSee('view=diagnostic', false);
+    }
+
+    public function test_identity_translation_dictionaries_have_matching_keys(): void
+    {
+        $french = require lang_path('fr/identity.php');
+        $arabic = require lang_path('ar/identity.php');
+        $english = require lang_path('en/identity.php');
+
+        $this->assertSame(array_keys($french), array_keys($arabic));
+        $this->assertSame(array_keys($french), array_keys($english));
+    }
+
     public function test_homepage_publishes_localized_seo_metadata_and_social_cards(): void
     {
         $expectations = [
