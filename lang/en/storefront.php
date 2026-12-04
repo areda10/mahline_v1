@@ -73,7 +73,7 @@ return [
     'choose' => 'Choose your options',
     'choose_desc' => 'Review available prices, units and options.',
     'compose' => 'Build your cart',
-    'compose_desc' => 'Add items before signing in to place an order.'
+    'compose_desc' => 'Add items before signing in to place an order.',
     'no_variants' => 'This product has options, but none are currently available.',
     'quantity' => 'Quantity',
     'buy_now' => 'Order directly',
