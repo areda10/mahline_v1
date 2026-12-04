@@ -17,6 +17,7 @@ use Database\Factories\CooperativeFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -36,7 +37,12 @@ final class Cooperative extends BaseModel
 
     protected function casts(): array
     {
-        return ['status' => CooperativeStatus::class, 'deleted_at' => 'datetime', 'translations' => 'array'];
+        return [
+            'status' => CooperativeStatus::class,
+            'deleted_at' => 'datetime',
+            'translations' => 'array',
+            'marketplace_published_at' => 'datetime',
+        ];
     }
 
     protected static function newFactory(): Factory
@@ -60,6 +66,11 @@ final class Cooperative extends BaseModel
         }
 
         return $query->whereRaw('1 = 0');
+    }
+
+    public function publisher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'marketplace_published_by');
     }
 
     public function products(): HasMany
