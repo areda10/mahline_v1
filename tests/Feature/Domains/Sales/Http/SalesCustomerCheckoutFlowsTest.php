@@ -130,10 +130,49 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
             'status' => 'active',
         ]);
 
-        $this->actingAs($customer)
-            ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
-            ->get(route('sales.cart.checkout.direct', ['locale' => 'fr', 'cartId' => $directCartId]))
-            ->assertOk()
+        $response = $this->actingAs($customer)
+            ->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        $directCart->refresh();
+
+fwrite(STDERR, "\nDIRECT CART DEBUG:\n");
+fwrite(STDERR, json_encode([
+    'id' => $directCart->getKey(),
+    'customer_id' => $directCart->customer_id,
+    'direct_checkout_customer_id' => $directCart->direct_checkout_customer_id,
+    'expected_customer_id' => (string) $customer->getKey(),
+    'merged_into_cart_id' => $directCart->merged_into_cart_id,
+    'expires_at' => $directCart->expires_at?->toDateTimeString(),
+    'is_expired' => $directCart->expires_at !== null
+        && $directCart->expires_at->isPast(),
+], JSON_PRETTY_PRINT)."\n");
+
+$url = route('sales.cart.checkout.direct', [
+    'locale' => 'fr',
+    'cartId' => $directCartId,
+]);
+
+try {
+    $matchedRoute = app('router')->getRoutes()->match(
+        \Illuminate\Http\Request::create($url, 'GET')
+    );
+
+    fwrite(STDERR, "\nMATCHED ROUTE: ".$matchedRoute->getName()."\n");
+} catch (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e) {
+    fwrite(STDERR, "\nROUTE NOT MATCHED\n");
+}
+            $response->get(route('sales.cart.checkout.direct', [
+                'locale' => 'fr',
+                'cartId' => $directCartId,
+            ]));
+
+        fwrite(STDERR, "\nDIRECT CHECKOUT STATUS: ".$response->status()."\n");
+        fwrite(STDERR, "DIRECT CHECKOUT URL: ".route('sales.cart.checkout.direct', [
+            'locale' => 'fr',
+            'cartId' => $directCartId,
+        ])."\n");
+        fwrite(STDERR, "DIRECT CHECKOUT BODY:\n".substr($response->getContent(), 0, 5000)."\n");
+
+        $response->assertOk()
             ->assertViewIs('storefront.checkout')
             ->assertViewHas('directCartId', $directCartId);
 
