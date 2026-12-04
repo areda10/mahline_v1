@@ -18,6 +18,7 @@ final class LocalePreferenceController
 
         $data = $request->validate([
             'locale' => ['required', 'string', 'in:fr,ar,en'],
+            'return_to' => ['sometimes', 'nullable', 'string', 'max:2048'],
         ]);
 
         $user->forceFill(['locale' => $data['locale']])->save();
