@@ -471,3 +471,19 @@ vendor/bin/pint --test tests/Feature/Support/StorefrontInstitutionalPagesTest.ph
 ```
 
 Les tests n'ont pas été exécutés à distance ; ces pages restent « À tester » jusqu'à validation locale.
+
+
+## Contrôle de publication des coopératives — décembre 2026
+
+La visibilité Marketplace est désormais conditionnée par une approbation explicite de `super_admin_root`. Le statut `active` est nécessaire mais ne suffit pas.
+
+- Métadonnées : `cooperatives.marketplace_published_at` et `cooperatives.marketplace_published_by`.
+- Interface Root : `/root/back-office/cooperative-publications` (route `root.backoffice.cooperative-publications.index`).
+- Actions protégées : `PATCH /root/back-office/cooperative-publications/{cooperative}/publish` et `PATCH /root/back-office/cooperative-publications/{cooperative}/unpublish`.
+- Événements d'audit : `cooperatives.marketplace_published` et `cooperatives.marketplace_unpublished`.
+- La boutique filtrée (`/{locale}/boutique`) et la fiche produit (`/{locale}/boutique/produits/{product}`) exigent une coopérative active ET approuvée.
+- Les filtres de coopératives et catégories liées à une coopérative n'exposent que les coopératives approuvées.
+- Une désactivation, suspension, archivage ou suppression révoque l'approbation. Une réactivation ultérieure exige donc une nouvelle approbation Root.
+- Les données privées et historiques sont conservées ; retirer la publication ne supprime ni coopérative, ni produit, ni commande.
+
+État de validation : code intégré sur `feature/Marketplace`, tests ajoutés mais à exécuter localement. Ne pas considérer cette fonctionnalité comme validée en production avant migration, tests ciblés et audit SEO de déploiement.
