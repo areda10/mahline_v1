@@ -40,6 +40,8 @@ Les événements enregistrent l'acteur, la coopérative, les anciennes/nouvelles
 | Filtres catégories | Catégories globales ou catégories de coopératives actives et approuvées |
 | Fiche produit directe `/{locale}/boutique/produits/{product}` | 404 si la coopérative n'est pas active/approuvée |
 | Produits associés | Même règle que la fiche produit |
+| Ajout au panier et panier existant | Le service Sales refuse l'ajout et marque les lignes existantes indisponibles après retrait de publication |
+| Checkout classique et direct | La vérification serveur refuse la confirmation si la coopérative n'est plus approuvée ; une requête directe ne contourne pas la règle |
 | Liens localisés/canonical/hreflang | Ne peuvent être rendus pour une fiche produit que si la requête produit a passé le contrôle de publication |
 
 Aucune page publique autonome de profil de coopérative ni route sitemap dédiée n'a été ajoutée dans cette tranche. Si ces surfaces sont introduites, elles devront réutiliser le même prédicat de publication et exclure les coopératives non approuvées.
@@ -53,6 +55,8 @@ Aucune page publique autonome de profil de coopérative ni route sitemap dédié
 - Retrait manuel audité.
 - Révocation automatique à la désactivation.
 - Boutique et fiche produit directes masquant une coopérative non approuvée.
+- Ajout au panier et confirmation checkout refusés après retrait de publication.
+- Les paniers déjà ouverts conservent leur historique, mais leurs lignes deviennent indisponibles.
 
 ## Contrôles locaux à effectuer
 
@@ -62,8 +66,12 @@ Après récupération de `feature/Marketplace` :
 php artisan migrate
 php artisan test tests/Feature/Domains/Cooperatives/Http/Controllers/CooperativeControllerTest.php
 php artisan test tests/Feature/Domains/Products/ProductStorefrontTest.php
+php artisan test tests/Feature/Domains/Sales/Services/SalesCartServiceTest.php
+php artisan test tests/Feature/Domains/Sales/Services/SalesCheckoutServiceTest.php
+php artisan test tests/Feature/Domains/Sales/Http/SalesCustomerCheckoutFlowsTest.php
 vendor/bin/pint --test
 php artisan route:list --name=cooperative-publications
+php artisan route:list --name=sales.cart
 ```
 
 Puis vérifier manuellement avec un compte `super_admin_root` : publication d'une coopérative active, visibilité de ses produits dans les trois langues, accès direct à une fiche produit, retrait de publication, puis désactivation/réactivation. Une coopérative réactivée doit rester masquée jusqu'à une nouvelle approbation.
