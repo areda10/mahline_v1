@@ -50,6 +50,7 @@ final class SalesCheckoutConcurrencyTest extends TestCase
         $address = Address::factory()->forUser($customer)->create();
 
         $cooperative = Cooperative::factory()->active()->create();
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
         $product = Product::factory()->forCooperative($cooperative)->create([
             'price' => '12.50',
             'currency' => 'MAD',
