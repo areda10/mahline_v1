@@ -12,6 +12,9 @@ interface SalesCartManager
     /** @return array{cart: SalesCart, guest_token: string} */
     public function createGuestCart(): array;
 
+    /** @return array{cart: SalesCart, guest_token: string} */
+    public function createDirectCheckoutCart(string $customerId): array;
+
     public function getOrCreateCustomerCart(string $customerId): SalesCart;
 
     public function findGuestCart(string $guestToken): ?SalesCart;
