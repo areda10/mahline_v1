@@ -144,6 +144,8 @@ return [
     'generic_error' => 'An error occurred.',
     'cooperative_unavailable' => 'Cooperative unavailable: remove this item to order the remaining products.',
     'cooperative_unpublished' => 'This cooperative is no longer approved for the marketplace. Remove this item to order the remaining products.',
+    'cooperative_not_approved' => 'This cooperative is not approved to sell on the marketplace.',
+    'cooperative_checkout_unavailable' => 'A cooperative in your cart is inactive, closed, or not approved for the marketplace. Remove the affected lines to continue. Your cart is preserved.',
     'product_deleted' => 'Product deleted.',
     'product_unavailable' => 'Product unavailable.',
     'variant_deleted' => 'Option deleted.',
