@@ -411,6 +411,13 @@ Route::prefix('root/back-office')
         Route::get('dashboard/orders', [SuperAdminRootDashboardController::class, 'orders'])
             ->name('dashboard.orders');
         Route::get('delivery-missions', [RootOperationsController::class, 'deliveryMissions'])->name('delivery-missions.index');
+
+        Route::get('cooperative-publications', [CooperativeMarketplacePublicationController::class, 'index'])
+            ->name('cooperative-publications.index');
+        Route::patch('cooperative-publications/{cooperative}/publish', [CooperativeMarketplacePublicationController::class, 'publish'])
+            ->name('cooperative-publications.publish');
+        Route::patch('cooperative-publications/{cooperative}/unpublish', [CooperativeMarketplacePublicationController::class, 'unpublish'])
+            ->name('cooperative-publications.unpublish');
         Route::get('cod-receipts', [RootOperationsController::class, 'codReceipts'])->name('cod-receipts.index');
 
         Route::get('profile/address', [PersonalAddressController::class, 'edit'])->name('profile.address.edit');
