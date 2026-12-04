@@ -45,4 +45,5 @@ return [
     'cooperative_admin_footer' => 'MAHLINE — Gestion des coopératives',
     'language_updated' => 'Votre langue d’interface a été mise à jour.',
     'language' => 'Langue',
+    'my_cooperative' => 'Ma coopérative',
 ];
