@@ -45,4 +45,5 @@ return [
     'cooperative_admin_footer' => 'MAHLINE — إدارة التعاونيات',
     'language_updated' => 'تم تحديث لغة الواجهة.',
     'language' => 'اللغة',
+    'my_cooperative' => 'تعاونياتي',
 ];
