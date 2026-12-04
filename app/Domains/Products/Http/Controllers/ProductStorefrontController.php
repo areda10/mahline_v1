@@ -99,7 +99,8 @@ final class ProductStorefrontController
             ->where(function (Builder $query): void {
                 $query->whereNull('cooperative_id')
                     ->orWhereHas('cooperative', static fn (Builder $cooperative) => $cooperative
-                        ->where('status', CooperativeStatus::ACTIVE));
+                        ->where('status', CooperativeStatus::ACTIVE)
+                        ->whereNotNull('marketplace_published_at'));
             })
             ->orderBy('sort_order')
             ->orderBy('name')
@@ -107,6 +108,7 @@ final class ProductStorefrontController
 
         $cooperatives = Cooperative::query()
             ->where('status', CooperativeStatus::ACTIVE)
+            ->whereNotNull('marketplace_published_at')
             ->orderBy('name')
             ->get(['id', 'name']);
 
@@ -170,7 +172,8 @@ final class ProductStorefrontController
     {
         $query
             ->whereHas('cooperative', static fn (Builder $cooperative) => $cooperative
-                ->where('status', CooperativeStatus::ACTIVE))
+                ->where('status', CooperativeStatus::ACTIVE)
+                ->whereNotNull('marketplace_published_at'))
             ->where(function (Builder $product): void {
                 $product->where(function (Builder $simple): void {
                     $simple->whereNotNull('unit_id')
