@@ -156,4 +156,38 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $this->assertTrue(\Illuminate\Support\Facades\Route::has('customer.profile.locale.update'));
     }
 
+    public function test_finance_and_navigation_translation_dictionaries_have_matching_keys(): void
+    {
+        foreach (['finance', 'navigation'] as $group) {
+            $french = require lang_path('fr/'.$group.'.php');
+            $arabic = require lang_path('ar/'.$group.'.php');
+            $english = require lang_path('en/'.$group.'.php');
+
+            $this->assertSame(array_keys($french), array_keys($arabic), $group.' FR/AR keys');
+            $this->assertSame(array_keys($french), array_keys($english), $group.' FR/EN keys');
+        }
+    }
+
+    public function test_number_helper_uses_the_active_locale(): void
+    {
+        $originalLocale = app()->getLocale();
+
+        try {
+            app()->setLocale('fr');
+            $french = mahline_number(1234.5, 2);
+
+            app()->setLocale('en');
+            $english = mahline_number(1234.5, 2);
+
+            $this->assertNotSame($french, $english);
+        } finally {
+            app()->setLocale($originalLocale);
+        }
+    }
+
+    public function test_shared_internal_locale_preference_route_is_registered(): void
+    {
+        $this->assertTrue(\Illuminate\Support\Facades\Route::has('preferences.locale.update'));
+    }
+
 }
