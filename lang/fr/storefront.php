@@ -143,6 +143,7 @@ return [
     'some_items_left' => 'Certains articles restent dans votre panier car leur coopérative ne disposait pas du stock suffisant.',
     'generic_error' => 'Une erreur est survenue.',
     'cooperative_unavailable' => 'Coopérative indisponible : retirez cette ligne pour commander les autres articles.',
+    'cooperative_unpublished' => 'Cette coopérative n’est plus autorisée sur la marketplace. Retirez cette ligne pour commander les autres articles.',
     'product_deleted' => 'Produit supprimé.',
     'product_unavailable' => 'Produit indisponible.',
     'variant_deleted' => 'Variante supprimée.',
