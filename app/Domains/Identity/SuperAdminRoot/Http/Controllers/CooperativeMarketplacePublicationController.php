@@ -10,7 +10,6 @@ use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Cooperatives\Services\CooperativeMarketplacePublicationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use DomainException;
 use Illuminate\View\View;
 
 final class CooperativeMarketplacePublicationController
