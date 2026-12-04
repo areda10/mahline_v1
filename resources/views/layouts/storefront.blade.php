@@ -194,6 +194,10 @@
 <footer class="shop-footer">{{ __('storefront.footer') }}</footer>
 @stack('scripts')
 <script>
+window.mahlineFormatMoney = value => {
+    const locale = document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA');
+    return new Intl.NumberFormat(locale, {minimumFractionDigits:2, maximumFractionDigits:2}).format(Number(value || 0)) + ' DH';
+};
 document.addEventListener('DOMContentLoaded', async () => {
     const count = document.querySelector('[data-cart-count]');
     if (!count) return;
