@@ -20,6 +20,17 @@ final class SetStorefrontLocale
         app()->setLocale($locale);
         URL::defaults(['locale' => $locale]);
 
+        if (
+            $request->routeIs('storefront.home')
+            && $request->query('view') === 'welcome'
+            && (string) $request->query('status') === '200'
+        ) {
+            $query = $request->query();
+            unset($query['view'], $query['status']);
+
+            return redirect()->route('storefront.home', array_merge(['locale' => $locale], $query), 301);
+        }
+
         return $next($request);
     }
 }
