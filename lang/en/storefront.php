@@ -143,6 +143,7 @@ return [
     'some_items_left' => 'Some items remain in your cart because their cooperative did not have enough stock.',
     'generic_error' => 'An error occurred.',
     'cooperative_unavailable' => 'Cooperative unavailable: remove this item to order the remaining products.',
+    'cooperative_unpublished' => 'This cooperative is no longer approved for the marketplace. Remove this item to order the remaining products.',
     'product_deleted' => 'Product deleted.',
     'product_unavailable' => 'Product unavailable.',
     'variant_deleted' => 'Option deleted.',
