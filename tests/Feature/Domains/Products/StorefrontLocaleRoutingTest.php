@@ -81,6 +81,10 @@ final class StorefrontLocaleRoutingTest extends TestCase
     public function test_storefront_language_selector_preserves_only_boutique_filters(): void
     {
         $this->get('/fr/boutique?q=artisanat&status=200&view=diagnostic')
+            ->assertStatus(301)
+            ->assertRedirect(url('/fr/boutique?q=artisanat'));
+
+        $this->get('/fr/boutique?q=artisanat')
             ->assertOk()
             ->assertSee('q=artisanat', false)
             ->assertDontSee('status=200', false)
