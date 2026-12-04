@@ -24,7 +24,7 @@ final class SetStorefrontLocale
             $request->isMethod('GET')
             && (
                 in_array($request->query('view'), ['welcome', 'diagnostic'], true)
-                || (string) $request->query('status') === '200'
+                || $request->query('status') === '200'
             )
         ) {
             $query = $request->query();
