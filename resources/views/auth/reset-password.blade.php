@@ -8,12 +8,6 @@
             'ar' => route('customer.password.reset', array_merge(request()->only(['token', 'email']), ['locale' => 'ar'])),
             'en' => route('customer.password.reset', array_merge(request()->only(['token', 'email']), ['locale' => 'en'])),
         ]])
-    @else
-        @include('layouts.partials.language-select', ['id' => 'password-language', 'labelKey' => 'customer.language', 'options' => [
-            'fr' => route('password.reset', array_merge(request()->only(['token', 'email']), ['locale' => 'fr'])),
-            'ar' => route('password.reset', array_merge(request()->only(['token', 'email']), ['locale' => 'ar'])),
-            'en' => route('password.reset', array_merge(request()->only(['token', 'email']), ['locale' => 'en'])),
-        ]])
     @endif
 
     @if ($errors->any())
