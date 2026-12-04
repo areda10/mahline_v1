@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', __('storefront.home_title'))
+@section('meta_description', __('storefront.home_meta_description'))
 
 @section('content')
 <section style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:35px;align-items:center;padding:clamp(25px,6vw,72px) 0">
