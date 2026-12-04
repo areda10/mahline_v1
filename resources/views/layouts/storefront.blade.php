@@ -190,6 +190,7 @@
             @endforeach
             @include('layouts.partials.language-select', ['id' => 'storefront-language', 'labelKey' => 'navigation.language', 'options' => $languageOptions, 'dark' => true])
             <a href="{{ route('storefront.products.index') }}">{{ __('storefront.shop') }}</a>
+            <a href="{{ route('storefront.contact.show') }}">{{ __('storefront.contact_nav') }}</a>
             <a href="{{ route('storefront.products.index') }}#categories">{{ __('storefront.categories') }}</a>
             <a href="{{ route('storefront.products.index') }}#cooperatives">{{ __('storefront.cooperatives') }}</a>
             <a class="shop-cart-link" href="{{ route('sales.cart.page') }}">{{ __('storefront.cart') }} <span data-cart-count>0</span></a>
@@ -216,7 +217,10 @@
     @endif
     @yield('content')
 </main>
-<footer class="shop-footer">{{ __('storefront.footer') }}</footer>
+<footer class="shop-footer">
+    <p>{{ __('storefront.footer') }}</p>
+    <p><a href="{{ route('storefront.contact.show') }}" style="color:inherit">{{ __('storefront.contact_nav') }}</a></p>
+</footer>
 @stack('scripts')
 <script>
 window.mahlineFormatMoney = value => {
