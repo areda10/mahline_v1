@@ -343,8 +343,8 @@ final class SalesCartService implements SalesCartManager
             if ($cooperative === null || ! $cooperative->isActive || $cooperative->isDeleted || ! $cooperative->isMarketplacePublished) {
                 throw ValidationException::withMessages([
                     'product_id' => [$cooperative !== null && ! $cooperative->isMarketplacePublished
-                        ? 'La coopérative propriétaire de ce produit n’est pas autorisée sur la marketplace.'
-                        : 'La coopérative propriétaire de ce produit est inactive ou indisponible.'],
+                        ? __('storefront.cooperative_not_approved')
+                        : __('storefront.cooperative_unavailable')],
                 ]);
             }
 
