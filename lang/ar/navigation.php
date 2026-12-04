@@ -46,4 +46,10 @@ return [
     'language_updated' => 'تم تحديث لغة الواجهة.',
     'language' => 'اللغة',
     'my_cooperative' => 'تعاونياتي',
+    'staff_space' => 'فضاء الموظف',
+    'staff_activity' => 'النشاط',
+    'carrier_security' => 'الأمان',
+    'staff_profile' => 'ملفي الشخصي',
+    'staff_footer' => 'MAHLINE — فضاء الموظف',
+    'carrier_footer' => 'MAHLINE — فضاء شركة التوصيل',
 ];
