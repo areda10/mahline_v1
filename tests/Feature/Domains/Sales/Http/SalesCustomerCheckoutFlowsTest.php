@@ -120,6 +120,7 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
 
         $directCart = SalesCart::query()->findOrFail($directCartId);
         $this->assertNull($directCart->customer_id);
+        $this->assertSame((string) $customer->getKey(), (string) $directCart->direct_checkout_customer_id);
         $this->assertNotEmpty($directCart->guest_token_hash);
         $this->assertSame(1, $directCart->activeItems()->count());
         $this->assertDatabaseHas('sales_cart_items', [
@@ -135,6 +136,12 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
             ->assertOk()
             ->assertViewIs('storefront.checkout')
             ->assertViewHas('directCartId', $directCartId);
+
+        $otherCustomer = $this->checkoutCustomer();
+        $this->actingAs($otherCustomer)
+            ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->get(route('sales.cart.checkout.direct', ['locale' => 'fr', 'cartId' => $directCartId]))
+            ->assertNotFound();
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
