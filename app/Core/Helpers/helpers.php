@@ -51,7 +51,7 @@ if (! function_exists('mahline_number')) {
             $formatted = $formatter->format($number);
         } else {
             $formatted = match ($locale) {
-                'fr' => number_format($number, max(0, $decimals), ',', "\\u{202F}"),
+                'fr' => number_format($number, max(0, $decimals), ',', "\u{202F}"),
                 default => number_format($number, max(0, $decimals), '.', ','),
             };
         }
