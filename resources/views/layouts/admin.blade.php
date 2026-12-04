@@ -211,7 +211,7 @@
         @php($currentUser = auth()->user())
         <div class="role-header">
             <div class="brand"><a href="{{ $currentUser->hasRole('super_admin_root') ? route('root.backoffice.dashboard') : ($currentUser->hasRole('user') ? route('user.dashboard') : route('backoffice.dashboard')) }}">MAHLINE</a></div>
-            <div class="role-header-actions"><form method="POST" action="{{ route('preferences.locale.update') }}">@csrf @method('PATCH')<label class="sr-only" for="internal-locale">{{ __('navigation.language') }}</label><select id="internal-locale" name="locale" onchange="this.form.submit()" aria-label="{{ __('navigation.language') }}"><option value="fr" @selected(app()->getLocale() === 'fr')>FR</option><option value="ar" @selected(app()->getLocale() === 'ar')>العربية</option><option value="en" @selected(app()->getLocale() === 'en')>EN</option></select></form>
+            <div class="role-header-actions">@include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'action' => route('preferences.locale.update'), 'dark' => true])
                 @if(!$currentUser->hasRole('delivery_carrier')) @include('notifications._bell') @endif
                 <form method="POST" action="{{ route('authentication.logout') }}">@csrf<button class="role-logout" type="submit">{{ __('navigation.logout') }}</button></form>
             </div>
