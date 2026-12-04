@@ -40,14 +40,14 @@ if (! function_exists('mahline_number')) {
         $locale = (string) app()->getLocale();
         $number = (float) $value;
 
-        if (class_exists(\\NumberFormatter::class)) {
-            $formatter = new \\NumberFormatter(match ($locale) {
+        if (class_exists(\NumberFormatter::class)) {
+            $formatter = new \NumberFormatter(match ($locale) {
                 'ar' => 'ar_MA',
                 'en' => 'en_MA',
                 default => 'fr_MA',
-            }, \\NumberFormatter::DECIMAL);
-            $formatter->setAttribute(\\NumberFormatter::MIN_FRACTION_DIGITS, max(0, $decimals));
-            $formatter->setAttribute(\\NumberFormatter::MAX_FRACTION_DIGITS, max(0, $decimals));
+            }, \NumberFormatter::DECIMAL);
+            $formatter->setAttribute(\NumberFormatter::MIN_FRACTION_DIGITS, max(0, $decimals));
+            $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, max(0, $decimals));
             $formatted = $formatter->format($number);
         } else {
             $formatted = match ($locale) {
