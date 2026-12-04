@@ -158,4 +158,13 @@ return [
     'customer_login' => 'Connexion espace client',
     'login_to_checkout' => 'Se connecter pour commander',
     'view_orders' => 'Consulter mes commandes',
+    'loading_cart' => 'Chargement de votre panier…',
+    'articles' => 'Articles',
+    'indicative_subtotal' => 'Sous-total indicatif',
+    'cart_checkout' => 'Commander le panier',
+    'continue_shopping' => 'Continuer mes achats',
+    'checkout_eyebrow' => 'Espace client',
+    'add_new_address' => 'Ajouter une nouvelle adresse',
+    'delivery' => 'Livraison',
+    'per' => 'Par',
 ];
