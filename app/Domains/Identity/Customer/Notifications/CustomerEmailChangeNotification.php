@@ -12,6 +12,7 @@ final class CustomerEmailChangeNotification extends Notification
 {
     public function __construct(
         private readonly string $verificationUrl,
+        private readonly ?string $locale = null,
     ) {}
 
     public function verificationUrl(): string
@@ -40,7 +41,7 @@ final class CustomerEmailChangeNotification extends Notification
 
     private function recipientLocale(object $notifiable): string
     {
-        $locale = $notifiable->locale ?? config('app.locale', 'fr');
+        $locale = $this->locale ?? $notifiable->locale ?? config('app.locale', 'fr');
 
         return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
     }
