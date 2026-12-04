@@ -44,8 +44,8 @@ final class StorefrontContactController
             name: $data['name'],
             phone: $data['phone'],
             email: $data['email'],
-            subject: $data['subject'],
-            message: $data['message'],
+            messageSubject: $data['subject'],
+            messageBody: $data['message'],
         ));
 
         return back()->with('success', __('storefront.contact_success'));
