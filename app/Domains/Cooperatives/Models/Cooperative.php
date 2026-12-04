@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Cooperatives\Models;
 
+use App\Support\Concerns\HasLocalizedContent;
 use App\Core\Foundation\Models\BaseModel;
 use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Identity\Authorization\Models\SuperAdminCooperative;
@@ -26,15 +27,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 final class Cooperative extends BaseModel
 {
     use HasFactory;
+    use HasLocalizedContent;
     use SoftDeletes;
 
     protected $table = 'cooperatives';
 
-    protected $fillable = ['name', 'rib', 'tax_id', 'phone', 'email', 'rc', 'ice', 'status'];
+    protected $fillable = ['name', 'rib', 'tax_id', 'phone', 'email', 'rc', 'ice', 'status', 'translations'];
 
     protected function casts(): array
     {
-        return ['status' => CooperativeStatus::class, 'deleted_at' => 'datetime'];
+        return ['status' => CooperativeStatus::class, 'deleted_at' => 'datetime', 'translations' => 'array'];
     }
 
     protected static function newFactory(): Factory
