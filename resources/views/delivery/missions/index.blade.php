@@ -1,34 +1,34 @@
 @extends('layouts.carrier')
 
-@section('title', 'Missions de livraison')
+@section('title', __('delivery.missions'))
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1>Missions de livraison</h1>
-        <p class="muted">Suivez séparément les commandes à récupérer, celles en cours d’acheminement et les livraisons terminées.</p>
+        <h1>{{ __('delivery.missions') }}</h1>
+        <p class="muted">{{ __('delivery.intro') }}</p>
     </div>
 </div>
 
 <div class="mission-stats">
     <a class="mission-stat" href="{{ route('delivery.missions.index', ['status' => 'awaiting_pickup']) }}">
-        <span class="mission-stat-label">À traiter</span>
+        <span class="mission-stat-label">{{ __('delivery.awaiting_pickup') }}</span>
         <strong>{{ (int) ($counts['awaiting_pickup'] ?? 0) }}</strong>
-        <span class="muted">À récupérer auprès des coopératives</span>
+        <span class="muted">{{ __('delivery.awaiting_pickup_desc') }}</span>
     </a>
     <a class="mission-stat" href="{{ route('delivery.missions.index', ['status' => 'picking']) }}">
-        <span class="mission-stat-label">En cours de livraison</span>
+        <span class="mission-stat-label">{{ __('delivery.picking') }}</span>
         <strong>{{ (int) ($counts['picking'] ?? 0) }}</strong>
-        <span class="muted">Prises en charge par le transporteur</span>
+        <span class="muted">{{ __('delivery.picking_desc') }}</span>
     </a>
     <a class="mission-stat" href="{{ route('delivery.missions.index', ['status' => 'delivered']) }}">
-        <span class="mission-stat-label">Déjà livrées</span>
+        <span class="mission-stat-label">{{ __('delivery.delivered') }}</span>
         <strong>{{ (int) ($counts['delivered'] ?? 0) }}</strong>
-        <span class="muted">Livraisons finalisées</span>
+        <span class="muted">{{ __('delivery.delivered_desc') }}</span>
     </a>
 </div>
 
-<nav class="mission-tabs" aria-label="Catégories de commandes">
+<nav class="mission-tabs" aria-label="{{ __('delivery.categories') }}">
     @foreach($statusLabels as $key => $label)
         <a href="{{ route('delivery.missions.index', array_merge(request()->except('page'), ['status' => $key])) }}"
            class="mission-tab {{ $status === $key ? 'is-active' : '' }}"
@@ -45,11 +45,11 @@
             <h2>{{ $statusLabels[$status] }}</h2>
             <p class="muted">
                 @if($status === 'awaiting_pickup')
-                    Filtrez les nouvelles missions avant de confirmer leur prise en charge.
+                    {{ __('delivery.awaiting_pickup_help') }}
                 @elseif($status === 'picking')
-                    Retrouvez les commandes récupérées et à remettre aux clients.
+                    {{ __('delivery.picking_help') }}
                 @else
-                    Consultez l’historique des livraisons et des montants COD encaissés.
+                    {{ __('delivery.delivered_help') }}
                 @endif
             </p>
         </div>
@@ -58,21 +58,21 @@
     <form method="GET" action="{{ route('delivery.missions.index') }}" class="mission-filters">
         <input type="hidden" name="status" value="{{ $status }}">
         <div class="mission-search">
-            <label for="mission-search">Recherche</label>
+            <label for="mission-search" >{{ __('delivery.search') }}</label>
             <input id="mission-search" type="search" name="q" value="{{ $search }}"
-                   placeholder="Référence, client, coopérative…">
+                   placeholder="{{ __('delivery.search_placeholder') }}">
         </div>
         <div>
-            <label for="mission-from">Du</label>
+            <label for="mission-from">{{ __('delivery.from') }}</label>
             <input id="mission-from" type="date" name="from" value="{{ $filters['from'] ?? '' }}">
         </div>
         <div>
-            <label for="mission-to">Au</label>
+            <label for="mission-to">{{ __('delivery.to') }}</label>
             <input id="mission-to" type="date" name="to" value="{{ $filters['to'] ?? '' }}">
         </div>
         <div class="mission-filter-actions">
-            <button class="button" type="submit">Filtrer</button>
-            <a class="button button-secondary" href="{{ route('delivery.missions.index', ['status' => $status]) }}">Réinitialiser</a>
+            <button class="button" type="submit">{{ __('delivery.filter') }}</button>
+            <a class="button button-secondary" href="{{ route('delivery.missions.index', ['status' => $status]) }}">{{ __('delivery.reset') }}</a>
         </div>
     </form>
     @error('q')<p class="error">{{ $message }}</p>@enderror
@@ -82,11 +82,11 @@
     @if($missions->isEmpty())
         <div class="empty">
             @if($status === 'awaiting_pickup')
-                Aucune commande à traiter pour le moment.
+                {{ __('delivery.no_awaiting') }}
             @elseif($status === 'picking')
-                Aucune commande actuellement en cours de livraison.
+                {{ __('delivery.no_picking') }}
             @else
-                Aucune commande livrée ne correspond à ces filtres.
+                {{ __('delivery.no_delivered') }}
             @endif
         </div>
     @else
@@ -94,12 +94,12 @@
             <table>
                 <thead>
                     <tr>
-                        <th>Sous-commande</th>
-                        <th>Commande client</th>
-                        <th>Client</th>
-                        <th>Coopérative</th>
-                        <th>État</th>
-                        <th>{{ $status === 'delivered' ? 'COD encaissé' : 'COD à encaisser' }}</th>
+                        <th>{{ __('delivery.suborder') }}</th>
+                        <th>{{ __('delivery.customer_order') }}</th>
+                        <th>{{ __('delivery.customer') }}</th>
+                        <th>{{ __('delivery.cooperative') }}</th>
+                        <th>{{ __('delivery.status') }}</th>
+                        <th>{{ $status === 'delivered' ? __('delivery.cod_collected') : __('delivery.cod_to_collect') }}</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -111,7 +111,7 @@
                         <td>{{ $suborder?->orderReference }}</td>
                         <td>{{ $suborder?->customerName }}<div class="muted">{{ $suborder?->customerTelephone }}</div></td>
                         <td>{{ $suborder?->cooperativeName }}</td>
-                        <td><span class="badge">{{ match($mission->status) {'awaiting_pickup' => 'À récupérer', 'picking' => 'En cours de livraison', 'delivered' => 'Livrée', default => $mission->status} }}</span></td>
+                        <td><span class="badge">{{ match($mission->status) {'awaiting_pickup' => __('delivery.retrieve'), 'picking' => __('delivery.picking'), 'delivered' => __('delivery.delivered'), default => $mission->status} }}</span></td>
                         <td>
                             @if($status === 'delivered' && $mission->cod_collected_amount !== null)
                                 {{ mahline_money($mission->cod_collected_amount) }}
@@ -119,7 +119,7 @@
                                 {{ mahline_money($mission->cod_expected_amount) }}
                             @endif
                         </td>
-                        <td><a class="button button-small" href="{{ route('delivery.missions.show', $mission) }}">Ouvrir</a></td>
+                        <td><a class="button button-small" href="{{ route('delivery.missions.show', $mission) }}">{{ __('delivery.open') }}</a></td>
                     </tr>
                 @endforeach
                 </tbody>
