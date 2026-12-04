@@ -190,4 +190,39 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $this->assertTrue(\Illuminate\Support\Facades\Route::has('preferences.locale.update'));
     }
 
+    public function test_notification_translation_dictionaries_have_matching_keys(): void
+    {
+        $french = require lang_path('fr/notifications.php');
+        $arabic = require lang_path('ar/notifications.php');
+        $english = require lang_path('en/notifications.php');
+
+        $this->assertSame(array_keys($french), array_keys($arabic));
+        $this->assertSame(array_keys($french), array_keys($english));
+    }
+
+    public function test_validation_messages_follow_the_active_locale(): void
+    {
+        $originalLocale = app()->getLocale();
+
+        try {
+            app()->setLocale('ar');
+            $validator = \\Illuminate\\Support\\Facades\\Validator::make([], ['email' => ['required']]);
+
+            $this->assertStringContainsString('مطلوب', $validator->errors()->first('email'));
+        } finally {
+            app()->setLocale($originalLocale);
+        }
+    }
+
+    public function test_public_storefront_pages_publish_canonical_and_hreflang_links(): void
+    {
+        $this->get('/fr')
+            ->assertOk()
+            ->assertSee('rel="canonical"', false)
+            ->assertSee('hreflang="fr-MA"', false)
+            ->assertSee('hreflang="ar-MA"', false)
+            ->assertSee('hreflang="en-MA"', false)
+            ->assertSee('hreflang="x-default"', false);
+    }
+
 }
