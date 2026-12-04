@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,6 +16,9 @@
         .carrier-topbar-inner{width:min(100%,1320px);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
         .carrier-brand{font-size:22px;font-weight:800;letter-spacing:.04em;color:#fff;white-space:nowrap}
         .carrier-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .carrier-nav select{max-width:100px;min-height:38px;padding:6px 9px;background:#153d34;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:7px}
+        html[dir=rtl] body{direction:rtl;text-align:start}
+        html[dir=rtl] .carrier-nav{direction:rtl}
         .carrier-nav a{display:inline-flex;align-items:center;min-height:42px;padding:9px 12px;border-radius:8px;color:#edf7f2;font-size:14px}
         .carrier-nav a:hover,.carrier-nav a[aria-current=page]{background:rgba(255,255,255,.13);text-decoration:none}
         .carrier-logout{min-height:42px;padding:9px 13px;border:1px solid rgba(255,255,255,.55);border-radius:8px;background:transparent;color:#fff;font:inherit;cursor:pointer}
@@ -82,13 +85,13 @@
     <header class="carrier-topbar">
         <div class="carrier-topbar-inner">
             <a class="carrier-brand" href="{{ route('delivery.missions.index') }}">MAHLINE · LIVRAISON</a>
-            <nav class="carrier-nav" aria-label="Espace transporteur">
-                @include('notifications._bell')
-                <a href="{{ route('delivery.missions.index') }}" @if(request()->routeIs('delivery.missions.index')) aria-current="page" @endif>Missions</a>
-                <a href="{{ route('security.password.edit') }}">Sécurité</a>
+            <nav class="carrier-nav" aria-label="{{ __('navigation.carrier_space') }}">
+                <form method="POST" action="{{ route('preferences.locale.update') }}">@csrf @method('PATCH')<label class="sr-only" for="internal-locale">{{ __('navigation.language') }}</label><select id="internal-locale" name="locale" onchange="this.form.submit()" aria-label="{{ __('navigation.language') }}"><option value="fr" @selected(app()->getLocale() === 'fr')>FR</option><option value="ar" @selected(app()->getLocale() === 'ar')>العربية</option><option value="en" @selected(app()->getLocale() === 'en')>EN</option></select></form>@include('notifications._bell')
+                <a href="{{ route('delivery.missions.index') }}" @if(request()->routeIs('delivery.missions.index')) aria-current="page" @endif>{{ __('navigation.missions') }}</a>
+                <a href="{{ route('security.password.edit') }}">{{ __('navigation.carrier_security') }}</a>
                 <form method="POST" action="{{ route('authentication.logout') }}">
                     @csrf
-                    <button class="carrier-logout" type="submit">Déconnexion</button>
+                    <button class="carrier-logout" type="submit">{{ __('navigation.logout') }}</button>
                 </form>
             </nav>
         </div>
@@ -98,7 +101,7 @@
         @if(session('error'))<div class="alert alert-error" role="alert">{{ session('error') }}</div>@endif
         @yield('content')
     </main>
-    <footer class="footer">MAHLINE — Espace société de livraison</footer>
+    <footer class="footer">{{ __('navigation.carrier_footer') }}</footer>
 </div>
 @include('identity.security.session-warning')
 @stack('scripts')
