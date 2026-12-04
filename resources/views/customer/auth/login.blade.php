@@ -36,17 +36,17 @@
     @if ($errors->any())
         <div class="errors" role="alert"><strong>{{ __('customer.check_fields') }}</strong><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
     @endif
-    <form method="POST" action="{{ route('customer.login.store') }}">
+    <form method="POST" action="{{ route('customer.login.store', ['locale' => app()->getLocale()]) }}">
         @csrf
         <label for="email">{{ __('customer.email') }}</label>
         <input id="email" type="email" name="email" value="{{ old('email') }}" maxlength="254" autocomplete="username" required autofocus dir="ltr">
         <label for="password">{{ __('customer.password') }}</label>
         <input id="password" type="password" name="password" autocomplete="current-password" required dir="ltr">
-        <p><a href="{{ route('customer.password.request') }}">{{ __('customer.forgot_password') }}</a></p>
+        <p><a href="{{ route('customer.password.request', ['locale' => app()->getLocale()]) }}">{{ __('customer.forgot_password') }}</a></p>
         <button type="submit">{{ __('customer.login') }}</button>
     </form>
-    <p>{{ __('customer.no_account') }} <a href="{{ route('customer.register') }}">{{ __('customer.create_account') }}</a></p>
-    <p><a href="{{ route('storefront.products.index') }}">{{ __('customer.home') }}</a></p>
+    <p>{{ __('customer.no_account') }} <a href="{{ route('customer.register', ['locale' => app()->getLocale()]) }}">{{ __('customer.create_account') }}</a></p>
+    <p><a href="{{ route('storefront.products.index', ['locale' => app()->getLocale()]) }}">{{ __('customer.home') }}</a></p>
 </main>
 </body>
 </html>
