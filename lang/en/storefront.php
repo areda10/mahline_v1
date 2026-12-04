@@ -166,5 +166,4 @@ return [
     'checkout_eyebrow' => 'Customer area',
     'add_new_address' => 'Add a new address',
     'delivery' => 'Delivery',
-    'per' => 'Per',
 ];
