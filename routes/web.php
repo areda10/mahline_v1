@@ -58,6 +58,7 @@ use App\Domains\Products\Http\Controllers\ProductStorefrontController;
 use App\Domains\Products\Http\Controllers\ProductVariantController as BackofficeProductVariantController;
 use App\Domains\Sales\Http\Controllers\SalesCartController;
 use App\Domains\Sales\Http\Controllers\SalesCartPageController;
+use App\Support\Http\Controllers\StorefrontContactController;
 use App\Support\Http\Middleware\SetStorefrontLocale;
 use Illuminate\Support\Facades\Route;
 
@@ -172,6 +173,8 @@ Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetStoref
     });
 
     Route::view('/', 'welcome')->name('storefront.home');
+    Route::get('/contact', [StorefrontContactController::class, 'show'])->name('storefront.contact.show');
+    Route::post('/contact', [StorefrontContactController::class, 'store'])->middleware('throttle:3,10')->name('storefront.contact.store');
     Route::get('/boutique', [ProductStorefrontController::class, 'index'])->name('storefront.products.index');
     Route::get('/boutique/produits/{product}', [ProductStorefrontController::class, 'show'])->whereUlid('product')->name('storefront.products.show');
     Route::get('/panier', [SalesCartPageController::class, 'show'])->name('sales.cart.page');
