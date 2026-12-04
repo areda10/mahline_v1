@@ -5,7 +5,7 @@
 @endphp
 <style>
     .mahline-language-form{display:inline-flex;align-items:center;margin:0}
-    .mahline-language-select{width:auto!important;min-width:112px;max-width:160px;min-height:40px;padding:7px 28px 7px 10px;border:1px solid #cbd8d1;border-radius:8px;background:#fff;color:#24483b;font:inherit;font-size:14px;cursor:pointer}
+    .mahline-language-select{width:auto!important;min-width:112px!important;max-width:160px!important;min-height:40px!important;padding:7px 28px 7px 10px;border:1px solid #cbd8d1;border-radius:8px;background:#fff;color:#24483b;font:inherit;font-size:14px;cursor:pointer}
     .mahline-language-select--dark{border-color:rgba(255,255,255,.55);background:#153d34;color:#fff}
     .mahline-language-select:focus-visible{outline:3px solid rgba(201,166,107,.55);outline-offset:2px}
     .mahline-language-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
