@@ -225,4 +225,24 @@ final class StorefrontLocaleRoutingTest extends TestCase
             ->assertSee('hreflang="x-default"', false);
     }
 
+    public function test_dashboard_and_delivery_translation_dictionaries_have_matching_keys(): void
+    {
+        foreach (['dashboard', 'delivery'] as $group) {
+            $french = require lang_path('fr/'.$group.'.php');
+            $arabic = require lang_path('ar/'.$group.'.php');
+            $english = require lang_path('en/'.$group.'.php');
+
+            $this->assertSame(array_keys($french), array_keys($arabic), $group.' FR/AR keys');
+
+            $this->assertSame(array_keys($french), array_keys($english), $group.' FR/EN keys');
+
+            if ($group === 'delivery') {
+                $this->assertSame(array_keys($french['status']), array_keys($arabic['status']));
+                $this->assertSame(array_keys($french['status']), array_keys($english['status']));
+                $this->assertSame(array_keys($french['state']), array_keys($arabic['state']));
+                $this->assertSame(array_keys($french['state']), array_keys($english['state']));
+            }
+        }
+    }
+
 }
