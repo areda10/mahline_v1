@@ -196,4 +196,8 @@ return [
     'email_change_sent' => 'Un lien de confirmation valable 30 minutes a été envoyé à votre nouvelle adresse e-mail.',
     'email_change_invalid' => 'Ce lien de changement d’adresse e-mail est invalide, expiré ou déjà utilisé.',
     'email_change_success' => 'Votre adresse e-mail a été modifiée. Toutes vos sessions ont été révoquées ; reconnectez-vous avec votre nouvelle adresse.',
+    'email_already_current' => 'Cette adresse e-mail est déjà associée à votre compte.',
+    'email_already_used' => 'Cette adresse e-mail est déjà utilisée.',
+    'email_change_only_verified' => 'Seul un compte client actif et vérifié peut modifier son adresse e-mail.',
+    'current_password_invalid' => 'Le mot de passe actuel est incorrect.',
 ];
