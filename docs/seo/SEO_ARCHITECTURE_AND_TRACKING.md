@@ -390,3 +390,41 @@ vendor/bin/pint --test app/Support/Http/Controllers/StorefrontContactController.
 ```
 
 Les tests n'ont pas été exécutés à distance. Le lot reste « À tester » jusqu'à confirmation des résultats locaux.
+
+
+## 16. Lot P1-Tarifs — première implémentation (4 décembre 2026)
+
+**Décision tarifaire validée :** les trois tarifs de référence sont exprimés en HT, avec affichage complémentaire du TTC calculé sur une hypothèse de TVA à 20 %.
+
+| Formule | Mensuel HT | TVA simulée (20 %) | Mensuel TTC |
+|---|---:|---:|---:|
+| START | 1 299 DH | 259,80 DH | 1 558,80 DH |
+| PRO | 1 999 DH | 399,80 DH | 2 398,80 DH |
+| BUSINESS | 2 999 DH | 599,80 DH | 3 598,80 DH |
+
+**Précaution fiscale :** le taux de 20 % est une hypothèse de calcul pour la page tarifaire ; le taux applicable à la prestation SaaS devra être confirmé par le conseil comptable/fiscal avant facturation. Les montants HT restent les prix de référence décidés. Aucun contenu détaillé de fonctionnalités, quotas ou niveaux de service par formule n'est inventé à ce stade ; la page renvoie vers Contact pour obtenir un devis et précise que les périmètres seront détaillés dans les conditions commerciales.
+
+**Implémentation :**
+- route localisée /{locale}/tarifs, avec redirection /tarifs vers /fr/tarifs ;
+- page resources/views/storefront/pricing.blade.php ;
+- lien Tarifs dans la navigation publique ;
+- montants et textes FR/AR/EN ;
+- affichage du prix HT, du TTC et de la note fiscale ;
+- test tests/Feature/Support/StorefrontPricingPageTest.php.
+
+| Vérification | État du code | Validation locale |
+|---|---|---|
+| Tarifs HT et TTC exacts | Implémentés | À exécuter |
+| Affichage FR/AR/EN et RTL | Implémenté | À exécuter |
+| Navigation et route localisée | Implémentées | À exécuter |
+| SEO title/description/canonical | Hérités du layout et localisés | À exécuter |
+| Détail des fonctionnalités par formule | Non publié volontairement | Décision commerciale à compléter |
+
+**Commandes locales :**
+```bash
+php artisan optimize:clear
+php artisan test tests/Feature/Support/StorefrontPricingPageTest.php
+vendor/bin/pint --test tests/Feature/Support/StorefrontPricingPageTest.php
+```
+
+Les tests n'ont pas été exécutés à distance ; le lot reste « À tester » jusqu'à confirmation des résultats sous Laragon.
