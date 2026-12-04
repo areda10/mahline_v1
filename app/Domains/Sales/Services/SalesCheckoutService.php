@@ -232,7 +232,7 @@ final class SalesCheckoutService
 
             if ($availability['inactive_cooperative_ids'] !== []) {
                 throw ValidationException::withMessages([
-                    'cooperatives' => ['Une coopérative de votre panier est inactive, fermée ou non autorisée sur la marketplace. Retirez manuellement les lignes concernées avant de poursuivre. Votre panier a été conservé.'],
+                    'cooperatives' => [__('storefront.cooperative_checkout_unavailable')]''],
                 ]);
             }
 
