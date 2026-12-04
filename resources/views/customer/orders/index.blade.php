@@ -1,6 +1,6 @@
 @extends('layouts.customer')
 
-@section('title', 'Historique de mes commandes')
+@section('title', __('customer.orders_history'))
 
 @push('styles')
     <style>
@@ -17,43 +17,43 @@
 
 @section('content')
     <section class="card">
-        <h1>Historique de mes commandes</h1>
-        <p class="muted">Chaque commande possède son propre historique. Le suivi de chaque coopérative reste séparé dans le détail de la commande.</p>
+        <h1>{{ __('customer.orders_history') }}</h1>
+        <p class="muted">{{ __('customer.orders_history_intro') }}</p>
 
         <form class="orders-toolbar" method="GET" action="{{ route('customer.orders.index') }}">
-            <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="80" placeholder="Référence de commande" aria-label="Rechercher par référence de commande">
-            <select name="status" aria-label="Filtrer par statut">
-                <option value="">Tous les statuts</option>
+            <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="80" placeholder="{{ __('customer.order_reference') }}" aria-label="{{ __('customer.search_reference') }}">
+            <select name="status" aria-label="{{ __('customer.filter_status') }}">
+                <option value="">{{ __('customer.all_statuses') }}</option>
                 @foreach ($statusLabels as $value => $label)
                     @if (in_array($value, ['awaiting_cooperatives','partially_confirmed','confirmed','partially_refused','refused','preparing','partially_shipped','shipped','completed','partially_cancelled','cancelled'], true))
                         <option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }}</option>
                     @endif
                 @endforeach
             </select>
-            <button type="submit">Rechercher</button>
+            <button type="submit">{{ __('customer.search') }}</button>
             @if (!empty($filters['q']) || !empty($filters['status']))
-                <a href="{{ route('customer.orders.index') }}">Effacer</a>
+                <a href="{{ route('customer.orders.index') }}">{{ __('customer.clear') }}</a>
             @endif
         </form>
 
         @forelse ($orders as $order)
             <article class="order-row">
                 <div>
-                    <strong>Commande {{ $order->reference }}</strong>
+                    <strong>{{ __('customer.order') }} {{ $order->reference }}</strong>
                     <div class="order-meta">
-                        <span>{{ optional($order->placed_at ?? $order->created_at)->format('d/m/Y à H:i') }}</span>
-                        <span>{{ $order->cooperative_orders_count }} coopérative(s)</span>
+                        <span>{{ ($order->placed_at ?? $order->created_at)->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</span>
+                        <span>{{ $order->cooperative_orders_count }} {{ __('customer.cooperatives_count') }}</span>
                         <span>{{ mahline_money($order->grand_total, $order->currency) }}</span>
                     </div>
                     <p><span class="status-pill">{{ $statusLabels[$order->status->value] ?? $order->status->value }}</span></p>
                 </div>
-                <a class="order-link" href="{{ route('customer.orders.show', $order) }}">Voir le détail</a>
+                <a class="order-link" href="{{ route('customer.orders.show', $order) }}">{{ __('customer.view_details') }}</a>
             </article>
         @empty
             <div class="empty-state">
-                <h2>Aucune commande trouvée</h2>
-                <p class="muted">Vos commandes apparaîtront ici après votre premier achat.</p>
-                <a href="{{ route('storefront.products.index') }}">Découvrir la boutique</a>
+                <h2>{{ __('customer.no_orders') }}</h2>
+                <p class="muted">{{ __('customer.no_orders_intro') }}</p>
+                <a href="{{ route('storefront.products.index') }}">{{ __('customer.discover_shop') }}</a>
             </div>
         @endforelse
 
