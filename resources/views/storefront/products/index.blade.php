@@ -21,7 +21,7 @@
             <select class="shop-input" id="category_id" name="category_id">
                 <option value="">{{ __('storefront.all') }}</option>
                 @foreach ($categories as $category)
-                    <option value="{{ $category->getKey() }}" @selected(($filters['category_id'] ?? '') === (string) $category->getKey())>{{ $category->name }}</option>
+                    <option value="{{ $category->getKey() }}" @selected(($filters['category_id'] ?? '') === (string) $category->getKey())>{{ $category->localized_name }}</option>
                 @endforeach
             </select>
         </div>
@@ -30,7 +30,7 @@
             <select class="shop-input" id="cooperative_id" name="cooperative_id">
                 <option value="">{{ __('storefront.all') }}</option>
                 @foreach ($cooperatives as $cooperative)
-                    <option value="{{ $cooperative->getKey() }}" @selected(($filters['cooperative_id'] ?? '') === (string) $cooperative->getKey())>{{ $cooperative->name }}</option>
+                    <option value="{{ $cooperative->getKey() }}" @selected(($filters['cooperative_id'] ?? '') === (string) $cooperative->getKey())>{{ $cooperative->localized_name }}</option>
                 @endforeach
             </select>
         </div>
@@ -87,15 +87,15 @@
             <article class="shop-card">
                 <a href="{{ route('storefront.products.show', $product) }}" style="display:block;text-decoration:none">
                     @if ($product->primaryImage)
-                        <img class="shop-product-image" loading="lazy" src="{{ route('media.variant', ['media' => $product->primaryImage, 'variant' => 'medium']) }}" alt="{{ $product->name }}">
+                        <img class="shop-product-image" loading="lazy" src="{{ route('media.variant', ['media' => $product->primaryImage, 'variant' => 'medium']) }}" alt="{{ $product->localized_name }}">
                     @else
                         <div class="shop-placeholder">{{ __('storefront.image_soon') }}</div>
                     @endif
                 </a>
                 <div class="shop-product-body">
-                    <span class="shop-pill">{{ $product->cooperative->name }}</span>
+                    <span class="shop-pill">{{ $product->cooperative->localized_name }}</span>
                     <h3 style="font-size:15px;line-height:1.35;margin:10px 0 7px">
-                        <a href="{{ route('storefront.products.show', $product) }}" style="text-decoration:none">{{ $product->name }}</a>
+                        <a href="{{ route('storefront.products.show', $product) }}" style="text-decoration:none">{{ $product->localized_name }}</a>
                     </h3>
                     <div class="shop-price">@if ($product->activeVariants->isNotEmpty()) {{ __('storefront.from') }} @endif {{ mahline_money($displayPrice, 'DH') }}</div>
                     @if ($product->unit)
