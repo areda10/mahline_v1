@@ -150,6 +150,7 @@ final class ProductService implements CheckoutCatalog
                     $name,
                 ),
                 'description' => $attributes['description'] ?? null,
+                'translations' => $attributes['translations'] ?? null,
                 'price' => $parentPrice,
                 'currency' => 'MAD',
                 'unit_id' => $unitId,
@@ -311,6 +312,10 @@ final class ProductService implements CheckoutCatalog
 
             if (array_key_exists('description', $attributes)) {
                 $changes['description'] = $attributes['description'];
+            }
+
+            if (array_key_exists('translations', $attributes)) {
+                $changes['translations'] = $attributes['translations'];
             }
 
             if (array_key_exists('price', $attributes)) {
@@ -629,6 +634,7 @@ final class ProductService implements CheckoutCatalog
             'name' => $product->name,
             'slug' => $product->slug,
             'description' => $product->description,
+            'translations' => $product->translations,
             'price' => $product->price,
             'currency' => $product->currency,
             'unit_id' => $product->unit_id,
