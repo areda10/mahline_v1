@@ -39,6 +39,16 @@ final class SalesCartService implements SalesCartManager
         return ['cart' => $cart, 'guest_token' => $token];
     }
 
+    public function createDirectCheckoutCart(string $customerId): array
+    {
+        $created = $this->createGuestCart();
+        $created['cart']->forceFill([
+            'direct_checkout_customer_id' => $customerId,
+        ])->save();
+
+        return $created;
+    }
+
     public function getOrCreateCustomerCart(string $customerId): SalesCart
     {
         try {
