@@ -37,6 +37,7 @@ use App\Domains\Identity\UserManagement\Http\Controllers\UserInvitationControlle
 use App\Domains\Identity\UserManagement\Http\Controllers\UserManagementController;
 use App\Domains\Identity\Users\Http\Controllers\PersonalAddressController;
 use App\Domains\Identity\Users\Http\Controllers\UserProfileController;
+use App\Domains\Identity\Users\Http\Controllers\LocalePreferenceController;
 use App\Domains\Inventory\Http\Controllers\InventoryCountController;
 use App\Domains\Inventory\Http\Controllers\InventoryCountWorkspaceController;
 use App\Domains\Inventory\Http\Controllers\InventoryQuarantineController;
@@ -1054,6 +1055,10 @@ Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super
             ->middleware('throttle:5,1')
             ->name('delivery-carrier.store');
     });
+
+Route::patch('/preferences/locale', [LocalePreferenceController::class, 'update'])
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class])
+    ->name('preferences.locale.update');
 
 /*
 |--------------------------------------------------------------------------
