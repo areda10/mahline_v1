@@ -34,6 +34,103 @@ final class CooperativeControllerTest extends TestCase
         $this->withHeader('Sec-Fetch-Site', 'same-origin');
     }
 
+    public function test_root_can_open_cooperative_publication_workspace(): void
+    {
+        $root = $this->actor('super_admin_root', ['cooperatives.view']);
+        $cooperative = Cooperative::factory()->active()->create();
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.cooperative-publications.index'))
+            ->assertOk()
+            ->assertViewIs('super-admin-root.cooperative-publications.index')
+            ->assertSee($cooperative->name)
+            ->assertSee('Autoriser la publication');
+    }
+
+    public function test_only_root_can_publish_an_active_cooperative_and_action_is_audited(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $root = $this->actor('super_admin_root', ['cooperatives.view']);
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.cooperative-publications.publish', $cooperative))
+            ->assertRedirect(route('root.backoffice.cooperative-publications.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('cooperatives', [
+            'id' => $cooperative->getKey(),
+            'marketplace_published_by' => $root->getKey(),
+        ]);
+        $this->assertNotNull($cooperative->fresh()->marketplace_published_at);
+        $this->assertDatabaseHas('audit_events', [
+            'event_key' => 'cooperatives.marketplace_published',
+            'subject_id' => $cooperative->getKey(),
+            'actor_id' => $root->getKey(),
+        ]);
+    }
+
+    public function test_super_admin_cannot_publish_a_cooperative_or_open_root_publication_workspace(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $superAdmin = $this->actor('super_admin', ['cooperatives.view']);
+
+        $this->actingAs($superAdmin)
+            ->get(route('root.backoffice.cooperative-publications.index'))
+            ->assertForbidden();
+
+        $this->actingAs($superAdmin)
+            ->patch(route('root.backoffice.cooperative-publications.publish', $cooperative))
+            ->assertForbidden();
+
+        $this->assertNull($cooperative->fresh()->marketplace_published_at);
+    }
+
+    public function test_root_cannot_publish_a_cooperative_that_is_not_active(): void
+    {
+        $cooperative = Cooperative::factory()->inactive()->create();
+        $root = $this->actor('super_admin_root', ['cooperatives.view']);
+
+        $this->actingAs($root)
+            ->from(route('root.backoffice.cooperative-publications.index'))
+            ->patch(route('root.backoffice.cooperative-publications.publish', $cooperative))
+            ->assertRedirect(route('root.backoffice.cooperative-publications.index'))
+            ->assertSessionHas('error');
+
+        $this->assertNull($cooperative->fresh()->marketplace_published_at);
+    }
+
+    public function test_unpublishing_is_audited_and_status_deactivation_revokes_approval(): void
+    {
+        $root = $this->actor('super_admin_root', ['cooperatives.view', 'cooperatives.update']);
+        $cooperative = Cooperative::factory()->active()->create([
+            'marketplace_published_at' => now(),
+            'marketplace_published_by' => $root->getKey(),
+        ]);
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.cooperative-publications.unpublish', $cooperative))
+            ->assertRedirect(route('root.backoffice.cooperative-publications.index'));
+
+        $this->assertDatabaseHas('audit_events', [
+            'event_key' => 'cooperatives.marketplace_unpublished',
+            'subject_id' => $cooperative->getKey(),
+            'actor_id' => $root->getKey(),
+        ]);
+        $this->assertNull($cooperative->fresh()->marketplace_published_at);
+
+        $cooperative->forceFill([
+            'marketplace_published_at' => now(),
+            'marketplace_published_by' => $root->getKey(),
+        ])->save();
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.cooperatives.deactivate', $cooperative))
+            ->assertRedirect(route('root.backoffice.cooperatives.show', $cooperative));
+
+        $this->assertNull($cooperative->fresh()->marketplace_published_at);
+        $this->assertNull($cooperative->fresh()->marketplace_published_by);
+    }
+
     public function test_super_admin_index_lists_only_assigned_cooperatives(): void
     {
         $assigned = Cooperative::factory()->create();
@@ -277,6 +374,7 @@ final class CooperativeControllerTest extends TestCase
         $dashboard->assertOk()
             ->assertViewIs('super-admin-root.dashboard')
             ->assertSee(route('root.backoffice.cooperatives.index'))
+            ->assertSee(route('root.backoffice.cooperative-publications.index'))
             ->assertDontSee(route('backoffice.cooperatives.index'));
 
         $index = $this->actingAs($actor)
@@ -301,6 +399,9 @@ final class CooperativeControllerTest extends TestCase
         $this->assertTrue(Route::has('root.backoffice.cooperatives.index'));
         $this->assertTrue(Route::has('root.backoffice.cooperatives.store'));
         $this->assertTrue(Route::has('root.backoffice.cooperatives.destroy'));
+        $this->assertTrue(Route::has('root.backoffice.cooperative-publications.index'));
+        $this->assertTrue(Route::has('root.backoffice.cooperative-publications.publish'));
+        $this->assertTrue(Route::has('root.backoffice.cooperative-publications.unpublish'));
     }
 
     public function test_index_requires_view_permission(): void
