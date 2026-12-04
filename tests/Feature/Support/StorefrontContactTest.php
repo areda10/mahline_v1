@@ -48,7 +48,7 @@ final class StorefrontContactTest extends TestCase
         Mail::assertSent(StorefrontContactMessage::class, function (StorefrontContactMessage $mail): bool {
             return $mail->hasTo('aredasri@gmail.com')
                 && $mail->email === 'visitor@example.test'
-                && $mail->subject === 'Demande de démonstration';
+                && $mail->messageSubject === 'Demande de démonstration';
         });
     }
 
