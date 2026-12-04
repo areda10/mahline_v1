@@ -232,3 +232,36 @@ Points à surveiller :
 - Tests Laragon : à exécuter par le développeur.
 - Déploiement / validation sur domaine public : non effectué.
 - Aucun merge vers `main`.
+
+
+---
+
+## 9. Contrôle après implémentation L0/L1 — 2026-12-04
+
+### 9.1 Modifications constatées sur feature/Marketplace
+
+- config/app.php : les valeurs de repli de APP_LOCALE et APP_FALLBACK_LOCALE sont désormais fr.
+- .env.example : les deux variables sont également définies à fr. Le fichier .env local de chaque environnement reste à vérifier séparément.
+- Nouveau middleware App\Support\Http\Middleware\ApplyUserLocale : les routes avec un paramètre locale pris en charge conservent la priorité ; les requêtes privées utilisent ensuite users.locale si la valeur appartient à fr, ar ou en, sinon la langue de l'application. Aucun paramètre d'URL n'est ajouté par ce middleware.
+- bootstrap/app.php : le middleware est ajouté au groupe web, sans remplacer ni retirer les middlewares d'authentification, de session, de rôle, de confiance appareil ou de protection des sessions.
+- mahline_money() : le format numérique serveur dépend maintenant de la locale active ; NumberFormatter est utilisé lorsqu'il est disponible, avec un repli PHP sans dépendance à l'extension Intl. La devise est conservée et aucune conversion n'est effectuée.
+- lang/{fr,ar,en}/validation.php : couverture étendue des règles Laravel communes, des variantes numériques/fichier/texte/tableau, des attributs métiers et des clés de messages personnalisés.
+- StorefrontLocaleRoutingTest : ajout de tests de parité des clés de validation, de formatage monétaire, de résolution de langue du compte et de fallback sur une locale non prise en charge.
+
+### 9.2 Résultat du contrôle statique
+
+- La configuration, le middleware, son enregistrement, le helper et les trois dictionnaires ont été relus après écriture sur la branche.
+- Les trois dictionnaires de validation ont la même structure de premier niveau et la même structure d'attributs.
+- Les tests ajoutés couvrent le contrat du middleware et du helper, mais ils n'ont pas été exécutés dans l'environnement Laragon.
+- Le .env local n'est pas accessible depuis cette inspection. S'il contient encore APP_LOCALE=en ou APP_FALLBACK_LOCALE=en, ces valeurs prévalent sur les valeurs de repli du fichier de configuration.
+- La parité des clés n'est pas une preuve de qualité linguistique exhaustive. Les règles personnalisées utilisées par les Form Requests doivent encore être inventoriées et traduites au fil des lots.
+- Le formatage du JavaScript storefront et les dates ne sont pas encore centralisés avec le helper PHP.
+- Les pages privées n'ont pas encore toutes un html lang / dir dynamique ni leurs chaînes traduites ; cela relève des lots L3 et L4.
+
+### 9.3 État actualisé
+
+**L0 : implémenté statiquement, validation locale en attente.**
+
+**L1 : socle commun implémenté, couverture à compléter au fil des formulaires et des écrans.** La résolution de langue des requêtes web, les valeurs par défaut, le format monétaire serveur et les dictionnaires de validation communs sont en place. Le catalogue de dates, les formats JavaScript, les attributs de validation spécifiques et le contexte de langue des tâches asynchrones restent à traiter dans les lots concernés.
+
+Aucun test PHPUnit, Pint, build frontend ou parcours navigateur n'a été exécuté par cette modification. Aucun merge vers main.
