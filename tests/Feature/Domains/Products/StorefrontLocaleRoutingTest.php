@@ -250,7 +250,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $originalLocale = app()->getLocale();
 
         try {
-            $product = new \\App\\Domains\\Products\\Models\\Product([
+            $product = new \App\\Domains\\Products\\Models\\Product([
                 'name' => 'Produit français',
                 'description' => 'Description française',
                 'translations' => [
@@ -258,11 +258,11 @@ final class StorefrontLocaleRoutingTest extends TestCase
                     'en' => ['name' => 'English product', 'description' => 'English description'],
                 ],
             ]);
-            $category = new \\App\\Domains\\Categories\\Models\\Category([
+            $category = new \App\\Domains\\Categories\\Models\\Category([
                 'name' => 'Catégorie française',
                 'translations' => ['ar' => ['name' => 'فئة عربية']],
             ]);
-            $cooperative = new \\App\\Domains\\Cooperatives\\Models\\Cooperative([
+            $cooperative = new \App\\Domains\\Cooperatives\\Models\\Cooperative([
                 'name' => 'Coopérative française',
                 'translations' => ['en' => ['name' => 'English cooperative']],
             ]);
