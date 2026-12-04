@@ -4,6 +4,7 @@ return [
     'logout' => 'Log out',
     'dashboard' => 'Dashboard',
     'management' => 'Management',
+    'cooperative_publications' => 'Cooperative publications',
     'global_categories' => 'Global categories',
     'cooperatives' => 'Cooperatives',
     'users' => 'Users',
