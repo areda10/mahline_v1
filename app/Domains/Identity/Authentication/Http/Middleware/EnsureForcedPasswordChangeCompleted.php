@@ -28,6 +28,7 @@ final class EnsureForcedPasswordChangeCompleted
             'customer.security.password.edit',
             'customer.security.password.update',
             'customer.logout',
+            'preferences.locale.update',
         )) {
             return $next($request);
         }
