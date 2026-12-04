@@ -211,9 +211,20 @@
         @php($currentUser = auth()->user())
         <div class="role-header">
             <div class="brand"><a href="{{ $currentUser->hasRole('super_admin_root') ? route('root.backoffice.dashboard') : ($currentUser->hasRole('user') ? route('user.dashboard') : route('backoffice.dashboard')) }}">MAHLINE</a></div>
-            <div class="role-header-actions">@include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'preferenceAction' => route('preferences.locale.update'), 'dark' => true])
-                @if(!$currentUser->hasRole('delivery_carrier')) @include('notifications._bell') @endif
-                <form method="POST" action="{{ route('authentication.logout') }}">@csrf<button class="role-logout" type="submit">{{ __('navigation.logout') }}</button></form>
+            <div class="role-header-actions">
+                @include('layouts.partials.language-select', [
+                    'id' => 'internal-locale',
+                    'labelKey' => 'navigation.language',
+                    'preferenceAction' => route('preferences.locale.update'),
+                    'dark' => true,
+                ])
+                @if (! $currentUser->hasRole('delivery_carrier'))
+                    @include('notifications._bell')
+                @endif
+                <form method="POST" action="{{ route('authentication.logout') }}">
+                    @csrf
+                    <button class="role-logout" type="submit">{{ __('navigation.logout') }}</button>
+                </form>
             </div>
         </div>
         @if($currentUser->hasRole('delivery_carrier'))
@@ -228,7 +239,23 @@
         @elseif($currentUser->hasRole('cooperative_admin'))
             <nav class="role-menu" aria-label="{{ __('navigation.cooperative_admin_navigation') }}">
                 <a class="role-menu-home" href="{{ route('backoffice.dashboard') }}">{{ __('navigation.dashboard') }}</a>
-                <details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.cooperative_sheet') }}</a>@if(isset($cooperative))@can('viewAny', \App\Domains\Catalog\Models\Catalog::class)<a href="{{ route('backoffice.catalogs.index', ['cooperative'=>$cooperative->getKey()]) }}">{{ __('navigation.catalogues') }}</a>@endcan@can('viewAny', \App\Domains\Categories\Models\Category::class)<a href="{{ route('backoffice.categories.index', ['cooperative'=>$cooperative->getKey()]) }}">{{ __('navigation.categories') }}</a>@endcan@can('viewAny', \App\Domains\Products\Models\Product::class)<a href="{{ route('backoffice.products.index', ['cooperative'=>$cooperative->getKey()]) }}">{{ __('navigation.products') }}</a>@endcan@endif</div></details>
+                <details class="role-menu-group">
+                    <summary>{{ __('navigation.my_account') }}</summary>
+                    <div class="role-menu-dropdown">
+                        <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.cooperative_sheet') }}</a>
+                        @if (isset($cooperative))
+                            @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)
+                                <a href="{{ route('backoffice.catalogs.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('navigation.catalogues') }}</a>
+                            @endcan
+                            @can('viewAny', \App\Domains\Categories\Models\Category::class)
+                                <a href="{{ route('backoffice.categories.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('navigation.categories') }}</a>
+                            @endcan
+                            @can('viewAny', \App\Domains\Products\Models\Product::class)
+                                <a href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('navigation.products') }}</a>
+                            @endcan
+                        @endif
+                    </div>
+                </details>
                 <details class="role-menu-group"><summary>{{ __('navigation.operations') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>@can('finance.invoices.view')<a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>@endcan</div></details>
                 <details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">{{ __('navigation.profile') }}</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a><a href="{{ route('backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a></div></details>
             </nav>
