@@ -85,4 +85,35 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $this->get('/en/customer/orders')->assertNotFound();
         $this->get('/fr/customer/profile')->assertNotFound();
     }
+    public function test_core_translation_dictionaries_have_matching_validation_keys(): void
+    {
+        $french = require lang_path('fr/validation.php');
+        $arabic = require lang_path('ar/validation.php');
+        $english = require lang_path('en/validation.php');
+
+        $this->assertSame(array_keys($french), array_keys($arabic));
+        $this->assertSame(array_keys($french), array_keys($english));
+        $this->assertSame(array_keys($french['attributes']), array_keys($arabic['attributes']));
+        $this->assertSame(array_keys($french['attributes']), array_keys($english['attributes']));
+    }
+
+    public function test_money_helper_uses_the_active_locale_without_changing_currency(): void
+    {
+        $originalLocale = app()->getLocale();
+
+        try {
+            app()->setLocale('fr');
+            $french = mahline_money(1234.5);
+
+            app()->setLocale('en');
+            $english = mahline_money(1234.5);
+
+            $this->assertStringEndsWith('MAD', $french);
+            $this->assertStringEndsWith('MAD', $english);
+            $this->assertNotSame($french, $english);
+        } finally {
+            app()->setLocale($originalLocale);
+        }
+    }
+
 }
