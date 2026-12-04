@@ -22,7 +22,7 @@ final class CooperativeService
 {
     /** @var list<string> */
     private const WRITABLE_FIELDS = [
-        'name', 'rib', 'tax_id', 'phone', 'email', 'rc', 'ice',
+        'name', 'rib', 'tax_id', 'phone', 'email', 'rc', 'ice', 'translations',
     ];
 
     /** @var list<string> */
@@ -30,7 +30,7 @@ final class CooperativeService
 
     /** @var list<string> */
     private const AUDITABLE_FIELDS = [
-        'name', 'phone', 'email', 'rc', 'status',
+        'name', 'phone', 'email', 'rc', 'status', 'translations',
     ];
 
     public function __construct(
