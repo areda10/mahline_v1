@@ -190,6 +190,7 @@
             @endforeach
             @include('layouts.partials.language-select', ['id' => 'storefront-language', 'labelKey' => 'navigation.language', 'options' => $languageOptions, 'dark' => true])
             <a href="{{ route('storefront.products.index') }}">{{ __('storefront.shop') }}</a>
+            <a href="{{ route('storefront.pricing') }}">{{ __('storefront.pricing_nav') }}</a>
             <a href="{{ route('storefront.contact.show') }}">{{ __('storefront.contact_nav') }}</a>
             <a href="{{ route('storefront.products.index') }}#categories">{{ __('storefront.categories') }}</a>
             <a href="{{ route('storefront.products.index') }}#cooperatives">{{ __('storefront.cooperatives') }}</a>
