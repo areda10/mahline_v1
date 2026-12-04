@@ -40,7 +40,7 @@ Les événements enregistrent l'acteur, la coopérative, les anciennes/nouvelles
 | Filtres catégories | Catégories globales ou catégories de coopératives actives et approuvées |
 | Fiche produit directe `/{locale}/boutique/produits/{product}` | 404 si la coopérative n'est pas active/approuvée |
 | Produits associés | Même règle que la fiche produit |
-| Ajout au panier et panier existant | Le service Sales refuse l'ajout et marque les lignes existantes indisponibles après retrait de publication |
+| Ajout au panier et panier existant | Le service Sales refuse l'ajout et marque les lignes existantes indisponibles après retrait de publication ; le motif est traduit en FR/AR/EN |
 | Checkout classique et direct | La vérification serveur refuse la confirmation si la coopérative n'est plus approuvée ; une requête directe ne contourne pas la règle |
 | Liens localisés/canonical/hreflang | Ne peuvent être rendus pour une fiche produit que si la requête produit a passé le contrôle de publication |
 
