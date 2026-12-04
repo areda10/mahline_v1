@@ -4,7 +4,11 @@
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:clamp(12px,3vw,32px);background:linear-gradient(145deg,#edf4ef,#f7faf8 55%,#e8f1ec);color:#20332d;font-family:Arial,sans-serif}main{width:100%;max-width:560px;padding:clamp(22px,5vw,40px);background:#fff;border:1px solid #dfe9e3;border-radius:20px;box-shadow:0 16px 44px rgba(21,61,48,.09)}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}.top>a{color:#176b57;font-weight:900;letter-spacing:.08em;text-decoration:none}.languages{display:flex;gap:8px}.languages a{padding:6px 9px;border:1px solid #d8e3dc;border-radius:8px;text-decoration:none}h1{margin:0 0 12px;color:#153d34;font-size:clamp(25px,5vw,32px);line-height:1.2}p{color:#65736e;line-height:1.6}label{display:block;margin:16px 0 7px;font-weight:650;color:#29483d}input{display:block;width:100%;min-height:46px;padding:12px;border:1px solid #cbd7d0;border-radius:9px;background:#fff;font:inherit;color:#20332d}button{width:100%;min-height:48px;margin-top:22px;padding:12px 16px;border:1px solid #176b57;border-radius:9px;background:#176b57;color:#fff;font:inherit;font-weight:700;cursor:pointer}.errors{padding:14px;background:#fff1ef;color:#982d35;border:1px solid #f0d2cd;border-radius:10px}a{color:#176b57}
 </style></head><body><main>
-<div class="top"><a href="{{ route('storefront.home',['locale'=>app()->getLocale()]) }}">MAHLINE.</a><nav class="languages" aria-label="{{ __('customer.language') }}"><a href="{{ route('customer.register',['locale'=>'fr']) }}">FR</a><a href="{{ route('customer.register',['locale'=>'ar']) }}" lang="ar">العربية</a><a href="{{ route('customer.register',['locale'=>'en']) }}">EN</a></nav></div>
+<div class="top"><a href="{{ route('storefront.home',['locale'=>app()->getLocale()]) }}">MAHLINE.</a>@include('layouts.partials.language-select', ['id' => 'customer-auth-language', 'labelKey' => 'customer.language', 'options' => [
+    'fr' => route('customer.register', ['locale' => 'fr']),
+    'ar' => route('customer.register', ['locale' => 'ar']),
+    'en' => route('customer.register', ['locale' => 'en']),
+]])</div>
 <h1>{{ __('customer.register_title') }}</h1><p>{{ __('customer.register_intro') }}</p>
 @if($errors->any())<div class="errors" role="alert"><strong>{{ __('customer.check_fields') }}</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 <form method="POST" action="{{ route('customer.register.store') }}">@csrf
