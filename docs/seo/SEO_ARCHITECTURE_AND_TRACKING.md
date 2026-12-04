@@ -308,3 +308,31 @@ Exécuter ensuite les tests ciblés sur les fichiers concernés. Ne pas utiliser
 
 **Validation locale :** aucun test PHPUnit, Pint ou contrôle navigateur n’a été exécuté par cet audit distant. Les changements de code restent à implémenter et à valider localement.
 
+
+
+## 13. Lot P0-Accueil — première implémentation (4 décembre 2026)
+
+**Périmètre traité sur `feature/Marketplace` :**
+- Le message principal de l’accueil présente désormais MAHLINE comme système d’information des coopératives marocaines, avec marketplace intégrée.
+- H1, accroche, introduction et meta description sont localisés en français, arabe et anglais.
+- Le layout storefront utilise des variables SEO communes pour rendre title et description sans dépendre d’une chaîne de titre par défaut non personnalisable.
+- Ajout des métadonnées Open Graph (type, nom du site, titre, description, URL et locale) et Twitter Card de type `summary`.
+- La canonical et les liens hreflang existants de l’accueil sont conservés.
+- Les métadonnées sociales ne sont pas émises pour le panier et le checkout ; leurs règles `noindex,nofollow` sont conservées.
+- Ajout d’un test de rendu pour les titres, descriptions, H1 et cartes sociales dans les trois locales.
+
+| Élément | État code | Validation locale |
+|---|---|---|
+| H1 et contenu d’accueil FR/AR/EN | Implémenté | À exécuter |
+| Meta title et description FR/AR/EN | Implémenté | À exécuter |
+| Open Graph et Twitter Card | Implémenté | À exécuter |
+| Canonical et hreflang accueil | Existant, conservé | À exécuter |
+| Non-régression panier/checkout | Règles existantes conservées | À exécuter |
+
+**Commandes à exécuter sous Laragon :**
+```bash
+php artisan test tests/Feature/Domains/Products/StorefrontLocaleRoutingTest.php
+vendor/bin/pint --test resources/views/welcome.blade.php resources/views/layouts/storefront.blade.php lang/fr/storefront.php lang/ar/storefront.php lang/en/storefront.php tests/Feature/Domains/Products/StorefrontLocaleRoutingTest.php
+```
+
+Aucun test PHPUnit ni Pint n’a été exécuté à distance. Le lot sera marqué « Terminé » après réception des résultats locaux.
