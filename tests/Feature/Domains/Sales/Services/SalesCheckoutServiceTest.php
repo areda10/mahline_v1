@@ -40,6 +40,36 @@ final class SalesCheckoutServiceTest extends TestCase
         $this->seed(ProductUnitSeeder::class);
     }
 
+    public function test_unpublished_cooperative_cannot_be_ordered_even_when_stock_is_available(): void
+    {
+        $customer = User::factory()->create();
+        $address = Address::factory()->forUser($customer)->create();
+        [$cooperative, $product] = $this->productWithStock('5.000');
+
+        $manager = app(SalesCartManager::class);
+        $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.000', 1);
+
+        $cooperative->forceFill([
+            'marketplace_published_at' => null,
+            'marketplace_published_by' => null,
+        ])->save();
+
+        try {
+            app(SalesCheckoutService::class)->confirm(
+                (string) $customer->getKey(),
+                (string) $cart->getKey(),
+                (string) $address->getKey(),
+                'sales-unpublished-cooperative-block-01',
+            );
+            $this->fail('An unpublished cooperative must not be ordered.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('cooperatives', $exception->errors());
+            $this->assertDatabaseCount('orders', 0);
+            $this->assertSame(1, $cart->fresh()->activeItems()->count());
+        }
+    }
+
     public function test_confirmation_creates_partial_order_for_stock_available_cooperatives_and_preserves_excluded_lines(): void
     {
         $customer = User::factory()->create();
@@ -522,6 +552,7 @@ final class SalesCheckoutServiceTest extends TestCase
     private function productWithStock(string $quantity): array
     {
         $cooperative = Cooperative::factory()->active()->create();
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
         $unitId = ProductUnit::query()->where('code', 'u')->value('id');
         $product = Product::factory()->forCooperative($cooperative)->create([
             'price' => '12.50',
