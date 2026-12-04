@@ -245,4 +245,41 @@ final class StorefrontLocaleRoutingTest extends TestCase
         }
     }
 
+    public function test_catalog_entities_use_translations_and_fall_back_to_source_content(): void
+    {
+        $originalLocale = app()->getLocale();
+
+        try {
+            $product = new \\App\\Domains\\Products\\Models\\Product([
+                'name' => 'Produit français',
+                'description' => 'Description française',
+                'translations' => [
+                    'ar' => ['name' => 'منتج عربي', 'description' => 'وصف عربي'],
+                    'en' => ['name' => 'English product', 'description' => 'English description'],
+                ],
+            ]);
+            $category = new \\App\\Domains\\Categories\\Models\\Category([
+                'name' => 'Catégorie française',
+                'translations' => ['ar' => ['name' => 'فئة عربية']],
+            ]);
+            $cooperative = new \\App\\Domains\\Cooperatives\\Models\\Cooperative([
+                'name' => 'Coopérative française',
+                'translations' => ['en' => ['name' => 'English cooperative']],
+            ]);
+
+            app()->setLocale('ar');
+            $this->assertSame('منتج عربي', $product->localized_name);
+            $this->assertSame('وصف عربي', $product->localized_description);
+            $this->assertSame('فئة عربية', $category->localized_name);
+            $this->assertSame('Coopérative française', $cooperative->localized_name);
+
+            app()->setLocale('en');
+            $this->assertSame('English product', $product->localized_name);
+            $this->assertSame('English cooperative', $cooperative->localized_name);
+            $this->assertSame('Catégorie française', $category->localized_name);
+        } finally {
+            app()->setLocale($originalLocale);
+        }
+    }
+
 }
