@@ -252,7 +252,7 @@ final class CustomerProfileController
         }
 
         return redirect()
-            ->route('customer.login')
+            ->route('customer.login', ['locale' => app()->getLocale()])
             ->with('status', __('customer.email_change_success'));
     }
 }
