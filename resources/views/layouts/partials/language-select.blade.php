@@ -10,8 +10,8 @@
     .mahline-language-select:focus-visible{outline:3px solid rgba(201,166,107,.55);outline-offset:2px}
     .mahline-language-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 </style>
-@if (!empty($action))
-    <form method="POST" action="{{ $action }}" class="mahline-language-form">
+@if (!empty($preferenceAction))
+    <form method="POST" action="{{ $preferenceAction }}" class="mahline-language-form">
         @csrf
         @method('PATCH')
         <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
