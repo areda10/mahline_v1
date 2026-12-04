@@ -13,6 +13,7 @@ final class SalesCart extends BaseModel
 
     protected $fillable = [
         'customer_id',
+        'direct_checkout_customer_id',
         'guest_token_hash',
         'version',
         'last_activity_at',
