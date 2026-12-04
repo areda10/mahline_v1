@@ -4,6 +4,7 @@ return [
     'logout' => 'Déconnexion',
     'dashboard' => 'Tableau de bord',
     'management' => 'Gestion',
+    'cooperative_publications' => 'Publications des coopératives',
     'global_categories' => 'Catégories globales',
     'cooperatives' => 'Coopératives',
     'users' => 'Utilisateurs',
