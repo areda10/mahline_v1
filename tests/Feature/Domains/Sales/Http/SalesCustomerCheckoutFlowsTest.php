@@ -159,6 +159,23 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
             ->get(route('sales.cart.checkout.direct', ['locale' => 'fr', 'cartId' => $directCartId]))
             ->assertNotFound();
 
+        $this->actingAs($otherCustomer)
+            ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->getJson(route('sales.cart.checkout.preview', [
+                'locale' => 'fr',
+                'direct_cart_id' => $directCartId,
+            ]))
+            ->assertNotFound();
+
+        $this->actingAs($otherCustomer)
+            ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->postJson(route('sales.cart.checkout.confirm', ['locale' => 'fr']), [
+                'direct_cart_id' => $directCartId,
+                'delivery_address_id' => (string) $address->getKey(),
+                'idempotency_key' => 'foreign-direct-checkout-attempt-0001',
+            ])
+            ->assertNotFound();
+
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
             ->getJson(route('sales.cart.checkout.preview', ['locale' => 'fr', 'direct_cart_id' => $directCartId]))
