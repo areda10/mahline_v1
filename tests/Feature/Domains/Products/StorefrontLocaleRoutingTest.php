@@ -279,6 +279,11 @@ final class StorefrontLocaleRoutingTest extends TestCase
 
             $this->assertSame(array_keys($french), array_keys($arabic), $group.' FR/AR keys');
             $this->assertSame(array_keys($french), array_keys($english), $group.' FR/EN keys');
+
+            if ($group === 'cooperative_publications') {
+                $this->assertSame(array_keys($french['statuses']), array_keys($arabic['statuses']));
+                $this->assertSame(array_keys($french['statuses']), array_keys($english['statuses']));
+            }
         }
     }
 
