@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Identity\SuperAdminRoot\Http\Controllers;
 
+use DomainException;
 use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Cooperatives\Services\CooperativeMarketplacePublicationService;
