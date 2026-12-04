@@ -50,6 +50,7 @@ final class StorefrontLocaleRoutingTest extends TestCase
             $response->assertSee('property="og:title" content="'.$expected['title'].'"', false);
             $response->assertSee('property="og:description" content="'.$expected['description'].'"', false);
             $response->assertSee('name="twitter:card" content="summary"', false);
+            $response->assertDontSee('name="robots" content="noindex,nofollow"', false);
             $response->assertSee('<h1', false);
             $response->assertSee($expected['language'] === 'ar' ? 'نظام معلومات متكامل للتعاونيات المغربية' : ($expected['language'] === 'en' ? 'The information system for Moroccan cooperatives' : 'Le système d’information des coopératives marocaines'));
         }
