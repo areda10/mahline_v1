@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -100,6 +100,10 @@
         body{background:#f4f7f5;color:#20332d}
         header{box-shadow:0 3px 14px rgba(13,45,36,.12);gap:12px}
         .customer-header-actions{align-items:center;gap:14px}
+        .customer-locale-select{min-height:38px;max-width:105px;padding:6px 9px;border:1px solid #d9e9e2;border-radius:8px;background:#153d34;color:#fff;font:inherit}
+        html[dir=rtl] body{direction:rtl;text-align:start}
+        html[dir=rtl] .customer-header-inner{direction:rtl}
+        html[dir=rtl] .role-menu-dropdown{left:auto;right:0}
         .customer-header-actions nav{gap:5px 8px}
         .customer-header-actions nav>a{padding:9px 10px;border-radius:8px;font-size:14px}
         .customer-header-actions nav>a:hover{background:rgba(255,255,255,.12);text-decoration:none}
@@ -261,8 +265,8 @@
 @php($customerAvatar = auth()->user()?->profileImage)
 <header class="customer-header"><div class="customer-header-inner role-header">
     <a class="brand role-header-brand" href="{{ route('customer.dashboard') }}">MAHLINE</a>
-    <div class="customer-header-actions role-header-actions">@include('notifications._bell')<form method="POST" action="{{ route('customer.logout') }}">@csrf<button class="role-logout" type="submit">Déconnexion</button></form></div>
-    <nav class="customer-nav role-menu" aria-label="Espace client"><a class="role-menu-home" href="{{ route('customer.dashboard') }}">Mon espace</a><details class="role-menu-group"><summary>Achats</summary><div class="role-menu-dropdown"><a href="{{ route('storefront.products.index') }}">Boutique</a><a href="{{ route('sales.cart.page') }}">Mon panier</a><a href="{{ route('customer.orders.index') }}">Mes commandes</a></div></details><details class="role-menu-group"><summary>Finance</summary><div class="role-menu-dropdown"><a href="{{ route('customer.finance.invoices.index') }}">Mes factures</a><a href="{{ route('customer.finance.receipts.index') }}">Mes reçus</a></div></details><details class="role-menu-group"><summary>Mon compte</summary><div class="role-menu-dropdown"><a href="{{ route('customer.profile.edit') }}">Profil et adresses</a><a href="{{ route('customer.security.password.edit') }}">Sécurité</a><a href="{{ route('customer.security.devices.index') }}">Mes appareils</a></div></details></nav>
+    <div class="customer-header-actions role-header-actions"><form method="POST" action="{{ route('customer.profile.locale.update') }}">@csrf @method('PATCH')<label class="sr-only" for="customer-locale">{{ __('customer.language') }}</label><select id="customer-locale" class="customer-locale-select" name="locale" onchange="this.form.submit()"><option value="fr" @selected(app()->getLocale() === 'fr')>FR</option><option value="ar" @selected(app()->getLocale() === 'ar')>العربية</option><option value="en" @selected(app()->getLocale() === 'en')>EN</option></select></form>@include('notifications._bell')<form method="POST" action="{{ route('customer.logout') }}">@csrf<button class="role-logout" type="submit">{{ __('customer.logout') }}</button></form></div>
+    <nav class="customer-nav role-menu" aria-label="{{ __('customer.dashboard') }}"><a class="role-menu-home" href="{{ route('customer.dashboard') }}">{{ __('customer.dashboard') }}</a><details class="role-menu-group"><summary>{{ __('customer.purchases') }}</summary><div class="role-menu-dropdown"><a href="{{ route('storefront.products.index') }}">{{ __('storefront.shop') }}</a><a href="{{ route('sales.cart.page') }}">{{ __('customer.my_cart') }}</a><a href="{{ route('customer.orders.index') }}">{{ __('customer.my_orders') }}</a></div></details><details class="role-menu-group"><summary>{{ __('customer.finance') }}</summary><div class="role-menu-dropdown"><a href="{{ route('customer.finance.invoices.index') }}">{{ __('customer.invoices') }}</a><a href="{{ route('customer.finance.receipts.index') }}">{{ __('customer.receipts') }}</a></div></details><details class="role-menu-group"><summary>{{ __('customer.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('customer.profile.edit') }}">{{ __('customer.profile_addresses') }}</a><a href="{{ route('customer.security.password.edit') }}">{{ __('customer.security_label') }}</a><a href="{{ route('customer.security.devices.index') }}">{{ __('customer.devices') }}</a></div></details></nav>
 </div></header>
 <main>
     @if (session('success'))
