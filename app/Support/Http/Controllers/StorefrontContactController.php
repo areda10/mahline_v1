@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Support\Http\Controllers;
 
 use App\Mail\StorefrontContactMessage;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
