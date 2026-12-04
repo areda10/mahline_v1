@@ -6,6 +6,13 @@
 <div class="form-grid">
     @unless($isCooperativeAdmin)
         <label>Nom <input name="name" required maxlength="255" value="{{ old('name', $cooperative->name) }}"></label>
+        @php($contentTranslations = old('translations', $cooperative->translations ?? []))
+        <fieldset class="form-fieldset">
+            <legend>Traductions du nom de la coopérative</legend>
+            <label>Nom en arabe <input name="translations[ar][name]" maxlength="255" value="{{ data_get($contentTranslations, 'ar.name') }}"></label>
+            <label>Nom en anglais <input name="translations[en][name]" maxlength="255" value="{{ data_get($contentTranslations, 'en.name') }}"></label>
+            <p class="muted">Le nom principal reste la version française. Les traductions absentes utilisent ce nom comme solution de repli.</p>
+        </fieldset>
         <label>RIB <input name="rib" required maxlength="255" value="{{ old('rib', $cooperative->rib) }}"></label>
         <label>Identifiant fiscal <input name="tax_id" maxlength="255" value="{{ old('tax_id', $cooperative->tax_id) }}"></label>
         <label>RC <input name="rc" maxlength="255" value="{{ old('rc', $cooperative->rc) }}"></label>
