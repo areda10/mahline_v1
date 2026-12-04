@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 final class SalesCartController
@@ -272,13 +273,23 @@ final class SalesCartController
             $this->carts->refresh($cartId);
         }
 
-        $result = $this->checkout->confirm(
-            (string) $user->getKey(),
-            $cartId,
-            $data['delivery_address_id'],
-            $data['idempotency_key'],
-            $directToken,
-        );
+        try {
+            $result = $this->checkout->confirm(
+                (string) $user->getKey(),
+                $cartId,
+                $data['delivery_address_id'],
+                $data['idempotency_key'],
+                $directToken,
+            );
+        } catch (ValidationException $exception) {
+            $errors = $exception->errors();
+            $message = collect($errors)->flatten()->first() ?? $exception->getMessage();
+
+            return response()->json([
+                'message' => $message,
+                'errors' => $errors,
+            ], 422);
+        }
 
         // Keep the opaque direct-cart token in the customer session so a retried
         // confirmation can replay the idempotent result after a lost response.
