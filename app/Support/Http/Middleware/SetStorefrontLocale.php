@@ -21,16 +21,22 @@ final class SetStorefrontLocale
         URL::defaults(['locale' => $locale]);
 
         if (
-            $request->routeIs('storefront.home')
+            $request->isMethod('GET')
             && (
-                $request->query('view') === 'welcome'
+                in_array($request->query('view'), ['welcome', 'diagnostic'], true)
                 || (string) $request->query('status') === '200'
             )
         ) {
             $query = $request->query();
             unset($query['view'], $query['status']);
 
-            return redirect()->route('storefront.home', array_merge(['locale' => $locale], $query), 301);
+            $target = $request->url();
+
+            if ($query !== []) {
+                $target .= '?'.http_build_query($query);
+            }
+
+            return redirect()->to($target, 301);
         }
 
         return $next($request);
