@@ -344,3 +344,49 @@ Aucun test PHPUnit ni Pint n’a été exécuté à distance. Le lot sera marqu�
 - Sur la boutique, seuls les filtres réellement fonctionnels (q, category_id, cooperative_id, min_price, max_price, sort, page) peuvent accompagner le changement de langue.
 - Les routes de panier/commande, les tokens de réinitialisation et les tokens d'invitation conservent uniquement les paramètres nécessaires à leur parcours.
 - Les balises canonical continuent de viser l'URL courante sans chaîne de requête.
+
+
+## 15. Lot P1-Contact — première implémentation (4 décembre 2026)
+
+**Routes publiques localisées :**
+- `/{locale}/contact` : affichage du formulaire.
+- `POST /{locale}/contact` : traitement limité à 3 envois par période de 10 minutes par limiteur Laravel.
+
+**Champs :** nom complet, téléphone, e-mail, objet et message. Tous sont obligatoires et validés côté serveur (formats et longueurs bornés).
+
+**Protections :**
+- CSRF Laravel.
+- Champ honeypot invisible ; les soumissions qui le remplissent sont ignorées sans révéler le mécanisme anti-spam.
+- Délai minimum de 3 secondes entre l'affichage du formulaire et l'envoi, avec rejet silencieux des soumissions trop rapides ou trop anciennes.
+- Limitation des envois par middleware `throttle`.
+- Échappement Blade des données dans l'e-mail.
+- Adresse destinataire configurée dans `CONTACT_FORM_RECIPIENT`, jamais affichée dans la page publique.
+- Destinataire initial : `aredasri@gmail.com`. Le futur changement vers `contact@mahline.com` ne nécessitera qu'une modification de configuration sur le serveur.
+
+**Fichiers ajoutés/modifiés :**
+- `app/Support/Http/Controllers/StorefrontContactController.php`
+- `app/Mail/StorefrontContactMessage.php`
+- `resources/views/storefront/contact.blade.php`
+- `resources/views/emails/storefront-contact.blade.php`
+- `config/mail.php`, `.env.example`, `routes/web.php`
+- dictionnaires storefront FR/AR/EN
+- `tests/Feature/Support/StorefrontContactTest.php`
+
+| Vérification | État du code | Validation locale |
+|---|---|---|
+| Formulaire FR/AR/EN et RTL | Implémenté | À exécuter |
+| Validation des cinq champs | Implémentée | À exécuter |
+| Honeypot et délai minimum | Implémentés | À exécuter |
+| Limitation des envois | Implémentée | À exécuter |
+| Destinataire non exposé | Implémenté et couvert par test | À exécuter |
+| Envoi e-mail et Reply-To visiteur | Implémenté | À exécuter |
+
+**Commandes de validation locale :**
+```bash
+php artisan optimize:clear
+php artisan test tests/Feature/Support/StorefrontContactTest.php
+php artisan test tests/Feature/Domains/Products/StorefrontLocaleRoutingTest.php
+vendor/bin/pint --test app/Support/Http/Controllers/StorefrontContactController.php app/Mail/StorefrontContactMessage.php tests/Feature/Support/StorefrontContactTest.php
+```
+
+Les tests n'ont pas été exécutés à distance. Le lot reste « À tester » jusqu'à confirmation des résultats locaux.
