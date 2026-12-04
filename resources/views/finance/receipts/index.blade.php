@@ -31,7 +31,7 @@
         .customer-receipts-table tbody td::before{content:attr(data-label);color:#65776d;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.035em}
         .customer-receipts-table tbody td:first-child,.customer-receipts-table tbody td:nth-child(2),.customer-receipts-table tbody td:last-child{grid-column:1/-1}
         .customer-receipts-table tbody td:last-child{padding-top:10px;border-top:1px solid #e1e9e4}
-        .customer-receipts-table tbody td:last-child::before{content:"Document"}
+        .customer-receipts-table tbody td:last-child::before{content:"{{ __('finance.document') }}"}
         .customer-receipt-amount{white-space:normal}
         .customer-receipt-action{width:100%;min-width:0}
         .customer-receipts-empty{display:block!important;padding:20px 12px!important}
