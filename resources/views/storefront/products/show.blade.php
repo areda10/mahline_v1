@@ -37,7 +37,7 @@
             @endif
         </div>
         <p class="shop-muted" id="selected-unit" style="font-size:12px;margin:3px 0 20px">
-            {{ $product->unit?->label ? 'Par '.$product->unit->label : '' }}
+            {{ $product->unit?->label ? __('storefront.per').' '.$product->unit->label : '' }}
         </p>
 
         @if ($product->categories->isNotEmpty())
@@ -160,10 +160,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (directVariant) directVariant.value = variant.value || '';
         if (price) {
             price.textContent = option.dataset.price
-                ? Number(option.dataset.price).toLocaleString(document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA'), {minimumFractionDigits:2, maximumFractionDigits:2}) + ' DH'
+                ? window.mahlineFormatMoney(option.dataset.price)
                 : '{{ __('storefront.select_variant') }}';
         }
-        if (unit) unit.textContent = option.dataset.unit ? 'Par ' + option.dataset.unit : '';
+        if (unit) unit.textContent = option.dataset.unit ? @json(__('storefront.per')) + ' ' + option.dataset.unit : '';
     });
 
     document.querySelectorAll('[data-product-image]').forEach((button) => {
