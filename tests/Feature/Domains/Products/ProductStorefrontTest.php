@@ -61,11 +61,13 @@ final class ProductStorefrontTest extends TestCase
     {
         [$product, , $cooperative] = $this->publishedProduct('Produit en attente de validation');
         $cooperative->forceFill(['marketplace_published_at' => null])->save();
+        $hiddenCategory = Category::factory()->forCooperative($cooperative)->create(['name' => 'Catégorie non approuvée']);
 
         $this->get(route('storefront.products.index', ['locale' => 'fr']))
             ->assertOk()
             ->assertDontSee('Produit en attente de validation')
-            ->assertDontSee($cooperative->name);
+            ->assertDontSee($cooperative->name)
+            ->assertDontSee($hiddenCategory->name);
 
         $this->get(route('storefront.products.show', ['locale' => 'fr', 'product' => (string) $product->getRouteKey()]))
             ->assertNotFound();
