@@ -336,3 +336,11 @@ vendor/bin/pint --test lang/fr/storefront.php lang/ar/storefront.php lang/en/sto
 ```
 
 Aucun test PHPUnit ni Pint n’a été exécuté à distance. Le lot sera marqué « Terminé » après réception des résultats locaux.
+
+## 14. Règles d'URL publiques et changement de langue
+
+- Les URL de base restent /fr, /en et /ar ; / redirige vers /fr.
+- Les paramètres de diagnostic view=welcome et status=200 sont retirés de la page d'accueil par redirection permanente. Ils ne sont jamais propagés dans le sélecteur de langue ni dans les liens hreflang.
+- Sur la boutique, seuls les filtres réellement fonctionnels (q, category_id, cooperative_id, min_price, max_price, sort, page) peuvent accompagner le changement de langue.
+- Les routes de panier/commande, les tokens de réinitialisation et les tokens d'invitation conservent uniquement les paramètres nécessaires à leur parcours.
+- Les balises canonical continuent de viser l'URL courante sans chaîne de requête.
