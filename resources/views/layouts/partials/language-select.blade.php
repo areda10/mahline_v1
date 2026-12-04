@@ -16,7 +16,7 @@
         @method('PATCH')
         <input type="hidden" name="return_to" value="{{ request()->getRequestUri() }}">
         <label class="mahline-language-sr-only" for="{{ $languageSelectId }}">{{ __($languageLabelKey) }}</label>
-        <select id="{{ $languageSelectId }}" class="mahline-language-select {{ !empty($dark) ? 'mahline-language-select--dark' : '' }}" name="locale" aria-label="{{ __($languageLabelKey) }}" onchange="this.form.submit()">
+        <select id="{{ $languageSelectId }}" class="mahline-language-select{{ !empty($dark) ? ' mahline-language-select--dark' : '' }}" name="locale" aria-label="{{ __($languageLabelKey) }}" onchange="this.form.submit()">
             @foreach ($languageNames as $locale => $name)
                 <option value="{{ $locale }}" lang="{{ $locale }}" @selected(app()->getLocale() === $locale)>{{ $name }}</option>
             @endforeach
@@ -24,7 +24,7 @@
     </form>
 @else
     <label class="mahline-language-sr-only" for="{{ $languageSelectId }}">{{ __($languageLabelKey) }}</label>
-    <select id="{{ $languageSelectId }}" class="mahline-language-select {{ !empty($dark) ? 'mahline-language-select--dark' : '' }}" aria-label="{{ __($languageLabelKey) }}" onchange="if (this.value) { window.location.assign(this.value); }">
+    <select id="{{ $languageSelectId }}" class="mahline-language-select{{ !empty($dark) ? ' mahline-language-select--dark' : '' }}" aria-label="{{ __($languageLabelKey) }}" onchange="if (this.value) { window.location.assign(this.value); }">
         @foreach (($options ?? []) as $locale => $url)
             <option value="{{ $url }}" lang="{{ $locale }}" @selected(app()->getLocale() === $locale)>{{ $languageNames[$locale] ?? $locale }}</option>
         @endforeach
