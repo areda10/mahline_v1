@@ -182,15 +182,21 @@ final class SalesCartController
         $user = $request->user();
         abort_unless($user instanceof User && $user->hasRole('customer'), 403);
         // A cart ULID is not an authorization secret: verify persisted ownership.
-        SalesCart::query()
+        $directCart = SalesCart::query()
             ->whereKey($cartId)
             ->whereNull('customer_id')
             ->where('direct_checkout_customer_id', (string) $user->getKey())
             ->whereNull('merged_into_cart_id')
-            ->where('expires_at', '>', now())
+            ->where(function ($query): void {
+                $query->whereNull('expires_at')
+                    ->orWhere('expires_at', '>', now());
+            })
             ->firstOrFail();
 
-        $cart = $this->carts->refresh($cartId);
+        // The checkout preview endpoint performs the catalog refresh. Rendering the
+        // page must not refresh the cart a second time or turn catalog lookup failures
+        // into a page-level 404 before the customer can see the checkout screen.
+        $cart = $directCart;
 
         return view('storefront.checkout', [
             'directCartId' => $cartId,
