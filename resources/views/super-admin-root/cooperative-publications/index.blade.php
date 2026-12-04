@@ -25,7 +25,7 @@
                 {{ __('cooperative_publications.cooperative_status') }}
                 <select name="status">
                     <option value="">{{ __('cooperative_publications.all_statuses') }}</option>
-                    @foreach (['pending', 'active', 'inactive', 'suspended', 'archived'] as $value => $label)
+                    @foreach (['pending', 'active', 'inactive', 'suspended', 'archived'] as $value)
                         <option value="{{ $value }}" @selected(($filter['status'] ?? '') === $value)>{{ __('cooperative_publications.statuses.'.$value) }}</option>
                     @endforeach
                 </select>
