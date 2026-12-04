@@ -16,4 +16,8 @@ return [
     'order_reference' => 'Référence de commande :',
     'suborder_reference' => 'Sous-commande :',
     'order_cancelled_subject' => 'Annulation de votre sous-commande MAHLINE',
+    'order_preparation_started_title' => 'La préparation de votre sous-commande a commencé',
+    'order_preparation_started_message' => 'La coopérative :cooperative prépare actuellement votre sous-commande :reference.',
+    'order_ready_for_shipment_title' => 'Votre sous-commande est prête à être expédiée',
+    'order_ready_for_shipment_message' => 'La coopérative :cooperative a terminé la préparation de votre sous-commande :reference. Elle est maintenant prête pour expédition.',
 ];
