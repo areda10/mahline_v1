@@ -23,10 +23,11 @@
     @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
         <link rel="canonical" href="{{ url()->current() }}">
         @php($seoRoute = request()->route()->getName())
+        @php($seoQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : [])
         @foreach (['fr' => 'fr-MA', 'ar' => 'ar-MA', 'en' => 'en-MA'] as $seoLocale => $hreflang)
-            <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ route($seoRoute, array_merge(request()->route()->parameters(), request()->query(), ['locale' => $seoLocale])) }}">
+            <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ route($seoRoute, array_merge(request()->route()->parameters(), $seoQuery, ['locale' => $seoLocale])) }}">
         @endforeach
-        <link rel="alternate" hreflang="x-default" href="{{ route($seoRoute, array_merge(request()->route()->parameters(), request()->query(), ['locale' => 'fr'])) }}">
+        <link rel="alternate" hreflang="x-default" href="{{ route($seoRoute, array_merge(request()->route()->parameters(), $seoQuery, ['locale' => 'fr'])) }}">
     @endunless
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -182,9 +183,12 @@
         <a class="shop-brand" href="{{ route('storefront.products.index') }}">MAHLINE<span>.</span></a>
         <div class="shop-links">
             @php($currentRoute = request()->route()->getName())
-            @foreach (['fr' => 'FR', 'ar' => 'العربية', 'en' => 'EN'] as $language => $label)
-                <a href="{{ route($currentRoute, array_merge(request()->route()->parameters(), request()->query(), ['locale' => $language])) }}" lang="{{ $language }}" hreflang="{{ $language }}" @if($language === 'ar') dir="rtl" @endif>{{ $label }}</a>
+            @php($languageQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : [])
+            @php($languageOptions = [])
+            @foreach (['fr', 'ar', 'en'] as $language)
+                @php($languageOptions[$language] = route($currentRoute, array_merge(request()->route()->parameters(), $languageQuery, ['locale' => $language])))
             @endforeach
+            @include('layouts.partials.language-select', ['id' => 'storefront-language', 'labelKey' => 'navigation.language', 'options' => $languageOptions, 'dark' => true])
             <a href="{{ route('storefront.products.index') }}">{{ __('storefront.shop') }}</a>
             <a href="{{ route('storefront.products.index') }}#categories">{{ __('storefront.categories') }}</a>
             <a href="{{ route('storefront.products.index') }}#cooperatives">{{ __('storefront.cooperatives') }}</a>
