@@ -43,7 +43,7 @@ final class UserInvitationControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('auth.accept-invitation')
             ->assertViewHas('token', $token)
-            ->assertSee('Activer mon compte');
+            ->assertSee(__('identity.activate_account'));
     }
 
     public function test_invitation_acceptance_page_has_language_dropdown_and_preserves_invitation_token(): void
