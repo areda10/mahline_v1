@@ -7,7 +7,6 @@ namespace App\Domains\Cooperatives\Services;
 use App\Domains\Audit\Contracts\AuditWriter;
 use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
-use App\Domains\Identity\Users\Models\User;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\DTOs\AuditEntryDTO;
 use Illuminate\Auth\Access\AuthorizationException;
