@@ -151,7 +151,8 @@ final class ProductStorefrontTest extends TestCase
 
     public function test_shop_filters_list_all_active_categories_and_cooperatives_even_without_products(): void
     {
-        $cooperative = Cooperative::factory()->active()->create(['name' => 'Coopérative sans produit', 'marketplace_published_at' => now()]);
+        $cooperative = Cooperative::factory()->active()->create(['name' => 'Coopérative sans produit']);
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
         $category = Category::factory()->global()->create(['name' => 'Catégorie sans produit', 'is_active' => true]);
 
         $this->get(route('storefront.products.index', ['locale' => 'fr']))
@@ -233,8 +234,12 @@ final class ProductStorefrontTest extends TestCase
     private function publishedProduct(string $name, array $productAttributes = [], bool $activeCooperative = true): array
     {
         $cooperative = $activeCooperative
-            ? Cooperative::factory()->active()->create(['marketplace_published_at' => now()])
+            ? Cooperative::factory()->active()->create()
             : Cooperative::factory()->inactive()->create();
+
+        if ($activeCooperative) {
+            $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+        }
 
         $catalog = Catalog::factory()->create([
             'cooperative_id' => $cooperative->getKey(),
