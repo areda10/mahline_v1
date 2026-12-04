@@ -54,7 +54,7 @@
     </section>
 
     @foreach ($order->cooperativeOrders as $suborder)
-        <section class="card suborder" id="cooperative-order-{{ $suborder->getKey() }}" tabindex="-1" aria-label="Sous-commande {{ $suborder->reference }}">
+        <section class="card suborder" id="cooperative-order-{{ $suborder->getKey() }}" tabindex="-1" aria-label="{{ __('customer.suborder') }} {{ $suborder->reference }}">
             <div class="suborder-head">
                 <div>
                     <h2>{{ $suborder->cooperative?->name ?? __('customer.cooperative') }}</h2>
@@ -90,7 +90,7 @@
                     @error('reason')
                         <p role="alert">{{ $message }}</p>
                     @enderror
-                    <button type="submit" onclick="return confirm(@json(__('customer.confirm_cancel')))">Annuler cette sous-commande</button>
+                    <button type="submit" onclick="return confirm(@json(__('customer.confirm_cancel')))">{{ __('customer.cancel_suborder') }}</button>
                 </form>
                 <p class="muted">{{ __('customer.cancel_only_pending') }}</p>
             @endif
