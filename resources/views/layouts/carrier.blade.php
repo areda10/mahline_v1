@@ -86,7 +86,7 @@
         <div class="carrier-topbar-inner">
             <a class="carrier-brand" href="{{ route('delivery.missions.index') }}">MAHLINE · LIVRAISON</a>
             <nav class="carrier-nav" aria-label="{{ __('navigation.carrier_space') }}">
-                <form method="POST" action="{{ route('preferences.locale.update') }}">@csrf @method('PATCH')<label class="sr-only" for="internal-locale">{{ __('navigation.language') }}</label><select id="internal-locale" name="locale" onchange="this.form.submit()" aria-label="{{ __('navigation.language') }}"><option value="fr" @selected(app()->getLocale() === 'fr')>FR</option><option value="ar" @selected(app()->getLocale() === 'ar')>العربية</option><option value="en" @selected(app()->getLocale() === 'en')>EN</option></select></form>@include('notifications._bell')
+                @include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'action' => route('preferences.locale.update'), 'dark' => true])@include('notifications._bell')
                 <a href="{{ route('delivery.missions.index') }}" @if(request()->routeIs('delivery.missions.index')) aria-current="page" @endif>{{ __('navigation.missions') }}</a>
                 <a href="{{ route('security.password.edit') }}">{{ __('navigation.carrier_security') }}</a>
                 <form method="POST" action="{{ route('authentication.logout') }}">
