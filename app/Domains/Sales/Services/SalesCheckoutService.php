@@ -30,19 +30,43 @@ final class SalesCheckoutService
         private readonly OrderCheckoutCreator $orders,
     ) {}
 
+    private function findCheckoutCart(
+        string $customerId,
+        string $cartId,
+        ?string $directCustomerId,
+        bool $lockForUpdate = false,
+    ): SalesCart {
+        $query = SalesCart::query()->whereKey($cartId);
+
+        if ($lockForUpdate) {
+            $query->lockForUpdate();
+        }
+
+        $cart = $query->firstOrFail();
+
+        $isAccessible = $directCustomerId === null
+            ? (string) $cart->customer_id === $customerId
+            : $cart->customer_id === null
+                && (string) $cart->direct_checkout_customer_id === $directCustomerId
+                && $cart->merged_into_cart_id === null
+                && (
+                    $cart->expires_at === null
+                    || $cart->expires_at->isFuture()
+                );
+
+        abort_unless($isAccessible, 404);
+
+        return $cart->load('activeItems');
+    }
+
     /** @return array<string, mixed> */
     public function preview(string $customerId, string $cartId, ?string $directCustomerId = null): array
     {
-        $cartQuery = SalesCart::query()->whereKey($cartId);
-        if ($directCustomerId === null) {
-            $cartQuery->where('customer_id', $customerId);
-        } else {
-            $cartQuery->whereNull('customer_id')
-                ->where('direct_checkout_customer_id', $directCustomerId)
-                ->whereNull('merged_into_cart_id')
-                ->where('expires_at', '>', now());
-        }
-        $cart = $cartQuery->with('activeItems')->firstOrFail();
+        $cart = $this->findCheckoutCart(
+            $customerId,
+            $cartId,
+            $directCustomerId,
+        );
 
         $availability = $this->availability($cart->activeItems);
         $items = $cart->activeItems;
@@ -189,16 +213,12 @@ final class SalesCheckoutService
         }
 
         return DB::transaction(function () use ($customerId, $cartId, $addressId, $key, $directCustomerId): array {
-            $cartQuery = SalesCart::query()->whereKey($cartId);
-            if ($directCustomerId === null) {
-                $cartQuery->where('customer_id', $customerId);
-            } else {
-                $cartQuery->whereNull('customer_id')
-                    ->where('direct_checkout_customer_id', $directCustomerId)
-                    ->whereNull('merged_into_cart_id')
-                    ->where('expires_at', '>', now());
-            }
-            $cart = $cartQuery->lockForUpdate()->firstOrFail();
+            $cart = $this->findCheckoutCart(
+                $customerId,
+                $cartId,
+                $directCustomerId,
+                lockForUpdate: true,
+            );
 
             $keyHash = hash('sha256', $key);
             $previous = SalesCheckoutAttempt::query()
