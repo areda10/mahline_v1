@@ -211,7 +211,7 @@
         @php($currentUser = auth()->user())
         <div class="role-header">
             <div class="brand"><a href="{{ $currentUser->hasRole('super_admin_root') ? route('root.backoffice.dashboard') : ($currentUser->hasRole('user') ? route('user.dashboard') : route('backoffice.dashboard')) }}">MAHLINE</a></div>
-            <div class="role-header-actions">@include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'action' => route('preferences.locale.update'), 'dark' => true])
+            <div class="role-header-actions">@include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'preferenceAction' => route('preferences.locale.update'), 'dark' => true])
                 @if(!$currentUser->hasRole('delivery_carrier')) @include('notifications._bell') @endif
                 <form method="POST" action="{{ route('authentication.logout') }}">@csrf<button class="role-logout" type="submit">{{ __('navigation.logout') }}</button></form>
             </div>
