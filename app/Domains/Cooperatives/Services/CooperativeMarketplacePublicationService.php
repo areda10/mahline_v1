@@ -78,7 +78,7 @@ final class CooperativeMarketplacePublicationService
                 metadata: ['approval_role' => 'super_admin_root'],
             ));
 
-            return $locked->fresh();
+            return $locked->refresh();
         });
     }
 }
