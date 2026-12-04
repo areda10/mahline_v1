@@ -232,7 +232,7 @@ final class SalesCheckoutService
 
             if ($availability['inactive_cooperative_ids'] !== []) {
                 throw ValidationException::withMessages([
-                    'cooperatives' => [__('storefront.cooperative_checkout_unavailable')]''],
+                    'cooperatives' => [__('storefront.cooperative_checkout_unavailable')],
                 ]);
             }
 
