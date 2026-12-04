@@ -51,6 +51,29 @@ final class SalesCartServiceTest extends TestCase
         $this->assertSame($first->getKey(), $second->getKey());
     }
 
+    public function test_unpublished_cooperative_cannot_add_products_and_existing_cart_lines_become_unavailable(): void
+    {
+        [$product, $cooperative] = $this->product();
+        $manager = app(SalesCartManager::class);
+        $cart = $manager->getOrCreateCustomerCart((string) Str::ulid());
+        $item = $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
+
+        $cooperative->forceFill([
+            'marketplace_published_at' => null,
+            'marketplace_published_by' => null,
+        ])->save();
+
+        $refreshed = $manager->refresh((string) $cart->getKey());
+        $this->assertSame('cooperative_unpublished', $refreshed->activeItems->firstOrFail()->unavailable_reason);
+
+        try {
+            $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', (int) $refreshed->version);
+            $this->fail('An unpublished cooperative must not accept new cart lines.');
+        } catch (ValidationException) {
+            $this->assertSame($item->getKey(), $refreshed->activeItems->firstOrFail()->getKey());
+        }
+    }
+
     public function test_cart_quantity_must_be_a_positive_integer(): void
     {
         [$product] = $this->product();
@@ -188,6 +211,7 @@ final class SalesCartServiceTest extends TestCase
     private function product(): array
     {
         $cooperative = Cooperative::factory()->active()->create();
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
         $unitId = ProductUnit::query()->where('code', 'u')->value('id');
         $product = Product::factory()->forCooperative($cooperative)->create([
             'price' => '19.90',
