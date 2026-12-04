@@ -22,6 +22,39 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $this->get('/en')->assertOk()->assertSee('<html lang="en" dir="ltr">', false);
     }
 
+    public function test_homepage_publishes_localized_seo_metadata_and_social_cards(): void
+    {
+        $expectations = [
+            '/fr' => [
+                'title' => 'Le système d’information des coopératives marocaines — MAHLINE',
+                'description' => 'MAHLINE est le système d’information des coopératives au Maroc : gestion du catalogue, des stocks, des commandes et des livraisons, avec une marketplace intégrée.',
+                'language' => 'fr',
+            ],
+            '/ar' => [
+                'title' => 'نظام معلومات متكامل للتعاونيات المغربية — MAHLINE',
+                'description' => 'MAHLINE هو نظام معلومات للتعاونيات في المغرب، يتيح تدبير الكتالوج والمخزون والطلبات والتوصيل، مع سوق إلكتروني مدمج لعرض المنتجات.',
+                'language' => 'ar',
+            ],
+            '/en' => [
+                'title' => 'The information system for Moroccan cooperatives — MAHLINE',
+                'description' => 'MAHLINE is an information system for cooperatives in Morocco, bringing together catalogue, inventory, order and delivery management with an integrated marketplace.',
+                'language' => 'en',
+            ],
+        ];
+
+        foreach ($expectations as $url => $expected) {
+            $response = $this->get($url)->assertOk();
+
+            $response->assertSee('<title>'.$expected['title'].'</title>', false);
+            $response->assertSee('name="description" content="'.$expected['description'].'"', false);
+            $response->assertSee('property="og:title" content="'.$expected['title'].'"', false);
+            $response->assertSee('property="og:description" content="'.$expected['description'].'"', false);
+            $response->assertSee('name="twitter:card" content="summary"', false);
+            $response->assertSee('<h1', false);
+            $response->assertSee($expected['language'] === 'ar' ? 'نظام معلومات متكامل للتعاونيات المغربية' : ($expected['language'] === 'en' ? 'The information system for Moroccan cooperatives' : 'Le système d’information des coopératives marocaines'));
+        }
+    }
+
     public function test_unsupported_locale_is_not_a_valid_storefront_route(): void
     {
         $this->get('/es')->assertNotFound();
