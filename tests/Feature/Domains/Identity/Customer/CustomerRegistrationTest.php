@@ -37,11 +37,11 @@ final class CustomerRegistrationTest extends TestCase
         Notification::fake();
 
         $response = $this->post(
-            route('customer.register.store'),
+            route('customer.register.store', ['locale' => 'fr']),
             $this->validRegistration(),
         );
 
-        $response->assertRedirect(route('customer.verification.notice'));
+        $response->assertRedirect(route('customer.verification.notice', ['locale' => 'fr']));
         $this->assertGuest();
 
         $customer = User::query()
@@ -87,8 +87,8 @@ final class CustomerRegistrationTest extends TestCase
 
         // Vérifier l'adresse email.
         $this->get(
-            route('customer.verification.verify', ['token' => $token]),
-        )->assertRedirect(route('customer.login'));
+            route('customer.verification.verify', ['locale' => 'fr', 'token' => $token]),
+        )->assertRedirect(route('customer.login', ['locale' => 'fr']));
 
         $customer->refresh();
 
@@ -102,7 +102,7 @@ final class CustomerRegistrationTest extends TestCase
         );
 
         // Connecter le client.
-        $loginResponse = $this->post(route('customer.login.store'), [
+        $loginResponse = $this->post(route('customer.login.store', ['locale' => 'fr']), [
             'email' => $customer->email,
             'password' => 'MosaicRiver728!',
         ]);
@@ -141,8 +141,8 @@ final class CustomerRegistrationTest extends TestCase
     {
         Notification::fake();
 
-        $this->post(route('customer.register.store'), $this->validRegistration())
-            ->assertRedirect(route('customer.verification.notice'));
+        $this->post(route('customer.register.store', ['locale' => 'fr']), $this->validRegistration())
+            ->assertRedirect(route('customer.verification.notice', ['locale' => 'fr']));
 
         $customer = User::query()
             ->where('email', 'client@example.com')
@@ -154,8 +154,8 @@ final class CustomerRegistrationTest extends TestCase
 
         $token = $this->sentVerificationToken();
 
-        $this->get(route('customer.verification.verify', ['token' => $token]))
-            ->assertRedirect(route('customer.verification.notice'));
+        $this->get(route('customer.verification.verify', ['locale' => 'fr', 'token' => $token]))
+            ->assertRedirect(route('customer.verification.notice', ['locale' => 'fr']));
 
         $this->assertSame(UserStatus::Pending, $customer->fresh()->status);
         $this->assertNull($customer->fresh()->email_verified_at);
@@ -165,11 +165,11 @@ final class CustomerRegistrationTest extends TestCase
     {
         Notification::fake();
 
-        $this->post(route('customer.register.store'), $this->validRegistration())
-            ->assertRedirect(route('customer.verification.notice'));
+        $this->post(route('customer.register.store', ['locale' => 'fr']), $this->validRegistration())
+            ->assertRedirect(route('customer.verification.notice', ['locale' => 'fr']));
 
-        $this->post(route('customer.register.store'), $this->validRegistration())
-            ->assertRedirect(route('customer.verification.notice'));
+        $this->post(route('customer.register.store', ['locale' => 'fr']), $this->validRegistration())
+            ->assertRedirect(route('customer.verification.notice', ['locale' => 'fr']));
 
         $this->assertSame(
             1,
@@ -183,8 +183,8 @@ final class CustomerRegistrationTest extends TestCase
     {
         Notification::fake();
 
-        $this->post(route('customer.register.store'), $this->validRegistration())
-            ->assertRedirect(route('customer.verification.notice'));
+        $this->post(route('customer.register.store', ['locale' => 'fr']), $this->validRegistration())
+            ->assertRedirect(route('customer.verification.notice', ['locale' => 'fr']));
 
         $customer = User::query()
             ->where('email', 'client@example.com')
