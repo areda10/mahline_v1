@@ -80,6 +80,68 @@ final class ProductInventoryUnitGuardTest extends TestCase
         }
     }
 
+
+    public function test_product_reference_value_cannot_change_after_inventory_stock_is_initialized(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $unitKg = $this->unit('kg');
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unitKg->getKey(),
+            'reference_value' => '1.000',
+        ]);
+
+        InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) $product->getKey(),
+            'unit_code' => 'kg',
+            'quantity_on_hand' => '0.000',
+        ]);
+
+        try {
+            app(ProductService::class)->update(
+                $product,
+                (string) $cooperative->getKey(),
+                ['unit_id' => (string) $unitKg->getKey(), 'reference_value' => '2'],
+            );
+            $this->fail('La valeur de référence du produit ne doit plus changer après initialisation du stock.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('reference_value', $exception->errors());
+        }
+    }
+
+    public function test_variant_reference_value_cannot_change_after_inventory_stock_is_initialized(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $unitKg = $this->unit('kg');
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'product_type' => 'variant',
+            'unit_id' => null,
+        ]);
+        $variant = ProductVariant::factory()->for($product)->create([
+            'unit_id' => $unitKg->getKey(),
+            'reference_value' => '1.000',
+        ]);
+
+        InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::VARIANT->value,
+            'stockable_id' => (string) $variant->getKey(),
+            'unit_code' => 'kg',
+            'quantity_on_hand' => '0.000',
+        ]);
+
+        try {
+            app(ProductVariantService::class)->update($variant, [
+                'unit_id' => (string) $unitKg->getKey(),
+                'reference_value' => '2',
+            ]);
+            $this->fail('La valeur de référence de la variante ne doit plus changer après initialisation du stock.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('reference_value', $exception->errors());
+        }
+    }
+
     private function unit(string $code): ProductUnit
     {
         return ProductUnit::query()->firstOrCreate(
