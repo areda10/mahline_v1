@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Products\\Services;
+namespace App\Domains\Products\Services;
 
-use Illuminate\\Validation\\ValidationException;
+use Illuminate\Validation\ValidationException;
 
 final class ProductReferenceValue
 {
@@ -27,7 +27,7 @@ final class ProductReferenceValue
 
         $pattern = in_array($unitCode, ['kg', 'l', 'u'], true)
             ? '/^[0-9]{1,9}$/'
-            : '/^[0-9]{1,9}(?:\\.[0-9]{1,3})?$/';
+            : '/^[0-9]{1,9}(?:\.[0-9]{1,3})?$/';
 
         if (! preg_match($pattern, $raw)) {
             $message = in_array($unitCode, ['kg', 'l', 'u'], true)
