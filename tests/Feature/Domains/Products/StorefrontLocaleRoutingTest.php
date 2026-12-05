@@ -58,6 +58,17 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $response->assertSee('English');
         $response->assertDontSee('view=welcome', false);
         $response->assertDontSee('status=200', false);
+
+        // Route::view() stores internal view/data defaults on the route. None may
+        // leak into language-switch URLs on any public static storefront page.
+        foreach (['fr', 'ar', 'en'] as $locale) {
+            foreach (['', '/tarifs', '/a-propos', '/solution', '/fonctionnalites', '/faq', '/partenaires'] as $page) {
+                $this->get('/'.$locale.$page)
+                    ->assertOk()
+                    ->assertDontSee('view=', false)
+                    ->assertDontSee('data=', false);
+            }
+        }
     }
 
     public function test_customer_authentication_pages_use_the_language_dropdown(): void
