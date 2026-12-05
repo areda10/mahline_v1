@@ -218,6 +218,9 @@
                             @if(!empty($snapshot['variant_label']))
                                 <div class="muted">{{ $snapshot['variant_label'] }}</div>
                             @endif
+                            @if(!empty($snapshot['reference_value']))
+                                <div class="muted">Référence : {{ $snapshot['reference_value'] }} {{ $snapshot['unit_label'] ?? '' }}</div>
+                            @endif
                         </td>
                         <td>{{ number_format((float) $item->quantity, 0, ',', ' ') }} {{ $snapshot['unit_label'] ?? $item->unit }}</td>
                         <td>{{ mahline_money($item->unit_price) }}</td>
