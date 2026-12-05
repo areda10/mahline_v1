@@ -166,10 +166,15 @@ final class ProductInventoryUnitGuardTest extends TestCase
 
         $options = app(ProductService::class)->inventoryOptionsForCooperative((string) $cooperative->getKey());
 
-        $this->assertSame('500.5', $options[0]['label'] === (string) $simple->name.' · 500.5' ? '500.5' : '');
-        $this->assertSame('250.5', $options[1]['label'] === (string) $variantProduct->name.' · Petite bouteille · 250.5' ? '250.5' : '');
-        $this->assertSame('g', $options[0]['unit_code']);
-        $this->assertSame('ml', $options[1]['unit_code']);
+        $simpleOption = collect($options)->firstWhere('id', (string) $simple->getKey());
+        $variantOption = collect($options)->firstWhere('id', (string) $variant->getKey());
+
+        $this->assertNotNull($simpleOption);
+        $this->assertNotNull($variantOption);
+        $this->assertSame((string) $simple->name.' · 500.5', $simpleOption['label']);
+        $this->assertSame((string) $variantProduct->name.' · Petite bouteille · 250.5', $variantOption['label']);
+        $this->assertSame('g', $simpleOption['unit_code']);
+        $this->assertSame('ml', $variantOption['unit_code']);
 
         $resolved = app(ProductService::class)->resolveForInventory('variant', (string) $variant->getKey());
         $this->assertNotNull($resolved);
