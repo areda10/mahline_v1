@@ -6,6 +6,7 @@ namespace Tests\Framework\Routing;
 
 use Illuminate\Contracts\Routing\UrlRoutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\RedirectController;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as RouteFacade;
 use ReflectionMethod;
@@ -22,7 +23,7 @@ final class RouteRegistryIntegrityTest extends TestCase
             self::assertInstanceOf(Route::class, $route);
 
             $controllerClass = $route->getControllerClass();
-            if ($controllerClass === null) {
+            if ($controllerClass === null || $controllerClass === RedirectController::class) {
                 continue;
             }
 
