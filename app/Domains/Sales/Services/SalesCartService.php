@@ -307,6 +307,7 @@ final class SalesCartService implements SalesCartManager
             'variant_attributes' => $product->variantAttributes,
             'unit_code' => $product->unitCode,
             'unit_label' => $product->unitLabel,
+            'reference_value' => $product->referenceValue,
             'currency' => $product->currency,
         ];
     }
