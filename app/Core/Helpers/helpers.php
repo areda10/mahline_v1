@@ -60,12 +60,14 @@ if (! function_exists('mahline_number')) {
 }
 
 /**
- * Format every stock or order quantity as an integer, regardless of unit.
+ * Format commercial quantities consistently across screens and generated documents.
+ * Mass and liquid units always display three decimal places; piece counts stay integers.
  */
 if (! function_exists('mahline_quantity')) {
     function mahline_quantity(mixed $value, ?string $unit, ?string $locale = null): string
     {
-        $decimals = 0;
+        $normalizedUnit = strtolower(trim((string) $unit));
+        $decimals = in_array($normalizedUnit, ['kg', 'g', 'l', 'ml'], true) ? 3 : 0;
 
         return mahline_number($value, $decimals, $locale);
     }
