@@ -55,11 +55,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const money = value => window.mahlineFormatMoney(value);
     const quantityDecimals = unit => ['kg', 'g', 'ml', 'l'].includes(String(unit || '').trim().toLowerCase()) ? 3 : 0;
-    const formatQuantity = (value, unit) => {
-        const decimals = quantityDecimals(unit);
-        const locale = document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA');
-        return new Intl.NumberFormat(locale, {minimumFractionDigits: decimals, maximumFractionDigits: decimals}).format(Number(value || 0));
-    };
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     const headers = {'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf};
 
