@@ -62,7 +62,7 @@ Le test ajouté après la dernière confirmation utilisateur doit encore être e
 ## 5. Contrôles d'accès examinés
 
 - Dashboard back-office partagé : réservé à `super_admin` et `cooperative_admin` ; le contrôleur refuse les autres rôles.
-- Dashboard `user) : réservé à `user`.
+- Dashboard `user` : réservé à `user`.
 - Dashboard Root et routes Root : middleware de rôle `super_admin_root`.
 - Profil interne : routes limitées à `cooperative_admin,user`, puis vérification de propriété via `UserPolicy`.
 - Adresse : le contrôleur délègue à `AddressService`, qui passe par `UserAddressOwnerGateway` et `AddressPolicy`.
