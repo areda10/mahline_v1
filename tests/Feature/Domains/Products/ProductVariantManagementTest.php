@@ -34,7 +34,7 @@ final class ProductVariantManagementTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create();
         $admin = $this->userWithPermissions('cooperative_admin', (string) $cooperative->getKey());
         $category = Category::factory()->forCooperative($cooperative)->create();
-        $unit = ProductUnit::query()->where('code', 'g')->firstOrFail();
+        $unit = ProductUnit::query()->where('code', 'kg')->firstOrFail();
 
         $this->actingAs($admin)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
@@ -78,7 +78,7 @@ final class ProductVariantManagementTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create();
         $admin = $this->userWithPermissions('cooperative_admin', (string) $cooperative->getKey());
         $product = $this->variantProduct($cooperative);
-        $unit = ProductUnit::query()->where('code', 'kg')->firstOrFail();
+        $unit = ProductUnit::query()->where('code', 'g')->firstOrFail();
 
         $this->actingAs($admin)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
@@ -103,7 +103,7 @@ final class ProductVariantManagementTest extends TestCase
             'cooperative' => $cooperative->getKey(),
             'product' => $product->getKey(),
         ]));
-
+        
         $variant = ProductVariant::query()
             ->where('product_id', $product->getKey())
             ->where('normalized_label', 'format 500 g')
