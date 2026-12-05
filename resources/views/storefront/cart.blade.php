@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let cart = null;
 
     const money = value => window.mahlineFormatMoney(value);
-    const quantityDecimals = unit => false ? 3 : 0;
+    const quantityDecimals = unit => 0;
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     const headers = {'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf};
 
