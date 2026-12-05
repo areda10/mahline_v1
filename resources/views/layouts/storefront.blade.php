@@ -67,7 +67,12 @@
         @media(max-width:900px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:760px){.shop-product-detail{grid-template-columns:1fr!important}}
         @media(max-width:600px){.shop-nav{padding:13px 16px;align-items:flex-start;flex-direction:column;gap:12px}.shop-links{gap:13px}.shop-main{padding:24px 15px 45px}.shop-grid{grid-template-columns:1fr 1fr;gap:10px}.shop-product-body{padding:11px}.shop-product-image,.shop-placeholder{aspect-ratio:1/1}}
-        @media(max-width:380px){.shop-grid{grid-template-columns:1fr}}\n        html[dir="rtl"] .shop-page{direction:rtl;text-align:start}\n        html[dir="rtl"] .shop-label{text-align:start}\n        html[dir="rtl"] .shop-input{text-align:start}\n        html[dir="rtl"] .shop-nav{direction:rtl}\n        html[dir="rtl"] .shop-links{direction:rtl}
+        @media(max-width:380px){.shop-grid{grid-template-columns:1fr}}
+        html[dir="rtl"] .shop-page{direction:rtl;text-align:start}
+        html[dir="rtl"] .shop-label{text-align:start}
+        html[dir="rtl"] .shop-input{text-align:start}
+        html[dir="rtl"] .shop-nav{direction:rtl}
+        html[dir="rtl"] .shop-links{direction:rtl}
     </style>
     <style>
 
