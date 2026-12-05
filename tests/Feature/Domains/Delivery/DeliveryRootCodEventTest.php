@@ -20,14 +20,14 @@ use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use Database\Seeders\RoleSeeder;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class DeliveryRootCodEventTest extends TestCase
 {
-    use DatabaseMigrations;
+    use RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -73,7 +73,7 @@ final class DeliveryRootCodEventTest extends TestCase
             'cod_expected_amount' => '60.00',
         ]);
 
-        $inventory = \Mockery::mock(InventoryReservationManager::class);
+        $inventory = \\Mockery::mock(InventoryReservationManager::class);
         $inventory->shouldReceive('consumeForSuborder')
             ->once()
             ->with(
@@ -87,7 +87,7 @@ final class DeliveryRootCodEventTest extends TestCase
                 'consumed',
                 null,
             ));
-        $statusUpdater = \Mockery::mock(OrderDeliveryStatusUpdater::class);
+        $statusUpdater = \\Mockery::mock(OrderDeliveryStatusUpdater::class);
         $statusUpdater->shouldReceive('markDeliveredByRoot')
             ->once()
             ->with((string) $suborder->getKey(), $root, 'Confirmation transporteur vérifiée.');
@@ -108,7 +108,7 @@ final class DeliveryRootCodEventTest extends TestCase
             cooperativeId: (string) $cooperative->getKey(),
             cooperativeOrderCount: 1,
         );
-        $detailsReader = \Mockery::mock(OrderDeliveryDetailsReader::class);
+        $detailsReader = \\Mockery::mock(OrderDeliveryDetailsReader::class);
         $detailsReader->shouldReceive('forSuborders')
             ->twice()
             ->with([(string) $suborder->getKey()])
