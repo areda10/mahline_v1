@@ -104,7 +104,8 @@ final class InventoryCountQueryService extends BaseService
 
         return $reference === null
             ? 'Produit indisponible'
-            : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '');
+            : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '')
+                .($reference->referenceValue !== null ? ' · '.rtrim(rtrim((string) $reference->referenceValue, '0'), '.').' '.$reference->unitCode : '');
     }
 
     private function authorize(ActorContext $actor, string $cooperativeId): void
