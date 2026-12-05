@@ -74,6 +74,22 @@ final class SalesCartServiceTest extends TestCase
         }
     }
 
+    public function test_cart_quantities_accept_three_decimals_for_weight_and_volume_units(): void
+    {
+        $manager = app(SalesCartManager::class);
+
+        foreach (['kg', 'g', 'ml', 'l'] as $unitCode) {
+            [$product] = $this->product($unitCode);
+            $cart = $manager->getOrCreateCustomerCart((string) Str::ulid());
+
+            $item = $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.250', 1);
+            $this->assertSame('1.250', $item->quantity, "The {$unitCode} unit must preserve three decimals.");
+
+            $updated = $manager->changeQuantity((string) $cart->getKey(), (string) $item->getKey(), '2.375', 2);
+            $this->assertSame('2.375', $updated->quantity, "The {$unitCode} unit must allow updating fractional quantities.");
+        }
+    }
+
     public function test_cart_quantity_must_be_a_positive_integer(): void
     {
         [$product] = $this->product();
@@ -208,11 +224,11 @@ final class SalesCartServiceTest extends TestCase
     }
 
     /** @return array{Product, Cooperative} */
-    private function product(): array
+    private function product(string $unitCode = 'u'): array
     {
         $cooperative = Cooperative::factory()->active()->create();
         $cooperative->forceFill(['marketplace_published_at' => now()])->save();
-        $unitId = ProductUnit::query()->where('code', 'u')->value('id');
+        $unitId = ProductUnit::query()->where('code', $unitCode)->value('id');
         $product = Product::factory()->forCooperative($cooperative)->create([
             'price' => '19.90',
             'currency' => 'MAD',
