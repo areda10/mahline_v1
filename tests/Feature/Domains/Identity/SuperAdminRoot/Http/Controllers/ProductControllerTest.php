@@ -107,6 +107,7 @@ final class ProductControllerTest extends TestCase
             'label' => 'Pot 250 g',
             'price' => '45.00',
             'unit_id' => $unitId,
+            'reference_value' => '250.000',
             'sku' => 'MIEL-250',
         ]);
         $this->assertDatabaseHas('product_variants', [
