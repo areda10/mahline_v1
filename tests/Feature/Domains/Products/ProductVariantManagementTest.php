@@ -34,7 +34,7 @@ final class ProductVariantManagementTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create();
         $admin = $this->userWithPermissions('cooperative_admin', (string) $cooperative->getKey());
         $category = Category::factory()->forCooperative($cooperative)->create();
-        $unit = ProductUnit::query()->where('code', 'kg')->firstOrFail();
+        $unit = ProductUnit::query()->where('code', 'g')->firstOrFail();
 
         $this->actingAs($admin)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
@@ -96,7 +96,7 @@ final class ProductVariantManagementTest extends TestCase
             'name' => 'Format 500 g',
             'price' => '18.50',
             'unit_id' => $unit->getKey(),
-            'reference_value' => '1',
+            'reference_value' => '500.5',
             'sku' => 'FORMAT-500',
             'is_active' => '1',
         ])->assertRedirect(route('backoffice.products.show', [
@@ -123,7 +123,7 @@ final class ProductVariantManagementTest extends TestCase
             'name' => 'Format 500 g modifié',
             'price' => '19.00',
             'unit_id' => $unit->getKey(),
-            'reference_value' => '1',
+            'reference_value' => '500.5',
             'sku' => 'FORMAT-500-B',
             'is_active' => '1',
         ])->assertRedirect(route('backoffice.products.show', [
