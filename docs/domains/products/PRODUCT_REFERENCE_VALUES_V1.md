@@ -26,7 +26,7 @@ La valeur est stockée dans une colonne `DECIMAL(12,3)`. Les nouvelles création
 
 La valeur de référence d'un produit ou d'une variante ne peut plus être modifiée après l'initialisation de son stock, selon le même garde-fou que l'unité. Les anciennes fiches dont la valeur est encore nulle peuvent être renseignées sans modifier une valeur commerciale déjà établie.\n\n## Règle d'affichage
 
-La présentation des valeurs de référence et des quantités doit rester cohérente dans les écrans, le panier, le checkout, les commandes, les factures et les rapports PDF :
+La présentation des valeurs de référence et des quantités doit rester cohérente dans les écrans, le panier, le checkout, les commandes, les factures et les rapports PDF. Le helper commun `mahline_quantity()` applique le format selon le code unité :
 
 - `kg`, `g`, `L` (`l`) et `ml` : exactement trois décimales, sans suppression des zéros finaux ;
 - `u` : nombre entier, sans décimales ;
@@ -53,4 +53,4 @@ Les pages produit, panier, checkout, détail de commande coopérative, historiqu
 - Persistance : `ProductService` et `ProductVariantService`
 - Snapshot checkout : `CheckoutProductData`, `SalesCartService`, `OrderCreationService`
 
-Les tests automatisés sont ajoutés, mais doivent être exécutés localement dans Laragon avant de déclarer la fonctionnalité validée.
+Le test unitaire `tests/Unit/Core/Helpers/MahlineQuantityTest.php` couvre les trois décimales des unités de masse et de volume, l'affichage entier de `u` et le repli des unités inconnues. Les tests sont présents dans le dépôt ; leur exécution locale dans Laragon reste nécessaire avant de déclarer la fonctionnalité validée.
