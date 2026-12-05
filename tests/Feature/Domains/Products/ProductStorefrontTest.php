@@ -184,7 +184,7 @@ final class ProductStorefrontTest extends TestCase
          * only injects a user into the test guard and does not exercise the
          * Laravel session regeneration or the MAHLINE session workflow.
          */
-        $loginResponse = $this->post(route('customer.login.store'), [
+        $loginResponse = $this->post(route('customer.login.store', ['locale' => 'fr']), [
             'email' => $customer->email,
             'password' => 'password',
         ]);
