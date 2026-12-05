@@ -78,7 +78,7 @@
             <thead><tr><th>Type</th><th>Déclenchée le</th><th>Disponibilité au déclenchement</th><th>Seuil</th><th>Clôturée le</th></tr></thead>
             <tbody>
                 @forelse($alerts as $alert)
-                    <tr><td>{{ $alert->alert_type }}</td><td>{{ $alert->triggered_at?->format('d/m/Y H:i') }}</td><td>{{ $alert->available_quantity_at_trigger }}</td><td>{{ $alert->threshold_at_trigger ?? '—' }}</td><td>{{ $alert->cleared_at?->format('d/m/Y H:i') ?? 'Active' }}</td></tr>
+                    <tr><td>{{ $alert->alert_type }}</td><td>{{ $alert->triggered_at?->format('d/m/Y H:i') }}</td><td>{{ mahline_quantity($alert->available_quantity_at_trigger, $alert->stock?->unit_code) }}</td><td>{{ $alert->threshold_at_trigger !== null ? mahline_quantity($alert->threshold_at_trigger, $alert->stock?->unit_code) : '—' }}</td><td>{{ $alert->cleared_at?->format('d/m/Y H:i') ?? 'Active' }}</td></tr>
                 @empty
                     <tr><td colspan="5">Aucune alerte.</td></tr>
                 @endforelse
@@ -91,7 +91,7 @@
             <tbody>
                 @forelse($countSessions as $session)
                     @foreach($session->items as $item)
-                        <tr><td>Session</td><td>{{ $session->started_at?->format('d/m/Y H:i') }}</td><td>{{ $session->status }}</td><td>{{ $item->stockable_name ?? 'Produit indisponible' }}</td><td>{{ $item->expected_quantity }}</td><td>{{ $item->counted_quantity ?? '—' }}</td><td>{{ $item->difference_quantity ?? '—' }}</td><td>{{ $item->difference_reason }}</td></tr>
+                        <tr><td>Session</td><td>{{ $session->started_at?->format('d/m/Y H:i') }}</td><td>{{ $session->status }}</td><td>{{ $item->stockable_name ?? 'Produit indisponible' }}</td><td>{{ mahline_quantity($item->expected_quantity, $item->stock?->unit_code) }}</td><td>{{ $item->counted_quantity !== null ? mahline_quantity($item->counted_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_quantity !== null ? mahline_quantity($item->difference_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_reason }}</td></tr>
                     @endforeach
                 @empty
                     <tr><td colspan="8">Aucune session d’inventaire.</td></tr>
@@ -104,7 +104,7 @@
             <thead><tr><th>Reçue le</th><th>Stock</th><th>Quantité reçue</th><th>Restante</th><th>Autorisée</th><th>Statut</th><th>Inspection</th><th>Motif</th></tr></thead>
             <tbody>
                 @forelse($quarantines as $quarantine)
-                    <tr><td>{{ $quarantine->received_at?->format('d/m/Y H:i') }}</td><td>{{ $quarantine->stockable_name ?? 'Produit indisponible' }}</td><td>{{ $quarantine->quantity_received }}</td><td>{{ $quarantine->quantity_remaining }}</td><td>{{ $quarantine->quantity_authorized }}</td><td>{{ $quarantine->status }}</td><td>{{ $quarantine->inspection_result }}</td><td>{{ $quarantine->inspection_reason ?? $quarantine->reason }}</td></tr>
+                    <tr><td>{{ $quarantine->received_at?->format('d/m/Y H:i') }}</td><td>{{ $quarantine->stockable_name ?? 'Produit indisponible' }}</td><td>{{ mahline_quantity($quarantine->quantity_received, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_remaining, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_authorized, $quarantine->stock?->unit_code) }}</td><td>{{ $quarantine->status }}</td><td>{{ $quarantine->inspection_result }}</td><td>{{ $quarantine->inspection_reason ?? $quarantine->reason }}</td></tr>
                 @empty
                     <tr><td colspan="8">Aucune quarantaine.</td></tr>
                 @endforelse
