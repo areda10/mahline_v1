@@ -3,7 +3,7 @@
 - **Date :** 5 décembre 2026
 - **Branche :** `feature/Marketplace`
 - **Révision de départ :** `99671e3fa327789453bcf8bd7672047ac808a064`
-- **Révision après correctifs et synchronisation documentaire :** `${head}`
+- **Révision applicative auditée (avant synchronisation documentaire) :** `9a129b2e7710f1227de0056bc8bb449a5b4b7652`
 - **Inventaire :** 122 vues Blade, 232 fichiers de tests, 49 migrations et 1 122 fichiers suivis dans l'arbre observé.
 - **Nature de l'audit :** revue statique du code source et cohérence inter-écrans. Aucun navigateur, serveur Laragon, base MySQL locale, PHPUnit ou Pint n'a été exécuté dans l'environnement de l'utilisateur.
 
