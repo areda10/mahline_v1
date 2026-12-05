@@ -67,7 +67,7 @@
                         <div class="muted">{{ $line->snapshot['product']['variant_label'] }}</div>
                     @endif
                     @if(!empty($line->snapshot['product']['reference_value']))
-                        <div class="muted">Référence : {{ rtrim(rtrim(number_format((float) $line->snapshot['product']['reference_value'], 3, '.', ' '), '0'), '.') }} {{ $line->unit }}</div>
+                        <div class="muted">Référence : {{ mahline_quantity($line->snapshot['product']['reference_value'], $line->unit) }} {{ $line->unit }}</div>
                     @endif
                 </td>
                 <td>{{ mahline_quantity($line->quantity, $line->unit) }} {{ $line->unit }}</td>
