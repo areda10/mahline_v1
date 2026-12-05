@@ -12,14 +12,14 @@ if (! function_exists('mahline_money')) {
         $locale = $locale ?? (string) app()->getLocale();
         $number = (float) $amount;
 
-        if (class_exists(\NumberFormatter::class)) {
-            $formatter = new \NumberFormatter(match ($locale) {
+        if (class_exists(NumberFormatter::class)) {
+            $formatter = new NumberFormatter(match ($locale) {
                 'ar' => 'ar_MA',
                 'en' => 'en_MA',
                 default => 'fr_MA',
-            }, \NumberFormatter::DECIMAL);
-            $formatter->setAttribute(\NumberFormatter::MIN_FRACTION_DIGITS, 2);
-            $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, 2);
+            }, NumberFormatter::DECIMAL);
+            $formatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, 2);
+            $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, 2);
             $formatted = $formatter->format($number);
         } else {
             $formatted = match ($locale) {
@@ -39,14 +39,14 @@ if (! function_exists('mahline_number')) {
         $locale = $locale ?? (string) app()->getLocale();
         $number = (float) $value;
 
-        if (class_exists(\NumberFormatter::class)) {
-            $formatter = new \NumberFormatter(match ($locale) {
+        if (class_exists(NumberFormatter::class)) {
+            $formatter = new NumberFormatter(match ($locale) {
                 'ar' => 'ar_MA',
                 'en' => 'en_MA',
                 default => 'fr_MA',
-            }, \NumberFormatter::DECIMAL);
-            $formatter->setAttribute(\NumberFormatter::MIN_FRACTION_DIGITS, max(0, $decimals));
-            $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, max(0, $decimals));
+            }, NumberFormatter::DECIMAL);
+            $formatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, max(0, $decimals));
+            $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, max(0, $decimals));
             $formatted = $formatter->format($number);
         } else {
             $formatted = match ($locale) {

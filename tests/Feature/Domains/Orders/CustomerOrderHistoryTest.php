@@ -105,7 +105,7 @@ final class CustomerOrderHistoryTest extends TestCase
         $suborder = $order->cooperativeOrders()->firstOrFail();
         $suborder->load('cooperative');
 
-        $notification = new \\App\\Domains\\Orders\\Notifications\\OrderReadyForShipmentNotification($suborder);
+        $notification = new \App\Domains\Orders\Notifications\OrderReadyForShipmentNotification($suborder);
         $data = $notification->toDatabase($customer);
 
         $this->assertSame((string) $order->getKey(), $data['order_id']);

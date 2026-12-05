@@ -201,7 +201,6 @@ return [
     'pricing_business_ht' => 'MAD 2,999',
     'pricing_business_ttc' => 'MAD 3,598.80',
 
-
     'about_nav' => 'About',
     'solution_nav' => 'The solution',
     'features_nav' => 'Features',

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domains\Cooperatives\Models;
 
-use App\Support\Concerns\HasLocalizedContent;
 use App\Core\Foundation\Models\BaseModel;
 use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Identity\Authorization\Models\SuperAdminCooperative;
@@ -13,6 +12,7 @@ use App\Domains\Localization\Models\Address;
 use App\Domains\Media\Models\Media;
 use App\Domains\Products\Models\Product;
 use App\Shared\Contracts\IdentityActor;
+use App\Support\Concerns\HasLocalizedContent;
 use Database\Factories\CooperativeFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;

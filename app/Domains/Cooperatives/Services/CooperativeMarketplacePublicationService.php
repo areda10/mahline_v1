@@ -9,8 +9,8 @@ use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\DTOs\AuditEntryDTO;
-use Illuminate\Auth\Access\AuthorizationException;
 use DomainException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 
 final class CooperativeMarketplacePublicationService

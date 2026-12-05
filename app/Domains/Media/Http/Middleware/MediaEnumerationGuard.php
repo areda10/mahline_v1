@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domains\Media\Http\Middleware;
 
+use App\Domains\Audit\Repositories\AuditEventRepository;
+use App\Domains\Audit\Services\AuditService;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Media\Notifications\MediaSecurityAlertNotification;
+use App\Shared\DTOs\AuditEntryDTO;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use App\Domains\Audit\Repositories\AuditEventRepository;
-use App\Domains\Audit\Services\AuditService;
-use App\Domains\Identity\Users\Models\User;
-use App\Shared\DTOs\AuditEntryDTO;
-use App\Domains\Media\Notifications\MediaSecurityAlertNotification;
 use Illuminate\Support\Facades\Notification;
 use Symfony\Component\HttpFoundation\Response;
 

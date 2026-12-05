@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domains\Categories\Models;
 
-use App\Support\Concerns\HasLocalizedContent;
 use App\Core\Foundation\Models\BaseModel;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Products\Models\Product;
+use App\Support\Concerns\HasLocalizedContent;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

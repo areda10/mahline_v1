@@ -8,6 +8,7 @@ use App\Domains\Media\Services\MediaOrphanCleanupService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class MediaOrphanCleanupServiceTest extends TestCase
@@ -53,9 +54,9 @@ final class MediaOrphanCleanupServiceTest extends TestCase
         Storage::disk('local')->put('media/owned/original.pdf', 'document');
 
         DB::table('media')->insert([
-            'id' => (string) \Illuminate\Support\Str::ulid(),
+            'id' => (string) Str::ulid(),
             'mediable_type' => 'App\\Domains\\Products\\Models\\Product',
-            'mediable_id' => (string) \Illuminate\Support\Str::ulid(),
+            'mediable_id' => (string) Str::ulid(),
             'collection' => 'documents',
             'category' => 'document',
             'disk' => 'local',

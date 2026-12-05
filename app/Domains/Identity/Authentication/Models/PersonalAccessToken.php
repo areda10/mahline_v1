@@ -20,7 +20,7 @@ final class PersonalAccessToken extends SanctumPersonalAccessToken
      */
     protected static function booted(): void
     {
-        static::creating(static function (self $token): void {
+        self::creating(static function (self $token): void {
             $token->expires_at = now()->addDays(self::EXPIRATION_DAYS);
         });
     }

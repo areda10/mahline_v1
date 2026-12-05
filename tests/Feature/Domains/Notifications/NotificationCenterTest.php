@@ -191,7 +191,6 @@ final class NotificationCenterTest extends TestCase
         $this->assertNotNull($notification->fresh()->read_at);
     }
 
-
     public function test_opening_legacy_preparation_notification_targets_its_exact_cooperative_suborder(): void
     {
         $owner = User::factory()->create();
@@ -255,7 +254,6 @@ final class NotificationCenterTest extends TestCase
         );
     }
 
-
     public function test_user_cannot_open_another_users_notification(): void
     {
         $owner = User::factory()->create();
@@ -275,5 +273,4 @@ final class NotificationCenterTest extends TestCase
 
         app(NotificationCenterController::class)->open($notification->getKey());
     }
-
 }

@@ -36,9 +36,9 @@ use App\Domains\Identity\SuperAdminRoot\Http\Controllers\UserManagementControlle
 use App\Domains\Identity\UserManagement\Http\Controllers\SuperAdminCooperativeAssignmentController;
 use App\Domains\Identity\UserManagement\Http\Controllers\UserInvitationController;
 use App\Domains\Identity\UserManagement\Http\Controllers\UserManagementController;
+use App\Domains\Identity\Users\Http\Controllers\LocalePreferenceController;
 use App\Domains\Identity\Users\Http\Controllers\PersonalAddressController;
 use App\Domains\Identity\Users\Http\Controllers\UserProfileController;
-use App\Domains\Identity\Users\Http\Controllers\LocalePreferenceController;
 use App\Domains\Inventory\Http\Controllers\InventoryCountController;
 use App\Domains\Inventory\Http\Controllers\InventoryCountWorkspaceController;
 use App\Domains\Inventory\Http\Controllers\InventoryQuarantineController;
@@ -61,6 +61,7 @@ use App\Domains\Sales\Http\Controllers\SalesCartController;
 use App\Domains\Sales\Http\Controllers\SalesCartPageController;
 use App\Support\Http\Controllers\StorefrontContactController;
 use App\Support\Http\Middleware\SetStorefrontLocale;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -155,10 +156,10 @@ Route::permanentRedirect('/customer/login', '/fr/customer/login');
 Route::permanentRedirect('/customer/register', '/fr/customer/register');
 Route::permanentRedirect('/customer/password/forgot', '/fr/customer/password/forgot');
 Route::permanentRedirect('/customer/verification/notice', '/fr/customer/verification/notice');
-Route::get('/customer/verification/verify', function (): \Illuminate\Http\RedirectResponse {
+Route::get('/customer/verification/verify', function (): RedirectResponse {
     return redirect('/fr/customer/verification/verify?'.http_build_query(request()->query()), 301);
 })->middleware('throttle:10,1');
-Route::get('/customer/password/reset', function (): \Illuminate\Http\RedirectResponse {
+Route::get('/customer/password/reset', function (): RedirectResponse {
     return redirect('/fr/customer/password/reset?'.http_build_query(request()->query()), 301);
 });
 
@@ -194,49 +195,49 @@ Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetStoref
     Route::get('/panier', [SalesCartPageController::class, 'show'])->name('sales.cart.page');
 
     Route::prefix('cart')->name('sales.cart.')->group(function (): void {
-    Route::get('/', [SalesCartController::class, 'show'])
-        ->middleware('throttle:120,1')
-        ->name('show');
-    Route::post('/items', [SalesCartController::class, 'addItem'])
-        ->middleware('throttle:60,1')
-        ->name('items.store');
-    Route::post('/items/{itemId}/accept-current', [SalesCartController::class, 'acceptCurrentChanges'])
-        ->whereUlid('itemId')
-        ->middleware('throttle:30,1')
-        ->name('items.accept-current');
-    Route::patch('/items/{itemId}', [SalesCartController::class, 'updateItem'])
-        ->whereUlid('itemId')
-        ->middleware('throttle:60,1')
-        ->name('items.update');
-    Route::delete('/items/{itemId}', [SalesCartController::class, 'removeItem'])
-        ->whereUlid('itemId')
-        ->middleware('throttle:60,1')
-        ->name('items.destroy');
-    Route::delete('/', [SalesCartController::class, 'clear'])
-        ->middleware('throttle:20,1')
-        ->name('clear');
-
-    Route::middleware([
-        'auth',
-        EnsureActiveAuthenticationSession::class,
-        'role:customer',
-        EnsureCustomerAccount::class,
-    ])->group(function (): void {
-        Route::get('/checkout', [SalesCartController::class, 'checkoutPage'])
-            ->name('checkout.page');
-        Route::post('/checkout/direct', [SalesCartController::class, 'startDirectCheckout'])
-            ->middleware('throttle:20,1')
-            ->name('checkout.direct.start');
-        Route::get('/checkout/direct/{cartId}', [SalesCartController::class, 'directCheckoutPage'])
-            ->whereUlid('cartId')
-            ->name('checkout.direct');
-        Route::get('/checkout/preview', [SalesCartController::class, 'checkoutPreview'])
+        Route::get('/', [SalesCartController::class, 'show'])
+            ->middleware('throttle:120,1')
+            ->name('show');
+        Route::post('/items', [SalesCartController::class, 'addItem'])
+            ->middleware('throttle:60,1')
+            ->name('items.store');
+        Route::post('/items/{itemId}/accept-current', [SalesCartController::class, 'acceptCurrentChanges'])
+            ->whereUlid('itemId')
             ->middleware('throttle:30,1')
-            ->name('checkout.preview');
-        Route::post('/checkout/confirm', [SalesCartController::class, 'checkoutConfirm'])
-            ->middleware('throttle:10,1')
-            ->name('checkout.confirm');
-    });
+            ->name('items.accept-current');
+        Route::patch('/items/{itemId}', [SalesCartController::class, 'updateItem'])
+            ->whereUlid('itemId')
+            ->middleware('throttle:60,1')
+            ->name('items.update');
+        Route::delete('/items/{itemId}', [SalesCartController::class, 'removeItem'])
+            ->whereUlid('itemId')
+            ->middleware('throttle:60,1')
+            ->name('items.destroy');
+        Route::delete('/', [SalesCartController::class, 'clear'])
+            ->middleware('throttle:20,1')
+            ->name('clear');
+
+        Route::middleware([
+            'auth',
+            EnsureActiveAuthenticationSession::class,
+            'role:customer',
+            EnsureCustomerAccount::class,
+        ])->group(function (): void {
+            Route::get('/checkout', [SalesCartController::class, 'checkoutPage'])
+                ->name('checkout.page');
+            Route::post('/checkout/direct', [SalesCartController::class, 'startDirectCheckout'])
+                ->middleware('throttle:20,1')
+                ->name('checkout.direct.start');
+            Route::get('/checkout/direct/{cartId}', [SalesCartController::class, 'directCheckoutPage'])
+                ->whereUlid('cartId')
+                ->name('checkout.direct');
+            Route::get('/checkout/preview', [SalesCartController::class, 'checkoutPreview'])
+                ->middleware('throttle:30,1')
+                ->name('checkout.preview');
+            Route::post('/checkout/confirm', [SalesCartController::class, 'checkoutConfirm'])
+                ->middleware('throttle:10,1')
+                ->name('checkout.confirm');
+        });
     });
 });
 

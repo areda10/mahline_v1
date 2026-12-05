@@ -201,7 +201,6 @@ return [
     'pricing_business_ht' => '2 999 DH',
     'pricing_business_ttc' => '3 598,80 DH',
 
-
     'about_nav' => 'À propos',
     'solution_nav' => 'La solution',
     'features_nav' => 'Fonctionnalités',

@@ -75,7 +75,6 @@ final class OrderStatusAggregationService
         // notification here: multi-cooperative orders would otherwise create
         // an ambiguous duplicate as soon as the first suborder starts.
 
-
         return $lockedOrder->refresh();
     }
 

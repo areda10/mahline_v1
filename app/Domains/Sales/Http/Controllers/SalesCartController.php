@@ -295,7 +295,6 @@ final class SalesCartController
             ], 422);
         }
 
-
         return response()->json(['data' => $result]);
     }
 

@@ -8,7 +8,6 @@ use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Media\Enums\MediaIncidentStatus;
-use App\Domains\Media\Models\MediaIncident;
 use App\Domains\Media\Notifications\MediaIncidentNotification;
 use App\Domains\Media\Services\MediaIncidentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;

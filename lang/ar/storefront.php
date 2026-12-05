@@ -201,7 +201,6 @@ return [
     'pricing_business_ht' => '2 999 درهم',
     'pricing_business_ttc' => '3 598,80 درهم',
 
-
     'about_nav' => 'من نحن',
     'solution_nav' => 'الحل',
     'features_nav' => 'الوظائف',
