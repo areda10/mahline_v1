@@ -390,6 +390,19 @@ final class AuthenticationSessionControllerTest extends TestCase
             ->assertJson(['status' => 'extended']);
     }
 
+    public function test_customer_and_carrier_cannot_use_each_others_session_extension_routes(): void
+    {
+        $customer = $this->actor('customer');
+        $this->actingAs($customer)
+            ->postJson(route('delivery.security.sessions.extend'))
+            ->assertForbidden();
+
+        $carrier = $this->actor('delivery_carrier');
+        $this->actingAs($carrier)
+            ->postJson(route('customer.security.sessions.extend'))
+            ->assertForbidden();
+    }
+
     public function test_user_cannot_extend_a_different_active_device_session(): void
     {
         $user = $this->actor('user');
