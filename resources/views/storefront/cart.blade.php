@@ -54,7 +54,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let cart = null;
 
     const money = value => window.mahlineFormatMoney(value);
-    const quantityDecimals = unit => 0;
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     const headers = {'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf};
 
@@ -146,9 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             if (updateId) {
                 const quantity = document.querySelector('[data-quantity="'+CSS.escape(id)+'"]').value;
-                const unitCode = cart.items.find(item => String(item.id) === String(id))?.unit_code;
-                const quantityPattern = quantityDecimals(unitCode) ? /^\d{1,3}(?:\.\d{1,3})?$/ : /^\d{1,3}$/;
-                if (!quantityPattern.test(quantity) || Number(quantity)<(quantityDecimals(unitCode) ? 0.001 : 1) || Number(quantity)>100) throw new Error('{{ __('storefront.quantity_error') }}');
+                if (!/^\d{1,3}$/.test(quantity) || Number(quantity)<1 || Number(quantity)>100) throw new Error('{{ __('storefront.quantity_error') }}');
                 cart = await request(@json(route('sales.cart.items.update', ['itemId' => '__ITEM__'])).replace('__ITEM__', id), 'PATCH', {quantity, expected_version:cart.version});
             } else if (removeId) {
                 cart = await request(@json(route('sales.cart.items.destroy', ['itemId' => '__ITEM__'])).replace('__ITEM__', id), 'DELETE', {expected_version:cart.version});
