@@ -571,4 +571,41 @@ final class SalesCheckoutServiceTest extends TestCase
 
         return [$cooperative, $product];
     }
+    public function test_fractional_legacy_cart_quantity_is_rejected_by_preview_and_confirmation(): void
+    {
+        $customer = User::factory()->create();
+        $address = Address::factory()->forUser($customer)->create();
+        [, $product] = $this->productWithStock('3.000');
+
+        $manager = app(SalesCartManager::class);
+        $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
+
+        $cart->activeItems()->firstOrFail()->forceFill(['quantity' => '1.500'])->save();
+
+        $checkout = app(SalesCheckoutService::class);
+
+        try {
+            $checkout->preview((string) $customer->getKey(), (string) $cart->getKey());
+            $this->fail('The preview must reject a legacy fractional cart quantity.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('quantity', $exception->errors());
+        }
+
+        try {
+            $checkout->confirm(
+                (string) $customer->getKey(),
+                (string) $cart->getKey(),
+                (string) $address->getKey(),
+                'legacy-fractional-quantity-checkout-01',
+            );
+            $this->fail('Confirmation must reject a legacy fractional cart quantity.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('quantity', $exception->errors());
+        }
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertSame(1, $cart->fresh()->activeItems()->count());
+    }
+
 }
