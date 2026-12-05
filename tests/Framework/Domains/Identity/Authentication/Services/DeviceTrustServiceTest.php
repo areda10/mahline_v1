@@ -76,12 +76,18 @@ final class DeviceTrustServiceTest extends TestCase
         $resolution = $service->resolveForAuthentication($user, null, 'windows', 'chrome');
 
         $this->assertTrue($service->revoke($user, $resolution->device));
+        Notification::assertSentToTimes($user, DeviceTrustRevokedNotification::class, 2);
         Notification::assertSentTo(
             $user,
             DeviceTrustRevokedNotification::class,
-            static fn (DeviceTrustRevokedNotification $notification, array $channels): bool => $channels === ['database', 'mail']
+            static fn (DeviceTrustRevokedNotification $notification, array $channels): bool => $channels === ['database']
                 && $notification->toDatabase($user)['title'] === 'Appareil de confiance révoqué'
                 && $notification->toDatabase($user)['message'] !== '',
+        );
+        Notification::assertSentTo(
+            $user,
+            DeviceTrustRevokedNotification::class,
+            static fn (DeviceTrustRevokedNotification $notification, array $channels): bool => $channels === ['mail'],
         );
 
         $this->expectException(DeviceTrustException::class);
