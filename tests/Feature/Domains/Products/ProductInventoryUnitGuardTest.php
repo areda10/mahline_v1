@@ -142,6 +142,40 @@ final class ProductInventoryUnitGuardTest extends TestCase
         }
     }
 
+
+    public function test_inventory_catalog_exposes_reference_values_for_products_and_variants(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $unitG = $this->unit('g');
+        $unitMl = $this->unit('ml');
+
+        $simple = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unitG->getKey(),
+            'reference_value' => '500.500',
+        ]);
+        $variantProduct = Product::factory()->forCooperative($cooperative)->create([
+            'product_type' => 'variant',
+            'unit_id' => null,
+            'price' => null,
+        ]);
+        $variant = ProductVariant::factory()->for($variantProduct)->create([
+            'unit_id' => $unitMl->getKey(),
+            'reference_value' => '250.500',
+            'label' => 'Petite bouteille',
+        ]);
+
+        $options = app(ProductService::class)->inventoryOptionsForCooperative((string) $cooperative->getKey());
+
+        $this->assertSame('500.5', $options[0]['label'] === (string) $simple->name.' · 500.5' ? '500.5' : '');
+        $this->assertSame('250.5', $options[1]['label'] === (string) $variantProduct->name.' · Petite bouteille · 250.5' ? '250.5' : '');
+        $this->assertSame('g', $options[0]['unit_code']);
+        $this->assertSame('ml', $options[1]['unit_code']);
+
+        $resolved = app(ProductService::class)->resolveForInventory('variant', (string) $variant->getKey());
+        $this->assertNotNull($resolved);
+        $this->assertSame('250.500', $resolved->referenceValue);
+    }
+
     private function unit(string $code): ProductUnit
     {
         return ProductUnit::query()->firstOrCreate(
