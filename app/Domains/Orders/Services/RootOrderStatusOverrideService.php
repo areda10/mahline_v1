@@ -185,7 +185,7 @@ final class RootOrderStatusOverrideService
                 $order->loadMissing('customer');
                 $customer = $order->customer;
                 if ($customer !== null) {
-                    DB::afterCommit(static function () use ($customer, $order): void {
+                    DB::afterCommit(static function () use ($customer, $order, $locked): void {
                         $customer->notify(new CustomerOrderLifecycleNotification(
                             $order,
                             'order.suborder_cancelled',
