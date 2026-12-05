@@ -54,7 +54,7 @@
     <h2>Résumé de la sous-commande</h2>
     <dl>
         <dt>Statut</dt><dd>{{ ucfirst(str_replace('_', ' ', $suborder->status->value)) }}</dd>
-        <dt>Client</dt><dd>{{ $suborder->order?->customer?->display_name }} — {{ $suborder->order?->customer?->email }}</dd>
+        <dt>Client</dt><dd>{{ $suborder->order?->customer?->display_name ?: trim(($suborder->order?->customer?->first_name ?? '').' '.($suborder->order?->customer?->last_name ?? '')) ?: 'Client' }} — {{ $suborder->order?->customer?->email ?? '—' }}</dd>
         <dt>Créée le</dt><dd>{{ $suborder->created_at?->format('d/m/Y H:i') }}</dd>
         <dt>Réponse attendue avant</dt><dd>{{ $suborder->response_deadline_at?->format('d/m/Y H:i') ?? 'Non définie' }}</dd>
         <dt>Réponse enregistrée le</dt><dd>{{ $suborder->responded_at?->format('d/m/Y H:i') ?? 'En attente' }}</dd>
