@@ -73,6 +73,7 @@ final class ProductService implements CheckoutCatalog
             variantSku: $variant?->sku,
             unitCode: $unit?->code,
             unitLabel: $unit?->label,
+            referenceValue: $unit === null ? null : ($variant !== null ? $variant->reference_value : $product->reference_value),
             productIsActive: (bool) $product->is_active,
             productIsDeleted: $product->trashed(),
             variantIsActive: $variant === null || (bool) $variant->is_active,
