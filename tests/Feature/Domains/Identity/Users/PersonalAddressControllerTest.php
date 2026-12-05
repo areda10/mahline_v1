@@ -64,6 +64,16 @@ final class PersonalAddressControllerTest extends TestCase
         ]);
     }
 
+    public function test_internal_user_address_screen_uses_the_user_workspace_layout(): void
+    {
+        $user = $this->userWithRole('user');
+
+        $this->actingAs($user)
+            ->get(route('backoffice.profile.address.edit'))
+            ->assertOk()
+            ->assertViewHas('layout', 'layouts.user');
+    }
+
     public function test_root_can_update_a_users_personal_address_from_the_user_fiche(): void
     {
         $root = $this->userWithRole('super_admin_root', ['users.update']);
