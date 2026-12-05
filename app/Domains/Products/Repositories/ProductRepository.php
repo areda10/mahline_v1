@@ -26,7 +26,7 @@ final class ProductRepository
     ): Product {
         return Product::query()
             ->forCooperative($cooperativeId)
-            ->with(['categories', 'catalogs', 'variants'])
+            ->with(['categories', 'catalogs', 'unit', 'variants.unit'])
             ->findOrFail($productId);
     }
 
@@ -36,7 +36,7 @@ final class ProductRepository
     ): Product {
         return Product::withTrashed()
             ->forCooperative($cooperativeId)
-            ->with(['categories', 'catalogs', 'variants'])
+            ->with(['categories', 'catalogs', 'unit', 'variants.unit'])
             ->onlyTrashed()
             ->findOrFail($productId);
     }
