@@ -23,7 +23,7 @@
                 <strong>{{ __('customer.explore_shop') }}</strong>
                 <p>{{ __('customer.explore_shop_desc') }}</p>
             </a>
-            <a class="customer-quick-card" href="{{ route('sales.cart.page') }}">
+            <a class="customer-quick-card" href="{{ route('sales.cart.page', ['locale' => app()->getLocale()]) }}">
                 <strong>{{ __('customer.my_cart') }}</strong>
                 <p>{{ __('customer.cart_desc') }}</p>
             </a>
