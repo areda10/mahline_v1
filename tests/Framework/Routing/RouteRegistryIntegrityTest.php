@@ -90,15 +90,15 @@ final class RouteRegistryIntegrityTest extends TestCase
                 }
             }
 
-            // Actions that intentionally ignore all URI parameters (for example,
-            // localized static pages) are valid. Once an action consumes at least
-            // one route parameter, it must consume every URI parameter in path order.
+            // Actions may intentionally ignore trailing URI parameters. However, every
+            // route parameter consumed by an action must be the corresponding
+            // leading parameter, otherwise Laravel shifts the values positionally.
             if ($consumedRouteParameters !== []) {
                 self::assertSame(
-                    $uriParameters,
+                    array_slice($uriParameters, 0, count($consumedRouteParameters)),
                     $consumedRouteParameters,
                     sprintf(
-                        'Route [%s] URI parameters must match controller arguments in the same order.',
+                        'Route [%s] controller arguments must consume URI parameters from the beginning and in path order.',
                         $route->uri(),
                     ),
                 );
