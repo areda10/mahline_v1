@@ -124,7 +124,7 @@ final class ResetRootPasswordTest extends TestCase
             ->expectsQuestion('Adresse e-mail du compte Root', 'ROOT@EXAMPLE.TEST')
             ->expectsQuestion('Nouveau mot de passe', 'short')
             ->expectsQuestion('Confirmer le nouveau mot de passe', 'short')
-            ->expectsOutputToContain('at least 12 characters')
+            ->expectsOutputToContain('au moins 12 caractères')
             ->assertExitCode(Command::FAILURE);
 
         $this->assertTrue(Hash::check('OriginalRootPassword123!', $root->fresh()->password));
