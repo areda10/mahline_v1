@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php($seoTitle = trim($__env->yieldContent('title', __('storefront.shop'))))
     @php($seoDescription = trim($__env->yieldContent('meta_description', __('storefront.store_desc'))))
+    @php($storefrontRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true, 'status' => true, 'headers' => true]))
     @if (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))<meta name="robots" content="noindex,nofollow">@endif
     <title>{{ $seoTitle }} — MAHLINE</title>
     <meta name="description" content="{{ $seoDescription }}">
@@ -23,7 +24,7 @@
     @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
         <link rel="canonical" href="{{ url()->current() }}">
         @php($seoRoute = request()->route()->getName())
-        @php($seoRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true, 'status' => true, 'headers' => true]))
+        @php($seoRouteParameters = $storefrontRouteParameters)
         {{-- Route::view() stores its view name as a default parameter; it must never leak into public URLs. --}}
         @php($seoQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : [])
         @foreach (['fr' => 'fr-MA', 'ar' => 'ar-MA', 'en' => 'en-MA'] as $seoLocale => $hreflang)
@@ -187,7 +188,7 @@
             @php($currentRoute = request()->route()->getName())
             @php($languageQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : [])
             @php($languageOptions = [])
-            @php($languageRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true, 'status' => true, 'headers' => true]))
+            @php($languageRouteParameters = $storefrontRouteParameters)
             @foreach (['fr', 'ar', 'en'] as $language)
                 @php($languageOptions[$language] = route($currentRoute, array_merge($languageRouteParameters, $languageQuery, ['locale' => $language])))
             @endforeach
