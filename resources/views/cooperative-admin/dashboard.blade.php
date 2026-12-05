@@ -16,7 +16,6 @@
         <div class="actions">
             <a class="button" href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('dashboard.process_orders') }}</a>
             <a class="button button-secondary" href="{{ route('backoffice.cooperatives.index') }}">{{ __('dashboard.my_coop') }}</a>
-            <a class="button button-secondary" href="{{ route('backoffice.users.index') }}">{{ __('dashboard.consult_users') }}</a>
             <a class="button button-secondary" href="{{ route('backoffice.inventory.index') }}">{{ __('dashboard.manage_stock') }}</a>
             @can('finance.invoices.view')
                 <a class="button button-secondary" href="{{ route('backoffice.finance.invoices.index') }}">{{ __('finance.invoices') }}</a>
