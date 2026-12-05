@@ -70,6 +70,7 @@ final class ProductVariantManagementTest extends TestCase
             'price' => '35.00',
             'unit_id' => $unit->getKey(),
             'reference_value' => '1.000',
+            'reference_value' => '1.000',
         ]);
     }
 
@@ -136,6 +137,7 @@ final class ProductVariantManagementTest extends TestCase
             'label' => 'Format 500 g modifié',
             'price' => '19.00',
             'sku' => 'FORMAT-500-B',
+            'reference_value' => '500.500',
             'is_active' => true,
         ]);
     }
