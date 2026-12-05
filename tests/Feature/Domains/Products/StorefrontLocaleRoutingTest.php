@@ -59,15 +59,17 @@ final class StorefrontLocaleRoutingTest extends TestCase
         $response->assertDontSee('view=welcome', false);
         $response->assertDontSee('status=200', false);
 
-        // Route::view() stores internal view/data defaults on the route. None may
-        // leak into language-switch URLs on any public static storefront page.
+        // Route::view() stores internal view/data/status/headers defaults on the route.
+        // None may leak into language-switch URLs on any public static storefront page.
         foreach (['fr', 'ar', 'en'] as $locale) {
             foreach (['', '/tarifs', '/a-propos', '/solution', '/fonctionnalites', '/faq', '/partenaires'] as $page) {
                 $this->get('/'.$locale.$page)
                     ->assertOk()
                     ->assertDontSee('view=', false)
                     ->assertDontSee('data=', false)
-                    ->assertDontSee('data%5B', false);
+                    ->assertDontSee('data%5B', false)
+                    ->assertDontSee('status=', false)
+                    ->assertDontSee('headers=', false);
             }
         }
     }
