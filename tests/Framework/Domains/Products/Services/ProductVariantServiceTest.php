@@ -52,6 +52,7 @@ final class ProductVariantServiceTest extends TestCase
         $variant = $this->service->create($product, [
             'name' => 'Pot en verre 250 g',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.50',
             'sku' => 'MIEL-250',
             'attributes' => [
@@ -83,6 +84,7 @@ final class ProductVariantServiceTest extends TestCase
         $variant = $this->service->create($product, [
             'name' => 'Pot 250 g',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.5',
             'is_active' => true,
         ]);
@@ -102,6 +104,7 @@ final class ProductVariantServiceTest extends TestCase
                 'name' => 'Bouteille 500 ml',
                 'price' => '12.50',
                 'unit_id' => $this->unitId,
+            'reference_value' => '1',
                 'is_active' => true,
             ]);
 
@@ -154,6 +157,7 @@ final class ProductVariantServiceTest extends TestCase
         $this->service->create($product, [
             'name' => 'Pot sans prix',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'is_active' => true,
         ]);
     }
@@ -167,6 +171,7 @@ final class ProductVariantServiceTest extends TestCase
         $this->service->create($product, [
             'name' => 'Pot sans prix',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => null,
             'is_active' => true,
         ]);
@@ -181,6 +186,7 @@ final class ProductVariantServiceTest extends TestCase
         $this->service->create($product, [
             'name' => 'Pot gratuit',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '0.00',
             'is_active' => true,
         ]);
@@ -193,6 +199,7 @@ final class ProductVariantServiceTest extends TestCase
         $variant = $this->service->create($product, [
             'name' => '  Pot   en VERRE 250 g  ',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.50',
             'is_active' => true,
         ]);
@@ -215,6 +222,7 @@ final class ProductVariantServiceTest extends TestCase
         $this->service->create($product, [
             'name' => 'Pot en verre 250 g',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.50',
             'is_active' => true,
         ]);
@@ -224,6 +232,7 @@ final class ProductVariantServiceTest extends TestCase
         $this->service->create($product, [
             'name' => '  POT EN VERRE 250 G  ',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.50',
             'is_active' => true,
         ]);
@@ -237,6 +246,7 @@ final class ProductVariantServiceTest extends TestCase
         $first = $this->service->create($firstProduct, [
             'name' => 'Pot 250 g',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.50',
             'is_active' => true,
         ]);
@@ -244,6 +254,7 @@ final class ProductVariantServiceTest extends TestCase
         $second = $this->service->create($secondProduct, [
             'name' => 'Pot 250 g',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.50',
             'is_active' => true,
         ]);
@@ -270,6 +281,7 @@ final class ProductVariantServiceTest extends TestCase
         $this->service->create($product, [
             'name' => 'Pot 250 g',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.50',
             'is_active' => true,
         ]);
@@ -282,6 +294,7 @@ final class ProductVariantServiceTest extends TestCase
         $variant = $this->service->create($product, [
             'name' => 'Pot 250 g',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.50',
             'is_active' => true,
         ]);
@@ -306,6 +319,7 @@ final class ProductVariantServiceTest extends TestCase
         $this->service->create($product, [
             'name' => 'Pot 250 g',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.50',
             'is_active' => true,
         ]);
@@ -313,6 +327,7 @@ final class ProductVariantServiceTest extends TestCase
         $inactive = $this->service->create($product, [
             'name' => 'POT 250 G',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '13.50',
             'is_active' => false,
         ]);
@@ -328,6 +343,7 @@ final class ProductVariantServiceTest extends TestCase
         $variant = $this->service->create($product, [
             'name' => 'Pot 250 g',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.50',
             'sku' => 'POT-250',
             'is_active' => true,
@@ -336,6 +352,7 @@ final class ProductVariantServiceTest extends TestCase
         $updated = $this->service->update($variant, [
             'name' => 'Pot 500 g',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '19.90',
             'sku' => 'POT-500',
             'is_active' => true,
@@ -354,6 +371,7 @@ final class ProductVariantServiceTest extends TestCase
         $variant = $this->service->create($product, [
             'name' => 'Pot 250 g',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.50',
             'is_active' => true,
         ]);
@@ -371,6 +389,7 @@ final class ProductVariantServiceTest extends TestCase
         $variant = $this->service->create($product, [
             'name' => 'Pot 250 g',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.50',
             'is_active' => true,
         ]);
@@ -394,6 +413,7 @@ final class ProductVariantServiceTest extends TestCase
         $variant = $this->service->create($product, [
             'name' => 'Variante initiale',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '10.00',
         ]);
         ProductUnit::query()->whereKey($this->unitId)->update(['is_active' => false]);
@@ -411,6 +431,7 @@ final class ProductVariantServiceTest extends TestCase
         $variant = $this->service->create($product, [
             'name' => 'Variante auditée',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '10.00',
         ], $actor);
 
@@ -433,6 +454,7 @@ final class ProductVariantServiceTest extends TestCase
         $variant = ProductVariant::factory()->create([
             'product_id' => $product->getKey(),
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => null,
         ]);
 
@@ -445,6 +467,7 @@ final class ProductVariantServiceTest extends TestCase
         $deleted = $this->service->create($product, [
             'name' => 'Pot 250 g',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '12.50',
             'is_active' => true,
         ]);
@@ -453,6 +476,7 @@ final class ProductVariantServiceTest extends TestCase
         $this->service->create($product, [
             'name' => 'POT 250 G',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'price' => '13.50',
             'is_active' => true,
         ]);
