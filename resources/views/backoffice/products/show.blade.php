@@ -31,7 +31,7 @@
         <p><strong>Type :</strong> Produit avec variantes</p>
     @else
         <p><strong>Prix :</strong> {{ $product->price !== null ? mahline_money($product->price) : 'Non défini' }}</p>
-        <p><strong>Valeur de référence :</strong> {{ $product->reference_value !== null ? rtrim(rtrim(number_format((float) $product->reference_value, 3, '.', ' '), '0'), '.') : 'Non définie' }} {{ $product->unit?->label }}</p>
+        <p><strong>Valeur de référence :</strong> {{ $product->reference_value !== null ? mahline_quantity($product->reference_value, $product->unit?->code) : 'Non définie' }} {{ $product->unit?->label }}</p>
     @endif
     <p><strong>Slug :</strong> {{ $product->slug }}</p>
     <p>
@@ -74,7 +74,7 @@
         <div class="variant-row" style="border-top:1px solid #e5e7eb;padding:12px 0">
             <strong>{{ $variant->label }}</strong>
             <span>{{ mahline_money($variant->price) }}</span>
-            <span>{{ $variant->reference_value !== null ? rtrim(rtrim(number_format((float) $variant->reference_value, 3, '.', ' '), '0'), '.') : 'Valeur non définie' }} {{ $variant->unit?->label ?? 'Unité indisponible' }}</span>
+            <span>{{ $variant->reference_value !== null ? mahline_quantity($variant->reference_value, $variant->unit?->code) : 'Valeur non définie' }} {{ $variant->unit?->label ?? 'Unité indisponible' }}</span>
             @if($variant->sku)<span>SKU : {{ $variant->sku }}</span>@endif
             <span class="badge {{ $variant->trashed() || !$variant->is_active ? 'badge-inactive' : '' }}">{{ $variant->trashed() ? 'Supprimée' : ($variant->is_active ? 'Active' : 'Inactive') }}</span>
             @if(!$variant->trashed())
