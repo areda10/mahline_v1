@@ -357,7 +357,7 @@ final class AuthenticationSessionControllerTest extends TestCase
         );
 
         $this->withCurrentAuthenticationSession($carrier, $carrierSession)
-            ->get(route('delivery.missions.index'))
+            ->get(route('security.password.edit'))
             ->assertOk()
             ->assertSee('mahline-session-warning')
             ->assertSee(route('delivery.security.sessions.extend'), false);
