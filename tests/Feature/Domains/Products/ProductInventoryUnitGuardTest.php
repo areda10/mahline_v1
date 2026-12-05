@@ -149,7 +149,7 @@ final class ProductInventoryUnitGuardTest extends TestCase
 
         $simple = Product::factory()->forCooperative($cooperative)->create([
             'unit_id' => $unitG->getKey(),
-            'reference_value' => '500.500',
+            'reference_value' => '500.000',
         ]);
         $variantProduct = Product::factory()->forCooperative($cooperative)->create([
             'product_type' => 'variant',
@@ -158,7 +158,7 @@ final class ProductInventoryUnitGuardTest extends TestCase
         ]);
         $variant = ProductVariant::factory()->for($variantProduct)->create([
             'unit_id' => $unitMl->getKey(),
-            'reference_value' => '250.500',
+            'reference_value' => '250.000',
             'label' => 'Petite bouteille',
         ]);
 
