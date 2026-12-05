@@ -5,7 +5,7 @@
         $notificationPreview = $notificationUser->notifications()->latest()->limit(5)->get();
     @endphp
     <div class="mahline-notification" aria-label="Notifications du compte">
-        <a class="mahline-notification-trigger" href="{{ route('notifications.index') }}" aria-label="Notifications, {{ $notificationUnreadCount }} non lue(s)" title="Notifications">
+        <a class="mahline-notification-trigger" href="{{ route('notifications.index') }}" aria-label="{{ __('notifications.aria_label', ['count' => $notificationUnreadCount]) }}" title="{{ __('notifications.page_title') }}">
             <svg class="mahline-notification-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -17,7 +17,7 @@
         <div class="mahline-notification-preview">
             <div class="mahline-notification-heading">
                 <strong>Notifications récentes</strong>
-                <a href="{{ route('notifications.index') }}">Tout voir</a>
+                <a href="{{ route('notifications.index') }}">{{ __('notifications.all') }}</a>
             </div>
             @forelse($notificationPreview as $notification)
                 <div class="mahline-notification-item {{ $notification->read_at ? '' : 'is-unread' }}">
