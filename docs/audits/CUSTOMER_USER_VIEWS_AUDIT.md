@@ -145,3 +145,26 @@ Avant de considérer les espaces administratifs comme finalisés, corriger et co
 ## Réconciliation du périmètre — 2 décembre 2026
 
 Les statuts de cette revue restent des constats statiques, pas une validation de sécurité. Les règles de gestion à préserver sont : Customer seul suit le parcours d'achat ; cooperative_admin ne crée ni n'invite des comptes ; Root et super_admin affecté disposent des capacités de gestion qui leur sont attribuées par leurs périmètres ; user reste limité à sa coopérative. Toute divergence entre le constat ancien « à corriger » et les routes/policies actuelles doit être vérifiée dans le code et les tests avant clôture. Les tests d'accès direct et d'isolation restent requis.
+
+
+## 9. Mise à jour transversale — 5 décembre 2026
+
+Cette section complète les constats du 2 décembre ; elle ne remplace pas les points d'autorisation encore ouverts ci-dessus.
+
+### Corrections visibles et parcours concernés
+
+- **Customer — profil :** les libellés du formulaire d'adresse utilisent les traductions disponibles et les champs saisis sont conservés après une erreur de validation.
+- **Customer — commandes et facturation :** le nom du client est présenté dans les détails de commande et de facture à partir des données disponibles ; les tableaux Root et les missions Root ont également été harmonisés.
+- **Customer — panier/checkout :** l'affichage des valeurs de référence suit l'unité commerciale et conserve les trois décimales requises pour les unités de masse et de volume.
+- **Notifications :** le centre et la cloche utilisent désormais les clés FR/EN/AR pour les libellés corrigés.
+- **Sessions :** le composant commun d'avertissement sélectionne une route de prolongation selon le rôle. Customer et transporteur disposent d'endpoints dédiés, protégés par authentification, session active et rôle ; le endpoint Customer ajoute le contrôle du compte client.
+- **Cooperative Admin / Super Admin :** les vues de commandes affichent le nom du client avec une solution de repli sur le prénom et le nom lorsque le nom d'affichage n'est pas renseigné.
+
+### Contrôles qui restent nécessaires
+
+- Les corrections de présentation ne remplacent pas les vérifications d'autorisation serveur. Les observations antérieures relatives à `UserPolicy::create` et `UserPolicy::resendInvitation` restent ouvertes tant qu'elles n'ont pas été rapprochées du code et des tests actuels.
+- Exécuter les tests d'authentification/session, profil client, commandes, factures et notifications dans Laragon.
+- Vérifier dans le navigateur les états vides, erreurs de validation, navigation clavier, affichage RTL et largeurs mobiles/tablettes.
+- Ne pas déclarer tous les écrans Customer/User/Admin/Super Admin validés avant ces contrôles.
+
+Référence consolidée : [`MAHLINE_VIEWS_AUDIT_2026-12-05.md`](MAHLINE_VIEWS_AUDIT_2026-12-05.md). Révision GitHub de cette passe : `9a129b2e7710f1227de0056bc8bb449a5b4b7652`.
