@@ -32,7 +32,7 @@ final class InventoryStockController
             'stockable_type' => ['required', 'in:product,variant'],
             'stockable_id' => ['required', 'ulid'],
             'unit_code' => ['required', 'in:kg,g,l,ml,u'],
-            'quantity' => ['required', 'string', 'regex:/^\d{1,12}(?:\.\d{1,3})?$/'],
+            'quantity' => ['required', 'string', 'regex:/^\d{1,12}$/'],
             'reason' => ['required', 'string', 'max:500'],
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
@@ -56,7 +56,7 @@ final class InventoryStockController
         $data = $request->validate([
             'stockable_type' => ['required', 'in:product,variant'],
             'stockable_id' => ['required', 'ulid'],
-            'quantity' => ['required', 'string', 'regex:/^\d{1,12}(?:\.\d{1,3})?$/'],
+            'quantity' => ['required', 'string', 'regex:/^\d{1,12}$/'],
             'reason' => ['required', 'string', 'max:500'],
             'movement_type' => ['sometimes', 'in:purchase_receipt,production_entry,manual_adjustment_in'],
             'idempotency_key' => ['required', 'string', 'max:100'],
@@ -81,7 +81,7 @@ final class InventoryStockController
         $data = $request->validate([
             'stockable_type' => ['required', 'in:product,variant'],
             'stockable_id' => ['required', 'ulid'],
-            'signed_quantity' => ['required', 'string', 'regex:/^-?\d{1,12}(?:\.\d{1,3})?$/'],
+            'signed_quantity' => ['required', 'string', 'regex:/^-?\d{1,12}$/'],
             'reason' => ['required', 'string', 'max:500'],
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
