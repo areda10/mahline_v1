@@ -77,7 +77,7 @@ final class InventoryQuarantineServiceTest extends TestCase
 
         $authorizationId = app(InventoryQuarantineManager::class)->authorizeSale(
             $quarantineId,
-            '1.500',
+            '2.000',
             'Vente conditionnelle sous responsabilité de la coopérative.',
             (string) $admin->getKey(),
             'test-quarantine-authorize-01',
@@ -103,7 +103,7 @@ final class InventoryQuarantineServiceTest extends TestCase
 
         $authorization = InventoryQuarantineAuthorization::query()->findOrFail($authorizationId);
         $this->assertSame('1.000', $authorization->quantity_reserved);
-        $this->assertSame('1.500', $authorization->quantity_remaining);
+        $this->assertSame('2.000', $authorization->quantity_remaining);
 
         app(InventoryQuarantineManager::class)->revokeSale(
             $authorizationId,
@@ -186,8 +186,8 @@ final class InventoryQuarantineServiceTest extends TestCase
 
         $authorizationId = app(InventoryQuarantineManager::class)->authorizeSale(
             $quarantineId,
-            '1.500',
-            'Autorisation conditionnelle limitée à 1,5 kg.',
+            '2.000',
+            'Autorisation conditionnelle limitée à 2 unités de stock.',
             (string) $admin->getKey(),
             'test-quarantine-consume-authorize-01',
         );
@@ -201,7 +201,7 @@ final class InventoryQuarantineServiceTest extends TestCase
                     orderItemId: (string) Str::ulid(),
                     stockableType: InventoryStockableType::PRODUCT,
                     stockableId: $stockableId,
-                    quantity: '11.500',
+                    quantity: '12.000',
                     unitCode: 'kg',
                 ),
             ],
@@ -219,11 +219,11 @@ final class InventoryQuarantineServiceTest extends TestCase
         $quarantine = InventoryQuarantine::query()->findOrFail($quarantineId);
         $authorization = InventoryQuarantineAuthorization::query()->findOrFail($authorizationId);
 
-        $this->assertSame('0.500', $stock->quantity_on_hand);
-        $this->assertSame('0.500', $stock->quantity_quarantined);
+        $this->assertSame('0.000', $stock->quantity_on_hand);
+        $this->assertSame('0.000', $stock->quantity_quarantined);
         $this->assertSame('0.000', $stock->quantity_quarantine_authorized);
         $this->assertSame('0.000', $stock->quantity_reserved);
-        $this->assertSame('0.500', $quarantine->quantity_remaining);
+        $this->assertSame('0.000', $quarantine->quantity_remaining);
         $this->assertSame('0.000', $quarantine->quantity_authorized);
         $this->assertSame('non_compliant', $quarantine->status);
         $this->assertSame('0.000', $authorization->quantity_remaining);
