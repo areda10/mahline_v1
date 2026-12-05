@@ -367,7 +367,7 @@ final class SalesCartService implements SalesCartManager
                 ->first();
 
             if ($existing !== null) {
-                $newQuantity = $this->quantityToMilli((string) $existing->quantity) + $quantityMilli;
+                $newQuantity = $this->quantityToMilli((string) $existing->quantity, (string) $existing->unit_code) + $quantityMilli;
                 $this->assertQuantityLimit($newQuantity);
                 $existing->forceFill(['quantity' => $this->formatQuantity($newQuantity)])->save();
                 $item = $existing;
