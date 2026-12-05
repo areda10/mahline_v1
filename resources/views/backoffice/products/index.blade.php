@@ -38,6 +38,11 @@
                         <tr>
                             <td>
                                 <strong>{{ $product->name }}</strong>
+                                @if($product->unit && $product->reference_value !== null)
+                                    <div class="muted">Référence : {{ rtrim(rtrim(number_format((float) $product->reference_value, 3, '.', ' '), '0'), '.') }} {{ $product->unit->code }}</div>
+                                @elseif(($product->product_type ?? 'simple') === 'variant')
+                                    <div class="muted">Produit avec variantes</div>
+                                @endif
                                 @if($product->description)
                                     <div class="muted">{{ $product->description }}</div>
                                 @endif
