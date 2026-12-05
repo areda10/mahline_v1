@@ -196,10 +196,7 @@ Aucun composant n'est considéré comme terminé tant que ces six étapes ne son
 
 ## État réel du projet
 
-**Registre détaillé à jour :** [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](docs/IMPLEMENTATION_STATUS_2026-12-02.md). Il distingue code présent, écarts V1/V2 et validations locales non exécutées.
-
-
-**Registre détaillé à jour :** [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](docs/IMPLEMENTATION_STATUS_2026-12-02.md). Il distingue le code présent, les écarts et les validations locales non encore exécutées.
+**Registre détaillé :** [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](docs/IMPLEMENTATION_STATUS_2026-12-02.md). Il distingue le code présent, les écarts V1/V2 et les validations locales qui restent à exécuter.
 
 
 Le développement fonctionnel est en cours sur `feature/Marketplace`. Les domaines sont à des niveaux de maturité différents ; aucun statut global « terminé » n'est déduit de la seule présence d'un dossier ou d'une spécification.
@@ -260,3 +257,5 @@ Tous les développements doivent respecter les conventions et l'architecture dé
 ## Audits récents
 
 - Audit des écrans et navigation par rôle (super_admin, cooperative_admin, user, customer) : [ROLE_SCREENS_NAVIGATION_AUDIT_2026-12-02.md](docs/audits/ROLE_SCREENS_NAVIGATION_AUDIT_2026-12-02.md).
+- Audit transversal des vues et parcours du 5 décembre (122 vues inventoriées ; passe corrective statique, validation locale et revue individuelle restante) : [MAHLINE_VIEWS_AUDIT_2026-12-05.md](docs/audits/MAHLINE_VIEWS_AUDIT_2026-12-05.md).
+- Audit approfondi des espaces Customer, User, Cooperative Admin et Super Admin : [CUSTOMER_USER_VIEWS_AUDIT.md](docs/audits/CUSTOMER_USER_VIEWS_AUDIT.md).
