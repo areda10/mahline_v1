@@ -104,7 +104,7 @@ final class ProductVariantServiceTest extends TestCase
                 'name' => 'Bouteille 500 ml',
                 'price' => '12.50',
                 'unit_id' => $this->unitId,
-            'reference_value' => '1',
+                'reference_value' => '1',
                 'is_active' => true,
             ]);
 
