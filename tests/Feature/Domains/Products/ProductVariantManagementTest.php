@@ -205,6 +205,7 @@ final class ProductVariantManagementTest extends TestCase
             'name' => 'Variante supprimée',
             'price' => '10.00',
             'unit_id' => (string) ProductUnit::query()->where('code', 'kg')->value('id'),
+            'reference_value' => '1',
         ]);
         app(ProductVariantService::class)->delete($variant);
 
