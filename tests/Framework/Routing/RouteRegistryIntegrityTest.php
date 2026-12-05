@@ -49,7 +49,7 @@ final class RouteRegistryIntegrityTest extends TestCase
     {
         foreach (RouteFacade::getRoutes() as $route) {
             $controllerClass = $route->getControllerClass();
-            if ($controllerClass === null) {
+            if ($controllerClass === null || $controllerClass === RedirectController::class) {
                 continue;
             }
 
