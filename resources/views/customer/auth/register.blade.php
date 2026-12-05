@@ -11,7 +11,7 @@
 ]])</div>
 <h1>{{ __('customer.register_title') }}</h1><p>{{ __('customer.register_intro') }}</p>
 @if($errors->any())<div class="errors" role="alert"><strong>{{ __('customer.check_fields') }}</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-<form method="POST" action="{{ route('customer.register.store') }}">@csrf
+<form method="POST" action="{{ route('customer.register.store', ['locale' => app()->getLocale()]) }}">@csrf
 <label for="first_name">{{ __('customer.first_name') }}</label><input id="first_name" name="first_name" value="{{ old('first_name') }}" maxlength="100" autocomplete="given-name" required>
 <label for="last_name">{{ __('customer.last_name') }}</label><input id="last_name" name="last_name" value="{{ old('last_name') }}" maxlength="100" autocomplete="family-name" required>
 <label for="email">{{ __('customer.email') }}</label><input id="email" type="email" name="email" value="{{ old('email') }}" maxlength="254" autocomplete="email" required dir="ltr">
@@ -19,5 +19,5 @@
 <label for="password">{{ __('customer.password') }}</label><input id="password" type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" required dir="ltr"><p>{{ __('customer.password_rule') }}</p>
 <label for="password_confirmation">{{ __('customer.password_confirmation') }}</label><input id="password_confirmation" type="password" name="password_confirmation" minlength="12" maxlength="128" autocomplete="new-password" required dir="ltr">
 <button type="submit">{{ __('customer.register') }}</button></form>
-<p>{{ __('customer.has_account') }} <a href="{{ route('customer.login') }}">{{ __('customer.login') }}</a></p>
+<p>{{ __('customer.has_account') }} <a href="{{ route('customer.login', ['locale' => app()->getLocale()]) }}">{{ __('customer.login') }}</a></p>
 </main></body></html>
