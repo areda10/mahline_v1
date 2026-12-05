@@ -68,7 +68,6 @@ final class SalesCheckoutService
             $directCustomerId,
         );
 
-        $availability = $this->availability($cart->activeItems);
         $items = $cart->activeItems;
 
         if ($items->isEmpty()) {
@@ -78,6 +77,7 @@ final class SalesCheckoutService
         }
 
         $this->assertIntegerCartQuantities($items);
+        $availability = $this->availability($items);
 
         $cooperativeIds = $availability['available_cooperative_ids'];
         $excludedCooperativeIds = $availability['stock_unavailable_cooperative_ids'];
