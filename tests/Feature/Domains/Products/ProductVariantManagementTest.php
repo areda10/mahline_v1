@@ -103,7 +103,7 @@ final class ProductVariantManagementTest extends TestCase
             'cooperative' => $cooperative->getKey(),
             'product' => $product->getKey(),
         ]));
-        
+
         $variant = ProductVariant::query()
             ->where('product_id', $product->getKey())
             ->where('normalized_label', 'format 500 g')
