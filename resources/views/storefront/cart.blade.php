@@ -54,6 +54,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let cart = null;
 
     const money = value => window.mahlineFormatMoney(value);
+    const formatReferenceValue = (value, unit) => {
+        const decimals = ['kg', 'g', 'l', 'ml'].includes(String(unit || '').toLowerCase()) ? 3 : 0;
+        const locale = document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA');
+        return new Intl.NumberFormat(locale, {minimumFractionDigits: decimals, maximumFractionDigits: decimals}).format(Number(value || 0));
+    };
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     const headers = {'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf};
 
@@ -101,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return '<article class="shop-card" style="padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px">'+
                 '<div><span class="shop-pill">'+escapeHtml(cooperative)+'</span><h3 style="margin:8px 0 3px;font-size:15px">'+escapeHtml(name)+'</h3>'+
                 (variant ? '<div class="shop-muted" style="font-size:11px">'+escapeHtml(variant)+'</div>' : '')+
-                '<div class="shop-muted" style="font-size:11px;margin-top:4px">'+money(displayedUnitPrice)+' / '+escapeHtml((snapshot.reference_value ? Number(snapshot.reference_value).toString()+' ' : '')+(snapshot.unit_code || item.unit_code || '{{ __('storefront.unit') }}'))+'</div>'+
+                '<div class="shop-muted" style="font-size:11px;margin-top:4px">'+money(displayedUnitPrice)+' / '+escapeHtml((snapshot.reference_value ? formatReferenceValue(snapshot.reference_value, snapshot.unit_code || item.unit_code)+' ' : '')+(snapshot.unit_code || item.unit_code || '{{ __('storefront.unit') }}'))+'</div>'+
                 alert+
                 '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px">'+
                 '<label style="font-size:11px;font-weight:700" for="qty-'+escapeHtml(item.id)+'">{{ __('storefront.quantity') }}</label>'+
