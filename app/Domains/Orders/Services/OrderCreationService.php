@@ -304,6 +304,7 @@ final class OrderCreationService
                     'sku' => $productData->variantSku,
                     'unit' => $productData->unitCode,
                     'unit_label' => $productData->unitLabel,
+                    'reference_value' => $productData->referenceValue,
                     'quantity' => $this->formatQuantity($quantityMilli),
                     'unit_price' => $this->formatMoney($unitPriceCents),
                     'currency' => 'MAD',
@@ -526,6 +527,7 @@ final class OrderCreationService
             'cooperative_id' => $product->cooperativeId,
             'unit_code' => $product->unitCode,
             'unit_label' => $product->unitLabel,
+            'reference_value' => $product->referenceValue,
             'variant_label' => $product->variantLabel,
             'variant_attributes' => $product->variantAttributes,
         ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
