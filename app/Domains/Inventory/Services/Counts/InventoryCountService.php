@@ -557,7 +557,7 @@ final class InventoryCountService extends BaseService implements InventoryCountM
         }
 
         $quantity = $this->milli($value);
-        if ($quantity < 0 || (in_array($unitCode, ['g', 'ml', 'u'], true) && $quantity % 1000 !== 0)) {
+        if ($quantity < 0 || ($quantity % 1000 !== 0)) {
             throw new InvalidArgumentException('The counted quantity is invalid for its stock unit.');
         }
 
