@@ -105,7 +105,7 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
             ->post(route('sales.cart.checkout.direct.start', ['locale' => 'fr']), [
                 'product_id' => (string) $directProduct->getKey(),
-                'quantity' => '2.000',
+                'quantity' => '2',
             ])
             ->assertRedirect();
 
@@ -126,7 +126,7 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
         $this->assertDatabaseHas('sales_cart_items', [
             'cart_id' => $directCartId,
             'product_id' => $directProduct->getKey(),
-            'quantity' => '2.000',
+            'quantity' => '2',
             'status' => 'active',
         ]);
 
@@ -208,7 +208,7 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
         $this->assertDatabaseHas('sales_cart_items', [
             'cart_id' => $customerCart->getKey(),
             'product_id' => $cartProduct->getKey(),
-            'quantity' => '3.000',
+            'quantity' => '3',
             'status' => 'active',
         ]);
         $this->assertSame(0, $directCart->fresh()->activeItems()->count());
