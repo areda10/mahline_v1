@@ -543,7 +543,7 @@ final class SalesCartService implements SalesCartManager
         $value = trim((string) $quantity);
         $unitCode = strtolower(trim($unitCode));
         if (! in_array($unitCode, ['kg', 'g', 'l', 'ml', 'u'], true)
-            || ! preg_match('/^\d{1,3}(?:\.000)?$/', $value)) {
+            || ! preg_match('/^\d{1,3}(?:\.0+)?$/', $value)) {
             throw ValidationException::withMessages([
                 'quantity' => ['La quantité doit être un nombre entier positif pour toutes les unités.'],
             ]);
