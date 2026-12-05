@@ -142,6 +142,7 @@ final class ProductVariantController
                 // ProductVariantService validates active units and permits only
                 // the currently assigned unit when it has since been disabled.
             ],
+            'reference_value' => ['required', 'numeric', 'gt:0', 'decimal:0,3'],
             'sku' => ['nullable', 'string', 'max:100'],
             'is_active' => ['sometimes', 'boolean'],
         ];
