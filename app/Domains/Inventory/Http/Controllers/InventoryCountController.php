@@ -49,7 +49,7 @@ final class InventoryCountController
     public function record(Request $request, string $sessionId, string $itemId, InventoryCountManager $counts): JsonResponse
     {
         $data = $request->validate([
-            'counted_quantity' => ['required', 'string', 'regex:/^\d{1,12}(?:\.\d{1,3})?$/'],
+            'counted_quantity' => ['required', 'string', 'regex:/^\d{1,12}$/'],
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
