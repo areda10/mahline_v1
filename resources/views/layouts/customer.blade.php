@@ -277,5 +277,6 @@
     @endif
     @yield('content')
 </main>
+@include('identity.security.session-warning')
 </body>
 </html>
