@@ -66,10 +66,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const quantity = (value, unit) => {
         const decimals = 0;
         const locale = document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA');
-        return new Intl.NumberFormat(locale, {minimumFractionDigits: decimals, maximumFractionDigits: decimals}).format(Number(value || 0));
+        const number = Number(value || 0);
+        return Number.isInteger(number) ? new Intl.NumberFormat(locale, {minimumFractionDigits: decimals, maximumFractionDigits: decimals}).format(number) : String(value);
     };
     const formatReferenceValue = (value, unit) => {
-        const decimals = ['kg', 'g', 'l', 'ml'].includes(String(unit || '').toLowerCase()) ? 3 : 0;
+        const decimals = 0;
         const locale = document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA');
         return new Intl.NumberFormat(locale, {minimumFractionDigits: decimals, maximumFractionDigits: decimals}).format(Number(value || 0));
     };
