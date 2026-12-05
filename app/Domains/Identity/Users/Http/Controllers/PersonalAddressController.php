@@ -24,7 +24,11 @@ final class PersonalAddressController
             'user' => $user,
             'address' => $user->primaryAddress,
             'regions' => MoroccanRegion::values(),
-            'layout' => $user->hasRole('super_admin_root') ? 'layouts.root' : 'layouts.admin',
+            'layout' => match (true) {
+                $user->hasRole('super_admin_root') => 'layouts.root',
+                $user->hasRole('user') => 'layouts.user',
+                default => 'layouts.admin',
+            },
         ]);
     }
 
