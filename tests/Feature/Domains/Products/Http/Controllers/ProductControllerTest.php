@@ -111,45 +111,49 @@ final class ProductControllerTest extends TestCase
         ]);
     }
 
-    public function test_gram_product_accepts_a_decimal_reference_value(): void
+    public function test_gram_product_accepts_an_integer_reference_value(): void
     {
         $gramUnitId = (string) ProductUnit::query()->where('code', 'g')->value('id');
 
         $this->post(route('backoffice.products.store', [
             'cooperative' => $this->cooperative->getKey(),
         ]), [
-            'name' => 'Produit 500,5 grammes',
+            'name' => 'Produit 500 grammes',
             'price' => '25.00',
             'unit_id' => $gramUnitId,
-            'reference_value' => '500.5',
+            'reference_value' => '500',
             'category_ids' => [$this->category->getKey()],
         ])->assertRedirect();
 
         $this->assertDatabaseHas('products', [
             'cooperative_id' => $this->cooperative->getKey(),
-            'name' => 'Produit 500,5 grammes',
-            'reference_value' => '500.500',
+            'name' => 'Produit 500 grammes',
+            'reference_value' => '500.000',
         ]);
     }
 
-    public function test_kilogram_product_rejects_a_fractional_reference_value(): void
+    public function test_fractional_reference_values_are_rejected_for_every_supported_unit(): void
     {
-        $this->from(route('backoffice.products.create', [
-            'cooperative' => $this->cooperative->getKey(),
-        ]))->post(route('backoffice.products.store', [
-            'cooperative' => $this->cooperative->getKey(),
-        ]), [
-            'name' => 'Produit kilogramme fractionnaire',
-            'price' => '25.00',
-            'unit_id' => $this->unitId,
-            'reference_value' => '1.5',
-            'category_ids' => [$this->category->getKey()],
-        ])->assertRedirect()->assertSessionHasErrors(['reference_value']);
+        foreach (['kg', 'g', 'l', 'ml', 'u'] as $unitCode) {
+            $unitId = (string) ProductUnit::query()->where('code', $unitCode)->value('id');
 
-        $this->assertDatabaseMissing('products', [
-            'cooperative_id' => $this->cooperative->getKey(),
-            'name' => 'Produit kilogramme fractionnaire',
-        ]);
+            $this->from(route('backoffice.products.create', [
+                'cooperative' => $this->cooperative->getKey(),
+            ]))->post(route('backoffice.products.store', [
+                'cooperative' => $this->cooperative->getKey(),
+            ]), [
+                'name' => 'Produit fractionnaire '.$unitCode,
+                'price' => '25.00',
+                'unit_id' => $unitId,
+                'reference_value' => '1.5',
+                'category_ids' => [$this->category->getKey()],
+            ])->assertRedirect()->assertSessionHasErrors(['reference_value']);
+
+            $this->assertDatabaseMissing('products', [
+                'cooperative_id' => $this->cooperative->getKey(),
+                'name' => 'Produit fractionnaire '.$unitCode,
+            ]);
+        }
     }
 
     public function test_product_creation_requires_an_active_registered_unit(): void
