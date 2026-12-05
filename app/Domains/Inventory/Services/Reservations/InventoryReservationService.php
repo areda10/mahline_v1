@@ -866,7 +866,7 @@ final class InventoryReservationService extends BaseService implements Inventory
             }
 
             $quantity = $this->milli($item->quantity);
-            if ($quantity <= 0 || ($item->unitCode === 'u' && $quantity % 1000 !== 0)) {
+            if ($quantity <= 0 || $quantity % 1000 !== 0) {
                 throw new InvalidArgumentException('The requested quantity is invalid for its unit.');
             }
 
