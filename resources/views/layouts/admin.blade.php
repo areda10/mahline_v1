@@ -27,7 +27,7 @@
         }
 
         .topbar a { color: #fff; }
-        .topbar .brand{padding-right:54px}}
+        .topbar .brand{padding-right:54px}
         .brand { font-size: 22px; font-weight: bold; }
         .container { max-width: 1200px; margin: 28px auto; padding: 0 20px; }
         .nav { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; }
