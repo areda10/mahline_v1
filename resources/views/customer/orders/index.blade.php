@@ -53,7 +53,7 @@
             <div class="empty-state">
                 <h2>{{ __('customer.no_orders') }}</h2>
                 <p class="muted">{{ __('customer.no_orders_intro') }}</p>
-                <a href="{{ route('storefront.products.index') }}">{{ __('customer.discover_shop') }}</a>
+                <a href="{{ route('storefront.products.index', ['locale' => app()->getLocale()]) }}">{{ __('customer.discover_shop') }}</a>
             </div>
         @endforelse
 
