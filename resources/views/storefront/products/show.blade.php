@@ -156,7 +156,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const feedback = document.getElementById('add-cart-feedback');
     const quantity = document.getElementById('product-quantity');
     let selectedUnitCode = @json($product->unit?->code);
-    const isFractionalUnit = unitCode => false;
     const directVariant = document.getElementById('direct-product-variant');
     const directQuantity = document.getElementById('direct-product-quantity');
     const buyNow = document.getElementById('buy-now');
@@ -166,11 +165,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (directVariant) directVariant.value = variant.value || '';
         selectedUnitCode = option.dataset.unitCode || selectedUnitCode;
         if (quantity) {
-            quantity.min = isFractionalUnit(selectedUnitCode) ? '0.001' : '1';
-            quantity.step = isFractionalUnit(selectedUnitCode) ? '0.001' : '1';
-            if (isFractionalUnit(selectedUnitCode)) {
-                quantity.value = Number(quantity.value || 1).toFixed(3);
-            } else if (!Number.isInteger(Number(quantity.value))) {
+            quantity.min = '1';
+            quantity.step = '1';
+            if (!Number.isInteger(Number(quantity.value))) {
                 quantity.value = String(Math.max(1, Math.floor(Number(quantity.value) || 1)));
             }
         }
