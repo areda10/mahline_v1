@@ -19,6 +19,7 @@ final class ProductReferenceValueTest extends TestCase
     public function test_kilogram_litre_and_unit_reference_values_are_whole_numbers(): void
     {
         self::assertSame('2.000', ProductReferenceValue::normalize('2', 'kg'));
+        self::assertSame('1.000', ProductReferenceValue::normalize('1.000', 'kg'));
         self::assertSame('1.000', ProductReferenceValue::normalize('1', 'l'));
         self::assertSame('6.000', ProductReferenceValue::normalize('6', 'u'));
     }
