@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Unit\\Domains\\Products;
+namespace Tests\Unit\Domains\Products;
 
-use App\\Domains\\Products\\Services\\ProductReferenceValue;
-use Illuminate\\Validation\\ValidationException;
-use PHPUnit\\Framework\\TestCase;
+use App\Domains\Products\Services\ProductReferenceValue;
+use Illuminate\Validation\ValidationException;
+use PHPUnit\Framework\TestCase;
 
 final class ProductReferenceValueTest extends TestCase
 {
