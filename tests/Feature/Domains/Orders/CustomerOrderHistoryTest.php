@@ -20,6 +20,7 @@ use App\Domains\Orders\Models\OrderStatusHistory;
 use App\Domains\Orders\Notifications\CustomerOrderCancelledNotification;
 use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use App\Domains\Orders\Notifications\OrderPreparationStartedNotification;
+use App\Domains\Orders\Notifications\OrderReadyForShipmentNotification;
 use App\Domains\Orders\Services\OrderStatusAggregationService;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -105,7 +106,7 @@ final class CustomerOrderHistoryTest extends TestCase
         $suborder = $order->cooperativeOrders()->firstOrFail();
         $suborder->load('cooperative');
 
-        $notification = new \App\Domains\Orders\Notifications\OrderReadyForShipmentNotification($suborder);
+        $notification = new OrderReadyForShipmentNotification($suborder);
         $data = $notification->toDatabase($customer);
 
         $this->assertSame((string) $order->getKey(), $data['order_id']);
@@ -117,7 +118,6 @@ final class CustomerOrderHistoryTest extends TestCase
             ->assertOk()
             ->assertSee('id="cooperative-order-'.$suborder->getKey().'"', false);
     }
-
 
     public function test_preparation_started_notification_targets_the_exact_cooperative_suborder(): void
     {
