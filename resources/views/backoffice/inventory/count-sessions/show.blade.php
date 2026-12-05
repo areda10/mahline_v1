@@ -76,10 +76,8 @@
                                                   data-inventory-json-form>
                                                 @csrf
                                                 <label class="sr-only" for="count-{{ $item['id'] }}">Quantité comptée</label>
-                                                       type="number" min="0" step="1" inputmode="numeric"
-                                                       type="text" inputmode="decimal" pattern="{{ in_array($item['unit_code'], ['g', 'ml', 'u'], true) ? '\d+' : '\d+(\.\d{1,3})?' }}"
-                                                       value="{{ $item['counted_quantity'] ?? '' }}" required
-                                                       placeholder="Quantité comptée">
+                                                <input id="count-{{ $item['id'] }}" name="counted_quantity" type="number" min="0" step="1" inputmode="numeric"
+                                                       value="{{ $item['counted_quantity'] ?? '' }}" required placeholder="Quantité comptée">
                                                 <label class="sr-only" for="reason-{{ $item['id'] }}">Motif de l’écart</label>
                                                 <input id="reason-{{ $item['id'] }}" name="reason" type="text"
                                                        placeholder="Motif si écart">
