@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }).join('');
 
         const subtotal = items.reduce((sum,item)=>sum+(Number((item.requires_acceptance ? (item.accepted_unit_price ?? item.unit_price) : item.unit_price) || 0)*Number(item.quantity || 0)),0);
-        document.getElementById('cart-count').textContent = items.length;
+        document.getElementById('cart-count').textContent = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
         document.getElementById('cart-subtotal').textContent = money(subtotal);
         const hasUnavailable = items.some(item => item.unavailable_reason && !item.requires_acceptance);
         const checkout = document.getElementById('cart-checkout');
