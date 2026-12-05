@@ -55,8 +55,8 @@
 
 ## 4. Règles de quantité et de livraison
 
-- Le nombre d'articles/produits commandés est un entier.
-- La quantité mesurée d'un produit peut être décimale jusqu'à trois décimales selon son unité (ex. kg, g, L, ml).
+- Toutes les valeurs de référence et toutes les quantités sont des entiers pour les cinq unités V1 : kg, g, L/l, ml et u.
+- Les quantités de stock, panier et commande restent entières quelle que soit l'unité ; aucune fraction ni conversion automatique n'est acceptée.
 - Le tarif initial de livraison validé est de 40 MAD par expédition coopérative ; deux coopératives donnent 80 MAD, trois donnent 120 MAD.
 - Le montant COD doit correspondre exactement au montant attendu ; aucun écart silencieux n'est accepté.
 
