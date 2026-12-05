@@ -305,15 +305,15 @@
                     <summary>{{ __('navigation.catalogue') }}</summary>
                     <div class="role-menu-dropdown">
                         <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.cooperative_sheet') }}</a>
-                        @if (isset($cooperative))
+                        @if ($currentUser->cooperative_id)
                             @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)
-                                <a href="{{ route('backoffice.catalogs.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('navigation.catalogues') }}</a>
+                                <a href="{{ route('backoffice.catalogs.index', ['cooperative' => $currentUser->cooperative_id]) }}">{{ __('navigation.catalogues') }}</a>
                             @endcan
                             @can('viewAny', \App\Domains\Categories\Models\Category::class)
-                                <a href="{{ route('backoffice.categories.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('navigation.categories') }}</a>
+                                <a href="{{ route('backoffice.categories.index', ['cooperative' => $currentUser->cooperative_id]) }}">{{ __('navigation.categories') }}</a>
                             @endcan
                             @can('viewAny', \App\Domains\Products\Models\Product::class)
-                                <a href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('navigation.products') }}</a>
+                                <a href="{{ route('backoffice.products.index', ['cooperative' => $currentUser->cooperative_id]) }}">{{ __('navigation.products') }}</a>
                             @endcan
                         @endif
                     </div>
