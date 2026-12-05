@@ -156,8 +156,8 @@ final class SalesCartService implements SalesCartManager
                 ->first();
 
             if ($duplicate !== null) {
-                $combinedQuantity = $this->quantityToMilli((string) $duplicate->quantity, (string) $duplicate->unit_code)
-                    + $this->quantityToMilli((string) $item->quantity, (string) $item->unit_code);
+                $combinedQuantity = $this->quantityToMilli((string) $duplicate->quantity, (string) $duplicate->unit_code, allowStoredDecimal: true)
+                    + $this->quantityToMilli((string) $item->quantity, (string) $item->unit_code, allowStoredDecimal: true);
                 $this->assertQuantityLimit($combinedQuantity);
                 $duplicate->forceFill(['quantity' => $this->formatQuantity($combinedQuantity)])->save();
                 $item->forceFill([
@@ -369,7 +369,7 @@ final class SalesCartService implements SalesCartManager
                 ->first();
 
             if ($existing !== null) {
-                $newQuantity = $this->quantityToMilli((string) $existing->quantity, (string) $existing->unit_code) + $quantityMilli;
+                $newQuantity = $this->quantityToMilli((string) $existing->quantity, (string) $existing->unit_code, allowStoredDecimal: true) + $quantityMilli;
                 $this->assertQuantityLimit($newQuantity);
                 $existing->forceFill(['quantity' => $this->formatQuantity($newQuantity)])->save();
                 $item = $existing;
@@ -494,8 +494,8 @@ final class SalesCartService implements SalesCartManager
                     ->first();
 
                 if ($target !== null) {
-                    $sum = $this->quantityToMilli((string) $target->quantity, (string) $target->unit_code)
-                        + $this->quantityToMilli((string) $guestItem->quantity, (string) $guestItem->unit_code);
+                    $sum = $this->quantityToMilli((string) $target->quantity, (string) $target->unit_code, allowStoredDecimal: true)
+                        + $this->quantityToMilli((string) $guestItem->quantity, (string) $guestItem->unit_code, allowStoredDecimal: true);
                     $this->assertQuantityLimit($sum);
                     $target->forceFill(['quantity' => $this->formatQuantity($sum)])->save();
                     $guestItem->forceFill([
@@ -540,23 +540,18 @@ final class SalesCartService implements SalesCartManager
         ])->save();
     }
 
-    private function quantityToMilli(string|int|float $quantity, string $unitCode): int
+    private function quantityToMilli(string|int|float $quantity, string $unitCode, bool $allowStoredDecimal = false): int
     {
         $value = trim((string) $quantity);
         $unitCode = strtolower(trim($unitCode));
         if (! in_array($unitCode, ['kg', 'g', 'l', 'ml', 'u'], true)
-            || ! preg_match('/^[1-9][0-9]{0,2}(?:\.0+)?$/', $value)) {
+            || ! preg_match($allowStoredDecimal ? '/^[1-9][0-9]{0,2}\.000$/' : '/^[1-9][0-9]{0,2}$/', $value)) {
             throw ValidationException::withMessages([
                 'quantity' => ['La quantité doit être un nombre entier positif pour toutes les unités.'],
             ]);
         }
 
-        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
-        if ($fraction !== '' && trim($fraction, '0') !== '') {
-            throw ValidationException::withMessages([
-                'quantity' => ['La quantité doit être un nombre entier positif pour toutes les unités.'],
-            ]);
-        }
+        [$whole] = explode('.', $value, 2);
         $milli = ((int) $whole) * 1000;
         $this->assertQuantityLimit($milli);
 
