@@ -130,7 +130,7 @@
             <p class="empty">Aucune sous-commande pour ce filtre.</p>
         @else
             <div class="table-wrap"><table>
-                <thead><tr><th>Sous-commande / commande client</th><th>Coopérative</th><th>Statut Orders</th><th>Étape Delivery / point à contrôler</th><th>Dernier événement</th><th>Historique</th></tr></thead>
+                <thead><tr><th>Sous-commande / commande client</th><th>Client</th><th>Coopérative</th><th>Statut Orders</th><th>Étape Delivery / point à contrôler</th><th>Dernier événement</th><th>Historique</th></tr></thead>
                 <tbody>
                 @foreach($lifecycleSuborders as $suborder)
                     @php($mission = $suborder->deliveryMission)
@@ -149,7 +149,7 @@
                         'returned' => 'Retour (fonction V2) — historique conservé',
                         default => 'Contrôle administratif requis',
                     })
-                    <tr><th><a href="{{ route('root.backoffice.orders.cooperative.show', $suborder) }}">{{ $suborder->reference }}</a><div class="muted">{{ $suborder->order?->reference ?? '—' }}</div></th><td>{{ $suborder->cooperative?->name ?? '—' }}</td><td><span class="status-pill">{{ $statusLabels[$suborder->status->value] ?? $suborder->status->value }}</span></td><td>{{ $currentStage }}@if($mission)<div class="muted">Mission : {{ $mission->reference ?? $mission->getKey() }}</div>@endif</td><td>@if($latestEvent){{ $latestEvent->event_type }}<div class="muted">{{ $latestEvent->occurred_at?->format('d/m/Y H:i') ?? '—' }}</div>@else<span class="muted">Aucun événement Delivery</span>@endif</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $suborder) }}">Historique complet</a></td></tr>
+                    <tr><th><a href="{{ route('root.backoffice.orders.cooperative.show', $suborder) }}">{{ $suborder->reference }}</a><div class="muted">{{ $suborder->order?->reference ?? '—' }}</div></th><td>{{ $suborder->order?->customer?->display_name ?: '—' }}</td><td>{{ $suborder->cooperative?->name ?? '—' }}</td><td><span class="status-pill">{{ $statusLabels[$suborder->status->value] ?? $suborder->status->value }}</span></td><td>{{ $currentStage }}@if($mission)<div class="muted">Mission : {{ $mission->reference ?? $mission->getKey() }}</div>@endif</td><td>@if($latestEvent){{ $latestEvent->event_type }}<div class="muted">{{ $latestEvent->occurred_at?->format('d/m/Y H:i') ?? '—' }}</div>@else<span class="muted">Aucun événement Delivery</span>@endif</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $suborder) }}">Historique complet</a></td></tr>
                 @endforeach
                 </tbody>
             </table></div>
