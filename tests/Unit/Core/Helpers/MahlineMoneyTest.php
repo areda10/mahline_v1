@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Core\Helpers;
 
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 final class MahlineMoneyTest extends TestCase
 {
