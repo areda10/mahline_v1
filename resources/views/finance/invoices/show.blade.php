@@ -73,6 +73,9 @@
                             @if(!empty($line->snapshot['product']['variant_label']))
                                 <span class="invoice-line-variant">{{ $line->snapshot['product']['variant_label'] }}</span>
                             @endif
+                            @if(!empty($line->snapshot['product']['reference_value']))
+                                <span class="invoice-line-variant">Référence : {{ $line->snapshot['product']['reference_value'] }} {{ $line->snapshot['product']['unit_label'] ?? '' }}</span>
+                            @endif
                         </td>
                         <td>{{ mahline_number($line->quantity) }} {{ $line->unit }}</td>
                         <td>{{ mahline_money($line->unit_price, $invoice->currency) }}</td>
