@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 alert+
                 '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px">'+
                 '<label style="font-size:11px;font-weight:700" for="qty-'+escapeHtml(item.id)+'">{{ __('storefront.quantity') }}</label>'+
-                '<input id="qty-'+escapeHtml(item.id)+'" data-quantity="'+escapeHtml(item.id)+'" class="shop-input" style="width:112px;min-height:36px" type="number" min="1" max="100" step="1" value="'+escapeHtml(String(Math.trunc(Number(item.quantity))))+'" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>'+
+                '<button type="button" data-quantity-step="down" data-quantity-id="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary cart-quantity-step" aria-label="{{ __('storefront.quantity') }} −" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>−</button>'+\n                '<input id="qty-'+escapeHtml(item.id)+'" data-quantity="'+escapeHtml(item.id)+'" class="shop-input" style="width:76px;min-height:36px;text-align:center" type="number" min="1" max="100" step="1" value="'+escapeHtml(String(Math.trunc(Number(item.quantity))))+'" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>'+\n                '<button type="button" data-quantity-step="up" data-quantity-id="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary cart-quantity-step" aria-label="{{ __('storefront.quantity') }} +" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>+</button>'+
                 '<button type="button" data-update="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">{{ __('storefront.update') }}</button>'+
                 '<button type="button" data-remove="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">{{ __('storefront.remove') }}</button></div>'+accept+'</div>'+
                 '<strong style="white-space:nowrap">'+money(lineTotal)+'</strong></article>';
@@ -135,6 +135,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     itemsElement.addEventListener('click', async event => {
+        const stepButton = event.target.closest('[data-quantity-step]');
+        if (stepButton) {
+            const input = document.querySelector('[data-quantity="'+CSS.escape(stepButton.dataset.quantityId)+'"]');
+            if (!input || input.disabled) return;
+            const current = Number.parseInt(input.value, 10);
+            const base = Number.isFinite(current) ? current : 1;
+            input.value = String(Math.min(100, Math.max(1, base + (stepButton.dataset.quantityStep === 'up' ? 1 : -1))));
+            input.dispatchEvent(new Event('change', {bubbles:true}));
+            return;
+        }
         const updateId = event.target.dataset.update;
         const removeId = event.target.dataset.remove;
         const acceptId = event.target.dataset.accept;
