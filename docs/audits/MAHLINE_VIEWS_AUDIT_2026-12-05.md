@@ -3,7 +3,7 @@
 - **Date :** 5 décembre 2026
 - **Branche :** `feature/Marketplace`
 - **Révision de départ :** `99671e3fa327789453bcf8bd7672047ac808a064`
-- **Révision après correctifs :** `73aed75b39e3222b9ade5d4c06092e0167c1d84c`
+- **Révision après correctifs :** `0bae0dd68af6117a61ec74e1b34d4207ef78e203`
 - **Inventaire :** 122 vues Blade, 232 fichiers de tests, 49 migrations et 1 122 fichiers suivis dans l'arbre observé.
 - **Nature de l'audit :** revue statique du code source et cohérence inter-écrans. Aucun navigateur, serveur Laragon, base MySQL locale, PHPUnit ou Pint n'a été exécuté dans l'environnement de l'utilisateur.
 
@@ -19,6 +19,7 @@
 | Commandes et factures | Certaines quantités et valeurs de référence étaient formatées en entier ou sans précision fixe. | Correction des vues détail client, détail coopératif, facture HTML/PDF, reçu et tableau Root. |
 | Panier et checkout | Le JavaScript affichait la valeur de référence avec `Number(...).toString()`, sans respecter l'unité. | Formateur client aligné sur les règles d'unité dans le panier et le checkout. |
 | Panier | Le récapitulatif comptait les lignes distinctes au lieu de sommer les quantités d'articles. | Le total affiché additionne les quantités des lignes. |
+| Storefront — panier et layout | Des séquences `\\n` littérales étaient restées dans le JavaScript du panier et le CSS du layout, au lieu de vrais retours à la ligne. | Remplacement par des retours à la ligne réels pour rétablir la syntaxe des deux blocs. |
 | Profil client — ajout d'adresse | Libellés français codés en dur et valeurs perdues après un échec de validation. | Libellés traduits et conservation des champs via `old()`, y compris la région. |
 | Notifications | Le centre et la cloche contenaient des libellés français fixes. | Ajout des clés FR/EN/AR et utilisation dans le centre et la cloche. |
 | Coopératives — liste back-office | Le lien « Réinitialiser » pointait vers la route réservée à Root. | Le lien utilise maintenant la route back-office du rôle courant. |
