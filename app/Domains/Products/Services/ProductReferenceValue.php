@@ -24,12 +24,12 @@ final class ProductReferenceValue
             ]);
         }
 
-        if (! preg_match('/^[1-9][0-9]{0,8}$/', $raw)) {
+        if (! preg_match('/^[0-9]{1,9}$/', $raw) || (int) $raw <= 0) {
             throw ValidationException::withMessages([
                 $field => ['La valeur de référence doit être un nombre entier strictement positif (sans décimales).'],
             ]);
         }
 
-        return $raw.'.000';
+        return ((string) (int) $raw).'.000';
     }
 }
