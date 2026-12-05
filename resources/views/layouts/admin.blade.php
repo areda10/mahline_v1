@@ -221,6 +221,49 @@
       body.cooperative-admin-theme .footer{max-width:1440px;margin:auto}
       @media(max-width:768px){body.cooperative-admin-theme .container{margin:18px auto;padding:0 12px}body.cooperative-admin-theme .card{padding:16px;border-radius:11px}}
     </style>
+    <style>
+      /* Ndùgu-inspired application shell, strictly scoped to cooperative_admin. */
+      body.cooperative-admin-theme{background:#f7f9fb;color:#17212b;min-height:100vh}
+      body.cooperative-admin-theme .topbar{position:static;background:transparent;color:#17212b;padding:0}
+      body.cooperative-admin-theme .role-header{position:fixed;z-index:120;top:0;left:224px;right:0;height:64px;display:flex;align-items:center;justify-content:flex-end;padding:0 24px;background:#fff;border-bottom:1px solid #e8edf0;box-shadow:0 1px 3px rgba(15,23,42,.03)}
+      body.cooperative-admin-theme .role-header-brand{display:none}
+      body.cooperative-admin-theme .role-header-actions{margin-left:auto}
+      body.cooperative-admin-theme .role-header-actions a{color:#334155}
+      body.cooperative-admin-theme .role-logout{color:#176b57;border-color:#cfe5da;background:#f1faf5}
+      body.cooperative-admin-theme .role-logout:hover{background:#e3f4eb}
+      body.cooperative-admin-theme .role-menu{margin:0}
+      body.cooperative-admin-theme .cooperative-sidebar{position:fixed;z-index:130;left:0;top:0;bottom:0;width:224px;max-width:224px;display:flex;flex-direction:column;align-items:stretch;gap:5px;overflow-y:auto;overflow-x:visible;padding:18px 12px 24px;background:#fff;border-right:1px solid #e8edf0}
+      body.cooperative-admin-theme .cooperative-sidebar:before{content:'MAHLINE';display:block;padding:3px 12px 25px;color:#174638;font-size:23px;font-weight:800;letter-spacing:.3px}
+      body.cooperative-admin-theme .cooperative-sidebar .role-menu-home,
+      body.cooperative-admin-theme .cooperative-sidebar .role-menu-group>summary{display:flex;width:100%;min-height:43px;align-items:center;padding:10px 12px;border-radius:9px;color:#36434d;font-size:14px;font-weight:600;white-space:normal}
+      body.cooperative-admin-theme .cooperative-sidebar .role-menu-home:before{content:'▦';margin-right:11px;color:#64748b;font-size:17px}
+      body.cooperative-admin-theme .cooperative-sidebar .role-menu-home:hover,
+      body.cooperative-admin-theme .cooperative-sidebar .role-menu-group>summary:hover,
+      body.cooperative-admin-theme .cooperative-sidebar .role-menu-group[open]>summary{background:#eaf8f0;color:#14804a;text-decoration:none}
+      body.cooperative-admin-theme .cooperative-sidebar .role-menu-group{position:static;flex:0 0 auto}
+      body.cooperative-admin-theme .cooperative-sidebar .role-menu-group>summary:after{margin-left:auto}
+      body.cooperative-admin-theme .cooperative-sidebar .role-menu-dropdown{position:static;display:grid;min-width:0;max-width:none;margin:2px 0 7px 12px;padding:2px 0 2px 12px;border:0;border-left:2px solid #e4eee8;border-radius:0;box-shadow:none;background:transparent}
+      body.cooperative-admin-theme .cooperative-sidebar .role-menu-dropdown a{min-height:36px;padding:8px 10px;color:#53616b!important;font-size:13px}
+      body.cooperative-admin-theme .cooperative-sidebar .role-menu-dropdown a:hover,
+      body.cooperative-admin-theme .cooperative-sidebar .role-menu-dropdown a:focus-visible{background:#f0f8f3;color:#147a46!important}
+      body.cooperative-admin-theme .container{width:calc(100% - 224px);max-width:1440px;margin:0 0 0 224px;padding:92px 28px 28px}
+      body.cooperative-admin-theme .card{border:1px solid #e8edf0;border-radius:13px;box-shadow:0 2px 9px rgba(15,23,42,.035);background:#fff;padding:21px}
+      body.cooperative-admin-theme .button{background:#16a34a;border-radius:8px;font-weight:600}
+      body.cooperative-admin-theme .button:hover{background:#15803d}
+      body.cooperative-admin-theme .button-secondary{background:#eef7f1;color:#176b42}
+      body.cooperative-admin-theme .dashboard-card strong{color:#176b42}
+      body.cooperative-admin-theme input,body.cooperative-admin-theme select,body.cooperative-admin-theme textarea{border-color:#dce4e8;border-radius:8px}
+      body.cooperative-admin-theme th{background:#f6f8fa;color:#46545e}
+      body.cooperative-admin-theme .footer{width:calc(100% - 224px);margin:0 0 0 224px;padding:18px 28px}
+      @media(max-width:768px){
+        body.cooperative-admin-theme .role-header{left:0;height:60px;padding:0 12px}
+        body.cooperative-admin-theme .cooperative-sidebar{top:60px;width:100%;max-width:none;height:auto;bottom:auto;max-height:48vh;padding:8px 10px;border-right:0;border-bottom:1px solid #e8edf0}
+        body.cooperative-admin-theme .cooperative-sidebar:before{display:none}
+        body.cooperative-admin-theme .cooperative-sidebar .role-menu-dropdown{max-width:100%}
+        body.cooperative-admin-theme .container{width:100%;margin:0;padding:calc(60px + min(48vh, 250px) + 16px) 12px 22px}
+        body.cooperative-admin-theme .footer{width:100%;margin:0;padding:16px}
+      }
+    </style>
     @stack('styles')
     @include('layouts.partials.responsive-ui')
 </head>
@@ -256,10 +299,10 @@
                 <details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.address.edit') }}">{{ __('navigation.my_address') }}</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a><a href="{{ route('backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a></div></details>
             </nav>
         @elseif($currentUser->hasRole('cooperative_admin'))
-            <nav class="role-menu" aria-label="{{ __('navigation.cooperative_admin_navigation') }}">
+            <nav class="role-menu cooperative-sidebar" aria-label="{{ __('navigation.cooperative_admin_navigation') }}">
                 <a class="role-menu-home" href="{{ route('backoffice.dashboard') }}">{{ __('navigation.dashboard') }}</a>
-                <details class="role-menu-group">
-                    <summary>{{ __('navigation.my_account') }}</summary>
+                <details class="role-menu-group" open>
+                    <summary>{{ __('navigation.catalogue') }}</summary>
                     <div class="role-menu-dropdown">
                         <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.cooperative_sheet') }}</a>
                         @if (isset($cooperative))
@@ -275,8 +318,26 @@
                         @endif
                     </div>
                 </details>
-                <details class="role-menu-group"><summary>{{ __('navigation.operations') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>@can('finance.invoices.view')<a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>@endcan</div></details>
-                <details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">{{ __('navigation.profile') }}</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a><a href="{{ route('backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a></div></details>
+                <details class="role-menu-group" open>
+                    <summary>{{ __('navigation.operations') }}</summary>
+                    <div class="role-menu-dropdown">
+                        <a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>
+                        <a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>
+                        @can('finance.invoices.view')
+                            <a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>
+                        @endcan
+                    </div>
+                </details>
+                <details class="role-menu-group">
+                    <summary>{{ __('navigation.my_account') }}</summary>
+                    <div class="role-menu-dropdown">
+                        <a href="{{ route('backoffice.profile.edit') }}">{{ __('navigation.profile') }}</a>
+                        <a href="{{ route('security.password.edit') }}">Mot de passe</a>
+                        <a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a>
+                        <a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a>
+                        <a href="{{ route('backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a>
+                    </div>
+                </details>
             </nav>
         @elseif($currentUser->hasRole('user'))
             <nav class="role-menu" aria-label="{{ __('navigation.user_navigation') }}"><a class="role-menu-home" href="{{ route('user.dashboard') }}">{{ __('navigation.dashboard') }}</a><details class="role-menu-group"><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.preparation_orders') }}</a><a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.stock') }}</a></div></details><details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">Profil</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a></div></details></nav>
