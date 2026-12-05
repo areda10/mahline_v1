@@ -35,6 +35,11 @@
 <section class="card" aria-label="{{ __('finance.invoice_summary') }}">
     <div class="invoice-summary-grid">
         <div class="invoice-summary-item">
+            <span>Client</span>
+            <strong>{{ $invoice->snapshot['customer_name'] ?? '—' }}</strong>
+            <small>{{ $invoice->snapshot['customer_email'] ?? '' }}</small>
+        </div>
+        <div class="invoice-summary-item">
             <span>{{ __('finance.issue_date') }}</span>
             <strong>{{ $invoice->issued_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</strong>
         </div>
