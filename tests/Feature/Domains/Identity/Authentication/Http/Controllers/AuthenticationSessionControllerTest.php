@@ -334,6 +334,62 @@ final class AuthenticationSessionControllerTest extends TestCase
             ->assertSee(route('root.backoffice.security.sessions.extend'), false);
     }
 
+    public function test_customer_and_carrier_layouts_use_their_own_session_extension_routes(): void
+    {
+        $customer = $this->actor('customer');
+        $customerSession = $this->createAuthenticationSession(
+            $customer,
+            Str::random(40),
+            'Customer browser',
+        );
+
+        $this->withCurrentAuthenticationSession($customer, $customerSession)
+            ->get(route('customer.security.devices.index'))
+            ->assertOk()
+            ->assertSee('mahline-session-warning')
+            ->assertSee(route('customer.security.sessions.extend'), false);
+
+        $carrier = $this->actor('delivery_carrier');
+        $carrierSession = $this->createAuthenticationSession(
+            $carrier,
+            Str::random(40),
+            'Carrier browser',
+        );
+
+        $this->withCurrentAuthenticationSession($carrier, $carrierSession)
+            ->get(route('delivery.missions.index'))
+            ->assertOk()
+            ->assertSee('mahline-session-warning')
+            ->assertSee(route('delivery.security.sessions.extend'), false);
+    }
+
+    public function test_customer_and_carrier_can_extend_only_their_current_sessions(): void
+    {
+        $customer = $this->actor('customer');
+        $customerSession = $this->createAuthenticationSession(
+            $customer,
+            Str::random(40),
+            'Customer browser',
+        );
+
+        $this->withCurrentAuthenticationSession($customer, $customerSession)
+            ->postJson(route('customer.security.sessions.extend'))
+            ->assertOk()
+            ->assertJson(['status' => 'extended']);
+
+        $carrier = $this->actor('delivery_carrier');
+        $carrierSession = $this->createAuthenticationSession(
+            $carrier,
+            Str::random(40),
+            'Carrier browser',
+        );
+
+        $this->withCurrentAuthenticationSession($carrier, $carrierSession)
+            ->postJson(route('delivery.security.sessions.extend'))
+            ->assertOk()
+            ->assertJson(['status' => 'extended']);
+    }
+
     public function test_user_cannot_extend_a_different_active_device_session(): void
     {
         $user = $this->actor('user');
