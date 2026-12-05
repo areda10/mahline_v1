@@ -22,12 +22,13 @@
     </form>
 </div>
 <div class="card table-wrap">
-<table><thead><tr><th>Mission</th><th>Commande</th><th>Coopérative</th><th>Transporteur</th><th>Statut</th><th>COD attendu</th><th>COD encaissé</th><th>Dates</th></tr></thead><tbody>
+<table><thead><tr><th>Mission</th><th>Commande</th><th>Client</th><th>Coopérative</th><th>Transporteur</th><th>Statut</th><th>COD attendu</th><th>COD encaissé</th><th>Dates</th></tr></thead><tbody>
 @forelse($missions as $mission)
     @php($suborder = $mission->cooperativeOrder)
     <tr>
         <td><code>{{ $mission->getKey() }}</code></td>
         <td>{{ $suborder?->order?->reference ?? '—' }}<div class="muted">{{ $suborder?->reference ?? '—' }}</div></td>
+        <td>{{ $suborder?->order?->customer?->display_name ?: '—' }}<div class="muted">{{ $suborder?->order?->customer?->email ?? '' }}</div></td>
         <td>{{ $suborder?->cooperative?->name ?? '—' }}</td>
         <td>{{ $mission->carrier?->name ?? '—' }}</td>
         <td><span class="badge">{{ ucfirst(str_replace('_', ' ', $mission->status)) }}</span></td>
@@ -36,7 +37,7 @@
         <td><small>Prise : {{ $mission->picked_at?->format('d/m/Y H:i') ?? '—' }}<br>Livrée : {{ $mission->delivered_at?->format('d/m/Y H:i') ?? '—' }}</small></td>
     </tr>
 @empty
-    <tr><td colspan="8" class="empty">Aucune mission ne correspond aux filtres.</td></tr>
+    <tr><td colspan="9" class="empty">Aucune mission ne correspond aux filtres.</td></tr>
 @endforelse
 </tbody></table>
 {{ $missions->links() }}
