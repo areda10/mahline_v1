@@ -22,9 +22,7 @@ final class CustomerOrderLifecycleNotification extends Notification implements S
         private readonly string $title,
         private readonly string $message,
         private readonly ?CooperativeOrder $cooperativeOrder = null,
-    ) {
-        $this->afterCommit();
-    }
+    ) {}
 
     public function via(object $notifiable): array
     {
