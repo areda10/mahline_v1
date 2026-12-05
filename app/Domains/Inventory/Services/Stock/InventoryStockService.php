@@ -214,7 +214,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
         $quantityMilli = $this->signedQuantity($signedQuantity);
         $this->requireReasonAndKey($reason, $idempotencyKey);
 
-        if ($quantityMilli === 0 || (in_array($stockable->unitCode, ['g', 'ml', 'u'], true) && $quantityMilli % 1000 !== 0)) {
+        if ($quantityMilli === 0 || $quantityMilli % 1000 !== 0) {
             throw new InvalidArgumentException('A stock adjustment cannot be zero.');
         }
 
@@ -288,8 +288,8 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 throw new InventoryReservationConflict('This stock is locked by an active physical inventory count.');
             }
 
-            if ($stock->unit_code === 'u' && $quantityMilli % 1000 !== 0) {
-                throw new InvalidArgumentException('Unit stock adjustments must be integers.');
+            if ($quantityMilli % 1000 !== 0) {
+                throw new InvalidArgumentException('Stock quantities must be integers for every unit.');
             }
 
             $before = $this->balance($stock);
