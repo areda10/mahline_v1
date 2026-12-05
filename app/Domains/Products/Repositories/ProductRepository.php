@@ -15,7 +15,7 @@ final class ProductRepository
     ): LengthAwarePaginator {
         return Product::query()
             ->forCooperative($cooperativeId)
-            ->with(['categories', 'catalogs', 'variants'])
+            ->with(['categories', 'catalogs', 'unit', 'variants.unit'])
             ->orderBy('name')
             ->paginate($perPage);
     }
