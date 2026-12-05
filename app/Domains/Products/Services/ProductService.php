@@ -296,10 +296,18 @@ final class ProductService implements CheckoutCatalog
                 $changes['unit_id'] = $unitId;
                 if (array_key_exists('reference_value', $attributes) || $unitId !== $product->unit_id) {
                     $unitCode = (string) ProductUnit::query()->whereKey($unitId)->value('code');
-                    $changes['reference_value'] = ProductReferenceValue::normalize(
+                    $newReferenceValue = ProductReferenceValue::normalize(
                         $attributes['reference_value'] ?? null,
                         $unitCode,
                     );
+                    if ($product->reference_value !== null
+                        && $newReferenceValue !== (string) $product->reference_value
+                        && $this->stockUnitGuard->hasStockRecord('product', (string) $product->getKey())) {
+                        throw ValidationException::withMessages([
+                            'reference_value' => ['La valeur de référence ne peut plus être modifiée après l’initialisation du stock.'],
+                        ]);
+                    }
+                    $changes['reference_value'] = $newReferenceValue;
                 }
             }
 
