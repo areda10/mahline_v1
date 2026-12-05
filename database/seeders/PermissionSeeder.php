@@ -15,6 +15,13 @@ final class PermissionSeeder extends Seeder
             // Audit
             'audit.view' => 'Consulter le journal d’audit',
 
+            // Finance
+            'finance.invoices.view' => 'Consulter les factures dans le périmètre autorisé',
+
+            // Delivery
+            'delivery.missions.view' => 'Consulter les missions de livraison attribuées',
+            'delivery.missions.update' => 'Valider la prise en charge et la livraison',
+
             // Cooperatives
             'cooperatives.view' => 'Consulter les coopératives',
             'cooperatives.create' => 'Créer une coopérative',
@@ -23,7 +30,9 @@ final class PermissionSeeder extends Seeder
 
             // User management
             'users.view' => 'Consulter les utilisateurs',
-            'users.create' => 'Créer les utilisateurs',
+            'users.update' => 'Modifier les fiches et adresses des utilisateurs dans le périmètre autorisé',
+            'users.create' => 'Créer les comptes internes dans le périmètre autorisé (Root et Super Admin)',
+            'users.invite' => 'Envoyer et renvoyer les invitations de compte',
             'users.activate' => 'Activer les utilisateurs',
             'users.deactivate' => 'Désactiver les utilisateurs',
             'users.suspend' => 'Suspendre les utilisateurs',
@@ -57,6 +66,33 @@ final class PermissionSeeder extends Seeder
             'products.delete' => 'Supprimer un produit',
             'products.restore' => 'Restaurer un produit',
             'products.force_delete' => 'Supprimer définitivement un produit',
+
+            // Inventory
+            'inventory.stock.view' => 'Consulter l’état du stock dans le périmètre autorisé',
+            'inventory.stock.initialize' => 'Initialiser le stock',
+            'inventory.stock.adjust' => 'Effectuer des ajustements de stock',
+            'inventory.stock.receive' => 'Enregistrer des entrées de stock',
+            'inventory.movements.view' => 'Consulter les mouvements de stock',
+            'inventory.reservations.create' => 'Créer les réservations de stock au checkout',
+            'inventory.reservations.consume' => 'Consommer les réservations lors de la confirmation',
+            'inventory.reservations.release' => 'Libérer les réservations autorisées',
+            'inventory.quarantine.manage' => 'Gérer les quarantaines et inspections',
+            'inventory.quarantine.authorize_sale' => 'Autoriser la vente de quantités en quarantaine',
+            'inventory.quarantine.revoke_sale' => 'Révoquer une autorisation de vente en quarantaine',
+            'inventory.count.create' => 'Créer une session d’inventaire physique',
+            'inventory.count.perform' => 'Effectuer les comptages physiques',
+            'inventory.count.validate' => 'Valider les comptages physiques',
+            'inventory.count.cancel' => 'Annuler logiquement une session d’inventaire',
+            'inventory.threshold.manage' => 'Configurer les seuils de stock',
+            'inventory.reports.view' => 'Consulter les rapports Inventory',
+            'inventory.reports.export' => 'Exporter les rapports Inventory en PDF',
+            'inventory.security_reports.create' => 'Signaler un risque de sécurité Inventory',
+            'inventory.security_reports.view' => 'Consulter les signalements de sécurité dans le périmètre autorisé',
+            'inventory.security_reports.view_own' => 'Consulter le suivi de ses propres signalements',
+            'inventory.security_reports.manage' => 'Traiter les signalements de sécurité',
+            'inventory.security_reports.close' => 'Clôturer les signalements de sécurité',
+            'inventory.security_reports.reopen' => 'Réouvrir les signalements de sécurité',
+            'orders.safety_holds.resolve' => 'Décider de la reprise ou de l’annulation après un blocage de sécurité',
         ];
 
         foreach ($permissions as $slug => $name) {

@@ -1,0 +1,352 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Inventory;
+
+use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Inventory\Contracts\InventoryStockManager;
+use App\Domains\Inventory\Enums\InventoryStockableType;
+use App\Domains\Inventory\Models\InventoryMovement;
+use App\Domains\Inventory\Models\InventoryStock;
+use App\Domains\Inventory\Services\Stock\InventoryStockQueryService;
+use App\Domains\Products\Models\Product;
+use App\Domains\Products\Models\ProductUnit;
+use App\Domains\Products\Models\ProductVariant;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RolePermissionSeeder;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+final class InventoryStockServiceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed([RoleSeeder::class, PermissionSeeder::class, RolePermissionSeeder::class]);
+    }
+
+    public function test_stock_can_be_tracked_from_zero_then_receive_a_positive_entry(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unit->getKey(),
+            'price' => '10.00',
+            'currency' => 'MAD',
+        ]);
+        $productId = (string) $product->getKey();
+        $manager = app(InventoryStockManager::class);
+
+        $stockId = $manager->initialize(
+            (string) $cooperative->getKey(),
+            InventoryStockableType::PRODUCT,
+            $productId,
+            'kg',
+            '0.000',
+            'Création du suivi de stock avant première réception.',
+            (string) $admin->getKey(),
+            'stock-init-zero-001',
+        );
+
+        $stock = InventoryStock::query()->findOrFail($stockId);
+        $this->assertSame('0.000', $stock->quantity_on_hand);
+
+        $manager->receive(
+            (string) $cooperative->getKey(),
+            InventoryStockableType::PRODUCT,
+            $productId,
+            '4.000',
+            'Première réception de production.',
+            (string) $admin->getKey(),
+            'stock-receive-first-001',
+            'production_entry',
+        );
+
+        $stock->refresh();
+        $this->assertSame('4.000', $stock->quantity_on_hand);
+        $this->assertSame(2, InventoryMovement::query()->where('stock_id', $stockId)->count());
+    }
+
+    public function test_new_stock_initialization_is_blocked_for_an_inactive_product(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unit->getKey(),
+            'is_active' => false,
+        ]);
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        app(InventoryStockManager::class)->initialize(
+            (string) $cooperative->getKey(),
+            InventoryStockableType::PRODUCT,
+            (string) $product->getKey(),
+            'kg',
+            '0.000',
+            'Initialisation refusée pour un produit inactif.',
+            (string) $admin->getKey(),
+            'inactive-product-stock-init-001',
+        );
+    }
+
+    public function test_idempotent_stock_replays_remain_safe_after_product_deactivation(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unit->getKey(),
+            'price' => '10.00',
+            'currency' => 'MAD',
+            'is_active' => true,
+        ]);
+        $manager = app(InventoryStockManager::class);
+        $cooperativeId = (string) $cooperative->getKey();
+        $productId = (string) $product->getKey();
+        $actorId = (string) $admin->getKey();
+
+        $stockId = $manager->initialize(
+            $cooperativeId, InventoryStockableType::PRODUCT, $productId,
+            'kg', '0.000', 'Initialisation initiale.', $actorId, 'idempotent-inactive-init-001',
+        );
+        $manager->receive(
+            $cooperativeId, InventoryStockableType::PRODUCT, $productId,
+            '2.000', 'Réception initiale.', $actorId, 'idempotent-inactive-receive-001',
+        );
+
+        $product->update(['is_active' => false]);
+
+        $replayedStockId = $manager->initialize(
+            $cooperativeId, InventoryStockableType::PRODUCT, $productId,
+            'kg', '0.000', 'Initialisation initiale.', $actorId, 'idempotent-inactive-init-001',
+        );
+        $replayedReceiveId = $manager->receive(
+            $cooperativeId, InventoryStockableType::PRODUCT, $productId,
+            '2.000', 'Réception initiale.', $actorId, 'idempotent-inactive-receive-001',
+        );
+
+        $this->assertSame($stockId, $replayedStockId);
+        $this->assertSame($stockId, $replayedReceiveId);
+        $this->assertSame('2.000', InventoryStock::query()->findOrFail($stockId)->quantity_on_hand);
+        $this->assertSame(2, InventoryMovement::query()->where('stock_id', $stockId)->count());
+    }
+
+    public function test_new_receipts_and_adjustments_are_blocked_after_product_deactivation(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unit->getKey(),
+            'is_active' => true,
+        ]);
+        $manager = app(InventoryStockManager::class);
+        $cooperativeId = (string) $cooperative->getKey();
+        $productId = (string) $product->getKey();
+        $actorId = (string) $admin->getKey();
+        $stockId = $manager->initialize(
+            $cooperativeId, InventoryStockableType::PRODUCT, $productId,
+            'kg', '5.000', 'Initialisation avant désactivation.', $actorId, 'inactive-stock-op-init-001',
+        );
+        $product->update(['is_active' => false]);
+
+        try {
+            $manager->receive(
+                $cooperativeId, InventoryStockableType::PRODUCT, $productId,
+                '1.000', 'Réception interdite.', $actorId, 'inactive-stock-op-receive-001',
+            );
+            $this->fail('Une nouvelle réception doit être refusée.');
+        } catch (\InvalidArgumentException) {
+            $this->assertTrue(true);
+        }
+
+        try {
+            $manager->adjust(
+                $cooperativeId, InventoryStockableType::PRODUCT, $productId,
+                '1.000', 'Ajustement interdit.', $actorId, 'inactive-stock-op-adjust-001',
+            );
+            $this->fail('Un nouvel ajustement doit être refusé.');
+        } catch (\InvalidArgumentException) {
+            $this->assertTrue(true);
+        }
+
+        $this->assertSame('5.000', InventoryStock::query()->findOrFail($stockId)->quantity_on_hand);
+        $this->assertSame(1, InventoryMovement::query()->where('stock_id', $stockId)->count());
+    }
+
+    public function test_parent_product_with_variants_cannot_own_a_stock_balance(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => null,
+            'price' => '10.00',
+            'currency' => 'MAD',
+        ]);
+        ProductVariant::factory()->create([
+            'product_id' => $product->getKey(),
+            'unit_id' => $unit->getKey(),
+        ]);
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        app(InventoryStockManager::class)->initialize(
+            (string) $cooperative->getKey(),
+            InventoryStockableType::PRODUCT,
+            (string) $product->getKey(),
+            'kg',
+            '5.000',
+            'Le parent ne porte pas de stock lorsque des variantes existent.',
+            (string) $admin->getKey(),
+            'stock-parent-with-variants-001',
+        );
+    }
+
+    public function test_variant_stock_initialization_is_blocked_when_parent_product_is_inactive(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'product_type' => 'variant',
+            'unit_id' => null,
+            'price' => null,
+            'is_active' => false,
+        ]);
+        $variant = ProductVariant::factory()->create([
+            'product_id' => $product->getKey(),
+            'unit_id' => $unit->getKey(),
+            'is_active' => true,
+        ]);
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        app(InventoryStockManager::class)->initialize(
+            (string) $cooperative->getKey(),
+            InventoryStockableType::VARIANT,
+            (string) $variant->getKey(),
+            'kg',
+            '0.000',
+            'Initialisation refusée car le parent est inactif.',
+            (string) $admin->getKey(),
+            'inactive-parent-variant-stock-001',
+        );
+    }
+
+    public function test_variant_owns_its_own_stock_balance(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => null,
+            'price' => '10.00',
+            'currency' => 'MAD',
+        ]);
+        $variant = ProductVariant::factory()->create([
+            'product_id' => $product->getKey(),
+            'unit_id' => $unit->getKey(),
+        ]);
+
+        $stockId = app(InventoryStockManager::class)->initialize(
+            (string) $cooperative->getKey(),
+            InventoryStockableType::VARIANT,
+            (string) $variant->getKey(),
+            'kg',
+            '2.000',
+            'Stock initial de la variante.',
+            (string) $admin->getKey(),
+            'stock-variant-init-001',
+        );
+
+        $stock = InventoryStock::query()->findOrFail($stockId);
+        $this->assertSame('variant', $stock->stockable_type);
+        $this->assertSame((string) $variant->getKey(), (string) $stock->stockable_id);
+        $this->assertSame('2.000', $stock->quantity_on_hand);
+    }
+
+    public function test_stock_status_is_rupture_while_item_is_locked_for_physical_count(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $user = $this->userWithRole('user', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $stock = InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) Str::ulid(),
+            'unit_code' => 'kg',
+            'quantity_on_hand' => '5.000',
+            'active_count_session_id' => (string) Str::ulid(),
+        ]);
+
+        $status = app(InventoryStockQueryService::class)->show(
+            (string) $stock->getKey(),
+            (string) $user->getKey(),
+        );
+
+        $this->assertSame('Rupture de stock', $status['status']);
+        $this->assertArrayNotHasKey('quantity_on_hand', $status);
+    }
+
+    private function userWithRole(string $roleSlug, array $attributes = []): User
+    {
+        $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
+
+        $user = User::factory()->create(array_merge([
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+        ], $attributes));
+        $user->roles()->attach($role->getKey());
+
+        return $user;
+    }
+}

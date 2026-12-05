@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,12 +20,14 @@
         a:hover { text-decoration: underline; }
 
         .topbar {
+            position: relative;
             background: #153d34;
             color: #fff;
             padding: 16px 24px;
         }
 
         .topbar a { color: #fff; }
+        .topbar .brand{padding-right:54px}
         .brand { font-size: 22px; font-weight: bold; }
         .container { max-width: 1200px; margin: 28px auto; padding: 0 20px; }
         .nav { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; }
@@ -65,6 +67,9 @@
         .pagination { margin-top: 18px; }
         .inline-form { display: inline; }
         .footer { padding: 24px; color: #65737e; text-align: center; font-size: 13px; }
+        .profile-nav-link { display: inline-flex; align-items: center; gap: 7px; }
+        .profile-nav-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; vertical-align: middle; }
+        .profile-nav-placeholder { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 50%; background: #e4eee8; color: #153d34; font-weight: 700; }
 
         @media (max-width: 650px) {
             .container { padding: 0 12px; margin-top: 18px; }
@@ -72,54 +77,200 @@
             th, td { padding: 9px; }
         }
     </style>
+    <style>
+
+        html { overflow-x: hidden; }
+        body { min-width: 320px; }
+        .topbar { padding: 16px clamp(12px, 3vw, 24px); }
+        .container { width: min(100%, 1200px); }
+        .nav { align-items: center; row-gap: 10px; }
+        .nav a, .nav button { min-height: 38px; display: inline-flex; align-items: center; }
+        .table-wrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+        .table-wrap table { min-width: 620px; }
+        img, video { max-width: 100%; }
+        input, select, textarea, button { max-width: 100%; }
+        @media (max-width: 768px) {
+            .card > table {
+                display: block;
+                width: 100%;
+                max-width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .card > table th, .card > table td { white-space: normal; }
+
+            .topbar { padding: 14px 12px; }
+            .brand { font-size: 20px; }
+            .nav { gap: 8px 12px; }
+            .container { width: 100%; margin: 18px auto; padding: 0 12px; }
+            .page-header { align-items: flex-start; }
+            .page-header h1, h1 { font-size: clamp(21px, 5vw, 26px); }
+            .card { padding: 15px; overflow-wrap: anywhere; }
+            .actions { gap: 8px; }
+            .button { min-height: 42px; padding: 10px 12px; }
+            .table-wrap { margin-inline: -2px; }
+            th, td { padding: 9px; }
+        }
+        @media (max-width: 480px) {
+            .topbar .nav { display: flex; flex-wrap: wrap; }
+            .nav a { font-size: 13px; }
+            .container { padding-inline: 10px; }
+            .card { padding: 12px; border-radius: 8px; }
+            .page-header { gap: 10px; }
+            .actions > * { max-width: 100%; }
+            .pagination nav { flex-wrap: wrap; gap: 8px; }
+            .footer { padding: 18px 12px; }
+        }
+
+    </style>
+
+    <style>
+        /* Responsive form controls for layouts without the global Vite stylesheet. */
+        form, fieldset, .field, .form-field, .form-grid, .form-row { min-width: 0; max-width: 100%; }
+        input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+        select, textarea { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; }
+        input:not([type="checkbox"]):not([type="radio"]), select, textarea { min-height: 42px; }
+        textarea { min-height: 110px; resize: vertical; }
+        input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; flex: 0 0 auto; accent-color: #176b57; }
+        input[type="file"] { display: block; max-width: 100%; min-height: auto; padding: 8px; }
+        .form-grid, .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        @media (max-width: 640px) {
+            .form-grid, .form-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+            input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+            select, textarea { min-height: 46px; font-size: 16px; }
+            input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
+            .form-actions, .form-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+            .form-actions button, .form-buttons button { min-height: 44px; }
+        }
+        @media (max-width: 380px) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+            select, textarea { padding-inline: 10px; }
+        }
+    </style>
+    <style>
+        /* Keep the role navigation usable on narrow screens without hiding destinations. */
+        @media (max-width: 768px) {
+            .topbar .nav {
+                display: flex;
+                flex-wrap: nowrap;
+                width: 100%;
+                max-width: 100%;
+                overflow-x: auto;
+                overflow-y: hidden;
+                gap: 8px 12px;
+                padding: 4px 0 8px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: thin;
+            }
+            .topbar .nav > a,
+            .topbar .nav > form,
+            .topbar .nav > form button {
+                flex: 0 0 auto;
+                white-space: nowrap;
+            }
+            .topbar .nav > a,
+            .topbar .nav > form button {
+                min-height: 42px;
+            }
+        }
+        @media (max-width: 420px) {
+            .topbar .nav { gap: 6px 9px; }
+            .topbar .nav > a { font-size: 13px; }
+        }
+    </style>
+    
+    <style>
+      /* Navigation role alignée sur le modèle Root : menus regroupés et actions de compte à droite. */
+      .role-header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+      .role-header-brand{font-size:22px;font-weight:800;white-space:nowrap}
+      html[dir=rtl] body{direction:rtl;text-align:start}
+      html[dir=rtl] .role-menu-dropdown{left:auto;right:0}
+      html[dir=rtl] .role-menu-group>summary:after{margin-left:0;margin-right:8px}
+      .role-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto}
+      .role-logout{min-height:42px;padding:8px 13px;border:1px solid rgba(255,255,255,.55);border-radius:8px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+      .role-logout:hover{background:rgba(255,255,255,.12)}
+      .role-menu{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px}
+      .role-menu-home,.role-menu-group>summary{display:inline-flex;align-items:center;min-height:40px;padding:8px 11px;border-radius:7px;color:#fff;cursor:pointer;list-style:none;white-space:nowrap}
+      .role-menu-group>summary::-webkit-details-marker{display:none}
+      .role-menu-group>summary:after{content:'⌄';margin-left:8px;font-size:12px;opacity:.8}
+      .role-menu-home:hover,.role-menu-group>summary:hover,.role-menu-group[open]>summary{background:rgba(255,255,255,.13);text-decoration:none}
+      .role-menu-group{position:relative}
+      .role-menu-dropdown{position:absolute;z-index:100;top:calc(100% + 5px);left:0;display:grid;min-width:210px;max-width:calc(100vw - 24px);padding:7px;background:#fff;border:1px solid #dce5e0;border-radius:9px;box-shadow:0 12px 28px rgba(0,0,0,.2)}
+      .role-menu-dropdown a{display:flex;align-items:center;min-height:40px;padding:9px 11px;border-radius:6px;color:#173d34!important;white-space:normal}
+      .role-menu-dropdown a:hover,.role-menu-dropdown a:focus-visible{background:#edf5f1;text-decoration:none}
+      @media(max-width:768px){.role-header{align-items:flex-start}.role-header-actions{margin-left:auto}.role-menu{flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;padding:3px 0 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.role-menu-group{flex:0 0 auto}.role-menu-dropdown{max-width:calc(100vw - 24px)}}
+      @media(max-width:520px){.role-header-brand{font-size:20px}.role-header-actions{gap:7px}.role-logout{min-height:44px;padding:7px 10px;font-size:13px}.role-menu{gap:5px}.role-menu-home,.role-menu-group>summary{font-size:13px;padding:7px 9px}.role-menu-group[open] .role-menu-dropdown{position:static;margin:3px 0 8px;width:min(100%,320px);box-shadow:none}}
+    </style>
+
     @stack('styles')
+    @include('layouts.partials.responsive-ui')
 </head>
 <body>
 <header class="topbar">
-    <div class="brand">
-        <a href="@auth{{ auth()->user()->hasRole('super_admin_root') ? route('root.backoffice.dashboard') : (auth()->user()->hasRole('user') ? route('user.dashboard') : route('backoffice.dashboard')) }}@else{{ url('/') }}@endauth">MAHLINE</a>
-    </div>
-
-    @auth
+    @if(auth()->check())
         @php($currentUser = auth()->user())
-
-        <nav class="nav" aria-label="Navigation du compte">
-            @if($currentUser->hasRole('super_admin'))
-                <a href="{{ route('backoffice.dashboard') }}">Tableau de bord</a>
-                <a href="{{ route('backoffice.cooperatives.index') }}">Coopératives</a>
-                <a href="{{ route('backoffice.users.index') }}">Utilisateurs</a>
-            @elseif($currentUser->hasRole('cooperative_admin'))
-                <a href="{{ route('backoffice.dashboard') }}">Tableau de bord</a>
-                <a href="{{ route('backoffice.cooperatives.index') }}">Ma coopérative</a>
-                <a href="{{ route('backoffice.users.index') }}">Utilisateurs</a>
-            @elseif($currentUser->hasRole('user'))
-                <a href="{{ route('user.dashboard') }}">Mon tableau de bord</a>
-            @endif
-
-            <a href="{{ route('security.password.edit') }}">Sécurité · Mot de passe</a>
-            <a href="{{ route('backoffice.security.sessions.index') }}">Mes appareils connectés</a>
-            <form method="POST" action="{{ route('authentication.logout') }}" style="display:inline">
-                @csrf
-                <button class="button button-secondary" type="submit">Déconnexion</button>
-            </form>
-        </nav>
-    @endauth
-
-    @if(isset($cooperative) && auth()->user()?->hasAnyRole(['super_admin', 'cooperative_admin']))
-        <div class="muted" style="color:#d9e9e2; margin-top:6px">
-            Coopérative : {{ $cooperative->name }}
+        <div class="role-header">
+            <div class="brand"><a href="{{ $currentUser->hasRole('super_admin_root') ? route('root.backoffice.dashboard') : ($currentUser->hasRole('user') ? route('user.dashboard') : route('backoffice.dashboard')) }}">MAHLINE</a></div>
+            <div class="role-header-actions">
+                @include('layouts.partials.language-select', [
+                    'id' => 'internal-locale',
+                    'labelKey' => 'navigation.language',
+                    'preferenceAction' => route('preferences.locale.update'),
+                    'dark' => true,
+                ])
+                @if (! $currentUser->hasRole('delivery_carrier'))
+                    @include('notifications._bell')
+                @endif
+                <form method="POST" action="{{ route('authentication.logout') }}">
+                    @csrf
+                    <button class="role-logout" type="submit">{{ __('navigation.logout') }}</button>
+                </form>
+            </div>
         </div>
-
-        <nav class="nav" aria-label="Gestion de la coopérative">
-            @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)
-                <a href="{{ route('backoffice.catalogs.index', ['cooperative' => $cooperative->getKey()]) }}">Catalogues</a>
-            @endcan
-            @can('viewAny', \App\Domains\Categories\Models\Category::class)
-                <a href="{{ route('backoffice.categories.index', ['cooperative' => $cooperative->getKey()]) }}">Catégories</a>
-            @endcan
-            @can('viewAny', \App\Domains\Products\Models\Product::class)
-                <a href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">Produits</a>
-            @endcan
+        @if($currentUser->hasRole('delivery_carrier'))
+            <nav class="role-menu" aria-label="{{ __('navigation.carrier_space') }}"><a class="role-menu-home" href="{{ route('delivery.missions.index') }}">{{ __('navigation.missions') }}</a><details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('security.password.edit') }}">{{ __('navigation.password') }}</a></div></details></nav>
+        @elseif($currentUser->hasRole('super_admin'))
+            <nav class="role-menu" aria-label="{{ __('navigation.super_admin_navigation') }}">
+                <a class="role-menu-home" href="{{ route('backoffice.dashboard') }}">{{ __('navigation.dashboard') }}</a>
+                <details class="role-menu-group"><summary>{{ __('navigation.management') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.assigned_cooperatives') }}</a><a href="{{ route('backoffice.users.index') }}">{{ __('navigation.users') }}</a></div></details>
+                <details class="role-menu-group"><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>@can('finance.invoices.view')<a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>@endcan</div></details>
+                <details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.address.edit') }}">{{ __('navigation.my_address') }}</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a><a href="{{ route('backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a></div></details>
+            </nav>
+        @elseif($currentUser->hasRole('cooperative_admin'))
+            <nav class="role-menu" aria-label="{{ __('navigation.cooperative_admin_navigation') }}">
+                <a class="role-menu-home" href="{{ route('backoffice.dashboard') }}">{{ __('navigation.dashboard') }}</a>
+                <details class="role-menu-group">
+                    <summary>{{ __('navigation.my_account') }}</summary>
+                    <div class="role-menu-dropdown">
+                        <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.cooperative_sheet') }}</a>
+                        @if (isset($cooperative))
+                            @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)
+                                <a href="{{ route('backoffice.catalogs.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('navigation.catalogues') }}</a>
+                            @endcan
+                            @can('viewAny', \App\Domains\Categories\Models\Category::class)
+                                <a href="{{ route('backoffice.categories.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('navigation.categories') }}</a>
+                            @endcan
+                            @can('viewAny', \App\Domains\Products\Models\Product::class)
+                                <a href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('navigation.products') }}</a>
+                            @endcan
+                        @endif
+                    </div>
+                </details>
+                <details class="role-menu-group"><summary>{{ __('navigation.operations') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>@can('finance.invoices.view')<a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>@endcan</div></details>
+                <details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">{{ __('navigation.profile') }}</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a><a href="{{ route('backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a></div></details>
+            </nav>
+        @elseif($currentUser->hasRole('user'))
+            <nav class="role-menu" aria-label="{{ __('navigation.user_navigation') }}"><a class="role-menu-home" href="{{ route('user.dashboard') }}">{{ __('navigation.dashboard') }}</a><details class="role-menu-group"><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.preparation_orders') }}</a><a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.stock') }}</a></div></details><details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">Profil</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a></div></details></nav>
+        @endif
+    @endif
+    @if(isset($cooperative) && auth()->user()?->hasAnyRole(['super_admin','cooperative_admin']))
+        <div class="muted" style="color:#d9e9e2;margin-top:8px">{{ __('navigation.active_cooperative') }} : {{ $cooperative->name }}</div>
+        <nav class="role-menu" aria-label="{{ __('navigation.cooperative_catalogue_navigation') }}">
+            <details class="role-menu-group"><summary>{{ __('navigation.catalogue') }}</summary><div class="role-menu-dropdown">
+                @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)<a href="{{ route('backoffice.catalogs.index', ['cooperative'=>$cooperative->getKey()]) }}">{{ __('navigation.catalogues') }}</a>@endcan
+                @can('viewAny', \App\Domains\Categories\Models\Category::class)<a href="{{ route('backoffice.categories.index', ['cooperative'=>$cooperative->getKey()]) }}">{{ __('navigation.categories') }}</a>@endcan
+                @can('viewAny', \App\Domains\Products\Models\Product::class)<a href="{{ route('backoffice.products.index', ['cooperative'=>$cooperative->getKey()]) }}">{{ __('navigation.products') }}</a>@endcan
+            </div></details>
         </nav>
     @endif
 </header>
@@ -141,8 +292,9 @@
 </main>
 
 <footer class="footer">
-    MAHLINE — Gestion des coopératives
+    {{ __('navigation.cooperative_admin_footer') }}
 </footer>
 @include('identity.security.session-warning')
+@stack('scripts')
 </body>
 </html>

@@ -43,7 +43,28 @@ final class UserInvitationControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('auth.accept-invitation')
             ->assertViewHas('token', $token)
-            ->assertSee('Activer mon compte');
+            ->assertSee(__('identity.activate_account'));
+    }
+
+    public function test_invitation_acceptance_page_has_language_dropdown_and_preserves_invitation_token(): void
+    {
+        $token = bin2hex(random_bytes(32));
+        $user = User::factory()->create([
+            'status' => UserStatus::Pending,
+            'email_verified_at' => null,
+        ]);
+
+        $this->createInvitation($user, $token);
+
+        $this->get(route('user-invitations.show', ['token' => $token, 'locale' => 'ar']))
+            ->assertOk()
+            ->assertSee('<html lang="ar" dir="rtl">', false)
+            ->assertSee('class="mahline-language-select"', false)
+            ->assertSee('locale=ar', false)
+            ->assertSee($token, false)
+            ->assertSee('Français')
+            ->assertSee('العربية')
+            ->assertSee('English');
     }
 
     public function test_invalid_invitation_token_redirects_to_login(): void

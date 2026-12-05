@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Inventory;
+
+use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Inventory\Enums\InventoryStockableType;
+use App\Domains\Inventory\Models\InventoryStock;
+use App\Domains\Products\Models\Product;
+use App\Domains\Products\Models\ProductUnit;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RolePermissionSeeder;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\Concerns\CreatesAuthorizedCooperativeAdmin;
+use Tests\TestCase;
+
+final class InventoryWorkspaceTest extends TestCase
+{
+    use CreatesAuthorizedCooperativeAdmin;
+    use RefreshDatabase;
+
+    public function test_root_can_initialize_stock_using_cooperative_and_product_names_instead_of_ulids(): void
+    {
+        $this->seed([RoleSeeder::class, PermissionSeeder::class, RolePermissionSeeder::class]);
+
+        $role = Role::query()->where('slug', 'super_admin_root')->firstOrFail();
+        $root = User::factory()->create();
+        $root->roles()->attach($role->getKey());
+        $this->actingAs($root);
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+
+        $cooperative = Cooperative::factory()->active()->create(['name' => 'Coopérative Atlas']);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'kg', 'dimension' => 'mass', 'sort_order' => 1, 'is_active' => true],
+        );
+        Product::factory()->forCooperative($cooperative)->create([
+            'name' => 'Miel Atlas',
+            'unit_id' => $unit->getKey(),
+            'is_active' => true,
+        ]);
+
+        $this->get(route('backoffice.inventory.index'))
+            ->assertOk()
+            ->assertSee('Initialiser un stock')
+            ->assertSee('Coopérative Atlas')
+            ->assertSee('Miel Atlas')
+            ->assertDontSee('Identifiant ULID de la coopérative')
+            ->assertDontSee('Identifiant ULID du produit ou de la variante');
+    }
+
+    public function test_inventory_workspace_shows_status_without_exposing_stock_quantities(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->createCooperativeAdminFor($cooperative);
+        $this->actingAs($admin);
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'kg', 'dimension' => 'mass', 'sort_order' => 1, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'name' => 'Miel de montagne',
+            'unit_id' => $unit->getKey(),
+        ]);
+
+        InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) $product->getKey(),
+            'unit_code' => 'kg',
+            'quantity_on_hand' => '5.000',
+        ]);
+
+        $response = $this->get(route('backoffice.inventory.index'));
+
+        $response->assertOk()
+            ->assertViewIs('backoffice.inventory.index')
+            ->assertSee('En stock')
+            ->assertSee('Miel de montagne')
+            ->assertSee($cooperative->name)
+            ->assertSee('Produit ou variante')
+            ->assertDontSee('5.000');
+    }
+}

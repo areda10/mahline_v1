@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Domains\Identity\Authentication\Services;
 
 use App\Core\Foundation\Services\BaseService;
-use App\Domains\Audit\Services\AuditService;
+use App\Domains\Audit\Contracts\AuditWriter;
 use App\Domains\Identity\Authentication\Models\PersonalAccessToken;
 use App\Domains\Identity\Users\Models\User;
 use App\Shared\DTOs\AuditEntryDTO;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\NewAccessToken;
 use RuntimeException;
@@ -28,7 +29,7 @@ final class ApiTokenService extends BaseService
     ];
 
     public function __construct(
-        private readonly AuditService $audit,
+        private readonly AuditWriter $audit,
     ) {}
 
     /**
@@ -51,7 +52,15 @@ final class ApiTokenService extends BaseService
         }
 
         if ((string) $owner->getKey() !== (string) $actor->getKey()) {
-            throw new RuntimeException('An API token can only be created by its owner.');
+            if (! $actor->hasRole('super_admin_root')) {
+                throw new RuntimeException('An API token can only be created by its owner.');
+            }
+
+            if ($owner->hasAnyRole(['super_admin_root', 'customer'])) {
+                throw new RuntimeException('This account type cannot be managed through root API token workflows.');
+            }
+
+            Gate::forUser($actor)->authorize('view', $owner);
         }
 
         return DB::transaction(function () use (
@@ -157,7 +166,6 @@ final class ApiTokenService extends BaseService
             ->where('tokenable_type', $user->getMorphClass())
             ->where('tokenable_id', $user->getKey())
             ->whereNull('revoked_at')
-            ->whereNotNull('expires_at')
             ->where('expires_at', '>', now())
             ->count();
     }
@@ -325,8 +333,8 @@ final class ApiTokenService extends BaseService
      * retention period. Audit events are written before deletion and are
      * intentionally independent from the token row.
      *
-     * Revocation does not shorten retention. Tokens without expires_at are
-     * excluded. Web authentication sessions are never queried or modified.
+     * Revocation does not shorten retention. Web authentication sessions are
+     * never queried or modified.
      */
     public function pruneExpiredTokens(int $chunkSize = 500): int
     {
@@ -338,15 +346,13 @@ final class ApiTokenService extends BaseService
         $deleted = 0;
 
         PersonalAccessToken::query()
-            ->whereNotNull('expires_at')
             ->where('expires_at', '<=', $cutoff)
             ->chunkById($chunkSize, function (Collection $tokens) use (&$deleted): void {
                 foreach ($tokens as $token) {
                     DB::transaction(function () use ($token, &$deleted): void {
                         $lockedToken = PersonalAccessToken::query()
                             ->whereKey($token->getKey())
-                            ->whereNotNull('expires_at')
-                            ->where('expires_at', '<=', now()->subDays(PersonalAccessToken::EXPIRATION_DAYS))
+                            ->where('expires_at', '<=', now()->subDays(self::RETENTION_DAYS_AFTER_EXPIRY))
                             ->lockForUpdate()
                             ->first();
 

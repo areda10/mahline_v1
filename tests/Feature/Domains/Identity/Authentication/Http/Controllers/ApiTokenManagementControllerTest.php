@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Identity\Authentication\Http\Controllers;
 
+use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authentication\Models\AuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Permission;
@@ -44,8 +45,12 @@ final class ApiTokenManagementControllerTest extends TestCase
     {
         $user = $this->actor('user');
 
-        $this->actingAs($user)
+        $csrfToken = str()->random(40);
+
+        $this->withSession(['_token' => $csrfToken])
+            ->actingAs($user)
             ->post(route('backoffice.security.api-tokens.store'), [
+                '_token' => $csrfToken,
                 'name' => 'web-personal-key',
             ])
             ->assertRedirect(route('backoffice.security.api-tokens.index'))
@@ -58,7 +63,12 @@ final class ApiTokenManagementControllerTest extends TestCase
             ->assertOk()
             ->assertSee('web-personal-key');
 
-        $this->delete(route('backoffice.security.api-tokens.destroy', $token))
+        $csrfToken = str()->random(40);
+
+        $this->withSession(['_token' => $csrfToken])
+            ->delete(route('backoffice.security.api-tokens.destroy', $token), [
+                '_token' => $csrfToken,
+            ])
             ->assertRedirect(route('backoffice.security.api-tokens.index'));
 
         self::assertNotNull($token->fresh()->revoked_at);
@@ -77,10 +87,15 @@ final class ApiTokenManagementControllerTest extends TestCase
             ->assertSee('Clés API de l’utilisateur')
             ->assertSee('root-managed-key');
 
-        $this->delete(route('root.backoffice.users.api-tokens.destroy', [
-            'user' => $target,
-            'token' => $token->accessToken,
-        ]))
+        $csrfToken = str()->random(40);
+
+        $this->withSession(['_token' => $csrfToken])
+            ->delete(route('root.backoffice.users.api-tokens.destroy', [
+                'user' => $target,
+                'token' => $token->accessToken,
+            ]), [
+                '_token' => $csrfToken,
+            ])
             ->assertRedirect(route('root.backoffice.users.show', $target));
 
         self::assertNotNull($token->accessToken->fresh()->revoked_at);
@@ -92,11 +107,16 @@ final class ApiTokenManagementControllerTest extends TestCase
         $target = $this->actor('user');
         $token = $target->createToken('protected-key');
 
-        $this->actingAs($user)
+        $csrfToken = str()->random(40);
+
+        $this->withSession(['_token' => $csrfToken])
+            ->actingAs($user)
             ->delete(route('root.backoffice.users.api-tokens.destroy', [
                 'user' => $target,
                 'token' => $token->accessToken,
-            ]))
+            ]), [
+                '_token' => $csrfToken,
+            ])
             ->assertForbidden();
 
         self::assertNull($token->accessToken->fresh()->revoked_at);
@@ -116,8 +136,13 @@ final class ApiTokenManagementControllerTest extends TestCase
             'last_activity_at' => now(),
         ]);
 
-        $this->actingAs($root)
-            ->delete(route('root.backoffice.users.api-tokens.destroy-all', $target))
+        $csrfToken = str()->random(40);
+
+        $this->withSession(['_token' => $csrfToken])
+            ->actingAs($root)
+            ->delete(route('root.backoffice.users.api-tokens.destroy-all', $target), [
+                '_token' => $csrfToken,
+            ])
             ->assertRedirect(route('root.backoffice.users.show', $target))
             ->assertSessionHas('success');
 
@@ -126,9 +151,50 @@ final class ApiTokenManagementControllerTest extends TestCase
         self::assertNull($session->fresh()->revoked_at);
     }
 
+    public function test_root_cannot_manage_customer_tokens_from_the_web_fiche_routes(): void
+    {
+        $root = $this->actor('super_admin_root');
+        $customer = $this->actor('customer');
+        $token = $customer->createToken('customer-private-token');
+
+        $this->actingAs($root)
+            ->delete(route('root.backoffice.users.api-tokens.destroy', [
+                'user' => $customer,
+                'token' => $token->accessToken,
+            ]))
+            ->assertNotFound();
+
+        self::assertNull($token->accessToken->fresh()->revoked_at);
+    }
+
+    public function test_root_cannot_manage_customer_tokens_from_the_sanctum_api_routes(): void
+    {
+        $root = $this->actor('super_admin_root');
+        $customer = $this->actor('customer');
+        $token = $customer->createToken('customer-api-private-token');
+
+        $rootToken = $root->createToken('root-api-test', ['users.view']);
+
+        $this->withToken($rootToken->plainTextToken)
+            ->getJson(route('identity.root.users.tokens.index', $customer))
+            ->assertNotFound();
+
+        $this->withToken($rootToken->plainTextToken)
+            ->deleteJson(route('identity.root.users.tokens.destroy', [
+                'user' => $customer,
+                'token' => $token->accessToken,
+            ]))
+            ->assertNotFound();
+
+        self::assertNull($token->accessToken->fresh()->revoked_at);
+    }
+
     private function actor(string $roleSlug): User
     {
-        $user = User::factory()->create([
+        $attributes = in_array($roleSlug, ['cooperative_admin', 'user'], true)
+            ? ['cooperative_id' => Cooperative::factory()->active()->create()->getKey()]
+            : [];
+        $user = User::factory()->create($attributes + [
             'status' => UserStatus::Active,
             'email_verified_at' => now(),
             'must_change_password' => false,

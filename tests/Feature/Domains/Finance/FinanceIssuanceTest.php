@@ -1,0 +1,329 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Finance;
+
+use App\Domains\Finance\Listeners\EmailIssuedInvoiceToCustomer;
+use App\Domains\Finance\Listeners\FinalizeCodReceiptAfterCooperativeOrderCancellation;
+use App\Domains\Finance\Models\CodReceipt;
+use App\Domains\Finance\Notifications\CodReceiptIssuedNotification;
+use App\Domains\Finance\Notifications\InvoiceIssuedNotification;
+use App\Domains\Finance\Services\CodReceiptIssuanceService;
+use App\Domains\Finance\Services\InvoiceIssuanceService;
+use App\Domains\Finance\Services\InvoicePdfService;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
+use App\Domains\Orders\DTOs\DeliveryOrderDetails;
+use App\Domains\Orders\Events\CooperativeOrderCancelled;
+use App\Domains\Orders\Events\CooperativeOrderConfirmedForInvoicing;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
+use LogicException;
+use Tests\TestCase;
+
+final class FinanceIssuanceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_invoice_is_issued_once_with_a_cooperative_scoped_annual_number(): void
+    {
+        $snapshot = $this->invoiceSnapshot();
+        $service = app(InvoiceIssuanceService::class);
+
+        $invoice = $service->issue($snapshot);
+        $retry = $service->issue($snapshot);
+
+        $this->assertSame($invoice->getKey(), $retry->getKey());
+        $this->assertSame('FAC-'.now()->format('Y').'-000001', $invoice->number);
+        $this->assertCount(1, $invoice->lines);
+        $this->assertDatabaseCount('finance_invoices', 1);
+    }
+
+    public function test_invoice_uses_the_original_issued_at_timestamp_when_backfilled(): void
+    {
+        $issuedAt = now()->subYear()->startOfMonth()->startOfDay();
+        $snapshot = $this->invoiceSnapshot();
+        $snapshot['issued_at'] = $issuedAt->toIso8601String();
+
+        $invoice = app(InvoiceIssuanceService::class)->issue($snapshot);
+
+        $this->assertTrue($invoice->issued_at->equalTo($issuedAt));
+        $this->assertStringStartsWith('FAC-'.$issuedAt->format('Y').'-', $invoice->number);
+    }
+
+    public function test_invoice_number_sequence_is_independent_for_each_cooperative(): void
+    {
+        $first = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
+        $secondSnapshot = $this->invoiceSnapshot();
+        $secondSnapshot['cooperative_id'] = (string) Str::ulid();
+        $secondSnapshot['cooperative_order_id'] = (string) Str::ulid();
+
+        $second = app(InvoiceIssuanceService::class)->issue($secondSnapshot);
+
+        $this->assertSame('FAC-'.now()->format('Y').'-000001', $first->number);
+        $this->assertSame('FAC-'.now()->format('Y').'-000001', $second->number);
+    }
+
+    public function test_invoice_number_increments_within_the_same_cooperative_and_year(): void
+    {
+        $service = app(InvoiceIssuanceService::class);
+        $firstSnapshot = $this->invoiceSnapshot();
+        $secondSnapshot = $this->invoiceSnapshot();
+        $secondSnapshot['cooperative_id'] = $firstSnapshot['cooperative_id'];
+
+        $first = $service->issue($firstSnapshot);
+        $second = $service->issue($secondSnapshot);
+
+        $this->assertSame('FAC-'.now()->format('Y').'-000001', $first->number);
+        $this->assertSame('FAC-'.now()->format('Y').'-000002', $second->number);
+    }
+
+    public function test_issued_invoice_cannot_be_modified_or_deleted(): void
+    {
+        $invoice = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
+
+        try {
+            $invoice->grand_total = '1.00';
+            $invoice->save();
+            $this->fail('Une facture émise ne doit pas être modifiable.');
+        } catch (LogicException) {
+            $this->assertDatabaseHas('finance_invoices', ['id' => $invoice->getKey(), 'grand_total' => '125.00']);
+        }
+    }
+
+    public function test_cod_receipts_are_partial_per_suborder_then_final_and_idempotent(): void
+    {
+        $service = app(CodReceiptIssuanceService::class);
+        $first = $this->deliverySnapshot((string) Str::ulid(), '60.00');
+        $second = $this->deliverySnapshot($first['order_id'], '65.00');
+        $second['cooperative_order_id'] = (string) Str::ulid();
+
+        [$firstPartial, $noFinal] = $service->issueForDeliveredSuborder($first);
+        $this->assertNull($noFinal);
+
+        [$secondPartial, $final] = $service->issueForDeliveredSuborder($second);
+
+        $this->assertNotNull($final);
+        $this->assertSame('125.00', $final->amount);
+        $this->assertCount(2, $final->allocations);
+        $this->assertDatabaseCount('finance_cod_receipts', 3);
+
+        [, $finalRetry] = $service->issueForDeliveredSuborder($second);
+        $this->assertSame($final->getKey(), $finalRetry->getKey());
+        $this->assertDatabaseCount('finance_cod_receipts', 3);
+    }
+
+    public function test_partial_cod_receipt_is_finalized_when_remaining_suborder_is_cancelled(): void
+    {
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
+        $service = app(CodReceiptIssuanceService::class);
+        [$partial, $final] = $service->issueForDeliveredSuborder($delivery);
+
+        $this->assertNull($final);
+
+        $details = new DeliveryOrderDetails(
+            cooperativeOrderId: $delivery['cooperative_order_id'],
+            cooperativeOrderReference: $delivery['cooperative_order_reference'],
+            orderReference: $delivery['order_reference'],
+            customerName: 'Client test',
+            customerTelephone: null,
+            cooperativeName: 'Coopérative test',
+            address: [],
+            items: [],
+            itemsSubtotal: '60.00',
+            deliveryFee: '0.00',
+            grandTotal: '60.00',
+            orderId: $delivery['order_id'],
+            customerId: $delivery['customer_id'],
+            cooperativeId: $delivery['cooperative_id'],
+            cooperativeOrderCount: 1,
+        );
+
+        $this->app->instance(OrderDeliveryDetailsReader::class, new class($details) implements OrderDeliveryDetailsReader
+        {
+            public function __construct(private readonly DeliveryOrderDetails $details) {}
+
+            public function forSuborders(array $cooperativeOrderIds): array
+            {
+                return [$this->details->cooperativeOrderId => $this->details];
+            }
+        });
+
+        app(FinalizeCodReceiptAfterCooperativeOrderCancellation::class)->handle(
+            new CooperativeOrderCancelled($delivery['cooperative_order_id'], (string) Str::ulid(), 'Annulation Root test.'),
+        );
+
+        $final = CodReceipt::query()
+            ->where('order_id', $delivery['order_id'])
+            ->where('receipt_type', 'final')
+            ->firstOrFail();
+
+        $this->assertSame('60.00', $final->amount);
+        $this->assertCount(1, $final->allocations);
+        $this->assertSame($partial->cooperative_order_id, $final->allocations->first()->cooperative_order_id);
+    }
+
+    public function test_cod_receipt_number_preserves_a_full_ulid_order_reference(): void
+    {
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '80.00');
+        $delivery['order_reference'] = 'ORD-'.(string) Str::ulid();
+
+        [$receipt] = app(CodReceiptIssuanceService::class)->issueForDeliveredSuborder($delivery);
+
+        $this->assertSame(
+            'REC-'.$delivery['order_reference'].'-'.substr($receipt->number, -8),
+            $receipt->number,
+        );
+        $this->assertGreaterThan(40, strlen($receipt->number));
+        $this->assertDatabaseHas('finance_cod_receipts', [
+            'id' => $receipt->getKey(),
+            'number' => $receipt->number,
+        ]);
+    }
+
+    public function test_issued_cod_receipt_cannot_be_modified(): void
+    {
+        [$partial] = app(CodReceiptIssuanceService::class)
+            ->issueForDeliveredSuborder($this->deliverySnapshot((string) Str::ulid(), '60.00'));
+
+        $this->expectException(LogicException::class);
+        $partial->amount = '1.00';
+        $partial->save();
+    }
+
+    public function test_cod_receipt_is_refused_when_collected_amount_is_not_exact(): void
+    {
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
+        $delivery['collected_amount'] = '59.99';
+
+        $this->expectException(LogicException::class);
+        app(CodReceiptIssuanceService::class)->issueForDeliveredSuborder($delivery);
+    }
+
+    public function test_issued_invoice_can_be_rendered_as_a_pdf_document(): void
+    {
+        $invoice = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
+        $pdf = app(InvoicePdfService::class)->render($invoice);
+
+        $this->assertStringStartsWith('%PDF-', $pdf);
+        $this->assertGreaterThan(500, strlen($pdf));
+    }
+
+    public function test_cod_receipt_notifications_are_sent_once_for_partial_and_final_receipts(): void
+    {
+        Notification::fake();
+
+        $customer = $this->customerWithRole();
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
+        $delivery['customer_id'] = (string) $customer->getKey();
+        $delivery['expected_suborder_count'] = 1;
+
+        $service = app(CodReceiptIssuanceService::class);
+        $service->issueForDeliveredSuborder($delivery);
+        $service->issueForDeliveredSuborder($delivery);
+
+        Notification::assertSentToTimes($customer, CodReceiptIssuedNotification::class, 2);
+        Notification::assertSentTo(
+            $customer,
+            CodReceiptIssuedNotification::class,
+            static fn (CodReceiptIssuedNotification $notification, array $channels): bool => $channels === ['database']
+                && $notification->toDatabase($customer)['event'] === 'finance.cod_receipt.partial_issued'
+                && str_starts_with($notification->toDatabase($customer)['url'], '/customer/finance/receipts/'),
+        );
+        Notification::assertSentTo(
+            $customer,
+            CodReceiptIssuedNotification::class,
+            static fn (CodReceiptIssuedNotification $notification): bool => $notification->toDatabase($customer)['event'] === 'finance.cod_receipt.final_issued',
+        );
+    }
+
+    public function test_invoice_issued_notification_is_idempotent_and_customer_scoped(): void
+    {
+        Mail::fake();
+        Notification::fake();
+
+        $customer = $this->customerWithRole();
+        $snapshot = $this->invoiceSnapshot();
+        $snapshot['customer_id'] = (string) $customer->getKey();
+        $snapshot['customer_email'] = $customer->email;
+        $event = new CooperativeOrderConfirmedForInvoicing($snapshot);
+        $listener = app(EmailIssuedInvoiceToCustomer::class);
+
+        $listener->handle($event);
+        $listener->handle($event);
+
+        Notification::assertSentToTimes($customer, InvoiceIssuedNotification::class, 1);
+        Notification::assertSentTo(
+            $customer,
+            InvoiceIssuedNotification::class,
+            static fn (InvoiceIssuedNotification $notification, array $channels): bool => $channels === ['database']
+                && $notification->toDatabase($customer)['event'] === 'finance.invoice.issued'
+                && str_starts_with($notification->toDatabase($customer)['url'], '/customer/finance/invoices/'),
+        );
+        $this->assertDatabaseCount('finance_invoice_notification_dispatches', 1);
+    }
+
+    private function customerWithRole(): User
+    {
+        $role = Role::query()->firstOrCreate(
+            ['slug' => 'customer'],
+            ['name' => 'Customer', 'is_active' => true],
+        );
+        $customer = User::factory()->create([
+            'email_verified_at' => now(),
+        ]);
+        $customer->roles()->attach($role->getKey());
+
+        return $customer;
+    }
+
+    /** @return array<string, mixed> */
+    private function invoiceSnapshot(): array
+    {
+        return [
+            'order_id' => (string) Str::ulid(),
+            'cooperative_order_id' => (string) Str::ulid(),
+            'cooperative_id' => (string) Str::ulid(),
+            'customer_id' => (string) Str::ulid(),
+            'order_reference' => 'CMD-TEST',
+            'cooperative_order_reference' => 'SOUS-CMD-TEST',
+            'cooperative_name' => 'Coopérative test',
+            'currency' => 'MAD',
+            'items_subtotal' => '100.00',
+            'delivery_fee' => '25.00',
+            'grand_total' => '125.00',
+            'items' => [[
+                'product' => ['product_name' => 'Produit test'],
+                'quantity' => '2.000',
+                'unit' => 'u',
+                'unit_price' => '50.00',
+                'tax_rate' => '0.000',
+                'tax_amount' => '0.00',
+                'line_total' => '100.00',
+            ]],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function deliverySnapshot(string $orderId, string $amount): array
+    {
+        return [
+            'order_id' => $orderId,
+            'cooperative_order_id' => (string) Str::ulid(),
+            'cooperative_id' => (string) Str::ulid(),
+            'customer_id' => (string) Str::ulid(),
+            'order_reference' => 'CMD-COD-TEST',
+            'cooperative_order_reference' => 'SOUS-CMD-COD-TEST',
+            'expected_amount' => $amount,
+            'collected_amount' => $amount,
+            'expected_suborder_count' => 2,
+            'items_subtotal' => $amount,
+            'delivery_fee' => '0.00',
+            'grand_total' => $amount,
+        ];
+    }
+}

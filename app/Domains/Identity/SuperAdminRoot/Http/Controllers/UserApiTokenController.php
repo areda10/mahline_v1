@@ -15,6 +15,36 @@ use Illuminate\Support\Facades\Gate;
 
 final class UserApiTokenController
 {
+    public function storeForUser(
+        Request $request,
+        User $user,
+        ApiTokenService $service,
+    ): RedirectResponse {
+        Gate::authorize('viewAny', User::class);
+        $this->assertManageableTarget($user);
+
+        $actor = $request->user();
+        abort_unless($actor instanceof User, 403);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:1', 'max:255', 'not_regex:/^\\s*$/'],
+            'abilities' => ['sometimes', 'array', 'max:100'],
+            'abilities.*' => ['required', 'string', 'distinct'],
+        ]);
+
+        $newToken = $service->createForOwner(
+            owner: $user,
+            actor: $actor,
+            name: $validated['name'],
+            abilities: $validated['abilities'] ?? [],
+        );
+
+        return redirect()
+            ->route('root.backoffice.users.show', $user)
+            ->with('new_api_token', $newToken->plainTextToken)
+            ->with('success', 'La clé API a été créée. Copiez-la maintenant : elle ne sera plus affichée.');
+    }
+
     public function destroyFromBackOffice(
         Request $request,
         User $user,
@@ -22,6 +52,7 @@ final class UserApiTokenController
         ApiTokenService $service,
     ): RedirectResponse {
         Gate::authorize('viewAny', User::class);
+        $this->assertManageableTarget($user);
 
         $revoked = $service->revokeToken(
             owner: $user,
@@ -44,6 +75,7 @@ final class UserApiTokenController
         ApiTokenService $service,
     ): RedirectResponse {
         Gate::authorize('viewAny', User::class);
+        $this->assertManageableTarget($user);
 
         $count = $service->revokeForUser(
             user: $user,
@@ -60,6 +92,7 @@ final class UserApiTokenController
     public function index(User $user, ApiTokenService $service): JsonResponse
     {
         Gate::authorize('viewAny', User::class);
+        $this->assertManageableTarget($user);
 
         return ApiTokenResource::collection(
             $service->tokensForUser($user),
@@ -73,6 +106,7 @@ final class UserApiTokenController
         ApiTokenService $service,
     ): JsonResponse {
         Gate::authorize('viewAny', User::class);
+        $this->assertManageableTarget($user);
 
         $revoked = $service->revokeToken(
             owner: $user,
@@ -96,6 +130,7 @@ final class UserApiTokenController
         ApiTokenService $service,
     ): JsonResponse {
         Gate::authorize('viewAny', User::class);
+        $this->assertManageableTarget($user);
 
         $count = $service->revokeForUser(
             user: $user,
@@ -109,5 +144,10 @@ final class UserApiTokenController
             'message' => 'All active API tokens have been revoked.',
             'revoked_count' => $count,
         ]);
+    }
+
+    private function assertManageableTarget(User $user): void
+    {
+        abort_if($user->roles()->whereIn('slug', ['super_admin_root', 'customer'])->exists(), 404);
     }
 }

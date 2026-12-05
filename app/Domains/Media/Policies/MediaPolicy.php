@@ -8,8 +8,11 @@ use App\Core\Foundation\Policies\BasePolicy;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Media\Enums\MediaCategory;
+use App\Domains\Media\Enums\MediaIncidentStatus;
 use App\Domains\Media\Models\Media;
+use App\Domains\Media\Models\MediaIncident;
 use App\Domains\Products\Models\Product;
+use App\Shared\Contracts\PrivateMediaAttachmentOwner;
 use Illuminate\Database\Eloquent\Model;
 
 final class MediaPolicy extends BasePolicy
@@ -22,8 +25,35 @@ final class MediaPolicy extends BasePolicy
 
         $owner = $media->mediable;
 
-        if (! $owner instanceof Model) {
+        if (
+            ! $owner instanceof Model
+            || ! $this->categoryMatchesOwner($media->category, $owner)
+        ) {
             return false;
+        }
+
+        if (method_exists($owner, 'trashed') && $owner->trashed()) {
+            if (! $user->hasRole('super_admin_root') || $media->category !== MediaCategory::DOCUMENT->value) {
+                return false;
+            }
+
+            $retentionDays = filter_var(config('media.retention_days', 90), FILTER_VALIDATE_INT);
+            if (
+                $retentionDays !== false
+                && $retentionDays > 0
+                && $owner->deleted_at !== null
+                && $owner->deleted_at->lte(now()->subDays($retentionDays))
+            ) {
+                return false;
+            }
+        }
+
+        if ($owner instanceof MediaIncident) {
+            return $user->hasRole('super_admin_root');
+        }
+
+        if ($owner instanceof PrivateMediaAttachmentOwner) {
+            return $user->hasRole('super_admin_root');
         }
 
         if ($owner instanceof User) {
@@ -45,6 +75,18 @@ final class MediaPolicy extends BasePolicy
             return false;
         }
 
+        if ($owner instanceof MediaIncident) {
+            return $user->hasRole('super_admin_root')
+                && $mediaCategory === MediaCategory::INCIDENT_ATTACHMENT
+                && $owner->status !== MediaIncidentStatus::CLOSED;
+        }
+
+        if ($owner instanceof PrivateMediaAttachmentOwner) {
+            return $mediaCategory === MediaCategory::INCIDENT_ATTACHMENT
+                && $owner->privateMediaUploadOpen()
+                && (string) $user->getKey() === $owner->privateMediaReporterId();
+        }
+
         if ($owner instanceof User) {
             return $user->is($owner)
                 && in_array($mediaCategory, [
@@ -64,6 +106,22 @@ final class MediaPolicy extends BasePolicy
 
         $owner = $media->mediable;
 
+        if (
+            ! $owner instanceof Model
+            || ! $this->categoryMatchesOwner($media->category, $owner)
+            || (method_exists($owner, 'trashed') && $owner->trashed())
+        ) {
+            return false;
+        }
+
+        if ($owner instanceof MediaIncident) {
+            return $user->hasRole('super_admin_root');
+        }
+
+        if ($owner instanceof PrivateMediaAttachmentOwner) {
+            return false;
+        }
+
         if ($owner instanceof User) {
             return $user->is($owner)
                 && in_array($media->category, [
@@ -78,6 +136,25 @@ final class MediaPolicy extends BasePolicy
     public function delete(User $user, Media $media): bool
     {
         return $this->update($user, $media);
+    }
+
+    public function restore(User $user, Media $media): bool
+    {
+        $owner = $media->mediable;
+
+        return $user->isAuthorized()
+            && $user->hasRole('super_admin_root')
+            && $media->trashed()
+            && $owner instanceof Model
+            && $this->categoryMatchesOwner($media->category, $owner)
+            && (! method_exists($owner, 'trashed') || ! $owner->trashed());
+    }
+
+    private function categoryMatchesOwner(string $category, Model $owner): bool
+    {
+        $mediaCategory = MediaCategory::tryFrom($category);
+
+        return $mediaCategory !== null && $mediaCategory->allowsOwner($owner::class);
     }
 
     private function canViewUserMedia(User $actor, User $owner): bool

@@ -15,6 +15,12 @@
 
 <div class="card">
     <p><strong>Coopérative :</strong> {{ $cooperative->name }}</p>
+    <p><strong>Type :</strong> {{ ($product->product_type ?? 'simple') === 'variant' ? 'Produit avec variantes' : 'Produit simple' }}</p>
+    @if(($product->product_type ?? 'simple') === 'simple')
+        <p><strong>Prix :</strong> {{ $product->price !== null ? mahline_money($product->price) : 'Non défini' }}</p>
+        <p><strong>Valeur de référence :</strong> {{ $product->reference_value !== null ? mahline_quantity($product->reference_value, $product->unit?->code) : 'Non définie' }} {{ $product->unit?->label }}</p>
+        <p><strong>Unité :</strong> {{ $product->unit?->label ?? 'Non définie' }}</p>
+    @endif
     <p><strong>Slug :</strong> {{ $product->slug }}</p>
     <p><strong>État :</strong> <span class="badge {{ $product->is_active ? '' : 'badge-inactive' }}">{{ $product->is_active ? 'Actif' : 'Inactif' }}</span></p>
 
@@ -32,6 +38,80 @@
         <p class="muted">Aucun catalogue associé.</p>
     @endforelse
 </div>
+
+@include('backoffice.products._images', ['product' => $product])
+
+@if(($product->product_type ?? 'simple') === 'variant')
+<div class="card">
+    <div class="page-header">
+        <div>
+            <h2>Variantes</h2>
+            <p class="muted">Gérez les libellés, prix, unités, références SKU et états de chaque variante.</p>
+        </div>
+        @if($product->is_active)
+            @can('update', $product)
+                <a class="button" href="{{ route('root.backoffice.cooperatives.products.variants.create', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">Ajouter une variante</a>
+            @endcan
+        @else
+            <p class="muted">Réactivez le produit parent pour ajouter de nouvelles variantes.</p>
+        @endif
+    </div>
+
+    @php($variants = $product->variants()->withTrashed()->with('unit')->orderBy('created_at')->get())
+    @forelse($variants as $variant)
+        <div style="padding:14px 0;border-bottom:1px solid #444">
+            <div class="page-header">
+                <div>
+                    <strong>{{ $variant->label }}</strong>
+                    @if($variant->sku)<p class="muted">SKU : {{ $variant->sku }}</p>@endif
+                    <p>Prix : {{ $variant->effectivePrice() !== null ? mahline_money($variant->effectivePrice()) : 'Non défini' }}</p>
+                    <p>Valeur de référence : {{ $variant->reference_value !== null ? mahline_quantity($variant->reference_value, $variant->unit?->code) : 'Non définie' }} {{ $variant->unit?->label ?? 'Unité indisponible' }}</p>
+                    <p>État :
+                        @if($variant->trashed())
+                            <span class="badge badge-inactive">Supprimée</span>
+                        @else
+                            <span class="badge {{ $variant->is_active ? '' : 'badge-inactive' }}">{{ $variant->is_active ? 'Active' : 'Inactive' }}</span>
+                        @endif
+                    </p>
+                </div>
+                <div class="actions">
+                    @if($variant->trashed())
+                        @can('restore', $product)
+                            <form method="POST" action="{{ route('root.backoffice.cooperatives.products.variants.restore', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}">
+                                @csrf @method('PATCH')
+                                <button class="button button-secondary button-small" type="submit">Restaurer</button>
+                            </form>
+                        @endcan
+                    @else
+                        @can('update', $product)
+                            <a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.products.variants.edit', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}">Modifier</a>
+                            @if($variant->is_active)
+                                <form method="POST" action="{{ route('root.backoffice.cooperatives.products.variants.deactivate', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}">
+                                    @csrf @method('PATCH')
+                                    <button class="button button-secondary button-small" type="submit">Désactiver</button>
+                                </form>
+                            @else
+                                <form method="POST" action="{{ route('root.backoffice.cooperatives.products.variants.activate', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}">
+                                    @csrf @method('PATCH')
+                                    <button class="button button-secondary button-small" type="submit">Activer</button>
+                                </form>
+                            @endif
+                        @endcan
+                        @can('delete', $product)
+                            <form method="POST" action="{{ route('root.backoffice.cooperatives.products.variants.destroy', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}" onsubmit="return confirm('Supprimer cette variante ?');">
+                                @csrf @method('DELETE')
+                                <button class="button button-danger button-small" type="submit">Supprimer</button>
+                            </form>
+                        @endcan
+                    @endif
+                </div>
+            </div>
+        </div>
+    @empty
+        <p class="muted">Aucune variante enregistrée.</p>
+    @endforelse
+</div>
+@endif
 
 <div class="card">
     <h2>Actions</h2>

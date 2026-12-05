@@ -1,0 +1,58 @@
+# MAHLINE V1 — Domaine Delivery
+
+- **Statut :** V1 en cours d’implémentation — devis checkout, compte transporteur global, missions par sous-commande, espace transporteur, picking/delivered, événements historisés et mise à jour du suivi Orders implémentés dans le code ; reçu COD global et rapprochement Finance restent à réaliser dans l’étape Finance.
+- **Spécification :** [DELIVERY_V1_SPECIFICATION.md](../../../docs/domains/marketplace/DELIVERY_V1_SPECIFICATION.md)
+- **Architecture :** ADR-009, ADR-011, ADR-012, ADR-017 et ADR-021.
+
+## Responsabilité
+
+Delivery possède les transporteurs dans leur représentation opérationnelle, contrats de service et tarifs, devis logistiques, missions, affectations, expéditions/colis, suivi, preuves logistiques, incidents, retours physiques et litiges de transport.
+
+Delivery ne possède pas le panier (Sales), les commandes/statuts commerciaux (Orders), les stocks/réservations (Inventory), les factures/paiements/commissions/reversements (Finance), les comptes généraux (Identity), ni les fichiers (Media).
+
+## Workflow V1 — société de livraison globale unique
+
+- Une seule société de livraison intervient pour toutes les coopératives.
+- Chaque sous-commande marquée prête à l'envoi publie un événement Orders ; Delivery crée idempotemment une mission et l'affecte au transporteur global actif. Les missions en attente sont affectées lors de la configuration initiale du transporteur.
+- La société se connecte avec son compte email dédié, géré par Identity et limité à ses missions.
+- Les lignes de commande/sous-commande sont cliquables.
+- Le transporteur valide le picking à la prise en charge physique, puis delivered après remise au client et encaissement COD exact du total de la sous-commande.
+- Les événements Delivery sont horodatés avec l'acteur. Un contrat public Orders met à jour le statut commercial de la sous-commande et l'historique propre à celle-ci ; le statut global est recalculé et le client notifié.
+- Delivery conserve le montant attendu et le montant réellement encaissé par mission. Finance produira le reçu COD global par commande (articles, livraison, total dû et montant encaissé) ; il ne remplace pas la facture Finance.
+
+Les règles multi-transporteurs et attribution après 12 heures sont hors périmètre de la V1.
+## Intégrations
+
+- Orders : lecture des sous-commandes éligibles et publication des faits logistiques.
+- Inventory : transmission des résultats d'inspection de retour ; Inventory décide du stock.
+- Finance : publication des faits de collecte COD, livraison et retour ; reçu global COD et rapprochements financiers.
+- Media : preuves photo par contrat public.
+- Localization : villes/adresses et règles géographiques par contrat public.
+- Communication : notifications par contrat public.
+
+## État technique — devis checkout initial
+
+- Contrat public `DeliveryQuoteProvider` : un devis par identifiant de coopérative distincte.
+- Implémentation initiale `InitialFlatRateDeliveryQuoteProvider` : 40,00 MAD par expédition coopérative, valeur par défaut configurable via `MAHLINE_INITIAL_DELIVERY_FEE_PER_COOPERATIVE`.
+- Durée de validité du devis configurable via `MAHLINE_DELIVERY_QUOTE_TTL_MINUTES` (30 minutes par défaut).
+- Le devis porte une référence, la coopérative, le montant, la devise, le code tarifaire et les horodatages d'émission/expiration.
+- Cette implémentation est un tarif transitoire, pas encore une grille tarifaire de transporteur. Les contrats transporteurs avancés, tarifs persistés et zones restent hors périmètre du workflow opérationnel V1 actuel.
+- Sales consomme le contrat dans sa transaction de checkout ; Orders valide le devis non expiré, stocke le snapshot par sous-commande et agrège les montants au niveau de la commande.
+
+
+
+
+> **Registre d'implémentation courant (2 décembre 2026) :** consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../../docs/IMPLEMENTATION_STATUS_2026-12-02.md) pour l'état consolidé du code, les limites V1/V2 et les validations restantes. Les spécifications historiques restent des décisions/contrats et ne valent pas preuve d'implémentation.
+
+
+## État d'implémentation — 2 décembre 2026
+
+Delivery comprend les sociétés de livraison, les missions par sous-commande, l'espace transporteur, les listes de missions par étape, le picking, le suivi et la confirmation de livraison. La livraison COD vérifie le montant exact attendu et communique avec Orders, Inventory et Finance via les contrats/événements prévus. Root peut exceptionnellement confirmer une livraison uniquement sur une mission existante avec motif et montant réellement collecté exact ; le parcours normal reste piloté par le transporteur.
+
+Les preuves photographiques, retours, litiges et gestion avancée des incidents ne sont pas déclarés livrés V1. Tests MySQL et navigateur à exécuter. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
+
+
+
+## Rectification du statut initial — 2 décembre 2026
+
+La première ligne de statut en tête de ce README est historique sur deux points : le reçu COD partiel/final est désormais émis par Finance et les événements Delivery/Finance sont raccordés. Le rendu PDF des reçus COD, l'archivage Media, le suivi des emails et les rapprochements restent à réaliser. La facture PDF ne doit pas être confondue avec le reçu COD PDF. Référence : docs/IMPLEMENTATION_STATUS_2026-12-02.md et docs/domains/marketplace/FINANCE_V1_SPECIFICATION.md.

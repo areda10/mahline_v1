@@ -9,6 +9,7 @@ use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Products\Models\Product;
+use Database\Seeders\ProductUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\Concerns\CreatesAuthorizedCooperativeAdmin;
 use Tests\TestCase;
@@ -27,6 +28,8 @@ final class ProductViewsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->seed(ProductUnitSeeder::class);
 
         $this->cooperative = Cooperative::factory()
             ->active()
@@ -76,7 +79,12 @@ final class ProductViewsTest extends TestCase
             ->assertSee('Catégorie de test')
             ->assertSee('Catalogue de test')
             ->assertSee('category_ids[]')
-            ->assertSee('catalog_ids[]');
+            ->assertSee('catalog_ids[]')
+            ->assertSee('Unité de stock *')
+            ->assertSee('Kilogramme (kg)')
+            ->assertSee('Unité / pièce (u)')
+            ->assertSee('name="unit_id"', false)
+            ->assertSee('name="reference_value"', false);
     }
 
     public function test_product_edit_view_renders_existing_values(): void
@@ -97,7 +105,9 @@ final class ProductViewsTest extends TestCase
             ->assertSee('Produit à modifier')
             ->assertSee('Catégorie de test')
             ->assertSee('Catalogue de test')
-            ->assertSee('Enregistrer');
+            ->assertSee('Enregistrer')
+            ->assertSee('name="unit_id"', false)
+            ->assertSee('name="reference_value"', false);
     }
 
     public function test_product_show_view_renders_details_and_relations(): void
@@ -117,6 +127,10 @@ final class ProductViewsTest extends TestCase
             ->assertViewIs('backoffice.products.show')
             ->assertSee('Produit détaillé')
             ->assertSee('Catégorie de test')
-            ->assertSee('Catalogue de test');
+            ->assertSee('Catalogue de test')
+            ->assertSee('Images du produit')
+            ->assertSee('Ajouter des images')
+            ->assertSee('product_image', false)
+            ->assertSee('Valeur de référence');
     }
 }

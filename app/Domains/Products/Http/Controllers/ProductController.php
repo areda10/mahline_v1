@@ -8,11 +8,14 @@ use App\Domains\Catalog\Models\Catalog;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Products\Models\Product;
+use App\Domains\Products\Models\ProductUnit;
+use App\Domains\Products\Models\ProductVariant;
 use App\Domains\Products\Repositories\ProductRepository;
 use App\Domains\Products\Services\ProductService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 final class ProductController
@@ -51,6 +54,8 @@ final class ProductController
         return view('backoffice.products.create', [
             'cooperative' => $cooperativeModel,
             'product' => new Product,
+            'productUnits' => ProductUnit::query()->whereIn('code', ProductUnit::V1_CODES)->where('is_active', true)->orderBy('sort_order')->orderBy('label')->get(),
+            'hasVariants' => false,
             'categories' => Category::query()
                 ->availableFor($cooperativeId)
                 ->active()
@@ -77,11 +82,37 @@ final class ProductController
             $cooperativeId,
         ]);
 
+        if (! $request->has('product_type')) {
+            $request->merge(['product_type' => 'simple']);
+        }
+
         $data = $request->validate([
+            'product_type' => ['required', Rule::in(['simple', 'variant'])],
             'name' => ['required', 'string', 'max:180'],
             'description' => ['nullable', 'string'],
+            'translations' => ['sometimes', 'array'],
+            'translations.ar' => ['sometimes', 'array'],
+            'translations.ar.name' => ['nullable', 'string', 'max:180'],
+            'translations.ar.description' => ['nullable', 'string'],
+            'translations.en' => ['sometimes', 'array'],
+            'translations.en.name' => ['nullable', 'string', 'max:180'],
+            'translations.en.description' => ['nullable', 'string'],
+            'price' => ['required_if:product_type,simple', 'nullable', 'numeric', 'gt:0', 'decimal:0,2'],
+            'unit_id' => [
+                'required_if:product_type,simple',
+                'prohibited_if:product_type,variant',
+                'nullable', 'string', 'size:26',
+                Rule::exists('product_units', 'id')->where('is_active', true)->whereIn('code', ProductUnit::V1_CODES),
+            ],
+            'reference_value' => ['required_if:product_type,simple', 'nullable', 'numeric', 'gt:0', 'decimal:0,3'],
+            'variants' => ['required_if:product_type,variant', 'array', 'min:1'],
+            'variants.*.name' => ['required_if:product_type,variant', 'string', 'max:180'],
+            'variants.*.price' => ['required_if:product_type,variant', 'numeric', 'gt:0', 'decimal:0,2'],
+            'variants.*.unit_id' => ['required_if:product_type,variant', 'string', 'size:26', Rule::exists('product_units', 'id')->where('is_active', true)->whereIn('code', ProductUnit::V1_CODES)],
+            'variants.*.reference_value' => ['required_if:product_type,variant', 'numeric', 'gt:0', 'decimal:0,3'],
+            'variants.*.sku' => ['nullable', 'string', 'max:100'],
             'is_active' => ['sometimes', 'boolean'],
-            'category_ids' => ['sometimes', 'array'],
+            'category_ids' => ['required_if:product_type,variant', 'array', 'min:1'],
             'category_ids.*' => ['required', 'string', 'max:26', 'distinct'],
             'catalog_ids' => ['sometimes', 'array'],
             'catalog_ids.*' => ['required', 'string', 'max:26', 'distinct'],
@@ -93,6 +124,7 @@ final class ProductController
         $product = $this->productService->create(
             $cooperativeId,
             $data,
+            $request->user(),
         );
 
         return redirect()
@@ -116,6 +148,11 @@ final class ProductController
             );
 
         Gate::authorize('view', $productModel);
+        if (($productModel->product_type ?? 'simple') === 'variant') {
+            $productModel->setRelation('variants', ProductVariant::withTrashed()->with('unit')
+                ->where('product_id', $productModel->getKey())
+                ->orderBy('label')->get());
+        }
 
         return view('backoffice.products.show', [
             'cooperative' => $cooperativeModel,
@@ -138,6 +175,10 @@ final class ProductController
         return view('backoffice.products.edit', [
             'cooperative' => $cooperativeModel,
             'product' => $productModel,
+            'productUnits' => ProductUnit::query()->whereIn('code', ProductUnit::V1_CODES)->where(function ($query) use ($productModel): void {
+                $query->where('is_active', true)->orWhere('id', $productModel->unit_id);
+            })->orderBy('sort_order')->orderBy('label')->get(),
+            'hasVariants' => ($productModel->product_type ?? 'simple') === 'variant',
             'categories' => Category::query()
                 ->availableFor($cooperativeId)
                 ->active()
@@ -165,9 +206,26 @@ final class ProductController
 
         Gate::authorize('update', $productModel);
 
+        $isVariantProduct = ($productModel->product_type ?? 'simple') === 'variant';
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:180'],
             'description' => ['sometimes', 'nullable', 'string'],
+            'translations' => ['sometimes', 'array'],
+            'translations.ar' => ['sometimes', 'array'],
+            'translations.ar.name' => ['nullable', 'string', 'max:180'],
+            'translations.ar.description' => ['nullable', 'string'],
+            'translations.en' => ['sometimes', 'array'],
+            'translations.en.name' => ['nullable', 'string', 'max:180'],
+            'translations.en.description' => ['nullable', 'string'],
+            'price' => $isVariantProduct
+                ? ['prohibited']
+                : ['sometimes', 'required', 'numeric', 'gt:0', 'decimal:0,2'],
+            'unit_id' => $isVariantProduct
+                ? ['prohibited']
+                : ['required', 'string', 'size:26'],
+            'reference_value' => $isVariantProduct
+                ? ['prohibited']
+                : ['sometimes', 'required', 'numeric', 'gt:0', 'decimal:0,3'],
             'is_active' => ['sometimes', 'boolean'],
             'category_ids' => ['sometimes', 'array'],
             'category_ids.*' => ['required', 'string', 'max:26', 'distinct'],
@@ -179,6 +237,7 @@ final class ProductController
             $productModel,
             $cooperativeId,
             $data,
+            $request->user(),
         );
 
         return redirect()
@@ -190,6 +249,7 @@ final class ProductController
     }
 
     public function destroy(
+        Request $request,
         string $cooperative,
         string $product,
     ): RedirectResponse {
@@ -202,13 +262,37 @@ final class ProductController
         Gate::authorize('delete', $productModel);
 
         // ProductService applique la suppression logique (SoftDeletes).
-        $this->productService->delete($productModel);
+        $this->productService->delete($productModel, $request->user());
 
         return redirect()
             ->route('backoffice.products.index', [
                 'cooperative' => $cooperativeId,
             ])
             ->with('success', 'Le produit a été supprimé.');
+    }
+
+    public function restore(
+        Request $request,
+        string $cooperative,
+        string $product,
+    ): RedirectResponse {
+        $cooperativeModel = $this->resolveCooperative($cooperative);
+        $cooperativeId = (string) $cooperativeModel->getKey();
+
+        $productModel = $this->productRepository
+            ->findTrashedForCooperativeOrFail($product, $cooperativeId);
+
+        Gate::authorize('restore', $productModel);
+
+        $this->productService->restore($productModel, $request->user());
+
+        return redirect()
+            ->route('backoffice.products.show', [
+                'cooperative' => $cooperativeId,
+                'product' => $productModel->getKey(),
+            ])
+            ->with('success', 'Le produit a été restauré.');
+
     }
 
     private function resolveCooperative(string $id): Cooperative
@@ -221,6 +305,7 @@ final class ProductController
     }
 
     public function reactivate(
+        Request $request,
         string $cooperative,
         string $product,
     ): RedirectResponse {
@@ -233,7 +318,7 @@ final class ProductController
 
         Gate::authorize('reactivate', $productModel);
 
-        $this->productService->reactivate($productModel);
+        $this->productService->reactivate($productModel, $request->user());
 
         return redirect()
             ->route('backoffice.products.show', [

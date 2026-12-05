@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Identity\Authentication\Http\Controllers;
 
+use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Models\AuthenticationSession;
 use App\Domains\Identity\Authentication\Services\AuthenticationSecurityService;
 use App\Domains\Identity\Authentication\Support\DeviceTrustCookie;
@@ -29,6 +30,9 @@ final class AuthenticationControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Match the same-origin Fetch Metadata header sent by browsers.
+        $this->withHeader('Sec-Fetch-Site', 'same-origin');
 
         $this->loginUrl = route('authentication.login.store');
         $this->logoutUrl = route('authentication.logout');
@@ -57,6 +61,7 @@ final class AuthenticationControllerTest extends TestCase
 
         $user = User::factory()->create([
             'email' => 'logout-controller@example.com',
+            'cooperative_id' => Cooperative::factory()->active()->create()->getKey(),
             'password' => 'password',
             'status' => UserStatus::Active,
         ]);
@@ -237,6 +242,7 @@ final class AuthenticationControllerTest extends TestCase
         $user = User::factory()->create([
             'password' => 'password',
             'status' => UserStatus::Active,
+            'cooperative_id' => Cooperative::factory()->active()->create()->getKey(),
         ]);
 
         $user->roles()->attach($userRole->getKey());
@@ -252,6 +258,32 @@ final class AuthenticationControllerTest extends TestCase
         $sessionCookie = $response->getCookie(config('session.cookie'));
         $this->assertNotNull($sessionCookie);
         $this->assertGreaterThan(now()->getTimestamp(), $sessionCookie->getExpiresTime());
+    }
+
+    public function test_member_cannot_login_when_its_cooperative_is_inactive(): void
+    {
+        $cooperative = Cooperative::factory()->inactive()->create();
+        $role = Role::query()->firstOrCreate(
+            ['slug' => 'user'],
+            ['name' => 'User', 'is_active' => true],
+        );
+        $user = User::factory()->create([
+            'cooperative_id' => $cooperative->getKey(),
+            'password' => 'password',
+            'status' => UserStatus::Active,
+        ]);
+        $user->roles()->attach($role->getKey());
+
+        $response = $this->post($this->loginUrl, [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->assertDatabaseMissing('authentication_sessions', [
+            'user_id' => $user->getKey(),
+        ]);
     }
 
     public function test_super_admin_is_redirected_to_the_backoffice_dashboard_after_login(): void
@@ -290,6 +322,7 @@ final class AuthenticationControllerTest extends TestCase
         $user = User::factory()->create([
             'password' => 'password',
             'status' => UserStatus::Active,
+            'cooperative_id' => Cooperative::factory()->active()->create()->getKey(),
         ]);
         $user->roles()->attach($role->getKey());
 

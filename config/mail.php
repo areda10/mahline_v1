@@ -115,4 +115,9 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // Private recipient for public website contact requests. Never render this value publicly.
+    'contact' => [
+        'address' => env('CONTACT_FORM_RECIPIENT', 'aredasri@gmail.com'),
+    ],
+
 ];

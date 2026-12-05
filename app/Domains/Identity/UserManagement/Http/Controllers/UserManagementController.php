@@ -7,15 +7,18 @@ namespace App\Domains\Identity\UserManagement\Http\Controllers;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Password\Services\PasswordResetService;
 use App\Domains\Identity\UserManagement\Exceptions\UserInvitationDeliveryException;
 use App\Domains\Identity\UserManagement\Http\Requests\CreateUserRequest;
 use App\Domains\Identity\UserManagement\Services\UserInvitationService;
 use App\Domains\Identity\UserManagement\Services\UserManagementService;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Localization\Enums\MoroccanRegion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 final class UserManagementController
@@ -28,7 +31,7 @@ final class UserManagementController
 
         $allowedRoles = $actor->hasRole('super_admin_root')
             ? ['super_admin', 'cooperative_admin', 'user']
-            : ['cooperative_admin', 'user'];
+            : ($actor->hasRole('super_admin') ? ['cooperative_admin', 'user'] : []);
 
         $roles = Role::query()
             ->where('is_active', true)
@@ -36,8 +39,12 @@ final class UserManagementController
             ->orderBy('name')
             ->get(['name', 'slug']);
 
+        $assignedCooperativeIds = $actor->hasRole('super_admin')
+            ? $actor->cooperatives()->pluck('cooperatives.id')->map(static fn ($id): string => (string) $id)->all()
+            : [];
+
         $cooperatives = Cooperative::query()
-            ->visibleTo($actor)
+            ->visibleTo($actor, $assignedCooperativeIds)
             ->orderBy('name')
             ->get(['id', 'name']);
 
@@ -122,6 +129,95 @@ final class UserManagementController
             );
     }
 
+    public function sendPasswordReset(
+        User $user,
+        PasswordResetService $passwordResetService,
+    ): RedirectResponse {
+        Gate::authorize('sendPasswordReset', $user);
+
+        try {
+            $passwordResetService->createToken($user);
+        } catch (\Throwable) {
+            return redirect()
+                ->route('backoffice.users.show', $user)
+                ->with('error', 'Le lien de réinitialisation n’a pas pu être envoyé. Vous pourrez réessayer.');
+        }
+
+        return redirect()
+            ->route('backoffice.users.show', $user)
+            ->with('success', 'Un lien sécurisé de réinitialisation du mot de passe a été envoyé par e-mail.');
+    }
+
+    public function edit(Request $request, User $user): View
+    {
+        Gate::authorize('update', $user);
+
+        $user->load(['roles', 'cooperative', 'primaryAddress.country']);
+
+        return view('backoffice.users.edit', [
+            'user' => $user,
+        ]);
+    }
+
+    public function update(
+        Request $request,
+        User $user,
+        UserManagementService $userManagementService,
+        UserInvitationService $invitationService,
+    ): RedirectResponse {
+        Gate::authorize('update', $user);
+
+        $actor = $request->user();
+        $roleSlug = $user->roles()
+            ->where('roles.is_active', true)
+            ->whereIn('roles.slug', ['cooperative_admin', 'user'])
+            ->value('roles.slug');
+
+        if ($roleSlug === null) {
+            abort(403);
+        }
+
+        $rules = [
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->getKey())],
+            'telephone' => ['required', 'string', 'max:255'],
+        ];
+
+        // cooperative_admin may update contact details only. Assigned
+        // super_admins may also correct the user's first and last names.
+        if (! $actor->hasRole('cooperative_admin')) {
+            $rules['first_name'] = ['required', 'string', 'max:255'];
+            $rules['last_name'] = ['required', 'string', 'max:255'];
+        }
+
+        $data = $request->validate($rules);
+        $emailChanged = $user->email !== $data['email'];
+
+        try {
+            $updatedUser = $userManagementService->updateUserAccount(
+                $request->user(),
+                $user,
+                $data,
+                $roleSlug,
+            );
+
+            if ($emailChanged) {
+                $invitationService->sendInvitation($updatedUser, 'account_activation');
+            }
+        } catch (UserInvitationDeliveryException) {
+            return redirect()
+                ->route('backoffice.users.show', $user)
+                ->with('error', 'La fiche a été mise à jour, mais le nouvel e-mail de vérification n’a pas pu être envoyé. Vous pourrez réessayer.');
+        } catch (\DomainException $exception) {
+            return back()->withInput()->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('backoffice.users.show', $updatedUser)
+            ->with('success', $emailChanged
+                ? 'La fiche a été mise à jour. La nouvelle adresse doit être vérifiée ; une invitation a été envoyée. Les anciens accès ont été révoqués.'
+                : 'La fiche utilisateur a été mise à jour.');
+    }
+
     public function show(Request $request, User $user): View
     {
         Gate::authorize('view', $user);
@@ -129,6 +225,7 @@ final class UserManagementController
         $user->load([
             'roles' => static fn ($query) => $query->orderBy('name'),
             'cooperative',
+            'primaryAddress.country',
         ]);
 
         $canViewAssignments = Gate::allows('viewAssignments', $user);
@@ -140,6 +237,7 @@ final class UserManagementController
         return view('backoffice.users.show', [
             'user' => $user,
             'canViewAssignments' => $canViewAssignments,
+            'regions' => MoroccanRegion::values(),
         ]);
     }
 
@@ -307,6 +405,14 @@ final class UserManagementController
         abort_if($deletedOnly && ! $isRoot, 403);
 
         $users = User::query()
+            ->whereDoesntHave('roles', static fn (Builder $roles) => $roles->where('slug', 'super_admin_root'))
+            ->when(
+                $actor->hasRole('cooperative_admin'),
+                static fn (Builder $query) => $query->whereHas(
+                    'roles',
+                    static fn (Builder $roles) => $roles->where('slug', 'user'),
+                ),
+            )
             ->when($deletedOnly, static fn (Builder $query) => $query->onlyTrashed())
             ->when(
                 ! $isRoot && $actor->hasRole('super_admin'),

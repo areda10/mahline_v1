@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Tests\Framework\Domains\Identity\Authorization\Policies;
 
 use App\Domains\Cooperatives\Models\Cooperative;
-use App\Domains\Countries\Models\Country;
 use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
-use App\Domains\Localization\Models\Address;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
@@ -86,11 +84,11 @@ final class UserPolicyTest extends TestCase
 
         self::assertTrue(Gate::forUser($root)->allows(
             'assignCooperative',
-            [$superAdmin, $cooperative],
+            [$superAdmin, (string) $cooperative->getKey()],
         ));
         self::assertFalse(Gate::forUser($otherAdmin)->allows(
             'assignCooperative',
-            [$superAdmin, $cooperative],
+            [$superAdmin, (string) $cooperative->getKey()],
         ));
 
         $superAdmin->status = UserStatus::Suspended;
@@ -98,7 +96,7 @@ final class UserPolicyTest extends TestCase
 
         self::assertFalse(Gate::forUser($root)->allows(
             'assignCooperative',
-            [$superAdmin, $cooperative],
+            [$superAdmin, (string) $cooperative->getKey()],
         ));
     }
 
@@ -119,15 +117,15 @@ final class UserPolicyTest extends TestCase
 
         self::assertTrue(Gate::forUser($root)->allows(
             'unassignCooperative',
-            [$superAdmin, $cooperative],
+            [$superAdmin, (string) $cooperative->getKey()],
         ));
         self::assertFalse(Gate::forUser($otherAdmin)->allows(
             'unassignCooperative',
-            [$superAdmin, $cooperative],
+            [$superAdmin, (string) $cooperative->getKey()],
         ));
     }
 
-    public function test_cooperative_admin_can_view_only_users_in_own_cooperative(): void
+    public function test_cooperative_admin_cannot_view_personal_data_of_other_users(): void
     {
         $cooperative = $this->createCooperative();
         $otherCooperative = $this->createCooperative();
@@ -144,8 +142,20 @@ final class UserPolicyTest extends TestCase
             'cooperative_id' => $otherCooperative->getKey(),
         ]);
 
-        self::assertTrue(Gate::forUser($admin)->allows('view', $ownUser));
+        self::assertFalse(Gate::forUser($admin)->allows('view', $ownUser));
         self::assertFalse(Gate::forUser($admin)->allows('view', $otherUser));
+        self::assertFalse(Gate::forUser($admin)->allows('viewAny', User::class));
+    }
+
+    public function test_root_and_super_admin_can_create_managed_accounts_with_permission(): void
+    {
+        $root = $this->userWithRoleAndPermissions('super_admin_root', ['users.create']);
+        $superAdmin = $this->userWithRoleAndPermissions('super_admin', ['users.create']);
+        $superAdmin->cooperatives()->attach($this->createCooperative()->getKey());
+
+        self::assertTrue(Gate::forUser($root)->allows('create', User::class));
+        self::assertTrue(Gate::forUser($superAdmin)->allows('create', User::class));
+        self::assertFalse(Gate::forUser($this->userWithRoleAndPermissions('super_admin', ['users.create']))->allows('create', User::class));
     }
 
     public function test_cooperative_admin_cannot_create_users(): void
@@ -162,10 +172,10 @@ final class UserPolicyTest extends TestCase
     {
         $root = $this->userWithRoleAndPermissions(
             'super_admin_root',
-            ['users.create'],
+            ['users.invite'],
         );
 
-        $target = User::factory()->create([
+        $target = $this->userWithRoleAndPermissions('user', [], [
             'status' => UserStatus::Pending,
             'email_verified_at' => null,
         ]);
@@ -181,11 +191,11 @@ final class UserPolicyTest extends TestCase
 
         $admin = $this->userWithRoleAndPermissions(
             'super_admin',
-            ['users.create'],
+            ['users.invite'],
         );
         $admin->cooperatives()->attach($cooperative->getKey());
 
-        $target = User::factory()->create([
+        $target = $this->userWithRoleAndPermissions('user', [], [
             'cooperative_id' => $cooperative->getKey(),
             'status' => UserStatus::Pending,
             'email_verified_at' => null,
@@ -196,18 +206,34 @@ final class UserPolicyTest extends TestCase
         );
     }
 
+    public function test_super_admin_can_resend_invitation_to_cooperative_admin_in_assigned_scope(): void
+    {
+        $cooperative = $this->createCooperative();
+        $admin = $this->userWithRoleAndPermissions('super_admin', ['users.invite']);
+        $admin->cooperatives()->attach($cooperative->getKey());
+
+        $target = $this->userWithRoleAndPermissions('cooperative_admin', [], [
+            'cooperative_id' => $cooperative->getKey(),
+            'status' => UserStatus::Pending,
+            'email_verified_at' => null,
+        ]);
+
+        self::assertTrue(Gate::forUser($admin)->allows('resendInvitation', $target));
+    }
+
     public function test_super_admin_cannot_resend_invitation_outside_assigned_cooperatives(): void
     {
         $cooperative = $this->createCooperative();
 
         $admin = $this->userWithRoleAndPermissions(
             'super_admin',
-            ['users.create'],
+            ['users.invite'],
         );
 
-        $target = User::factory()->create([
+        $target = $this->userWithRoleAndPermissions('user', [], [
             'cooperative_id' => $cooperative->getKey(),
             'status' => UserStatus::Pending,
+            'email_verified_at' => null,
         ]);
 
         self::assertFalse(
@@ -215,31 +241,108 @@ final class UserPolicyTest extends TestCase
         );
     }
 
-    public function test_cooperative_admin_cannot_resend_invitation(): void
+    public function test_cooperative_admin_cannot_resend_invitation_even_to_user_in_own_cooperative(): void
     {
         $cooperative = $this->createCooperative();
 
         $admin = $this->userWithRoleAndPermissions(
             'cooperative_admin',
-            ['users.create'],
+            ['users.invite'],
             ['cooperative_id' => $cooperative->getKey()],
         );
 
-        $target = User::factory()->create([
+        $target = $this->userWithRoleAndPermissions('user', [], [
             'cooperative_id' => $cooperative->getKey(),
             'status' => UserStatus::Pending,
+            'email_verified_at' => null,
         ]);
 
         self::assertFalse(
             Gate::forUser($admin)->allows('resendInvitation', $target),
         );
+    }
+
+    public function test_cooperative_admin_cannot_resend_invitation_outside_own_cooperative(): void
+    {
+        $own = $this->createCooperative();
+        $other = $this->createCooperative();
+        $admin = $this->userWithRoleAndPermissions('cooperative_admin', ['users.invite'], [
+            'cooperative_id' => $own->getKey(),
+        ]);
+        $target = $this->userWithRoleAndPermissions('user', [], [
+            'cooperative_id' => $other->getKey(),
+            'status' => UserStatus::Pending,
+            'email_verified_at' => null,
+        ]);
+
+        self::assertFalse(Gate::forUser($admin)->allows('resendInvitation', $target));
+    }
+
+    public function test_root_can_update_inactive_account_using_its_active_database_role(): void
+    {
+        $root = $this->userWithRoleAndPermissions('super_admin_root', ['users.update']);
+        $target = $this->userWithRoleAndPermissions('user', [], [
+            'status' => UserStatus::Inactive,
+        ]);
+
+        self::assertTrue(Gate::forUser($root)->allows('update', $target));
+    }
+
+    public function test_cooperative_admin_still_recognizes_inactive_peer_admin_role(): void
+    {
+        $cooperative = $this->createCooperative();
+        $actor = $this->userWithRoleAndPermissions('cooperative_admin', ['users.view'], [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $peer = $this->userWithRoleAndPermissions('cooperative_admin', [], [
+            'cooperative_id' => $cooperative->getKey(),
+            'status' => UserStatus::Inactive,
+        ]);
+
+        self::assertFalse(Gate::forUser($actor)->allows('view', $peer));
+    }
+
+    public function test_assignment_policy_requires_authorized_email_verified_super_admin(): void
+    {
+        $cooperative = $this->createCooperative();
+        $root = $this->userWithRoleAndPermissions('super_admin_root', ['users.assign_super_admin']);
+        $unverified = $this->userWithRoleAndPermissions('super_admin', [], [
+            'email_verified_at' => null,
+        ]);
+
+        self::assertFalse(Gate::forUser($root)->allows(
+            'assignCooperative',
+            [$unverified, (string) $cooperative->getKey()],
+        ));
+    }
+
+    public function test_scoped_administrators_can_send_password_reset_only_to_users_in_scope(): void
+    {
+        $own = $this->createCooperative();
+        $other = $this->createCooperative();
+        $superAdmin = $this->userWithRoleAndPermissions('super_admin', ['users.invite']);
+        $superAdmin->cooperatives()->attach($own->getKey());
+        $cooperativeAdmin = $this->userWithRoleAndPermissions('cooperative_admin', ['users.invite'], [
+            'cooperative_id' => $own->getKey(),
+        ]);
+        $ownUser = $this->userWithRoleAndPermissions('user', [], [
+            'cooperative_id' => $own->getKey(),
+        ]);
+        $otherUser = $this->userWithRoleAndPermissions('user', [], [
+            'cooperative_id' => $other->getKey(),
+        ]);
+
+        self::assertTrue(Gate::forUser($superAdmin)->allows('sendPasswordReset', $ownUser));
+        self::assertTrue(Gate::forUser($cooperativeAdmin)->allows('sendPasswordReset', $ownUser));
+        self::assertFalse(Gate::forUser($superAdmin)->allows('sendPasswordReset', $otherUser));
+        self::assertFalse(Gate::forUser($cooperativeAdmin)->allows('sendPasswordReset', $otherUser));
     }
 
     public function test_user_cannot_resend_invitation(): void
     {
         $actor = $this->userWithRoleAndPermissions(
             'user',
-            ['users.create'],
+            ['users.invite'],
         );
 
         $target = User::factory()->create([
@@ -255,7 +358,7 @@ final class UserPolicyTest extends TestCase
     {
         $root = $this->userWithRoleAndPermissions(
             'super_admin_root',
-            ['users.create'],
+            ['users.invite'],
         );
 
         $target = User::factory()->create([
@@ -267,11 +370,11 @@ final class UserPolicyTest extends TestCase
         );
     }
 
-    public function test_root_can_change_own_status(): void
+    public function test_root_cannot_change_own_status(): void
     {
         $root = $this->userWithRoleAndPermissions('super_admin_root', ['users.deactivate']);
 
-        self::assertTrue(Gate::forUser($root)->allows('deactivate', $root));
+        self::assertFalse(Gate::forUser($root)->allows('deactivate', $root));
     }
 
     public function test_super_admin_cannot_change_own_status(): void
@@ -323,36 +426,128 @@ final class UserPolicyTest extends TestCase
             'super_admin',
             ['users.archive', 'users.delete'],
         );
-        $target = User::factory()->create();
+        $target = $this->userWithRoleAndPermissions('user', []);
+        $protectedRoot = $this->userWithRoleAndPermissions('super_admin_root', []);
 
         self::assertTrue(Gate::forUser($root)->allows('archive', $target));
         self::assertTrue(Gate::forUser($root)->allows('delete', $target));
+        self::assertFalse(Gate::forUser($root)->allows('delete', $protectedRoot));
         self::assertFalse(Gate::forUser($admin)->allows('archive', $target));
         self::assertFalse(Gate::forUser($admin)->allows('delete', $target));
     }
 
+    public function test_root_account_is_excluded_from_all_managed_lifecycle_mutations(): void
+    {
+        $permissions = [
+            'users.update',
+            'users.invite',
+            'users.activate',
+            'users.deactivate',
+            'users.suspend',
+            'users.archive',
+            'users.restore',
+            'users.delete',
+            'users.restore_deleted',
+        ];
+        $actor = $this->userWithRoleAndPermissions('super_admin_root', $permissions);
+        $protectedRoot = $this->userWithRoleAndPermissions('super_admin_root', []);
+
+        self::assertFalse(Gate::forUser($actor)->allows('update', $protectedRoot));
+        self::assertFalse(Gate::forUser($actor)->allows('resendInvitation', $protectedRoot));
+        self::assertFalse(Gate::forUser($actor)->allows('deactivate', $protectedRoot));
+        self::assertFalse(Gate::forUser($actor)->allows('suspend', $protectedRoot));
+        self::assertFalse(Gate::forUser($actor)->allows('archive', $protectedRoot));
+        self::assertFalse(Gate::forUser($actor)->allows('delete', $protectedRoot));
+
+        try {
+            $protectedRoot->status = UserStatus::Inactive;
+            $protectedRoot->save();
+            self::fail('A Root status must not be changed through Eloquent.');
+        } catch (\DomainException $exception) {
+            self::assertSame(
+                'The super admin root account status cannot be changed.',
+                $exception->getMessage(),
+            );
+        }
+
+        self::assertSame(UserStatus::Active, $protectedRoot->fresh()->status);
+        self::assertFalse(Gate::forUser($actor)->allows('activate', $protectedRoot));
+
+        // An active Root is never an archived or soft-deleted restoration target.
+        self::assertFalse(Gate::forUser($actor)->allows('restore', $protectedRoot));
+        self::assertFalse(Gate::forUser($actor)->allows('restoreDeleted', $protectedRoot));
+    }
+
+    public function test_super_admin_can_update_only_users_in_assigned_cooperatives(): void
+    {
+        $cooperative = $this->createCooperative();
+        $actor = $this->userWithRoleAndPermissions('super_admin', ['users.update']);
+        $actor->cooperatives()->attach($cooperative->getKey());
+
+        $user = $this->userWithRoleAndPermissions('user', [], [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $cooperativeAdmin = $this->userWithRoleAndPermissions('cooperative_admin', [], [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+
+        self::assertTrue(Gate::forUser($actor)->allows('update', $user));
+        self::assertFalse(Gate::forUser($actor)->allows('update', $cooperativeAdmin));
+    }
+
+    public function test_cooperative_admin_cannot_update_personal_data_of_other_users(): void
+    {
+        $own = $this->createCooperative();
+        $other = $this->createCooperative();
+        $actor = $this->userWithRoleAndPermissions('cooperative_admin', ['users.update'], [
+            'cooperative_id' => $own->getKey(),
+        ]);
+
+        $ownUser = $this->userWithRoleAndPermissions('user', [], [
+            'cooperative_id' => $own->getKey(),
+        ]);
+        $otherUser = $this->userWithRoleAndPermissions('user', [], [
+            'cooperative_id' => $other->getKey(),
+        ]);
+        $peerAdmin = $this->userWithRoleAndPermissions('cooperative_admin', [], [
+            'cooperative_id' => $own->getKey(),
+        ]);
+
+        self::assertFalse(Gate::forUser($actor)->allows('update', $ownUser));
+        self::assertFalse(Gate::forUser($actor)->allows('update', $otherUser));
+        self::assertFalse(Gate::forUser($actor)->allows('update', $peerAdmin));
+        self::assertFalse(Gate::forUser($actor)->allows('view', $peerAdmin));
+    }
+
+    public function test_root_classifies_suspended_target_by_active_role_for_lifecycle_permissions(): void
+    {
+        $root = $this->userWithRoleAndPermissions('super_admin_root', [
+            'users.update',
+            'users.archive',
+        ]);
+        $target = $this->userWithRoleAndPermissions('user', [], [
+            'status' => UserStatus::Suspended,
+            'email_verified_at' => null,
+        ]);
+
+        self::assertTrue(Gate::forUser($root)->allows('update', $target));
+        self::assertTrue(Gate::forUser($root)->allows('archive', $target));
+    }
+
+    public function test_managed_target_without_an_active_operational_role_is_not_classified_as_managed(): void
+    {
+        $root = $this->userWithRoleAndPermissions('super_admin_root', ['users.update']);
+        $target = $this->userWithRoleAndPermissions('user', [], [
+            'status' => UserStatus::Suspended,
+        ]);
+        Role::query()->where('slug', 'user')->update(['is_active' => false]);
+
+        self::assertFalse(Gate::forUser($root)->allows('update', $target));
+    }
+
     private function createCooperative(): Cooperative
     {
-        $country = Country::query()->firstOrCreate(
-            ['code' => 'MA'],
-            [
-                'iso3' => 'MAR',
-                'name' => 'Morocco',
-                'native_name' => 'المغرب',
-                'phone_code' => '+212',
-                'currency' => 'MAD',
-                'locale' => 'fr',
-                'is_active' => true,
-            ],
-        );
-
-        $address = Address::factory()->create([
-            'country_id' => $country->getKey(),
-        ]);
-
-        return Cooperative::factory()->create([
-            'address_id' => $address->getKey(),
-        ]);
+        return Cooperative::factory()->active()->create();
     }
 
     /**
@@ -364,6 +559,10 @@ final class UserPolicyTest extends TestCase
         array $permissionSlugs,
         array $attributes = [],
     ): User {
+        if ($roleSlug === 'cooperative_admin' && ! array_key_exists('cooperative_id', $attributes)) {
+            $attributes['cooperative_id'] = Cooperative::factory()->active()->create()->getKey();
+        }
+
         $user = User::factory()->create($attributes);
 
         $role = Role::query()->firstOrCreate(

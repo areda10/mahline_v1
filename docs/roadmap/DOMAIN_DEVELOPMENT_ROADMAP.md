@@ -1286,3 +1286,50 @@ Coordonnées de livraison (Q289) :** chaque adresse enregistrée possède son pr
 - Création de l'inventaire global des 9 domaines présents et des 6 domaines absents au commit audité.
 - Ajout d'une liste de suivi par domaine, de l'ordre recommandé et des décisions architecturales à arbitrer.
 - Aucun fichier applicatif, migration ou test applicatif modifié dans le cadre de cet inventaire.
+
+
+## 22. Inventory V1 — démarrage du cadrage et suivi (19 novembre 2026)
+
+La spécification détaillée et le registre fonctionnel sont créés dans [`docs/domains/marketplace/INVENTORY_V1_SPECIFICATION.md`](../domains/marketplace/INVENTORY_V1_SPECIFICATION.md).
+
+- **Référence de code initiale :** `feature/Marketplace`, commit `72e27c4b32aefd09c2118e631f2aec0433627e84`.
+- **Constat initial :** aucun domaine Inventory dans `app/Domains/`, aucune migration de stock, aucun service de réservation et aucune liaison de confirmation entre Orders et Inventory.
+- **Fonctions Inventory :** INV-001 à INV-016, identifiants stables et critères de clôture détaillés dans la spécification.
+- **Règles validées :** stock par coopérative et produit/variante ; quantité à trois décimales ; unités autorisées ; mouvements immuables ; réservations uniquement à la confirmation coopérative ; confirmation complète ou échec total ; disponibilité verte/rouge par ligne et sous-commande ; quarantaine décidée par cooperative_admin ; transfert atomique du stock parent vers les variantes.
+- **Contrats :** Products fournit les références produit/variante et unités ; Orders conserve les statuts commerciaux ; Inventory est propriétaire des soldes, mouvements et réservations ; Catalog consomme l'indicateur ; Audit journalise les opérations ; Delivery devra définir le moment de consommation du stock et le traitement des retours.
+- **Étape suivante :** compléter l'audit des conventions techniques et des liaisons réelles, valider le schéma et les contrats transactionnels, puis implémenter fichier par fichier.
+- **État :** cadrage initial documenté ; implémentation non commencée ; audit post-codage non réalisé ; tests non exécutés.
+
+Aucune fonction Inventory ne doit être considérée comme réalisée sur la seule base de cette documentation. Les statuts doivent être actualisés avec les fichiers, migrations, tests et preuves de validation au fil du développement.
+
+
+## 23. Sales / Delivery — décisions et cadrage complémentaire (20 novembre 2026)
+
+### Sales
+- SALES-019 : la limite technique maximale absolue est fixée à 100 unités par ligne de panier. Elle s'applique aux ajouts, mises à jour, fusions et validations côté serveur ; la limite commerciale d'un produit/variante ne peut dépasser 100.
+- La valeur minimale, la précision des quantités et les conversions d'unités pour les produits vendus au poids/volume restent à arbitrer.
+- Référence canonique : `docs/domains/marketplace/SALES_V1_SPECIFICATION.md`.
+
+### Delivery
+- Création de la spécification fonctionnelle et technique `docs/domains/marketplace/DELIVERY_V1_SPECIFICATION.md`.
+- Domaine autonome : transporteurs, tarifs de trajet, devis, missions, affectations, expéditions, suivi, preuves, retours, anomalies et litiges.
+- Règles existantes FR-005 à FR-009 consolidées ; FR-014 (livraison nationale/internationale au premier release) reste à poser.
+- Le domaine Delivery est absent de `app/Domains` et ne possède aucun provider, modèle, migration, route, Policy ou middleware dans le code inspecté.
+- Les points bloquants et la matrice des dépendances sont détaillés dans la spécification et dans `docs/architecture/DOMAIN_DEPENDENCY_AUDIT.md`.
+- **Statut :** conception initiale, non gelée, aucun code Delivery créé, aucun test exécuté.
+
+
+## Mise à jour de l'état réel — 2 décembre 2026
+
+Le développement Marketplace a progressé au-delà de l'inventaire initial de cette feuille de route. Sales, Orders, Inventory, Delivery et Finance possèdent maintenant des implémentations et des intégrations V1 substantielles : checkout, sous-commandes, réservations, fulfillment, missions, livraison COD, factures et reçus. Root dispose de workflows administratifs encadrés. Les espaces de rôles partagent désormais un socle CSS responsive.
+
+Ne pas réutiliser les anciens statuts de ce document comme preuve de l'état actuel sans les comparer au code. Le registre à jour est `docs/IMPLEMENTATION_STATUS_2026-12-02.md`. Les spécifications et ADR restent normatifs ; les tests non exécutés ne sont pas déclarés validés.
+
+
+
+## Références V1 — mise à jour du 2 décembre 2026
+
+- Registre lisible des fonctionnalités : docs/FONCTIONNALITES_V1.md.
+- Plan directeur V1 synchronisé : docs/roadmap/MAHLINE_V1_MODULE_BLUEPRINT.md.
+- Décisions et cadrage fonctionnel : docs/roadmap/FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md.
+- État technique et limites par domaine : docs/IMPLEMENTATION_STATUS_2026-12-02.md.

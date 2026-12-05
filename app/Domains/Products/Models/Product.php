@@ -9,6 +9,7 @@ use App\Domains\Catalog\Models\Catalog;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Media\Models\Media;
+use App\Support\Concerns\HasLocalizedContent;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,16 +23,23 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 final class Product extends BaseModel
 {
     use HasFactory;
+    use HasLocalizedContent;
     use SoftDeletes;
 
     protected $table = 'products';
 
     protected $fillable = [
         'cooperative_id',
+        'product_type',
         'name',
         'slug',
         'description',
+        'price',
+        'currency',
+        'unit_id',
+        'reference_value',
         'is_active',
+        'translations',
     ];
 
     protected static function newFactory(): ProductFactory
@@ -43,6 +51,9 @@ final class Product extends BaseModel
     {
         return [
             'is_active' => 'boolean',
+            'translations' => 'array',
+            'price' => 'decimal:2',
+            'reference_value' => 'decimal:3',
             'deleted_at' => 'datetime',
         ];
     }
@@ -55,9 +66,24 @@ final class Product extends BaseModel
         );
     }
 
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(ProductUnit::class, 'unit_id');
+    }
+
     public function variants(): HasMany
     {
         return $this->hasMany(ProductVariant::class, 'product_id');
+    }
+
+    /**
+     * Active variants only. Inactive and soft-deleted variants remain
+     * available through variants() for administration and historical review.
+     */
+    public function activeVariants(): HasMany
+    {
+        return $this->variants()
+            ->where('is_active', true);
     }
 
     public function categories(): BelongsToMany

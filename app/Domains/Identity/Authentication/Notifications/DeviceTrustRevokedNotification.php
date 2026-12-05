@@ -88,7 +88,10 @@ final class DeviceTrustRevokedNotification extends Notification
     public function toDatabase(object $notifiable): array
     {
         return [
+            'domain' => 'identity',
             'event' => 'device_trust_revoked',
+            'title' => 'Appareil de confiance révoqué',
+            'message' => 'Les sessions Web de cet appareil ont été révoquées. Vos autres appareils et vos clés API n’ont pas été modifiés.',
             'device' => $this->device,
             'browser' => $this->browser,
             'ip_address' => $this->ipAddress,

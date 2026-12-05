@@ -6,12 +6,11 @@ namespace Tests\Feature\Domains\Cooperatives\Http\Controllers;
 
 use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
-use App\Domains\Countries\Models\Country;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
-use App\Domains\Localization\Models\Address;
+use App\Domains\Localization\Models\Country;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -25,9 +24,112 @@ final class CooperativeControllerTest extends TestCase
     {
         parent::setUp();
 
+        // Simulate the same-origin Fetch Metadata header sent by browsers.
+        $this->withHeader('Sec-Fetch-Site', 'same-origin');
+
         // Les tests du contrôleur coopérative isolent les règles métier et d'autorisation.
         // Le middleware de session MAHLINE est couvert par ses tests d'intégration dédiés.
         $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        // Simulate the same-origin Fetch Metadata header sent by browsers.
+        $this->withHeader('Sec-Fetch-Site', 'same-origin');
+    }
+
+    public function test_root_can_open_cooperative_publication_workspace(): void
+    {
+        $root = $this->actor('super_admin_root', ['cooperatives.view']);
+        $cooperative = Cooperative::factory()->active()->create();
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.cooperative-publications.index'))
+            ->assertOk()
+            ->assertViewIs('super-admin-root.cooperative-publications.index')
+            ->assertSee($cooperative->name)
+            ->assertSee('Autoriser la publication');
+    }
+
+    public function test_only_root_can_publish_an_active_cooperative_and_action_is_audited(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $root = $this->actor('super_admin_root', ['cooperatives.view']);
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.cooperative-publications.publish', $cooperative))
+            ->assertRedirect(route('root.backoffice.cooperative-publications.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('cooperatives', [
+            'id' => $cooperative->getKey(),
+            'marketplace_published_by' => $root->getKey(),
+        ]);
+        $this->assertNotNull($cooperative->fresh()->marketplace_published_at);
+        $this->assertDatabaseHas('audit_events', [
+            'event_key' => 'cooperatives.marketplace_published',
+            'subject_id' => $cooperative->getKey(),
+            'actor_id' => $root->getKey(),
+        ]);
+    }
+
+    public function test_super_admin_cannot_publish_a_cooperative_or_open_root_publication_workspace(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $superAdmin = $this->actor('super_admin', ['cooperatives.view']);
+
+        $this->actingAs($superAdmin)
+            ->get(route('root.backoffice.cooperative-publications.index'))
+            ->assertForbidden();
+
+        $this->actingAs($superAdmin)
+            ->patch(route('root.backoffice.cooperative-publications.publish', $cooperative))
+            ->assertForbidden();
+
+        $this->assertNull($cooperative->fresh()->marketplace_published_at);
+    }
+
+    public function test_root_cannot_publish_a_cooperative_that_is_not_active(): void
+    {
+        $cooperative = Cooperative::factory()->inactive()->create();
+        $root = $this->actor('super_admin_root', ['cooperatives.view']);
+
+        $this->actingAs($root)
+            ->from(route('root.backoffice.cooperative-publications.index'))
+            ->patch(route('root.backoffice.cooperative-publications.publish', $cooperative))
+            ->assertRedirect(route('root.backoffice.cooperative-publications.index'))
+            ->assertSessionHas('error');
+
+        $this->assertNull($cooperative->fresh()->marketplace_published_at);
+    }
+
+    public function test_unpublishing_is_audited_and_status_deactivation_revokes_approval(): void
+    {
+        $root = $this->actor('super_admin_root', ['cooperatives.view', 'cooperatives.update']);
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperative->forceFill([
+            'marketplace_published_at' => now(),
+            'marketplace_published_by' => $root->getKey(),
+        ])->save();
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.cooperative-publications.unpublish', $cooperative))
+            ->assertRedirect(route('root.backoffice.cooperative-publications.index'));
+
+        $this->assertDatabaseHas('audit_events', [
+            'event_key' => 'cooperatives.marketplace_unpublished',
+            'subject_id' => $cooperative->getKey(),
+            'actor_id' => $root->getKey(),
+        ]);
+        $this->assertNull($cooperative->fresh()->marketplace_published_at);
+
+        $cooperative->forceFill([
+            'marketplace_published_at' => now(),
+            'marketplace_published_by' => $root->getKey(),
+        ])->save();
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.cooperatives.deactivate', $cooperative))
+            ->assertRedirect(route('root.backoffice.cooperatives.show', $cooperative));
+
+        $this->assertNull($cooperative->fresh()->marketplace_published_at);
+        $this->assertNull($cooperative->fresh()->marketplace_published_by);
     }
 
     public function test_super_admin_index_lists_only_assigned_cooperatives(): void
@@ -55,6 +157,7 @@ final class CooperativeControllerTest extends TestCase
 
         $response = $this->actingAs($actor)->post(route('backoffice.cooperatives.store'), [
             ...$this->validCooperativeAttributes('Coopérative HTTP'),
+            ...$this->validAddressServiceAttributes(),
         ]);
 
         $response->assertSessionHasNoErrors();
@@ -64,6 +167,14 @@ final class CooperativeControllerTest extends TestCase
         $this->assertDatabaseHas('super_admin_cooperative', [
             'super_admin_id' => $actor->getKey(),
             'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $this->assertDatabaseHas('addresses', [
+            'cooperative_id' => $cooperative->getKey(),
+            'user_id' => null,
+            'number' => '10',
+            'street' => 'Avenue Hassan II',
+            'city' => 'Casablanca',
+            'region' => 'Casablanca-Settat',
         ]);
     }
 
@@ -82,6 +193,14 @@ final class CooperativeControllerTest extends TestCase
         $response->assertRedirect(route('root.backoffice.cooperatives.show', $cooperative));
         $this->assertDatabaseMissing('super_admin_cooperative', [
             'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $this->assertDatabaseHas('addresses', [
+            'cooperative_id' => $cooperative->getKey(),
+            'user_id' => null,
+            'number' => '10',
+            'street' => 'Avenue Hassan II',
+            'city' => 'Casablanca',
+            'region' => 'Casablanca-Settat',
         ]);
     }
 
@@ -139,7 +258,7 @@ final class CooperativeControllerTest extends TestCase
 
     public function test_cooperative_admin_can_update_contact_fields_but_not_name(): void
     {
-        $cooperative = Cooperative::factory()->create(['name' => 'Nom protégé']);
+        $cooperative = Cooperative::factory()->active()->create(['name' => 'Nom protégé']);
         $actor = $this->actor('cooperative_admin', [
             'cooperatives.view',
             'cooperatives.update',
@@ -256,6 +375,7 @@ final class CooperativeControllerTest extends TestCase
         $dashboard->assertOk()
             ->assertViewIs('super-admin-root.dashboard')
             ->assertSee(route('root.backoffice.cooperatives.index'))
+            ->assertSee(route('root.backoffice.cooperative-publications.index'))
             ->assertDontSee(route('backoffice.cooperatives.index'));
 
         $index = $this->actingAs($actor)
@@ -280,6 +400,9 @@ final class CooperativeControllerTest extends TestCase
         $this->assertTrue(Route::has('root.backoffice.cooperatives.index'));
         $this->assertTrue(Route::has('root.backoffice.cooperatives.store'));
         $this->assertTrue(Route::has('root.backoffice.cooperatives.destroy'));
+        $this->assertTrue(Route::has('root.backoffice.cooperative-publications.index'));
+        $this->assertTrue(Route::has('root.backoffice.cooperative-publications.publish'));
+        $this->assertTrue(Route::has('root.backoffice.cooperative-publications.unpublish'));
     }
 
     public function test_index_requires_view_permission(): void
@@ -295,27 +418,41 @@ final class CooperativeControllerTest extends TestCase
     {
         $cooperative = Cooperative::factory()->create();
         $actor = $this->actor('super_admin_root', ['cooperatives.view', 'cooperatives.update']);
-        $country = $this->morocco();
 
         $this->actingAs($actor)
             ->put(route('root.backoffice.cooperatives.update', $cooperative), [
-                'address_line_1' => '12 Avenue Hassan II',
+                'number' => '12',
+                'street' => 'Avenue Hassan II',
                 'city' => 'Rabat',
-                'country_id' => $country->getKey(),
                 'postal_code' => '10000',
-                'state' => 'Rabat-Salé-Kénitra',
+                'region' => 'Rabat-Salé-Kénitra',
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('root.backoffice.cooperatives.show', $cooperative));
 
         $this->assertDatabaseHas('addresses', [
-            'id' => $cooperative->fresh()->address_id,
-            'address_line_1' => '12 Avenue Hassan II',
+            'cooperative_id' => $cooperative->getKey(),
+            'number' => '12',
+            'street' => 'Avenue Hassan II',
             'city' => 'Rabat',
-            'country_id' => $country->getKey(),
             'postal_code' => '10000',
-            'state' => 'Rabat-Salé-Kénitra',
+            'region' => 'Rabat-Salé-Kénitra',
         ]);
+    }
+
+    public function test_super_admin_create_form_uses_new_address_fields_without_address_picker(): void
+    {
+        $actor = $this->actor('super_admin', ['cooperatives.view', 'cooperatives.create']);
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.cooperatives.create'))
+            ->assertOk()
+            ->assertSee('name="street"', false)
+            ->assertSee('name="city"', false)
+            ->assertSee('name="region"', false)
+            ->assertSee('Pays : Maroc')
+            ->assertDontSee('name="address_id"', false)
+            ->assertDontSee('Sélectionner une adresse');
     }
 
     public function test_root_create_form_lists_all_moroccan_regions_and_morocco(): void
@@ -339,55 +476,44 @@ final class CooperativeControllerTest extends TestCase
             ->assertSee('Souss-Massa')
             ->assertSee('Guelmim-Oued Noun')
             ->assertSee('Laâyoune-Sakia El Hamra')
-            ->assertSee('Dakhla-Oued Ed-Dahab');
+            ->assertSee('Dakhla-Oued Ed-Dahab')
+            ->assertSee('name="street"', false)
+            ->assertSee('name="city"', false)
+            ->assertDontSee('name="address_id"', false)
+            ->assertDontSee('name="country_id"', false);
     }
 
-    public function test_root_edit_form_preselects_saved_morocco_and_region(): void
+    public function test_root_edit_form_displays_the_cooperative_primary_address(): void
     {
-        $country = $this->morocco();
-        $address = Address::factory()->create([
-            'country_id' => $country->getKey(),
-            'state' => 'Rabat-Salé-Kénitra',
-        ]);
-        $cooperative = Cooperative::factory()->create([
-            'address_id' => $address->getKey(),
-        ]);
+        $cooperative = Cooperative::factory()->create();
         $actor = $this->actor('super_admin_root', ['cooperatives.view', 'cooperatives.update']);
 
         $this->actingAs($actor)
             ->get(route('root.backoffice.cooperatives.edit', $cooperative))
             ->assertOk()
             ->assertViewIs('super-admin-root.cooperatives.edit')
-            ->assertSee('Maroc')
-            ->assertSee('value="'.$country->getKey().'" selected', false)
-            ->assertSee('value="Rabat-Salé-Kénitra" selected', false);
+            ->assertSee('name="street"', false)
+            ->assertSee('value="'.$cooperative->address->street.'"', false)
+            ->assertSee('Casablanca-Settat');
     }
 
     public function test_root_update_rejects_a_region_outside_the_moroccan_list(): void
     {
-        $country = $this->morocco();
-        $address = Address::factory()->create([
-            'country_id' => $country->getKey(),
-            'state' => 'Rabat-Salé-Kénitra',
-        ]);
-        $cooperative = Cooperative::factory()->create([
-            'address_id' => $address->getKey(),
-        ]);
+        $cooperative = Cooperative::factory()->create();
+        $address = $cooperative->address;
         $actor = $this->actor('super_admin_root', ['cooperatives.view', 'cooperatives.update']);
 
         $this->actingAs($actor)
             ->put(route('root.backoffice.cooperatives.update', $cooperative), [
-                'address_line_1' => '10 Avenue Hassan II',
+                'street' => '10 Avenue Hassan II',
                 'city' => 'Rabat',
-                'country_id' => $country->getKey(),
-                'postal_code' => '10000',
-                'state' => 'Région inconnue',
+                'region' => 'Région inconnue',
             ])
-            ->assertSessionHasErrors(['state']);
+            ->assertSessionHasErrors(['region']);
 
         $this->assertDatabaseHas('addresses', [
             'id' => $address->getKey(),
-            'state' => 'Rabat-Salé-Kénitra',
+            'region' => $address->region,
         ]);
     }
 
@@ -418,10 +544,11 @@ final class CooperativeControllerTest extends TestCase
         $this->actingAs($actor)
             ->post(route('root.backoffice.cooperatives.store'), [
                 ...$this->validCooperativeAttributes('Adresse incomplète'),
-                'address_line_1' => '1 Rue Test',
                 'city' => 'Casablanca',
+                'postal_code' => '20000',
+                'region' => 'Casablanca-Settat',
             ])
-            ->assertSessionHasErrors(['country_id', 'postal_code', 'state']);
+            ->assertSessionHasErrors(['street']);
 
         $this->assertDatabaseMissing('cooperatives', ['name' => 'Adresse incomplète']);
     }
@@ -449,11 +576,24 @@ final class CooperativeControllerTest extends TestCase
             'name' => $name,
             'rib' => '123456789012345678901234',
             'tax_id' => 'TAX-HTTP',
-            'address_id' => Address::factory()->create()->getKey(),
             'phone' => '+212600000001',
             'email' => strtolower(str_replace(' ', '-', $name)).'@example.test',
             'rc' => 'RC-HTTP',
             'ice' => '001234567890123',
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function validAddressServiceAttributes(): array
+    {
+        $this->morocco();
+
+        return [
+            'number' => '10',
+            'street' => 'Avenue Hassan II',
+            'city' => 'Casablanca',
+            'postal_code' => '20000',
+            'region' => 'Casablanca-Settat',
         ];
     }
 
@@ -474,11 +614,11 @@ final class CooperativeControllerTest extends TestCase
         );
 
         return [
-            'address_line_1' => '10 Avenue Hassan II',
+            'number' => '10',
+            'street' => 'Avenue Hassan II',
             'city' => 'Casablanca',
-            'country_id' => $country->getKey(),
             'postal_code' => '20000',
-            'state' => 'Casablanca-Settat',
+            'region' => 'Casablanca-Settat',
         ];
     }
 

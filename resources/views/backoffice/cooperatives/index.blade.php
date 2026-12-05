@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(auth()->user()?->hasRole('super_admin_root') ? 'layouts.root' : 'layouts.admin')
 
 @section('title', 'Coopératives')
 
@@ -10,6 +10,20 @@
     @endcan
 </div>
 <div class="card">
+    <form method="GET" class="filters" aria-label="Filtrer les coopératives">
+        <label for="cooperative-status-filter">Statut</label>
+        <select id="cooperative-status-filter" name="status">
+            <option value="">Tous les statuts</option>
+            @foreach(\App\Domains\Cooperatives\Enums\CooperativeStatus::cases() as $status)
+                <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ ucfirst($status->value) }}</option>
+            @endforeach
+        </select>
+        <button class="button button-secondary button-small" type="submit">Filtrer</button>
+        @if(request()->filled('status'))
+            <a class="button button-secondary button-small" href="{{ route('backoffice.cooperatives.index') }}">Réinitialiser</a>
+        @endif
+    </form>
+
     @if($cooperatives->isEmpty())
         <div class="empty">Aucune coopérative accessible.</div>
     @else

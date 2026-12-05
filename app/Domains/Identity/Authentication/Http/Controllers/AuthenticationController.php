@@ -16,6 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
 final class AuthenticationController
@@ -38,6 +39,10 @@ final class AuthenticationController
 
             if ($user?->must_change_password) {
                 return redirect()->route('password.force-change.edit');
+            }
+
+            if ($user?->hasRole('delivery_carrier')) {
+                return redirect()->route('delivery.missions.index');
             }
 
             if ($user?->hasRole('super_admin_root')) {
@@ -74,6 +79,8 @@ final class AuthenticationController
                 403,
             );
 
+            URL::defaults(['locale' => null]);
+
             if ($user?->must_change_password) {
                 return redirect()->route('customer.password.force-change.edit');
             }
@@ -81,7 +88,7 @@ final class AuthenticationController
             return redirect()->route('customer.dashboard');
         }
 
-        return view('auth.login');
+        return view('customer.auth.login');
     }
 
     public function login(AuthenticationRequest $request): JsonResponse|RedirectResponse
@@ -119,29 +126,33 @@ final class AuthenticationController
         } catch (AuthenticationFailedException|DeviceTrustException) {
             if ($request->expectsJson()) {
                 return response()->json([
-                    'message' => 'Authentication failed.',
+                    'message' => $customerOnly ? __('customer.auth_failed') : 'Authentication failed.',
                 ], 401);
             }
 
             return back()
                 ->withErrors([
-                    'email' => 'Authentication failed.',
+                    'email' => $customerOnly ? __('customer.auth_failed') : 'Authentication failed.',
                 ])
                 ->withInput($request->only('email'));
         }
 
         $user = Auth::user();
 
+        if ($customerOnly) {
+            URL::defaults(['locale' => null]);
+        }
+
         if ($user === null) {
             if ($request->expectsJson()) {
                 return response()->json([
-                    'message' => 'Authentication failed.',
+                    'message' => $customerOnly ? __('customer.auth_failed') : 'Authentication failed.',
                 ], 401);
             }
 
             return back()
                 ->withErrors([
-                    'email' => 'Authentication failed.',
+                    'email' => $customerOnly ? __('customer.auth_failed') : 'Authentication failed.',
                 ])
                 ->withInput($request->only('email'));
         }
@@ -180,6 +191,10 @@ final class AuthenticationController
             );
         }
 
+        if ($user->hasRole('delivery_carrier')) {
+            return $this->attachDeviceTrustCookie(redirect()->route('delivery.missions.index'), $request);
+        }
+
         if ($user->hasRole('super_admin_root')) {
             return $this->attachDeviceTrustCookie(redirect()->route('root.backoffice.dashboard'), $request);
         }
@@ -211,9 +226,9 @@ final class AuthenticationController
                 ], 401);
             }
 
-            return redirect()->route($request->routeIs('customer.logout')
-                ? 'customer.login'
-                : 'authentication.login');
+            return $request->routeIs('customer.logout')
+                ? redirect()->route('customer.login', ['locale' => 'fr'])
+                : redirect()->route('authentication.login');
         }
 
         abort_if(
@@ -256,9 +271,10 @@ final class AuthenticationController
             ], 200);
         }
 
-        return redirect()->route($user->hasRole('customer')
-            ? 'customer.login'
-            : 'authentication.login');
+        return redirect()->route(
+            $user->hasRole('customer') ? 'customer.login' : 'authentication.login',
+            $user->hasRole('customer') ? ['locale' => (in_array($user->locale, ['fr', 'ar', 'en'], true) ? $user->locale : 'fr')] : [],
+        );
     }
 
     /**

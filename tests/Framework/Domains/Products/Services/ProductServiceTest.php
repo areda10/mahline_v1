@@ -4,11 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Framework\Domains\Products\Services;
 
+use App\Domains\Audit\Models\AuditEvent;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Products\Models\Product;
+use App\Domains\Products\Models\ProductUnit;
+use App\Domains\Products\Models\ProductVariant;
 use App\Domains\Products\Repositories\ProductRepository;
 use App\Domains\Products\Services\ProductService;
+use App\Domains\Products\Services\ProductVariantService;
+use Database\Seeders\ProductUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 final class ProductServiceTest extends TestCase
@@ -17,10 +25,14 @@ final class ProductServiceTest extends TestCase
 
     private ProductService $service;
 
+    private string $unitId;
+
     protected function setUp(): void
     {
         parent::setUp();
 
+        $this->seed(ProductUnitSeeder::class);
+        $this->unitId = (string) ProductUnit::query()->where('code', 'kg')->value('id');
         $this->service = app(ProductService::class);
     }
 
@@ -30,16 +42,19 @@ final class ProductServiceTest extends TestCase
         $category = Category::factory()
             ->forCooperative($cooperative)
             ->create();
+        $actor = User::factory()->create();
 
         $product = $this->service->create(
             (string) $cooperative->getKey(),
             [
                 'name' => 'Miel naturel',
+                'unit_id' => $this->unitId,
                 'slug' => 'miel-naturel',
                 'description' => 'Miel produit au Maroc.',
                 'is_active' => true,
                 'category_ids' => [$category->getKey()],
             ],
+            $actor,
         );
 
         $this->assertSame(
@@ -51,8 +66,144 @@ final class ProductServiceTest extends TestCase
             'id' => $product->getKey(),
             'cooperative_id' => $cooperative->getKey(),
             'name' => 'Miel naturel',
+            'unit_id' => $this->unitId,
             'is_active' => true,
         ]);
+
+        self::assertSame((string) $actor->getKey(), $product->fresh()->created_by);
+        self::assertDatabaseHas('audit_events', [
+            'event_key' => 'product.created',
+            'subject_type' => Product::class,
+            'subject_id' => $product->getKey(),
+            'actor_id' => $actor->getKey(),
+        ]);
+        self::assertInstanceOf(AuditEvent::class, AuditEvent::query()
+            ->where('subject_id', $product->getKey())
+            ->firstOrFail());
+    }
+
+    public function test_it_creates_initial_variants_for_an_inactive_parent_product(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+
+        $product = $this->service->create((string) $cooperative->getKey(), [
+            'product_type' => 'variant',
+            'name' => 'Produit en préparation',
+            'is_active' => false,
+            'category_ids' => [],
+            'variants' => [[
+                'name' => 'Format 250 g',
+                'unit_id' => $this->unitId,
+                'price' => '15.00',
+                'is_active' => true,
+            ]],
+        ]);
+
+        $this->assertFalse($product->is_active);
+        $this->assertCount(1, $product->variants);
+        $this->assertSame('15.00', $product->variants->first()->price);
+    }
+
+    public function test_it_preserves_an_inactive_current_unit_when_updating_a_product(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $product = $this->service->create((string) $cooperative->getKey(), [
+            'name' => 'Produit avec unité conservée',
+            'unit_id' => $this->unitId,
+            'is_active' => true,
+        ]);
+        ProductUnit::query()->whereKey($this->unitId)->update(['is_active' => false]);
+
+        $updated = $this->service->update(
+            $product,
+            (string) $cooperative->getKey(),
+            ['name' => 'Produit renommé'],
+        );
+
+        $this->assertSame('Produit renommé', $updated->name);
+        $this->assertSame($this->unitId, (string) $updated->unit_id);
+    }
+
+    public function test_variant_product_remains_editable_after_all_variants_are_soft_deleted(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $product = $this->service->create((string) $cooperative->getKey(), [
+            'product_type' => 'variant',
+            'name' => 'Produit à variantes',
+            'is_active' => true,
+            'category_ids' => [],
+            'variants' => [[
+                'name' => 'Format initial',
+                'unit_id' => $this->unitId,
+                'price' => '12.00',
+            ]],
+        ]);
+        $variant = $product->variants->firstOrFail();
+        app(ProductVariantService::class)->delete($variant);
+
+        $updated = $this->service->update(
+            $product,
+            (string) $cooperative->getKey(),
+            ['name' => 'Produit à variantes modifié'],
+        );
+
+        $this->assertSame('variant', $updated->product_type);
+        $this->assertSame('Produit à variantes modifié', $updated->name);
+        $this->assertSame(0, $updated->variants->count());
+    }
+
+    public function test_checkout_does_not_fall_back_to_parent_price_for_a_variant(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $product = $this->service->create((string) $cooperative->getKey(), [
+            'product_type' => 'variant',
+            'name' => 'Produit sans prix parent',
+            'is_active' => true,
+            'category_ids' => [],
+            'variants' => [[
+                'name' => 'Format',
+                'unit_id' => $this->unitId,
+                'price' => '12.00',
+            ]],
+        ]);
+        $variant = $product->variants->firstOrFail();
+        Product::query()->whereKey($product->getKey())->update(['price' => '99.00']);
+        ProductVariant::query()->whereKey($variant->getKey())->update(['price' => null]);
+
+        $resolved = $this->service->resolveForCheckout(
+            (string) $product->getKey(),
+            (string) $variant->getKey(),
+        );
+
+        $this->assertNull($resolved?->effectivePrice);
+    }
+
+    public function test_it_accepts_piece_unit_for_a_simple_product(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $pieceUnit = ProductUnit::query()->where('code', 'u')->firstOrFail();
+
+        $product = $this->service->create(
+            (string) $cooperative->getKey(),
+            [
+                'name' => 'Produit vendu à la pièce',
+                'unit_id' => (string) $pieceUnit->getKey(),
+            ],
+        );
+
+        $this->assertSame('u', $product->unit->code);
+    }
+
+    public function test_it_rejects_product_creation_without_a_registered_unit(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+
+        $this->expectException(ValidationException::class);
+
+        $this->service->create(
+            (string) $cooperative->getKey(),
+            ['name' => 'Produit sans unité'],
+        );
     }
 
     public function test_it_does_not_return_another_cooperatives_product(): void
@@ -64,6 +215,7 @@ final class ProductServiceTest extends TestCase
             (string) $firstCooperative->getKey(),
             [
                 'name' => 'Miel naturel',
+                'unit_id' => $this->unitId,
                 'slug' => 'miel-naturel',
                 'is_active' => true,
             ],
@@ -98,6 +250,7 @@ final class ProductServiceTest extends TestCase
             (string) $cooperative->getKey(),
             [
                 'name' => 'Amlou traditionnel',
+                'unit_id' => $this->unitId,
                 'slug' => 'amlou-traditionnel',
                 'is_active' => true,
             ],
@@ -112,6 +265,28 @@ final class ProductServiceTest extends TestCase
         ]);
     }
 
+    public function test_restoring_product_without_an_active_category_keeps_it_inactive(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $product = $this->service->create((string) $cooperative->getKey(), [
+            'name' => 'Produit sans catégorie',
+            'unit_id' => $this->unitId,
+            'is_active' => true,
+            'category_ids' => [],
+        ]);
+
+        $this->assertFalse($product->is_active);
+        $this->service->delete($product);
+        $restored = $this->service->restore($product);
+
+        $this->assertTrue($restored);
+        $this->assertDatabaseHas('products', [
+            'id' => $product->getKey(),
+            'deleted_at' => null,
+            'is_active' => false,
+        ]);
+    }
+
     public function test_it_soft_deletes_a_product(): void
     {
         $cooperative = Cooperative::factory()->create();
@@ -120,6 +295,7 @@ final class ProductServiceTest extends TestCase
             (string) $cooperative->getKey(),
             [
                 'name' => 'Huile d'.'argan',
+                'unit_id' => $this->unitId,
                 'slug' => 'huile-argan',
                 'is_active' => true,
             ],
