@@ -98,6 +98,7 @@ final class ProductControllerTest extends TestCase
             'cooperative_id' => $this->cooperative->getKey(),
             'name' => 'Miel de montagne',
             'price' => '125.50',
+            'reference_value' => '1.000',
             'currency' => 'MAD',
             'slug' => 'miel-de-montagne',
             'is_active' => true,
