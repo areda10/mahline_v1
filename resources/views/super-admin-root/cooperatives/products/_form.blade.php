@@ -2,7 +2,7 @@
     $selectedType = old('product_type', $product->exists ? ($product->product_type ?? 'simple') : 'simple');
     $selectedCategories = collect(old('category_ids', $product->exists ? $product->categories->modelKeys() : []))->map(fn ($id) => (string) $id)->all();
     $selectedCatalogs = collect(old('catalog_ids', $product->exists ? $product->catalogs->modelKeys() : []))->map(fn ($id) => (string) $id)->all();
-    $variantRows = old('variants', [['name' => '', 'price' => '', 'unit_id' => '', 'sku' => '']]);
+    $variantRows = old('variants', [['name' => '', 'price' => '', 'unit_id' => '', 'reference_value' => '', 'sku' => '']]);
 @endphp
 
 @if(!$product->exists)
@@ -49,6 +49,12 @@
         </select>
         @error('unit_id') <div class="error">{{ $message }}</div> @enderror
     </div>
+    <div class="field">
+        <label for="reference_value">Valeur de référence *</label>
+        <input id="reference_value" name="reference_value" type="number" min="0.001" max="999999999" step="0.001" value="{{ old('reference_value', $product->reference_value) }}" required>
+        <small class="muted">kg, L et u : nombre entier. g et ml : jusqu’à 3 décimales. Cette valeur décrit un article, pas le stock.</small>
+        @error('reference_value') <div class="error">{{ $message }}</div> @enderror
+    </div>
     @endif
 </div>
 
@@ -75,6 +81,11 @@
                             <option value="{{ $unit->getKey() }}" @selected((string) ($variant['unit_id'] ?? '') === (string) $unit->getKey())>{{ $unit->label }}</option>
                         @endforeach
                     </select>
+                </div>
+                <div class="field">
+                    <label>Valeur de référence *</label>
+                    <input type="number" min="0.001" max="999999999" step="0.001" name="variants[{{ $index }}][reference_value]" value="{{ $variant['reference_value'] ?? '' }}" required>
+                    @error('variants.'.$index.'.reference_value') <div class="error">{{ $message }}</div> @enderror
                 </div>
                 <div class="field">
                     <label>SKU (facultatif)</label>
