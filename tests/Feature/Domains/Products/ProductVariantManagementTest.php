@@ -69,6 +69,7 @@ final class ProductVariantManagementTest extends TestCase
             'label' => 'Format 1 kg',
             'price' => '35.00',
             'unit_id' => $unit->getKey(),
+            'reference_value' => '1.000',
         ]);
     }
 
