@@ -67,7 +67,7 @@ if (! function_exists('mahline_quantity')) {
     function mahline_quantity(mixed $value, ?string $unit, ?string $locale = null): string
     {
         $unitCode = strtolower(trim((string) $unit));
-        $decimals = in_array($unitCode, ['kg', 'g', 'ml', 'l'], true) ? 3 : 0;
+        $decimals = in_array($unitCode, ['kg', 'l'], true) ? 3 : 0;
 
         return mahline_number($value, $decimals, $locale);
     }
