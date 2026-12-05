@@ -125,9 +125,12 @@ final class ProductService implements CheckoutCatalog
                     ]);
                 }
                 $unitId = null;
+                $referenceValue = null;
                 $parentPrice = null;
             } else {
                 $unitId = $this->validatedUnitId($attributes['unit_id'] ?? null);
+                $unitCode = (string) ProductUnit::query()->whereKey($unitId)->value('code');
+                $referenceValue = ProductReferenceValue::normalize($attributes['reference_value'] ?? null, $unitCode);
                 $parentPrice = $attributes['price'] ?? null;
             }
 
@@ -154,6 +157,7 @@ final class ProductService implements CheckoutCatalog
                 'price' => $parentPrice,
                 'currency' => 'MAD',
                 'unit_id' => $unitId,
+                'reference_value' => $referenceValue,
                 'is_active' => (bool) ($attributes['is_active'] ?? true),
             ]);
 
@@ -289,6 +293,13 @@ final class ProductService implements CheckoutCatalog
 
             if (! $hasVariants) {
                 $changes['unit_id'] = $unitId;
+                if (array_key_exists('reference_value', $attributes) || $unitId !== $product->unit_id) {
+                    $unitCode = (string) ProductUnit::query()->whereKey($unitId)->value('code');
+                    $changes['reference_value'] = ProductReferenceValue::normalize(
+                        $attributes['reference_value'] ?? null,
+                        $unitCode,
+                    );
+                }
             }
 
             if (array_key_exists('name', $attributes)) {
@@ -638,6 +649,7 @@ final class ProductService implements CheckoutCatalog
             'price' => $product->price,
             'currency' => $product->currency,
             'unit_id' => $product->unit_id,
+            'reference_value' => $product->reference_value,
             'is_active' => (bool) $product->is_active,
             'category_ids' => $product->categories()->orderBy('categories.id')->pluck('categories.id')->map(fn ($id): string => (string) $id)->all(),
             'catalog_ids' => $product->catalogs()->orderBy('catalogs.id')->pluck('catalogs.id')->map(fn ($id): string => (string) $id)->all(),
