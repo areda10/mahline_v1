@@ -78,7 +78,7 @@ final class ProductControllerTest extends TestCase
         $root = $this->actor(['cooperatives.view', 'products.create']);
         $cooperative = Cooperative::factory()->active()->create();
         $category = Category::factory()->forCooperative($cooperative)->create();
-        $unitId = (string) ProductUnit::query()->where('code', 'u')->value('id');
+        $unitId = (string) ProductUnit::query()->where('code', 'g')->value('id');
 
         $this->actingAs($root)
             ->post(route('root.backoffice.cooperatives.products.store', [
@@ -89,8 +89,8 @@ final class ProductControllerTest extends TestCase
                 'description' => 'Miel de la coopérative',
                 'category_ids' => [$category->getKey()],
                 'variants' => [
-                    ['name' => 'Pot 250 g', 'price' => '45.00', 'unit_id' => $unitId, 'sku' => 'MIEL-250'],
-                    ['name' => 'Pot 500 g', 'price' => '80.00', 'unit_id' => $unitId, 'sku' => 'MIEL-500'],
+                    ['name' => 'Pot 250 g', 'price' => '45.00', 'unit_id' => $unitId, 'reference_value' => '250', 'sku' => 'MIEL-250'],
+                    ['name' => 'Pot 500 g', 'price' => '80.00', 'unit_id' => $unitId, 'reference_value' => '500', 'sku' => 'MIEL-500'],
                 ],
                 'is_active' => '1',
             ])
