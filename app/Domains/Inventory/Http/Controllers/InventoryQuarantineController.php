@@ -28,7 +28,7 @@ final class InventoryQuarantineController
         $data = $request->validate([
             'stockable_type' => ['required', 'in:product,variant'],
             'stockable_id' => ['required', 'ulid'],
-            'quantity' => ['required', 'string', 'regex:/^\d{1,12}(?:\.\d{1,3})?$/'],
+            'quantity' => ['required', 'string', 'regex:/^\d{1,12}$/'],
             'source_type' => ['required', 'string', 'max:60'],
             'source_id' => ['required', 'ulid'],
             'reason' => ['required', 'string', 'max:500'],
@@ -72,7 +72,7 @@ final class InventoryQuarantineController
     public function authorizeSale(Request $request, string $quarantineId, InventoryQuarantineManager $quarantines): JsonResponse
     {
         $data = $request->validate([
-            'quantity' => ['required', 'string', 'regex:/^\d{1,12}(?:\.\d{1,3})?$/'],
+            'quantity' => ['required', 'string', 'regex:/^\d{1,12}$/'],
             'reason' => ['required', 'string', 'max:500'],
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
