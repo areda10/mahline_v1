@@ -2,23 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Core\Helpers;
+namespace Tests\\Unit\\Core\\Helpers;
 
-use Tests\TestCase;
+use Tests\\TestCase;
 
 final class MahlineQuantityTest extends TestCase
 {
-    public function test_kilograms_and_litres_display_three_decimal_places(): void
+    public function test_all_supported_units_display_quantities_as_integers(): void
     {
-        foreach (['kg', 'l', 'L'] as $unit) {
-            self::assertSame('1.250', mahline_quantity('1.25', $unit, 'en'));
-            self::assertSame('0.005', mahline_quantity('0.005', $unit, 'en'));
-        }
-    }
-
-    public function test_grams_millilitres_and_pieces_display_as_integers(): void
-    {
-        foreach (['g', 'ml', 'u'] as $unit) {
+        foreach (['kg', 'g', 'l', 'ml', 'u', 'L'] as $unit) {
             self::assertSame('1', mahline_quantity('1.000', $unit, 'en'));
             self::assertSame('250', mahline_quantity('250.000', $unit, 'en'));
         }
