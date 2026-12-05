@@ -66,7 +66,8 @@ final class StorefrontLocaleRoutingTest extends TestCase
                 $this->get('/'.$locale.$page)
                     ->assertOk()
                     ->assertDontSee('view=', false)
-                    ->assertDontSee('data=', false);
+                    ->assertDontSee('data=', false)
+                    ->assertDontSee('data%5B', false);
             }
         }
     }
