@@ -60,7 +60,7 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
             $this->aggregation->refresh($order, $root, 'Livraison confirmée par Root après confirmation du transporteur.');
             if ($order->customer !== null) {
                 $customer = $order->customer;
-                DB::afterCommit(static function () use ($customer, $order): void {
+                DB::afterCommit(static function () use ($customer, $order, $locked): void {
                     $customer->notify(new CustomerOrderLifecycleNotification(
                         $order,
                         'order.delivered',
@@ -113,7 +113,7 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
                 $message = $to === CooperativeOrderStatus::SHIPPED
                     ? 'Le transporteur a récupéré votre sous-commande.'
                     : 'Le transporteur a confirmé la remise de votre sous-commande.';
-                DB::afterCommit(static function () use ($customer, $order, $event, $title, $message): void {
+                DB::afterCommit(static function () use ($customer, $order, $event, $title, $message, $locked): void {
                     $customer->notify(new CustomerOrderLifecycleNotification($order, $event, $title, $message, $locked));
                 });
             }
