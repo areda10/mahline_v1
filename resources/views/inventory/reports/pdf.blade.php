@@ -39,12 +39,12 @@
                     <td>{{ $stock['unit_code'] }}</td>
                     <td>{{ $stock['status'] }}</td>
                     @unless($simplified)
-                        <td>{{ mahline_quantity($stock['quantity_on_hand'], 'u') }}</td>
-                        <td>{{ mahline_quantity($stock['quantity_reserved'], 'u') }}</td>
-                        <td>{{ mahline_quantity($stock['quantity_quarantined'], 'u') }}</td>
-                        <td>{{ mahline_quantity($stock['quantity_quarantine_authorized'], 'u') }}</td>
-                        <td>{{ mahline_quantity($stock['available_quantity'], 'u') }}</td>
-                        <td>{{ mahline_quantity($stock['low_stock_threshold'], 'u') }}</td>
+                        <td>{{ mahline_quantity($stock['quantity_on_hand'], $stock['unit_code']) }}</td>
+                        <td>{{ mahline_quantity($stock['quantity_reserved'], $stock['unit_code']) }}</td>
+                        <td>{{ mahline_quantity($stock['quantity_quarantined'], $stock['unit_code']) }}</td>
+                        <td>{{ mahline_quantity($stock['quantity_quarantine_authorized'], $stock['unit_code']) }}</td>
+                        <td>{{ mahline_quantity($stock['available_quantity'], $stock['unit_code']) }}</td>
+                        <td>{{ mahline_quantity($stock['low_stock_threshold'], $stock['unit_code']) }}</td>
                     @endunless
                 </tr>
             @empty
@@ -62,7 +62,7 @@
                     <tr>
                         <td>{{ $movement->occurred_at?->format('d/m/Y H:i') }}</td>
                         <td>{{ $movement->movement_type }}</td>
-                        <td>{{ mahline_quantity($movement->quantity_delta, 'u') }} {{ $movement->unit_code }}</td>
+                        <td>{{ mahline_quantity($movement->quantity_delta, $movement->unit_code) }} {{ $movement->unit_code }}</td>
                         <td>{{ $movement->reason }}</td>
                         <td>{{ $movement->stockable_name ?? 'Produit indisponible' }}</td>
                         <td>{{ $movement->actor_id }}</td>
