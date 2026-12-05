@@ -343,7 +343,7 @@
             <nav class="role-menu" aria-label="{{ __('navigation.user_navigation') }}"><a class="role-menu-home" href="{{ route('user.dashboard') }}">{{ __('navigation.dashboard') }}</a><details class="role-menu-group"><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.preparation_orders') }}</a><a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.stock') }}</a></div></details><details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">Profil</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a></div></details></nav>
         @endif
     @endif
-    @if(isset($cooperative) && auth()->user()?->hasAnyRole(['super_admin','cooperative_admin']))
+    @if(isset($cooperative) && auth()->user()?->hasRole('super_admin'))
         <div class="muted" style="color:#d9e9e2;margin-top:8px">{{ __('navigation.active_cooperative') }} : {{ $cooperative->name }}</div>
         <nav class="role-menu" aria-label="{{ __('navigation.cooperative_catalogue_navigation') }}">
             <details class="role-menu-group"><summary>{{ __('navigation.catalogue') }}</summary><div class="role-menu-dropdown">
