@@ -22,8 +22,8 @@ final class RouteRegistryIntegrityTest extends TestCase
         foreach (RouteFacade::getRoutes() as $route) {
             self::assertInstanceOf(Route::class, $route);
 
-            $controllerClass = $route->getControllerClass();
-            if ($controllerClass === null || $controllerClass === RedirectController::class) {
+            $controllerClass = $this->controllerClassForInspection($route);
+            if ($controllerClass === null) {
                 continue;
             }
 
@@ -48,8 +48,8 @@ final class RouteRegistryIntegrityTest extends TestCase
     public function test_controller_route_arguments_match_uri_parameter_names_and_order(): void
     {
         foreach (RouteFacade::getRoutes() as $route) {
-            $controllerClass = $route->getControllerClass();
-            if ($controllerClass === null || $controllerClass === RedirectController::class) {
+            $controllerClass = $this->controllerClassForInspection($route);
+            if ($controllerClass === null) {
                 continue;
             }
 
@@ -105,6 +105,27 @@ final class RouteRegistryIntegrityTest extends TestCase
                 );
             }
         }
+    }
+
+    /**
+     * Returns an application controller class, excluding framework redirect actions.
+     *
+     * Laravel may expose controller names with a leading namespace separator.
+     * Normalize that representation before comparing or reflecting on the class.
+     */
+    private function controllerClassForInspection(Route $route): ?string
+    {
+        $controllerClass = $route->getControllerClass();
+
+        if ($controllerClass === null) {
+            return null;
+        }
+
+        $controllerClass = ltrim($controllerClass, '\\\\');
+
+        return $controllerClass === RedirectController::class
+            ? null
+            : $controllerClass;
     }
 
     public function test_registered_named_routes_do_not_have_duplicate_names(): void
