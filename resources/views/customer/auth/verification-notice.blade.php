@@ -12,5 +12,5 @@
 @if(session('error'))<p class="error" role="alert">{{ session('error') }}</p>@endif
 @if($errors->any())<p class="error" role="alert">{{ $errors->first() }}</p>@endif
 <p>{{ __('customer.verify_intro') }}</p>
-<form method="POST" action="{{ route('customer.verification.resend') }}">@csrf<label for="email">{{ __('customer.verification_email') }}</label><input id="email" type="email" name="email" value="{{ old('email') }}" maxlength="254" autocomplete="email" required dir="ltr"><button type="submit">{{ __('customer.resend') }}</button></form>
-<p><a href="{{ route('customer.login') }}">{{ __('customer.back_login') }}</a></p></main></body></html>
+<form method="POST" action="{{ route('customer.verification.resend', ['locale' => app()->getLocale()]) }}">@csrf<label for="email">{{ __('customer.verification_email') }}</label><input id="email" type="email" name="email" value="{{ old('email') }}" maxlength="254" autocomplete="email" required dir="ltr"><button type="submit">{{ __('customer.resend') }}</button></form>
+<p><a href="{{ route('customer.login', ['locale' => app()->getLocale()]) }}">{{ __('customer.back_login') }}</a></p></main></body></html>
