@@ -26,6 +26,7 @@ return [
     'customer_order' => 'Customer order',
     'customer' => 'Customer',
     'cooperative' => 'Cooperative',
+    'status_column' => 'Status',
     'status' => ['awaiting_pickup' => 'To process', 'picking' => 'Out for delivery', 'delivered' => 'Delivered'],
     'cod_collected' => 'COD collected',
     'cod_to_collect' => 'COD to collect',
