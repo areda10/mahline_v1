@@ -160,7 +160,7 @@ final class CooperativeOrderControllerTest extends TestCase
         $this->actingAs($root)
             ->get(route('root.backoffice.dashboard.orders'))
             ->assertOk()
-            ->assertSee('Commandes par coopérative')
+            ->assertSee('Commandes et sous-commandes par coopérative')
             ->assertSee('Coopérative Atlas')
             ->assertSee('Les 10 articles les plus commandés')
             ->assertSee($productName)
@@ -181,7 +181,7 @@ final class CooperativeOrderControllerTest extends TestCase
         $this->actingAs($root)
             ->get(route('root.backoffice.dashboard.orders'))
             ->assertOk()
-            ->assertSee('Commandes en attente de confirmation')
+            ->assertSee('En attente coopérative')
             ->assertSee($suborder->reference)
             ->assertSee($order->reference)
             ->assertSee('Client Test')
@@ -337,7 +337,7 @@ final class CooperativeOrderControllerTest extends TestCase
         $this->actingAs($employee)
             ->get(route('backoffice.orders.cooperative.index'))
             ->assertOk()
-            ->assertSee('Commandes à préparer')
+            ->assertSee('Commandes à traiter')
             ->assertSee(route('backoffice.orders.cooperative.show', $suborder), false);
 
         $this->actingAs($employee)
@@ -407,7 +407,7 @@ final class CooperativeOrderControllerTest extends TestCase
             $this->actingAs($actor)
                 ->get(route('backoffice.orders.cooperative.index'))
                 ->assertOk()
-                ->assertSee('Commandes à préparer')
+                ->assertSee('Commandes à traiter')
                 ->assertSee($suborder->reference);
 
             $this->actingAs($actor)
