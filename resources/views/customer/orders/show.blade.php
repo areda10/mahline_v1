@@ -71,7 +71,7 @@
                         @if (!empty($item->product_snapshot['variant_label']))
                             <div class="muted">{{ $item->product_snapshot['variant_label'] }}</div>
                         @endif
-                        <div class="muted">{{ mahline_number($item->quantity) }} × {{ !empty($item->product_snapshot['reference_value']) ? rtrim(rtrim(number_format((float) $item->product_snapshot['reference_value'], 3, '.', ' '), '0'), '.') : '' }} {{ $item->unit }}</div>
+                        <div class="muted">{{ mahline_quantity($item->quantity, $item->unit) }} × {{ !empty($item->product_snapshot['reference_value']) ? mahline_quantity($item->product_snapshot['reference_value'], $item->unit) : '' }} {{ $item->unit }}</div>
                         <div class="muted">{{ __('customer.state') }} : {{ $statusLabels[$item->status->value] ?? $item->status->value }}</div>
                     </div>
                     <strong>{{ mahline_money($item->line_total, $order->currency) }}</strong>
