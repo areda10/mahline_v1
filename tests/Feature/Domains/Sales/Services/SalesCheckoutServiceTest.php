@@ -48,7 +48,7 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.000', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
 
         $cooperative->forceFill([
             'marketplace_published_at' => null,
@@ -79,8 +79,8 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $availableProduct->getKey(), null, '1.000', 1);
-        $manager->addItem((string) $cart->getKey(), (string) $unavailableProduct->getKey(), null, '1.000', 2);
+        $manager->addItem((string) $cart->getKey(), (string) $availableProduct->getKey(), null, '1', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $unavailableProduct->getKey(), null, '1', 2);
 
         $response = app(SalesCheckoutService::class)->confirm(
             (string) $customer->getKey(),
@@ -139,8 +139,8 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $availableProduct->getKey(), null, '1.000', 1);
-        $manager->addItem((string) $cart->getKey(), (string) $newlyUnavailableProduct->getKey(), null, '1.000', 2);
+        $manager->addItem((string) $cart->getKey(), (string) $availableProduct->getKey(), null, '1', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $newlyUnavailableProduct->getKey(), null, '1', 2);
 
         $response = app(SalesCheckoutService::class)->confirm(
             (string) $customer->getKey(),
@@ -180,7 +180,7 @@ final class SalesCheckoutServiceTest extends TestCase
         [, $product] = $this->productWithStock('5.000');
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.000', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
 
         $checkout = app(SalesCheckoutService::class);
         $key = 'sales-checkout-context-key-001';
@@ -212,7 +212,7 @@ final class SalesCheckoutServiceTest extends TestCase
         [, $product] = $this->productWithStock('3.000');
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.000', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
@@ -230,8 +230,8 @@ final class SalesCheckoutServiceTest extends TestCase
         [$unavailableCooperative, $unavailableProduct] = $this->productWithStock('0.000');
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $availableProduct->getKey(), null, '1.000', 1);
-        $manager->addItem((string) $cart->getKey(), (string) $unavailableProduct->getKey(), null, '1.000', 2);
+        $manager->addItem((string) $cart->getKey(), (string) $availableProduct->getKey(), null, '1', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $unavailableProduct->getKey(), null, '1', 2);
 
         $response = $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
@@ -266,8 +266,8 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $availableProduct->getKey(), null, '1.000', 1);
-        $manager->addItem((string) $cart->getKey(), (string) $unavailableProduct->getKey(), null, '1.000', 2);
+        $manager->addItem((string) $cart->getKey(), (string) $availableProduct->getKey(), null, '1', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $unavailableProduct->getKey(), null, '1', 2);
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
@@ -287,7 +287,7 @@ final class SalesCheckoutServiceTest extends TestCase
         [, $product] = $this->productWithStock('5.000');
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.000', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
@@ -320,7 +320,7 @@ final class SalesCheckoutServiceTest extends TestCase
         [, $product] = $this->productWithStock('5.000');
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.000', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
@@ -372,8 +372,8 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.000', 1);
-        $manager->addItem((string) $cart->getKey(), (string) $variantProduct->getKey(), (string) $variant->getKey(), '1.000', 2);
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $variantProduct->getKey(), (string) $variant->getKey(), '1', 2);
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
@@ -402,7 +402,7 @@ final class SalesCheckoutServiceTest extends TestCase
         [, $product] = $this->productWithStock('5.000');
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.000', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
 
         $this->mock(OrderCheckoutCreator::class, function ($mock): void {
             $mock->shouldReceive('create')
@@ -438,7 +438,7 @@ final class SalesCheckoutServiceTest extends TestCase
         [, $product] = $this->productWithStock('5.000');
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.000', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
 
         $this->mock(OrderCheckoutCreator::class, function ($mock): void {
             $mock->shouldReceive('create')
@@ -479,8 +479,8 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $availableProduct->getKey(), null, '1.000', 1);
-        $manager->addItem((string) $cart->getKey(), (string) $inactiveProduct->getKey(), null, '1.000', 2);
+        $manager->addItem((string) $cart->getKey(), (string) $availableProduct->getKey(), null, '1', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $inactiveProduct->getKey(), null, '1', 2);
 
         $inactiveCooperative->forceFill(['status' => CooperativeStatus::INACTIVE])->save();
 
@@ -517,7 +517,7 @@ final class SalesCheckoutServiceTest extends TestCase
 
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.000', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
 
         try {
             app(SalesCheckoutService::class)->confirm(
