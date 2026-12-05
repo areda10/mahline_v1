@@ -3,7 +3,7 @@
 - **Date :** 5 décembre 2026
 - **Branche :** `feature/Marketplace`
 - **Révision de départ :** `99671e3fa327789453bcf8bd7672047ac808a064`
-- **Révision après correctifs :** `0bae0dd68af6117a61ec74e1b34d4207ef78e203`
+- **Révision après correctifs et synchronisation documentaire :** `${head}`
 - **Inventaire :** 122 vues Blade, 232 fichiers de tests, 49 migrations et 1 122 fichiers suivis dans l'arbre observé.
 - **Nature de l'audit :** revue statique du code source et cohérence inter-écrans. Aucun navigateur, serveur Laragon, base MySQL locale, PHPUnit ou Pint n'a été exécuté dans l'environnement de l'utilisateur.
 
@@ -59,7 +59,7 @@
 - Seul le rôle `customer` conserve le parcours d'achat.
 - Les routes de prolongation de session sont isolées par rôle et la méthode métier continue de vérifier la session courante et son propriétaire.
 - Les règles d'autorisation, CSRF, throttling, politiques et périmètres coopératifs ne sont pas désactivés ni assouplis.
-- Aucun changement n'est envoyé vers `main`.
+- Aucun changement n'est envoyé vers `main`. La révision de référence du rapport est mise à jour après synchronisation documentaire.
 
 ## 4. Tests à exécuter dans Laragon
 
