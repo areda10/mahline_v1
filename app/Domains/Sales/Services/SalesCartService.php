@@ -228,6 +228,8 @@ final class SalesCartService implements SalesCartManager
             $snapshot = $this->productSnapshot($product);
             $quantityMilli = $this->quantityToMilli($quantity, $product->unitCode);
 
+            $quantityMilli = $this->quantityToMilli($quantity, $product->unitCode);
+
             $commercialFingerprint = $this->commercialFingerprint($product);
             $snapshot['commercial_fingerprint'] = $commercialFingerprint;
 
@@ -332,7 +334,7 @@ final class SalesCartService implements SalesCartManager
         string|int|float $quantity,
         int $expectedVersion,
     ): SalesCartItem {
-        return DB::transaction(function () use ($cartId, $productId, $variantId, $expectedVersion): SalesCartItem {
+        return DB::transaction(function () use ($cartId, $productId, $variantId, $quantity, $expectedVersion): SalesCartItem {
             $cart = $this->lockCart($cartId);
             $this->assertVersion($cart, $expectedVersion);
 
