@@ -77,6 +77,8 @@ final class SalesCheckoutService
             ]);
         }
 
+        $this->assertIntegerCartQuantities($items);
+
         $cooperativeIds = $availability['available_cooperative_ids'];
         $excludedCooperativeIds = $availability['stock_unavailable_cooperative_ids'];
 
@@ -245,6 +247,8 @@ final class SalesCheckoutService
                     'cart' => ['Le panier ne contient aucun article commandable.'],
                 ]);
             }
+
+            $this->assertIntegerCartQuantities($items);
 
             $availability = $this->availability($items);
             $excludedIds = $availability['stock_unavailable_cooperative_ids'];
@@ -486,4 +490,20 @@ final class SalesCheckoutService
             ),
         ];
     }
+    /**
+     * Reject legacy fractional cart lines before preview totals or order creation.
+     * Persisted DECIMAL values ending in .000 remain valid integer quantities.
+     */
+    private function assertIntegerCartQuantities(iterable $items): void
+    {
+        foreach ($items as $item) {
+            $quantity = (string) $item->quantity;
+            if (! preg_match('/^(?:[1-9]|[1-9][0-9]|100)(?:\\.000)?$/', $quantity)) {
+                throw ValidationException::withMessages([
+                    'quantity' => ['Le panier contient une quantité non entière. Corrigez cette ligne avec une quantité entière avant de poursuivre.'],
+                ]);
+            }
+        }
+    }
+
 }
