@@ -74,6 +74,10 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->get(route('backoffice.dashboard'))
             ->assertOk()
             ->assertViewIs('cooperative-admin.dashboard')
+            ->assertSee('cooperative-admin-theme', false)
+            ->assertSee(route('backoffice.cooperatives.index'))
+            ->assertSee(route('backoffice.inventory.index'))
+            ->assertSee(route('backoffice.orders.cooperative.index'))
             ->assertDontSee(route('backoffice.users.index'))
             ->assertDontSee('Consulter les utilisateurs');
     }
