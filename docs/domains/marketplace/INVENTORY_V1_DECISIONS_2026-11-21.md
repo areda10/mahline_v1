@@ -12,7 +12,7 @@
 2. Un stock V1 par coopérative et par produit simple ou variante ; un produit avec variantes porte son stock sur chaque variante, jamais simultanément sur le parent.
 3. Aucun entrepôt/emplacement multiple en V1 ; évolution multi-emplacements reportée à V2.
 4. Aucun transfert de stock entre coopératives en V1 ; évolution reportée à V2.
-5. Unités canoniques : `kg`, `g`, `l`, `ml`, `u`. Poids/volumes : trois décimales maximum ; unité : entier. Aucune conversion automatique d'unités incompatibles.
+5. Unités canoniques : `kg`, `g`, `l`, `ml`, `u`. Toutes les valeurs de référence et toutes les quantités de stock/mouvement sont des entiers positifs ou nuls selon l'opération, pour les cinq unités. Aucune fraction ni conversion automatique d'unités incompatibles n'est acceptée.
 6. Aucun stock négatif. Les mutations sont atomiques et verrouillent le solde concerné.
 7. Les mouvements sont permanents, append-only et non supprimables. Toute correction passe par un mouvement compensatoire.
 8. Les ajustements manuels sont immédiats, motivés et historisés avec quantités avant/après, auteur, coopérative et horodatage.
