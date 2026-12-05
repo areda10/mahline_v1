@@ -111,7 +111,6 @@ final class ProductControllerTest extends TestCase
         ]);
     }
 
-
     public function test_gram_product_accepts_a_decimal_reference_value(): void
     {
         $gramUnitId = (string) ProductUnit::query()->where('code', 'g')->value('id');

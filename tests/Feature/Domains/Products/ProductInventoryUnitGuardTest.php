@@ -80,7 +80,6 @@ final class ProductInventoryUnitGuardTest extends TestCase
         }
     }
 
-
     public function test_product_reference_value_cannot_change_after_inventory_stock_is_initialized(): void
     {
         $cooperative = Cooperative::factory()->create();
@@ -141,7 +140,6 @@ final class ProductInventoryUnitGuardTest extends TestCase
             $this->assertArrayHasKey('reference_value', $exception->errors());
         }
     }
-
 
     public function test_inventory_catalog_exposes_reference_values_for_products_and_variants(): void
     {
