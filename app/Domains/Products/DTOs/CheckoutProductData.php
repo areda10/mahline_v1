@@ -28,5 +28,6 @@ final readonly class CheckoutProductData
         public bool $variantIsDeleted = false,
         public ?array $variantAttributes = null,
         public ?string $productDescription = null,
+        public ?string $referenceValue = null,
     ) {}
 }
