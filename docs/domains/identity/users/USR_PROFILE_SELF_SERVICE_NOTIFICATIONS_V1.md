@@ -47,8 +47,10 @@ Corrections de ce lot :
 | Modifier les informations personnelles | backoffice.profile.update | UserProfileController@update | UserProfileService + Audit | UserPolicy::updateOwnProfile |
 | Ajouter/remplacer la photo | backoffice.profile.photo.store | UserProfileController@storePhoto | Media / MediaService | propriétaire + MediaPolicy |
 | Supprimer la photo | backoffice.profile.photo.destroy | UserProfileController@deletePhoto | Media / MediaService | propriétaire + MediaPolicy |
-| Modifier l'adresse | backoffice.profile.address.update | PersonalAddressController@update | Localization / AddressService | AddressPolicy::updateUserAddress |
+| Afficher l'adresse personnelle | backoffice.profile.address.edit | PersonalAddressController@edit | Localization / AddressService | session active + rôle autorisé ; propriétaire connecté |
+| Modifier l'adresse | backoffice.profile.address.update | PersonalAddressController@update | Localization / AddressService | AddressPolicy::updateUserAddress via UserAddressOwnerGateway |
 | Ouvrir les notifications | notifications.index | NotificationCenterController@index | Notifications | authentification + rôle + notifications du compte |
+| Ouvrir une notification | notifications.open | NotificationCenterController@open | Notifications | relation notifications du compte |
 | Marquer une notification lue | notifications.read | NotificationCenterController@markRead | Notifications | relation notifications du compte |
 | Tout marquer comme lu | notifications.read-all | NotificationCenterController@markAllRead | Notifications | relation unreadNotifications du compte |
 
@@ -101,3 +103,22 @@ Les tests n'ont pas été exécutés par ce changement distant. La fonctionnalit
 - Vérifier localement PHP GD/WebP, requis par le traitement d'images Media déjà en place.
 - Vérifier le rendu de la cloche et du menu sur desktop et mobile.
 - Vérifier que les producteurs de notifications des domaines métier couvrent les événements attendus pour cooperative_admin et user ; ce lot garantit l'accès et la confidentialité du centre, pas l'ajout de notifications métier non spécifiées.
+
+## 8. Audit complémentaire des liaisons et correction d'interface
+
+Audit du 5 décembre 2026 sur `feature/Marketplace` :
+- `UserProfileController` est relié à `UserPolicy`, enregistrée par `AuthorizationServiceProvider` dans `bootstrap/providers.php`. Les abilities `viewOwnProfile` et `updateOwnProfile` exigent que l'acteur soit exactement le propriétaire, actif/autorisé, et de rôle `cooperative_admin` ou `user`.
+- `PersonalAddressController` délègue la modification à `AddressService`. Le gateway Identity appelle `AddressPolicy::updateUserAddress` ; le service ne fait donc pas confiance au seul middleware de route pour choisir le propriétaire.
+- Les routes de profil personnel sont limitées à `cooperative_admin,user`. Les routes d'adresse sont également utilisées dans les espaces back-office/root ; l'autorisation métier reste appliquée par le gateway.
+- La cloche charge uniquement les notifications liées à `auth()->user()`. Le contrôleur liste, ouvre et marque comme lues via les relations `notifications()` et `unreadNotifications()`, ce qui maintient l'isolation par propriétaire.
+- Défaut d'interface corrigé : l'écran autonome `backoffice.profile.address.edit` utilisait le layout admin même pour le rôle `user`. Il sélectionne désormais `layouts.user` pour ce rôle. Un test de régression vérifie ce layout.
+
+Fichiers modifiés :
+- `app/Domains/Identity/Users/Http/Controllers/PersonalAddressController.php`
+- `tests/Feature/Domains/Identity/Users/PersonalAddressControllerTest.php`
+
+Commit(s) :
+- `6d9a9b48b03c8c578b45e35fa734998a8e7afb3d`
+- `bd602f6c14655820469f64981d625039866966b3`
+
+Cette correction distante n'a pas été exécutée dans l'environnement Laragon. Exécuter le test de régression et les tests ciblés de profil/adresse/notifications avant de considérer ce lot validé.
