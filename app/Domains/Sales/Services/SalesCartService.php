@@ -542,7 +542,7 @@ final class SalesCartService implements SalesCartManager
     {
         $value = trim((string) $quantity);
         $unitCode = strtolower(trim($unitCode));
-        $isDiscrete = $unitCode === 'u';
+        $isDiscrete = in_array($unitCode, ['g', 'ml', 'u'], true);
 
         if (! in_array($unitCode, ['kg', 'g', 'l', 'ml', 'u'], true)
             || ! preg_match($isDiscrete
