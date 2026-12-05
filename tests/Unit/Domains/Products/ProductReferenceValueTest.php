@@ -8,7 +8,7 @@ use App\Domains\Products\Services\ProductReferenceValue;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\TestCase;
 
-final class ProductReferenceValueTest extends TestCase
+final class ProductReferenceValueTest extends \\Tests\\TestCase
 {
     public function test_gram_and_millilitre_reference_values_accept_up_to_three_decimals(): void
     {
