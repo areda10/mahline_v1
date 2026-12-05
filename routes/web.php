@@ -395,6 +395,10 @@ Route::prefix('customer/profile')
             ->name('email.change');
     });
 
+Route::post('/customer/security/sessions/extend', [AuthenticationSessionController::class, 'extend'])
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:customer', EnsureCustomerAccount::class])
+    ->name('customer.security.sessions.extend');
+
 Route::get('/user/invitation/accept', [UserInvitationController::class, 'show'])
     ->middleware('throttle:10,1')
     ->name('user-invitations.show');
@@ -1064,6 +1068,8 @@ Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:deliv
     ->prefix('delivery')
     ->name('delivery.')
     ->group(function (): void {
+        Route::post('/security/sessions/extend', [AuthenticationSessionController::class, 'extend'])
+            ->name('security.sessions.extend');
         Route::get('/missions', [DeliveryMissionController::class, 'index'])->name('missions.index');
         Route::get('/missions/{missionId}', [DeliveryMissionController::class, 'show'])->whereUlid('missionId')->name('missions.show');
         Route::post('/missions/{missionId}/picking', [DeliveryMissionController::class, 'picking'])
