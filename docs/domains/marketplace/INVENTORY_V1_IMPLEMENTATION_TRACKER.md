@@ -12,7 +12,7 @@
 
 | Domaine fonctionnel | Implémentation présente | Vérification restante |
 |---|---|---|
-| Solde par coopérative + produit/variante | Modèle, migration, unités et quantités à trois décimales | Tests d'invariants et de concurrence sur MySQL |
+| Solde par coopérative + produit/variante | Modèle et migration existants ; validation métier entière pour `kg`, `g`, `l`, `ml`, `u` à aligner et tester | Tests d'invariants et de concurrence sur MySQL |
 | Mouvements | Grand livre avant/après, acteurs, motifs, références, modèle protégé contre UPDATE/DELETE | Tests d'immutabilité et de cohérence |
 | Entrées et ajustements | Initialisation, réception, ajustement motivé, verrou de ligne | Tests rôles, unités, idempotence et refus de stock négatif |
 | Checkout / Orders | Preview sans réservation ; réservation atomique et persistante à la confirmation coopérative ; consommation lors de l'exécution ; libération en cas d'annulation de sécurité | Tests end-to-end Orders + Inventory, concurrence, rollback multi-coop, non-expiration après confirmation |
