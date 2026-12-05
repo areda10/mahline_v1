@@ -20,7 +20,7 @@
         </select>
         <button class="button button-secondary button-small" type="submit">Filtrer</button>
         @if(request()->filled('status'))
-            <a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.index') }}">Réinitialiser</a>
+            <a class="button button-secondary button-small" href="{{ route('backoffice.cooperatives.index') }}">Réinitialiser</a>
         @endif
     </form>
 
