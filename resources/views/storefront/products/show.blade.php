@@ -78,10 +78,10 @@
             <div style="width:130px">
                 <label class="shop-label" for="product-quantity">{{ __('storefront.quantity') }}</label>
                 <input class="shop-input" id="product-quantity" type="number"
-                       min="{{ in_array($product->unit?->code, ['kg', 'l'], true) ? '0.001' : '1' }}"
+                       min="1"
                        max="100"
-                       step="{{ in_array($product->unit?->code, ['kg', 'g', 'ml', 'l'], true) ? '0.001' : '1' }}"
-                       value="{{ in_array($product->unit?->code, ['kg', 'g', 'ml', 'l'], true) ? '1.000' : '1' }}" required>
+                       step="1"
+                       value="1" required>
             </div>
             @auth
                 @if (auth()->user()->hasRole('customer'))
