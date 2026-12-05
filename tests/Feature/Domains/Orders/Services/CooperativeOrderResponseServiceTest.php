@@ -104,32 +104,36 @@ final class CooperativeOrderResponseServiceTest extends TestCase
         Notification::fake();
 
         $customer = $this->userWithRole('customer');
-        $cooperative = Cooperative::factory()->active()->create();
-        $product = Product::factory()->forCooperative($cooperative)->create([
-            'price' => '35.00',
-            'currency' => 'MAD',
-            'unit_id' => ProductUnit::query()->where('code', 'u')->value('id'),
-        ]);
-        $this->stockFor($cooperative, $product);
-        $order = app(OrderCreationService::class)->createFromCheckout($customer, $this->withDeliveryQuotes([
-            'idempotency_key' => 'test-order-escalation-notification-recipient-filter',
-            'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
-            'items' => [['product_id' => (string) $product->getKey(), 'quantity' => '1']],
-        ]));
-        $suborder = $order->cooperativeOrders()->firstOrFail();
-        $suborder->forceFill([
-            'created_at' => now()->subHours(25),
-            'response_deadline_at' => now()->subHours(13),
-        ])->save();
-
         $assignedAdmin = $this->userWithRole('super_admin');
-        $assignedAdmin->cooperatives()->attach($cooperative->getKey());
         $unassignedAdmin = $this->userWithRole('super_admin');
-        $unassignedAdmin->cooperatives()->detach();
         $unverifiedAdmin = $this->userWithRole('super_admin', ['email_verified_at' => null]);
-        $unverifiedAdmin->cooperatives()->attach($cooperative->getKey());
         $lockedAdmin = $this->userWithRole('super_admin', ['emergency_locked_at' => now()]);
-        $lockedAdmin->cooperatives()->attach($cooperative->getKey());
+
+        // The assignment table intentionally permits only one super_admin
+        // per cooperative, so each recipient-filter scenario needs its own
+        // cooperative and overdue suborder.
+        foreach ([$assignedAdmin, $unverifiedAdmin, $lockedAdmin] as $index => $admin) {
+            $cooperative = Cooperative::factory()->active()->create();
+            $admin->cooperatives()->attach($cooperative->getKey());
+
+            $product = Product::factory()->forCooperative($cooperative)->create([
+                'price' => '35.00',
+                'currency' => 'MAD',
+                'unit_id' => ProductUnit::query()->where('code', 'u')->value('id'),
+            ]);
+            $this->stockFor($cooperative, $product);
+
+            $order = app(OrderCreationService::class)->createFromCheckout($customer, $this->withDeliveryQuotes([
+                'idempotency_key' => 'test-order-escalation-notification-recipient-filter-'.$index,
+                'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
+                'items' => [['product_id' => (string) $product->getKey(), 'quantity' => '1']],
+            ]));
+
+            $order->cooperativeOrders()->firstOrFail()->forceFill([
+                'created_at' => now()->subHours(25),
+                'response_deadline_at' => now()->subHours(13),
+            ])->save();
+        }
 
         $root = $this->userWithRole('super_admin_root');
         $unverifiedRoot = $this->userWithRole('super_admin_root', ['email_verified_at' => null]);
