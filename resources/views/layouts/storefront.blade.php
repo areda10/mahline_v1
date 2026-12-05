@@ -23,7 +23,7 @@
     @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
         <link rel="canonical" href="{{ url()->current() }}">
         @php($seoRoute = request()->route()->getName())
-        @php($seoRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true]))
+        @php($seoRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true, 'status' => true, 'headers' => true]))
         {{-- Route::view() stores its view name as a default parameter; it must never leak into public URLs. --}}
         @php($seoQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : [])
         @foreach (['fr' => 'fr-MA', 'ar' => 'ar-MA', 'en' => 'en-MA'] as $seoLocale => $hreflang)
@@ -187,7 +187,7 @@
             @php($currentRoute = request()->route()->getName())
             @php($languageQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : [])
             @php($languageOptions = [])
-            @php($languageRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true]))
+            @php($languageRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true, 'status' => true, 'headers' => true]))
             @foreach (['fr', 'ar', 'en'] as $language)
                 @php($languageOptions[$language] = route($currentRoute, array_merge($languageRouteParameters, $languageQuery, ['locale' => $language])))
             @endforeach
