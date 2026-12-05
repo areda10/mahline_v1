@@ -60,11 +60,11 @@
                                 </td>
                                 <td>{{ $item['unit_code'] }}</td>
                                 @if($session['can_manage'])
-                                    <td>{{ $item['expected_quantity'] }}</td>
+                                    <td>{{ mahline_quantity($item['expected_quantity'], $item['unit_code']) }}</td>
                                 @endif
-                                <td>{{ $item['counted_quantity'] ?? '—' }}</td>
+                                <td>{{ $item['counted_quantity'] !== null ? mahline_quantity($item['counted_quantity'], $item['unit_code']) : '—' }}</td>
                                 @if($session['can_manage'])
-                                    <td>{{ $item['difference_quantity'] ?? '—' }}</td>
+                                    <td>{{ $item['difference_quantity'] !== null ? mahline_quantity($item['difference_quantity'], $item['unit_code']) : '—' }}</td>
                                     <td>{{ $item['difference_reason'] ?? '—' }}</td>
                                 @endif
                                 <td><span class="badge">{{ str($item['status'])->replace('_', ' ')->title() }}</span></td>
