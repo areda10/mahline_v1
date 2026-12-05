@@ -84,7 +84,7 @@
                         <td>
                             <ul class="receipt-items">
                                 @foreach(($allocation->snapshot['items'] ?? []) as $item)
-                                    <li>{{ $item['name'] ?? __('finance.item') }} — {{ $item['quantity'] ?? '' }} {{ $item['unit'] ?? '' }}</li>
+                                    <li>{{ $item['name'] ?? __('finance.item') }} — {{ mahline_quantity($item['quantity'] ?? 0, $item['unit'] ?? null) }} {{ $item['unit'] ?? '' }}</li>
                                 @endforeach
                             </ul>
                         </td>
