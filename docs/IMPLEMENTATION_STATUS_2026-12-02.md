@@ -1,6 +1,7 @@
 # MAHLINE — État consolidé de l'implémentation
 
-- **Date de référence :** 2 décembre 2026
+- **Date de référence initiale :** 2 décembre 2026
+- **Dernière mise à jour transversale :** 5 décembre 2026
 - **Branche :** `feature/Marketplace`
 - **Périmètre :** état observé dans l'arbre de code et les vues partagés de cette branche.
 - **Validation :** audit documentaire/statique. Ce document ne prétend pas qu'une suite PHPUnit, Pint, migration ou validation navigateur a été exécutée localement.
