@@ -63,6 +63,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const confirmButton = document.getElementById('checkout-confirm');
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
     const money = value => window.mahlineFormatMoney(value);
+    const quantity = (value, unit) => {
+        const decimals = ['kg', 'g', 'ml', 'l'].includes(String(unit || '').trim().toLowerCase()) ? 3 : 0;
+        const locale = document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA');
+        return new Intl.NumberFormat(locale, {minimumFractionDigits: decimals, maximumFractionDigits: decimals}).format(Number(value || 0));
+    };
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     const previewUrl = @json(route('sales.cart.checkout.preview')) + (directCartId ? '?direct_cart_id=' + encodeURIComponent(directCartId) : '');
     let preview = null;
@@ -92,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const snapshot = item.product || {};
                     const name = snapshot.name || snapshot.product_name || '{{ __('storefront.product') }}';
                     const variant = snapshot.variant_label || snapshot.variant || '';
-                    return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--shop-line)"><div><strong>'+escapeHtml(name)+'</strong>'+(variant ? '<div class="shop-muted" style="font-size:11px">'+escapeHtml(variant)+'</div>' : '')+'<div class="shop-muted" style="font-size:11px">{{ __('storefront.quantity_label') }} '+escapeHtml(item.quantity)+'</div></div><strong>'+money(item.line_total)+'</strong></div>';
+                    return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--shop-line)"><div><strong>'+escapeHtml(name)+'</strong>'+(variant ? '<div class="shop-muted" style="font-size:11px">'+escapeHtml(variant)+'</div>' : '')+'<div class="shop-muted" style="font-size:11px">{{ __('storefront.quantity_label') }} '+escapeHtml(quantity(item.quantity, item.unit_code))+'</div></div><strong>'+money(item.line_total)+'</strong></div>';
                 }).join('');
                 return '<article><h3 style="font-size:14px;margin:0 0 8px">'+escapeHtml(group.cooperative_name || @json(__('storefront.cooperative')))+'</h3>'+lines+'<div style="display:flex;justify-content:space-between;gap:12px;padding-top:8px"><span class="shop-muted">{{ __('storefront.subtotal') }}</span><strong>'+money(group.subtotal)+'</strong></div><div style="display:flex;justify-content:space-between;gap:12px;padding-top:5px"><span class="shop-muted">{{ __('storefront.coop_delivery') }}</span><strong>'+money(group.delivery)+'</strong></div></article>';
             }).join('');
@@ -111,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const snapshot = item.product || {};
                         const name = snapshot.name || snapshot.product_name || '{{ __('storefront.product') }}';
                         const variant = snapshot.variant_label || snapshot.variant || '';
-                        return '<div style="padding:7px 0;border-top:1px solid var(--shop-line)"><strong>'+escapeHtml(name)+'</strong>'+(variant ? '<div class="shop-muted" style="font-size:11px">'+escapeHtml(variant)+'</div>' : '')+'<div class="shop-muted" style="font-size:11px">{{ __('storefront.quantity_kept') }} '+escapeHtml(item.quantity)+'</div></div>';
+                        return '<div style="padding:7px 0;border-top:1px solid var(--shop-line)"><strong>'+escapeHtml(name)+'</strong>'+(variant ? '<div class="shop-muted" style="font-size:11px">'+escapeHtml(variant)+'</div>' : '')+'<div class="shop-muted" style="font-size:11px">{{ __('storefront.quantity_kept') }} '+escapeHtml(quantity(item.quantity, item.unit_code))+'</div></div>';
                     }).join('');
                     return '<article class="shop-alert" style="margin:0"><h3 style="font-size:14px;margin:0 0 8px">'+escapeHtml(group.cooperative_name || @json(__('storefront.cooperative')))+' — {{ __('storefront.stock_insufficient') }}</h3>'+lines+'</article>';
                 }).join('');
