@@ -83,7 +83,7 @@ Effectuer également les tests navigateur responsive et les scénarios de bout e
 Une passe corrective statique a été réalisée sur la branche `feature/Marketplace`. Le rapport détaillé est [`docs/audits/MAHLINE_VIEWS_AUDIT_2026-12-05.md`](audits/MAHLINE_VIEWS_AUDIT_2026-12-05.md).
 
 **Code corrigé dans cette passe :**
-- décision métier corrigée le 5 décembre 2026 : valeurs de référence et quantités entières pour `kg`, `g`, `L`/`l`, `ml`, `u` ; le code de validation `ProductReferenceValue` et le helper `mahline_quantity()` restent à aligner et à tester ;
+- décision métier corrigée le 5 décembre 2026 : valeurs de référence et quantités entières pour `kg`, `g`, `L`/`l`, `ml`, `u` ; validations produits/variantes, formulaires, panier/checkout, helper commun et affichages PDF alignés sur `feature/Marketplace` ; tests adaptés, exécution locale encore requise ;
 - cohérence du formatage dans les pages produits, panier, checkout, commandes, factures, reçus et rapport PDF Inventory ;
 - total du panier calculé en additionnant les quantités des lignes ;
 - profil client : traductions et conservation des champs saisis lors d'une erreur de validation ;
