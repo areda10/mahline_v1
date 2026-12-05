@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         const amount = Number(quantity.value);
-        if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !(isFractionalUnit(selectedUnitCode) ? /^[0-9]{1,3}(?:\\.[0-9]{1,3})?$/.test(quantity.value) : /^[0-9]{1,3}$/.test(quantity.value))) {
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !(isFractionalUnit(selectedUnitCode) ? /^[0-9]{1,3}(?:\.[0-9]{1,3})?$/.test(quantity.value) : /^[0-9]{1,3}$/.test(quantity.value))) {
             event.preventDefault();
             feedback.textContent = '{{ __('storefront.quantity_error') }}';
             return;
@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         const amount = Number(quantity.value);
-        if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !(isFractionalUnit(selectedUnitCode) ? /^[0-9]{1,3}(?:\\.[0-9]{1,3})?$/.test(quantity.value) : /^[0-9]{1,3}$/.test(quantity.value))) {
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !(isFractionalUnit(selectedUnitCode) ? /^[0-9]{1,3}(?:\.[0-9]{1,3})?$/.test(quantity.value) : /^[0-9]{1,3}$/.test(quantity.value))) {
             feedback.textContent = '{{ __('storefront.quantity_error') }}';
             return;
         }
