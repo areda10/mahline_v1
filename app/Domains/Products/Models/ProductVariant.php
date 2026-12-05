@@ -24,6 +24,7 @@ final class ProductVariant extends BaseModel
         'sku',
         'price',
         'unit_id',
+        'reference_value',
         'attributes',
         'is_active',
     ];
@@ -33,6 +34,7 @@ final class ProductVariant extends BaseModel
         return [
             'attributes' => 'array',
             'price' => 'decimal:2',
+            'reference_value' => 'decimal:3',
             'is_active' => 'boolean',
             'deleted_at' => 'datetime',
         ];
