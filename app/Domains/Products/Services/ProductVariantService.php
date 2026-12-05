@@ -81,6 +81,8 @@ final class ProductVariantService
             $variant->sku = $attributes['sku'] ?? null;
             $variant->price = $this->validatedPrice($attributes['price'] ?? null);
             $variant->unit_id = $this->validatedUnitId($attributes['unit_id'] ?? null);
+            $unitCode = (string) ProductUnit::query()->whereKey($variant->unit_id)->value('code');
+            $variant->reference_value = ProductReferenceValue::normalize($attributes['reference_value'] ?? null, $unitCode);
             $variant->attributes = $attributes['attributes'] ?? null;
             $variant->is_active = $isActive;
             if ($actor !== null) {
@@ -183,6 +185,14 @@ final class ProductVariantService
             }
 
             $variant->unit_id = $unitId;
+
+            if (array_key_exists('reference_value', $attributes) || $unitId !== $before['unit_id']) {
+                $unitCode = (string) ProductUnit::query()->whereKey($unitId)->value('code');
+                $variant->reference_value = ProductReferenceValue::normalize(
+                    $attributes['reference_value'] ?? null,
+                    $unitCode,
+                );
+            }
 
             if (array_key_exists('price', $attributes)) {
                 $variant->price = $this->validatedPrice($attributes['price']);
@@ -294,6 +304,7 @@ final class ProductVariantService
             'sku' => $variant->sku,
             'price' => $variant->price,
             'unit_id' => $variant->unit_id,
+            'reference_value' => $variant->reference_value,
             'attributes' => $variant->attributes,
             'is_active' => (bool) $variant->is_active,
             'deleted' => $variant->trashed(),
