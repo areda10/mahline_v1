@@ -37,18 +37,21 @@ final class SalesCartServiceTest extends TestCase
         $this->assertNull($cart->customer_id);
     }
 
-    public function test_adding_same_commercial_line_increments_quantity_and_cart_version(): void
+    public function test_adding_same_commercial_line_increments_integer_quantity_for_every_supported_unit(): void
     {
-        [$product] = $this->product();
         $manager = app(SalesCartManager::class);
-        $cart = $manager->getOrCreateCustomerCart((string) Str::ulid());
 
-        $first = $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '2', 1);
-        $second = $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '3', 2);
+        foreach (['kg', 'g', 'ml', 'l', 'u'] as $unitCode) {
+            [$product] = $this->product($unitCode);
+            $cart = $manager->getOrCreateCustomerCart((string) Str::ulid());
 
-        $this->assertSame('5.000', $second->quantity);
-        $this->assertSame(3, $second->cart->fresh()->version);
-        $this->assertSame($first->getKey(), $second->getKey());
+            $first = $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '2', 1);
+            $second = $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '3', 2);
+
+            $this->assertSame('5.000', $second->quantity, "The {$unitCode} unit must sum integer quantities.");
+            $this->assertSame(3, $second->cart->fresh()->version);
+            $this->assertSame($first->getKey(), $second->getKey());
+        }
     }
 
     public function test_unpublished_cooperative_cannot_add_products_and_existing_cart_lines_become_unavailable(): void
@@ -174,7 +177,7 @@ final class SalesCartServiceTest extends TestCase
         $cart = $manager->getOrCreateCustomerCart((string) Str::ulid());
 
         $this->expectException(ValidationException::class);
-        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '100.001', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '101', 1);
     }
 
     public function test_stale_cart_version_is_rejected_without_overwriting_newer_state(): void
