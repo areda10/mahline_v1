@@ -17,7 +17,7 @@
             @endforeach
         </div>
     @endif
-<form method="POST" action="{{ request()->routeIs('customer.password.reset') ? route('customer.password.update') : route('password.update') }}">@csrf<input type="hidden" name="token" value="{{ old('token',$token) }}">
+<form method="POST" action="{{ request()->routeIs('customer.password.reset') ? route('customer.password.update', ['locale' => app()->getLocale()]) : route('password.update') }}">@csrf<input type="hidden" name="token" value="{{ old('token',$token) }}">
 <label for="email">{{ __('customer.email') }}</label><input id="email" style="display:block;box-sizing:border-box;width:100%;min-height:46px;padding:12px;margin:8px 0 16px" type="email" name="email" value="{{ old('email',$email) }}" autocomplete="email" required dir="ltr">
 <label for="password">{{ __('customer.new_password') }}</label><input id="password" style="display:block;box-sizing:border-box;width:100%;min-height:46px;padding:12px;margin:8px 0 16px" type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128" required dir="ltr">
 <label for="password_confirmation">{{ __('customer.password_confirmation') }}</label><input id="password_confirmation" style="display:block;box-sizing:border-box;width:100%;min-height:46px;padding:12px;margin:8px 0 18px" type="password" name="password_confirmation" autocomplete="new-password" minlength="12" maxlength="128" required dir="ltr">
