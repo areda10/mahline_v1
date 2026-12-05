@@ -1,7 +1,9 @@
 <?php
 
 return [
-        'page_title' => 'Mes notifications',
+        'all' => 'Tout voir',
+    'aria_label' => 'Notifications, :count non lue(s)',
+    'page_title' => 'Mes notifications',
     'unread_count' => ':count notification(s) non lue(s)',
     'mark_all_read' => 'Tout marquer comme lu',
     'view' => 'Consulter',
