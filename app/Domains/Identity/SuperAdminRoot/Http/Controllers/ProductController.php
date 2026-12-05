@@ -91,10 +91,12 @@ final class ProductController
                 'size:26',
                 Rule::exists('product_units', 'id')->where('is_active', true)->whereIn('code', ProductUnit::V1_CODES),
             ],
+            'reference_value' => ['required_if:product_type,simple', 'nullable', 'numeric', 'gt:0', 'decimal:0,3'],
             'variants' => ['required_if:product_type,variant', 'array', 'min:1'],
             'variants.*.name' => ['required_if:product_type,variant', 'string', 'max:180'],
             'variants.*.price' => ['required_if:product_type,variant', 'numeric', 'gt:0', 'decimal:0,2'],
             'variants.*.unit_id' => ['required_if:product_type,variant', 'string', 'size:26', Rule::exists('product_units', 'id')->where('is_active', true)->whereIn('code', ProductUnit::V1_CODES)],
+            'variants.*.reference_value' => ['required_if:product_type,variant', 'numeric', 'gt:0', 'decimal:0,3'],
             'variants.*.sku' => ['nullable', 'string', 'max:100'],
             'is_active' => ['sometimes', 'boolean'],
             'category_ids' => ['required_if:product_type,variant', 'array', 'min:1'],
@@ -184,6 +186,9 @@ final class ProductController
             'unit_id' => $isVariantProduct
                 ? ['prohibited']
                 : ['required', 'string', 'size:26'],
+            'reference_value' => $isVariantProduct
+                ? ['prohibited']
+                : ['sometimes', 'required', 'numeric', 'gt:0', 'decimal:0,3'],
             'is_active' => ['sometimes', 'boolean'],
             'category_ids' => ['sometimes', 'array'],
             'category_ids.*' => ['required', 'string', 'max:26', 'distinct'],
