@@ -17,7 +17,7 @@ final class ProductReferenceValue
      */
     public static function normalize(mixed $value, string $unitCode, string $field = 'reference_value'): string
     {
-        $raw = is_string($value) || is_int($value) ? trim((string) $value) : '';
+        $raw = is_string($value) || is_int($value) || is_float($value) ? trim((string) $value) : '';
 
         if (! in_array($unitCode, ['kg', 'g', 'l', 'ml', 'u'], true)) {
             throw ValidationException::withMessages([
