@@ -170,7 +170,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
         $this->authorize($actor, $cooperativeId, 'inventory.stock.receive');
         $stockable = $this->resolveStockable($cooperativeId, $stockableType, $stockableId, requireOperational: false);
         $quantityMilli = $this->milli($quantity);
-        if ($quantityMilli <= 0 || (in_array($stockable->unitCode, ['g', 'ml', 'u'], true) && $quantityMilli % 1000 !== 0)) {
+        if ($quantityMilli <= 0 || ($quantityMilli % 1000 !== 0)) {
             throw new InvalidArgumentException('A stock receipt quantity must be positive.');
         }
         $this->requireReasonAndKey($reason, $idempotencyKey);
@@ -484,7 +484,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
         }
 
         $quantity = $this->milli($value);
-        if (($quantity < 0 || (! $allowZero && $quantity === 0)) || (in_array($unitCode, ['g', 'ml', 'u'], true) && $quantity % 1000 !== 0)) {
+        if (($quantity < 0 || (! $allowZero && $quantity === 0)) || ($quantity % 1000 !== 0)) {
             throw new InvalidArgumentException('The stock quantity is invalid for its unit.');
         }
 
