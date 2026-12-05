@@ -54,7 +54,7 @@
 
 ## 3. Contrôles métier préservés
 
-- Les quantités de stock, panier et commande restent des nombres entiers d'articles commerciaux ; le format visuel dépend du code unité.
+- Les quantités de stock, panier et commande sont des entiers pour toutes les unités V1 ; le format visuel ne dépend plus du code unité.
 - Les valeurs de référence restent indépendantes des quantités commandées.
 - Seul le rôle `customer` conserve le parcours d'achat.
 - Les routes de prolongation de session sont isolées par rôle et la méthode métier continue de vérifier la session courante et son propriétaire.
