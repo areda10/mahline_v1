@@ -81,7 +81,7 @@
                        min="{{ in_array($product->unit?->code, ['kg', 'g', 'ml', 'l'], true) ? '0.001' : '1' }}"
                        max="100"
                        step="{{ in_array($product->unit?->code, ['kg', 'g', 'ml', 'l'], true) ? '0.001' : '1' }}"
-                       value="1" required>
+                       value="{{ in_array($product->unit?->code, ['kg', 'g', 'ml', 'l'], true) ? '1.000' : '1' }}" required>
             </div>
             @auth
                 @if (auth()->user()->hasRole('customer'))
@@ -168,7 +168,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (quantity) {
             quantity.min = isFractionalUnit(selectedUnitCode) ? '0.001' : '1';
             quantity.step = isFractionalUnit(selectedUnitCode) ? '0.001' : '1';
-            if (!isFractionalUnit(selectedUnitCode) && !Number.isInteger(Number(quantity.value))) {
+            if (isFractionalUnit(selectedUnitCode)) {
+                quantity.value = Number(quantity.value || 1).toFixed(3);
+            } else if (!Number.isInteger(Number(quantity.value))) {
                 quantity.value = String(Math.max(1, Math.floor(Number(quantity.value) || 1)));
             }
         }
