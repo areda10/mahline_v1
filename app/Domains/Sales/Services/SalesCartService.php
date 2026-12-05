@@ -156,8 +156,8 @@ final class SalesCartService implements SalesCartManager
                 ->first();
 
             if ($duplicate !== null) {
-                $combinedQuantity = $this->quantityToMilli((string) $duplicate->quantity)
-                    + $this->quantityToMilli((string) $item->quantity);
+                $combinedQuantity = $this->quantityToMilli((string) $duplicate->quantity, (string) $duplicate->unit_code)
+                    + $this->quantityToMilli((string) $item->quantity, (string) $item->unit_code);
                 $this->assertQuantityLimit($combinedQuantity);
                 $duplicate->forceFill(['quantity' => $this->formatQuantity($combinedQuantity)])->save();
                 $item->forceFill([
@@ -226,6 +226,8 @@ final class SalesCartService implements SalesCartManager
             $changes['unavailable_reason'] = $reason;
         } else {
             $snapshot = $this->productSnapshot($product);
+            $quantityMilli = $this->quantityToMilli($quantity, $product->unitCode);
+
             $commercialFingerprint = $this->commercialFingerprint($product);
             $snapshot['commercial_fingerprint'] = $commercialFingerprint;
 
@@ -330,9 +332,7 @@ final class SalesCartService implements SalesCartManager
         string|int|float $quantity,
         int $expectedVersion,
     ): SalesCartItem {
-        $quantityMilli = $this->quantityToMilli($quantity);
-
-        return DB::transaction(function () use ($cartId, $productId, $variantId, $quantityMilli, $expectedVersion): SalesCartItem {
+        return DB::transaction(function () use ($cartId, $productId, $variantId, $quantity, $expectedVersion): SalesCartItem {
             $cart = $this->lockCart($cartId);
             $this->assertVersion($cart, $expectedVersion);
 
@@ -405,9 +405,7 @@ final class SalesCartService implements SalesCartManager
         string|int|float $quantity,
         int $expectedVersion,
     ): SalesCartItem {
-        $quantityMilli = $this->quantityToMilli($quantity);
-
-        return DB::transaction(function () use ($cartId, $itemId, $quantityMilli, $expectedVersion): SalesCartItem {
+        return DB::transaction(function () use ($cartId, $itemId, $quantity, $expectedVersion): SalesCartItem {
             $cart = $this->lockCart($cartId);
             $this->assertVersion($cart, $expectedVersion);
             $item = $cart->activeItems()->whereKey($itemId)->lockForUpdate()->first();
@@ -416,6 +414,7 @@ final class SalesCartService implements SalesCartManager
                 throw (new ModelNotFoundException)->setModel(SalesCartItem::class, [$itemId]);
             }
 
+            $quantityMilli = $this->quantityToMilli($quantity, (string) $item->unit_code);
             $item->forceFill(['quantity' => $this->formatQuantity($quantityMilli)])->save();
             $this->touch($cart);
 
@@ -493,8 +492,8 @@ final class SalesCartService implements SalesCartManager
                     ->first();
 
                 if ($target !== null) {
-                    $sum = $this->quantityToMilli((string) $target->quantity)
-                        + $this->quantityToMilli((string) $guestItem->quantity);
+                    $sum = $this->quantityToMilli((string) $target->quantity, (string) $target->unit_code)
+                        + $this->quantityToMilli((string) $guestItem->quantity, (string) $guestItem->unit_code);
                     $this->assertQuantityLimit($sum);
                     $target->forceFill(['quantity' => $this->formatQuantity($sum)])->save();
                     $guestItem->forceFill([
@@ -539,26 +538,25 @@ final class SalesCartService implements SalesCartManager
         ])->save();
     }
 
-    private function quantityToMilli(string|int|float $quantity): int
+    private function quantityToMilli(string|int|float $quantity, string $unitCode): int
     {
         $value = trim((string) $quantity);
+        $unitCode = strtolower(trim($unitCode));
+        $isDiscrete = $unitCode === 'u';
 
-        // Cart quantities are whole units in V1. Accept fixed-scale database
-        // representations such as "2.000", but reject any non-zero fraction.
-        if (! preg_match('/^\\d{1,3}(?:\\.\\d{1,10})?$/', $value)) {
+        if (! in_array($unitCode, ['kg', 'g', 'l', 'ml', 'u'], true)
+            || ! preg_match($isDiscrete
+                ? '/^\\d{1,3}(?:\\.0{1,3})?$/'
+                : '/^\\d{1,3}(?:\\.\\d{1,3})?$/', $value)) {
             throw ValidationException::withMessages([
-                'quantity' => ['La quantité doit être un nombre entier positif.'],
+                'quantity' => [$isDiscrete
+                    ? 'La quantité doit être un nombre entier positif pour cette unité.'
+                    : 'La quantité doit comporter au maximum trois décimales.'],
             ]);
         }
 
         [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
-        if ($fraction !== '' && trim($fraction, '0') !== '') {
-            throw ValidationException::withMessages([
-                'quantity' => ['La quantité doit être un nombre entier positif.'],
-            ]);
-        }
-
-        $milli = (int) $whole * 1000;
+        $milli = ((int) $whole * 1000) + (int) str_pad($fraction, 3, '0');
         $this->assertQuantityLimit($milli);
 
         return $milli;
