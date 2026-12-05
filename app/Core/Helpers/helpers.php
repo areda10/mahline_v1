@@ -60,15 +60,21 @@ if (! function_exists('mahline_number')) {
 }
 
 /**
- * Format commercial quantities consistently across screens and generated documents.
- * Mass and liquid units always display three decimal places; piece counts stay integers.
+ * Format commercial quantities as whole numbers for every V1 unit.
+ *
+ * Legacy fractional values are returned unchanged so they remain visible
+ * for investigation instead of being silently rounded in screens or PDFs.
  */
 if (! function_exists('mahline_quantity')) {
     function mahline_quantity(mixed $value, ?string $unit, ?string $locale = null): string
     {
-        $normalizedUnit = strtolower(trim((string) $unit));
-        $decimals = in_array($normalizedUnit, ['kg', 'g', 'l', 'ml'], true) ? 3 : 0;
+        $raw = trim((string) $value);
+        $number = filter_var($raw, FILTER_VALIDATE_FLOAT);
 
-        return mahline_number($value, $decimals, $locale);
+        if ($number === false || ! is_finite((float) $number) || floor((float) $number) !== (float) $number) {
+            return $raw;
+        }
+
+        return mahline_number((string) (int) $number, 0, $locale);
     }
 }
