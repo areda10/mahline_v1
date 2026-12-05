@@ -10,7 +10,12 @@ use Illuminate\Support\Facades\Lang;
 
 final class CustomerEmailChangedNotification extends Notification
 {
-    public function __construct(private readonly ?string $locale = null) {}
+    private readonly ?string $preferredLocale;
+
+    public function __construct(?string $locale = null)
+    {
+        $this->preferredLocale = $locale;
+    }
 
     public function via(object $notifiable): array
     {
@@ -31,7 +36,7 @@ final class CustomerEmailChangedNotification extends Notification
 
     private function recipientLocale(object $notifiable): string
     {
-        $locale = $this->locale ?? $notifiable->locale ?? config('app.locale', 'fr');
+        $locale = $this->preferredLocale ?? $notifiable->locale ?? config('app.locale', 'fr');
 
         return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
     }
