@@ -26,6 +26,7 @@ return [
     'customer_order' => 'Commande client',
     'customer' => 'Client',
     'cooperative' => 'Coopérative',
+    'status_column' => 'Statut',
     'status' => ['awaiting_pickup' => 'À traiter', 'picking' => 'En cours de livraison', 'delivered' => 'Déjà livrées'],
     'cod_collected' => 'COD encaissé',
     'cod_to_collect' => 'COD à encaisser',
