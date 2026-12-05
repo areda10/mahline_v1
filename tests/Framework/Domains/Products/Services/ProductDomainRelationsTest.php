@@ -56,6 +56,7 @@ final class ProductDomainRelationsTest extends TestCase
             [
                 'name' => 'Produit de test',
                 'unit_id' => $this->unitId,
+                'reference_value' => '1',
                 'category_ids' => [
                     $globalCategory->getKey(),
                     $localCategory->getKey(),
