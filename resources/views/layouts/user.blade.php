@@ -146,6 +146,7 @@
 <body>
 <div class="user-shell">
     @php($currentUser = auth()->user())
+    @php($profileImage = $currentUser?->profileImage)
     <aside class="user-sidebar" aria-label="{{ __('navigation.staff_space') }}">
         <a class="user-brand" href="{{ route('user.dashboard') }}" aria-label="MAHLINE — tableau de bord">
             <span class="user-brand-mark" aria-hidden="true">M</span>
@@ -175,8 +176,8 @@
 
         <div class="user-sidebar-bottom">
             <div class="user-account-card">
-                @if($currentUser?->profileImageUrl())
-                    <img class="user-avatar" src="{{ $currentUser->profileImageUrl() }}" alt="">
+                @if($profileImage)
+                    <img class="user-avatar" src="{{ route('media.private', $profileImage) }}" alt="">
                 @else
                     <span class="user-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($currentUser?->first_name ?: 'U', 0, 1)) }}</span>
                 @endif
