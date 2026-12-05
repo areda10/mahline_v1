@@ -170,7 +170,7 @@
                             <tr>
                                 <th>{{ $item['name'] }}</th>
                                 <td>{{ $item['variant'] ?: '—' }}</td>
-                                <td>{{ number_format($item['quantity'], in_array(strtolower($item['unit_code']), ['u'], true) ? 0 : 3, ',', ' ') }}</td>
+                                <td>{{ mahline_quantity($item['quantity'], $item['unit_code']) }}</td>
                                 <td>{{ $item['unit'] }}</td>
                                 <td>{{ number_format($item['orders'], 0, ',', ' ') }}</td>
                             </tr>
