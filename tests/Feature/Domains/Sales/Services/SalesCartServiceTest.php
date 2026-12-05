@@ -74,19 +74,23 @@ final class SalesCartServiceTest extends TestCase
         }
     }
 
-    public function test_cart_quantities_accept_three_decimals_for_weight_and_volume_units(): void
+    public function test_cart_quantities_are_integers_for_every_supported_unit(): void
     {
         $manager = app(SalesCartManager::class);
 
-        foreach (['kg', 'g', 'ml', 'l'] as $unitCode) {
+        foreach (['kg', 'g', 'ml', 'l', 'u'] as $unitCode) {
             [$product] = $this->product($unitCode);
             $cart = $manager->getOrCreateCustomerCart((string) Str::ulid());
 
-            $item = $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.250', 1);
-            $this->assertSame('1.250', $item->quantity, "The {$unitCode} unit must preserve three decimals.");
+            $item = $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
+            $this->assertSame('1.000', $item->quantity, "The {$unitCode} unit must store an integer quantity.");
 
-            $updated = $manager->changeQuantity((string) $cart->getKey(), (string) $item->getKey(), '2.375', 2);
-            $this->assertSame('2.375', $updated->quantity, "The {$unitCode} unit must allow updating fractional quantities.");
+            try {
+                $manager->changeQuantity((string) $cart->getKey(), (string) $item->getKey(), '2.375', 2);
+                $this->fail("The {$unitCode} unit must reject fractional quantities.");
+            } catch (ValidationException) {
+                $this->assertSame('1.000', $item->fresh()->quantity);
+            }
         }
     }
 
