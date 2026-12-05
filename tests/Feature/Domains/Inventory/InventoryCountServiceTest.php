@@ -63,13 +63,13 @@ final class InventoryCountServiceTest extends TestCase
 
         $manager->recordCount(
             (string) $firstItem->getKey(),
-            '9.500',
+            '9.000',
             'Écart constaté lors du premier comptage.',
             (string) $counter->getKey(),
         );
         $manager->recordCount(
             (string) $firstItem->getKey(),
-            '9.400',
+            '8.000',
             'Correction après recomptage contradictoire.',
             (string) $counter->getKey(),
         );
@@ -86,7 +86,7 @@ final class InventoryCountServiceTest extends TestCase
         $secondItem->refresh();
 
         $this->assertSame('partially_validated', $session->status);
-        $this->assertSame('9.400', $first->quantity_on_hand);
+        $this->assertSame('8.000', $first->quantity_on_hand);
         $this->assertNull($first->active_count_session_id);
         $this->assertSame($sessionId, $second->active_count_session_id);
         $this->assertSame('pending_count', $secondItem->status);
