@@ -69,7 +69,8 @@ final class StorefrontLocaleRoutingTest extends TestCase
                     ->assertDontSee('data=', false)
                     ->assertDontSee('data%5B', false)
                     ->assertDontSee('status=', false)
-                    ->assertDontSee('headers=', false);
+                    ->assertDontSee('headers=', false)
+                    ->assertDontSee('headers%5B', false);
             }
         }
     }
