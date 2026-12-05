@@ -490,6 +490,7 @@ final class SalesCheckoutService
             ),
         ];
     }
+
     /**
      * Reject legacy fractional cart lines before preview totals or order creation.
      * Persisted DECIMAL values ending in .000 remain valid integer quantities.
@@ -505,5 +506,4 @@ final class SalesCheckoutService
             }
         }
     }
-
 }

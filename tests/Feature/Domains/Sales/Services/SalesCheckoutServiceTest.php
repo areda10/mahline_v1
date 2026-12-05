@@ -571,6 +571,7 @@ final class SalesCheckoutServiceTest extends TestCase
 
         return [$cooperative, $product];
     }
+
     public function test_fractional_legacy_cart_quantity_is_rejected_by_preview_and_confirmation(): void
     {
         $customer = User::factory()->create();
@@ -607,5 +608,4 @@ final class SalesCheckoutServiceTest extends TestCase
         $this->assertDatabaseCount('orders', 0);
         $this->assertSame(1, $cart->fresh()->activeItems()->count());
     }
-
 }
