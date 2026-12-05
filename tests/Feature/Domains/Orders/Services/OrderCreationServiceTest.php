@@ -117,7 +117,7 @@ final class OrderCreationServiceTest extends TestCase
             CustomerOrderLifecycleNotification::class,
             static fn (CustomerOrderLifecycleNotification $notification, array $channels): bool => $channels === ['database', 'mail']
                 && $notification->toDatabase($customer)['event'] === 'order.created'
-                && $notification->toDatabase($customer)['url'] === route('customer.orders.show', $order->getKey()),
+                && $notification->toDatabase($customer)['url'] === route('customer.orders.show', $order->getKey(), absolute: false),
         );
         $this->assertDatabaseCount('inventory_reservations', 0);
         $this->assertTrue($order->cooperativeOrders->every(
