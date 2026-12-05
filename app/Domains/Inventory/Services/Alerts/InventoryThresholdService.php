@@ -44,7 +44,7 @@ final class InventoryThresholdService extends BaseService implements InventoryTh
         }
 
         $thresholdMilli = $this->milli($threshold);
-        if ($thresholdMilli < 0 || ($stock->unit_code === 'u' && $thresholdMilli % 1000 !== 0)) {
+        if ($thresholdMilli < 0 || (in_array($stock->unit_code, ['g', 'ml', 'u'], true) && $thresholdMilli % 1000 !== 0)) {
             throw new InvalidArgumentException('The low-stock threshold is invalid for this stock unit.');
         }
 
