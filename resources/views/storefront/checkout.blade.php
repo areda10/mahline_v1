@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
     const money = value => window.mahlineFormatMoney(value);
     const quantity = (value, unit) => {
-        const decimals = ['kg', 'g', 'ml', 'l'].includes(String(unit || '').trim().toLowerCase()) ? 3 : 0;
+        const decimals = 0;
         const locale = document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA');
         return new Intl.NumberFormat(locale, {minimumFractionDigits: decimals, maximumFractionDigits: decimals}).format(Number(value || 0));
     };
