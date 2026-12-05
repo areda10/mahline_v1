@@ -111,7 +111,7 @@
                                                 <input type="hidden" name="stockable_id" value="{{ $stock['stockable_id'] }}">
                                                 <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                                                 <label>Quantité signée</label>
-                                                <input name="signed_quantity" type="number" step="1" inputmode="numeric required placeholder="Ex. 1 ou -1">
+                                                <input name="signed_quantity" type="number" step="1" inputmode="numeric" required placeholder="Ex. 1 ou -1">
                                                 <label>Motif obligatoire</label>
                                                 <input name="reason" type="text" maxlength="500" required>
                                                 <button class="button button-small" type="submit">Appliquer l’ajustement</button>
