@@ -25,7 +25,7 @@
                 <tbody>
                 @foreach($products as $product)
                     <tr>
-                        <td><strong>{{ $product->name }}</strong>@if($product->description)<div class="muted">{{ $product->description }}</div>@endif</td>
+                        <td><strong>{{ $product->name }}</strong>@if($product->unit && $product->reference_value !== null)<div class="muted">Référence : {{ rtrim(rtrim(number_format((float) $product->reference_value, 3, '.', ' '), '0'), '.') }} {{ $product->unit->code }}</div>@elseif(($product->product_type ?? 'simple') === 'variant')<div class="muted">Produit avec variantes</div>@endif @if($product->description)<div class="muted">{{ $product->description }}</div>@endif</td>
                         <td>{{ $product->price !== null ? mahline_money($product->price) : '—' }}</td>
                             <td>{{ $product->categories->pluck('name')->join(', ') ?: '—' }}</td>
                         <td>{{ $product->catalogs->pluck('name')->join(', ') ?: '—' }}</td>
