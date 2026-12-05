@@ -156,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const feedback = document.getElementById('add-cart-feedback');
     const quantity = document.getElementById('product-quantity');
     let selectedUnitCode = @json($product->unit?->code);
-    const isFractionalUnit = unitCode => ['kg', 'l'].includes(String(unitCode || '').toLowerCase());
+    const isFractionalUnit = unitCode => false;
     const directVariant = document.getElementById('direct-product-variant');
     const directQuantity = document.getElementById('direct-product-quantity');
     const buyNow = document.getElementById('buy-now');
