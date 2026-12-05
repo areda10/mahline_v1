@@ -542,16 +542,14 @@ final class SalesCartService implements SalesCartManager
     {
         $value = trim((string) $quantity);
         $unitCode = strtolower(trim($unitCode));
-        $isDiscrete = in_array($unitCode, ['g', 'ml', 'u'], true);
+        $isDiscrete = true;
 
         if (! in_array($unitCode, ['kg', 'g', 'l', 'ml', 'u'], true)
-            || ! preg_match($isDiscrete
-                ? '/^\\d{1,3}(?:\\.0{1,3})?$/'
-                : '/^\\d{1,3}(?:\\.\\d{1,3})?$/', $value)) {
+            || ! preg_match('/^\\d{1,3}$/', $value)) {
             throw ValidationException::withMessages([
                 'quantity' => [$isDiscrete
                     ? 'La quantité doit être un nombre entier positif pour cette unité.'
-                    : 'La quantité doit comporter au maximum trois décimales.'],
+                    : 'La quantité doit être un nombre entier positif.'],
             ]);
         }
 
