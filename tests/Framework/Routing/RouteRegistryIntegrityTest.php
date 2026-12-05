@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Framework\Routing;
 
+use Illuminate\Contracts\Routing\UrlRoutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route;
+use ReflectionMethod;
+use ReflectionNamedType;
 use Illuminate\Support\Facades\Route as RouteFacade;
 use Tests\TestCase;
 
@@ -38,6 +41,69 @@ final class RouteRegistryIntegrityTest extends TestCase
                     $method,
                 ),
             );
+        }
+    }
+
+
+    public function test_controller_route_arguments_match_uri_parameter_names_and_order(): void
+    {
+        foreach (RouteFacade::getRoutes() as $route) {
+            $controllerClass = $route->getControllerClass();
+            if ($controllerClass === null) {
+                continue;
+            }
+
+            $uriParameters = $route->parameterNames();
+            $method = new ReflectionMethod($controllerClass, $route->getActionMethod());
+            $consumedRouteParameters = [];
+
+            foreach ($method->getParameters() as $parameter) {
+                $parameterName = $parameter->getName();
+                $type = $parameter->getType();
+
+                if (in_array($parameterName, $uriParameters, true)) {
+                    $consumedRouteParameters[] = $parameterName;
+
+                    continue;
+                }
+
+                if (
+                    $type instanceof ReflectionNamedType
+                    && ! $type->isBuiltin()
+                    && class_exists($type->getName())
+                    && is_subclass_of($type->getName(), UrlRoutable::class)
+                ) {
+                    self::fail(sprintf(
+                        'Route [%s] has a model argument [$%s] that does not match any URI parameter [%s].',
+                        $route->uri(),
+                        $parameterName,
+                        implode(', ', $uriParameters),
+                    ));
+                }
+
+                if (($type === null || $type->isBuiltin()) && ! $parameter->isOptional()) {
+                    self::fail(sprintf(
+                        'Route [%s] has a required argument [$%s] that does not match any URI parameter [%s].',
+                        $route->uri(),
+                        $parameterName,
+                        implode(', ', $uriParameters),
+                    ));
+                }
+            }
+
+            // Actions that intentionally ignore all URI parameters (for example,
+            // localized static pages) are valid. Once an action consumes at least
+            // one route parameter, it must consume every URI parameter in path order.
+            if ($consumedRouteParameters !== []) {
+                self::assertSame(
+                    $uriParameters,
+                    $consumedRouteParameters,
+                    sprintf(
+                        'Route [%s] URI parameters must match controller arguments in the same order.',
+                        $route->uri(),
+                    ),
+                );
+            }
         }
     }
 
