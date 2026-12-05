@@ -125,7 +125,7 @@
                             <td data-label="Sous-commande"><strong><a href="{{ route($routePrefix.'.orders.cooperative.show', $suborder) }}">{{ $suborder->reference }}</a></strong></td>
                             <td data-label="Commande"><a href="{{ route($routePrefix.'.orders.cooperative.show', $suborder) }}">{{ $suborder->order?->reference }}</a></td>
                             <td data-label="Client">
-                                {{ $suborder->order?->customer?->display_name ?? 'Client' }}
+                                {{ $suborder->order?->customer?->display_name ?: trim(($suborder->order?->customer?->first_name ?? '').' '.($suborder->order?->customer?->last_name ?? '')) ?: 'Client' }}
                                 <div class="muted">{{ $suborder->order?->customer?->email }}</div>
                             </td>
                             <td data-label="Coopérative">{{ $suborder->cooperative?->name }}</td>
