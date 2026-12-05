@@ -23,6 +23,7 @@ use App\Domains\Products\Contracts\CheckoutCatalog;
 use App\Domains\Products\DTOs\CheckoutProductData;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -475,7 +476,7 @@ final class OrderCreationService
                         ->whereIn('slug', ['cooperative_admin', 'user'])
                         ->where('roles.is_active', true))
                     ->get()
-                    ->each(fn (User $recipient) => $recipient->notify(new CooperativeOrderWorkflowNotification(
+                    ->each(fn (User $recipient) => Notification::send($recipient, new CooperativeOrderWorkflowNotification(
                         $cooperativeOrder,
                         'order.awaiting_cooperative',
                         'Nouvelle commande à valider',
@@ -483,7 +484,7 @@ final class OrderCreationService
                     )));
             }
 
-            $customer->notify(new CustomerOrderLifecycleNotification(
+            Notification::send($customer, new CustomerOrderLifecycleNotification(
                 $order,
                 'order.created',
                 'Votre commande a été créée',
