@@ -461,6 +461,10 @@ final class OrderCreationService
 
             $created = true;
 
+            // The notification is registered while the creation transaction is active.
+            // CustomerOrderLifecycleNotification uses afterCommit(), so production delivery
+            // still waits for a successful commit while Notification::fake() can observe it.
+
             return $order->load(['cooperativeOrders.items']);
         }, 3);
 
