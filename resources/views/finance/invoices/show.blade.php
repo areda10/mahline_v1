@@ -74,7 +74,7 @@
                                 <span class="invoice-line-variant">{{ $line->snapshot['product']['variant_label'] }}</span>
                             @endif
                             @if(!empty($line->snapshot['product']['reference_value']))
-                                <span class="invoice-line-variant">Référence : {{ $line->snapshot['product']['reference_value'] }} {{ $line->snapshot['product']['unit_label'] ?? '' }}</span>
+                                <span class="invoice-line-variant">Référence : {{ rtrim(rtrim(number_format((float) $line->snapshot['product']['reference_value'], 3, '.', ' '), '0'), '.') }} {{ $line->unit }}</span>
                             @endif
                         </td>
                         <td>{{ mahline_number($line->quantity) }} {{ $line->unit }}</td>
