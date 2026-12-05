@@ -77,6 +77,26 @@ vendor/bin/pint --test
 
 Effectuer également les tests navigateur responsive et les scénarios de bout en bout. Les commandes ci-dessus sont des instructions, pas des résultats revendiqués par ce document.
 
+## 5 bis. Correctifs transversaux des vues — 5 décembre 2026
+
+Une passe corrective statique a été réalisée sur la branche `feature/Marketplace`. Le rapport détaillé est [`docs/audits/MAHLINE_VIEWS_AUDIT_2026-12-05.md`](audits/MAHLINE_VIEWS_AUDIT_2026-12-05.md).
+
+**Code corrigé dans cette passe :**
+- formatage des quantités et valeurs de référence : `kg`, `g`, `L`/`l`, `ml` à trois décimales fixes ; `u` sans décimales ;
+- cohérence du formatage dans les pages produits, panier, checkout, commandes, factures, reçus et rapport PDF Inventory ;
+- total du panier calculé en additionnant les quantités des lignes ;
+- profil client : traductions et conservation des champs saisis lors d'une erreur de validation ;
+- centre et cloche de notifications : clés de traduction FR/EN/AR ;
+- liens coopératives et affichage de l'identité client sur les vues commandes/factures concernées ;
+- avertissement d'expiration de session : endpoints de prolongation dédiés aux rôles `customer` et `delivery_carrier`, avec middleware de rôle ;
+- correction de séquences de retours à la ligne littérales dans le JavaScript du panier et le CSS du layout storefront.
+
+**État de validation :**
+- Les modifications et tests associés sont présents sur GitHub, branche `feature/Marketplace`, révision `9a129b2e7710f1227de0056bc8bb449a5b4b7652`.
+- Les nouveaux tests ciblent notamment le formatage des quantités et l'isolation des routes de prolongation de session.
+- **Non confirmé :** exécution locale de PHPUnit, Pint, compilation des vues dans Laragon et vérification navigateur. Ces points restent à faire ; aucun statut PASS n'est revendiqué ici.
+- L'inventaire des 122 vues Blade est établi, mais l'audit individuel complet de toutes les vues et la validation de tous les parcours par rôle ne sont pas déclarés terminés.
+
 ## 6. Règle documentaire
 
 - Les spécifications et ADR décrivent les décisions et contrats ; elles ne sont pas réécrites pour prétendre que toutes les exigences sont codées.
