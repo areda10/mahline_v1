@@ -1,7 +1,14 @@
 <?php
 
 return [
-    'invoice_issued_title' => 'New invoice available',
+        'page_title' => 'My notifications',
+    'unread_count' => ':count unread notification(s)',
+    'mark_all_read' => 'Mark all as read',
+    'view' => 'View',
+    'mark_read' => 'Mark as read',
+    'read' => 'Read',
+    'empty' => 'You have no notifications.',
+'invoice_issued_title' => 'New invoice available',
     'invoice_issued_message' => 'Your invoice :number for :amount is now available.',
     'cod_receipt_final_title' => 'Final COD receipt available',
     'cod_receipt_partial_title' => 'Delivery COD receipt available',
