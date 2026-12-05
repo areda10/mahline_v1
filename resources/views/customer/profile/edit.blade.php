@@ -130,7 +130,7 @@
                 <article class="address-card">
                     <p>
                         {{ $savedAddress->number ? $savedAddress->number.' ' : '' }}{{ $savedAddress->street }},
-                        {{ $savedAddress->city }} — {{ $savedAddress->region ?? '{{ __('customer.region_unspecified') }}' }}
+                        {{ $savedAddress->city }} — {{ $savedAddress->region ?? __('customer.region_unspecified') }}
                         @if($savedAddress->postal_code) ({{ $savedAddress->postal_code }}) @endif
                     </p>
                     <details>
