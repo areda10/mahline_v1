@@ -314,7 +314,7 @@ final class SalesCartService implements SalesCartManager
 
     private function moneyToCents(string $amount): int
     {
-        if (! preg_match('/^\\d{1,12}(?:\\.\\d{1,2})?$/', $amount)) {
+        if (! preg_match('/^\d{1,12}(?:\\.\d{1,2})?$/', $amount)) {
             throw ValidationException::withMessages([
                 'price' => ['Le prix du produit est invalide.'],
             ]);
@@ -545,7 +545,7 @@ final class SalesCartService implements SalesCartManager
         $isDiscrete = true;
 
         if (! in_array($unitCode, ['kg', 'g', 'l', 'ml', 'u'], true)
-            || ! preg_match('/^\\d{1,3}$/', $value)) {
+            || ! preg_match('/^\d{1,3}$/', $value)) {
             throw ValidationException::withMessages([
                 'quantity' => [$isDiscrete
                     ? 'La quantité doit être un nombre entier positif pour cette unité.'
