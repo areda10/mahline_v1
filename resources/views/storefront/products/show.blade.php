@@ -59,7 +59,7 @@
                     <select class="shop-input" id="product-variant" required>
                         <option value="" data-price="" data-unit="">{{ __('storefront.select_option') }}</option>
                         @foreach ($product->activeVariants as $variant)
-                            <option value="{{ $variant->getKey() }}" data-price="{{ $variant->price ?? $product->price }}" data-unit="{{ $variant->unit?->label }}" data-label="{{ $variant->label }}">
+                            <option value="{{ $variant->getKey() }}" data-price="{{ $variant->price ?? $product->price }}" data-unit="{{ $variant->unit?->label }}" data-unit-code="{{ $variant->unit?->code ?? $product->unit?->code }}" data-label="{{ $variant->label }}">
                                 {{ $variant->label }} — {{ mahline_money($variant->price ?? $product->price, 'DH') }} / {{ $variant->unit?->label }}
                             </option>
                         @endforeach
@@ -77,7 +77,11 @@
         <div style="display:flex;gap:12px;align-items:end;margin-top:18px">
             <div style="width:130px">
                 <label class="shop-label" for="product-quantity">{{ __('storefront.quantity') }}</label>
-                <input class="shop-input" id="product-quantity" type="number" min="1" max="100" step="1" value="1" required>
+                <input class="shop-input" id="product-quantity" type="number"
+                       min="{{ in_array($product->unit?->code, ['kg', 'g', 'ml', 'l'], true) ? '0.001' : '1' }}"
+                       max="100"
+                       step="{{ in_array($product->unit?->code, ['kg', 'g', 'ml', 'l'], true) ? '0.001' : '1' }}"
+                       value="1" required>
             </div>
             @auth
                 @if (auth()->user()->hasRole('customer'))
@@ -151,6 +155,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const add = document.getElementById('add-to-cart');
     const feedback = document.getElementById('add-cart-feedback');
     const quantity = document.getElementById('product-quantity');
+    let selectedUnitCode = @json($product->unit?->code);
+    const isFractionalUnit = unitCode => ['kg', 'g', 'ml', 'l'].includes(String(unitCode || '').toLowerCase());
     const directVariant = document.getElementById('direct-product-variant');
     const directQuantity = document.getElementById('direct-product-quantity');
     const buyNow = document.getElementById('buy-now');
@@ -158,6 +164,14 @@ document.addEventListener('DOMContentLoaded', () => {
     variant?.addEventListener('change', () => {
         const option = variant.options[variant.selectedIndex];
         if (directVariant) directVariant.value = variant.value || '';
+        selectedUnitCode = option.dataset.unitCode || selectedUnitCode;
+        if (quantity) {
+            quantity.min = isFractionalUnit(selectedUnitCode) ? '0.001' : '1';
+            quantity.step = isFractionalUnit(selectedUnitCode) ? '0.001' : '1';
+            if (!isFractionalUnit(selectedUnitCode) && !Number.isInteger(Number(quantity.value))) {
+                quantity.value = String(Math.max(1, Math.floor(Number(quantity.value) || 1)));
+            }
+        }
         if (price) {
             price.textContent = option.dataset.price
                 ? window.mahlineFormatMoney(option.dataset.price)
@@ -181,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         const amount = Number(quantity.value);
-        if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !/^[0-9]{1,3}$/.test(quantity.value)) {
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !(isFractionalUnit(selectedUnitCode) ? /^[0-9]{1,3}(?:\\.[0-9]{1,3})?$/.test(quantity.value) : /^[0-9]{1,3}$/.test(quantity.value))) {
             event.preventDefault();
             feedback.textContent = '{{ __('storefront.quantity_error') }}';
             return;
@@ -200,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         const amount = Number(quantity.value);
-        if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !/^[0-9]{1,3}$/.test(quantity.value)) {
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 100 || !(isFractionalUnit(selectedUnitCode) ? /^[0-9]{1,3}(?:\\.[0-9]{1,3})?$/.test(quantity.value) : /^[0-9]{1,3}$/.test(quantity.value))) {
             feedback.textContent = '{{ __('storefront.quantity_error') }}';
             return;
         }
