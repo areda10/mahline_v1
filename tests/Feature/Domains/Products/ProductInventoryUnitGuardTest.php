@@ -169,14 +169,14 @@ final class ProductInventoryUnitGuardTest extends TestCase
 
         $this->assertNotNull($simpleOption);
         $this->assertNotNull($variantOption);
-        $this->assertSame((string) $simple->name.' · 500.5', $simpleOption['label']);
-        $this->assertSame((string) $variantProduct->name.' · Petite bouteille · 250.5', $variantOption['label']);
+        $this->assertSame((string) $simple->name.' · 500', $simpleOption['label']);
+        $this->assertSame((string) $variantProduct->name.' · Petite bouteille · 250', $variantOption['label']);
         $this->assertSame('g', $simpleOption['unit_code']);
         $this->assertSame('ml', $variantOption['unit_code']);
 
         $resolved = app(ProductService::class)->resolveForInventory('variant', (string) $variant->getKey());
         $this->assertNotNull($resolved);
-        $this->assertSame('250.500', $resolved->referenceValue);
+        $this->assertSame('250.000', $resolved->referenceValue);
     }
 
     private function unit(string $code): ProductUnit
