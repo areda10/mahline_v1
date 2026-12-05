@@ -110,7 +110,8 @@ final class InventoryStockQueryService extends BaseService
         $reference = $this->catalog->resolveForInventory((string) $stock->stockable_type, (string) $stock->stockable_id);
         $stockableName = $reference === null
             ? 'Produit indisponible'
-            : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '');
+            : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '')
+                .($reference->referenceValue !== null ? ' · '.rtrim(rtrim((string) $reference->referenceValue, '0'), '.').' '.$reference->unitCode : '');
 
         return [
             'id' => (string) $stock->getKey(),
