@@ -1,7 +1,7 @@
 <?php
 
 return [
-        'all' => 'Tout voir',
+    'all' => 'Tout voir',
     'aria_label' => 'Notifications, :count non lue(s)',
     'page_title' => 'Mes notifications',
     'unread_count' => ':count notification(s) non lue(s)',
@@ -10,7 +10,7 @@ return [
     'mark_read' => 'Marquer comme lu',
     'read' => 'Lue',
     'empty' => 'Vous n\'avez aucune notification.',
-'invoice_issued_title' => 'Nouvelle facture disponible',
+    'invoice_issued_title' => 'Nouvelle facture disponible',
     'invoice_issued_message' => 'Votre facture :number d’un montant de :amount est disponible.',
     'cod_receipt_final_title' => 'Reçu COD final disponible',
     'cod_receipt_partial_title' => 'Reçu COD de livraison disponible',

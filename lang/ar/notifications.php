@@ -1,7 +1,7 @@
 <?php
 
 return [
-        'all' => 'عرض الكل',
+    'all' => 'عرض الكل',
     'aria_label' => 'الإشعارات، :count غير مقروء',
     'page_title' => 'إشعاراتي',
     'unread_count' => ':count إشعار غير مقروء',
@@ -10,7 +10,7 @@ return [
     'mark_read' => 'تحديد كمقروء',
     'read' => 'مقروء',
     'empty' => 'ليس لديك أي إشعارات.',
-'invoice_issued_title' => 'فاتورة جديدة متاحة',
+    'invoice_issued_title' => 'فاتورة جديدة متاحة',
     'invoice_issued_message' => 'فاتورتك :number بمبلغ :amount متاحة الآن.',
     'cod_receipt_final_title' => 'إيصال الدفع النهائي عند التسليم متاح',
     'cod_receipt_partial_title' => 'إيصال دفع جزئي عند التسليم متاح',
