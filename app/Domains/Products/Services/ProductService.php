@@ -707,7 +707,7 @@ final class ProductService implements CheckoutCatalog
                 $options[] = [
                     'id' => (string) $product->getKey(),
                     'type' => 'product',
-                    'label' => (string) $product->name,
+                    'label' => (string) $product->name.($product->reference_value !== null ? ' · '.rtrim(rtrim((string) $product->reference_value, '0'), '.') : ''),
                     'unit_code' => (string) $product->unit->code,
                 ];
             }
@@ -717,7 +717,7 @@ final class ProductService implements CheckoutCatalog
                     $options[] = [
                         'id' => (string) $variant->getKey(),
                         'type' => 'variant',
-                        'label' => (string) $product->name.' · '.(string) $variant->label,
+                        'label' => (string) $product->name.' · '.(string) $variant->label.($variant->reference_value !== null ? ' · '.rtrim(rtrim((string) $variant->reference_value, '0'), '.') : ''),
                         'unit_code' => (string) $variant->unit->code,
                     ];
                 }
@@ -751,6 +751,7 @@ final class ProductService implements CheckoutCatalog
                 isOperational: $product->is_active && ! $product->trashed(),
                 productName: (string) $product->name,
                 variantLabel: null,
+                referenceValue: $product->reference_value,
             );
         }
 
@@ -793,6 +794,7 @@ final class ProductService implements CheckoutCatalog
                     && $variant->is_active && ! $variant->trashed(),
                 productName: (string) $product->name,
                 variantLabel: (string) $variant->label,
+                referenceValue: $variant->reference_value,
             );
         }
 
