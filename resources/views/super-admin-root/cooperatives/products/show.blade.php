@@ -18,6 +18,7 @@
     <p><strong>Type :</strong> {{ ($product->product_type ?? 'simple') === 'variant' ? 'Produit avec variantes' : 'Produit simple' }}</p>
     @if(($product->product_type ?? 'simple') === 'simple')
         <p><strong>Prix :</strong> {{ $product->price !== null ? mahline_money($product->price) : 'Non défini' }}</p>
+        <p><strong>Valeur de référence :</strong> {{ $product->reference_value !== null ? rtrim(rtrim(number_format((float) $product->reference_value, 3, '.', ' '), '0'), '.') : 'Non définie' }} {{ $product->unit?->label }}</p>
         <p><strong>Unité :</strong> {{ $product->unit?->label ?? 'Non définie' }}</p>
     @endif
     <p><strong>Slug :</strong> {{ $product->slug }}</p>
