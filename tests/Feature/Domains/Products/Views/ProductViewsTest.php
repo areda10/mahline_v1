@@ -106,7 +106,8 @@ final class ProductViewsTest extends TestCase
             ->assertSee('Catégorie de test')
             ->assertSee('Catalogue de test')
             ->assertSee('Enregistrer')
-            ->assertSee('name="unit_id"', false);
+            ->assertSee('name="unit_id"', false)
+            ->assertSee('name="reference_value"', false);
     }
 
     public function test_product_show_view_renders_details_and_relations(): void
