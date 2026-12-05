@@ -112,14 +112,14 @@
             <p class="empty">Aucune commande client avec sous-commande.</p>
         @else
             <div class="table-wrap"><table>
-                <thead><tr><th>Commande client</th><th>Statut réel de la commande</th><th>Nombre de sous-commandes</th><th>Répartition des statuts</th><th>Accès</th></tr></thead>
+                <thead><tr><th>Commande client</th><th>Client</th><th>Statut réel de la commande</th><th>Nombre de sous-commandes</th><th>Répartition des statuts</th><th>Accès</th></tr></thead>
                 <tbody>
                 @foreach($lifecycleOrders as $parentOrder)
                     @php($parentSubs = $parentOrder->cooperativeOrders)
                     @php($parentStatuses = $parentSubs->pluck('status')->map(fn ($status) => $status instanceof \BackedEnum ? $status->value : (string) $status))
                     @php($parentStatusSummary = $parentStatuses->countBy()->map(fn ($count, $status) => ($statusLabels[$status] ?? $status).' : '.$count)->implode(' · '))
                     @php($firstParentSub = $parentSubs->first())
-                    <tr><th>{{ $parentOrder->reference }}</th><td><strong>{{ $parentStatusLabels[$parentOrder->status->value] ?? $parentOrder->status->value }}</strong></td><td>{{ $parentSubs->count() }}</td><td>{{ $parentStatusSummary }}</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $firstParentSub) }}">Ouvrir le dossier</a></td></tr>
+                    <tr><th>{{ $parentOrder->reference }}</th><td>{{ $parentOrder->customer?->display_name ?: '—' }}</td><td><strong>{{ $parentStatusLabels[$parentOrder->status->value] ?? $parentOrder->status->value }}</strong></td><td>{{ $parentSubs->count() }}</td><td>{{ $parentStatusSummary }}</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $firstParentSub) }}">Ouvrir le dossier</a></td></tr>
                 @endforeach
                 </tbody>
             </table></div>
