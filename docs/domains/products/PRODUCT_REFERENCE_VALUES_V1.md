@@ -24,7 +24,9 @@ La valeur est stockée dans une colonne `DECIMAL(12,3)`. Les nouvelles création
 
 ## Quantités et stock
 
-La valeur de référence d'un produit ou d'une variante ne peut plus être modifiée après l'initialisation de son stock, selon le même garde-fou que l'unité. Les anciennes fiches dont la valeur est encore nulle peuvent être renseignées sans modifier une valeur commerciale déjà établie.\n\n## Règle d'affichage
+La valeur de référence d'un produit ou d'une variante ne peut plus être modifiée après l'initialisation de son stock, selon le même garde-fou que l'unité. Les anciennes fiches dont la valeur est encore nulle peuvent être renseignées sans modifier une valeur commerciale déjà établie.
+
+## Règle d'affichage
 
 La présentation des valeurs de référence et des quantités doit rester cohérente dans les écrans, le panier, le checkout, les commandes, les factures et les rapports PDF. Le helper commun `mahline_quantity()` applique le format selon le code unité :
 
