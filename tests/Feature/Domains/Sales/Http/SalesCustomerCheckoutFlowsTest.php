@@ -142,8 +142,6 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
             $directCart->expires_at === null || $directCart->expires_at->isFuture(),
         );
 
-        $this->withoutExceptionHandling();
-
         $response = $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
             ->get(route('sales.cart.checkout.direct', [
