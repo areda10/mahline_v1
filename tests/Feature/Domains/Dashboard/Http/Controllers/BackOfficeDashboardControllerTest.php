@@ -66,6 +66,18 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee($user->email);
     }
 
+    public function test_cooperative_admin_dashboard_does_not_link_to_forbidden_user_directory(): void
+    {
+        $cooperativeAdmin = $this->userWithRole('cooperative_admin');
+
+        $this->actingAs($cooperativeAdmin)
+            ->get(route('backoffice.dashboard'))
+            ->assertOk()
+            ->assertViewIs('cooperative-admin.dashboard')
+            ->assertDontSee(route('backoffice.users.index'))
+            ->assertDontSee('Consulter les utilisateurs');
+    }
+
     public function test_non_user_role_cannot_view_regular_user_dashboard(): void
     {
         $superAdmin = $this->userWithRole('super_admin');
