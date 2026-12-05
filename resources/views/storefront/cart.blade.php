@@ -55,9 +55,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const money = value => window.mahlineFormatMoney(value);
     const formatReferenceValue = (value, unit) => {
-        const decimals = ['kg', 'g', 'l', 'ml'].includes(String(unit || '').toLowerCase()) ? 3 : 0;
+        const decimals = 0;
         const locale = document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA');
-        return new Intl.NumberFormat(locale, {minimumFractionDigits: decimals, maximumFractionDigits: decimals}).format(Number(value || 0));
+        const number = Number(value || 0);
+        return Number.isInteger(number) ? new Intl.NumberFormat(locale, {minimumFractionDigits: decimals, maximumFractionDigits: decimals}).format(number) : String(value);
     };
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     const headers = {'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf};
@@ -111,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px">'+
                 '<label style="font-size:11px;font-weight:700" for="qty-'+escapeHtml(item.id)+'">{{ __('storefront.quantity') }}</label>'+
                 '<button type="button" data-quantity-step="down" data-quantity-id="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary cart-quantity-step" aria-label="{{ __('storefront.quantity') }} −" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>−</button>'+
-                '<input id="qty-'+escapeHtml(item.id)+'" data-quantity="'+escapeHtml(item.id)+'" class="shop-input" style="width:76px;min-height:36px;text-align:center" type="number" min="1" max="100" step="1" value="'+escapeHtml(String(Math.trunc(Number(item.quantity))))+'" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>'+
+                '<input id="qty-'+escapeHtml(item.id)+'" data-quantity="'+escapeHtml(item.id)+'" class="shop-input" style="width:76px;min-height:36px;text-align:center" type="number" min="1" max="100" step="1" value="'+escapeHtml((Number.isInteger(Number(item.quantity)) ? String(Number(item.quantity)) : String(item.quantity)))+'" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>'+
                 '<button type="button" data-quantity-step="up" data-quantity-id="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary cart-quantity-step" aria-label="{{ __('storefront.quantity') }} +" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>+</button>'+
                 '<button type="button" data-update="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">{{ __('storefront.update') }}</button>'+
                 '<button type="button" data-remove="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">{{ __('storefront.remove') }}</button></div>'+accept+'</div>'+
