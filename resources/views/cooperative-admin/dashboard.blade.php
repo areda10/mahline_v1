@@ -3,68 +3,106 @@
 @section('title', __('dashboard.cooperative_title'))
 
 @section('content')
-    <div class="page-header">
+    <section class="coop-welcome">
         <div>
+            <span class="coop-eyebrow">MAHLINE · {{ __('navigation.cooperative_admin_navigation') }}</span>
             <h1>{{ __('dashboard.cooperative_welcome') }}</h1>
-            <p class="muted">{{ __('dashboard.cooperative_intro') }}</p>
+            <p>{{ __('dashboard.cooperative_intro') }}</p>
         </div>
-    </div>
-
-    <section class="card workspace-actions" aria-labelledby="workspace-actions-heading">
-        <h2 id="workspace-actions-heading">{{ __('dashboard.quick_access') }}</h2>
-        <p class="muted">{{ __('dashboard.management_tasks') }}</p>
-        <div class="actions">
-            <a class="button" href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('dashboard.process_orders') }}</a>
-            <a class="button button-secondary" href="{{ route('backoffice.cooperatives.index') }}">{{ __('dashboard.my_coop') }}</a>
-            <a class="button button-secondary" href="{{ route('backoffice.inventory.index') }}">{{ __('dashboard.manage_stock') }}</a>
-            @can('finance.invoices.view')
-                <a class="button button-secondary" href="{{ route('backoffice.finance.invoices.index') }}">{{ __('finance.invoices') }}</a>
-            @endcan
-        </div>
-        <p class="muted workspace-note">{{ __('dashboard.access_policy_note') }}</p>
+        <a class="button coop-primary-action" href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('dashboard.process_orders') }} <span aria-hidden="true">→</span></a>
     </section>
 
-    <section class="dashboard-grid" aria-label="Indicateurs de votre périmètre">
-        <article class="card dashboard-card">
-            <span class="muted">{{ $cooperativeTotal === 1 ? __('dashboard.my_coop') : __('dashboard.accessible_coops') }}</span>
+    <section class="coop-stats" aria-label="Indicateurs de votre périmètre">
+        <article class="coop-stat-card">
+            <span class="coop-stat-icon" aria-hidden="true">⌂</span>
+            <span class="coop-stat-label">{{ $cooperativeTotal === 1 ? __('dashboard.my_coop') : __('dashboard.accessible_coops') }}</span>
             <strong>{{ $cooperativeTotal }}</strong>
+            <small>{{ __('dashboard.my_accessible_coops') }}</small>
         </article>
-        <article class="card dashboard-card">
-            <span class="muted">{{ __('navigation.users') }}</span>
+        <article class="coop-stat-card">
+            <span class="coop-stat-icon" aria-hidden="true">♙</span>
+            <span class="coop-stat-label">{{ __('navigation.users') }}</span>
             <strong>{{ $userTotal }}</strong>
             <small>{{ __('dashboard.unverified_emails') }} : {{ $unverifiedUsers }}</small>
         </article>
-        <article class="card dashboard-card">
-            <span class="muted">{{ __('dashboard.catalogues') }}</span>
+        <article class="coop-stat-card">
+            <span class="coop-stat-icon" aria-hidden="true">▤</span>
+            <span class="coop-stat-label">{{ __('dashboard.catalogues') }}</span>
             <strong>{{ $catalogTotal }}</strong>
             <small>{{ __('dashboard.active') }} : {{ $activeCatalogTotal }}</small>
         </article>
-        <article class="card dashboard-card">
-            <span class="muted">{{ __('dashboard.products') }}</span>
+        <article class="coop-stat-card">
+            <span class="coop-stat-icon" aria-hidden="true">◇</span>
+            <span class="coop-stat-label">{{ __('dashboard.products') }}</span>
             <strong>{{ $productTotal }}</strong>
             <small>{{ __('dashboard.active') }} : {{ $activeProductTotal }}</small>
         </article>
-        <article class="card dashboard-card">
-            <span class="muted">{{ __('dashboard.categories_available') }}</span>
+        <article class="coop-stat-card">
+            <span class="coop-stat-icon" aria-hidden="true">▦</span>
+            <span class="coop-stat-label">{{ __('dashboard.categories_available') }}</span>
             <strong>{{ $categoryTotal }}</strong>
             <small>{{ __('dashboard.active_categories') }} : {{ $activeCategoryTotal }}</small>
         </article>
     </section>
 
-    <section class="card">
-        <h2>{{ $cooperativeTotal === 1 ? __('dashboard.my_coop') : __('dashboard.my_accessible_coops') }}</h2>
+    <section class="coop-workspace-section">
+        <div class="coop-section-heading">
+            <div>
+                <h2>{{ __('dashboard.quick_access') }}</h2>
+                <p>{{ __('dashboard.management_tasks') }}</p>
+            </div>
+        </div>
+        <div class="coop-shortcuts">
+            <a class="coop-shortcut" href="{{ route('backoffice.cooperatives.index') }}">
+                <span class="coop-shortcut-icon" aria-hidden="true">⌂</span>
+                <span><strong>{{ __('dashboard.my_coop') }}</strong><small>{{ __('navigation.cooperative_sheet') }}</small></span>
+                <span class="coop-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="coop-shortcut" href="{{ route('backoffice.products.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
+                <span class="coop-shortcut-icon" aria-hidden="true">◇</span>
+                <span><strong>{{ __('dashboard.products') }}</strong><small>{{ __('navigation.products') }}</small></span>
+                <span class="coop-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="coop-shortcut" href="{{ route('backoffice.inventory.index') }}">
+                <span class="coop-shortcut-icon" aria-hidden="true">▤</span>
+                <span><strong>{{ __('dashboard.manage_stock') }}</strong><small>{{ __('navigation.inventory') }}</small></span>
+                <span class="coop-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="coop-shortcut" href="{{ route('backoffice.orders.cooperative.index') }}">
+                <span class="coop-shortcut-icon" aria-hidden="true">▣</span>
+                <span><strong>{{ __('dashboard.process_orders') }}</strong><small>{{ __('navigation.all_orders') }}</small></span>
+                <span class="coop-arrow" aria-hidden="true">→</span>
+            </a>
+            @can('finance.invoices.view')
+                <a class="coop-shortcut" href="{{ route('backoffice.finance.invoices.index') }}">
+                    <span class="coop-shortcut-icon" aria-hidden="true">▧</span>
+                    <span><strong>{{ __('finance.invoices') }}</strong><small>{{ __('navigation.invoices') }}</small></span>
+                    <span class="coop-arrow" aria-hidden="true">→</span>
+                </a>
+            @endcan
+        </div>
+    </section>
+
+    <section class="coop-workspace-section coop-cooperatives-section">
+        <div class="coop-section-heading">
+            <div>
+                <h2>{{ $cooperativeTotal === 1 ? __('dashboard.my_coop') : __('dashboard.my_accessible_coops') }}</h2>
+                <p>{{ __('dashboard.access_policy_note') }}</p>
+            </div>
+            <a class="coop-text-link" href="{{ route('backoffice.cooperatives.index') }}">{{ __('dashboard.open_profile') }} →</a>
+        </div>
         @if($cooperatives->isEmpty())
-            <p class="empty">{{ __('dashboard.no_coops_associated') }}</p>
+            <div class="coop-empty-state">{{ __('dashboard.no_coops_associated') }}</div>
         @else
-            <div class="table-wrap">
+            <div class="coop-table-wrap">
                 <table>
                     <thead><tr><th>{{ __('dashboard.cooperative') }}</th><th>{{ __('dashboard.status') }}</th><th>{{ __('dashboard.access') }}</th></tr></thead>
                     <tbody>
                         @foreach($cooperatives as $cooperative)
                             <tr>
-                                <td>{{ $cooperative->name }}</td>
+                                <td><strong>{{ $cooperative->name }}</strong></td>
                                 <td><span class="badge">{{ $cooperative->status->value }}</span></td>
-                                <td><a href="{{ route('backoffice.cooperatives.show', $cooperative) }}">{{ __('dashboard.open_profile') }}</a></td>
+                                <td><a class="coop-text-link" href="{{ route('backoffice.cooperatives.show', $cooperative) }}">{{ __('dashboard.open_profile') }} →</a></td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -76,11 +114,36 @@
 
 @push('styles')
 <style>
-.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px}
-.dashboard-card{display:flex;flex-direction:column;gap:9px;margin:0;min-width:0;min-height:132px;justify-content:center}
-.dashboard-card strong{font-size:clamp(27px,3vw,34px);color:#153d34;overflow-wrap:anywhere}
-.dashboard-card small{color:#65737e}
-.workspace-actions{margin-bottom:18px}
-.workspace-note{margin:14px 0 0;font-size:13px}
+.coop-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:25px;padding:26px 28px;border:1px solid #e3eee7;border-radius:15px;background:linear-gradient(115deg,#fff 0%,#f0faf3 100%)}
+.coop-eyebrow{display:block;margin-bottom:9px;color:#16834b;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.coop-welcome h1{font-size:clamp(25px,3vw,32px);font-weight:750;letter-spacing:-.7px}
+.coop-welcome p,.coop-section-heading p{margin:7px 0 0;color:#697780;font-size:14px}
+.coop-primary-action{display:inline-flex;align-items:center;gap:12px;white-space:nowrap;padding:12px 17px}
+.coop-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px;margin-bottom:25px}
+.coop-stat-card{position:relative;display:flex;min-width:0;min-height:155px;flex-direction:column;align-items:flex-start;gap:8px;padding:19px;border:1px solid #e7ecef;border-radius:13px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.025)}
+.coop-stat-icon,.coop-shortcut-icon{display:grid;width:36px;height:36px;place-items:center;border-radius:10px;background:#eaf8f0;color:#16934e;font-size:20px}
+.coop-stat-label{color:#62707a;font-size:13px}
+.coop-stat-card strong{color:#182b23;font-size:29px;line-height:1.1}
+.coop-stat-card small{color:#7b8790;font-size:12px}
+.coop-workspace-section{margin-bottom:23px;padding:22px;border:1px solid #e7ecef;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.025)}
+.coop-section-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px}
+.coop-section-heading h2{margin:0;color:#182b23;font-size:18px;font-weight:750}
+.coop-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.coop-shortcut{display:flex;align-items:center;gap:13px;min-width:0;padding:15px;border:1px solid #e8eef0;border-radius:11px;color:#25342e;transition:background .15s,border-color .15s}
+.coop-shortcut:hover{border-color:#b8e4c8;background:#f7fcf8;text-decoration:none}
+.coop-shortcut>span:nth-child(2){display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+.coop-shortcut strong{font-size:14px}
+.coop-shortcut small{color:#75818a;font-size:12px}
+.coop-arrow{color:#16934e;font-size:18px}
+.coop-text-link{color:#16834b;font-size:13px;font-weight:700}
+.coop-empty-state{padding:30px;text-align:center;color:#75818a;background:#f8faf9;border-radius:10px}
+.coop-table-wrap{max-width:100%;overflow-x:auto}
+.coop-table-wrap table{width:100%;border-collapse:collapse}
+.coop-table-wrap th,.coop-table-wrap td{padding:13px 12px;border-bottom:1px solid #edf0f2;text-align:left}
+.coop-table-wrap th{background:#f8faf9;color:#697780;font-size:12px;font-weight:700}
+.coop-table-wrap td{font-size:13px}
+@media(max-width:1100px){.coop-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:768px){.coop-welcome{align-items:flex-start;flex-direction:column;padding:20px}.coop-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.coop-workspace-section{padding:16px}}
+@media(max-width:480px){.coop-stats{gap:9px}.coop-stat-card{min-height:135px;padding:13px}.coop-stat-card strong{font-size:25px}.coop-shortcuts{grid-template-columns:minmax(0,1fr)}.coop-section-heading{align-items:flex-start;flex-direction:column}}
 </style>
 @endpush
