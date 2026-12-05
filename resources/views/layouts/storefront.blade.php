@@ -187,8 +187,9 @@
             @php($currentRoute = request()->route()->getName())
             @php($languageQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : [])
             @php($languageOptions = [])
+            @php($languageRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true]))
             @foreach (['fr', 'ar', 'en'] as $language)
-                @php($languageOptions[$language] = route($currentRoute, array_merge(request()->route()->parameters(), $languageQuery, ['locale' => $language])))
+                @php($languageOptions[$language] = route($currentRoute, array_merge($languageRouteParameters, $languageQuery, ['locale' => $language])))
             @endforeach
             @include('layouts.partials.language-select', ['id' => 'storefront-language', 'labelKey' => 'navigation.language', 'options' => $languageOptions, 'dark' => true])
             <a href="{{ route('storefront.products.index') }}">{{ __('storefront.shop') }}</a>
