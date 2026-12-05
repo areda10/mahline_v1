@@ -202,10 +202,29 @@
       @media(max-width:520px){.role-header-brand{font-size:20px}.role-header-actions{gap:7px}.role-logout{min-height:44px;padding:7px 10px;font-size:13px}.role-menu{gap:5px}.role-menu-home,.role-menu-group>summary{font-size:13px;padding:7px 9px}.role-menu-group[open] .role-menu-dropdown{position:static;margin:3px 0 8px;width:min(100%,320px);box-shadow:none}}
     </style>
 
+    <style>
+      /* Ndùgu-inspired cooperative workspace, scoped to cooperative_admin only. */
+      body.cooperative-admin-theme{background:#f3f6f5;color:#172b27}
+      body.cooperative-admin-theme .topbar{background:#123f35;padding:18px clamp(14px,2vw,26px)}
+      body.cooperative-admin-theme .role-header{max-width:1440px;margin:0 auto}
+      body.cooperative-admin-theme .role-menu{max-width:1440px;margin:16px auto 0;gap:8px}
+      body.cooperative-admin-theme .role-menu-home,
+      body.cooperative-admin-theme .role-menu-group>summary{border-radius:9px;font-weight:600}
+      body.cooperative-admin-theme .role-menu-home:hover,
+      body.cooperative-admin-theme .role-menu-group>summary:hover,
+      body.cooperative-admin-theme .role-menu-group[open]>summary{background:#236354}
+      body.cooperative-admin-theme .container{max-width:1440px;margin:30px auto;padding:0 clamp(14px,2vw,26px)}
+      body.cooperative-admin-theme .card{border:1px solid #e1eae6;border-radius:14px;box-shadow:0 4px 18px rgba(20,55,45,.045);padding:22px}
+      body.cooperative-admin-theme .button{background:#176b57;border-radius:9px;font-weight:600}
+      body.cooperative-admin-theme .button-secondary{background:#e7f0ec;color:#174638}
+      body.cooperative-admin-theme .dashboard-card strong{color:#174638}
+      body.cooperative-admin-theme .footer{max-width:1440px;margin:auto}
+      @media(max-width:768px){body.cooperative-admin-theme .container{margin:18px auto;padding:0 12px}body.cooperative-admin-theme .card{padding:16px;border-radius:11px}}
+    </style>
     @stack('styles')
     @include('layouts.partials.responsive-ui')
 </head>
-<body>
+<body class="{{ auth()->user()?->hasRole('cooperative_admin') ? 'cooperative-admin-theme' : '' }}">
 <header class="topbar">
     @if(auth()->check())
         @php($currentUser = auth()->user())
