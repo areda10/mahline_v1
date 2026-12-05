@@ -37,7 +37,7 @@
             @endif
         </div>
         <p class="shop-muted" id="selected-unit" style="font-size:12px;margin:3px 0 20px">
-            {{ $product->unit?->label ? __('storefront.per').' '.($product->reference_value !== null ? rtrim(rtrim(number_format((float) $product->reference_value, 3, '.', ' '), '0'), '.').' ' : '').$product->unit->label : '' }}
+            {{ $product->unit?->label ? __('storefront.per').' '.($product->reference_value !== null ? rtrim(rtrim(number_format((float) $product->reference_value, 3, '.', ' '), '0'), '.').' ' : '').$product->unit->code : '' }}
         </p>
 
         @if ($product->categories->isNotEmpty())
@@ -59,8 +59,8 @@
                     <select class="shop-input" id="product-variant" required>
                         <option value="" data-price="" data-unit="">{{ __('storefront.select_option') }}</option>
                         @foreach ($product->activeVariants as $variant)
-                            <option value="{{ $variant->getKey() }}" data-price="{{ $variant->price ?? $product->price }}" data-unit="{{ $variant->unit?->label }}" data-reference="{{ $variant->reference_value !== null ? rtrim(rtrim(number_format((float) $variant->reference_value, 3, '.', ' '), '0'), '.') : '' }}" data-unit-code="{{ $variant->unit?->code ?? $product->unit?->code }}" data-label="{{ $variant->label }}">
-                                {{ $variant->label }} — {{ mahline_money($variant->price ?? $product->price, 'DH') }} / {{ $variant->reference_value !== null ? rtrim(rtrim(number_format((float) $variant->reference_value, 3, '.', ' '), '0'), '.') : '' }} {{ $variant->unit?->label }}
+                            <option value="{{ $variant->getKey() }}" data-price="{{ $variant->price ?? $product->price }}" data-unit="{{ $variant->unit?->code }}" data-reference="{{ $variant->reference_value !== null ? rtrim(rtrim(number_format((float) $variant->reference_value, 3, '.', ' '), '0'), '.') : '' }}" data-unit-code="{{ $variant->unit?->code ?? $product->unit?->code }}" data-label="{{ $variant->label }}">
+                                {{ $variant->label }} — {{ mahline_money($variant->price ?? $product->price, 'DH') }} / {{ $variant->reference_value !== null ? rtrim(rtrim(number_format((float) $variant->reference_value, 3, '.', ' '), '0'), '.') : '' }} {{ $variant->unit?->code }}
                             </option>
                         @endforeach
                     </select>
