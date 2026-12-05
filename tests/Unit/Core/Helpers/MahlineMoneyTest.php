@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Unit\\Core\\Helpers;
+namespace Tests\Unit\Core\Helpers;
 
-use Tests\\TestCase;
+use Tests\TestCase;
 
 final class MahlineMoneyTest extends TestCase
 {
