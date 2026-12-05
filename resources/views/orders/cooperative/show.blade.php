@@ -219,10 +219,10 @@
                                 <div class="muted">{{ $snapshot['variant_label'] }}</div>
                             @endif
                             @if(!empty($snapshot['reference_value']))
-                                <div class="muted">Référence : {{ rtrim(rtrim(number_format((float) $snapshot['reference_value'], 3, '.', ' '), '0'), '.') }} {{ $item->unit }}</div>
+                                <div class="muted">Référence : {{ mahline_quantity($snapshot['reference_value'], $item->unit) }} {{ $item->unit }}</div>
                             @endif
                         </td>
-                        <td>{{ number_format((float) $item->quantity, 0, ',', ' ') }} {{ $snapshot['unit_label'] ?? $item->unit }}</td>
+                        <td>{{ mahline_quantity($item->quantity, $item->unit) }} {{ $snapshot['unit_label'] ?? $item->unit }}</td>
                         <td>{{ mahline_money($item->unit_price) }}</td>
                         <td>{{ mahline_money($item->line_total) }}</td>
                     </tr>
