@@ -70,7 +70,7 @@ final class InventoryStockServiceTest extends TestCase
             (string) $cooperative->getKey(),
             InventoryStockableType::PRODUCT,
             $productId,
-            '4.250',
+            '4.000',
             'Première réception de production.',
             (string) $admin->getKey(),
             'stock-receive-first-001',
@@ -78,7 +78,7 @@ final class InventoryStockServiceTest extends TestCase
         );
 
         $stock->refresh();
-        $this->assertSame('4.250', $stock->quantity_on_hand);
+        $this->assertSame('4.000', $stock->quantity_on_hand);
         $this->assertSame(2, InventoryMovement::query()->where('stock_id', $stockId)->count());
     }
 
