@@ -1,7 +1,9 @@
 <?php
 
 return [
-        'page_title' => 'إشعاراتي',
+        'all' => 'عرض الكل',
+    'aria_label' => 'الإشعارات، :count غير مقروء',
+    'page_title' => 'إشعاراتي',
     'unread_count' => ':count إشعار غير مقروء',
     'mark_all_read' => 'تحديد الكل كمقروء',
     'view' => 'عرض',
