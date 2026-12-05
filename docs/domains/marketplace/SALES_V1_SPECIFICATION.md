@@ -144,7 +144,7 @@ Le panier n'est pas encore complet au regard de SALES-001 à SALES-037. Restent 
 Les interfaces Blade Customer sont présentes sur `feature/Marketplace` :
 
 - Catalogue (`storefront.products.index`) : recherche, filtres, tri, ajout au panier pour les produits simples, accès à la fiche pour les produits à variantes et commande directe pour un produit simple.
-- Fiche produit (`storefront.products.show`) : galerie, choix obligatoire d'une variante lorsqu'elle existe, quantité à trois décimales maximum, ajout au panier et commande directe.
+- Fiche produit (`storefront.products.show`) : galerie, choix obligatoire d'une variante lorsqu'elle existe, quantité entière uniquement, ajout au panier et commande directe.
 - Panier (`storefront.cart`) : affichage des lignes actives, coopérative, prix et quantités ; modification, retrait, vidage et acceptation explicite des changements de prix/caractéristiques ; accès au checkout du panier.
 - Confirmation (`storefront.checkout`) : aperçu recalculé côté serveur, regroupement par coopérative, devis Delivery par coopérative, adresse de livraison, total en MAD, confirmation COD et référence de commande.
 
@@ -161,7 +161,7 @@ La tranche d'interface a été complétée dans le catalogue pour proposer l'act
 
 ### Paramètre technique confirmé
 
-Le 21 novembre 2026, l'utilisateur a confirmé la précision des quantités à trois décimales. Sales stocke les quantités en `DECIMAL(15,3)` et rejette toute valeur comportant plus de trois décimales, sans arrondi silencieux.
+Décision antérieure du 21 novembre 2026 — précision à trois décimales : **remplacée le 5 décembre 2026**. La règle actuelle impose des quantités entières uniquement, sans fraction ni arrondi silencieux, pour toutes les unités V1 (`kg`, `g`, `l`, `ml`, `u`). Le type SQL `DECIMAL(15,3)`, s'il est conservé pour compatibilité, ne permet pas d'accepter une fraction.
 
 Les tests ont été ajoutés mais n'ont pas été exécutés dans un environnement Laravel/PHP durant cette intervention. Aucune validation CI, Pint ou suite complète n'est revendiquée.
 
@@ -700,7 +700,7 @@ Cette règle couvre les changements tels que la contenance, le poids, le conditi
 - Une limite commerciale définie par la coopérative peut être inférieure ou égale à 100, jamais supérieure.
 - Toute tentative de quantité supérieure à 100 est rejetée côté serveur ; l'interface ne constitue pas un contrôle de sécurité.
 - Tests obligatoires : quantité 100 acceptée, 101 rejetée, fusion produisant 100 acceptée et fusion produisant 101 rejetée, limite commerciale inférieure, limite commerciale supérieure à 100 refusée.
-- **Décision utilisateur (21 novembre 2026) :** la précision de quantité est fixée à exactement trois décimales. Les quantités sont stockées en `DECIMAL(15,3)` et toute entrée comportant plus de trois décimales est rejetée, sans arrondi silencieux.
+- **Décision utilisateur (21 novembre 2026) — HISTORIQUE, REMPLACÉE le 5 décembre 2026 :** la précision de quantité avait été fixée à trois décimales. La règle actuelle est l'entier strict pour les quantités de panier/commande et pour les cinq unités V1 ; toute fraction est rejetée sans arrondi silencieux. Le stockage SQL décimal éventuel reste un détail de compatibilité, pas une règle métier.
 - « 100 » désigne la valeur numérique de quantité, sans conversion automatique d'unité. La limite maximale reste 100 par ligne, quelle que soit l'unité.
 
 ### SALES-039 — Deux parcours distincts de commande client
