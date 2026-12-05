@@ -97,6 +97,7 @@ final class ProductServiceTest extends TestCase
                 'name' => 'Format 250 g',
                 'unit_id' => $this->unitId,
                 'reference_value' => '1',
+                'reference_value' => '1',
                 'price' => '15.00',
                 'is_active' => true,
             ]],
@@ -139,6 +140,7 @@ final class ProductServiceTest extends TestCase
             'variants' => [[
                 'name' => 'Format initial',
                 'unit_id' => $this->unitId,
+                'reference_value' => '1',
                 'reference_value' => '1',
                 'price' => '12.00',
             ]],
