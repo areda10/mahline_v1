@@ -19,7 +19,7 @@
             <a class="button button-secondary" href="{{ route('backoffice.users.index') }}">{{ __('dashboard.consult_users') }}</a>
             <a class="button button-secondary" href="{{ route('backoffice.inventory.index') }}">{{ __('dashboard.manage_stock') }}</a>
             @can('finance.invoices.view')
-                <a class="button button-secondary" href="{{ route('backoffice.finance.invoices.index') }}">Factures</a>
+                <a class="button button-secondary" href="{{ route('backoffice.finance.invoices.index') }}">{{ __('finance.invoices') }}</a>
             @endcan
         </div>
         <p class="muted workspace-note">{{ __('dashboard.access_policy_note') }}</p>
@@ -43,7 +43,7 @@
         <article class="card dashboard-card">
             <span class="muted">{{ __('dashboard.products') }}</span>
             <strong>{{ $productTotal }}</strong>
-            <small>Actifs : {{ $activeProductTotal }}</small>
+            <small>{{ __('dashboard.active') }} : {{ $activeProductTotal }}</small>
         </article>
         <article class="card dashboard-card">
             <span class="muted">{{ __('dashboard.categories_available') }}</span>
