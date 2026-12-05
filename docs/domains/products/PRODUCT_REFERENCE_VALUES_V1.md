@@ -24,7 +24,17 @@ La valeur est stockée dans une colonne `DECIMAL(12,3)`. Les nouvelles création
 
 ## Quantités et stock
 
-La valeur de référence d'un produit ou d'une variante ne peut plus être modifiée après l'initialisation de son stock, selon le même garde-fou que l'unité. Les anciennes fiches dont la valeur est encore nulle peuvent être renseignées sans modifier une valeur commerciale déjà établie.\n\nLa valeur de référence ne modifie pas les règles de quantité :
+La valeur de référence d'un produit ou d'une variante ne peut plus être modifiée après l'initialisation de son stock, selon le même garde-fou que l'unité. Les anciennes fiches dont la valeur est encore nulle peuvent être renseignées sans modifier une valeur commerciale déjà établie.\n\n## Règle d'affichage
+
+La présentation des valeurs de référence et des quantités doit rester cohérente dans les écrans, le panier, le checkout, les commandes, les factures et les rapports PDF :
+
+- `kg`, `g`, `L` (`l`) et `ml` : exactement trois décimales, sans suppression des zéros finaux ;
+- `u` : nombre entier, sans décimales ;
+- les quantités de stock, de panier et de commande restent des nombres entiers d'articles commerciaux ; le format d'affichage dépend toutefois du code unité selon les règles ci-dessus.
+
+Exemples d'affichage : `1.000 kg`, `500.500 g`, `250.125 ml`, `1.000 L`, `2 u`.
+
+La valeur de référence ne modifie pas les règles de quantité :
 
 - le stock reste une quantité entière d'articles commerciaux ;
 - la quantité du panier et la quantité commandée restent entières ;
