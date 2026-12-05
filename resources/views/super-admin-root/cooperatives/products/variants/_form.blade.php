@@ -19,6 +19,14 @@
         @endforeach
     </select>
     @error('unit_id') <div class="error">{{ $message }}</div> @enderror
+</div>
+<div class="field">
+    <label for="reference_value">Valeur de référence *</label>
+    <input id="reference_value" name="reference_value" type="number" min="0.001" max="999999999" step="0.001" required value="{{ old('reference_value', $variant->reference_value) }}">
+    <small class="muted">kg, L et u : nombre entier. g et ml : jusqu’à 3 décimales.</small>
+    @error('reference_value') <div class="error">{{ $message }}</div> @enderror
+</div>
+<div class="field">
     <small class="muted">L’unité ne pourra plus être changée après l’initialisation du stock de cette variante.</small>
 </div>
 
