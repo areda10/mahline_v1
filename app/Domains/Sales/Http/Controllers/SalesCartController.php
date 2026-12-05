@@ -62,7 +62,7 @@ final class SalesCartController
         $data = $request->validate([
             'product_id' => ['required', 'string', 'size:26'],
             'product_variant_id' => ['nullable', 'string', 'size:26'],
-            'quantity' => ['required', 'regex:/^\\d{1,3}(?:\\.\\d{1,3})?$/', 'numeric', 'min:1', 'max:100'],
+            'quantity' => ['required', 'regex:/^\\d{1,3}(?:\\.\\d{1,3})?$/', 'numeric', 'min:0.001', 'max:100'],
             'expected_version' => ['required', 'integer', 'min:1'],
         ]);
 
@@ -83,7 +83,7 @@ final class SalesCartController
     public function updateItem(Request $request, string $locale, string $itemId): JsonResponse
     {
         $data = $request->validate([
-            'quantity' => ['required', 'regex:/^\\d{1,3}(?:\\.\\d{1,3})?$/', 'numeric', 'min:1', 'max:100'],
+            'quantity' => ['required', 'regex:/^\\d{1,3}(?:\\.\\d{1,3})?$/', 'numeric', 'min:0.001', 'max:100'],
             'expected_version' => ['required', 'integer', 'min:1'],
         ]);
 
@@ -153,7 +153,7 @@ final class SalesCartController
         $data = $request->validate([
             'product_id' => ['required', 'string', 'size:26'],
             'product_variant_id' => ['nullable', 'string', 'size:26'],
-            'quantity' => ['required', 'regex:/^\\d{1,3}(?:\\.\\d{1,3})?$/', 'numeric', 'min:1', 'max:100'],
+            'quantity' => ['required', 'regex:/^\\d{1,3}(?:\\.\\d{1,3})?$/', 'numeric', 'min:0.001', 'max:100'],
         ]);
 
         // Create the isolated direct-checkout cart and its first line atomically.
