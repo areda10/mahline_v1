@@ -6,7 +6,6 @@ namespace Tests\Unit\Domains\Products;
 
 use App\Domains\Products\Services\ProductReferenceValue;
 use Illuminate\Validation\ValidationException;
-use PHPUnit\Framework\TestCase;
 
 final class ProductReferenceValueTest extends \Tests\TestCase
 {
