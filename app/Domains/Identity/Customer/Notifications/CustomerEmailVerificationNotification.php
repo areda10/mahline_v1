@@ -10,10 +10,14 @@ use Illuminate\Support\Facades\Lang;
 
 final class CustomerEmailVerificationNotification extends Notification
 {
+    private readonly string $preferredLocale;
+
     public function __construct(
         private readonly string $verificationUrl,
-        private readonly string $locale = 'fr',
-    ) {}
+        string $locale = 'fr',
+    ) {
+        $this->preferredLocale = $locale;
+    }
 
     public function via(object $notifiable): array
     {
@@ -22,7 +26,7 @@ final class CustomerEmailVerificationNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $locale = in_array($this->locale, ['fr', 'ar', 'en'], true) ? $this->locale : 'fr';
+        $locale = in_array($this->preferredLocale, ['fr', 'ar', 'en'], true) ? $this->preferredLocale : 'fr';
 
         return (new MailMessage)
             ->subject(Lang::get('customer.mail_verification_subject', [], $locale))
