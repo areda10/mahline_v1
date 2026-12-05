@@ -49,6 +49,7 @@ final class ProductServiceTest extends TestCase
             [
                 'name' => 'Miel naturel',
                 'unit_id' => $this->unitId,
+                'reference_value' => '1',
                 'slug' => 'miel-naturel',
                 'description' => 'Miel produit au Maroc.',
                 'is_active' => true,
@@ -67,6 +68,7 @@ final class ProductServiceTest extends TestCase
             'cooperative_id' => $cooperative->getKey(),
             'name' => 'Miel naturel',
             'unit_id' => $this->unitId,
+                'reference_value' => '1',
             'is_active' => true,
         ]);
 
@@ -94,6 +96,7 @@ final class ProductServiceTest extends TestCase
             'variants' => [[
                 'name' => 'Format 250 g',
                 'unit_id' => $this->unitId,
+                'reference_value' => '1',
                 'price' => '15.00',
                 'is_active' => true,
             ]],
@@ -110,6 +113,7 @@ final class ProductServiceTest extends TestCase
         $product = $this->service->create((string) $cooperative->getKey(), [
             'name' => 'Produit avec unité conservée',
             'unit_id' => $this->unitId,
+                'reference_value' => '1',
             'is_active' => true,
         ]);
         ProductUnit::query()->whereKey($this->unitId)->update(['is_active' => false]);
@@ -135,6 +139,7 @@ final class ProductServiceTest extends TestCase
             'variants' => [[
                 'name' => 'Format initial',
                 'unit_id' => $this->unitId,
+                'reference_value' => '1',
                 'price' => '12.00',
             ]],
         ]);
@@ -163,6 +168,7 @@ final class ProductServiceTest extends TestCase
             'variants' => [[
                 'name' => 'Format',
                 'unit_id' => $this->unitId,
+                'reference_value' => '1',
                 'price' => '12.00',
             ]],
         ]);
@@ -188,6 +194,7 @@ final class ProductServiceTest extends TestCase
             [
                 'name' => 'Produit vendu à la pièce',
                 'unit_id' => (string) $pieceUnit->getKey(),
+                'reference_value' => '1',
             ],
         );
 
@@ -216,6 +223,7 @@ final class ProductServiceTest extends TestCase
             [
                 'name' => 'Miel naturel',
                 'unit_id' => $this->unitId,
+                'reference_value' => '1',
                 'slug' => 'miel-naturel',
                 'is_active' => true,
             ],
@@ -251,6 +259,7 @@ final class ProductServiceTest extends TestCase
             [
                 'name' => 'Amlou traditionnel',
                 'unit_id' => $this->unitId,
+                'reference_value' => '1',
                 'slug' => 'amlou-traditionnel',
                 'is_active' => true,
             ],
@@ -271,6 +280,7 @@ final class ProductServiceTest extends TestCase
         $product = $this->service->create((string) $cooperative->getKey(), [
             'name' => 'Produit sans catégorie',
             'unit_id' => $this->unitId,
+                'reference_value' => '1',
             'is_active' => true,
             'category_ids' => [],
         ]);
@@ -296,6 +306,7 @@ final class ProductServiceTest extends TestCase
             [
                 'name' => 'Huile d'.'argan',
                 'unit_id' => $this->unitId,
+                'reference_value' => '1',
                 'slug' => 'huile-argan',
                 'is_active' => true,
             ],
