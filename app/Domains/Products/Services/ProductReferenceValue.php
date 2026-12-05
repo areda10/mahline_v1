@@ -26,7 +26,7 @@ final class ProductReferenceValue
         }
 
         $pattern = in_array($unitCode, ['kg', 'l', 'u'], true)
-            ? '/^[0-9]{1,9}$/'
+            ? '/^[0-9]{1,9}(?:\\.0{1,3})?$/'
             : '/^[0-9]{1,9}(?:\.[0-9]{1,3})?$/';
 
         if (! preg_match($pattern, $raw)) {
