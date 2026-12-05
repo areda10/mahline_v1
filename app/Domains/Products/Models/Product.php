@@ -37,6 +37,7 @@ final class Product extends BaseModel
         'price',
         'currency',
         'unit_id',
+        'reference_value',
         'is_active',
         'translations',
     ];
@@ -52,6 +53,7 @@ final class Product extends BaseModel
             'is_active' => 'boolean',
             'translations' => 'array',
             'price' => 'decimal:2',
+            'reference_value' => 'decimal:3',
             'deleted_at' => 'datetime',
         ];
     }
