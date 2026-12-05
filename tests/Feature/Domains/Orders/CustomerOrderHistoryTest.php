@@ -184,12 +184,12 @@ final class CustomerOrderHistoryTest extends TestCase
             ->get(route('customer.orders.show', $firstOrder))
             ->assertOk()
             ->assertSee('Étape actuelle : En préparation')
-            ->assertDontSee('Étape actuelle : Prête à être expédiée')
+            ->assertDontSee('Étape actuelle : Prête à expédier')
             ->assertDontSee($secondOrder->reference);
 
         $this->get(route('customer.orders.show', $secondOrder))
             ->assertOk()
-            ->assertSee('Étape actuelle : Prête à être expédiée')
+            ->assertSee('Étape actuelle : Prête à expédier')
             ->assertDontSee('Étape actuelle : En préparation')
             ->assertDontSee($firstOrder->reference);
     }
