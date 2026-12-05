@@ -76,9 +76,9 @@
 
 @push('styles')
 <style>
-.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
-.dashboard-card{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}
-.dashboard-card strong{font-size:clamp(25px,3vw,30px);color:#153d34;overflow-wrap:anywhere}
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px}
+.dashboard-card{display:flex;flex-direction:column;gap:9px;margin:0;min-width:0;min-height:132px;justify-content:center}
+.dashboard-card strong{font-size:clamp(27px,3vw,34px);color:#153d34;overflow-wrap:anywhere}
 .dashboard-card small{color:#65737e}
 .workspace-actions{margin-bottom:18px}
 .workspace-note{margin:14px 0 0;font-size:13px}
