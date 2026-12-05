@@ -13,11 +13,11 @@
 
 | Domaine / écran | Défaut confirmé | Correction |
 |---|---|---|
-| Quantités globales | Règle d'affichage initialement auditée : trois décimales pour les unités de masse/volume. | Rectification utilisateur du 5 décembre 2026 : toutes les valeurs de référence et toutes les quantités s'affichent en entiers pour `kg`, `g`, `L`/`l`, `ml`, `u`. Le helper `mahline_quantity()` doit être aligné ; aucune fraction ne doit être masquée par arrondi. |
+| Quantités globales | Règle d'affichage initialement auditée : trois décimales pour les unités de masse/volume. | Rectification utilisateur du 5 décembre 2026 : toutes les valeurs de référence et toutes les quantités s'affichent en entiers pour `kg`, `g`, `L`/`l`, `ml`, `u`. Le helper `mahline_quantity()` est aligné ; aucune fraction historique n'est masquée par arrondi. |
 | Inventory — PDF | Les quantités physiques, réservées, en quarantaine, disponibles et seuils étaient formatés avec l'unité forcée `u`. | Le PDF transmet désormais le code unité du stock ; les mouvements utilisent leur propre code unité. |
 | Produits — back-office, Root et storefront | Plusieurs écrans supprimaient les zéros finaux des valeurs de référence avec `rtrim(number_format(...))`. | Utilisation du formateur commun pour les produits simples et les variantes. |
 | Commandes et factures | Certaines quantités et valeurs de référence étaient formatées en entier ou sans précision fixe. | Correction des vues détail client, détail coopératif, facture HTML/PDF, reçu et tableau Root. |
-| Panier et checkout | Le JavaScript affichait la valeur de référence avec `Number(...).toString()`, sans respecter l'unité. | Formateur client aligné sur les règles d'unité dans le panier et le checkout. |
+| Panier et checkout | Le JavaScript affichait la valeur de référence avec `Number(...).toString()`, sans respecter l'unité. | Formateur client aligné sur l'affichage entier dans le panier et le checkout. |
 | Panier | Le récapitulatif comptait les lignes distinctes au lieu de sommer les quantités d'articles. | Le total affiché additionne les quantités des lignes. |
 | Storefront — panier et layout | Des séquences `\\n` littérales étaient restées dans le JavaScript du panier et le CSS du layout, au lieu de vrais retours à la ligne. | Remplacement par des retours à la ligne réels pour rétablir la syntaxe des deux blocs. |
 | Profil client — ajout d'adresse | Libellés français codés en dur et valeurs perdues après un échec de validation. | Libellés traduits et conservation des champs via `old()`, y compris la région. |
@@ -96,4 +96,4 @@ Ces commandes sont des étapes de validation, pas des résultats de tests revend
 
 La règle précédente de trois décimales pour les unités de masse et de volume est remplacée. Pour toutes les unités V1 (`kg`, `g`, `l`, `ml`, `u`), les valeurs de référence, les quantités de stock, de panier et de commande sont des entiers. Les vues, factures, reçus et rapports PDF doivent afficher les valeurs sans décimales. La validation doit rejeter les fractions ; le formatage ne doit pas arrondir silencieusement une donnée fractionnaire historique.
 
-À la date de cette rectification, les documents fonctionnels ont été mis à jour. Le code de `ProductReferenceValue` et le helper `mahline_quantity()` nécessitent encore un alignement et des tests locaux ; cette note ne déclare pas leur correction réalisée.
+Après mise à jour du code sur `feature/Marketplace`, `ProductReferenceValue`, les contrôleurs produits/variantes, les formulaires, le helper `mahline_quantity()` et les scripts panier/checkout appliquent l'affichage et la validation entiers. Les PDF de facture et Inventory réutilisent le helper commun. Les tests concernés ont été adaptés ; leur exécution locale dans Laragon reste à effectuer.
