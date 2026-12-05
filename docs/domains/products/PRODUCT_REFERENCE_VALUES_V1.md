@@ -59,5 +59,7 @@ Les pages produit, panier, checkout, détail de commande coopérative, historiqu
 - Validation centralisée : `ProductReferenceValue`.
 - Persistance : `ProductService` et `ProductVariantService`.
 - Snapshot checkout : `CheckoutProductData`, `SalesCartService`, `OrderCreationService`.
-- Le code de validation et le helper `mahline_quantity()` doivent être alignés sur la règle entière pour les cinq unités ; les tests doivent rejeter les fractions pour chaque unité et vérifier l'affichage entier.
-- La présence des tests ne vaut pas validation : leur exécution locale dans Laragon reste nécessaire.
+- `ProductReferenceValue` rejette les entrées non entières pour les cinq unités et normalise uniquement la représentation SQL en `.000`.
+- Les contrôleurs produits/variantes appliquent une validation entière ; les formulaires utilisent `min=1` et `step=1`.
+- `mahline_quantity()` et les scripts du panier/checkout affichent les entiers sans décimales. Une ancienne valeur fractionnaire reste visible sans arrondi silencieux.
+- Les vues PDF de facture et de rapport Inventory réutilisent le helper commun. Les tests unitaires et de parcours ont été adaptés ; leur exécution locale dans Laragon reste nécessaire.
