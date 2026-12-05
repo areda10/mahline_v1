@@ -77,7 +77,7 @@
                                                 @csrf
                                                 <label class="sr-only" for="count-{{ $item['id'] }}">Quantité comptée</label>
                                                 <input id="count-{{ $item['id'] }}" name="counted_quantity" type="number" min="0" step="1" inputmode="numeric"
-                                                       value="{{ $item['counted_quantity'] ?? '' }}" required placeholder="Quantité comptée">
+                                                       value="{{ $item['counted_quantity'] !== null ? number_format((float) $item['counted_quantity'], 0, '.', '') : '' }}" required placeholder="Quantité comptée">
                                                 <label class="sr-only" for="reason-{{ $item['id'] }}">Motif de l’écart</label>
                                                 <input id="reason-{{ $item['id'] }}" name="reason" type="text"
                                                        placeholder="Motif si écart">
