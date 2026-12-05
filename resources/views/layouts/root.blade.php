@@ -266,14 +266,20 @@
                 </details>
 
                 <details class="root-nav-group">
-                    <summary>{{ __('navigation.my_account') }}</summary>
+                    <summary>Sécurité des accès</summary>
                     <div class="root-nav-menu">
-                        <a href="{{ route('root.backoffice.profile.address.edit') }}">{{ __('navigation.my_address') }}</a>
-                        <a href="{{ route('security.password.edit') }}">{{ __('navigation.password') }}</a>
                         <a href="{{ route('root.backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a>
                         <a href="{{ route('root.backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a>
                         <a href="{{ route('root.backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a>
                         <a href="{{ route('root.backoffice.security.authentication-lockouts.index') }}">{{ __('navigation.unlock_access') }}</a>
+                    </div>
+                </details>
+
+                <details class="root-nav-group">
+                    <summary>{{ __('navigation.my_account') }}</summary>
+                    <div class="root-nav-menu">
+                        <a href="{{ route('root.backoffice.profile.address.edit') }}">{{ __('navigation.my_address') }}</a>
+                        <a href="{{ route('security.password.edit') }}">{{ __('navigation.password') }}</a>
                     </div>
                 </details>
             </nav>
