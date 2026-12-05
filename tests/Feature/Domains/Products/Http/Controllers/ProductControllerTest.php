@@ -72,6 +72,7 @@ final class ProductControllerTest extends TestCase
             'description' => 'Miel naturel',
             'price' => '125.50',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'is_active' => true,
             'category_ids' => [
                 $this->category->getKey(),
@@ -213,6 +214,7 @@ final class ProductControllerTest extends TestCase
         ), [
             'name' => 'Produit modifié',
             'unit_id' => $this->unitId,
+            'reference_value' => '1',
         ]);
 
         $response->assertRedirectToRoute(
