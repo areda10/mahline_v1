@@ -215,7 +215,7 @@ final class DashboardController
             ->latest('created_at');
         $lifecycleSuborders = $lifecycleQuery->paginate(25, ['*'], 'lifecycle_page')->withQueryString();
         $lifecycleOrders = Order::query()
-            ->with(['cooperativeOrders' => fn ($query) => $query->with('cooperative')->orderBy('created_at')])
+            ->with(['customer', 'cooperativeOrders' => fn ($query) => $query->with('cooperative')->orderBy('created_at')])
             ->whereHas('cooperativeOrders')
             ->when($selectedParentStatus !== 'all', fn ($query) => $query->where('status', $selectedParentStatus))
             ->latest('created_at')
