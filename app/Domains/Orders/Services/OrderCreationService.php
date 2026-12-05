@@ -464,6 +464,13 @@ final class OrderCreationService
             // Register the customer notification inside the transaction. The notification
             // itself uses afterCommit(), so it is delivered only after a successful commit.
 
+            Notification::send($customer, new CustomerOrderLifecycleNotification(
+                $order,
+                'order.created',
+                'Votre commande a été créée',
+                'Votre commande a bien été enregistrée et attend la décision des coopératives.',
+            ));
+
             return $order->load(['cooperativeOrders.items']);
         }, 3);
 
@@ -487,12 +494,7 @@ final class OrderCreationService
                     )));
             }
 
-            Notification::send($customer, new CustomerOrderLifecycleNotification(
-                $order,
-                'order.created',
-                'Votre commande a été créée',
-                'Votre commande a bien été enregistrée et attend la décision des coopératives.',
-            ));
+
         }
 
         return $order;
