@@ -148,6 +148,13 @@ final class BackOfficeDashboardControllerTest extends TestCase
         return $user;
     }
 
+    public function test_localized_staff_login_page_is_available(): void
+    {
+        $this->get('/fr/authentication/login')
+            ->assertOk()
+            ->assertViewIs('auth.login');
+    }
+
     public function test_guest_cannot_view_dedicated_root_dashboard(): void
     {
         $this->get(route('root.backoffice.dashboard'))
