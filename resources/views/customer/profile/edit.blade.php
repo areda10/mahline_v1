@@ -189,20 +189,20 @@
             <h3>{{ __('customer.add_address') }}</h3>
             <form method="POST" action="{{ route('customer.profile.addresses.store') }}">
                 @csrf
-                <div class="form-field"><label for="new_number">Numéro</label><input id="new_number" name="number" maxlength="50"></div>
-                <div class="form-field"><label for="new_street">Rue</label><input id="new_street" name="street" maxlength="255" required></div>
-                <div class="form-field"><label for="new_floor">Étage / Complément</label><input id="new_floor" name="floor" maxlength="50"></div>
-                <div class="form-field"><label for="new_city">Ville</label><input id="new_city" name="city" maxlength="120" required></div>
+                <div class="form-field"><label for="new_number">{{ __('customer.number') }}</label><input id="new_number" name="number" maxlength="50" value="{{ old('number') }}"></div>
+                <div class="form-field"><label for="new_street">{{ __('customer.street') }}</label><input id="new_street" name="street" maxlength="255" required value="{{ old('street') }}"></div>
+                <div class="form-field"><label for="new_floor">{{ __('customer.floor') }}</label><input id="new_floor" name="floor" maxlength="50" value="{{ old('floor') }}"></div>
+                <div class="form-field"><label for="new_city">{{ __('customer.city') }}</label><input id="new_city" name="city" maxlength="120" required value="{{ old('city') }}"></div>
                 <div class="form-field">
-                    <label for="new_region">Région</label>
+                    <label for="new_region">{{ __('customer.region') }}</label>
                     <select id="new_region" name="region">
-                        <option value="">Sélectionner une région</option>
+                        <option value="">{{ __('customer.select_region') }}</option>
                         @foreach($regions as $region)
-                            <option value="{{ $region }}">{{ $region }}</option>
+                            <option value="{{ $region }}" @selected(old('region') === $region)>{{ $region }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div class="form-field"><label for="new_postal_code">Code postal</label><input id="new_postal_code" name="postal_code" maxlength="20"></div>
+                <div class="form-field"><label for="new_postal_code">{{ __('customer.postal_code') }}</label><input id="new_postal_code" name="postal_code" maxlength="20" value="{{ old('postal_code') }}"></div>
                 <button type="submit">{{ __('customer.add_address_action') }}</button>
             </form>
         </section>
