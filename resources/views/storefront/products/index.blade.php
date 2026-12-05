@@ -99,7 +99,7 @@
                     </h3>
                     <div class="shop-price">@if ($product->activeVariants->isNotEmpty()) {{ __('storefront.from') }} @endif {{ mahline_money($displayPrice, 'DH') }}</div>
                     @if ($product->unit)
-                        <div class="shop-muted" style="font-size:11px">Par {{ $product->reference_value !== null ? rtrim(rtrim(number_format((float) $product->reference_value, 3, '.', ' '), '0'), '.') . ' ' : '' }}{{ $product->unit->label }}</div>
+                        <div class="shop-muted" style="font-size:11px">Par {{ $product->reference_value !== null ? rtrim(rtrim(number_format((float) $product->reference_value, 3, '.', ' '), '0'), '.') . ' ' : '' }}{{ $product->unit->code }}</div>
                     @elseif ($product->activeVariants->isNotEmpty())
                         <div class="shop-muted" style="font-size:11px">{{ __('storefront.variants') }}</div>
                     @endif
