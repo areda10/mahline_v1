@@ -282,9 +282,9 @@
                                         {{ $quarantine['stockable_type'] === 'variant' ? 'Variante' : 'Produit' }}
                                         <div>{{ $quarantine['stockable_name'] }}</div>
                                     </td>
-                                    <td>{{ $quarantine['quantity_received'] }} {{ $quarantine['unit_code'] }}</td>
-                                    <td>{{ $quarantine['quantity_remaining'] }} {{ $quarantine['unit_code'] }}</td>
-                                    <td>{{ $quarantine['quantity_authorized'] }} {{ $quarantine['unit_code'] }}</td>
+                                    <td>{{ mahline_quantity($quarantine['quantity_received'], $quarantine['unit_code']) }} {{ $quarantine['unit_code'] }}</td>
+                                    <td>{{ mahline_quantity($quarantine['quantity_remaining'], $quarantine['unit_code']) }} {{ $quarantine['unit_code'] }}</td>
+                                    <td>{{ mahline_quantity($quarantine['quantity_authorized'], $quarantine['unit_code']) }} {{ $quarantine['unit_code'] }}</td>
                                     <td>{{ str($quarantine['status'])->replace('_', ' ')->title() }}</td>
                                     <td>{{ str($quarantine['inspection_result'])->replace('_', ' ')->title() }}</td>
                                     <td>{{ $quarantine['reason'] }}</td>
