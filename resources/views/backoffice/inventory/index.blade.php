@@ -73,7 +73,7 @@
                                                 <input type="hidden" name="stockable_id" value="{{ $stock['stockable_id'] }}">
                                                 <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                                                 <label>Quantité reçue</label>
-                                                <input name="quantity" type="text" inputmode="decimal" required placeholder="Ex. 2.500">
+                                                <input name="quantity" type="number" min="0" step="1" inputmode="numeric" required placeholder="Ex. 2">
                                                 <label>Nature de l’entrée</label>
                                                 <select name="movement_type">
                                                     <option value="purchase_receipt">Réception</option>
@@ -94,7 +94,7 @@
                                                 @csrf
                                                 <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
                                                 <label>Seuil en {{ $stock['unit_code'] }}</label>
-                                                <input name="threshold" type="text" inputmode="decimal" required placeholder="Seuil souhaité">
+                                                <input name="threshold" type="number" min="0" step="1" inputmode="numeric" required placeholder="Seuil souhaité">
                                                 <label>Motif obligatoire</label>
                                                 <input name="reason" type="text" maxlength="500" required>
                                                 <button class="button button-small" type="submit">Enregistrer le seuil</button>
@@ -111,7 +111,7 @@
                                                 <input type="hidden" name="stockable_id" value="{{ $stock['stockable_id'] }}">
                                                 <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                                                 <label>Quantité signée</label>
-                                                <input name="signed_quantity" type="text" inputmode="decimal" required placeholder="Ex. 1.000 ou -0.500">
+                                                <input name="signed_quantity" type="number" min="0" step="1" inputmode="numeric" required placeholder="Ex. 1 ou -1">
                                                 <label>Motif obligatoire</label>
                                                 <input name="reason" type="text" maxlength="500" required>
                                                 <button class="button button-small" type="submit">Appliquer l’ajustement</button>
@@ -178,7 +178,7 @@
                 </div>
                 <div class="field">
                     <label>Quantité initiale</label>
-                    <input name="quantity" type="text" inputmode="decimal" required placeholder="Ex. 0.000">
+                    <input name="quantity" type="number" min="0" step="1" inputmode="numeric" required placeholder="Ex. 0">
                 </div>
                 <div class="field">
                     <label>Motif obligatoire</label>
@@ -255,7 +255,7 @@
                             </select>
                         @endif
                         <label>Quantité reçue</label>
-                        <input name="quantity" type="text" inputmode="decimal" required>
+                        <input name="quantity" type="number" min="0" step="1" inputmode="numeric" required>
                         <label>Type de source</label>
                         <input name="source_type" type="text" maxlength="60" value="customer_return" required>
                         <label>Identifiant ULID de la source</label>
@@ -317,7 +317,7 @@
                                                     @csrf
                                                     <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
                                                     <label>Quantité à autoriser</label>
-                                                    <input name="quantity" type="text" inputmode="decimal" required>
+                                                    <input name="quantity" type="number" min="0" step="1" inputmode="numeric" required>
                                                     <label>Motif et responsabilité</label>
                                                     <input name="reason" type="text" maxlength="500" required>
                                                     <button class="button button-small" type="submit">Autoriser la vente</button>
