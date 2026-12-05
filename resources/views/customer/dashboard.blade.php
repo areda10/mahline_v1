@@ -8,7 +8,7 @@
             <h1>{{ __('customer.dashboard_greeting') }} {{ $user->first_name ?: __('customer.welcome_default') }} 👋</h1>
             <p>{{ __('customer.dashboard_intro') }}</p>
         </div>
-        <a class="button" href="{{ route('storefront.products.index') }}">{{ __('customer.discover_shop') }}</a>
+        <a class="button" href="{{ route('storefront.products.index', ['locale' => app()->getLocale()]) }}">{{ __('customer.discover_shop') }}</a>
     </section>
 
     <section class="card">
@@ -19,7 +19,7 @@
             </div>
         </div>
         <div class="customer-quick-grid">
-            <a class="customer-quick-card" href="{{ route('storefront.products.index') }}">
+            <a class="customer-quick-card" href="{{ route('storefront.products.index', ['locale' => app()->getLocale()]) }}">
                 <strong>{{ __('customer.explore_shop') }}</strong>
                 <p>{{ __('customer.explore_shop_desc') }}</p>
             </a>
