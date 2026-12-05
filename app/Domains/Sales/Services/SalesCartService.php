@@ -226,10 +226,6 @@ final class SalesCartService implements SalesCartManager
             $changes['unavailable_reason'] = $reason;
         } else {
             $snapshot = $this->productSnapshot($product);
-            $quantityMilli = $this->quantityToMilli($quantity, $product->unitCode);
-
-            $quantityMilli = $this->quantityToMilli($quantity, $product->unitCode);
-
             $commercialFingerprint = $this->commercialFingerprint($product);
             $snapshot['commercial_fingerprint'] = $commercialFingerprint;
 
@@ -359,6 +355,8 @@ final class SalesCartService implements SalesCartManager
                         : __('storefront.cooperative_unavailable')],
                 ]);
             }
+
+            $quantityMilli = $this->quantityToMilli($quantity, $product->unitCode);
 
             $commercialFingerprint = $this->commercialFingerprint($product);
             $lineFingerprint = hash('sha256', $cart->getKey().'|'.$commercialFingerprint);
