@@ -84,6 +84,7 @@ final class OrderCreationServiceTest extends TestCase
             ],
         ]);
         $order = app(OrderCreationService::class)->createFromCheckout($customer, $checkout);
+        Notification::assertSentTimes(CustomerOrderLifecycleNotification::class, 1);
         Notification::assertSentToTimes($customer, CustomerOrderLifecycleNotification::class, 1);
 
         $replayedOrder = app(OrderCreationService::class)->createFromCheckout($customer, $checkout);
