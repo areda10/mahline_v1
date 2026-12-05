@@ -1,17 +1,17 @@
 @extends(auth()->user()->hasRole('delivery_carrier') ? 'layouts.carrier' : (auth()->user()->hasRole('customer') ? 'layouts.customer' : (auth()->user()->hasRole('super_admin_root') ? 'layouts.root' : (auth()->user()->hasRole('user') ? 'layouts.user' : 'layouts.admin'))))
 
-@section('title', 'Mes notifications')
+@section('title', __('notifications.page_title'))
 
 @section('content')
     <div class="page-header">
         <div>
-            <h1>Mes notifications</h1>
-            <p class="muted">{{ $unreadCount }} notification(s) non lue(s)</p>
+            <h1>{{ __('notifications.page_title') }}</h1>
+            <p class="muted">{{ __('notifications.unread_count', ['count' => $unreadCount]) }}</p>
         </div>
         @if($unreadCount > 0)
             <form method="POST" action="{{ route('notifications.read-all') }}">
                 @csrf
-                <button class="button button-secondary" type="submit">Tout marquer comme lu</button>
+                <button class="button button-secondary" type="submit">{{ __('notifications.mark_all_read') }}</button>
             </form>
         @endif
     </div>
@@ -26,22 +26,22 @@
                 <div class="notification-content">
                     <strong>{{ $title }}</strong>
                     @if($url = data_get($notification->data, 'url'))
-                        <a href="{{ route('notifications.open', $notification->getKey()) }}" class="notification-destination">Consulter</a>
+                        <a href="{{ route('notifications.open', $notification->getKey()) }}" class="notification-destination">{{ __('notifications.view') }}</a>
                     @endif
                     @if($message)<p>{{ $message }}</p>@endif
-                    <small class="muted">{{ $notification->created_at?->format('d/m/Y à H:i') }}</small>
+                    <small class="muted">{{ $notification->created_at?->translatedFormat('d/m/Y H:i') }}</small>
                 </div>
                 @if(!$notification->read_at)
                     <form method="POST" action="{{ route('notifications.read', $notification->getKey()) }}">
                         @csrf
-                        <button class="button button-secondary button-small" type="submit">Marquer comme lu</button>
+                        <button class="button button-secondary button-small" type="submit">{{ __('notifications.mark_read') }}</button>
                     </form>
                 @else
-                    <span class="badge">Lue</span>
+                    <span class="badge">{{ __('notifications.read') }}</span>
                 @endif
             </article>
         @empty
-            <p class="empty">Vous n'avez aucune notification.</p>
+            <p class="empty">{{ __('notifications.empty') }}</p>
         @endforelse
         <div class="pagination">{{ $notifications->links() }}</div>
     </section>
