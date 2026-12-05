@@ -13,7 +13,7 @@ final class InventoryThresholdController
     public function update(Request $request, string $stockId, InventoryThresholdManager $thresholds): JsonResponse
     {
         $data = $request->validate([
-            'threshold' => ['required', 'string', 'regex:/^\d{1,12}(?:\.\d{1,3})?$/'],
+            'threshold' => ['required', 'string', 'regex:/^\d{1,12}$/'],
             'reason' => ['required', 'string', 'max:500'],
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
