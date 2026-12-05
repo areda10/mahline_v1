@@ -54,6 +54,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let cart = null;
 
     const money = value => window.mahlineFormatMoney(value);
+    const quantityDecimals = unit => ['kg', 'g', 'ml', 'l'].includes(String(unit || '').trim().toLowerCase()) ? 3 : 0;
+    const formatQuantity = (value, unit) => {
+        const decimals = quantityDecimals(unit);
+        const locale = document.documentElement.lang === 'ar' ? 'ar-MA' : (document.documentElement.lang === 'en' ? 'en-MA' : 'fr-MA');
+        return new Intl.NumberFormat(locale, {minimumFractionDigits: decimals, maximumFractionDigits: decimals}).format(Number(value || 0));
+    };
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
     const headers = {'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf};
 
@@ -105,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 alert+
                 '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px">'+
                 '<label style="font-size:11px;font-weight:700" for="qty-'+escapeHtml(item.id)+'">{{ __('storefront.quantity') }}</label>'+
-                '<input id="qty-'+escapeHtml(item.id)+'" data-quantity="'+escapeHtml(item.id)+'" class="shop-input" style="width:112px;min-height:36px" type="number" min="1" max="100" step="1" value="'+escapeHtml(Number.isInteger(Number(item.quantity)) ? String(Number(item.quantity)) : item.quantity)+'" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>'+
+                '<input id="qty-'+escapeHtml(item.id)+'" data-quantity="'+escapeHtml(item.id)+'" class="shop-input" style="width:112px;min-height:36px" type="number" min="'+(quantityDecimals(item.unit_code) ? '0.001' : '1')+'" max="100" step="'+(quantityDecimals(item.unit_code) ? '0.001' : '1')+'" value="'+escapeHtml(Number(item.quantity).toFixed(quantityDecimals(item.unit_code)))+'" '+(unavailable && !item.requires_acceptance ? 'disabled' : '')+'>'+
                 '<button type="button" data-update="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">{{ __('storefront.update') }}</button>'+
                 '<button type="button" data-remove="'+escapeHtml(item.id)+'" class="shop-button shop-button-secondary">{{ __('storefront.remove') }}</button></div>'+accept+'</div>'+
                 '<strong style="white-space:nowrap">'+money(lineTotal)+'</strong></article>';
@@ -145,7 +151,9 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             if (updateId) {
                 const quantity = document.querySelector('[data-quantity="'+CSS.escape(id)+'"]').value;
-                if (!/^\d{1,3}$/.test(quantity) || Number(quantity)<1 || Number(quantity)>100) throw new Error('{{ __('storefront.quantity_error') }}');
+                const unitCode = cart.items.find(item => String(item.id) === String(id))?.unit_code;
+                const quantityPattern = quantityDecimals(unitCode) ? /^\d{1,3}(?:\.\d{1,3})?$/ : /^\d{1,3}$/;
+                if (!quantityPattern.test(quantity) || Number(quantity)<(quantityDecimals(unitCode) ? 0.001 : 1) || Number(quantity)>100) throw new Error('{{ __('storefront.quantity_error') }}');
                 cart = await request(@json(route('sales.cart.items.update', ['itemId' => '__ITEM__'])).replace('__ITEM__', id), 'PATCH', {quantity, expected_version:cart.version});
             } else if (removeId) {
                 cart = await request(@json(route('sales.cart.items.destroy', ['itemId' => '__ITEM__'])).replace('__ITEM__', id), 'DELETE', {expected_version:cart.version});
