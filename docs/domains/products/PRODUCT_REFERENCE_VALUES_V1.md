@@ -24,7 +24,7 @@ La valeur est stockée dans une colonne `DECIMAL(12,3)`. Les nouvelles création
 
 ## Quantités et stock
 
-La valeur de référence ne modifie pas les règles de quantité :
+La valeur de référence d'un produit ou d'une variante ne peut plus être modifiée après l'initialisation de son stock, selon le même garde-fou que l'unité. Les anciennes fiches dont la valeur est encore nulle peuvent être renseignées sans modifier une valeur commerciale déjà établie.\n\nLa valeur de référence ne modifie pas les règles de quantité :
 
 - le stock reste une quantité entière d'articles commerciaux ;
 - la quantité du panier et la quantité commandée restent entières ;
