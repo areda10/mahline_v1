@@ -99,6 +99,7 @@ final class InventoryReportService extends BaseService
                 });
             $stockIds = InventoryStock::query()->where('cooperative_id', $cooperativeId)->pluck('id');
             $data['alerts'] = InventoryAlertEpisode::query()
+                ->with('stock')
                 ->whereIn('stock_id', $stockIds)
                 ->latest('triggered_at')
                 ->limit(1000)
