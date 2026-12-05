@@ -60,13 +60,11 @@ if (! function_exists('mahline_number')) {
 }
 
 /**
- * Format a stock or order quantity according to its unit.
- * Weight/volume units always use three decimal places; pieces remain integers.
+ * Format every stock or order quantity as an integer, regardless of unit.
  */
 if (! function_exists('mahline_quantity')) {
     function mahline_quantity(mixed $value, ?string $unit, ?string $locale = null): string
     {
-        $unitCode = strtolower(trim((string) $unit));
         $decimals = 0;
 
         return mahline_number($value, $decimals, $locale);
