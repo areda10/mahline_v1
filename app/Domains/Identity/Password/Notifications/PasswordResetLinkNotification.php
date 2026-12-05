@@ -13,11 +13,15 @@ final class PasswordResetLinkNotification extends Notification
 {
     use Queueable;
 
+    private readonly string $preferredLocale;
+
     public function __construct(
         private readonly string $resetUrl,
-        private readonly string $locale = 'fr',
+        string $locale = 'fr',
         private readonly bool $customerFlow = false,
-    ) {}
+    ) {
+        $this->preferredLocale = $locale;
+    }
 
     /**
      * @return array<int, string>
@@ -39,7 +43,7 @@ final class PasswordResetLinkNotification extends Notification
                 ->line('Si vous n’êtes pas à l’origine de cette demande, ignorez ce courriel.');
         }
 
-        $locale = in_array($this->locale, ['fr', 'ar', 'en'], true) ? $this->locale : 'fr';
+        $locale = in_array($this->preferredLocale, ['fr', 'ar', 'en'], true) ? $this->preferredLocale : 'fr';
 
         return (new MailMessage)
             ->subject(Lang::get('customer.mail_reset_subject', [], $locale))
