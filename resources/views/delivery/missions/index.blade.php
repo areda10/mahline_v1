@@ -98,7 +98,7 @@
                         <th>{{ __('delivery.customer_order') }}</th>
                         <th>{{ __('delivery.customer') }}</th>
                         <th>{{ __('delivery.cooperative') }}</th>
-                        <th>{{ __('delivery.status') }}</th>
+                        <th>{{ __('delivery.status_column') }}</th>
                         <th>{{ $status === 'delivered' ? __('delivery.cod_collected') : __('delivery.cod_to_collect') }}</th>
                         <th></th>
                     </tr>
