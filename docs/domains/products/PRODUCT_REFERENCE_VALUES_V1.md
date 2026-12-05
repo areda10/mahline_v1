@@ -34,7 +34,7 @@ La valeur de référence d'un produit ou d'une variante ne peut plus être modif
 
 La valeur de référence est incluse dans le snapshot commercial du panier et de la ligne de commande. Elle participe à l'empreinte commerciale : une modification de contenance ou de poids après ajout au panier est ainsi détectée comme un changement commercial à faire accepter avant le checkout.
 
-Les pages produit, panier, checkout, détail de commande coopérative, historique client et factures affichent la valeur de référence lorsqu'elle est disponible.
+Les pages produit, panier, checkout, détail de commande coopérative, historique client et factures affichent la valeur de référence lorsqu'elle est disponible. Les libellés de stock, de comptage, de quarantaine et les rapports Inventory l'affichent également pour distinguer les formats.
 
 ## Implémentation
 
