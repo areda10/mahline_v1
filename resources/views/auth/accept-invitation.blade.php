@@ -29,7 +29,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('user-invitations.accept') }}">
+        <form method="POST" action="{{ route('user-invitations.accept', ['locale' => app()->getLocale()]) }}">
             @csrf
 
             <input type="hidden" name="token" value="{{ $token }}">
