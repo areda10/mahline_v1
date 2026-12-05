@@ -20,7 +20,7 @@ final class StorefrontCartPageTest extends TestCase
 
     public function test_guest_can_open_the_public_cart_page_without_creating_an_account(): void
     {
-        $this->get(route('sales.cart.page'))
+        $this->get(route('sales.cart.page', ['locale' => 'fr']))
             ->assertOk()
             ->assertViewIs('storefront.cart')
             ->assertSee('Mon panier')
@@ -30,7 +30,7 @@ final class StorefrontCartPageTest extends TestCase
 
     public function test_guest_cart_endpoint_creates_a_guest_cart_and_returns_a_versioned_snapshot(): void
     {
-        $response = $this->getJson(route('sales.cart.show'));
+        $response = $this->getJson(route('sales.cart.show', ['locale' => 'fr']));
 
         $response->assertOk()
             ->assertJsonPath('data.version', 1)
