@@ -549,18 +549,13 @@ final class OrderCreationService
     private function quantityToMilli(mixed $quantity, int $index): int
     {
         $value = (string) $quantity;
-        if (! preg_match('/^\d{1,11}(?:\.\d{1,3})?$/', $value)) {
+        if (! preg_match('/^[1-9][0-9]{0,10}(?:\.0{1,3})?$/', $value)) {
             throw ValidationException::withMessages([
-                "items.{$index}.quantity" => ['La quantité doit être positive et comporter au maximum trois décimales.'],
+                "items.{$index}.quantity" => ['La quantité commandée doit être un nombre entier strictement positif.'],
             ]);
         }
 
-        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
-        if ($fraction !== '' && trim($fraction, '0') !== '') {
-            throw ValidationException::withMessages([
-                "items.{$index}.quantity" => ['La quantité commandée doit être un nombre entier positif.'],
-            ]);
-        }
+        [$whole] = explode('.', $value, 2);
 
         return (int) $whole * 1000;
     }
