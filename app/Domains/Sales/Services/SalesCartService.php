@@ -287,6 +287,7 @@ final class SalesCartService implements SalesCartManager
             'cooperative_id' => $product->cooperativeId,
             'unit_code' => $product->unitCode,
             'unit_label' => $product->unitLabel,
+            'reference_value' => $product->referenceValue,
             'variant_label' => $product->variantLabel,
             'variant_attributes' => $product->variantAttributes,
         ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
