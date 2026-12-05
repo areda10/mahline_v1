@@ -78,7 +78,7 @@
             <div style="width:130px">
                 <label class="shop-label" for="product-quantity">{{ __('storefront.quantity') }}</label>
                 <input class="shop-input" id="product-quantity" type="number"
-                       min="{{ in_array($product->unit?->code, ['kg', 'g', 'ml', 'l'], true) ? '0.001' : '1' }}"
+                       min="{{ in_array($product->unit?->code, ['kg', 'l'], true) ? '0.001' : '1' }}"
                        max="100"
                        step="{{ in_array($product->unit?->code, ['kg', 'g', 'ml', 'l'], true) ? '0.001' : '1' }}"
                        value="{{ in_array($product->unit?->code, ['kg', 'g', 'ml', 'l'], true) ? '1.000' : '1' }}" required>
@@ -156,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const feedback = document.getElementById('add-cart-feedback');
     const quantity = document.getElementById('product-quantity');
     let selectedUnitCode = @json($product->unit?->code);
-    const isFractionalUnit = unitCode => ['kg', 'g', 'ml', 'l'].includes(String(unitCode || '').toLowerCase());
+    const isFractionalUnit = unitCode => ['kg', 'l'].includes(String(unitCode || '').toLowerCase());
     const directVariant = document.getElementById('direct-product-variant');
     const directQuantity = document.getElementById('direct-product-quantity');
     const buyNow = document.getElementById('buy-now');
