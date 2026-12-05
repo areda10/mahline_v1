@@ -545,13 +545,19 @@ final class SalesCartService implements SalesCartManager
         $value = trim((string) $quantity);
         $unitCode = strtolower(trim($unitCode));
         if (! in_array($unitCode, ['kg', 'g', 'l', 'ml', 'u'], true)
-            || ! preg_match('/^[1-9][0-9]{0,2}$/', $value)) {
+            || ! preg_match('/^[1-9][0-9]{0,2}(?:\.0+)?$/', $value)) {
             throw ValidationException::withMessages([
                 'quantity' => ['La quantité doit être un nombre entier positif pour toutes les unités.'],
             ]);
         }
 
-        $milli = ((int) $value) * 1000;
+        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
+        if ($fraction !== '' && trim($fraction, '0') !== '') {
+            throw ValidationException::withMessages([
+                'quantity' => ['La quantité doit être un nombre entier positif pour toutes les unités.'],
+            ]);
+        }
+        $milli = ((int) $whole) * 1000;
         $this->assertQuantityLimit($milli);
 
         return $milli;
