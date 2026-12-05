@@ -68,7 +68,7 @@ final class ProductServiceTest extends TestCase
             'cooperative_id' => $cooperative->getKey(),
             'name' => 'Miel naturel',
             'unit_id' => $this->unitId,
-                'reference_value' => '1',
+            'reference_value' => '1',
             'is_active' => true,
         ]);
 
@@ -113,7 +113,7 @@ final class ProductServiceTest extends TestCase
         $product = $this->service->create((string) $cooperative->getKey(), [
             'name' => 'Produit avec unité conservée',
             'unit_id' => $this->unitId,
-                'reference_value' => '1',
+            'reference_value' => '1',
             'is_active' => true,
         ]);
         ProductUnit::query()->whereKey($this->unitId)->update(['is_active' => false]);
@@ -280,7 +280,7 @@ final class ProductServiceTest extends TestCase
         $product = $this->service->create((string) $cooperative->getKey(), [
             'name' => 'Produit sans catégorie',
             'unit_id' => $this->unitId,
-                'reference_value' => '1',
+            'reference_value' => '1',
             'is_active' => true,
             'category_ids' => [],
         ]);
