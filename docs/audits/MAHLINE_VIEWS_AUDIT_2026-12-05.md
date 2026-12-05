@@ -13,7 +13,7 @@
 
 | Domaine / écran | Défaut confirmé | Correction |
 |---|---|---|
-| Quantités globales | `mahline_quantity()` supprimait les décimales pour toutes les unités. | `kg`, `g`, `L`/`l`, `ml` affichent exactement 3 décimales ; `u` et les unités inconnues restent entières. |
+| Quantités globales | Règle d'affichage initialement auditée : trois décimales pour les unités de masse/volume. | Rectification utilisateur du 5 décembre 2026 : toutes les valeurs de référence et toutes les quantités s'affichent en entiers pour `kg`, `g`, `L`/`l`, `ml`, `u`. Le helper `mahline_quantity()` doit être aligné ; aucune fraction ne doit être masquée par arrondi. |
 | Inventory — PDF | Les quantités physiques, réservées, en quarantaine, disponibles et seuils étaient formatés avec l'unité forcée `u`. | Le PDF transmet désormais le code unité du stock ; les mouvements utilisent leur propre code unité. |
 | Produits — back-office, Root et storefront | Plusieurs écrans supprimaient les zéros finaux des valeurs de référence avec `rtrim(number_format(...))`. | Utilisation du formateur commun pour les produits simples et les variantes. |
 | Commandes et factures | Certaines quantités et valeurs de référence étaient formatées en entier ou sans précision fixe. | Correction des vues détail client, détail coopératif, facture HTML/PDF, reçu et tableau Root. |
@@ -90,3 +90,10 @@ Ces commandes sont des étapes de validation, pas des résultats de tests revend
 6. Rejouer les tests métier concernés et la suite complète localement.
 
 **Critère de clôture :** aucune vue ne sera déclarée validée uniquement parce que Blade compile. Il faut également vérifier sa route, ses données, son rôle autorisé et ses états métier, puis exécuter les tests pertinents.
+
+
+## Rectification de la règle de quantité — 5 décembre 2026
+
+La règle précédente de trois décimales pour les unités de masse et de volume est remplacée. Pour toutes les unités V1 (`kg`, `g`, `l`, `ml`, `u`), les valeurs de référence, les quantités de stock, de panier et de commande sont des entiers. Les vues, factures, reçus et rapports PDF doivent afficher les valeurs sans décimales. La validation doit rejeter les fractions ; le formatage ne doit pas arrondir silencieusement une donnée fractionnaire historique.
+
+À la date de cette rectification, les documents fonctionnels ont été mis à jour. Le code de `ProductReferenceValue` et le helper `mahline_quantity()` nécessitent encore un alignement et des tests locaux ; cette note ne déclare pas leur correction réalisée.
