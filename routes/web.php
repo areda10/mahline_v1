@@ -164,6 +164,10 @@ Route::get('/customer/password/reset', function (): RedirectResponse {
 });
 
 Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetStorefrontLocale::class)->group(function (): void {
+    Route::middleware('guest')->prefix('authentication')->name('authentication.localized.')->group(function (): void {
+        Route::get('login', [AuthenticationController::class, 'showLogin'])->name('login');
+    });
+
     Route::middleware('guest')->prefix('customer')->name('customer.')->group(function (): void {
         Route::get('login', [AuthenticationController::class, 'showCustomerLogin'])->name('login');
         Route::post('login', [AuthenticationController::class, 'loginCustomer'])->middleware('throttle:5,1')->name('login.store');
