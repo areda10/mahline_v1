@@ -42,8 +42,8 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
 
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $firstProduct->getKey(), null, '1.000', 1);
-        $manager->addItem((string) $cart->getKey(), (string) $secondProduct->getKey(), null, '2.000', 2);
+        $manager->addItem((string) $cart->getKey(), (string) $firstProduct->getKey(), null, '1', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $secondProduct->getKey(), null, '2', 2);
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
@@ -99,7 +99,7 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
 
         $manager = app(SalesCartManager::class);
         $customerCart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $customerCart->getKey(), (string) $cartProduct->getKey(), null, '3.000', 1);
+        $manager->addItem((string) $customerCart->getKey(), (string) $cartProduct->getKey(), null, '3', 1);
 
         $start = $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
@@ -227,7 +227,7 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
         [, $product] = $this->productWithStock('5.000');
         $cartManager = app(SalesCartManager::class);
         $cart = $cartManager->getOrCreateCustomerCart((string) $customer->getKey());
-        $cartManager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.000', 1);
+        $cartManager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
