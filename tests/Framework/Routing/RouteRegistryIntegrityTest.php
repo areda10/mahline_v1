@@ -7,6 +7,7 @@ namespace Tests\Framework\Routing;
 use Illuminate\Contracts\Routing\UrlRoutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\RedirectController;
+use Illuminate\Routing\ViewController;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as RouteFacade;
 use ReflectionMethod;
@@ -123,7 +124,10 @@ final class RouteRegistryIntegrityTest extends TestCase
 
         $controllerClass = ltrim($controllerClass, '\\\\');
 
-        return $controllerClass === RedirectController::class
+        return in_array($controllerClass, [
+            RedirectController::class,
+            ViewController::class,
+        ], true)
             ? null
             : $controllerClass;
     }
