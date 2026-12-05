@@ -48,6 +48,7 @@ final class ProductVariantManagementTest extends TestCase
                     'name' => 'Format 1 kg',
                     'price' => '35.00',
                     'unit_id' => $unit->getKey(),
+                    'reference_value' => '1',
                     'sku' => 'MULTI-1KG',
                 ]],
                 'category_ids' => [$category->getKey()],
@@ -94,6 +95,7 @@ final class ProductVariantManagementTest extends TestCase
             'name' => 'Format 500 g',
             'price' => '18.50',
             'unit_id' => $unit->getKey(),
+            'reference_value' => '1',
             'sku' => 'FORMAT-500',
             'is_active' => '1',
         ])->assertRedirect(route('backoffice.products.show', [
@@ -120,6 +122,7 @@ final class ProductVariantManagementTest extends TestCase
             'name' => 'Format 500 g modifié',
             'price' => '19.00',
             'unit_id' => $unit->getKey(),
+            'reference_value' => '1',
             'sku' => 'FORMAT-500-B',
             'is_active' => '1',
         ])->assertRedirect(route('backoffice.products.show', [
@@ -145,6 +148,7 @@ final class ProductVariantManagementTest extends TestCase
             'name' => 'Format 250 g',
             'price' => '12.00',
             'unit_id' => (string) ProductUnit::query()->where('code', 'kg')->value('id'),
+            'reference_value' => '1',
         ]);
 
         $this->actingAs($admin)
@@ -168,6 +172,7 @@ final class ProductVariantManagementTest extends TestCase
             'name' => 'Format 250 g',
             'price' => '12.00',
             'unit_id' => (string) $unit->getKey(),
+            'reference_value' => '1',
         ]);
 
         $this->actingAs($admin)
@@ -180,6 +185,7 @@ final class ProductVariantManagementTest extends TestCase
                 'name' => 'Format 250 g assigné',
                 'price' => '13.00',
                 'unit_id' => $unit->getKey(),
+                'reference_value' => '1',
                 'is_active' => '1',
             ])
             ->assertRedirect(route('backoffice.products.show', [
