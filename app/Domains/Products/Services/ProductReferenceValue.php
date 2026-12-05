@@ -9,11 +9,10 @@ use Illuminate\Validation\ValidationException;
 final class ProductReferenceValue
 {
     /**
-     * Normalize a positive reference amount to the database scale.
+     * Normalize a strictly positive integer reference amount.
      *
-     * kg, L and u accept whole numbers only. g and ml accept up to
-     * three decimal places. This value describes one commercial item;
-     * it is not a stock or cart quantity.
+     * All V1 units (kg, g, l, ml, u) use whole-number reference values.
+     * The DECIMAL database representation is retained for compatibility only.
      */
     public static function normalize(mixed $value, string $unitCode, string $field = 'reference_value'): string
     {
@@ -25,27 +24,12 @@ final class ProductReferenceValue
             ]);
         }
 
-        $pattern = in_array($unitCode, ['kg', 'l', 'u'], true)
-            ? '/^[0-9]{1,9}(?:\\.0{1,3})?$/'
-            : '/^[0-9]{1,9}(?:\.[0-9]{1,3})?$/';
-
-        if (! preg_match($pattern, $raw)) {
-            $message = in_array($unitCode, ['kg', 'l', 'u'], true)
-                ? 'La valeur de référence doit être un nombre entier pour cette unité.'
-                : 'La valeur de référence doit être positive et comporter au maximum trois décimales.';
-
-            throw ValidationException::withMessages([$field => [$message]]);
-        }
-
-        [$whole, $fraction] = array_pad(explode('.', $raw, 2), 2, '');
-        $fraction = str_pad($fraction, 3, '0');
-
-        if ((int) $whole === 0 && (int) $fraction === 0) {
+        if (! preg_match('/^[1-9][0-9]{0,8}$/', $raw)) {
             throw ValidationException::withMessages([
-                $field => ['La valeur de référence doit être strictement supérieure à zéro.'],
+                $field => ['La valeur de référence doit être un nombre entier strictement positif (sans décimales).'],
             ]);
         }
 
-        return ((string) (int) $whole).'.'.$fraction;
+        return $raw.'.000';
     }
 }
