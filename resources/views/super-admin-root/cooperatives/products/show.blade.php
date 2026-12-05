@@ -65,7 +65,7 @@
                     <strong>{{ $variant->label }}</strong>
                     @if($variant->sku)<p class="muted">SKU : {{ $variant->sku }}</p>@endif
                     <p>Prix : {{ $variant->effectivePrice() !== null ? mahline_money($variant->effectivePrice()) : 'Non défini' }}</p>
-                    <p>Unité : {{ $variant->unit?->label ?? 'Non définie' }}</p>
+                    <p>Valeur de référence : {{ $variant->reference_value !== null ? rtrim(rtrim(number_format((float) $variant->reference_value, 3, '.', ' '), '0'), '.') : 'Non définie' }} {{ $variant->unit?->label ?? 'Unité indisponible' }}</p>
                     <p>État :
                         @if($variant->trashed())
                             <span class="badge badge-inactive">Supprimée</span>
