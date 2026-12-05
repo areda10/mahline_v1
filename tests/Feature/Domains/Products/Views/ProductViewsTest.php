@@ -83,7 +83,8 @@ final class ProductViewsTest extends TestCase
             ->assertSee('Unité de stock *')
             ->assertSee('Kilogramme (kg)')
             ->assertSee('Unité / pièce (u)')
-            ->assertSee('name="unit_id"', false);
+            ->assertSee('name="unit_id"', false)
+            ->assertSee('name="reference_value"', false);
     }
 
     public function test_product_edit_view_renders_existing_values(): void
@@ -128,6 +129,7 @@ final class ProductViewsTest extends TestCase
             ->assertSee('Catalogue de test')
             ->assertSee('Images du produit')
             ->assertSee('Ajouter des images')
-            ->assertSee('product_image', false);
+            ->assertSee('product_image', false)
+            ->assertSee('Valeur de référence');
     }
 }
