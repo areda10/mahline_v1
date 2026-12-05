@@ -334,7 +334,7 @@ final class SalesCartService implements SalesCartManager
         string|int|float $quantity,
         int $expectedVersion,
     ): SalesCartItem {
-        return DB::transaction(function () use ($cartId, $productId, $variantId, $quantity, $expectedVersion): SalesCartItem {
+        return DB::transaction(function () use ($cartId, $productId, $variantId, $expectedVersion): SalesCartItem {
             $cart = $this->lockCart($cartId);
             $this->assertVersion($cart, $expectedVersion);
 
