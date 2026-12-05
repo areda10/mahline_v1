@@ -128,6 +128,7 @@ final class ProductVariantServiceTest extends TestCase
         $variant = $this->service->create($product, [
             'name' => 'Pièce individuelle',
             'unit_id' => (string) $pieceUnit->getKey(),
+            'reference_value' => '1',
             'price' => '3.50',
             'is_active' => true,
         ]);
