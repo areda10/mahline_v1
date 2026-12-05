@@ -85,6 +85,7 @@
                 <tr>
                     <th scope="col">{{ __('finance.invoice_number') }}</th>
                     <th scope="col">{{ __('finance.order') }}</th>
+                    <th scope="col">Client</th>
                     <th scope="col">{{ __('finance.cooperative') }}</th>
                     <th scope="col">{{ __('finance.issue_date') }}</th>
                     <th scope="col">{{ __('finance.amount_including_tax') }}</th>
@@ -97,6 +98,7 @@
                     <tr>
                         <td data-label="N° facture"><strong>{{ $invoice->number }}</strong></td>
                         <td data-label="Commande">{{ $invoice->snapshot['cooperative_order_reference'] ?? ($invoice->snapshot['order_reference'] ?? __('finance.order')) }}</td>
+                        <td data-label="Client">{{ $invoice->snapshot['customer_name'] ?? '—' }}<div class="muted">{{ $invoice->snapshot['customer_email'] ?? '' }}</div></td>
                         <td data-label="Coopérative">{{ $invoice->snapshot['cooperative_name'] ?? '—' }}</td>
                         <td data-label="Date d’émission">{{ $invoice->issued_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</td>
                         <td data-label="Montant TTC"><strong>{{ mahline_money($invoice->grand_total, $invoice->currency) }}</strong></td>
@@ -109,7 +111,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7">
+                        <td colspan="8">
                             <strong>{{ __('finance.no_invoices') }}</strong>
                             <p class="muted">{{ __('finance.no_invoices_intro') }}</p>
                         </td>
