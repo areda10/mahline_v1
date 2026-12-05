@@ -67,7 +67,7 @@ final class SalesCheckoutConcurrencyTest extends TestCase
 
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
-        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1.000', 1);
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '1', 1);
 
         // Commit fixture rows so the independent worker connections can see them.
         DB::connection()->commit();
