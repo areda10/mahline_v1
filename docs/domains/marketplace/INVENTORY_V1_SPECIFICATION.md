@@ -10,7 +10,7 @@
 - **Conception technique :** [INVENTORY_V1_TECHNICAL_DESIGN.md](INVENTORY_V1_TECHNICAL_DESIGN.md).
 - **Suivi réel :** [INVENTORY_V1_IMPLEMENTATION_TRACKER.md](INVENTORY_V1_IMPLEMENTATION_TRACKER.md).
 
-> **AVERTISSEMENT — HISTORIQUE :** plusieurs règles de ce cadrage initial ont été remplacées par les décisions consolidées du 21 novembre 2026. Règle actuelle : le checkout ne réserve aucun stock ; la réservation commence uniquement à la confirmation de la sous-commande par la coopérative et reste active jusqu'à consommation ou libération explicite. Ne pas utiliser ce document seul pour coder.
+> **AVERTISSEMENT — HISTORIQUE :** plusieurs règles de ce cadrage initial ont été remplacées par les décisions consolidées du 21 novembre 2026 et la rectification métier du 5 décembre 2026. La règle actuelle impose des quantités entières pour les cinq unités V1 (`kg`, `g`, `l`, `ml`, `u`) ; les fractions sont interdites. Le checkout ne réserve aucun stock ; la réservation commence uniquement à la confirmation de la sous-commande par la coopérative. Les mentions `DECIMAL(15,3)` et « trois décimales » ci-dessous décrivent le cadrage historique et ne constituent plus une règle métier. Ne pas utiliser ce document seul pour coder.
 
 > Ce document est le registre opérationnel du domaine Inventory. Il distingue les règles métier validées, les contrats inter-domaines, les fonctions à implémenter, les contrôles d'audit et les éléments restant à décider. Une fonction ne sera déclarée réalisée qu'après vérification du code et exécution des tests requis.
 
@@ -39,7 +39,7 @@ La disponibilité ne peut jamais être négative. La quantité physique ne doit 
 - Pour un produit simple, le stock est porté par le produit parent.
 - Pour un produit à variantes, le stock est porté individuellement par chaque variante.
 - Le produit parent ne peut pas porter simultanément un stock actif avec des stocks de variantes.
-- La précision des quantités est `DECIMAL(15,3)`.
+- **Historique remplacé le 5 décembre 2026 :** le schéma initial prévoyait `DECIMAL(15,3)`. La règle métier actuelle n'accepte que des quantités entières pour `kg`, `g`, `l`, `ml`, `u` ; le type SQL décimal éventuel est conservé uniquement pour compatibilité.
 - Unités admises : `kg`, `g`, `l`, `ml`, `u`. Les codes canoniques doivent être alignés sur Products.
 - Aucune unité libre et aucune conversion automatique entre unités.
 - Aucun stock négatif.
@@ -221,7 +221,7 @@ Il s'agit d'un audit initial ciblé avant création du domaine, pas de l'audit f
 ## 9. Matrice de tests et critères de clôture
 
 La clôture V1 exige au minimum des tests vérifiant :
-- stock simple et stock par variante, précision 3 décimales et unités autorisées ;
+- stock simple et stock par variante, quantités entières pour les cinq unités autorisées ;
 - absence de stock négatif et rejet des unités/conversions non autorisées ;
 - rôles, affectations, isolation inter-coopératives et refus du rôle user ;
 - immutabilité des mouvements et corrections compensatoires ;
@@ -287,7 +287,7 @@ Fichiers contrôlés :
 
 Constats confirmés :
 - OrderCreationService crée la commande, les sous-commandes et les lignes dans une transaction ; il ne réserve pas le stock au checkout.
-- Les lignes conservent un snapshot JSON, la quantité à trois décimales, l'unité, le prix, la TVA et les totaux.
+- Les lignes conservent un snapshot JSON, la quantité entière, l'unité, le prix, la TVA et les totaux.
 - Chaque sous-commande porte une coopérative, un statut et une échéance de réponse.
 - CooperativeOrderResponseService verrouille la sous-commande puis la commande globale dans sa transaction ; il met actuellement la sous-commande en CONFIRMED sans appeler Inventory.
 - Les statuts de commande sont possédés par Orders ; Inventory ne doit pas modifier directement les statuts commerciaux.
