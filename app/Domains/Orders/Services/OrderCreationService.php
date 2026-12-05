@@ -494,7 +494,6 @@ final class OrderCreationService
                     )));
             }
 
-
         }
 
         return $order;
