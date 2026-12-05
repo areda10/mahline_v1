@@ -26,6 +26,7 @@ return [
     'customer_order' => 'طلب الزبون',
     'customer' => 'الزبون',
     'cooperative' => 'التعاونية',
+    'status_column' => 'الحالة',
     'status' => ['awaiting_pickup' => 'قيد المعالجة', 'picking' => 'قيد التوصيل', 'delivered' => 'تم تسليمها'],
     'cod_collected' => 'المبلغ المحصل عند التسليم',
     'cod_to_collect' => 'المبلغ المطلوب تحصيله',
