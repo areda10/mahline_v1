@@ -70,7 +70,6 @@ final class ProductVariantManagementTest extends TestCase
             'price' => '35.00',
             'unit_id' => $unit->getKey(),
             'reference_value' => '1.000',
-            'reference_value' => '1.000',
         ]);
     }
 
