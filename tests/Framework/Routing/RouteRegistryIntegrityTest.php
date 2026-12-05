@@ -7,9 +7,9 @@ namespace Tests\Framework\Routing;
 use Illuminate\Contracts\Routing\UrlRoutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Route as RouteFacade;
 use ReflectionMethod;
 use ReflectionNamedType;
-use Illuminate\Support\Facades\Route as RouteFacade;
 use Tests\TestCase;
 
 final class RouteRegistryIntegrityTest extends TestCase
@@ -43,7 +43,6 @@ final class RouteRegistryIntegrityTest extends TestCase
             );
         }
     }
-
 
     public function test_controller_route_arguments_match_uri_parameter_names_and_order(): void
     {
