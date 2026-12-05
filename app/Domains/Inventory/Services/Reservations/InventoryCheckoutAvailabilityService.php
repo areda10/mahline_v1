@@ -39,7 +39,7 @@ final class InventoryCheckoutAvailabilityService extends BaseService implements 
             }
 
             $quantity = $this->milli($line->quantity);
-            if ($quantity <= 0 || ($line->unitCode === 'u' && $quantity % 1000 !== 0)) {
+            if ($quantity <= 0 || $quantity % 1000 !== 0) {
                 throw new InvalidArgumentException('The checkout quantity is invalid for its unit.');
             }
 
