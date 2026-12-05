@@ -39,7 +39,7 @@ final class SalesCartController
         return $this->cartResponse($cart);
     }
 
-    public function acceptCurrentChanges(Request $request, string $itemId): JsonResponse
+    public function acceptCurrentChanges(Request $request, string $locale, string $itemId): JsonResponse
     {
         $data = $request->validate([
             'expected_version' => ['required', 'integer', 'min:1'],
@@ -80,7 +80,7 @@ final class SalesCartController
         });
     }
 
-    public function updateItem(Request $request, string $itemId): JsonResponse
+    public function updateItem(Request $request, string $locale, string $itemId): JsonResponse
     {
         $data = $request->validate([
             'quantity' => ['required', 'regex:/^\\d{1,3}(?:\\.0{1,3})?$/', 'numeric', 'min:1', 'max:100'],
@@ -100,7 +100,7 @@ final class SalesCartController
         });
     }
 
-    public function removeItem(Request $request, string $itemId): JsonResponse
+    public function removeItem(Request $request, string $locale, string $itemId): JsonResponse
     {
         $data = $request->validate([
             'expected_version' => ['required', 'integer', 'min:1'],
@@ -177,7 +177,7 @@ final class SalesCartController
         return redirect()->route('sales.cart.checkout.direct', ['cartId' => $cartId]);
     }
 
-    public function directCheckoutPage(Request $request, string $cartId): View
+    public function directCheckoutPage(Request $request, string $locale, string $cartId): View
     {
         $user = $request->user();
         abort_unless($user instanceof User && $user->hasRole('customer'), 403);
