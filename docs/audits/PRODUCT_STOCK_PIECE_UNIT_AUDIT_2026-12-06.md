@@ -76,3 +76,30 @@ Cet audit décrit le code observé et la correction nécessaire. Il ne déclare 
 - Créer la migration de normalisation uniquement après inventaire des valeurs et des contraintes des tables/journaux ; vérifier l'absence de quantité fractionnaire et normaliser les codes unité vers `u` sans conversion arithmétique.
 - Ajouter tests dédiés pour user lecture seule, user hors coopérative refusé, cooperative_admin lecture et écriture autorisées selon permissions, photo principale, variantes, stock simple et variantes.
 - Exécuter les tests ciblés, Pint et la suite complète en local Laragon avant de déclarer le lot terminé.
+
+
+## Vérification du schéma et des migrations
+
+### Products
+- `2026_10_23_081620_create_products_table` crée l'identité, l'appartenance à la coopérative, le slug actif unique, les états et les colonnes d'audit.
+- `2026_10_23_081643_create_product_variants_table` crée les variantes rattachées au produit, l'unicité du libellé actif et les champs d'audit.
+- `2026_11_18_000005_create_product_units_and_attach_to_products` ajoute `product_units` et `unit_id` sur produit/variante : cette unité est à conserver comme unité de contenu.
+- `2026_12_05_000001_add_reference_value_to_products_and_variants` ajoute `reference_value DECIMAL(12,3)` nullable. Les validations applicatives exigent un entier positif pour les nouvelles fiches ; les fiches historiques nulles doivent être identifiées et complétées explicitement, sans valeur inventée.
+- Aucun nouveau champ de schéma Product n'est requis pour la fiche commune et l'affichage du conditionnement : les champs `unit_id` et `reference_value` existent déjà. La normalisation du stock relève du domaine Inventory, pas d'une conversion de ces données commerciales.
+
+### Inventory — tables à normaliser dans une migration dédiée
+- `inventory_stocks.unit_code` : unité canonique `u`.
+- `inventory_movements.unit_code` et les clés d'unité éventuellement présentes dans `balance_before` / `balance_after` : conserver les instantanés de quantité et normaliser le code sans réécrire les valeurs historiques commerciales.
+- `inventory_reservation_items.unit_code` : `u`; conserver `quantity`, `quantity_normal`, `quantity_quarantine`.
+- Les tables `inventory_quarantines`, `inventory_quarantine_authorizations`, `inventory_reservation_allocations`, `inventory_count_items`, `inventory_count_item_events`, `inventory_stock_thresholds`, `inventory_threshold_histories` et `inventory_alert_episodes` stockent des quantités rattachées à un `stock_id` sans unité autonome ; leur sémantique devient pièces via le stock parent.
+- Les colonnes sont majoritairement `DECIMAL(15,3)` pour compatibilité. Avant migration, ajouter un contrôle bloquant si une quantité, un delta ou un seuil historique comporte une fraction ; ne jamais arrondir silencieusement.
+
+### Sécurité et routes
+- `ProductPolicy` : user lit uniquement les produits de sa coopérative avec `products.view`. Les opérations d'écriture restent interdites à user ; cooperative_admin et super_admin restent soumis à leurs permissions et périmètres.
+- `routes/web.php` : GET index/show produits sont dans le groupe de rôles `super_admin, cooperative_admin, user`; les routes create/store/edit/update/delete, réactivation, restauration et gestion des variantes restent dans le groupe `super_admin, cooperative_admin`.
+- La fiche réutilise `MediaPolicy.view` pour la photo principale ; user peut voir les images des produits de sa coopérative, sans téléversement ni modification.
+
+### Vérification de la première tranche
+- Tests ajoutés dans `ProductViewsTest` : index/fiche user en lecture seule, interdiction create/edit, refus d'un produit d'une autre coopérative.
+- Test ajouté dans `ProductAuthorizationTest` : user autorisé à voir un produit de sa propre coopérative.
+- Ces tests sont ajoutés au dépôt, mais n'ont pas été exécutés dans l'environnement Laragon de l'utilisateur.
