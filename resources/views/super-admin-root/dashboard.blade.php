@@ -5,6 +5,10 @@
 @section('content')
     <div class="page-header">
         <div><h1>Tableau de bord</h1><p class="muted">Vue globale de la plateforme MAHLINE</p></div>
+        <div class="actions">
+            <a class="button" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}">Affecter des coopératives aux super administrateurs</a>
+            <a class="button button-secondary" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}">Gérer les super administrateurs</a>
+        </div>
     </div>
     <section class="dashboard-grid root-overview-grid" aria-label="Indicateurs globaux">
         <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.cooperatives.index') }}">
