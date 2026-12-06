@@ -9,7 +9,7 @@
     @error('price') <div class="error">{{ $message }}</div> @enderror
 </div>
 <div class="field">
-    <label for="unit_id">Unité de stock *</label>
+    <label for="unit_id">Unité de contenu / conditionnement *</label>
     <select id="unit_id" name="unit_id" required>
         <option value="">— Sélectionner une unité —</option>
         @foreach($productUnits as $unit)
@@ -21,11 +21,11 @@
 <div class="field">
     <label for="reference_value">Valeur de référence *</label>
     <input id="reference_value" name="reference_value" type="number" min="1" max="999999999" step="1" required value="{{ old('reference_value', $variant->reference_value !== null ? rtrim(rtrim((string) $variant->reference_value, '0'), '.') : '') }}">
-    <small class="muted">kg, g, L, ml et u : nombre entier strict, sans décimales.</small>
+    <small class="muted">Cette valeur décrit le contenu d'une pièce (ex. 500 ml par flacon), pas le nombre de pièces en stock.</small>
     @error('reference_value') <div class="error">{{ $message }}</div> @enderror
 </div>
 <div class="field">
-    <small class="muted">L’unité ne pourra plus être changée après l’initialisation du stock.</small>
+    <small class="muted">Le stock de cette variante est toujours compté en pièces. L’unité de contenu ne pourra plus être changée après l’initialisation du stock.</small>
 </div>
 <div class="field">
     <label for="sku">SKU (facultatif)</label>
