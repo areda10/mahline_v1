@@ -101,7 +101,7 @@ final class InventoryStockQueryService extends BaseService
     /** @return array<string, string> */
     private function present(InventoryStock $stock): array
     {
-        $available = $stock->active_count_session_id !== null ? 0 : (
+        $available = $stock->active_count_session_id !== null ? 0 : max(0,
             $this->milli($stock->quantity_on_hand)
             - $this->milli($stock->quantity_reserved_normal)
             - $this->milli($stock->quantity_quarantined)
@@ -123,12 +123,10 @@ final class InventoryStockQueryService extends BaseService
             'stockable_id' => (string) $stock->stockable_id,
             'stockable_name' => $stockableName,
             'primary_image_url' => $this->primaryImageUrl($stock),
-            'unit_code' => (string) $stock->unit_code,
+            // Inventory quantities are physical article counts; the content unit remains in the product reference above.
+            'unit_code' => 'u',
             'available_quantity' => rtrim(rtrim(number_format($available / 1000, 3, '.', ''), '0'), '.'),
-            // Convert canonical content quantity into physical pieces when a package reference exists.
-            'available_pieces' => $reference?->referenceValue !== null && $this->milli($reference->referenceValue) > 0
-                ? rtrim(rtrim(number_format($available / $this->milli($reference->referenceValue), 3, '.', ''), '0'), '.')
-                : '',
+            'available_pieces' => rtrim(rtrim(number_format($available / 1000, 3, '.', ''), '0'), '.'),
             'status' => $available > 0 ? 'En stock' : 'Rupture de stock',
         ];
     }
