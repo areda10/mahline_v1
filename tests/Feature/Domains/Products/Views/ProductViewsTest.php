@@ -119,6 +119,14 @@ final class ProductViewsTest extends TestCase
         $product->categories()->attach($this->category->getKey());
         $product->catalogs()->attach($this->catalog->getKey());
 
+        $this->get(route('backoffice.products.index', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]))
+            ->assertOk()
+            ->assertViewIs('backoffice.products.index')
+            ->assertSee('user-shell', false)
+            ->assertSee('Huile d’argan 500');
+
         $this->get(route('backoffice.products.show', [
             'cooperative' => $this->cooperative->getKey(),
             'product' => $product->getKey(),
@@ -158,6 +166,10 @@ final class ProductViewsTest extends TestCase
             ->assertDontSee('Modifier le produit')
             ->assertDontSee('Ajouter une variante')
             ->assertDontSee('Supprimer le produit');
+
+        $this->get(route('backoffice.products.create', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]))->assertForbidden();
 
         $this->get(route('backoffice.products.edit', [
             'cooperative' => $this->cooperative->getKey(),
