@@ -33,7 +33,20 @@
                             @endif
                         </td>
                         <td><strong>{{ $product->name }}</strong>@if($product->unit && $product->reference_value !== null)<div class="muted">Référence : {{ mahline_quantity($product->reference_value, $product->unit->code) }} {{ $product->unit->code }}</div>@elseif(($product->product_type ?? 'simple') === 'variant')<div class="muted">Produit avec variantes</div>@endif @if($product->description)<div class="muted">{{ $product->description }}</div>@endif</td>
-                        <td>{{ $product->price !== null ? mahline_money($product->price) : '—' }}</td>
+                        <td>
+                            @if($product->price !== null)
+                                {{ mahline_money($product->price) }}
+                            @elseif($product->variants->isNotEmpty())
+                                @php($variantPrices = $product->variants->pluck('price')->filter(fn ($price) => $price !== null)->map(fn ($price) => (float) $price))
+                                @if($variantPrices->isNotEmpty())
+                                    {{ $variantPrices->min() === $variantPrices->max() ? mahline_money($variantPrices->min()) : mahline_money($variantPrices->min()).' – '.mahline_money($variantPrices->max()) }}
+                                @else
+                                    —
+                                @endif
+                            @else
+                                —
+                            @endif
+                        </td>
                             <td>{{ $product->categories->pluck('name')->join(', ') ?: '—' }}</td>
                         <td>{{ $product->catalogs->pluck('name')->join(', ') ?: '—' }}</td>
                         <td><span class="badge {{ $product->is_active ? '' : 'badge-inactive' }}">{{ $product->is_active ? 'Actif' : 'Inactif' }}</span></td>
