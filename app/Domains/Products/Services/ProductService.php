@@ -258,15 +258,9 @@ final class ProductService implements CheckoutCatalog
                 );
             }
 
-            if (! $hasVariants && $unitId !== $product->unit_id
-                && $this->stockUnitGuard->hasStockRecord(
-                    'product',
-                    (string) $product->getKey(),
-                )) {
-                throw ValidationException::withMessages([
-                    'unit_id' => ['L’unité ne peut plus être modifiée après l’initialisation du stock. Effectuez un ajustement compensatoire dans Inventory si nécessaire.'],
-                ]);
-            }
+            // L’unité commerciale décrit le contenu d’une pièce.
+            // Le stock reste un nombre de pièces : changer l’unité ne convertit
+            // ni la quantité disponible, ni les réservations, ni les mouvements.
 
             $categoryIds = array_key_exists('category_ids', $attributes)
                 ? $this->normalizeIds($attributes['category_ids'] ?? [])
