@@ -13,36 +13,51 @@
     </section>
 
     <section class="coop-stats" aria-label="Indicateurs de votre périmètre">
-        <article class="coop-stat-card">
-            <span class="coop-stat-icon" aria-hidden="true">⌂</span>
-            <span class="coop-stat-label">{{ $cooperativeTotal === 1 ? __('dashboard.my_coop') : __('dashboard.accessible_coops') }}</span>
-            <strong>{{ $cooperativeTotal }}</strong>
-            <small>{{ __('dashboard.my_accessible_coops') }}</small>
-        </article>
-        <article class="coop-stat-card">
+        @if(auth()->user()->cooperative_id)
+            <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.cooperatives.show', auth()->user()->cooperative_id) }}" aria-label="{{ __('dashboard.my_coop') }} — {{ __('dashboard.open_profile') }}">
+                <span class="coop-stat-icon" aria-hidden="true">⌂</span>
+                <span class="coop-stat-label">{{ __('dashboard.my_coop') }}</span>
+                <strong>{{ $cooperativeTotal }}</strong>
+                <small>{{ __('dashboard.my_accessible_coops') }}</small>
+                <span class="coop-stat-action">Ouvrir la fiche →</span>
+            </a>
+        @else
+            <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.cooperatives.index') }}">
+                <span class="coop-stat-icon" aria-hidden="true">⌂</span>
+                <span class="coop-stat-label">{{ __('dashboard.accessible_coops') }}</span>
+                <strong>{{ $cooperativeTotal }}</strong>
+                <small>{{ __('dashboard.my_accessible_coops') }}</small>
+                <span class="coop-stat-action">Voir →</span>
+            </a>
+        @endif
+        <article class="coop-stat-card coop-stat-card-static" aria-label="Effectif de la coopérative, indicateur informatif">
             <span class="coop-stat-icon" aria-hidden="true">♙</span>
             <span class="coop-stat-label">{{ __('navigation.users') }}</span>
             <strong>{{ $userTotal }}</strong>
             <small>{{ __('dashboard.unverified_emails') }} : {{ $unverifiedUsers }}</small>
+            <small>La gestion des comptes utilisateurs n’est pas disponible dans cet espace.</small>
         </article>
-        <article class="coop-stat-card">
+        <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.catalogs.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
             <span class="coop-stat-icon" aria-hidden="true">▤</span>
             <span class="coop-stat-label">{{ __('dashboard.catalogues') }}</span>
             <strong>{{ $catalogTotal }}</strong>
             <small>{{ __('dashboard.active') }} : {{ $activeCatalogTotal }}</small>
-        </article>
-        <article class="coop-stat-card">
+            <span class="coop-stat-action">Voir les catalogues →</span>
+        </a>
+        <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.products.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
             <span class="coop-stat-icon" aria-hidden="true">◇</span>
             <span class="coop-stat-label">{{ __('dashboard.products') }}</span>
             <strong>{{ $productTotal }}</strong>
             <small>{{ __('dashboard.active') }} : {{ $activeProductTotal }}</small>
-        </article>
-        <article class="coop-stat-card">
+            <span class="coop-stat-action">Voir les produits →</span>
+        </a>
+        <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.categories.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
             <span class="coop-stat-icon" aria-hidden="true">▦</span>
             <span class="coop-stat-label">{{ __('dashboard.categories_available') }}</span>
             <strong>{{ $categoryTotal }}</strong>
             <small>{{ __('dashboard.active_categories') }} : {{ $activeCategoryTotal }}</small>
-        </article>
+            <span class="coop-stat-action">Voir les catégories →</span>
+        </a>
     </section>
 
     <section class="coop-workspace-section">
@@ -121,6 +136,10 @@
 .coop-primary-action{display:inline-flex;align-items:center;gap:12px;white-space:nowrap;padding:12px 17px}
 .coop-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px;margin-bottom:25px}
 .coop-stat-card{position:relative;display:flex;min-width:0;min-height:155px;flex-direction:column;align-items:flex-start;gap:8px;padding:19px;border:1px solid #e7ecef;border-radius:13px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.025)}
+.coop-stat-link{color:inherit;text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}
+.coop-stat-link:hover,.coop-stat-link:focus-visible{transform:translateY(-2px);border-color:#a8d9bb;box-shadow:0 7px 18px rgba(15,23,42,.07);text-decoration:none;outline-offset:3px}
+.coop-stat-card-static{cursor:default}
+.coop-stat-action{margin-top:auto;color:#16834b;font-size:12px;font-weight:750}
 .coop-stat-icon,.coop-shortcut-icon{display:grid;width:36px;height:36px;place-items:center;border-radius:10px;background:#eaf8f0;color:#16934e;font-size:20px}
 .coop-stat-label{color:#62707a;font-size:13px}
 .coop-stat-card strong{color:#182b23;font-size:29px;line-height:1.1}
