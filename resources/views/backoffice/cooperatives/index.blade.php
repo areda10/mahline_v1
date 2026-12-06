@@ -10,6 +10,7 @@
     @endcan
 </div>
 <div class="card">
+    @unless(auth()->user()?->hasRole('cooperative_admin'))
     <form method="GET" class="filters" aria-label="Filtrer les coopératives">
         <label for="cooperative-status-filter">Statut</label>
         <select id="cooperative-status-filter" name="status">
@@ -23,6 +24,7 @@
             <a class="button button-secondary button-small" href="{{ route('backoffice.cooperatives.index') }}">Réinitialiser</a>
         @endif
     </form>
+    @endunless
 
     @if($cooperatives->isEmpty())
         <div class="empty">Aucune coopérative accessible.</div>
