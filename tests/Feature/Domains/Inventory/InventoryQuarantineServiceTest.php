@@ -15,6 +15,7 @@ use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Inventory\Models\InventoryQuarantine;
 use App\Domains\Inventory\Models\InventoryQuarantineAuthorization;
+use App\Domains\Inventory\Models\InventoryMovement;
 use App\Domains\Inventory\Models\InventoryReservation;
 use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Inventory\Services\Quarantine\InventoryQuarantineQueryService;
@@ -297,6 +298,48 @@ final class InventoryQuarantineServiceTest extends TestCase
         $this->assertSame('pending_inspection', $rows[0]['status']);
         $this->assertSame('1.000', $rows[0]['quantity_remaining']);
         $this->assertSame($stockableId, $rows[0]['stockable_id']);
+    }
+
+    public function test_quarantine_operations_on_legacy_stock_write_canonical_piece_unit(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $product = $this->stockableProduct($cooperative);
+        $stock = InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) $product->getKey(),
+            'unit_code' => 'kg',
+            'quantity_on_hand' => '5.000',
+        ]);
+
+        $quarantineId = app(InventoryQuarantineManager::class)->receiveReturn(
+            (string) $cooperative->getKey(),
+            InventoryStockableType::PRODUCT,
+            (string) $product->getKey(),
+            '1.000',
+            'customer_return',
+            (string) Str::ulid(),
+            'Retour client à isoler.',
+            (string) $admin->getKey(),
+            'quarantine-canonical-unit-001',
+        );
+
+        $movement = InventoryMovement::query()
+            ->where('reference_type', 'inventory_quarantine')
+            ->where('reference_id', $quarantineId)
+            ->firstOrFail();
+        $rows = app(InventoryQuarantineQueryService::class)->index(
+            (string) $cooperative->getKey(),
+            (string) $admin->getKey(),
+        );
+
+        $this->assertSame('kg', $stock->fresh()->unit_code);
+        $this->assertSame('u', $movement->unit_code);
+        $this->assertSame('u', $rows[0]['unit_code']);
+        $this->assertSame('1.000', $rows[0]['quantity_remaining']);
     }
 
     private function stockableProduct(Cooperative $cooperative): Product
