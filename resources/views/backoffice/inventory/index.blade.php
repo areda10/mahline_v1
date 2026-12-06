@@ -104,7 +104,6 @@
                                                 <select name="movement_type">
                                                     <option value="purchase_receipt">Réception</option>
                                                     <option value="production_entry">Production</option>
-                                                    <option value="manual_adjustment_in">Correction positive</option>
                                                 </select>
                                                 <label>Motif obligatoire</label>
                                                 <input name="reason" type="text" maxlength="500" required>
