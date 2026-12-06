@@ -72,10 +72,15 @@ final class BackOfficeDashboardControllerTest extends TestCase
             $second->getKey(),
         ]);
 
+        User::factory()->create(['cooperative_id' => $first->getKey()]);
+        User::factory()->create(['cooperative_id' => $second->getKey()]);
+        User::factory()->create(['cooperative_id' => $unassigned->getKey()]);
+
         $this->actingAs($superAdmin)
             ->get(route('backoffice.dashboard'))
             ->assertOk()
             ->assertViewHas('cooperativeTotal', 2)
+            ->assertViewHas('userTotal', 2)
             ->assertSee('Coopérative affectée 1')
             ->assertSee('Coopérative affectée 2')
             ->assertDontSee('Coopérative non affectée');
