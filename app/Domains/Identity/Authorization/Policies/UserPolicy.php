@@ -45,6 +45,7 @@ final class UserPolicy extends BasePolicy
             && ! $target->trashed()
             && $actor->isAuthorized()
             && $actor->hasAnyRole([
+                self::ROLE_SUPER_ADMIN,
                 self::ROLE_COOPERATIVE_ADMIN,
                 'user',
             ]);
