@@ -9,10 +9,12 @@ use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryStockManager;
+use App\Domains\Inventory\DTOs\InventoryCheckoutLineData;
 use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Inventory\Models\InventoryMovement;
 use App\Domains\Inventory\Models\InventoryStock;
+use App\Domains\Inventory\Services\Reservations\InventoryCheckoutAvailabilityService;
 use App\Domains\Inventory\Services\Stock\InventoryStockQueryService;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
@@ -393,6 +395,34 @@ final class InventoryStockServiceTest extends TestCase
             $this->assertSame('u', InventoryStock::query()->findOrFail($stockId)->unit_code);
             $this->assertSame(1, InventoryMovement::query()->where('stock_id', $stockId)->count());
         }
+    }
+
+    public function test_checkout_accepts_piece_stock_for_a_product_with_a_commercial_content_unit(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $stockableId = (string) Str::ulid();
+        InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => $stockableId,
+            'unit_code' => 'u',
+            'quantity_on_hand' => '5.000',
+        ]);
+
+        $preview = app(InventoryCheckoutAvailabilityService::class)->preview([
+            new InventoryCheckoutLineData(
+                lineKey: 'checkout-line-piece-unit',
+                cooperativeId: (string) $cooperative->getKey(),
+                stockableType: InventoryStockableType::PRODUCT,
+                stockableId: $stockableId,
+                quantity: '2',
+                unitCode: 'ml',
+            ),
+        ]);
+
+        $this->assertCount(1, $preview->cooperatives);
+        $this->assertTrue($preview->cooperatives[0]->available);
+        $this->assertSame([], $preview->cooperatives[0]->unavailableLineKeys);
     }
 
     private function userWithRole(string $roleSlug, array $attributes = []): User
