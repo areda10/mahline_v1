@@ -28,8 +28,6 @@ use InvalidArgumentException;
 
 final class InventoryQuarantineService extends BaseService implements InventoryQuarantineManager
 {
-    private const UNITS = ['kg', 'g', 'l', 'ml', 'u'];
-
     public function __construct(
         private readonly ActorContextProvider $actors,
         private readonly SuperAdminCooperativeAssignmentReader $assignments,
@@ -73,7 +71,7 @@ final class InventoryQuarantineService extends BaseService implements InventoryQ
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $quantityMilli = $this->quantity($quantity, $stock->unit_code);
+            $quantityMilli = $this->quantity($quantity);
             $requestHash = $this->hash([
                 $cooperativeId,
                 $stockableType->value,
@@ -324,7 +322,7 @@ final class InventoryQuarantineService extends BaseService implements InventoryQ
                 throw new InventoryReservationConflict('This stock is locked by an active physical inventory count.');
             }
 
-            $quantityMilli = $this->quantity($quantity, $stock->unit_code);
+            $quantityMilli = $this->quantity($quantity);
             $notYetAuthorized = $this->milli($quarantine->quantity_remaining)
                 - $this->milli($quarantine->quantity_authorized);
             if ($quantityMilli > $notYetAuthorized) {
@@ -575,7 +573,7 @@ final class InventoryQuarantineService extends BaseService implements InventoryQ
             'quarantine_authorized_delta' => $this->formatSigned($quarantineAuthorizedDelta),
             'balance_before' => $before,
             'balance_after' => $this->balance($stock),
-            'unit_code' => $stock->unit_code,
+            'unit_code' => 'u',
             'reason' => $reason,
             'actor_id' => $actor->id,
             'actor_type' => $actor->actorType,
@@ -654,15 +652,11 @@ final class InventoryQuarantineService extends BaseService implements InventoryQ
         }
     }
 
-    private function quantity(string $value, string $unitCode): int
+    private function quantity(string $value): int
     {
-        if (! in_array($unitCode, self::UNITS, true)) {
-            throw new InvalidArgumentException('Unsupported stock unit.');
-        }
-
         $quantity = $this->milli($value);
         if ($quantity <= 0 || ($quantity % 1000 !== 0)) {
-            throw new InvalidArgumentException('The quantity is invalid for its stock unit.');
+            throw new InvalidArgumentException('The quantity must be a positive whole number of physical pieces.');
         }
 
         return $quantity;
