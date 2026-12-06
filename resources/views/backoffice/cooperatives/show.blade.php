@@ -17,23 +17,114 @@
         @endcan
     </div>
 </section>
-<div class="card"><dl>
-<dt>Email</dt><dd>{{ $cooperative->email ?? '—' }}</dd>
-<dt>Téléphone</dt><dd>{{ $cooperative->phone ?? '—' }}</dd>
-<dt>Adresse</dt>
-<dd>
-    @if($cooperative->address)
-        {{ trim(($cooperative->address->number ? $cooperative->address->number.' ' : '').$cooperative->address->street) }}
-        @if($cooperative->address->address_line_2), {{ $cooperative->address->address_line_2 }}@endif
-        — {{ $cooperative->address->city }}
-        @if($cooperative->address->country), {{ $cooperative->address->country->name }}@endif
-    @else
-        —
-    @endif
-</dd>
-<dt>RC</dt><dd>{{ $cooperative->rc ?? '—' }}</dd>
-<dt>ICE</dt><dd>{{ $cooperative->ice ?? '—' }}</dd>
-</dl>
+<section class="card cooperative-information-card" aria-labelledby="cooperative-information-title">
+    <div class="cooperative-information-heading">
+        <div>
+            <h2 id="cooperative-information-title">Informations de la coopérative</h2>
+            <p class="muted">Coordonnées, adresse et informations administratives</p>
+        </div>
+        <span class="cooperative-status-badge cooperative-status-{{ $cooperative->status->value }}">
+            {{ \Illuminate\Support\Str::headline($cooperative->status->value) }}
+        </span>
+    </div>
+
+    <div class="cooperative-information-table-wrap">
+        <table class="cooperative-information-table">
+            <caption class="sr-only">Informations générales de {{ $cooperative->name }}</caption>
+            <tbody>
+                <tr class="cooperative-information-section">
+                    <th colspan="2" scope="colgroup">Coordonnées</th>
+                </tr>
+                <tr>
+                    <th scope="row">Nom de la coopérative</th>
+                    <td>{{ $cooperative->name }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">Adresse e-mail</th>
+                    <td>
+                        @if($cooperative->email)
+                            <a href="mailto:{{ $cooperative->email }}">{{ $cooperative->email }}</a>
+                        @else
+                            <span class="cooperative-information-empty">Non renseignée</span>
+                        @endif
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Téléphone</th>
+                    <td>
+                        @if($cooperative->phone)
+                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $cooperative->phone) }}">{{ $cooperative->phone }}</a>
+                        @else
+                            <span class="cooperative-information-empty">Non renseigné</span>
+                        @endif
+                    </td>
+                </tr>
+                <tr class="cooperative-information-section">
+                    <th colspan="2" scope="colgroup">Adresse</th>
+                </tr>
+                <tr>
+                    <th scope="row">Adresse complète</th>
+                    <td>
+                        @if($cooperative->address)
+                            <address class="cooperative-information-address">
+                                {{ trim(($cooperative->address->number ? $cooperative->address->number.' ' : '').$cooperative->address->street) }}
+                                @if($cooperative->address->address_line_2), {{ $cooperative->address->address_line_2 }}@endif
+                                <br>
+                                {{ $cooperative->address->city }}
+                                @if($cooperative->address->postal_code) — {{ $cooperative->address->postal_code }}@endif
+                                @if($cooperative->address->region), {{ $cooperative->address->region }}@endif
+                                @if($cooperative->address->country), {{ $cooperative->address->country->name }}@endif
+                            </address>
+                        @else
+                            <span class="cooperative-information-empty">Adresse non renseignée</span>
+                        @endif
+                    </td>
+                </tr>
+                <tr class="cooperative-information-section">
+                    <th colspan="2" scope="colgroup">Informations administratives</th>
+                </tr>
+                <tr>
+                    <th scope="row">Registre de commerce (RC)</th>
+                    <td>{{ $cooperative->rc ?: 'Non renseigné' }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">Identifiant commun de l’entreprise (ICE)</th>
+                    <td>{{ $cooperative->ice ?: 'Non renseigné' }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<style>
+    .cooperative-information-card { overflow: hidden; }
+    .cooperative-information-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.25rem; }
+    .cooperative-information-heading h2 { margin:0; }
+    .cooperative-information-heading .muted { margin:.35rem 0 0; }
+    .cooperative-information-table-wrap { width:100%; overflow-x:auto; border:1px solid #e2e8e3; border-radius:12px; }
+    .cooperative-information-table { width:100%; border-collapse:collapse; text-align:left; }
+    .cooperative-information-table th, .cooperative-information-table td { padding: .9rem 1rem; border-bottom:1px solid #e8eee9; vertical-align:middle; }
+    .cooperative-information-table th[scope="row"] { width:34%; color:#52645a; font-weight:600; background:#fbfdfb; }
+    .cooperative-information-table td { color:#183d2d; overflow-wrap:anywhere; }
+    .cooperative-information-table tr:last-child th, .cooperative-information-table tr:last-child td { border-bottom:0; }
+    .cooperative-information-table .cooperative-information-section th { padding:.7rem 1rem; color:#24543b; background:#edf4ee; font-size:.76rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
+    .cooperative-information-table a { color:#236b45; font-weight:600; text-decoration:none; }
+    .cooperative-information-table a:hover { text-decoration:underline; }
+    .cooperative-information-address { margin:0; font-style:normal; line-height:1.7; }
+    .cooperative-information-empty { color:#829087; font-style:italic; }
+    .cooperative-status-badge { display:inline-flex; align-items:center; padding:.4rem .75rem; border-radius:999px; background:#edf4ee; color:#24543b; font-size:.78rem; font-weight:700; white-space:nowrap; }
+    .cooperative-status-suspended, .cooperative-status-inactive { background:#fff3df; color:#8a5715; }
+    .cooperative-status-archived { background:#f1f2f1; color:#59635d; }
+    @media (max-width:640px) {
+        .cooperative-information-heading { align-items:flex-start; flex-direction:column; }
+        .cooperative-information-table, .cooperative-information-table tbody, .cooperative-information-table tr, .cooperative-information-table th[scope="row"], .cooperative-information-table td { display:block; width:100%; }
+        .cooperative-information-table tr:not(.cooperative-information-section) { padding:.65rem 0; }
+        .cooperative-information-table th[scope="row"] { padding:.45rem 1rem .1rem; border:0; background:#fff; font-size:.78rem; }
+        .cooperative-information-table td { padding:.15rem 1rem .55rem; border:0; }
+        .cooperative-information-table .cooperative-information-section th { padding:.75rem 1rem; }
+    }
+</style>
+
 @if(auth()->user()->hasAnyRole(['super_admin_root', 'super_admin']) && auth()->user()->hasPermission('cooperatives.update'))
 <div class="actions">
     @if($cooperative->status->value === 'pending')
