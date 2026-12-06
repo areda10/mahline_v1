@@ -13,11 +13,19 @@ final class ProductPolicy extends BasePolicy
     public function viewAny(User $user): bool
     {
         return $user->isAuthorized()
-            && $user->hasPermission('products.view');
+            && $user->hasPermission('products.view')
+            && (! $user->hasRole('user') || $user->cooperative_id !== null);
     }
 
     public function view(User $user, Product $product): bool
     {
+        if ($user->hasRole('user')) {
+            return $user->isAuthorized()
+                && $user->hasPermission('products.view')
+                && $user->cooperative_id !== null
+                && (string) $user->cooperative_id === (string) $product->cooperative_id;
+        }
+
         return $this->canAccessProduct(
             $user,
             $product,
