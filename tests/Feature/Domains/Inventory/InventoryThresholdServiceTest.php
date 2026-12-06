@@ -18,6 +18,7 @@ use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use InvalidArgumentException;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -85,6 +86,31 @@ final class InventoryThresholdServiceTest extends TestCase
         $this->assertGreaterThanOrEqual(3, InventoryOutboxMessage::query()
             ->where('event_key', 'inventory.stock_alert.triggered')
             ->count());
+    }
+
+    public function test_low_stock_threshold_rejects_fractional_piece_quantities(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $stock = InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) Str::ulid(),
+            'unit_code' => 'kg',
+            'quantity_on_hand' => '10.000',
+        ]);
+
+        $this->expectException(InvalidArgumentException::class);
+
+        app(InventoryThresholdManager::class)->setLowStockThreshold(
+            (string) $stock->getKey(),
+            '2.500',
+            'Le seuil doit être exprimé en pièces entières.',
+            (string) $admin->getKey(),
+            'threshold-fractional-001',
+        );
     }
 
     private function userWithRole(string $roleSlug, array $attributes = []): User
