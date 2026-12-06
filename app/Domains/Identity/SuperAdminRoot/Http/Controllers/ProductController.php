@@ -7,6 +7,7 @@ namespace App\Domains\Identity\SuperAdminRoot\Http\Controllers;
 use App\Domains\Catalog\Models\Catalog;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
 use App\Domains\Products\Models\ProductVariant;
@@ -33,9 +34,10 @@ final class ProductController
 
         return view('super-admin-root.cooperatives.products.index', [
             'cooperative' => $coop,
-            'products' => $this->productRepository->paginateForCooperative(
+            'products' => $products = $this->productRepository->paginateForCooperative(
                 (string) $coop->getKey(),
             ),
+            'stockQuantities' => $this->stockQuantitiesForProducts($products->getCollection(), (string) $coop->getKey()),
         ]);
     }
 
@@ -254,6 +256,44 @@ final class ProductController
                 'product' => $item->getKey(),
             ])
             ->with('success', 'Le produit a été restauré.');
+    }
+
+    /** @return array<string, string> Available physical quantities, expressed in pieces. */
+    private function stockQuantitiesForProducts(\Illuminate\Support\Collection $products, string $cooperativeId): array
+    {
+        $productIds = $products->modelKeys();
+        $variantIds = $products->flatMap(fn (Product $product) => $product->variants->modelKeys())->all();
+        $stocks = InventoryStock::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->where(function ($query) use ($productIds, $variantIds): void {
+                $query->where(fn ($query) => $query->where('stockable_type', 'product')->whereIn('stockable_id', $productIds))
+                    ->orWhere(fn ($query) => $query->where('stockable_type', 'variant')->whereIn('stockable_id', $variantIds));
+            })
+            ->get()
+            ->keyBy(fn (InventoryStock $stock): string => $stock->stockable_type.'|'.$stock->stockable_id);
+
+        return $products->mapWithKeys(function (Product $product) use ($stocks): array {
+            $stockables = ($product->product_type ?? 'simple') === 'variant'
+                ? $product->variants->map(fn ($variant): string => 'variant|'.$variant->getKey())
+                : collect(['product|'.$product->getKey()]);
+
+            $availableMilli = $stockables->sum(function (string $key) use ($stocks): int {
+                $stock = $stocks->get($key);
+                if ($stock === null || $stock->active_count_session_id !== null) {
+                    return 0;
+                }
+
+                return max(0,
+                    (int) round((float) $stock->quantity_on_hand * 1000)
+                    - (int) round((float) $stock->quantity_reserved_normal * 1000)
+                    - (int) round((float) $stock->quantity_quarantined * 1000)
+                    + (int) round((float) $stock->quantity_quarantine_authorized * 1000)
+                    - (int) round((float) $stock->quantity_reserved_quarantine * 1000)
+                );
+            });
+
+            return [(string) $product->getKey() => rtrim(rtrim(number_format($availableMilli / 1000, 3, '.', ''), '0'), '.')];
+        })->all();
     }
 
     private function rootOnly(Request $request): void
