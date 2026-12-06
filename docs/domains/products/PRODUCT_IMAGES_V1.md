@@ -31,7 +31,7 @@
 | super_admin_root | Toutes les coopératives | Oui | Oui | Oui |
 | super_admin | Coopératives affectées | Oui | Oui | Oui |
 | cooperative_admin | Sa coopérative | Oui | Oui | Oui |
-| user | Images publiques | Non | Non | Non |
+| user | Images des produits de sa coopérative | Non | Non | Non |
 | customer / visiteur | Images publiées uniquement | Non | Non | Non |
 
 L'autorisation effective reste contrôlée par MediaPolicy et ProductPolicy côté serveur. Les contrôles Blade et JavaScript ne sont que des aides d'interface.
@@ -43,7 +43,8 @@ Les médias de catégorie `product_image` restent de visibilité logique publiqu
 ## Fichiers intégrés
 
 - `resources/views/backoffice/products/_images.blade.php` : composant partagé de gestion de galerie.
-- `resources/views/backoffice/products/show.blade.php` : intégration Back-office.
+- `resources/views/backoffice/products/show.blade.php` : fiche commune cooperative_admin / user (lecture seule pour user), avec photo principale et conditionnement.
+- `resources/views/backoffice/products/index.blade.php` : catalogue de produits dans le layout User en lecture seule.
 - `resources/views/super-admin-root/cooperatives/products/show.blade.php` : intégration Root.
 - `app/Domains/Media/Http/Controllers/MediaController.php` : accès authentifié aux images de brouillon avec cache privé.
 - `app/Domains/Media/README.md` : spécification MEDIA mise à jour.
