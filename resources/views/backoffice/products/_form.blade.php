@@ -62,7 +62,7 @@
         @error('price') <div class="error">{{ $message }}</div> @enderror
     </div>
     <div class="field">
-        <label for="unit_id">Unité de stock *</label>
+        <label for="unit_id">Unité de contenu / conditionnement *</label>
         <select id="unit_id" name="unit_id">
             <option value="">— Sélectionner une unité —</option>
             @foreach($productUnits as $unit)
@@ -81,7 +81,7 @@
 </div>
 
 <div id="variant-fields" @if($selectedType !== 'variant') hidden @endif>
-    <p class="muted">Le produit parent ne porte ni prix de vente ni unité de stock. Définissez ces informations sur chaque variante.</p>
+    <p class="muted">Le produit parent ne porte ni prix de vente ni unité de contenu. Chaque variante définit son conditionnement. Définissez ces informations sur chaque variante.</p>
     @if(!$product->exists)
     <div id="variant-rows">
         @foreach($variantRows as $index => $variant)
@@ -96,7 +96,7 @@
                     <input type="number" min="0.01" step="0.01" name="variants[{{ $index }}][price]" value="{{ $variant['price'] ?? '' }}">
                 </div>
                 <div class="field">
-                    <label>Unité de stock *</label>
+                    <label>Unité de contenu / conditionnement *</label>
                     <select name="variants[{{ $index }}][unit_id]">
                         <option value="">— Sélectionner une unité —</option>
                         @foreach($productUnits as $unit)
