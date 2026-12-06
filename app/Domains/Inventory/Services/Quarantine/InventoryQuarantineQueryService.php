@@ -37,7 +37,7 @@ final class InventoryQuarantineQueryService extends BaseService
                 'stockable_type' => (string) $quarantine->stock->stockable_type,
                 'stockable_id' => (string) $quarantine->stock->stockable_id,
                 'stockable_name' => $this->stockableName((string) $quarantine->stock->stockable_type, (string) $quarantine->stock->stockable_id),
-                'unit_code' => (string) $quarantine->stock->unit_code,
+                'unit_code' => 'u',
                 'quantity_received' => (string) $quarantine->quantity_received,
                 'quantity_remaining' => (string) $quarantine->quantity_remaining,
                 'quantity_authorized' => (string) $quarantine->quantity_authorized,
