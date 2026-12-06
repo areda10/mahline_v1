@@ -21,7 +21,7 @@
 <div class="field">
     <label for="reference_value">Valeur de référence *</label>
     <input id="reference_value" name="reference_value" type="number" min="1" max="999999999" step="1" required value="{{ old('reference_value', $variant->reference_value !== null ? rtrim(rtrim((string) $variant->reference_value, '0'), '.') : '') }}">
-    <small class="muted">Cette valeur décrit le contenu d'une pièce (ex. 500 ml par flacon), pas le nombre de pièces en stock.</small>
+    <small class="muted">Cette valeur décrit le contenu d'une pièce (ex. 500 ml par flacon). Le stock de la variante est toujours comptabilisé en pièces.</small>
     @error('reference_value') <div class="error">{{ $message }}</div> @enderror
 </div>
 <div class="field">
