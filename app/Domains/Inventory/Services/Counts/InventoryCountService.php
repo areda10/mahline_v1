@@ -28,8 +28,6 @@ use InvalidArgumentException;
 
 final class InventoryCountService extends BaseService implements InventoryCountManager
 {
-    private const UNITS = ['kg', 'g', 'l', 'ml', 'u'];
-
     public function __construct(
         private readonly ActorContextProvider $actors,
         private readonly SuperAdminCooperativeAssignmentReader $assignments,
@@ -170,7 +168,7 @@ final class InventoryCountService extends BaseService implements InventoryCountM
                 throw new InventoryReservationConflict('This count item is not open for counting.');
             }
 
-            $counted = $this->quantity($countedQuantity, $stock->unit_code);
+            $counted = $this->quantity($countedQuantity);
             $expected = $this->milli($item->expected_quantity);
             $difference = $counted - $expected;
             $oldCount = $item->counted_quantity === null ? null : $this->milli($item->counted_quantity);
@@ -303,7 +301,7 @@ final class InventoryCountService extends BaseService implements InventoryCountM
                         'quarantine_authorized_delta' => '0.000',
                         'balance_before' => $before,
                         'balance_after' => $this->balance($stock),
-                        'unit_code' => $stock->unit_code,
+                        'unit_code' => 'u',
                         'reason' => $item->difference_reason,
                         'actor_id' => $actor->id,
                         'actor_type' => $actor->actorType,
@@ -550,15 +548,11 @@ final class InventoryCountService extends BaseService implements InventoryCountM
         ]);
     }
 
-    private function quantity(string $value, string $unitCode): int
+    private function quantity(string $value): int
     {
-        if (! in_array($unitCode, self::UNITS, true)) {
-            throw new InvalidArgumentException('Unsupported stock unit.');
-        }
-
         $quantity = $this->milli($value);
         if ($quantity < 0 || ($quantity % 1000 !== 0)) {
-            throw new InvalidArgumentException('The counted quantity is invalid for its stock unit.');
+            throw new InvalidArgumentException('The counted quantity must be a non-negative whole number of physical pieces.');
         }
 
         return $quantity;
