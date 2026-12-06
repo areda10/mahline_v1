@@ -105,7 +105,9 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->get(route('root.backoffice.dashboard'))
             ->assertOk()
             ->assertViewIs('super-admin-root.dashboard')
-            ->assertSee('Vue globale de la plateforme MAHLINE');
+            ->assertSee('Vue globale de la plateforme MAHLINE')
+            ->assertSee('Choisir un super administrateur à affecter')
+            ->assertSee(route('root.backoffice.users.index', ['role' => 'super_admin']));
     }
 
     public function test_regular_user_can_view_its_personal_dashboard(): void
