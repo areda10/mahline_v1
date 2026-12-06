@@ -26,7 +26,7 @@ L'unité commerciale et la valeur de référence décrivent le conditionnement d
 - Les quantités de stock sont validées comme entiers et transmises directement depuis les quantités de panier/commande ; aucun multiplicateur par `reference_value` n'est appliqué à la réservation. Leur sémantique opérationnelle est donc déjà le nombre de pièces, même si le code unité enregistré reste `kg`, `g`, `l`, `ml` ou `u`.
 - `inventory_stocks`, mouvements, réservations et comptages conservent des colonnes décimales à trois chiffres pour compatibilité ; la règle métier doit rester entière.
 - Les écrans et options d'Inventory présentent actuellement l'unité commerciale comme unité du stock.
-- `InventoryStockQueryService` calcule actuellement `available_pieces` en divisant le stock disponible par `reference_value`. Ce calcul contredit le flux de commandes qui transmet directement le nombre d'articles ; il faut le supprimer et afficher le nombre disponible directement comme pièces.
+- `InventoryStockQueryService` calculait `available_pieces` en divisant le stock disponible par `reference_value`, ce qui était incorrect puisque le checkout transmet directement le nombre d'articles. Le calcul a été corrigé : le nombre disponible est maintenant affiché directement en pièces, et l'unité présentée est `u`.
 - La disponibilité en pièces reste : stock physique moins réservations normales et quarantaine, plus stock de quarantaine autorisé, moins réservations de quarantaine.
 
 ### Sales / Panier / Checkout / Orders
@@ -66,7 +66,7 @@ Cet audit décrit le code observé et la correction nécessaire. Il ne déclare 
 - La route back-office des produits est commune aux rôles autorisés, mais `ProductPolicy` autorisait la lecture uniquement à Root, super_admin affecté et cooperative_admin. Le rôle `user` était refusé même lorsque sa coopérative correspondait à celle du produit.
 - La fiche `backoffice.products.show` utilisait uniquement le layout admin et n'avait pas de présentation unifiée de type carte commerciale. Les unités de produit/variante étaient encore libellées « unité de stock » dans les formulaires.
 - Correction de la première tranche : autoriser explicitement `user` à consulter les produits de sa propre coopérative avec `products.view`, sans ouvrir create/update/delete/restore ; adapter la fiche à `layouts.user` pour ce rôle et conserver `layouts.admin` pour cooperative_admin ; afficher photo principale, conditionnement par pièce, prix, variantes et état du stock en pièces.
-- Les stocks dont `unit_code` n'est pas encore `u` sont signalés comme à normaliser sur la fiche produit. La migration doit changer uniquement le code unité, après vérification que les quantités historiques sont entières.
+- Les stocks dont `unit_code` n'est pas encore `u` sont désormais affichés en pièces sur la fiche produit avec une mention du code historique à normaliser. La migration changera uniquement le code unité, après vérification que les quantités historiques sont entières.
 - Les routes GET index/show sont exposées dans le groupe `super_admin, cooperative_admin, user` ; les routes create/store/edit/update/delete et variantes restent dans le groupe `super_admin, cooperative_admin`. Les contrôles d'accès coopératifs et policies restent appliqués.
 
 ### Reste à auditer / livrer avant clôture
@@ -74,7 +74,7 @@ Cet audit décrit le code observé et la correction nécessaire. Il ne déclare 
 - Vérifier en local avec `php artisan route:list --name=backoffice.products` que les GET index/show sont disponibles pour `user`, et que les routes d'écriture restent limitées à `super_admin, cooperative_admin`.
 - Ajouter les tests de rendu de la fiche et de l'index dans le layout User et vérifier la photo principale avec un média réel.
 - Finir l'audit des services et DTOs Products → Inventory, des commandes, du panier, des réceptions, des mouvements, des comptages, seuils, quarantaine, factures et rapports.
-- Corriger le calcul `available_pieces` qui divise actuellement par la valeur de référence ; ajouter les tests de comptage direct en pièces.
+- Le calcul `available_pieces` a été corrigé dans `InventoryStockQueryService` ; un test de workspace couvre désormais un stock de 200 flacons de 500 ml affiché comme 200 pièces.
 - Créer la migration de normalisation des codes unité vers `u` après inventaire des lignes ; vérifier l'absence de quantité fractionnaire et ne faire aucune conversion arithmétique.
 - Ajouter tests dédiés pour user lecture seule, user hors coopérative refusé, cooperative_admin lecture et écriture autorisées selon permissions, photo principale, variantes, stock simple et variantes.
 - Exécuter les tests ciblés, Pint et la suite complète en local Laragon avant de déclarer le lot terminé.
@@ -105,5 +105,6 @@ Cet audit décrit le code observé et la correction nécessaire. Il ne déclare 
 
 ### Vérification de la première tranche
 - Tests ajoutés dans `ProductViewsTest` : index/fiche user en lecture seule, interdiction create/edit, refus d'un produit d'une autre coopérative.
+- Test ajouté dans `InventoryWorkspaceTest` : 200 articles d'un conditionnement 500 ml doivent être présentés comme 200 pièces, sans division par 500.
 - Test ajouté dans `ProductAuthorizationTest` : user autorisé à voir un produit de sa propre coopérative.
 - Ces tests sont ajoutés au dépôt, mais n'ont pas été exécutés dans l'environnement Laragon de l'utilisateur.
