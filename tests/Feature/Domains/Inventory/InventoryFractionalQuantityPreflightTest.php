@@ -9,6 +9,7 @@ use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Models\InventoryStock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class InventoryFractionalQuantityPreflightTest extends TestCase
@@ -42,7 +43,7 @@ final class InventoryFractionalQuantityPreflightTest extends TestCase
         $stock = InventoryStock::query()->create([
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::PRODUCT->value,
-            'stockable_id' => (string) str()->ulid(),
+            'stockable_id' => (string) Str::ulid(),
             'unit_code' => 'u',
             'quantity_on_hand' => '12.000',
             'quantity_reserved' => '2.000',
