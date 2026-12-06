@@ -242,6 +242,8 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('Inventaire')
             ->assertSee('Notifications')
             ->assertSee('Sécurité des accès')
+            ->assertSee('Affectations des super administrateurs')
+            ->assertSee(route('root.backoffice.users.index', ['role' => 'super_admin']))
             ->assertDontSee('Coopérative :');
     }
 }
