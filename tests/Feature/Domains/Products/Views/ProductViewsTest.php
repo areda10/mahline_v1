@@ -135,6 +135,7 @@ final class ProductViewsTest extends TestCase
             ->assertSee('product_image', false)
             ->assertSee('Contenance / poids par pièce');
     }
+
     public function test_user_can_consult_own_cooperative_product_details_without_mutation_actions(): void
     {
         $role = Role::query()->where('slug', 'user')->firstOrFail();
@@ -198,5 +199,4 @@ final class ProductViewsTest extends TestCase
             'product' => $product->getKey(),
         ]))->assertForbidden();
     }
-
 }
