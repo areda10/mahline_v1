@@ -8,6 +8,7 @@
     <form method="POST" action="{{ route('root.backoffice.cooperatives.products.update', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">
         @csrf @method('PUT')
         @include('super-admin-root.cooperatives.products._form', ['submitLabel' => 'Enregistrer'])
+    </form>
     @can('delete', $product)
         <div style="margin-top:24px;padding-top:18px;border-top:1px solid #ddd">
             <h2>Zone de suppression</h2>
@@ -18,6 +19,5 @@
             </form>
         </div>
     @endcan
-    </form>
 </div>
 @endsection
