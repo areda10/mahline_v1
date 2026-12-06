@@ -465,7 +465,7 @@ final class InventoryStockServiceTest extends TestCase
                 'manual_adjustment_in',
             );
             $this->fail('Le service de réception ne doit pas accepter une correction.');
-        } catch (\\InvalidArgumentException) {
+        } catch (\InvalidArgumentException) {
             $this->assertSame('3.000', InventoryStock::query()->findOrFail($stockId)->quantity_on_hand);
             $this->assertSame(1, InventoryMovement::query()->where('stock_id', $stockId)->count());
         }
