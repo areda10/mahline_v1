@@ -58,7 +58,7 @@ final class InventoryStockController
             'stockable_id' => ['required', 'ulid'],
             'quantity' => ['required', 'string', 'regex:/^\d{1,12}$/'],
             'reason' => ['required', 'string', 'max:500'],
-            'movement_type' => ['sometimes', 'in:purchase_receipt,production_entry,manual_adjustment_in'],
+            'movement_type' => ['sometimes', 'in:purchase_receipt,production_entry'],
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
 
