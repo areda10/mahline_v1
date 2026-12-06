@@ -57,7 +57,7 @@
                             <td>{{ $cooperative->email ?? '—' }}</td>
                             <td>{{ $cooperative->phone ?? '—' }}</td>
                             <td>
-                                @can('unassignCooperative', [$superAdmin, $cooperative])
+                                @can('unassignCooperative', [$superAdmin, (string) $cooperative->getKey()])
                                     <form method="POST"
                                           action="{{ route('root.backoffice.users.cooperatives.destroy', ['superAdmin' => $superAdmin, 'cooperative' => $cooperative]) }}"
                                           onsubmit="return confirm('Retirer cette affectation ?');">
@@ -122,7 +122,7 @@
                             <td>{{ $cooperative->email ?? '—' }}</td>
                             <td>{{ $cooperative->phone ?? '—' }}</td>
                             <td>
-                                @can('assignCooperative', [$superAdmin, $cooperative])
+                                @can('assignCooperative', [$superAdmin, (string) $cooperative->getKey()])
                                     <form method="POST"
                                           action="{{ route('root.backoffice.users.cooperatives.store', ['superAdmin' => $superAdmin, 'cooperative' => $cooperative]) }}">
                                         @csrf
