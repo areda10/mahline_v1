@@ -29,7 +29,11 @@ final class SuperAdminCooperativeAssignmentControllerTest extends TestCase
 
     public function test_root_can_view_assigned_and_available_cooperatives(): void
     {
-        $root = $this->actor('super_admin_root', ['users.view']);
+        $root = $this->actor('super_admin_root', [
+            'users.view',
+            'users.assign_super_admin',
+            'users.unassign_super_admin',
+        ]);
         $superAdmin = $this->actor('super_admin', []);
         $assigned = Cooperative::factory()->create(['name' => 'Coopérative affectée']);
         $available = Cooperative::factory()->create(['name' => 'Coopérative disponible']);
@@ -40,7 +44,10 @@ final class SuperAdminCooperativeAssignmentControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('super-admin-root.users.cooperatives')
             ->assertSee('Coopérative affectée')
-            ->assertSee('Coopérative disponible');
+            ->assertSee('Coopérative disponible')
+            ->assertSee('Retirer')
+            ->assertSee('Affecter')
+            ->assertDontSee('Non autorisé');
     }
 
     public function test_super_admin_can_only_see_its_own_assignments_and_no_unassigned_cooperative_details(): void
