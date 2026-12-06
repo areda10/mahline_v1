@@ -15,6 +15,7 @@ use App\Domains\Products\Repositories\ProductRepository;
 use App\Domains\Products\Services\ProductService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -259,7 +260,7 @@ final class ProductController
     }
 
     /** @return array<string, string> Available physical quantities, expressed in pieces. */
-    private function stockQuantitiesForProducts(\Illuminate\Support\Collection $products, string $cooperativeId): array
+    private function stockQuantitiesForProducts(Collection $products, string $cooperativeId): array
     {
         $productIds = $products->modelKeys();
         $variantIds = $products->flatMap(fn (Product $product) => $product->variants->modelKeys())->all();
