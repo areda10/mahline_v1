@@ -40,7 +40,18 @@ final class BackOfficeDashboardControllerTest extends TestCase
         $this->actingAs($user)
             ->get(route('backoffice.dashboard'))
             ->assertOk()
-            ->assertViewIs('super-admin.dashboard');
+            ->assertViewIs('super-admin.dashboard')
+            ->assertSee('super-admin-theme', false)
+            ->assertSee('super-admin-sidebar', false)
+            ->assertSee('executive-metrics', false)
+            ->assertSee('executive-actions', false)
+            ->assertSee(route('backoffice.cooperatives.index'))
+            ->assertSee(route('backoffice.users.index'))
+            ->assertSee(route('backoffice.orders.cooperative.index'))
+            ->assertSee(route('backoffice.inventory.index'))
+            ->assertSee(route('backoffice.profile.address.edit'))
+            ->assertSee(route('security.password.edit'))
+            ->assertDontSee('root.backoffice.dashboard');
     }
 
     public function test_root_can_view_its_dedicated_dashboard(): void
