@@ -183,10 +183,19 @@
                                             <button class="button" type="submit">Restaurer</button>
                                         </form>
                                     @endcan
-                                @elseif($user->roles->contains('slug', 'customer') || $user->roles->contains('slug', 'super_admin_root'))
+                                @elseif($user->roles->contains('slug', 'super_admin_root'))
+                                    <span class="muted">Compte Root protégé</span>
+                                @elseif($user->roles->contains('slug', 'customer'))
                                     <span class="muted">Consultation limitée</span>
                                 @else
-                                    <a class="button button-secondary" href="{{ route('root.backoffice.users.show', $user) }}">Consulter</a>
+                                    <div class="actions">
+                                        <a class="button button-secondary" href="{{ route('root.backoffice.users.show', $user) }}">Consulter</a>
+                                        @if($user->roles->contains('slug', 'super_admin'))
+                                            @can('viewAssignments', $user)
+                                                <a class="button" href="{{ route('root.backoffice.users.cooperatives.index', ['superAdmin' => $user]) }}">Affecter des coopératives</a>
+                                            @endcan
+                                        @endif
+                                    </div>
                                 @endif
                             </td>
                         </tr>
