@@ -17,9 +17,10 @@ use App\Domains\Inventory\Models\InventoryThresholdHistory;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
+use InvalidArgumentException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use InvalidArgumentException;
+
 use Tests\TestCase;
 
 final class InventoryThresholdServiceTest extends TestCase

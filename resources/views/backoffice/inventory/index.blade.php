@@ -87,8 +87,9 @@
                                         {{ mahline_quantity($stock['available_quantity'], $stock['unit_code']) }} {{ $stock['unit_code'] }}
                                     @endif
                                 </td>
-                                @if($canManageStock)
+                                @if($canManageStock || $canManageThreshold)
                                     <td>
+                                        @if($canManageStock)
                                         <details>
                                             <summary>Entrée de stock</summary>
                                             <form method="POST"
@@ -110,6 +111,7 @@
                                                 <button class="button button-small" type="submit">Enregistrer l’entrée</button>
                                             </form>
                                         </details>
+                                        @endif
                                         @if($canManageThreshold)
                                         <details>
                                             <summary>Seuil de stock faible</summary>
@@ -118,7 +120,7 @@
                                                   data-inventory-stock-operation>
                                                 @csrf
                                                 <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
-                                                <label>Seuil en {{ $stock['unit_code'] }}</label>
+                                                <label>Seuil de stock faible (pièces)</label>
                                                 <input name="threshold" type="number" min="0" step="1" inputmode="numeric" required placeholder="Seuil souhaité">
                                                 <label>Motif obligatoire</label>
                                                 <input name="reason" type="text" maxlength="500" required>
@@ -126,6 +128,7 @@
                                             </form>
                                         </details>
                                         @endif
+                                        @if($canManageStock)
                                         <details>
                                             <summary>Ajustement manuel</summary>
                                             <form method="POST"
@@ -142,6 +145,7 @@
                                                 <button class="button button-small" type="submit">Appliquer l’ajustement</button>
                                             </form>
                                         </details>
+                                        @endif
                                     </td>
                                 @endif
                             </tr>

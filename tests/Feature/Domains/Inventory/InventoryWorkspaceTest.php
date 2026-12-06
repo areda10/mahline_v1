@@ -10,6 +10,7 @@ use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Models\InventoryStock;
+use App\Domains\Inventory\Models\InventoryStockThreshold;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
 use Database\Seeders\PermissionSeeder;
@@ -116,11 +117,20 @@ final class InventoryWorkspaceTest extends TestCase
             'quantity_on_hand' => '200.000',
         ]);
 
+        InventoryStockThreshold::query()->create([
+            'stock_id' => InventoryStock::query()
+                ->where('cooperative_id', (string) $cooperative->getKey())
+                ->where('stockable_id', (string) $product->getKey())
+                ->value('id'),
+            'low_stock_threshold' => '250.000',
+            'updated_by' => (string) $admin->getKey(),
+        ]);
+
         $response = $this->get(route('backoffice.inventory.index'));
 
         $response->assertOk()
             ->assertViewIs('backoffice.inventory.index')
-            ->assertSee('En stock')
+            ->assertSee('Stock faible')
             ->assertSee($cooperative->name)
             ->assertSee('Produit ou variante')
             ->assertSee('Huile d’argan 500 ml')

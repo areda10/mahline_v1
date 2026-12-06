@@ -155,12 +155,15 @@ Une première tranche du Lot D est publiée sur `feature/Marketplace`.
 - Les nouveaux mouvements de quarantaine portent `unit_code = u`. Les vues de comptage, quarantaine et rapports exposent également `u`.
 - Le seuil de stock bas reste un nombre entier de pièces ; son message d'erreur explicite désormais cette règle. Un test couvre le rejet d'un seuil fractionnaire.
 - L'évaluateur d'alertes calcule déjà la disponibilité, le seuil et les épisodes sur les quantités numériques sans conversion par unité commerciale. Les épisodes et messages Outbox restent inchangés et ne portent pas de conversion d'unité.
+- Le workspace stock calcule maintenant l'état `Stock faible` à partir du seuil enregistré et de la disponibilité réelle, sans dépendre de l'ancien `unit_code`. Les seuils sont chargés en lot pour éviter une requête supplémentaire par ligne.
+- Le formulaire de seuil est désormais indépendant des droits de réception/ajustement : un rôle autorisé à gérer les seuils voit son formulaire même s'il ne peut pas effectuer les autres opérations. Le libellé indique explicitement « pièces ».
+- Le routage du workspace reste limité aux rôles back-office authentifiés ; l'autorisation réelle des actions reste contrôlée par les services avec permissions et périmètre coopératif.
 
 **Limites restantes :**
 - Les codes historiques des lignes `inventory_stocks`, des mouvements plus anciens et des réservations ne sont pas migrés. Aucune quantité ni aucun snapshot n'a été modifié.
 - La vérification locale Laragon des tests ajoutés et de la suite Inventory reste nécessaire.
 - La migration de normalisation vers `u`, son précontrôle bloquant et sa stratégie de rollback restent réservés au Lot E.
-- L'audit des écrans complets et de tous les lecteurs/exports d'alertes doit être achevé avant de clôturer le Lot D.
+- Aucun écran séparé de liste/historique des alertes n'a été identifié dans le workspace actuel : le tableau de stock expose désormais l'état calculé « Stock faible », tandis que les événements d'alerte sont persistés dans l'Outbox. La consultation détaillée des épisodes et de leur historique reste une évolution UI distincte, non ajoutée dans cette tranche.
 
 ## État
 
