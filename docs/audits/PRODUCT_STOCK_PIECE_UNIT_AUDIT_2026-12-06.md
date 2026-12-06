@@ -18,8 +18,7 @@ L'unité commerciale et la valeur de référence décrivent le conditionnement d
 - `Product.unit_id` et `ProductVariant.unit_id` portent l'unité commerciale du conditionnement.
 - `reference_value` porte la quantité de contenu par pièce et est validée comme entier strictement positif.
 - Un produit simple porte son unité et sa valeur de référence ; un produit avec variantes porte ces données sur chaque variante.
-- Le formulaire Produit appelle encore ce champ « Unité de stock » : libellé métier incorrect à remplacer par « Unité de contenu / conditionnement ».
-- Le formulaire Variante présente le même libellé incorrect.
+- Les formulaires Produit et Variante présentent désormais « Unité de contenu / conditionnement » ; le texte précise que le stock est toujours compté en pièces.
 - Les règles d'autorisation ProductPolicy protègent l'accès au produit ; elles ne définissent pas l'unité de stock. Leur périmètre d'accès doit être conservé.
 
 ### Inventory
@@ -67,12 +66,12 @@ Cet audit décrit le code observé et la correction nécessaire. Il ne déclare 
 - La fiche `backoffice.products.show` utilisait uniquement le layout admin et n'avait pas de présentation unifiée de type carte commerciale. Les unités de produit/variante étaient encore libellées « unité de stock » dans les formulaires.
 - Correction de la première tranche : autoriser explicitement `user` à consulter les produits de sa propre coopérative avec `products.view`, sans ouvrir create/update/delete/restore ; adapter la fiche à `layouts.user` pour ce rôle et conserver `layouts.admin` pour cooperative_admin ; afficher photo principale, conditionnement par pièce, prix, variantes et état du stock en pièces.
 - Les stocks historiques dont `unit_code` n'est pas `u` ne sont pas présentés comme un nombre de pièces certifié : la fiche signale « à normaliser ». Une quantité historique fractionnaire est signalée à vérifier, jamais arrondie.
-- Les routes et middleware existants sont conservés dans cette tranche ; les mutations restent soumises aux policies serveur. La politique de lecture est élargie au rôle user uniquement sur sa coopérative.
+- Les routes GET index/show sont exposées dans le groupe `super_admin, cooperative_admin, user` ; les routes create/store/edit/update/delete et variantes restent dans le groupe `super_admin, cooperative_admin`. Les contrôles d'accès coopératifs et policies restent appliqués.
 
 ### Reste à auditer / livrer avant clôture
 
-- Vérifier par tests et route:list les middlewares de la ressource back-office pour confirmer l'accès user aux index et show, et l'interdiction des actions d'écriture.
-- Mettre à jour les formulaires create/edit et variant avec les libellés « unité de contenu / conditionnement » et expliquer explicitement que le stock est en pièces.
+- Vérifier en local avec `php artisan route:list --name=backoffice.products` que les GET index/show sont disponibles pour `user`, et que les routes d'écriture restent limitées à `super_admin, cooperative_admin`.
+- Ajouter les tests de rendu de la fiche et de l'index dans le layout User et vérifier la photo principale avec un média réel.
 - Finir l'audit des services et DTOs Products → Inventory, des commandes, du panier, des réceptions, des mouvements, des comptages, seuils, quarantaine, factures et rapports.
 - Créer la migration de normalisation uniquement après inventaire des valeurs et des contraintes des tables/journaux ; vérifier l'absence de quantité fractionnaire et normaliser les codes unité vers `u` sans conversion arithmétique.
 - Ajouter tests dédiés pour user lecture seule, user hors coopérative refusé, cooperative_admin lecture et écriture autorisées selon permissions, photo principale, variantes, stock simple et variantes.
