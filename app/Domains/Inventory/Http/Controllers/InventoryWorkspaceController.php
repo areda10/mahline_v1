@@ -53,9 +53,27 @@ final class InventoryWorkspaceController
                 ->orderBy('name')
                 ->get(['id', 'name'])
             : collect();
+        $initializedStockKeys = collect($stockRows)
+            ->mapWithKeys(fn (array $stock): array => [
+                implode('|', [
+                    (string) $stock['cooperative_id'],
+                    (string) $stock['stockable_type'],
+                    (string) $stock['stockable_id'],
+                ]) => true,
+            ]);
+        $uninitializedOptionsFor = static function (string $cooperativeId) use ($catalog, $initializedStockKeys): array {
+            return collect($catalog->inventoryOptionsForCooperative($cooperativeId))
+                ->reject(fn (array $option): bool => $initializedStockKeys->has(implode('|', [
+                    $cooperativeId,
+                    (string) $option['type'],
+                    (string) $option['id'],
+                ])))
+                ->values()
+                ->all();
+        };
         $inventoryOptionsByCooperative = $rootCooperatives->mapWithKeys(
             fn (Cooperative $cooperative): array => [
-                (string) $cooperative->getKey() => $catalog->inventoryOptionsForCooperative((string) $cooperative->getKey()),
+                (string) $cooperative->getKey() => $uninitializedOptionsFor((string) $cooperative->getKey()),
             ],
         )->all();
         $isManager = $actor->hasRole('super_admin_root')
@@ -97,7 +115,7 @@ final class InventoryWorkspaceController
                 ? ($cooperatives->displayName($actor->cooperativeId) ?? 'Coopérative indisponible')
                 : null,
             'inventoryOptions' => $actor->cooperativeId !== null
-                ? $catalog->inventoryOptionsForCooperative($actor->cooperativeId)
+                ? $uninitializedOptionsFor($actor->cooperativeId)
                 : [],
             'rootCooperatives' => $rootCooperatives,
             'inventoryOptionsByCooperative' => $inventoryOptionsByCooperative,
