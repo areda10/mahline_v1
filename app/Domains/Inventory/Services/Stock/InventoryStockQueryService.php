@@ -7,6 +7,7 @@ namespace App\Domains\Inventory\Services\Stock;
 use App\Core\Foundation\Services\BaseService;
 use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
 use App\Domains\Inventory\Models\InventoryStock;
+use App\Domains\Inventory\Models\InventoryStockThreshold;
 use App\Domains\Products\Contracts\CheckoutCatalog;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductVariant;
@@ -35,7 +36,15 @@ final class InventoryStockQueryService extends BaseService
             $query->whereIn('cooperative_id', $cooperativeIds);
         }
 
-        return $query->get()->map(fn (InventoryStock $stock): array => $this->present($stock))->all();
+        $stocks = $query->get();
+        $thresholds = InventoryStockThreshold::query()
+            ->whereIn('stock_id', $stocks->modelKeys())
+            ->pluck('low_stock_threshold', 'stock_id');
+
+        return $stocks->map(fn (InventoryStock $stock): array => $this->present(
+            $stock,
+            $thresholds->get((string) $stock->getKey()),
+        ))->all();
     }
 
     /** @return array<string, string> */
@@ -45,7 +54,11 @@ final class InventoryStockQueryService extends BaseService
         $stock = InventoryStock::query()->findOrFail($stockId);
         $this->authorizeCooperative($actor, (string) $stock->cooperative_id);
 
-        return $this->present($stock);
+        $threshold = InventoryStockThreshold::query()
+            ->where('stock_id', $stock->getKey())
+            ->value('low_stock_threshold');
+
+        return $this->present($stock, $threshold === null ? null : (string) $threshold);
     }
 
     /** @return list<string>|null Null means global root scope. */
@@ -99,7 +112,7 @@ final class InventoryStockQueryService extends BaseService
     }
 
     /** @return array<string, string> */
-    private function present(InventoryStock $stock): array
+    private function present(InventoryStock $stock, ?string $lowStockThreshold = null): array
     {
         $available = $stock->active_count_session_id !== null ? 0 : max(0,
             $this->milli($stock->quantity_on_hand)
@@ -115,6 +128,13 @@ final class InventoryStockQueryService extends BaseService
             : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '')
                 .($reference->referenceValue !== null ? ' · '.rtrim(rtrim((string) $reference->referenceValue, '0'), '.').' '.$reference->unitCode : '');
 
+        $thresholdMilli = $lowStockThreshold === null ? null : $this->milli($lowStockThreshold);
+        $status = $available <= 0
+            ? 'Rupture de stock'
+            : ($thresholdMilli !== null && $thresholdMilli > 0 && $available <= $thresholdMilli
+                ? 'Stock faible'
+                : 'En stock');
+
         return [
             'id' => (string) $stock->getKey(),
             'cooperative_id' => (string) $stock->cooperative_id,
@@ -127,7 +147,8 @@ final class InventoryStockQueryService extends BaseService
             'unit_code' => 'u',
             'available_quantity' => rtrim(rtrim(number_format($available / 1000, 3, '.', ''), '0'), '.'),
             'available_pieces' => rtrim(rtrim(number_format($available / 1000, 3, '.', ''), '0'), '.'),
-            'status' => $available > 0 ? 'En stock' : 'Rupture de stock',
+            'low_stock_threshold' => $lowStockThreshold === null ? '' : rtrim(rtrim((string) $lowStockThreshold, '0'), '.'),
+            'status' => $status,
         ];
     }
 
