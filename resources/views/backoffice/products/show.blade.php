@@ -63,12 +63,13 @@
                         <tr><th>Stock disponible</th><td>
                             @if(!$simpleStock)
                                 Non initialisé
-                            @elseif($simpleStock['requires_normalization'])
-                                <span class="badge badge-inactive">Unité de stock à normaliser</span>
                             @elseif($simpleStock['has_fractional_legacy_value'])
                                 <span class="badge badge-inactive">Quantité historique à vérifier</span>
                             @else
                                 <strong>{{ $simpleStock['available_pieces'] }} pièces</strong>
+                                @if($simpleStock['requires_normalization'])
+                                    <div class="muted">Code unité historique à normaliser : {{ $simpleStock['unit_code'] }}</div>
+                                @endif
                             @endif
                         </td></tr>
                     </tbody>
@@ -103,12 +104,13 @@
                             —
                         @elseif(!$variantStock)
                             Non initialisé
-                        @elseif($variantStock['requires_normalization'])
-                            <span class="badge badge-inactive">À normaliser</span>
                         @elseif($variantStock['has_fractional_legacy_value'])
                             <span class="badge badge-inactive">À vérifier</span>
                         @else
                             <strong>{{ $variantStock['available_pieces'] }} pièces</strong>
+                            @if($variantStock['requires_normalization'])
+                                <div class="muted">Code historique : {{ $variantStock['unit_code'] }}</div>
+                            @endif
                         @endif
                     </td>
                     <td><span class="badge {{ $variant->trashed() || !$variant->is_active ? 'badge-inactive' : '' }}">{{ $variant->trashed() ? 'Supprimée' : ($variant->is_active ? 'Active' : 'Inactive') }}</span></td>
