@@ -53,6 +53,8 @@
             <a href="{{ route('backoffice.users.index') }}"><span class="action-icon action-green">♙</span><span><strong>Utilisateurs</strong><small>Suivre les équipes de votre périmètre</small></span><b>›</b></a>
             <a href="{{ route('backoffice.orders.cooperative.index') }}"><span class="action-icon action-orange">▣</span><span><strong>Commandes</strong><small>Consulter les commandes coopératives</small></span><b>›</b></a>
             <a href="{{ route('backoffice.inventory.index') }}"><span class="action-icon action-cyan">▤</span><span><strong>Inventaire</strong><small>Suivre les stocks autorisés</small></span><b>›</b></a>
+            <a href="{{ route('inventory.security-reports.index') }}"><span class="action-icon action-orange">⌁</span><span><strong>Sécurité du stock</strong><small>Consulter les rapports et incidents d’inventaire</small></span><b>›</b></a>
+            <a href="{{ route('notifications.index') }}"><span class="action-icon action-blue">♧</span><span><strong>Notifications</strong><small>Consulter les alertes de votre espace</small></span><b>›</b></a>
             @can('finance.invoices.view')
                 <a href="{{ route('backoffice.finance.invoices.index') }}"><span class="action-icon action-purple">▧</span><span><strong>Factures</strong><small>Consulter les documents financiers autorisés</small></span><b>›</b></a>
             @endcan
@@ -75,7 +77,20 @@
                             <tr>
                                 <td><strong>{{ $cooperative->name }}</strong></td>
                                 <td><span class="badge">{{ $cooperative->status->value }}</span></td>
-                                <td><a class="cooperative-open-link" href="{{ route('backoffice.cooperatives.show', $cooperative) }}">Ouvrir la fiche <span aria-hidden="true">›</span></a></td>
+                                <td>
+                                    <div class="cooperative-row-actions">
+                                        <a class="cooperative-open-link" href="{{ route('backoffice.cooperatives.show', $cooperative) }}">Fiche</a>
+                                        @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)
+                                            <a href="{{ route('backoffice.catalogs.index', ['cooperative' => $cooperative->getKey()]) }}">Catalogues</a>
+                                        @endcan
+                                        @can('viewAny', \App\Domains\Categories\Models\Category::class)
+                                            <a href="{{ route('backoffice.categories.index', ['cooperative' => $cooperative->getKey()]) }}">Catégories</a>
+                                        @endcan
+                                        @can('viewAny', \App\Domains\Products\Models\Product::class)
+                                            <a href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">Produits</a>
+                                        @endcan
+                                    </div>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -127,6 +142,8 @@
 .executive-cooperatives .executive-section-heading{margin-bottom:15px}
 .executive-cooperatives .executive-section-heading h2{font-size:17px}
 .cooperative-open-link{font-weight:700}
+.cooperative-row-actions{display:flex;flex-wrap:wrap;gap:7px 12px;font-size:12px}
+.cooperative-row-actions a{font-weight:700;white-space:nowrap}
 body.super-admin-theme .executive-metric,body.super-admin-theme .executive-secondary-metrics article,body.super-admin-theme .executive-actions>a{border-color:#e7ebf2}
 @media(max-width:1050px){.executive-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.executive-heading{align-items:flex-start;flex-direction:column}.executive-heading>.button{width:100%;text-align:center}.executive-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.executive-metric{align-items:flex-start;flex-direction:column;gap:10px;padding:13px;min-height:132px}.metric-icon{width:40px;height:40px;flex-basis:40px}.executive-metric strong{font-size:22px}.executive-actions{grid-template-columns:minmax(0,1fr)}.executive-section-heading>span{display:none}}
