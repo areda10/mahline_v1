@@ -60,6 +60,17 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertDontSee('root.backoffice.dashboard');
     }
 
+    public function test_super_admin_can_view_and_edit_its_own_profile(): void
+    {
+        $superAdmin = $this->userWithRole('super_admin');
+
+        $this->actingAs($superAdmin)
+            ->get(route('backoffice.profile.edit'))
+            ->assertOk()
+            ->assertViewIs('identity.profile.edit')
+            ->assertSee($superAdmin->email);
+    }
+
     public function test_root_can_view_its_dedicated_dashboard(): void
     {
         $root = $this->userWithRole('super_admin_root');
