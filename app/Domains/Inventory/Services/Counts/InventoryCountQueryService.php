@@ -75,7 +75,7 @@ final class InventoryCountQueryService extends BaseService
                     'stockable_type' => (string) $item->stock->stockable_type,
                     'stockable_id' => (string) $item->stock->stockable_id,
                     'stockable_name' => $this->stockableName((string) $item->stock->stockable_type, (string) $item->stock->stockable_id),
-                    'unit_code' => (string) $item->stock->unit_code,
+                    'unit_code' => 'u',
                     'status' => (string) $item->status,
                     'counted_quantity' => $item->counted_quantity === null ? null : (string) $item->counted_quantity,
                 ];
