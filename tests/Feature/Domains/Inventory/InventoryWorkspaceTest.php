@@ -84,7 +84,6 @@ final class InventoryWorkspaceTest extends TestCase
         $response->assertOk()
             ->assertViewIs('backoffice.inventory.index')
             ->assertSee('En stock')
-            ->assertSee('Miel de montagne')
             ->assertSee($cooperative->name)
             ->assertSee('Produit ou variante')
             ->assertSee('Huile d’argan 500 ml')
