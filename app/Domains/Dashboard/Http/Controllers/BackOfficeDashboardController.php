@@ -26,8 +26,14 @@ final class BackOfficeDashboardController
             403,
         );
 
+        // The visibility scope intentionally receives the assigned IDs explicitly.
+        // Without them, a super_admin gets an empty set even when pivot assignments exist.
+        $assignedCooperativeIds = $user->hasRole('super_admin')
+            ? $user->cooperatives()->pluck('cooperatives.id')->all()
+            : [];
+
         $cooperatives = Cooperative::query()
-            ->visibleTo($user)
+            ->visibleTo($user, $assignedCooperativeIds)
             ->get(['id', 'name', 'status']);
 
         $cooperativeIds = $cooperatives->modelKeys();
