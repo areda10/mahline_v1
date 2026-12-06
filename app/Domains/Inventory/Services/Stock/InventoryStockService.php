@@ -56,6 +56,8 @@ final class InventoryStockService extends BaseService implements InventoryStockM
         $stockUnitCode = 'u';
         $quantityMilli = $this->quantity($quantity, $stockUnitCode, allowZero: true);
         $this->requireReasonAndKey($reason, $idempotencyKey);
+        $requestHash = $this->hash([$cooperativeId, $stockableType->value, $stockableId, $stockUnitCode, $quantityMilli, trim($reason)]);
+        $legacyRequestHash = $this->hash([$cooperativeId, $stockableType->value, $stockableId, $unitCode, $quantityMilli, trim($reason)]);
 
         try {
             return DB::transaction(function () use (
@@ -68,6 +70,8 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 $reason,
                 $actor,
                 $idempotencyKey,
+                $requestHash,
+                $legacyRequestHash,
             ): string {
             $stockable = $this->resolveStockable($cooperativeId, $stockableType, $stockableId, requireOperational: false);
             if ($unitCode !== 'u' && $stockable->unitCode !== $unitCode) {
@@ -82,11 +86,11 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 ->first();
 
             if ($stock !== null) {
-                $existing = $this->existingOperation(
-                    $stock->getKey(),
-                    'initialize',
+                $existing = $this->existingInitializationOperation(
+                    (string) $stock->getKey(),
                     $idempotencyKey,
-                    $this->hash([$cooperativeId, $stockableType->value, $stockableId, $stockUnitCode, $quantityMilli, trim($reason)]),
+                    $requestHash,
+                    $legacyRequestHash,
                 );
                 if ($existing !== null) {
                     return (string) $stock->getKey();
@@ -130,7 +134,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 (string) $stock->getKey(),
                 'initialize',
                 $idempotencyKey,
-                $this->hash([$cooperativeId, $stockableType->value, $stockableId, $stockUnitCode, $quantityMilli, trim($reason)]),
+                $requestHash,
                 (string) $stock->getKey(),
             );
 
@@ -173,15 +177,12 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 throw $exception;
             }
 
-            $requestHash = $this->hash([
-                $cooperativeId,
-                $stockableType->value,
-                $stockableId,
-                $stockUnitCode,
-                $quantityMilli,
-                trim($reason),
-            ]);
-            if ($this->existingOperation($stock->getKey(), 'initialize', $idempotencyKey, $requestHash) !== null) {
+            if ($this->existingInitializationOperation(
+                (string) $stock->getKey(),
+                $idempotencyKey,
+                $requestHash,
+                $legacyRequestHash,
+            ) !== null) {
                 return (string) $stock->getKey();
             }
 
@@ -382,6 +383,28 @@ final class InventoryStockService extends BaseService implements InventoryStockM
 
             return (string) $stock->getKey();
         }, 3);
+    }
+
+    private function existingInitializationOperation(
+        string $stockId,
+        string $idempotencyKey,
+        string $requestHash,
+        string $legacyRequestHash,
+    ): ?InventoryIdempotencyRecord {
+        $record = InventoryIdempotencyRecord::query()
+            ->where('subject_type', 'inventory_stock')
+            ->where('subject_id', $stockId)
+            ->where('operation', 'initialize')
+            ->where('idempotency_key', $idempotencyKey)
+            ->first();
+
+        if ($record !== null
+            && ! hash_equals((string) $record->request_hash, $requestHash)
+            && ! hash_equals((string) $record->request_hash, $legacyRequestHash)) {
+            throw new InventoryReservationConflict('The idempotency key was already used with a different stock initialization.');
+        }
+
+        return $record;
     }
 
     private function isUniqueConstraintViolation(QueryException $exception): bool
