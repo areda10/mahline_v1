@@ -389,7 +389,7 @@
                         </div>
                     </details>
                 @endif
-                <details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.address.edit') }}">{{ __('navigation.my_address') }}</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a><a href="{{ route('backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a></div></details>
+                <details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">Mon profil</a><a href="{{ route('backoffice.profile.address.edit') }}">{{ __('navigation.my_address') }}</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a><a href="{{ route('backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a></div></details>
             </nav>
         @elseif($currentUser->hasRole('cooperative_admin'))
             <nav class="role-menu cooperative-sidebar" aria-label="{{ __('navigation.cooperative_admin_navigation') }}">
