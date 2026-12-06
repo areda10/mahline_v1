@@ -153,7 +153,7 @@ final class ProductViewsTest extends TestCase
             ->assertOk()
             ->assertViewIs('backoffice.products.show')
             ->assertSee('Huile d’argan 500')
-            ->assertSee('layouts.user')
+            ->assertSee('user-shell', false)
             ->assertSee('Unité de stock')
             ->assertDontSee('Modifier le produit')
             ->assertDontSee('Ajouter une variante')
