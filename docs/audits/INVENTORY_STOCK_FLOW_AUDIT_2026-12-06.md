@@ -197,3 +197,18 @@ php artisan inventory:audit-fractional-quantities
 ```
 
 Le précontrôle ne déclenche toujours aucune migration et ne normalise pas les codes unité. La suite doit être exécutée localement dans Laragon avant de préparer la migration.
+
+
+## Mise à jour — Lot E, migration réversible des unités (6 décembre 2026)
+
+La migration de normalisation est ajoutée sur `feature/Marketplace` :
+
+- Migration : `2026_12_06_000001_normalize_inventory_unit_codes_to_pieces`.
+- Tables normalisées : `inventory_stocks`, `inventory_movements`, `inventory_reservation_items`.
+- Avant la normalisation, le code historique exact est conservé dans `legacy_unit_code` pour chaque ligne concernée.
+- Le code actif devient `u`. Les quantités, deltas, snapshots JSON de balance, commandes, références commerciales, audits et messages Outbox ne sont pas modifiés.
+- Le rollback restaure les codes historiques depuis `legacy_unit_code`, puis supprime cette colonne. Les lignes créées après la migration, dont la sauvegarde est nulle, restent en `u`.
+- La migration effectue elle-même un contrôle bloquant des colonnes quantitatives et des codes unité pris en charge avant toute modification. Elle refuse les quantités fractionnaires et les codes inconnus.
+- Un test dédié couvre la normalisation, l'absence de conversion des quantités, le rollback et l'arrêt avant modification en présence d'une quantité fractionnaire.
+
+**Important :** la migration n'a pas été exécutée sur la base Laragon. La validation des tests et du précontrôle local reste obligatoire avant toute exécution de `php artisan migrate`.
