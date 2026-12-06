@@ -141,10 +141,7 @@
 </section>
 @endif
 
-<section class="card">
-    <h2>Galerie du produit</h2>
-    @include('backoffice.products._images', ['product' => $product])
-</section>
+@include('backoffice.products._images', ['product' => $product])
 
 @if(!$isReadOnlyStaff)
 <section class="card">
