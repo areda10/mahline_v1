@@ -60,6 +60,27 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertDontSee('root.backoffice.dashboard');
     }
 
+    public function test_super_admin_dashboard_counts_its_two_assigned_cooperatives(): void
+    {
+        $superAdmin = $this->userWithRole('super_admin');
+        $first = Cooperative::factory()->active()->create(['name' => 'Coopérative affectée 1']);
+        $second = Cooperative::factory()->active()->create(['name' => 'Coopérative affectée 2']);
+        $unassigned = Cooperative::factory()->active()->create(['name' => 'Coopérative non affectée']);
+
+        $superAdmin->cooperatives()->attach([
+            $first->getKey(),
+            $second->getKey(),
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->get(route('backoffice.dashboard'))
+            ->assertOk()
+            ->assertViewHas('cooperativeTotal', 2)
+            ->assertSee('Coopérative affectée 1')
+            ->assertSee('Coopérative affectée 2')
+            ->assertDontSee('Coopérative non affectée');
+    }
+
     public function test_super_admin_can_view_and_edit_its_own_profile(): void
     {
         $superAdmin = $this->userWithRole('super_admin');
