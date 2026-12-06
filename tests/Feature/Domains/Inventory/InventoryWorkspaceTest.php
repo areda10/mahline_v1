@@ -62,20 +62,21 @@ final class InventoryWorkspaceTest extends TestCase
         $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
 
         $unit = ProductUnit::query()->firstOrCreate(
-            ['code' => 'kg'],
-            ['label' => 'kg', 'dimension' => 'mass', 'sort_order' => 1, 'is_active' => true],
+            ['code' => 'ml'],
+            ['label' => 'Millilitre (ml)', 'dimension' => 'volume', 'sort_order' => 4, 'is_active' => true],
         );
         $product = Product::factory()->forCooperative($cooperative)->create([
-            'name' => 'Miel de montagne',
+            'name' => 'Huile d’argan 500 ml',
             'unit_id' => $unit->getKey(),
+            'reference_value' => '500.000',
         ]);
 
         InventoryStock::query()->create([
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::PRODUCT->value,
             'stockable_id' => (string) $product->getKey(),
-            'unit_code' => 'kg',
-            'quantity_on_hand' => '5.000',
+            'unit_code' => 'ml',
+            'quantity_on_hand' => '200.000',
         ]);
 
         $response = $this->get(route('backoffice.inventory.index'));
@@ -86,6 +87,10 @@ final class InventoryWorkspaceTest extends TestCase
             ->assertSee('Miel de montagne')
             ->assertSee($cooperative->name)
             ->assertSee('Produit ou variante')
-            ->assertDontSee('5.000');
+            ->assertSee('Huile d’argan 500 ml')
+            ->assertSee('u')
+            ->assertSee('200')
+            ->assertSee('pièces')
+            ->assertDontSee('200 ml');
     }
 }
