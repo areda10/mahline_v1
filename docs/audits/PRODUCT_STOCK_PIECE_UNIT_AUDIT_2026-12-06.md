@@ -23,10 +23,11 @@ L'unité commerciale et la valeur de référence décrivent le conditionnement d
 
 ### Inventory
 - `InventoryStockService` vérifie actuellement que `inventory_stocks.unit_code` correspond à l'unité commerciale Products.
-- Le stock est déjà validé en quantités entières (les fractions sont rejetées), mais son code unité est encore `kg`, `g`, `l`, `ml` ou `u` selon le produit.
+- Les quantités de stock sont validées comme entiers et transmises directement depuis les quantités de panier/commande ; aucun multiplicateur par `reference_value` n'est appliqué à la réservation. Leur sémantique opérationnelle est donc déjà le nombre de pièces, même si le code unité enregistré reste `kg`, `g`, `l`, `ml` ou `u`.
 - `inventory_stocks`, mouvements, réservations et comptages conservent des colonnes décimales à trois chiffres pour compatibilité ; la règle métier doit rester entière.
 - Les écrans et options d'Inventory présentent actuellement l'unité commerciale comme unité du stock.
-- La disponibilité doit rester un nombre de pièces : stock physique moins réservations et quarantaine, plus stock de quarantaine autorisé, moins réservations de quarantaine.
+- `InventoryStockQueryService` calcule actuellement `available_pieces` en divisant le stock disponible par `reference_value`. Ce calcul contredit le flux de commandes qui transmet directement le nombre d'articles ; il faut le supprimer et afficher le nombre disponible directement comme pièces.
+- La disponibilité en pièces reste : stock physique moins réservations normales et quarantaine, plus stock de quarantaine autorisé, moins réservations de quarantaine.
 
 ### Sales / Panier / Checkout / Orders
 - Le panier valide déjà des quantités entières et limite chaque ligne à 100.
@@ -49,7 +50,7 @@ Ce couplage traverse le contrat Products → Inventory, les opérations de stock
 1. Formaliser dans Products la distinction « unité de contenu » et « quantité de contenu par pièce ».
 2. Faire retourner par Products une unité de stock canonique `u` à Inventory, tout en conservant unité commerciale et référence dans le DTO/snapshot.
 3. Adapter initialize, receive, adjust, disponibilité, réservation, libération, consommation, quarantaine, comptage, seuils, rapports et historique pour l'unité canonique `u`.
-4. Ajouter une migration de normalisation des codes d'unité des soldes, mouvements, réservations et autres journaux Inventory existants vers `u`. Les quantités historiques sont déjà contraintes à l'entier ; ne pas multiplier/diviser les valeurs.
+4. Ajouter une migration de normalisation des codes d'unité des soldes, mouvements et réservations Inventory vers `u`. Les quantités historiques représentent déjà le nombre d'articles transmis au checkout ; ne pas multiplier/diviser les valeurs. Prévoir un précontrôle bloquant pour détecter toute valeur fractionnaire historique.
 5. Garder dans Sales/Orders l'unité commerciale et la référence de conditionnement dans les snapshots, mais afficher et traiter les quantités commandées comme des pièces.
 6. Mettre à jour formulaires, fiches produit, variantes, boutique, panier, checkout, commandes, factures, réception, inventaire physique et rapports.
 7. Auditer les routes, contrôleurs, FormRequests/validations et ProductPolicy : conserver les scopes coopératifs et les permissions actuels ; adapter les validations seulement si elles mélangent quantité de contenu et quantité de pièces.
@@ -65,7 +66,7 @@ Cet audit décrit le code observé et la correction nécessaire. Il ne déclare 
 - La route back-office des produits est commune aux rôles autorisés, mais `ProductPolicy` autorisait la lecture uniquement à Root, super_admin affecté et cooperative_admin. Le rôle `user` était refusé même lorsque sa coopérative correspondait à celle du produit.
 - La fiche `backoffice.products.show` utilisait uniquement le layout admin et n'avait pas de présentation unifiée de type carte commerciale. Les unités de produit/variante étaient encore libellées « unité de stock » dans les formulaires.
 - Correction de la première tranche : autoriser explicitement `user` à consulter les produits de sa propre coopérative avec `products.view`, sans ouvrir create/update/delete/restore ; adapter la fiche à `layouts.user` pour ce rôle et conserver `layouts.admin` pour cooperative_admin ; afficher photo principale, conditionnement par pièce, prix, variantes et état du stock en pièces.
-- Les stocks historiques dont `unit_code` n'est pas `u` ne sont pas présentés comme un nombre de pièces certifié : la fiche signale « à normaliser ». Une quantité historique fractionnaire est signalée à vérifier, jamais arrondie.
+- Les stocks dont `unit_code` n'est pas encore `u` sont signalés comme à normaliser sur la fiche produit. La migration doit changer uniquement le code unité, après vérification que les quantités historiques sont entières.
 - Les routes GET index/show sont exposées dans le groupe `super_admin, cooperative_admin, user` ; les routes create/store/edit/update/delete et variantes restent dans le groupe `super_admin, cooperative_admin`. Les contrôles d'accès coopératifs et policies restent appliqués.
 
 ### Reste à auditer / livrer avant clôture
@@ -73,7 +74,8 @@ Cet audit décrit le code observé et la correction nécessaire. Il ne déclare 
 - Vérifier en local avec `php artisan route:list --name=backoffice.products` que les GET index/show sont disponibles pour `user`, et que les routes d'écriture restent limitées à `super_admin, cooperative_admin`.
 - Ajouter les tests de rendu de la fiche et de l'index dans le layout User et vérifier la photo principale avec un média réel.
 - Finir l'audit des services et DTOs Products → Inventory, des commandes, du panier, des réceptions, des mouvements, des comptages, seuils, quarantaine, factures et rapports.
-- Créer la migration de normalisation uniquement après inventaire des valeurs et des contraintes des tables/journaux ; vérifier l'absence de quantité fractionnaire et normaliser les codes unité vers `u` sans conversion arithmétique.
+- Corriger le calcul `available_pieces` qui divise actuellement par la valeur de référence ; ajouter les tests de comptage direct en pièces.
+- Créer la migration de normalisation des codes unité vers `u` après inventaire des lignes ; vérifier l'absence de quantité fractionnaire et ne faire aucune conversion arithmétique.
 - Ajouter tests dédiés pour user lecture seule, user hors coopérative refusé, cooperative_admin lecture et écriture autorisées selon permissions, photo principale, variantes, stock simple et variantes.
 - Exécuter les tests ciblés, Pint et la suite complète en local Laragon avant de déclarer le lot terminé.
 
@@ -88,12 +90,14 @@ Cet audit décrit le code observé et la correction nécessaire. Il ne déclare 
 - Aucun nouveau champ de schéma Product n'est requis pour la fiche commune et l'affichage du conditionnement : les champs `unit_id` et `reference_value` existent déjà. La normalisation du stock relève du domaine Inventory, pas d'une conversion de ces données commerciales.
 
 ### Inventory — tables à normaliser dans une migration dédiée
-- `inventory_stocks.unit_code` : unité canonique `u`.
-- `inventory_movements.unit_code` et les clés d'unité éventuellement présentes dans `balance_before` / `balance_after` : conserver les instantanés de quantité et normaliser le code sans réécrire les valeurs historiques commerciales.
-- `inventory_reservation_items.unit_code` : `u`; conserver `quantity`, `quantity_normal`, `quantity_quarantine`.
+- `inventory_stocks.unit_code` : passer à l'unité canonique `u`, sans modifier les soldes.
+- `inventory_movements.unit_code` : passer à `u`, sans modifier les deltas ni les balances JSON.
+- `inventory_reservation_items.unit_code` : passer à `u`, sans modifier les quantités réservées.
 - Les tables `inventory_quarantines`, `inventory_quarantine_authorizations`, `inventory_reservation_allocations`, `inventory_count_items`, `inventory_count_item_events`, `inventory_stock_thresholds`, `inventory_threshold_histories` et `inventory_alert_episodes` stockent des quantités rattachées à un `stock_id` sans unité autonome ; leur sémantique devient pièces via le stock parent.
-- Les colonnes sont majoritairement `DECIMAL(15,3)` pour compatibilité. Avant migration, ajouter un contrôle bloquant si une quantité, un delta ou un seuil historique comporte une fraction ; ne jamais arrondir silencieusement.
-
+- Les colonnes `DECIMAL(15,3)` sont conservées pour compatibilité, mais un précontrôle doit bloquer la migration si une quantité, un delta ou un seuil contient une fraction. Ne jamais arrondir silencieusement.
+- **Aucune division par `reference_value` ne doit être effectuée** : le flux checkout transmet déjà `quantity` directement à Inventory et les réservations comptent les articles. Le calcul actuel `available_pieces = available / reference_value` dans `InventoryStockQueryService` est une erreur d'affichage à corriger.
+- Les snapshots commerciaux Orders gardent `unit` et `reference_value` (ex. 500 ml) ; seuls les codes d'unité du ledger Inventory deviennent `u`.
+ 
 ### Sécurité et routes
 - `ProductPolicy` : user lit uniquement les produits de sa coopérative avec `products.view`. Les opérations d'écriture restent interdites à user ; cooperative_admin et super_admin restent soumis à leurs permissions et périmètres.
 - `routes/web.php` : GET index/show produits sont dans le groupe de rôles `super_admin, cooperative_admin, user`; les routes create/store/edit/update/delete, réactivation, restauration et gestion des variantes restent dans le groupe `super_admin, cooperative_admin`.
