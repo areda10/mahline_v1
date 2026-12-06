@@ -166,14 +166,17 @@ final class ProductController
         $stockBalances = InventoryStock::query()
             ->where('cooperative_id', (string) $cooperativeModel->getKey())
             ->whereIn('stockable_id', $stockableIds)
+            ->where('stockable_type', ($productModel->product_type ?? 'simple') === 'variant' ? 'variant' : 'product')
             ->get()
             ->keyBy(fn (InventoryStock $stock): string => $stock->stockable_type.'|'.$stock->stockable_id)
             ->map(function (InventoryStock $stock): array {
-                $available = (float) $stock->quantity_on_hand
+                $available = $stock->active_count_session_id !== null ? 0 : (
+                    (float) $stock->quantity_on_hand
                     - (float) $stock->quantity_reserved_normal
                     - (float) $stock->quantity_quarantined
                     + (float) $stock->quantity_quarantine_authorized
-                    - (float) $stock->quantity_reserved_quarantine;
+                    - (float) $stock->quantity_reserved_quarantine
+                );
                 $isWhole = abs($available - round($available)) < 0.000001;
 
                 return [
