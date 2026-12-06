@@ -272,10 +272,23 @@
       body.super-admin-theme .role-header{position:fixed;z-index:150;top:0;left:0;right:0;height:64px;display:flex;align-items:center;justify-content:flex-end;padding:0 22px;background:rgba(255,255,255,.97);border:1px solid #e7ebf2;border-radius:0 0 15px 15px;box-shadow:0 4px 18px rgba(20,35,60,.06)}
       body.super-admin-theme .role-header-brand{position:absolute;left:22px;display:flex;align-items:center;color:#1e293b;font-size:18px;font-weight:800}
       body.super-admin-theme .role-header-brand a{color:inherit}
-      body.super-admin-theme .role-header-actions{margin-left:auto}
+      body.super-admin-theme .role-header-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
       body.super-admin-theme .role-header-actions a{color:#334155}
       body.super-admin-theme .role-logout{min-height:38px;padding:7px 12px;border:1px solid #e0e6ef;border-radius:9px;background:#f8fafc;color:#344256}
       body.super-admin-theme .role-logout:hover{background:#edf2f8}
+      body.super-admin-theme .super-admin-account{position:relative}
+      body.super-admin-theme .super-admin-account>summary{display:flex;align-items:center;gap:9px;list-style:none;cursor:pointer;padding:5px 9px;border:1px solid #e6eaf1;border-radius:24px;background:#fff;color:#243247}
+      body.super-admin-theme .super-admin-account>summary::-webkit-details-marker{display:none}
+      body.super-admin-theme .super-admin-account>summary img,body.super-admin-theme .super-admin-account-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;object-fit:cover}
+      body.super-admin-theme .super-admin-account-avatar{display:grid;place-items:center;background:#e9eefb;color:#3454b4;font-weight:800}
+      body.super-admin-theme .super-admin-account-name{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+      body.super-admin-theme .super-admin-account-name strong{font-size:12px}
+      body.super-admin-theme .super-admin-account-name small{font-size:10px;color:#7b8798}
+      body.super-admin-theme .super-admin-account-menu{position:absolute;z-index:220;right:0;top:calc(100% + 9px);display:grid;min-width:190px;padding:7px;background:#fff;border:1px solid #e4e9f0;border-radius:12px;box-shadow:0 14px 34px rgba(20,35,60,.16)}
+      body.super-admin-theme .super-admin-account-menu a,body.super-admin-theme .super-admin-account-menu button{display:flex;width:100%;align-items:center;min-height:40px;padding:9px 11px;border:0;border-radius:8px;background:transparent;color:#29384d;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+      body.super-admin-theme .super-admin-account-menu a:hover,body.super-admin-theme .super-admin-account-menu button:hover{background:#f1f4fa;text-decoration:none}
+      body.super-admin-theme .super-admin-account-menu form{margin:0}
+      body.super-admin-theme .super-admin-account-menu .account-logout{color:#a12e3a}
       body.super-admin-theme .super-admin-sidebar{position:fixed;z-index:140;left:0;top:76px;bottom:12px;width:264px;max-width:264px;display:flex;flex-direction:column;align-items:stretch;gap:7px;overflow-y:auto;overflow-x:visible;margin:0;padding:18px 13px 24px;border-radius:0 20px 20px 0;background:linear-gradient(180deg,#17243a 0%,#1d3852 55%,#17645f 100%);box-shadow:8px 12px 28px rgba(18,34,58,.13)}
       body.super-admin-theme .super-admin-sidebar:before{content:'MAHLINE  ·  ESPACE EXÉCUTIF';display:block;padding:4px 12px 17px;color:#f8fafc;font-size:15px;font-weight:800;letter-spacing:.7px}
       body.super-admin-theme .super-admin-sidebar .role-menu-home,body.super-admin-theme .super-admin-sidebar .role-menu-group>summary{display:flex;width:100%;min-height:44px;align-items:center;padding:10px 12px;border-radius:10px;color:#dce7f3;font-size:14px;font-weight:600;white-space:normal}
@@ -318,10 +331,35 @@
                 @if (! $currentUser->hasRole('delivery_carrier'))
                     @include('notifications._bell')
                 @endif
-                <form method="POST" action="{{ route('authentication.logout') }}">
-                    @csrf
-                    <button class="role-logout" type="submit">{{ __('navigation.logout') }}</button>
-                </form>
+                @if ($currentUser->hasRole('super_admin'))
+                    @php($profileImage = $currentUser->profileImage)
+                    <details class="super-admin-account">
+                        <summary aria-label="Ouvrir le menu du compte">
+                            @if ($profileImage)
+                                <img src="{{ route('media.private', $profileImage) }}" alt="Photo de profil">
+                            @else
+                                <span class="super-admin-account-avatar">{{ mb_strtoupper(mb_substr((string) ($currentUser->first_name ?: $currentUser->display_name ?: 'S'), 0, 1)) }}</span>
+                            @endif
+                            <span class="super-admin-account-name">
+                                <strong>{{ trim(($currentUser->first_name ?? '').' '.($currentUser->last_name ?? '')) ?: ($currentUser->display_name ?: $currentUser->email) }}</strong>
+                                <small>Super administrateur</small>
+                            </span>
+                            <span aria-hidden="true">⌄</span>
+                        </summary>
+                        <div class="super-admin-account-menu">
+                            <a href="{{ route('backoffice.profile.edit') }}">Mon profil</a>
+                            <form method="POST" action="{{ route('authentication.logout') }}">
+                                @csrf
+                                <button class="account-logout" type="submit">{{ __('navigation.logout') }}</button>
+                            </form>
+                        </div>
+                    </details>
+                @else
+                    <form method="POST" action="{{ route('authentication.logout') }}">
+                        @csrf
+                        <button class="role-logout" type="submit">{{ __('navigation.logout') }}</button>
+                    </form>
+                @endif
             </div>
         </div>
         @if($currentUser->hasRole('delivery_carrier'))
@@ -330,8 +368,17 @@
             <nav class="role-menu super-admin-sidebar" aria-label="{{ __('navigation.super_admin_navigation') }}">
                 <input class="sidebar-search" type="search" placeholder="Rechercher un menu..." aria-label="Rechercher un menu" data-sidebar-search>
                 <a class="role-menu-home" href="{{ route('backoffice.dashboard') }}">{{ __('navigation.dashboard') }}</a>
-                <details class="role-menu-group"><summary>{{ __('navigation.management') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.assigned_cooperatives') }}</a><a href="{{ route('backoffice.users.index') }}">{{ __('navigation.users') }}</a></div></details>
-                <details class="role-menu-group"><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>@can('finance.invoices.view')<a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>@endcan</div></details>
+                <details class="role-menu-group" open><summary>{{ __('navigation.management') }}</summary><div class="role-menu-dropdown">
+                    <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.assigned_cooperatives') }}</a>
+                    <a href="{{ route('backoffice.users.index') }}">{{ __('navigation.users') }}</a>
+                </div></details>
+                <details class="role-menu-group" open><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown">
+                    <a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>
+                    <a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>
+                    <a href="{{ route('inventory.security-reports.index') }}">Rapports de sécurité du stock</a>
+                    @can('finance.invoices.view')<a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>@endcan
+                    <a href="{{ route('notifications.index') }}">Centre de notifications</a>
+                </div></details>
                 @if(isset($cooperative))
                     <details class="role-menu-group">
                         <summary>{{ __('navigation.catalogue') }} · {{ $cooperative->name }}</summary>
