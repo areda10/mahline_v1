@@ -15,6 +15,7 @@ use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Inventory\Models\InventoryCountItem;
 use App\Domains\Inventory\Models\InventoryCountItemEvent;
 use App\Domains\Inventory\Models\InventoryCountSession;
+use App\Domains\Inventory\Models\InventoryMovement;
 use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Inventory\Services\Counts\InventoryCountQueryService;
 use App\Domains\Products\Models\Product;
@@ -263,6 +264,41 @@ final class InventoryCountServiceTest extends TestCase
         $this->get(route('backoffice.inventory.count-sessions.workspace', ['sessionId' => $sessionId]))
             ->assertOk()
             ->assertSee('Théorique');
+    }
+
+    public function test_count_adjustment_on_legacy_stock_writes_canonical_piece_unit(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $stock = $this->stock($cooperative, '5.000');
+
+        $manager = app(InventoryCountManager::class);
+        $sessionId = $manager->createSession(
+            (string) $cooperative->getKey(),
+            [(string) $stock->getKey()],
+            (string) $admin->getKey(),
+            'count-canonical-unit-create-001',
+        );
+        $item = InventoryCountItem::query()->where('session_id', $sessionId)->firstOrFail();
+
+        $manager->recordCount(
+            (string) $item->getKey(),
+            '4.000',
+            'Un article manquant au comptage physique.',
+            (string) $admin->getKey(),
+        );
+        $manager->validateSession($sessionId, (string) $admin->getKey());
+
+        $movement = InventoryMovement::query()
+            ->where('reference_type', 'inventory_count_session')
+            ->where('reference_id', $sessionId)
+            ->firstOrFail();
+
+        $this->assertSame('kg', $stock->fresh()->unit_code);
+        $this->assertSame('u', $movement->unit_code);
+        $this->assertSame('-1.000', $movement->quantity_delta);
     }
 
     private function stock(Cooperative $cooperative, string $quantity): InventoryStock
