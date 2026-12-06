@@ -356,7 +356,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
             $this->completeOperation((string) $stock->getKey(), $operation, $idempotencyKey, $requestHash, (string) $stock->getKey());
 
             $this->audit->record(new AuditEntryDTO(
-                eventKey: 'inventory.stock.adjusted',
+                eventKey: $operation === 'receive' ? 'inventory.stock.received' : 'inventory.stock.adjusted',
                 action: $operation,
                 actorType: $actor->actorType,
                 actorId: $actor->id,
