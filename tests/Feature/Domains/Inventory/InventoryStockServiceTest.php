@@ -57,7 +57,7 @@ final class InventoryStockServiceTest extends TestCase
             (string) $cooperative->getKey(),
             InventoryStockableType::PRODUCT,
             $productId,
-            'kg',
+            'u',
             '0.000',
             'Création du suivi de stock avant première réception.',
             (string) $admin->getKey(),
