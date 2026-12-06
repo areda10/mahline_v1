@@ -127,11 +127,29 @@ Les premiers changements du flux d'initialisation sont publiés sur `feature/Mar
 - Les adaptations des parcours de comptage/quarantaine et l'audit complet des DTOs restent à finaliser avant clôture du Lot B.
 - Les tests de la tranche n'ont pas été exécutés par l'assistant ; validation locale requise.
 
+
+## Mise à jour — Lot C, séparation réception / ajustement (6 décembre 2026)
+
+La tranche suivante du Lot C est publiée sur `feature/Marketplace`.
+
+- La réception accepte désormais uniquement `purchase_receipt` et `production_entry`.
+- Le type `manual_adjustment_in` a été retiré du contrôleur et du formulaire de réception.
+- L'ajustement signé reste la seule voie pour les corrections manuelles : delta positif = `manual_adjustment_in`, delta négatif = `manual_adjustment_out`.
+- Les services de réception et d'ajustement ne comparent plus le code unité du stock à l'unité commerciale actuelle du produit. Ils valident l'article dans la coopérative, son caractère opérationnel, l'unité de stock stockée (unité historique autorisée durant la transition), le verrouillage par comptage, les réservations et la non-négativité du stock.
+- Les mouvements conservent le code unité réel du solde. Les nouveaux soldes restent en `u`.
+- L'audit distingue maintenant `inventory.stock.received` de `inventory.stock.adjusted`.
+- Des tests couvrent le rejet d'une correction dans le parcours réception et l'ajustement positif/négatif après changement d'unité commerciale.
+
+Le comptage physique existant reste le parcours privilégié pour régulariser les écarts d'un inventaire compté. Aucun ajustement automatique n'est déclenché par un changement d'unité commerciale.
+
+**Validation requise :** les tests n'ont pas été exécutés dans Laragon. Les tests de service et la suite Inventory doivent être lancés localement avant clôture de ce lot. Aucune migration de données historiques n'a été effectuée.
+
 ## État
 
 - Lot A : audit statique réalisé et documenté.
 - Lot B : première tranche implémentée ; validation locale et adaptations complémentaires encore requises.
-- Lots C à E : à réaliser.
+- Lot C : séparation réception / ajustement implémentée ; validation locale requise.
+- Lots D et E : à réaliser.
 - Aucun changement de données n'a été effectué.
 - Aucun test local Laragon n'a été exécuté par cet audit.
 - Toutes les modifications suivantes restent sur `feature/Marketplace`, sans fusion vers `main`.
