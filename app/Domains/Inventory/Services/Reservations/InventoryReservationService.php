@@ -111,7 +111,7 @@ final class InventoryReservationService extends BaseService implements Inventory
                     );
                 }
 
-                if ($stock->unit_code !== $line['unit_code']) {
+                if ($stock->unit_code !== 'u' && $stock->unit_code !== $line['unit_code']) {
                     throw new InventoryReservationConflict('The requested unit does not match the stock unit.');
                 }
 
@@ -199,7 +199,7 @@ final class InventoryReservationService extends BaseService implements Inventory
                     'quantity' => $this->formatMilli($line['quantity_milli']),
                     'quantity_normal' => $this->formatMilli($normalQuantity),
                     'quantity_quarantine' => $this->formatMilli($quarantineQuantity),
-                    'unit_code' => $line['unit_code'],
+                    'unit_code' => (string) $stock->unit_code,
                 ]);
 
                 if ($normalQuantity > 0) {
