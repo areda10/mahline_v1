@@ -243,6 +243,7 @@
                         <a href="{{ route('root.backoffice.cooperatives.index') }}">Coopératives</a>
                         <a href="{{ route('root.backoffice.cooperative-publications.index') }}">{{ __('navigation.cooperative_publications') }}</a>
                         <a href="{{ route('root.backoffice.users.index') }}">Utilisateurs</a>
+                        <a href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}">Affectations des super administrateurs</a>
                     </div>
                 </details>
 
