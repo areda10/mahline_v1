@@ -59,3 +59,21 @@ Ce couplage traverse le contrat Products → Inventory, les opérations de stock
 ## État de livraison
 
 Cet audit décrit le code observé et la correction nécessaire. Il ne déclare pas la refonte implémentée ni testée. Aucun changement de données historiques ne doit être exécuté avant que la migration de normalisation et ses tests soient présents. Toute implémentation reste sur `feature/Marketplace` ; aucune fusion vers `main`.
+
+
+## Complément d'audit — fiche produit et accès des rôles
+
+- La route back-office des produits est commune aux rôles autorisés, mais `ProductPolicy` autorisait la lecture uniquement à Root, super_admin affecté et cooperative_admin. Le rôle `user` était refusé même lorsque sa coopérative correspondait à celle du produit.
+- La fiche `backoffice.products.show` utilisait uniquement le layout admin et n'avait pas de présentation unifiée de type carte commerciale. Les unités de produit/variante étaient encore libellées « unité de stock » dans les formulaires.
+- Correction de la première tranche : autoriser explicitement `user` à consulter les produits de sa propre coopérative avec `products.view`, sans ouvrir create/update/delete/restore ; adapter la fiche à `layouts.user` pour ce rôle et conserver `layouts.admin` pour cooperative_admin ; afficher photo principale, conditionnement par pièce, prix, variantes et état du stock en pièces.
+- Les stocks historiques dont `unit_code` n'est pas `u` ne sont pas présentés comme un nombre de pièces certifié : la fiche signale « à normaliser ». Une quantité historique fractionnaire est signalée à vérifier, jamais arrondie.
+- Les routes et middleware existants sont conservés dans cette tranche ; les mutations restent soumises aux policies serveur. La politique de lecture est élargie au rôle user uniquement sur sa coopérative.
+
+### Reste à auditer / livrer avant clôture
+
+- Vérifier par tests et route:list les middlewares de la ressource back-office pour confirmer l'accès user aux index et show, et l'interdiction des actions d'écriture.
+- Mettre à jour les formulaires create/edit et variant avec les libellés « unité de contenu / conditionnement » et expliquer explicitement que le stock est en pièces.
+- Finir l'audit des services et DTOs Products → Inventory, des commandes, du panier, des réceptions, des mouvements, des comptages, seuils, quarantaine, factures et rapports.
+- Créer la migration de normalisation uniquement après inventaire des valeurs et des contraintes des tables/journaux ; vérifier l'absence de quantité fractionnaire et normaliser les codes unité vers `u` sans conversion arithmétique.
+- Ajouter tests dédiés pour user lecture seule, user hors coopérative refusé, cooperative_admin lecture et écriture autorisées selon permissions, photo principale, variantes, stock simple et variantes.
+- Exécuter les tests ciblés, Pint et la suite complète en local Laragon avant de déclarer le lot terminé.
