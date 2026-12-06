@@ -21,6 +21,7 @@ use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
 use App\Shared\DTOs\ActorContext;
 use App\Shared\DTOs\AuditEntryDTO;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -56,17 +57,18 @@ final class InventoryStockService extends BaseService implements InventoryStockM
         $quantityMilli = $this->quantity($quantity, $stockUnitCode, allowZero: true);
         $this->requireReasonAndKey($reason, $idempotencyKey);
 
-        return DB::transaction(function () use (
-            $cooperativeId,
-            $stockableType,
-            $stockableId,
-            $unitCode,
-            $stockUnitCode,
-            $quantityMilli,
-            $reason,
-            $actor,
-            $idempotencyKey,
-        ): string {
+        try {
+            return DB::transaction(function () use (
+                $cooperativeId,
+                $stockableType,
+                $stockableId,
+                $unitCode,
+                $stockUnitCode,
+                $quantityMilli,
+                $reason,
+                $actor,
+                $idempotencyKey,
+            ): string {
             $stockable = $this->resolveStockable($cooperativeId, $stockableType, $stockableId, requireOperational: false);
             if ($stockable->unitCode !== $unitCode) {
                 throw new InvalidArgumentException('The stock unit must match the canonical Products unit.');
@@ -154,8 +156,37 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 'cooperative_id' => $cooperativeId,
             ]);
 
-            return (string) $stock->getKey();
-        }, 3);
+                return (string) $stock->getKey();
+            }, 3);
+        } catch (QueryException $exception) {
+            if (! $this->isUniqueConstraintViolation($exception)) {
+                throw $exception;
+            }
+
+            $stock = InventoryStock::query()
+                ->where('cooperative_id', $cooperativeId)
+                ->where('stockable_type', $stockableType->value)
+                ->where('stockable_id', $stockableId)
+                ->first();
+
+            if ($stock === null) {
+                throw $exception;
+            }
+
+            $requestHash = $this->hash([
+                $cooperativeId,
+                $stockableType->value,
+                $stockableId,
+                $stockUnitCode,
+                $quantityMilli,
+                trim($reason),
+            ]);
+            if ($this->existingOperation($stock->getKey(), 'initialize', $idempotencyKey, $requestHash) !== null) {
+                return (string) $stock->getKey();
+            }
+
+            throw new InventoryReservationConflict('The stock balance has already been initialized.');
+        }
     }
 
     public function receive(
@@ -351,6 +382,18 @@ final class InventoryStockService extends BaseService implements InventoryStockM
 
             return (string) $stock->getKey();
         }, 3);
+    }
+
+    private function isUniqueConstraintViolation(QueryException $exception): bool
+    {
+        $sqlState = (string) $exception->getCode();
+        $driverCode = (int) ($exception->errorInfo[1] ?? 0);
+        $message = strtolower($exception->getMessage());
+
+        return in_array($sqlState, ['23000', '23505'], true)
+            && (in_array($driverCode, [19, 1062], true)
+                || str_contains($message, 'unique constraint')
+                || str_contains($message, 'duplicate entry'));
     }
 
     private function resolveStockable(
