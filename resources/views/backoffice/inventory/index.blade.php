@@ -3,6 +3,14 @@
 @section('title', 'Inventaire')
 
 @section('content')
+    <style>
+        .inventory-product-image-cell { width: 104px; }
+        .inventory-product-image { display:block; width:76px; height:76px; object-fit:cover; border-radius:12px; border:1px solid #e2e8e5; background:#f6f8f6; }
+        .inventory-product-image-placeholder { display:flex; width:76px; height:76px; align-items:center; justify-content:center; border:1px dashed #cbd5d0; border-radius:12px; color:#94a3a0; background:#f6f8f6; }
+        .inventory-quantity { white-space:nowrap; font-weight:700; font-variant-numeric:tabular-nums; }
+        @media (max-width: 640px) { .inventory-product-image { width:60px; height:60px; } .inventory-product-image-placeholder { width:60px; height:60px; } }
+    </style>
+
     <div class="page-header">
         <div>
             <h1>Inventaire</h1>
@@ -28,7 +36,7 @@
         <div class="page-header">
             <div>
                 <h2>État des stocks</h2>
-                <p class="muted">Seuls les états « En stock » et « Rupture de stock » sont affichés. Les quantités internes ne sont pas exposées ici.</p>
+                <p class="muted">Seuls les états « En stock » et « Rupture de stock » sont affichés. La quantité affichée correspond au stock disponible après réservations et quarantaine.</p>
             </div>
         </div>
 
@@ -39,28 +47,40 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Coopérative</th>
-                            <th>Type</th>
+                            @unless(auth()->user()?->hasRole('cooperative_admin'))
+                                <th>Coopérative</th>
+                            @endunless
+                            <th>Photo principale</th>
                             <th>Produit / variante</th>
                             <th>Unité</th>
                             <th>Disponibilité</th>
+                            <th>Quantité</th>
                             @if($canManageStock)
-                                <th>Opérations</th>
+                                <th>Opération</th>
                             @endif
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($stocks as $stock)
                             <tr>
-                                <td>{{ $stock['cooperative_name'] }}</td>
-                                <td>{{ $stock['stockable_type'] === 'variant' ? 'Variante' : 'Produit' }}</td>
-                                <td>{{ $stock['stockable_name'] }}</td>
+                                @unless(auth()->user()?->hasRole('cooperative_admin'))
+                                    <td>{{ $stock['cooperative_name'] }}</td>
+                                @endunless
+                                <td class="inventory-product-image-cell">
+                                    @if($stock['primary_image_url'])
+                                        <img src="{{ $stock['primary_image_url'] }}" alt="Photo principale de {{ $stock['stockable_name'] }}" loading="lazy" class="inventory-product-image">
+                                    @else
+                                        <span class="inventory-product-image-placeholder" aria-label="Aucune photo disponible">—</span>
+                                    @endif
+                                </td>
+                                <td><strong>{{ $stock['stockable_name'] }}</strong></td>
                                 <td>{{ $stock['unit_code'] }}</td>
                                 <td>
                                     <span class="badge {{ $stock['status'] === 'En stock' ? '' : 'badge-inactive' }}">
                                         {{ $stock['status'] }}
                                     </span>
                                 </td>
+                                <td class="inventory-quantity">{{ mahline_quantity($stock['available_quantity'], $stock['unit_code']) }} {{ $stock['unit_code'] }}</td>
                                 @if($canManageStock)
                                     <td>
                                         <details>
