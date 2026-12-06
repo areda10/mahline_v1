@@ -128,7 +128,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 (string) $stock->getKey(),
                 'initialize',
                 $idempotencyKey,
-                $this->hash([$cooperativeId, $stockableType->value, $stockableId, $unitCode, $quantityMilli, trim($reason)]),
+                $this->hash([$cooperativeId, $stockableType->value, $stockableId, $stockUnitCode, $quantityMilli, trim($reason)]),
                 (string) $stock->getKey(),
             );
 
@@ -144,7 +144,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                     'stockable_type' => $stockableType->value,
                     'stockable_id' => $stockableId,
                     'quantity_on_hand' => $this->format($quantityMilli),
-                    'unit_code' => $unitCode,
+                    'unit_code' => $stockUnitCode,
                     'reason' => trim($reason),
                 ],
             ));
