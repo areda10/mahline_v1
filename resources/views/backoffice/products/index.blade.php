@@ -1,4 +1,6 @@
-@extends('layouts.admin')
+@extends(auth()->user()?->hasRole('user') ? 'layouts.user' : 'layouts.admin')
+
+@section('breadcrumb', 'Produits')
 
 @section('title', 'Produits')
 
