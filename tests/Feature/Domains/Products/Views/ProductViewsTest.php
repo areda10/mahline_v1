@@ -68,7 +68,12 @@ final class ProductViewsTest extends TestCase
             ->assertViewIs('backoffice.products.index')
             ->assertSee('Produit de test')
             ->assertSee('Catégorie de test')
-            ->assertSee('Catalogue de test');
+            ->assertSee('Catalogue de test')
+            ->assertSee('Image')
+            ->assertSee('Quantité')
+            ->assertSee('Actions')
+            ->assertSee('0 pièce(s)')
+            ->assertDontSee('Supprimer');
     }
 
     public function test_product_create_view_renders_category_and_catalog_selectors(): void
@@ -108,6 +113,7 @@ final class ProductViewsTest extends TestCase
             ->assertSee('Catégorie de test')
             ->assertSee('Catalogue de test')
             ->assertSee('Enregistrer')
+            ->assertSee('Supprimer le produit')
             ->assertSee('name="unit_id"', false)
             ->assertSee('name="reference_value"', false);
     }
