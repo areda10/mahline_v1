@@ -29,6 +29,8 @@ final class InventoryStockService extends BaseService implements InventoryStockM
 {
     private const UNITS = ['kg', 'g', 'l', 'ml', 'u'];
 
+    private const STOCK_UNIT = 'u';
+
     public function __construct(
         private readonly ActorContextProvider $actors,
         private readonly SuperAdminCooperativeAssignmentReader $assignments,
@@ -53,7 +55,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
         if ($unitCode !== 'u' && $stockable->unitCode !== $unitCode) {
             throw new InvalidArgumentException('The stock unit must be a piece or match the legacy Products unit.');
         }
-        $stockUnitCode = 'u';
+        $stockUnitCode = self::STOCK_UNIT;
         $quantityMilli = $this->quantity($quantity, $stockUnitCode, allowZero: true);
         $this->requireReasonAndKey($reason, $idempotencyKey);
         $requestHash = $this->hash([$cooperativeId, $stockableType->value, $stockableId, $stockUnitCode, $quantityMilli, trim($reason)]);
@@ -202,7 +204,6 @@ final class InventoryStockService extends BaseService implements InventoryStockM
     ): string {
         $actor = $this->actors->forUserId($actorId);
         $this->authorize($actor, $cooperativeId, 'inventory.stock.receive');
-        $stockable = $this->resolveStockable($cooperativeId, $stockableType, $stockableId, requireOperational: false);
         $quantityMilli = $this->milli($quantity);
         if ($quantityMilli <= 0 || ($quantityMilli % 1000 !== 0)) {
             throw new InvalidArgumentException('A stock receipt quantity must be positive.');
@@ -213,7 +214,6 @@ final class InventoryStockService extends BaseService implements InventoryStockM
         if (! in_array($type, [
             InventoryMovementType::PURCHASE_RECEIPT,
             InventoryMovementType::PRODUCTION_ENTRY,
-            InventoryMovementType::MANUAL_ADJUSTMENT_IN,
         ], true)) {
             throw new InvalidArgumentException('Unsupported stock receipt movement type.');
         }
@@ -229,7 +229,6 @@ final class InventoryStockService extends BaseService implements InventoryStockM
             $type,
             $quantityMilli,
             trim($reason),
-            $stockable->unitCode,
         );
     }
 
@@ -244,7 +243,6 @@ final class InventoryStockService extends BaseService implements InventoryStockM
     ): string {
         $actor = $this->actors->forUserId($actorId);
         $this->authorize($actor, $cooperativeId, 'inventory.stock.adjust');
-        $stockable = $this->resolveStockable($cooperativeId, $stockableType, $stockableId, requireOperational: false);
         $quantityMilli = $this->signedQuantity($signedQuantity);
         $this->requireReasonAndKey($reason, $idempotencyKey);
 
@@ -263,7 +261,6 @@ final class InventoryStockService extends BaseService implements InventoryStockM
             $quantityMilli > 0 ? InventoryMovementType::MANUAL_ADJUSTMENT_IN : InventoryMovementType::MANUAL_ADJUSTMENT_OUT,
             $quantityMilli,
             trim($reason),
-            $stockable->unitCode,
         );
     }
 
@@ -278,7 +275,6 @@ final class InventoryStockService extends BaseService implements InventoryStockM
         InventoryMovementType $movementType,
         int $quantityMilli,
         string $reason,
-        string $expectedUnitCode,
     ): string {
         return DB::transaction(function () use (
             $cooperativeId,
@@ -291,12 +287,8 @@ final class InventoryStockService extends BaseService implements InventoryStockM
             $movementType,
             $quantityMilli,
             $reason,
-            $expectedUnitCode,
         ): string {
             $currentStockable = $this->resolveStockable($cooperativeId, $stockableType, $stockableId, requireOperational: false);
-            if ($currentStockable->unitCode !== $expectedUnitCode) {
-                throw new InventoryReservationConflict('The Products unit changed during the stock operation.');
-            }
 
             $stock = InventoryStock::query()
                 ->where('cooperative_id', $cooperativeId)
@@ -305,8 +297,8 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if (! in_array((string) $stock->unit_code, ['u', $expectedUnitCode], true)) {
-                throw new InventoryReservationConflict('The stored stock unit no longer matches the Products unit.');
+            if (! in_array((string) $stock->unit_code, self::UNITS, true)) {
+                throw new InventoryReservationConflict('The stored stock unit is not supported.');
             }
 
             $existing = $this->existingOperation($stock->getKey(), $operation, $idempotencyKey, $requestHash);
