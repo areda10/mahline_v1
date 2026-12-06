@@ -326,6 +326,115 @@
       @media(max-width:680px){body.super-admin-theme .role-header{height:60px;padding:0 12px}body.super-admin-theme .role-header-brand{left:12px;font-size:16px}body.super-admin-theme .super-admin-sidebar{top:60px;bottom:auto;width:100%;max-width:none;max-height:46vh;border-radius:0 0 14px 14px;padding:10px 12px}body.super-admin-theme .super-admin-sidebar:before{padding:2px 10px 8px}body.super-admin-theme .container{width:100%;margin:0;padding:calc(60px + min(46vh, 300px) + 16px) 12px 20px}body.super-admin-theme .footer{width:100%;margin:0;padding:16px}}
     </style>
     @stack('styles')
+    <style>
+        /* Ndùgu — cooperative_admin filter panels */
+        body.cooperative-admin-theme .filters,
+        body.cooperative-admin-theme form.filter-form,
+        body.cooperative-admin-theme form.filters-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+            align-items: end;
+            gap: 14px;
+            margin: 0 0 22px;
+            padding: 18px;
+            border: 1px solid #e2ebe6;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #fbfdfc 0%, #f4f8f5 100%);
+            box-shadow: 0 3px 12px rgba(25, 65, 49, .045);
+        }
+        body.cooperative-admin-theme .filters > label,
+        body.cooperative-admin-theme form.filter-form > label,
+        body.cooperative-admin-theme form.filters-form > label {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 7px;
+            margin: 0;
+            color: #385449;
+            font-size: 12px;
+            font-weight: 750;
+            letter-spacing: .015em;
+        }
+        body.cooperative-admin-theme .filters input:not([type="checkbox"]):not([type="radio"]),
+        body.cooperative-admin-theme .filters select,
+        body.cooperative-admin-theme form.filter-form input:not([type="checkbox"]):not([type="radio"]),
+        body.cooperative-admin-theme form.filter-form select,
+        body.cooperative-admin-theme form.filters-form input:not([type="checkbox"]):not([type="radio"]),
+        body.cooperative-admin-theme form.filters-form select {
+            width: 100%;
+            min-width: 0;
+            min-height: 44px;
+            margin: 0;
+            padding: 10px 12px;
+            border: 1px solid #d5e1da;
+            border-radius: 9px;
+            outline: none;
+            background: #fff;
+            color: #203b30;
+            font: inherit;
+            font-size: 13px;
+            box-shadow: 0 1px 2px rgba(20, 55, 42, .035);
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        body.cooperative-admin-theme .filters :is(input, select):focus,
+        body.cooperative-admin-theme form.filter-form :is(input, select):focus,
+        body.cooperative-admin-theme form.filters-form :is(input, select):focus {
+            border-color: #39866a;
+            box-shadow: 0 0 0 3px rgba(57, 134, 106, .13);
+        }
+        body.cooperative-admin-theme .filters > .button,
+        body.cooperative-admin-theme form.filter-form > .button,
+        body.cooperative-admin-theme form.filters-form > .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            margin: 0;
+            padding: 10px 17px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+        body.cooperative-admin-theme .filters > .button:not(.button-secondary),
+        body.cooperative-admin-theme form.filter-form > .button:not(.button-secondary),
+        body.cooperative-admin-theme form.filters-form > .button:not(.button-secondary) {
+            background: #176b57;
+            color: #fff;
+        }
+        body.cooperative-admin-theme .filters > .button-secondary,
+        body.cooperative-admin-theme form.filter-form > .button-secondary,
+        body.cooperative-admin-theme form.filters-form > .button-secondary {
+            border: 1px solid #d4e5dc;
+            background: #edf6f0;
+            color: #245640;
+        }
+        body.cooperative-admin-theme .filters > .button:hover,
+        body.cooperative-admin-theme form.filter-form > .button:hover,
+        body.cooperative-admin-theme form.filters-form > .button:hover {
+            filter: brightness(.97);
+            text-decoration: none;
+        }
+        @media (max-width: 640px) {
+            body.cooperative-admin-theme .filters,
+            body.cooperative-admin-theme form.filter-form,
+            body.cooperative-admin-theme form.filters-form {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 12px;
+                padding: 14px;
+            }
+            body.cooperative-admin-theme .filters > .button,
+            body.cooperative-admin-theme form.filter-form > .button,
+            body.cooperative-admin-theme form.filters-form > .button {
+                width: 100%;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            body.cooperative-admin-theme .filters :is(input, select) {
+                transition: none;
+            }
+        }
+    </style>
     @include('layouts.partials.responsive-ui')
 </head>
 <body class="{{ auth()->user()?->hasRole('cooperative_admin') ? 'cooperative-admin-theme' : (auth()->user()?->hasRole('super_admin') ? 'super-admin-theme' : '') }}">
