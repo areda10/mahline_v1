@@ -7,6 +7,7 @@ namespace App\Domains\Products\Http\Controllers;
 use App\Domains\Catalog\Models\Catalog;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
 use App\Domains\Products\Models\ProductVariant;
@@ -148,15 +149,45 @@ final class ProductController
             );
 
         Gate::authorize('view', $productModel);
+
+        $productModel->loadMissing(['unit', 'primaryImage', 'categories', 'catalogs']);
+
         if (($productModel->product_type ?? 'simple') === 'variant') {
             $productModel->setRelation('variants', ProductVariant::withTrashed()->with('unit')
                 ->where('product_id', $productModel->getKey())
                 ->orderBy('label')->get());
         }
 
+        $stockableIds = [$productModel->getKey()];
+        if (($productModel->product_type ?? 'simple') === 'variant') {
+            $stockableIds = $productModel->variants->modelKeys();
+        }
+
+        $stockBalances = InventoryStock::query()
+            ->where('cooperative_id', (string) $cooperativeModel->getKey())
+            ->whereIn('stockable_id', $stockableIds)
+            ->get()
+            ->keyBy(fn (InventoryStock $stock): string => $stock->stockable_type.'|'.$stock->stockable_id)
+            ->map(function (InventoryStock $stock): array {
+                $available = (float) $stock->quantity_on_hand
+                    - (float) $stock->quantity_reserved_normal
+                    - (float) $stock->quantity_quarantined
+                    + (float) $stock->quantity_quarantine_authorized
+                    - (float) $stock->quantity_reserved_quarantine;
+                $isWhole = abs($available - round($available)) < 0.000001;
+
+                return [
+                    'unit_code' => (string) $stock->unit_code,
+                    'available_pieces' => $isWhole ? (string) max(0, (int) round($available)) : null,
+                    'requires_normalization' => $stock->unit_code !== 'u',
+                    'has_fractional_legacy_value' => ! $isWhole,
+                ];
+            });
+
         return view('backoffice.products.show', [
             'cooperative' => $cooperativeModel,
             'product' => $productModel,
+            'stockBalances' => $stockBalances,
         ]);
     }
 
