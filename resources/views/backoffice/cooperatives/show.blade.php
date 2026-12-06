@@ -24,7 +24,14 @@
             <p class="muted">Coordonnées, adresse et informations administratives</p>
         </div>
         <span class="cooperative-status-badge cooperative-status-{{ $cooperative->status->value }}">
-            {{ \Illuminate\Support\Str::headline($cooperative->status->value) }}
+            @switch($cooperative->status->value)
+                @case('pending') En attente @break
+                @case('active') Active @break
+                @case('inactive') Inactive @break
+                @case('suspended') Suspendue @break
+                @case('archived') Archivée @break
+                @default {{ $cooperative->status->value }}
+            @endswitch
         </span>
     </div>
 
