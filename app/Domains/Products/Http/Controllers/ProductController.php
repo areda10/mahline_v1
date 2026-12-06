@@ -39,6 +39,10 @@ final class ProductController
         return view('backoffice.products.index', [
             'cooperative' => $cooperativeModel,
             'products' => $products,
+            'stockQuantities' => $this->stockQuantitiesForProducts(
+                $products->getCollection(),
+                (string) $cooperativeModel->getKey(),
+            ),
         ]);
     }
 
@@ -327,6 +331,45 @@ final class ProductController
             ])
             ->with('success', 'Le produit a été restauré.');
 
+    }
+
+    /** @return array<string, string> Available inventory quantities in physical pieces. */
+    private function stockQuantitiesForProducts(\Illuminate\Support\Collection $products, string $cooperativeId): array
+    {
+        $productIds = $products->modelKeys();
+        $variantIds = $products->flatMap(fn (Product $product) => $product->variants->modelKeys())->all();
+
+        $stocks = InventoryStock::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->where(function ($query) use ($productIds, $variantIds): void {
+                $query->where(fn ($query) => $query->where('stockable_type', 'product')->whereIn('stockable_id', $productIds))
+                    ->orWhere(fn ($query) => $query->where('stockable_type', 'variant')->whereIn('stockable_id', $variantIds));
+            })
+            ->get()
+            ->keyBy(fn (InventoryStock $stock): string => $stock->stockable_type.'|'.$stock->stockable_id);
+
+        return $products->mapWithKeys(function (Product $product) use ($stocks): array {
+            $stockables = ($product->product_type ?? 'simple') === 'variant'
+                ? $product->variants->map(fn ($variant): string => 'variant|'.$variant->getKey())
+                : collect(['product|'.$product->getKey()]);
+
+            $available = $stockables->sum(function (string $key) use ($stocks): float {
+                $stock = $stocks->get($key);
+                if ($stock === null || $stock->active_count_session_id !== null) {
+                    return 0;
+                }
+
+                return max(0,
+                    (float) $stock->quantity_on_hand
+                    - (float) $stock->quantity_reserved_normal
+                    - (float) $stock->quantity_quarantined
+                    + (float) $stock->quantity_quarantine_authorized
+                    - (float) $stock->quantity_reserved_quarantine
+                );
+            });
+
+            return [(string) $product->getKey() => rtrim(rtrim(number_format($available, 3, '.', ''), '0'), '.')];
+        })->all();
     }
 
     private function resolveCooperative(string $id): Cooperative
