@@ -10,6 +10,7 @@ use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryStockManager;
 use App\Domains\Inventory\Enums\InventoryStockableType;
+use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Inventory\Models\InventoryMovement;
 use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Inventory\Services\Stock\InventoryStockQueryService;
@@ -344,6 +345,54 @@ final class InventoryStockServiceTest extends TestCase
 
         $this->assertSame('Rupture de stock', $status['status']);
         $this->assertArrayNotHasKey('quantity_on_hand', $status);
+    }
+
+    public function test_a_stock_balance_cannot_be_initialized_twice_with_a_different_request(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unit->getKey(),
+        ]);
+        $manager = app(InventoryStockManager::class);
+        $cooperativeId = (string) $cooperative->getKey();
+        $productId = (string) $product->getKey();
+        $actorId = (string) $admin->getKey();
+
+        $stockId = $manager->initialize(
+            $cooperativeId,
+            InventoryStockableType::PRODUCT,
+            $productId,
+            'kg',
+            '7',
+            'Ouverture initiale.',
+            $actorId,
+            'stock-single-init-001',
+        );
+
+        try {
+            $manager->initialize(
+                $cooperativeId,
+                InventoryStockableType::PRODUCT,
+                $productId,
+                'kg',
+                '9',
+                'Tentative de seconde ouverture.',
+                $actorId,
+                'stock-single-init-002',
+            );
+            $this->fail('Une seconde initialisation doit être refusée.');
+        } catch (InventoryReservationConflict) {
+            $this->assertSame('7.000', InventoryStock::query()->findOrFail($stockId)->quantity_on_hand);
+            $this->assertSame('u', InventoryStock::query()->findOrFail($stockId)->unit_code);
+            $this->assertSame(1, InventoryMovement::query()->where('stock_id', $stockId)->count());
+        }
     }
 
     private function userWithRole(string $roleSlug, array $attributes = []): User
