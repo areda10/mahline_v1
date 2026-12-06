@@ -54,6 +54,41 @@ final class InventoryWorkspaceTest extends TestCase
             ->assertDontSee('Identifiant ULID du produit ou de la variante');
     }
 
+    public function test_inventory_initialization_options_exclude_products_that_already_have_a_stock_record(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->createCooperativeAdminFor($cooperative);
+        $this->actingAs($admin);
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'ml'],
+            ['label' => 'Millilitre (ml)', 'dimension' => 'volume', 'sort_order' => 4, 'is_active' => true],
+        );
+        $initialized = Product::factory()->forCooperative($cooperative)->create([
+            'name' => 'Huile déjà initialisée',
+            'unit_id' => $unit->getKey(),
+        ]);
+        Product::factory()->forCooperative($cooperative)->create([
+            'name' => 'Miel sans stock',
+            'unit_id' => $unit->getKey(),
+        ]);
+
+        InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) $initialized->getKey(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '10.000',
+        ]);
+
+        $response = $this->get(route('backoffice.inventory.index'));
+
+        $response->assertOk()
+            ->assertSee('Miel sans stock')
+            ->assertDontSee('Huile déjà initialisée');
+    }
+
     public function test_inventory_workspace_shows_status_without_exposing_stock_quantities(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
