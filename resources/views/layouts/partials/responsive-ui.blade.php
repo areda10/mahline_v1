@@ -633,7 +633,6 @@
         :where(input, select, textarea, .form-control, .button, .btn, button) { transition: none !important; }
     }
 
-<
     /* Fallback for legacy views whose tables do not use a wrapper class. */
     table:not(.table-unstyled) {
         width: 100%;
@@ -681,4 +680,151 @@
             padding: 11px 12px;
         }
     }
+
+
+    /* =========================================================
+       MAHLINE — Shared typography and control scale
+       One visual scale for every role and every screen size.
+       ========================================================= */
+    :root {
+        --mahline-font-body: 14px;
+        --mahline-font-small: 12px;
+        --mahline-font-label: 13px;
+        --mahline-font-button: 14px;
+        --mahline-font-table: 13px;
+        --mahline-control-height: 42px;
+        --mahline-control-height-touch: 46px;
+        --mahline-button-radius: 8px;
+    }
+
+    body {
+        font-size: var(--mahline-font-body);
+        line-height: 1.5;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body :is(h1) {
+        font-size: clamp(24px, 2.2vw, 32px);
+        line-height: 1.22;
+        font-weight: 750;
+    }
+
+    body :is(h2) {
+        font-size: clamp(19px, 1.7vw, 23px);
+        line-height: 1.3;
+        font-weight: 700;
+    }
+
+    body :is(h3) {
+        font-size: clamp(16px, 1.3vw, 19px);
+        line-height: 1.35;
+        font-weight: 700;
+    }
+
+    body :is(label, .form-label, legend) {
+        font-size: var(--mahline-font-label);
+        line-height: 1.45;
+    }
+
+    body :is(small, .small, .muted, .help-text, .form-text, .field-hint) {
+        line-height: 1.45;
+    }
+
+    body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]), select, textarea, .form-control) {
+        min-height: var(--mahline-control-height);
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    body :is(a.button, .button, .btn, .shop-button, a[role="button"], button, input[type="submit"], input[type="button"], input[type="reset"], .user-logout, .role-logout) {
+        min-height: 42px;
+        padding-block: 9px;
+        font-size: var(--mahline-font-button);
+        line-height: 1.35;
+        font-weight: 650;
+        border-radius: var(--mahline-button-radius);
+    }
+
+    body :is(.button-small, .btn-sm) {
+        min-height: 36px;
+        padding-block: 7px;
+        font-size: 13px;
+    }
+
+    body :is(.badge, .status-badge, .pill) {
+        font-size: var(--mahline-font-small);
+        line-height: 1.35;
+    }
+
+    body :is(table, .table-wrap table, .table-responsive table, table.data-table) {
+        font-size: var(--mahline-font-table);
+        line-height: 1.45;
+    }
+
+    body :is(th) {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    body :is(td) {
+        font-size: var(--mahline-font-table);
+        line-height: 1.45;
+    }
+
+    @media (min-width: 681px) and (max-width: 1023px) {
+        :root {
+            --mahline-font-body: 14px;
+            --mahline-control-height: 44px;
+        }
+        body :is(.button, .btn, button, a[role="button"]) {
+            min-height: 44px;
+        }
+    }
+
+    @media (max-width: 680px) {
+        :root {
+            --mahline-font-body: 14px;
+            --mahline-font-button: 14px;
+            --mahline-control-height: var(--mahline-control-height-touch);
+        }
+
+        body :is(h1) {
+            font-size: clamp(22px, 6vw, 28px);
+        }
+
+        body :is(h2) {
+            font-size: clamp(18px, 5vw, 21px);
+        }
+
+        body :is(h3) {
+            font-size: 17px;
+        }
+
+        body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]), select, textarea, .form-control) {
+            min-height: 46px;
+            font-size: 16px;
+        }
+
+        body :is(a.button, .button, .btn, .shop-button, a[role="button"], button, input[type="submit"], input[type="button"], input[type="reset"], .user-logout, .role-logout) {
+            min-height: 44px;
+            padding: 10px 13px;
+            font-size: 14px;
+        }
+
+        body :is(.button-small, .btn-sm) {
+            min-height: 40px;
+            font-size: 13px;
+        }
+
+        body :is(th) {
+            font-size: 12px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        body :is(a.button, .button, .btn, .shop-button, a[role="button"], button, input[type="submit"], input[type="button"], .user-logout, .role-logout) {
+            padding-inline: 10px;
+        }
+    }
+
 </style>
