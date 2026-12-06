@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Inventory\Providers;
 
+use App\Domains\Inventory\Console\Commands\AuditFractionalInventoryQuantities;
 use App\Domains\Inventory\Console\Commands\EscalateInventorySecurityReports;
 use App\Domains\Inventory\Console\Commands\ExpireInventoryReservations;
 use App\Domains\Inventory\Console\Commands\PublishInventoryOutbox;
@@ -47,6 +48,7 @@ final class InventoryServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
         $this->commands([
+            AuditFractionalInventoryQuantities::class,
             ExpireInventoryReservations::class,
             PublishInventoryOutbox::class,
             ReconcileInventoryAlerts::class,
