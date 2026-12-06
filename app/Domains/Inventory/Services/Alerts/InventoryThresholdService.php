@@ -45,7 +45,7 @@ final class InventoryThresholdService extends BaseService implements InventoryTh
 
         $thresholdMilli = $this->milli($threshold);
         if ($thresholdMilli < 0 || ($thresholdMilli % 1000 !== 0)) {
-            throw new InvalidArgumentException('The low-stock threshold is invalid for this stock unit.');
+            throw new InvalidArgumentException('The low-stock threshold must be a non-negative whole number of physical pieces.');
         }
 
         DB::transaction(function () use ($stockId, $thresholdMilli, $reason, $actor, $idempotencyKey): void {
