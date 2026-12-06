@@ -52,7 +52,8 @@ final class InventoryStockService extends BaseService implements InventoryStockM
         if ($stockable->unitCode !== $unitCode) {
             throw new InvalidArgumentException('The stock unit must match the canonical Products unit.');
         }
-        $quantityMilli = $this->quantity($quantity, $unitCode, allowZero: true);
+        $stockUnitCode = 'u';
+        $quantityMilli = $this->quantity($quantity, $stockUnitCode, allowZero: true);
         $this->requireReasonAndKey($reason, $idempotencyKey);
 
         return DB::transaction(function () use (
@@ -60,6 +61,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
             $stockableType,
             $stockableId,
             $unitCode,
+            $stockUnitCode,
             $quantityMilli,
             $reason,
             $actor,
@@ -82,7 +84,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                     $stock->getKey(),
                     'initialize',
                     $idempotencyKey,
-                    $this->hash([$cooperativeId, $stockableType->value, $stockableId, $unitCode, $quantityMilli, trim($reason)]),
+                    $this->hash([$cooperativeId, $stockableType->value, $stockableId, $stockUnitCode, $quantityMilli, trim($reason)]),
                 );
                 if ($existing !== null) {
                     return (string) $stock->getKey();
@@ -99,7 +101,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 'cooperative_id' => $cooperativeId,
                 'stockable_type' => $stockableType->value,
                 'stockable_id' => $stockableId,
-                'unit_code' => $unitCode,
+                'unit_code' => $stockUnitCode,
                 'quantity_on_hand' => $this->format($quantityMilli),
                 'created_by' => $actor->id,
                 'updated_by' => $actor->id,
@@ -271,7 +273,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ((string) $stock->unit_code !== $expectedUnitCode) {
+            if (! in_array((string) $stock->unit_code, ['u', $expectedUnitCode], true)) {
                 throw new InventoryReservationConflict('The stored stock unit no longer matches the Products unit.');
             }
 
