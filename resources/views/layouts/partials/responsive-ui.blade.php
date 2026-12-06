@@ -385,6 +385,148 @@
 
 
     /* =========================================================
+       MAHLINE — Premium data tables across every workspace
+       Keep the table markup, links, filters and permissions intact.
+       ========================================================= */
+    :root {
+        --mahline-table-ink: #24352f;
+        --mahline-table-muted: #687a72;
+        --mahline-table-line: #e2eae5;
+        --mahline-table-head: #edf4f0;
+        --mahline-table-head-ink: #244b3d;
+        --mahline-table-row: #fff;
+        --mahline-table-row-alt: #f8faf9;
+        --mahline-table-hover: #edf6f0;
+        --mahline-table-accent: #176b57;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) {
+        border: 1px solid var(--mahline-table-line);
+        border-radius: 12px;
+        background: var(--mahline-table-row);
+        box-shadow: 0 3px 12px rgb(24 55 42 / 4%);
+        scrollbar-color: #b8c9bf #f2f6f3;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table,
+    table.data-table {
+        width: 100%;
+        min-width: 640px;
+        margin: 0;
+        border: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        color: var(--mahline-table-ink);
+        background: var(--mahline-table-row);
+        font-size: 13px;
+        line-height: 1.45;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table :is(th, td),
+    table.data-table :is(th, td) {
+        padding: 13px 15px;
+        border: 0;
+        border-bottom: 1px solid var(--mahline-table-line);
+        text-align: start;
+        vertical-align: middle;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table thead th,
+    table.data-table thead th {
+        position: relative;
+        background: var(--mahline-table-head);
+        color: var(--mahline-table-head-ink);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .045em;
+        text-transform: uppercase;
+        white-space: normal;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table tbody tr,
+    table.data-table tbody tr {
+        transition: background-color .15s ease;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table tbody tr:nth-child(even) td,
+    table.data-table tbody tr:nth-child(even) td {
+        background: var(--mahline-table-row-alt);
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table tbody tr:hover td,
+    table.data-table tbody tr:hover td {
+        background: var(--mahline-table-hover);
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table tbody tr:last-child td,
+    table.data-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table td :is(a:not(.button), .link),
+    table.data-table td :is(a:not(.button), .link) {
+        color: var(--mahline-table-accent);
+        font-weight: 650;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table td :is(.button, .btn, button),
+    table.data-table td :is(.button, .btn, button) {
+        min-height: 36px;
+        padding: 7px 11px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: normal;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table td :is(form, .inline-form),
+    table.data-table td :is(form, .inline-form) {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+        margin: 2px 4px 2px 0;
+    }
+    :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table td :is(.badge, .status-badge),
+    table.data-table td :is(.badge, .status-badge) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 25px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+    /* Alokop executive tables use a restrained blue accent. */
+    body.super-admin-theme {
+        --mahline-table-head: #edf2fb;
+        --mahline-table-head-ink: #29466f;
+        --mahline-table-hover: #f0f5fd;
+        --mahline-table-accent: #315f9b;
+        --mahline-table-line: #e2e8f1;
+    }
+    /* HashMicro staff tables follow the blue user workspace. */
+    .user-shell {
+        --mahline-table-head: #edf4fc;
+        --mahline-table-head-ink: #244f83;
+        --mahline-table-hover: #f1f6fd;
+        --mahline-table-accent: #245b9e;
+        --mahline-table-line: #e5eaf0;
+        --mahline-table-ink: #172b45;
+    }
+    @media (max-width: 680px) {
+        :where(.table-wrap, .table-responsive, .table-container, .table-scroll) {
+            border-radius: 10px;
+        }
+        :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table :is(th, td),
+        table.data-table :is(th, td) {
+            padding: 11px 12px;
+        }
+        :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table td :is(.button, .btn, button),
+        table.data-table td :is(.button, .btn, button) {
+            min-height: 40px;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        :where(.table-wrap, .table-responsive, .table-container, .table-scroll) > table tbody tr {
+            transition: none;
+        }
+    }
+
+    /* =========================================================
        V1 shared polish: visible form boundaries, dependable
        actions, and a gentle spring at the natural page end.
        ========================================================= */
