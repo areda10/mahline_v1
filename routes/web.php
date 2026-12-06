@@ -671,6 +671,15 @@ Route::prefix('back-office')
             ->name('security.api-tokens.destroy-all');
         Route::delete('security/api-tokens/{token}', [ApiTokenManagementController::class, 'destroy'])
             ->name('security.api-tokens.destroy');
+
+        // Cooperative staff may consult their own product catalogue; mutations
+        // remain in the administrator-only route group below and are policy-guarded.
+        Route::prefix('cooperatives/{cooperative}')
+            ->whereUlid('cooperative')
+            ->group(function (): void {
+                Route::get('products', [ProductController::class, 'index'])->name('products.index');
+                Route::get('products/{product}', [ProductController::class, 'show'])->whereUlid('product')->name('products.show');
+            });
     });
 
 Route::prefix('back-office')
@@ -792,6 +801,7 @@ Route::prefix('back-office')
 
                 // Produits
                 Route::resource('products', ProductController::class)
+                    ->except(['index', 'show'])
                     ->names('products');
 
                 Route::patch(
