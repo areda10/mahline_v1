@@ -70,8 +70,8 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 $idempotencyKey,
             ): string {
             $stockable = $this->resolveStockable($cooperativeId, $stockableType, $stockableId, requireOperational: false);
-            if ($stockable->unitCode !== $unitCode) {
-                throw new InvalidArgumentException('The stock unit must match the canonical Products unit.');
+            if ($unitCode !== 'u' && $stockable->unitCode !== $unitCode) {
+                throw new InvalidArgumentException('The stock unit must be a piece or match the legacy Products unit.');
             }
 
             $stock = InventoryStock::query()
