@@ -144,12 +144,31 @@ Le comptage physique existant reste le parcours privilégié pour régulariser l
 
 **Validation requise :** les tests n'ont pas été exécutés dans Laragon. Les tests de service et la suite Inventory doivent être lancés localement avant clôture de ce lot. Aucune migration de données historiques n'a été effectuée.
 
+
+## Mise à jour — Lot D, harmonisation des comptages, quarantaines et seuils (6 décembre 2026)
+
+Une première tranche du Lot D est publiée sur `feature/Marketplace`.
+
+- Le comptage physique valide désormais les quantités comme des nombres entiers de pièces, sans dépendre du code unité historique enregistré sur le solde.
+- Les mouvements créés par validation d'un comptage portent `unit_code = u`, y compris lorsque le solde historique porte encore `kg/g/l/ml`. Le solde historique lui-même n'est pas modifié.
+- La réception d'un retour en quarantaine et l'autorisation de vente conditionnelle valident aussi des quantités entières de pièces, sans utiliser l'unité commerciale ni le code unité historique comme unité de calcul.
+- Les nouveaux mouvements de quarantaine portent `unit_code = u`. Les vues de comptage, quarantaine et rapports exposent également `u`.
+- Le seuil de stock bas reste un nombre entier de pièces ; son message d'erreur explicite désormais cette règle. Un test couvre le rejet d'un seuil fractionnaire.
+- L'évaluateur d'alertes calcule déjà la disponibilité, le seuil et les épisodes sur les quantités numériques sans conversion par unité commerciale. Les épisodes et messages Outbox restent inchangés et ne portent pas de conversion d'unité.
+
+**Limites restantes :**
+- Les codes historiques des lignes `inventory_stocks`, des mouvements plus anciens et des réservations ne sont pas migrés. Aucune quantité ni aucun snapshot n'a été modifié.
+- La vérification locale Laragon des tests ajoutés et de la suite Inventory reste nécessaire.
+- La migration de normalisation vers `u`, son précontrôle bloquant et sa stratégie de rollback restent réservés au Lot E.
+- L'audit des écrans complets et de tous les lecteurs/exports d'alertes doit être achevé avant de clôturer le Lot D.
+
 ## État
 
 - Lot A : audit statique réalisé et documenté.
 - Lot B : première tranche implémentée ; validation locale et adaptations complémentaires encore requises.
 - Lot C : séparation réception / ajustement implémentée ; validation locale requise.
-- Lots D et E : à réaliser.
+- Lot D : première tranche de normalisation des comptages, quarantaines, seuils et rapports publiée ; audit/validation locale complémentaires requis.
+- Lot E : migration historique et finalisation des écrans à réaliser.
 - Aucun changement de données n'a été effectué.
 - Aucun test local Laragon n'a été exécuté par cet audit.
 - Toutes les modifications suivantes restent sur `feature/Marketplace`, sans fusion vers `main`.
