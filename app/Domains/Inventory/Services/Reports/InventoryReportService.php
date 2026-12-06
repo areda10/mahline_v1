@@ -55,7 +55,7 @@ final class InventoryReportService extends BaseService
                     'stockable_type' => $stock->stockable_type,
                     'stockable_id' => $stock->stockable_id,
                     'stockable_name' => $this->stockableName((string) $stock->stockable_type, (string) $stock->stockable_id),
-                    'unit_code' => $stock->unit_code,
+                    'unit_code' => 'u',
                     'status' => $available > 0 ? 'En stock' : 'Rupture de stock',
                 ];
 
