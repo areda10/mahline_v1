@@ -264,10 +264,45 @@
         body.cooperative-admin-theme .footer{width:100%;margin:0;padding:16px}
       }
     </style>
+
+    <style>
+      /* Alokop-inspired executive workspace, scoped exclusively to super_admin. */
+      body.super-admin-theme{min-height:100vh;background:#f2f5fa;color:#172338}
+      body.super-admin-theme .topbar{position:static;background:transparent;color:#172338;padding:0}
+      body.super-admin-theme .role-header{position:fixed;z-index:150;top:0;left:0;right:0;height:64px;display:flex;align-items:center;justify-content:flex-end;padding:0 22px;background:rgba(255,255,255,.97);border:1px solid #e7ebf2;border-radius:0 0 15px 15px;box-shadow:0 4px 18px rgba(20,35,60,.06)}
+      body.super-admin-theme .role-header-brand{position:absolute;left:22px;display:flex;align-items:center;color:#1e293b;font-size:18px;font-weight:800}
+      body.super-admin-theme .role-header-brand a{color:inherit}
+      body.super-admin-theme .role-header-actions{margin-left:auto}
+      body.super-admin-theme .role-header-actions a{color:#334155}
+      body.super-admin-theme .role-logout{min-height:38px;padding:7px 12px;border:1px solid #e0e6ef;border-radius:9px;background:#f8fafc;color:#344256}
+      body.super-admin-theme .role-logout:hover{background:#edf2f8}
+      body.super-admin-theme .super-admin-sidebar{position:fixed;z-index:140;left:0;top:76px;bottom:12px;width:264px;max-width:264px;display:flex;flex-direction:column;align-items:stretch;gap:7px;overflow-y:auto;overflow-x:visible;margin:0;padding:18px 13px 24px;border-radius:0 20px 20px 0;background:linear-gradient(180deg,#17243a 0%,#1d3852 55%,#17645f 100%);box-shadow:8px 12px 28px rgba(18,34,58,.13)}
+      body.super-admin-theme .super-admin-sidebar:before{content:'MAHLINE  ·  ESPACE EXÉCUTIF';display:block;padding:4px 12px 17px;color:#f8fafc;font-size:15px;font-weight:800;letter-spacing:.7px}
+      body.super-admin-theme .super-admin-sidebar .role-menu-home,body.super-admin-theme .super-admin-sidebar .role-menu-group>summary{display:flex;width:100%;min-height:44px;align-items:center;padding:10px 12px;border-radius:10px;color:#dce7f3;font-size:14px;font-weight:600;white-space:normal}
+      body.super-admin-theme .super-admin-sidebar .role-menu-home:before{content:'⌂';margin-right:11px;font-size:18px}
+      body.super-admin-theme .super-admin-sidebar .role-menu-home:hover,body.super-admin-theme .super-admin-sidebar .role-menu-group>summary:hover,body.super-admin-theme .super-admin-sidebar .role-menu-group[open]>summary{background:rgba(105,153,218,.28);color:#fff;text-decoration:none}
+      body.super-admin-theme .super-admin-sidebar .role-menu-group{position:static;flex:0 0 auto}
+      body.super-admin-theme .super-admin-sidebar .role-menu-group>summary:after{margin-left:auto}
+      body.super-admin-theme .super-admin-sidebar .role-menu-dropdown{position:static;display:grid;min-width:0;max-width:none;margin:3px 0 7px 12px;padding:3px 0 3px 12px;border:0;border-left:2px solid rgba(218,232,246,.2);border-radius:0;box-shadow:none;background:transparent}
+      body.super-admin-theme .super-admin-sidebar .role-menu-dropdown a{display:flex;align-items:center;min-height:37px;padding:8px 10px;border-radius:7px;color:#cbd8e7!important;font-size:13px}
+      body.super-admin-theme .super-admin-sidebar .role-menu-dropdown a:hover,body.super-admin-theme .super-admin-sidebar .role-menu-dropdown a:focus-visible{background:rgba(255,255,255,.12);color:#fff!important;text-decoration:none}
+      body.super-admin-theme .super-admin-sidebar .sidebar-search{width:100%;min-height:42px;margin:2px 0 9px;padding:10px 12px;border:1px solid rgba(221,235,249,.2);border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:13px}
+      body.super-admin-theme .super-admin-sidebar .sidebar-search::placeholder{color:#c5d1df}
+      body.super-admin-theme .container{width:calc(100% - 264px);max-width:1600px;margin:0 0 0 264px;padding:96px 30px 30px}
+      body.super-admin-theme .footer{width:calc(100% - 264px);margin:0 0 0 264px;padding:18px 30px}
+      body.super-admin-theme .card{border:1px solid #e7ebf1;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(25,42,70,.045);padding:21px}
+      body.super-admin-theme .button{border-radius:9px;background:#3155c6;font-weight:700}
+      body.super-admin-theme .button:hover{background:#2646ad}
+      body.super-admin-theme .button-secondary{background:#edf1fb;color:#304b9e}
+      body.super-admin-theme input:not(.sidebar-search),body.super-admin-theme select,body.super-admin-theme textarea{border-color:#dce3ed;border-radius:9px}
+      body.super-admin-theme th{background:#f5f7fb;color:#536176}
+      @media(max-width:900px){body.super-admin-theme .super-admin-sidebar{width:230px;max-width:230px}body.super-admin-theme .container{width:calc(100% - 230px);margin-left:230px;padding:90px 18px 24px}body.super-admin-theme .footer{width:calc(100% - 230px);margin-left:230px}}
+      @media(max-width:680px){body.super-admin-theme .role-header{height:60px;padding:0 12px}body.super-admin-theme .role-header-brand{left:12px;font-size:16px}body.super-admin-theme .super-admin-sidebar{top:60px;bottom:auto;width:100%;max-width:none;max-height:46vh;border-radius:0 0 14px 14px;padding:10px 12px}body.super-admin-theme .super-admin-sidebar:before{padding:2px 10px 8px}body.super-admin-theme .container{width:100%;margin:0;padding:calc(60px + min(46vh, 300px) + 16px) 12px 20px}body.super-admin-theme .footer{width:100%;margin:0;padding:16px}}
+    </style>
     @stack('styles')
     @include('layouts.partials.responsive-ui')
 </head>
-<body class="{{ auth()->user()?->hasRole('cooperative_admin') ? 'cooperative-admin-theme' : '' }}">
+<body class="{{ auth()->user()?->hasRole('cooperative_admin') ? 'cooperative-admin-theme' : (auth()->user()?->hasRole('super_admin') ? 'super-admin-theme' : '') }}">
 <header class="topbar">
     @if(auth()->check())
         @php($currentUser = auth()->user())
@@ -292,7 +327,8 @@
         @if($currentUser->hasRole('delivery_carrier'))
             <nav class="role-menu" aria-label="{{ __('navigation.carrier_space') }}"><a class="role-menu-home" href="{{ route('delivery.missions.index') }}">{{ __('navigation.missions') }}</a><details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('security.password.edit') }}">{{ __('navigation.password') }}</a></div></details></nav>
         @elseif($currentUser->hasRole('super_admin'))
-            <nav class="role-menu" aria-label="{{ __('navigation.super_admin_navigation') }}">
+            <nav class="role-menu super-admin-sidebar" aria-label="{{ __('navigation.super_admin_navigation') }}">
+                <input class="sidebar-search" type="search" placeholder="Rechercher un menu..." aria-label="Rechercher un menu" data-sidebar-search>
                 <a class="role-menu-home" href="{{ route('backoffice.dashboard') }}">{{ __('navigation.dashboard') }}</a>
                 <details class="role-menu-group"><summary>{{ __('navigation.management') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.assigned_cooperatives') }}</a><a href="{{ route('backoffice.users.index') }}">{{ __('navigation.users') }}</a></div></details>
                 <details class="role-menu-group"><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>@can('finance.invoices.view')<a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>@endcan</div></details>
@@ -376,5 +412,20 @@
 </footer>
 @include('identity.security.session-warning')
 @stack('scripts')
+@if(auth()->user()?->hasRole('super_admin'))
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const search = document.querySelector('[data-sidebar-search]');
+    const sidebar = document.querySelector('.super-admin-sidebar');
+    if (!search || !sidebar) return;
+    search.addEventListener('input', function () {
+        const term = this.value.trim().toLocaleLowerCase();
+        sidebar.querySelectorAll('.role-menu-home, .role-menu-group').forEach(function (item) {
+            item.hidden = term !== '' && !item.textContent.toLocaleLowerCase().includes(term);
+        });
+    });
+});
+</script>
+@endif
 </body>
 </html>
