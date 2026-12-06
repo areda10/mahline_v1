@@ -85,8 +85,10 @@ final class InventoryWorkspaceTest extends TestCase
         $response = $this->get(route('backoffice.inventory.index'));
 
         $response->assertOk()
-            ->assertSee('Miel sans stock')
-            ->assertDontSee('Huile déjà initialisée');
+            // The initialized product remains visible in the stock table, but not as an initialization option.
+            ->assertSee('Huile déjà initialisée')
+            ->assertSee('>Miel sans stock · ml</option>', false)
+            ->assertDontSee('>Huile déjà initialisée · ml</option>', false);
     }
 
     public function test_inventory_workspace_shows_status_without_exposing_stock_quantities(): void
