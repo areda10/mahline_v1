@@ -21,7 +21,7 @@ final class InventoryFractionalQuantityPreflightTest extends TestCase
         $stock = InventoryStock::query()->create([
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::PRODUCT->value,
-            'stockable_id' => (string) str()->ulid(),
+            'stockable_id' => (string) Str::ulid(),
             'unit_code' => 'ml',
             'quantity_on_hand' => '12.500',
         ]);
