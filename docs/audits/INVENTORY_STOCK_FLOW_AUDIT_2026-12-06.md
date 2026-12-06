@@ -163,7 +163,7 @@ Une première tranche du Lot D est publiée sur `feature/Marketplace`.
 - Les codes historiques des lignes `inventory_stocks`, des mouvements plus anciens et des réservations ne sont pas migrés. Aucune quantité ni aucun snapshot n'a été modifié.
 - La vérification locale Laragon des tests ajoutés et de la suite Inventory reste nécessaire.
 - La migration de normalisation vers `u`, son précontrôle bloquant et sa stratégie de rollback restent réservés au Lot E.
-- L'audit des écrans complets et de tous les lecteurs/exports d'alertes doit être achevé avant de clôturer le Lot D.
+- Aucun écran séparé de liste/historique des alertes n'a été identifié dans le workspace actuel : le tableau de stock expose désormais l'état calculé « Stock faible », tandis que les événements d'alerte sont persistés dans l'Outbox. La consultation détaillée des épisodes et de leur historique reste une évolution UI distincte, non ajoutée dans cette tranche.
 
 ## État
 
