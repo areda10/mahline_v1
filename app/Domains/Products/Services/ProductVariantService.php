@@ -174,15 +174,9 @@ final class ProductVariantService
                 (string) $variant->unit_id,
             );
 
-            if ($unitId !== $variant->unit_id
-                && $this->stockUnitGuard->hasStockRecord(
-                    'variant',
-                    (string) $variant->getKey(),
-                )) {
-                throw ValidationException::withMessages([
-                    'unit_id' => ['L’unité ne peut plus être modifiée après l’initialisation du stock de cette variante.'],
-                ]);
-            }
+            // L’unité commerciale décrit le contenu d’une pièce.
+            // Le stock de la variante reste compté en pièces : aucune quantité
+            // de stock, réservation ou mouvement n’est converti ici.
 
             $variant->unit_id = $unitId;
 
