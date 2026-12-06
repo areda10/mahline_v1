@@ -674,12 +674,13 @@ Route::prefix('back-office')
 
         // Cooperative staff may consult their own product catalogue; mutations
         // remain in the administrator-only route group below and are policy-guarded.
-        Route::prefix('cooperatives/{cooperative}')
+        Route::get('cooperatives/{cooperative}/products', [ProductController::class, 'index'])
             ->whereUlid('cooperative')
-            ->group(function (): void {
-                Route::get('products', [ProductController::class, 'index'])->name('products.index');
-                Route::get('products/{product}', [ProductController::class, 'show'])->whereUlid('product')->name('products.show');
-            });
+            ->name('products.index');
+        Route::get('cooperatives/{cooperative}/products/{product}', [ProductController::class, 'show'])
+            ->whereUlid('cooperative')
+            ->whereUlid('product')
+            ->name('products.show');
     });
 
 Route::prefix('back-office')
