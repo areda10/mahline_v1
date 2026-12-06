@@ -276,6 +276,19 @@
       body.super-admin-theme .role-header-actions a{color:#334155}
       body.super-admin-theme .role-logout{min-height:38px;padding:7px 12px;border:1px solid #e0e6ef;border-radius:9px;background:#f8fafc;color:#344256}
       body.super-admin-theme .role-logout:hover{background:#edf2f8}
+      body.cooperative-admin-theme .super-admin-account{position:relative}
+      body.cooperative-admin-theme .super-admin-account>summary{display:flex;align-items:center;gap:9px;list-style:none;cursor:pointer;padding:5px 9px;border:1px solid #e3ebe7;border-radius:24px;background:#fff;color:#24352f}
+      body.cooperative-admin-theme .super-admin-account>summary::-webkit-details-marker{display:none}
+      body.cooperative-admin-theme .super-admin-account>summary img,body.cooperative-admin-theme .super-admin-account-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;object-fit:cover}
+      body.cooperative-admin-theme .super-admin-account-avatar{display:grid;place-items:center;background:#eaf8f0;color:#16834b;font-weight:800}
+      body.cooperative-admin-theme .super-admin-account-name{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+      body.cooperative-admin-theme .super-admin-account-name strong{font-size:12px}
+      body.cooperative-admin-theme .super-admin-account-name small{font-size:10px;color:#75847d}
+      body.cooperative-admin-theme .super-admin-account-menu{position:absolute;z-index:220;right:0;top:calc(100% + 9px);display:grid;min-width:190px;padding:7px;background:#fff;border:1px solid #e1eae6;border-radius:12px;box-shadow:0 14px 34px rgba(20,55,45,.14)}
+      body.cooperative-admin-theme .super-admin-account-menu a,body.cooperative-admin-theme .super-admin-account-menu button{display:flex;width:100%;align-items:center;min-height:40px;padding:9px 11px;border:0;border-radius:8px;background:transparent;color:#293b34;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+      body.cooperative-admin-theme .super-admin-account-menu a:hover,body.cooperative-admin-theme .super-admin-account-menu button:hover{background:#eff8f2;text-decoration:none}
+      body.cooperative-admin-theme .super-admin-account-menu form{margin:0}
+      body.cooperative-admin-theme .super-admin-account-menu .account-logout{color:#a12e3a}
       body.super-admin-theme .super-admin-account{position:relative}
       body.super-admin-theme .super-admin-account>summary{display:flex;align-items:center;gap:9px;list-style:none;cursor:pointer;padding:5px 9px;border:1px solid #e6eaf1;border-radius:24px;background:#fff;color:#243247}
       body.super-admin-theme .super-admin-account>summary::-webkit-details-marker{display:none}
@@ -331,18 +344,18 @@
                 @if (! $currentUser->hasRole('delivery_carrier'))
                     @include('notifications._bell')
                 @endif
-                @if ($currentUser->hasRole('super_admin'))
+                @if ($currentUser->hasAnyRole(['super_admin', 'cooperative_admin']))
                     @php($profileImage = $currentUser->profileImage)
                     <details class="super-admin-account">
                         <summary aria-label="Ouvrir le menu du compte">
                             @if ($profileImage)
                                 <img src="{{ route('media.private', $profileImage) }}" alt="Photo de profil">
                             @else
-                                <span class="super-admin-account-avatar">{{ mb_strtoupper(mb_substr((string) ($currentUser->first_name ?: $currentUser->display_name ?: 'S'), 0, 1)) }}</span>
+                                <span class="super-admin-account-avatar">{{ mb_strtoupper(mb_substr((string) ($currentUser->first_name ?: $currentUser->display_name ?: 'M'), 0, 1)) }}</span>
                             @endif
                             <span class="super-admin-account-name">
                                 <strong>{{ trim(($currentUser->first_name ?? '').' '.($currentUser->last_name ?? '')) ?: ($currentUser->display_name ?: $currentUser->email) }}</strong>
-                                <small>Super administrateur</small>
+                                <small>{{ $currentUser->hasRole('cooperative_admin') ? 'Administrateur coopératif' : 'Super administrateur' }}</small>
                             </span>
                             <span aria-hidden="true">⌄</span>
                         </summary>
