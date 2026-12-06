@@ -74,7 +74,7 @@
     <div class="field">
         <label for="reference_value">Valeur de référence *</label>
         <input id="reference_value" name="reference_value" type="number" min="1" max="999999999" step="1" value="{{ old('reference_value', $product->reference_value !== null ? rtrim(rtrim((string) $product->reference_value, '0'), '.') : '') }}" required>
-        <small class="muted">Cette valeur décrit le contenu d'une pièce (ex. 500 ml par flacon). Le stock est toujours comptabilisé en pièces, jamais en ml, g, kg ou L.</small>
+        <small class="muted">Cette valeur décrit le contenu d'une pièce (ex. 500 ml par flacon). Le stock est toujours comptabilisé en pièces, jamais en ml, g, kg ou L. Vous pouvez modifier l’unité même si un stock existe : le nombre de pièces, les réservations et les mouvements ne seront pas convertis. Les anciennes commandes conservent leur unité d’origine.</small>
         @error('reference_value') <div class="error">{{ $message }}</div> @enderror
     </div>
     @endif
