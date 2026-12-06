@@ -8,6 +8,8 @@ use App\Domains\Catalog\Models\Catalog;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Users\Models\User;
 use App\Domains\Products\Models\Product;
 use Database\Seeders\ProductUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -119,14 +121,6 @@ final class ProductViewsTest extends TestCase
         $product->categories()->attach($this->category->getKey());
         $product->catalogs()->attach($this->catalog->getKey());
 
-        $this->get(route('backoffice.products.index', [
-            'cooperative' => $this->cooperative->getKey(),
-        ]))
-            ->assertOk()
-            ->assertViewIs('backoffice.products.index')
-            ->assertSee('user-shell', false)
-            ->assertSee('Huile d’argan 500');
-
         $this->get(route('backoffice.products.show', [
             'cooperative' => $this->cooperative->getKey(),
             'product' => $product->getKey(),
@@ -153,6 +147,14 @@ final class ProductViewsTest extends TestCase
         $product = Product::factory()
             ->forCooperative($this->cooperative)
             ->create(['name' => 'Huile d’argan 500']);
+
+        $this->get(route('backoffice.products.index', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]))
+            ->assertOk()
+            ->assertViewIs('backoffice.products.index')
+            ->assertSee('user-shell', false)
+            ->assertSee('Huile d’argan 500');
 
         $this->get(route('backoffice.products.show', [
             'cooperative' => $this->cooperative->getKey(),
