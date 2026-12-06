@@ -80,7 +80,13 @@
                                         {{ $stock['status'] }}
                                     </span>
                                 </td>
-                                <td class="inventory-quantity">{{ mahline_quantity($stock['available_quantity'], $stock['unit_code']) }} {{ $stock['unit_code'] }}</td>
+                                <td class="inventory-quantity">
+                                    @if($stock['available_pieces'] !== '')
+                                        {{ mahline_quantity($stock['available_pieces'], 'u') }} pièces
+                                    @else
+                                        {{ mahline_quantity($stock['available_quantity'], $stock['unit_code']) }} {{ $stock['unit_code'] }}
+                                    @endif
+                                </td>
                                 @if($canManageStock)
                                     <td>
                                         <details>
