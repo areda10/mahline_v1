@@ -114,3 +114,25 @@ Cet audit est une lecture statique du dépôt GitHub. Aucun test n'a été exéc
 - Aucun changement de données n'a été effectué.
 - Aucun test local Laragon n'a été exécuté par cet audit.
 - Toutes les modifications suivantes restent sur `feature/Marketplace`, sans fusion vers `main`.
+
+
+## Mise à jour — précontrôle de données (6 décembre 2026)
+
+Le précontrôle en lecture seule est maintenant ajouté sur `feature/Marketplace`.
+
+- Commande : `php artisan inventory:audit-fractional-quantities`.
+- Elle inspecte par lots les colonnes quantitatives présentes dans les tables de stock, mouvements, réservations, quarantaine, autorisations, allocations, comptages, événements de comptage, seuils et épisodes d'alerte.
+- Chaque valeur fractionnaire détectée est rapportée avec table, colonne, identifiant de ligne et valeur.
+- La commande retourne un code d'échec si au moins une valeur fractionnaire existe ; elle ne met à jour, ne supprime et n'arrondit aucune donnée.
+- Options : `--chunk=500` et `--report-limit=100`.
+- Tests ajoutés : échec sur une valeur fractionnaire avec vérification de conservation de la valeur et du code unité ; succès lorsque les quantités sont entières.
+- Enregistrement effectué dans `InventoryServiceProvider`.
+
+**Validation locale encore requise :**
+
+```bash
+php artisan test tests/Feature/Domains/Inventory/InventoryFractionalQuantityPreflightTest.php
+php artisan inventory:audit-fractional-quantities
+```
+
+Le précontrôle ne déclenche toujours aucune migration et ne normalise pas les codes unité. La suite doit être exécutée localement dans Laragon avant de préparer la migration.
