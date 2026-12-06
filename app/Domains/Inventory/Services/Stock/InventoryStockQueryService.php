@@ -125,6 +125,10 @@ final class InventoryStockQueryService extends BaseService
             'primary_image_url' => $this->primaryImageUrl($stock),
             'unit_code' => (string) $stock->unit_code,
             'available_quantity' => rtrim(rtrim(number_format($available / 1000, 3, '.', ''), '0'), '.'),
+            // Convert canonical content quantity into physical pieces when a package reference exists.
+            'available_pieces' => $reference?->referenceValue !== null && $this->milli($reference->referenceValue) > 0
+                ? rtrim(rtrim(number_format($available / $this->milli($reference->referenceValue), 3, '.', ''), '0'), '.')
+                : '',
             'status' => $available > 0 ? 'En stock' : 'Rupture de stock',
         ];
     }
