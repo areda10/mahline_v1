@@ -80,7 +80,7 @@ final class ProductViewsTest extends TestCase
             ->assertSee('Catalogue de test')
             ->assertSee('category_ids[]')
             ->assertSee('catalog_ids[]')
-            ->assertSee('Unité de stock *')
+            ->assertSee('Unité de contenu / conditionnement *')
             ->assertSee('Kilogramme (kg)')
             ->assertSee('Unité / pièce (u)')
             ->assertSee('name="unit_id"', false)
@@ -131,6 +131,58 @@ final class ProductViewsTest extends TestCase
             ->assertSee('Images du produit')
             ->assertSee('Ajouter des images')
             ->assertSee('product_image', false)
-            ->assertSee('Valeur de référence');
+            ->assertSee('Contenance / poids par pièce');
     }
+    public function test_user_can_consult_own_cooperative_product_details_without_mutation_actions(): void
+    {
+        $role = Role::query()->where('slug', 'user')->firstOrFail();
+        $staff = User::factory()->create([
+            'cooperative_id' => $this->cooperative->getKey(),
+        ]);
+        $staff->roles()->sync([$role->getKey()]);
+        $this->actingAs($staff);
+
+        $product = Product::factory()
+            ->forCooperative($this->cooperative)
+            ->create(['name' => 'Huile d’argan 500']);
+
+        $this->get(route('backoffice.products.show', [
+            'cooperative' => $this->cooperative->getKey(),
+            'product' => $product->getKey(),
+        ]))
+            ->assertOk()
+            ->assertViewIs('backoffice.products.show')
+            ->assertSee('Huile d’argan 500')
+            ->assertSee('layouts.user')
+            ->assertSee('Unité de stock')
+            ->assertDontSee('Modifier le produit')
+            ->assertDontSee('Ajouter une variante')
+            ->assertDontSee('Supprimer le produit');
+
+        $this->get(route('backoffice.products.edit', [
+            'cooperative' => $this->cooperative->getKey(),
+            'product' => $product->getKey(),
+        ]))->assertForbidden();
+    }
+
+    public function test_user_cannot_consult_products_from_another_cooperative(): void
+    {
+        $role = Role::query()->where('slug', 'user')->firstOrFail();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $staff = User::factory()->create([
+            'cooperative_id' => $this->cooperative->getKey(),
+        ]);
+        $staff->roles()->sync([$role->getKey()]);
+        $this->actingAs($staff);
+
+        $product = Product::factory()
+            ->forCooperative($otherCooperative)
+            ->create();
+
+        $this->get(route('backoffice.products.show', [
+            'cooperative' => $otherCooperative->getKey(),
+            'product' => $product->getKey(),
+        ]))->assertForbidden();
+    }
+
 }
