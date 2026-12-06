@@ -20,36 +20,36 @@ final class ProductInventoryUnitGuardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_product_unit_cannot_change_after_inventory_stock_is_initialized(): void
+    public function test_product_unit_can_change_after_inventory_stock_is_initialized_without_converting_stock(): void
     {
         $cooperative = Cooperative::factory()->create();
         $unitKg = $this->unit('kg');
         $unitG = $this->unit('g');
         $product = Product::factory()->forCooperative($cooperative)->create([
             'unit_id' => $unitKg->getKey(),
+            'reference_value' => '1.000',
         ]);
 
-        InventoryStock::query()->create([
+        $stock = InventoryStock::query()->create([
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::PRODUCT->value,
             'stockable_id' => (string) $product->getKey(),
             'unit_code' => 'kg',
-            'quantity_on_hand' => '0.000',
+            'quantity_on_hand' => '200.000',
         ]);
 
-        try {
-            app(ProductService::class)->update(
-                $product,
-                (string) $cooperative->getKey(),
-                ['unit_id' => (string) $unitG->getKey()],
-            );
-            $this->fail('L’unité du produit ne doit plus changer après initialisation du stock.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('unit_id', $exception->errors());
-        }
+        app(ProductService::class)->update(
+            $product,
+            (string) $cooperative->getKey(),
+            ['unit_id' => (string) $unitG->getKey(), 'reference_value' => '1'],
+        );
+
+        $this->assertSame((string) $unitG->getKey(), (string) $product->fresh()->unit_id);
+        $this->assertSame('200.000', $stock->fresh()->quantity_on_hand);
+        $this->assertSame('kg', $stock->fresh()->unit_code);
     }
 
-    public function test_variant_unit_cannot_change_after_inventory_stock_is_initialized(): void
+    public function test_variant_unit_can_change_after_inventory_stock_is_initialized_without_converting_stock(): void
     {
         $cooperative = Cooperative::factory()->create();
         $unitKg = $this->unit('kg');
@@ -60,24 +60,25 @@ final class ProductInventoryUnitGuardTest extends TestCase
         ]);
         $variant = ProductVariant::factory()->for($product)->create([
             'unit_id' => $unitKg->getKey(),
+            'reference_value' => '1.000',
         ]);
 
-        InventoryStock::query()->create([
+        $stock = InventoryStock::query()->create([
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::VARIANT->value,
             'stockable_id' => (string) $variant->getKey(),
             'unit_code' => 'kg',
-            'quantity_on_hand' => '0.000',
+            'quantity_on_hand' => '75.000',
         ]);
 
-        try {
-            app(ProductVariantService::class)->update($variant, [
-                'unit_id' => (string) $unitG->getKey(),
-            ]);
-            $this->fail('L’unité de la variante ne doit plus changer après initialisation du stock.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('unit_id', $exception->errors());
-        }
+        app(ProductVariantService::class)->update($variant, [
+            'unit_id' => (string) $unitG->getKey(),
+            'reference_value' => '1',
+        ]);
+
+        $this->assertSame((string) $unitG->getKey(), (string) $variant->fresh()->unit_id);
+        $this->assertSame('75.000', $stock->fresh()->quantity_on_hand);
+        $this->assertSame('kg', $stock->fresh()->unit_code);
     }
 
     public function test_product_reference_value_cannot_change_after_inventory_stock_is_initialized(): void
