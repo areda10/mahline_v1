@@ -156,7 +156,7 @@
     @if($canInitializeStock)
         <section class="card" id="initialize-stock">
             <h2>Initialiser un stock</h2>
-            <p class="muted">Créez le suivi de stock d’un produit simple ou d’une variante. L’unité doit correspondre à l’unité canonique définie dans Products.</p>
+            <p class="muted">Créez le suivi de stock d’un produit simple ou d’une variante. Le stock est toujours initialisé en pièces ; le conditionnement commercial du produit reste une information distincte.</p>
             <form method="POST"
                   action="{{ route('backoffice.inventory.stocks.initialize', ['cooperativeId' => '__COOP__']) }}"
                   data-inventory-initialize-stock
@@ -193,14 +193,9 @@
                     </div>
                 @endif
                 <div class="field">
-                    <label>Unité canonique</label>
-                    <select name="unit_code" required data-inventory-unit-select>
-                        <option value="kg">kg</option>
-                        <option value="g">g</option>
-                        <option value="l">l</option>
-                        <option value="ml">ml</option>
-                        <option value="u">unité</option>
-                    </select>
+                    <label>Unité de stock</label>
+                    <input type="hidden" name="unit_code" value="u">
+                    <p class="muted">Pièce (u). Le stock compte toujours le nombre d’articles, indépendamment du conditionnement commercial (ex. une bouteille de 500 ml = 1 pièce).</p>
                 </div>
                 <div class="field">
                     <label>Quantité initiale</label>
