@@ -63,3 +63,18 @@ Les pages produit, panier, checkout, détail de commande coopérative, historiqu
 - Les contrôleurs produits/variantes appliquent une validation entière ; les formulaires utilisent `min=1` et `step=1`.
 - `mahline_quantity()` et les scripts du panier/checkout affichent les entiers sans décimales. Une ancienne valeur fractionnaire reste visible sans arrondi silencieux.
 - Les vues PDF de facture et de rapport Inventory réutilisent le helper commun. Les tests unitaires et de parcours ont été adaptés ; leur exécution locale dans Laragon reste nécessaire.
+
+## Décision complémentaire — stock comptabilisé en pièces (6 décembre 2026)
+
+La règle de référence MAHLINE est désormais explicite : **tout stock est comptabilisé en pièces physiques (`u`)**, quelle que soit l'unité de contenu du conditionnement.
+
+- `unit_id` sur un produit simple ou une variante décrit l'unité de contenu : `kg`, `g`, `l`, `ml` ou `u`.
+- `reference_value` décrit la quantité de contenu dans une pièce : par exemple `500` avec l'unité `ml` signifie un flacon de 500 ml.
+- La quantité Inventory est toujours un nombre entier de pièces. Les quantités physiques, réservées, disponibles, en quarantaine, les mouvements et les comptages sont exprimés en `u`.
+- Le panier et la commande comptent les pièces commandées. L'unité de contenu et la référence restent dans le snapshot commercial afin d'identifier précisément le conditionnement vendu.
+- Exemple : 200 pièces d'un produit « Huile d'argan — 500 ml » représentent 200 flacons de 500 ml. Le stock n'est ni 200 ml ni 100 000 ml.
+
+Cette règle remplace toute interprétation antérieure où `inventory_stocks.unit_code` devait être égal à l'unité commerciale du produit. La normalisation technique des soldes et journaux Inventory existants doit être effectuée par migration dédiée, sans conversion arithmétique des quantités entières historiques.
+
+Les libellés des formulaires et écrans doivent distinguer « Unité de contenu » et « Quantité en stock (pièces) ». Aucun écran ne doit présenter `kg`, `g`, `l` ou `ml` comme unité de comptage du stock.
+
