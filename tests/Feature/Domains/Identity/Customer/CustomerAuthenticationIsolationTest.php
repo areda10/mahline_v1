@@ -28,9 +28,9 @@ final class CustomerAuthenticationIsolationTest extends TestCase
 
     public function test_guest_sees_customer_login_form_with_customer_only_action(): void
     {
-        $this->get(route('customer.login'))
+        $this->get(route('customer.login', ['locale' => 'fr']))
             ->assertOk()
-            ->assertSee(route('customer.login.store'), false)
+            ->assertSee(route('customer.login.store', ['locale' => 'fr']), false)
             ->assertDontSee(route('authentication.login.store'), false);
     }
 
@@ -63,7 +63,7 @@ final class CustomerAuthenticationIsolationTest extends TestCase
         ]);
         $internalUser->roles()->attach($internalRole->getKey());
 
-        $this->post(route('customer.login.store'), [
+        $this->post(route('customer.login.store', ['locale' => 'fr']), [
             'email' => $internalUser->email,
             'password' => 'MosaicRiver728!',
         ])
@@ -79,7 +79,7 @@ final class CustomerAuthenticationIsolationTest extends TestCase
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
             ->post(route('customer.logout'))
-            ->assertRedirect(route('customer.login'));
+            ->assertRedirect(route('customer.login', ['locale' => 'fr']));
 
         $this->assertGuest();
     }
@@ -171,7 +171,7 @@ final class CustomerAuthenticationIsolationTest extends TestCase
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
             ->post(route('customer.logout'))
-            ->assertRedirect(route('customer.login'));
+            ->assertRedirect(route('customer.login', ['locale' => 'fr']));
 
         $this->assertGuest();
     }

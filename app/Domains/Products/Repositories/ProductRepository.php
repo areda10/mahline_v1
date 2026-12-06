@@ -15,7 +15,7 @@ final class ProductRepository
     ): LengthAwarePaginator {
         return Product::query()
             ->forCooperative($cooperativeId)
-            ->with(['categories', 'catalogs', 'variants'])
+            ->with(['categories', 'catalogs', 'unit', 'primaryImage', 'variants.unit'])
             ->orderBy('name')
             ->paginate($perPage);
     }
@@ -26,7 +26,18 @@ final class ProductRepository
     ): Product {
         return Product::query()
             ->forCooperative($cooperativeId)
-            ->with(['categories', 'catalogs', 'variants'])
+            ->with(['categories', 'catalogs', 'unit', 'primaryImage', 'variants.unit'])
+            ->findOrFail($productId);
+    }
+
+    public function findTrashedForCooperativeOrFail(
+        string $productId,
+        string $cooperativeId,
+    ): Product {
+        return Product::withTrashed()
+            ->forCooperative($cooperativeId)
+            ->with(['categories', 'catalogs', 'unit', 'primaryImage', 'variants.unit'])
+            ->onlyTrashed()
             ->findOrFail($productId);
     }
 

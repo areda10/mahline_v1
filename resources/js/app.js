@@ -115,12 +115,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        document.querySelectorAll("[data-language]").forEach((button) => {
-            const active = button.dataset.language === selected;
+        const languageSelect = document.querySelector("[data-language-select]");
 
-            button.classList.toggle("is-active", active);
-            button.setAttribute("aria-pressed", String(active));
-        });
+        if (languageSelect) {
+            languageSelect.value = selected;
+        }
 
         document.querySelectorAll("[data-password-toggle]").forEach((button) => {
             const input = document.getElementById(
@@ -145,11 +144,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    document.querySelectorAll("[data-language]").forEach((button) => {
-        button.addEventListener("click", () => {
-            setLanguage(button.dataset.language);
+    const languageSelect = document.querySelector("[data-language-select]");
+
+    if (languageSelect) {
+        languageSelect.addEventListener("change", () => {
+            setLanguage(languageSelect.value);
         });
-    });
+    }
 
     document.querySelectorAll("[data-password-toggle]").forEach((button) => {
         button.addEventListener("click", () => {
@@ -177,17 +178,19 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    let initialLanguage = "fr";
+    if (languageSelect) {
+        let initialLanguage = root.dataset.locale || root.lang || "fr";
 
-    try {
-        const savedLanguage = localStorage.getItem("mahline-locale");
+        try {
+            const savedLanguage = localStorage.getItem("mahline-locale");
 
-        if (savedLanguage && translations[savedLanguage]) {
-            initialLanguage = savedLanguage;
+            if (savedLanguage && translations[savedLanguage]) {
+                initialLanguage = savedLanguage;
+            }
+        } catch {
+            // Keep the server-provided language.
         }
-    } catch {
-        // Default to French.
-    }
 
-    setLanguage(initialLanguage);
+        setLanguage(initialLanguage);
+    }
 });

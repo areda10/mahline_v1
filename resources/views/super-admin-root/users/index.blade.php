@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h1>Utilisateurs</h1>
-        <p class="muted">Comptes utilisateurs accessibles selon votre périmètre d’autorisation.</p>
+        <p class="muted">Tous les comptes MAHLINE : clients, comptes internes et Root, y compris les comptes inactifs ou suspendus.</p>
     </div>
     <a class="button" href="{{ route('root.backoffice.users.create') }}">Créer un utilisateur</a>
 </div>
@@ -122,6 +122,58 @@
                             <td>{{ $user->cooperative?->name ?? 'Aucune coopérative' }}</td>
                             <td><span class="badge">{{ $user->status->label() }}</span></td>
                             <td>
+                                @can('activateAndVerify', $user)
+                                    <form method="POST" action="{{ route('root.backoffice.users.activate-and-verify', $user) }}"
+                                          onsubmit="return confirm('Activer ce compte, valider son adresse email et lui attribuer le mot de passe temporaire MAHLINE ? Le changement du mot de passe sera obligatoire à sa première connexion.');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="button" type="submit">Activer + valider email</button>
+                                    </form>
+                                @endcan
+                                @if($user->roles->contains('slug', 'customer'))
+                                    @can('activate', $user)
+                                        <form method="POST" action="{{ route('root.backoffice.users.activate', $user) }}"
+                                              onsubmit="return confirm('Réactiver ce compte client ? Les anciennes sessions et les anciens jetons resteront révoqués.');">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="button" type="submit">Réactiver le client</button>
+                                        </form>
+                                    @endcan
+                                @endif
+                                @if($user->roles->contains('slug', 'customer'))
+                                    @can('archive', $user)
+                                        <form method="POST" action="{{ route('root.backoffice.users.archive', $user) }}"
+                                              onsubmit="return confirm('Archiver ce compte client ? Ses sessions et ses jetons seront révoqués.');">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="button button-secondary" type="submit">Archiver</button>
+                                        </form>
+                                    @endcan
+                                    @can('restore', $user)
+                                        <form method="POST" action="{{ route('root.backoffice.users.restore', $user) }}"
+                                              onsubmit="return confirm('Restaurer ce compte client en attente ? Une nouvelle activation sera nécessaire.');">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="button" type="submit">Restaurer en attente</button>
+                                        </form>
+                                    @endcan
+                                @endif
+                                @can('deactivate', $user)
+                                    <form method="POST" action="{{ route('root.backoffice.users.deactivate', $user) }}"
+                                          onsubmit="return confirm('Désactiver ce compte ? Ses sessions Web et ses jetons API seront révoqués.');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="button button-secondary" type="submit">Désactiver</button>
+                                    </form>
+                                @endcan
+                                @can('suspend', $user)
+                                    <form method="POST" action="{{ route('root.backoffice.users.suspend', $user) }}"
+                                          onsubmit="return confirm('Suspendre ce compte ? Ses sessions Web et ses jetons API seront révoqués.');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="button button-secondary" type="submit">Suspendre</button>
+                                    </form>
+                                @endcan
                                 @if($user->trashed())
                                     @can('restoreDeleted', $user)
                                         <form method="POST" action="{{ route('root.backoffice.users.restore-deleted', $user->getKey()) }}"
@@ -131,8 +183,19 @@
                                             <button class="button" type="submit">Restaurer</button>
                                         </form>
                                     @endcan
+                                @elseif($user->roles->contains('slug', 'super_admin_root'))
+                                    <span class="muted">Compte Root protégé</span>
+                                @elseif($user->roles->contains('slug', 'customer'))
+                                    <span class="muted">Consultation limitée</span>
                                 @else
-                                    <a class="button button-secondary" href="{{ route('root.backoffice.users.show', $user) }}">Consulter</a>
+                                    <div class="actions">
+                                        <a class="button button-secondary" href="{{ route('root.backoffice.users.show', $user) }}">Consulter</a>
+                                        @if($user->roles->contains('slug', 'super_admin'))
+                                            @can('viewAssignments', $user)
+                                                <a class="button" href="{{ route('root.backoffice.users.cooperatives.index', ['superAdmin' => $user]) }}">Affecter des coopératives</a>
+                                            @endcan
+                                        @endif
+                                    </div>
                                 @endif
                             </td>
                         </tr>

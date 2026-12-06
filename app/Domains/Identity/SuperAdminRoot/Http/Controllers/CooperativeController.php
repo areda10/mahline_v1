@@ -7,8 +7,9 @@ namespace App\Domains\Identity\SuperAdminRoot\Http\Controllers;
 use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Cooperatives\Services\CooperativeService;
-use App\Domains\Countries\Models\Country;
-use App\Domains\Localization\Models\Address;
+use App\Domains\Localization\Contracts\CooperativeAddressManager;
+use App\Domains\Localization\Enums\MoroccanRegion;
+use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,18 +21,18 @@ final class CooperativeController
 {
     public function __construct(
         private readonly CooperativeService $cooperativeService,
+        private readonly CooperativeAddressManager $addresses,
+        private readonly SuperAdminCooperativeAssignmentReader $assignments,
     ) {}
 
     public function index(Request $request): View
     {
         $this->authorizeRoot($request);
         Gate::authorize('viewAny', Cooperative::class);
-
-        $cooperatives = Cooperative::query()
-            ->visibleTo(request()->user())
-            ->with('address')
-            ->orderBy('name')
-            ->paginate(15);
+        $cooperatives = Cooperative::query()->visibleTo(
+            $request->user(),
+            $this->assignments->cooperativeIdsFor((string) $request->user()->getKey()),
+        )->with('address')->orderBy('name')->paginate(15);
 
         return view('super-admin-root.cooperatives.index', compact('cooperatives'));
     }
@@ -41,51 +42,31 @@ final class CooperativeController
         $this->authorizeRoot($request);
         Gate::authorize('create', Cooperative::class);
 
-        return view('super-admin-root.cooperatives.create', [
-            'cooperative' => new Cooperative,
-            'countries' => $this->availableCountries(),
-        ]);
+        return view('super-admin-root.cooperatives.create', ['cooperative' => new Cooperative, 'regions' => MoroccanRegion::values()]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $this->authorizeRoot($request);
         Gate::authorize('create', Cooperative::class);
-
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'rib' => ['required', 'string', 'max:255'],
-            'tax_id' => ['nullable', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'rc' => ['nullable', 'string', 'max:255'],
-            'ice' => ['required', 'string', 'max:255'],
-            ...$this->addressRules(),
+            'name' => ['required', 'string', 'max:255'], 'rib' => ['required', 'string', 'max:255'],
+            'tax_id' => ['nullable', 'string', 'max:255'], 'phone' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'], 'rc' => ['nullable', 'string', 'max:255'],
+            'ice' => ['required', 'string', 'max:255'], 'country_id' => ['prohibited'], ...$this->addressRules(),
         ]);
+        $addressData = array_intersect_key($data, array_flip(['number', 'street', 'floor', 'postal_code', 'city', 'region']));
+        $cooperativeData = array_diff_key($data, $addressData);
+        $cooperative = $this->cooperativeService->create((string) $request->user()->getKey(), $cooperativeData, $addressData);
 
-        $cooperative = DB::transaction(function () use ($request, $data): Cooperative {
-            $address = $this->createAddress($request, $data);
-            $cooperativeData = array_diff_key($data, array_flip([
-                'address_line_1', 'city', 'country_id', 'postal_code', 'state',
-            ]));
-
-            return $this->cooperativeService->create($request->user(), [
-                ...$cooperativeData,
-                'address_id' => $address->getKey(),
-            ]);
-        });
-
-        return redirect()
-            ->route('root.backoffice.cooperatives.show', $cooperative)
-            ->with('success', 'La coopérative a été créée.');
+        return redirect()->route('root.backoffice.cooperatives.show', $cooperative)->with('success', 'La coopérative a été créée.');
     }
 
     public function show(Request $request, string $cooperative): View
     {
         $this->authorizeRoot($request);
-        $model = $this->resolveCooperative($cooperative);
 
-        return view('super-admin-root.cooperatives.show', ['cooperative' => $model->load('address.country')]);
+        return view('super-admin-root.cooperatives.show', ['cooperative' => $this->resolveCooperative($cooperative)->load('address.country')]);
     }
 
     public function edit(Request $request, string $cooperative): View
@@ -94,10 +75,7 @@ final class CooperativeController
         $model = $this->resolveCooperative($cooperative);
         Gate::authorize('update', $model);
 
-        return view('super-admin-root.cooperatives.edit', [
-            'cooperative' => $model->load('address'),
-            'countries' => $this->availableCountries(),
-        ]);
+        return view('super-admin-root.cooperatives.edit', ['cooperative' => $model->load('address'), 'regions' => MoroccanRegion::values()]);
     }
 
     public function update(Request $request, string $cooperative): RedirectResponse
@@ -105,22 +83,13 @@ final class CooperativeController
         $this->authorizeRoot($request);
         $model = $this->resolveCooperative($cooperative);
         Gate::authorize('update', $model);
-
-        $user = $request->user();
-
-        $addressFields = ['address_line_1', 'city', 'country_id', 'postal_code', 'state'];
-
-        if ($user->hasRole('cooperative_admin')) {
-            $forbiddenFields = array_diff(
-                array_keys($request->all()),
-                ['phone', 'email', ...$addressFields, '_token', '_method'],
-            );
-
-            abort_if($forbiddenFields !== [], 403);
+        $addressFields = ['number', 'street', 'floor', 'postal_code', 'city', 'region'];
+        $allowed = ['phone', 'email', ...$addressFields, '_token', '_method'];
+        if ($request->user()->hasRole('cooperative_admin')) {
+            abort_if(array_diff(array_keys($request->all()), $allowed) !== [], 403);
         }
-
         $rules = [
-            ...($user->hasRole('cooperative_admin') ? [] : [
+            ...($request->user()->hasRole('cooperative_admin') ? [] : [
                 'name' => ['sometimes', 'required', 'string', 'max:255'],
                 'rib' => ['sometimes', 'required', 'string', 'max:255'],
                 'tax_id' => ['sometimes', 'nullable', 'string', 'max:255'],
@@ -130,40 +99,26 @@ final class CooperativeController
             'phone' => ['sometimes', 'required', 'string', 'max:255'],
             'email' => ['sometimes', 'required', 'email', 'max:255'],
             ...$this->addressRules('sometimes'),
-            'status' => ['sometimes', 'required', Rule::in(array_map(static fn (CooperativeStatus $status): string => $status->value, CooperativeStatus::cases()))],
+            'status' => ['sometimes', 'required', Rule::in(array_map(static fn (CooperativeStatus $s): string => $s->value, CooperativeStatus::cases()))],
+            'country_id' => ['prohibited'],
         ];
-
         $data = $request->validate($rules);
-        $requestedStatus = isset($data['status']) ? CooperativeStatus::from($data['status']) : null;
+        $status = isset($data['status']) ? CooperativeStatus::from($data['status']) : null;
         unset($data['status']);
         $addressData = array_intersect_key($data, array_flip($addressFields));
         $cooperativeData = array_diff_key($data, array_flip($addressFields));
-
         try {
-            DB::transaction(function () use ($user, $model, $addressData, $cooperativeData, $requestedStatus): void {
+            DB::transaction(function () use ($request, $model, $addressData, $cooperativeData, $status): void {
+                $this->cooperativeService->update((string) $request->user()->getKey(), $model, $cooperativeData);
                 if ($addressData !== []) {
-                    $address = $model->address_id
-                        ? Address::query()->findOrFail($model->address_id)
-                        : new Address;
-
-                    $address->fill($addressData);
-                    if (! $address->exists) {
-                        $address->created_by = (string) $user->getKey();
-                    } else {
-                        $address->updated_by = (string) $user->getKey();
-                    }
-                    $address->save();
-                    $cooperativeData['address_id'] = $address->getKey();
+                    $this->addresses->updateAddressForCooperative((string) $request->user()->getKey(), (string) $model->getKey(), $addressData);
                 }
-
-                $this->cooperativeService->update($user, $model, $cooperativeData);
-
-                if ($requestedStatus !== null && $requestedStatus !== $model->fresh()->status) {
-                    match ($requestedStatus) {
-                        CooperativeStatus::ACTIVE => $this->cooperativeService->activate($user, $model),
-                        CooperativeStatus::INACTIVE => $this->cooperativeService->deactivate($user, $model),
-                        CooperativeStatus::SUSPENDED => $this->cooperativeService->suspend($user, $model),
-                        CooperativeStatus::ARCHIVED => $this->cooperativeService->archive($user, $model),
+                if ($status !== null && $status !== $model->fresh()->status) {
+                    match ($status) {
+                        CooperativeStatus::ACTIVE => $this->cooperativeService->activate((string) $request->user()->getKey(), $model),
+                        CooperativeStatus::INACTIVE => $this->cooperativeService->deactivate((string) $request->user()->getKey(), $model),
+                        CooperativeStatus::SUSPENDED => $this->cooperativeService->suspend((string) $request->user()->getKey(), $model),
+                        CooperativeStatus::ARCHIVED => $this->cooperativeService->archive((string) $request->user()->getKey(), $model),
                         CooperativeStatus::PENDING => throw new \DomainException('Une coopérative ne peut pas revenir au statut en attente.'),
                     };
                 }
@@ -172,9 +127,7 @@ final class CooperativeController
             return back()->withInput()->with('error', $exception->getMessage());
         }
 
-        return redirect()
-            ->route('root.backoffice.cooperatives.show', $model)
-            ->with('success', 'La coopérative a été mise à jour.');
+        return redirect()->route('root.backoffice.cooperatives.show', $model)->with('success', 'La coopérative a été mise à jour.');
     }
 
     public function activate(Request $request, string $cooperative): RedirectResponse
@@ -209,72 +162,42 @@ final class CooperativeController
     {
         $this->authorizeRoot($request);
         $model = Cooperative::query()->withTrashed()->findOrFail($cooperative);
-        $this->cooperativeService->delete($request->user(), $model);
+        $this->cooperativeService->delete((string) $request->user()->getKey(), $model);
+
+        return redirect()->route('root.backoffice.cooperatives.index')->with('success', 'La coopérative a été supprimée.');
+    }
+
+    public function restoreDeleted(Request $request, string $cooperative): RedirectResponse
+    {
+        $this->authorizeRoot($request);
+        $model = Cooperative::withTrashed()->findOrFail($cooperative);
+        $this->cooperativeService->restore((string) $request->user()->getKey(), $model);
 
         return redirect()
             ->route('root.backoffice.cooperatives.index')
-            ->with('success', 'La coopérative a été supprimée.');
+            ->with('success', 'La coopérative et son adresse ont été restaurées.');
     }
 
     private function changeStatus(Request $request, string $id, string $action): RedirectResponse
     {
         $model = $this->resolveCooperative($id);
-        $this->cooperativeService->{$action}($request->user(), $model);
+        $this->cooperativeService->{$action}((string) $request->user()->getKey(), $model);
 
-        return redirect()
-            ->route('root.backoffice.cooperatives.show', $model)
-            ->with('success', 'Le statut de la coopérative a été mis à jour.');
+        return redirect()->route('root.backoffice.cooperatives.show', $model)->with('success', 'Le statut de la coopérative a été mis à jour.');
     }
 
-    private function availableCountries()
-    {
-        return Country::query()->where('code', 'MA')->where('is_active', true)->orderBy('name')->get();
-    }
-
-    /** @return array<string, array<int, mixed>> */
     private function addressRules(string $presence = ''): array
     {
-        $required = $presence === '' ? [] : [$presence];
+        $p = $presence === '' ? [] : [$presence];
 
         return [
-            'address_line_1' => [...$required, 'required', 'string', 'max:255'],
-            'city' => [...$required, 'required', 'string', 'max:255'],
-            'country_id' => [...$required, 'required', 'string', 'size:26',
-                Rule::exists('countries', 'id')->where('code', 'MA')->where('is_active', true)->whereNull('deleted_at')],
-            'postal_code' => [...$required, 'required', 'string', 'max:32'],
-            'state' => [...$required, 'required', 'string', 'max:255',
-                Rule::in([
-                    'Tanger-Tétouan-Al Hoceïma',
-                    "L'Oriental",
-                    'Fès-Meknès',
-                    'Rabat-Salé-Kénitra',
-                    'Béni Mellal-Khénifra',
-                    'Casablanca-Settat',
-                    'Marrakech-Safi',
-                    'Drâa-Tafilalet',
-                    'Souss-Massa',
-                    'Guelmim-Oued Noun',
-                    'Laâyoune-Sakia El Hamra',
-                    'Dakhla-Oued Ed-Dahab',
-                ])],
+            'number' => [...$p, 'nullable', 'string', 'max:50'],
+            'street' => [...$p, 'required', 'string', 'max:255'],
+            'floor' => [...$p, 'nullable', 'string', 'max:50'],
+            'city' => [...$p, 'required', 'string', 'max:120'],
+            'region' => [...$p, 'nullable', 'string', 'max:120', Rule::in(MoroccanRegion::values())],
+            'postal_code' => [...$p, 'nullable', 'string', 'max:20'],
         ];
-    }
-
-    /** @param array<string, mixed> $data */
-    private function createAddress(Request $request, array $data): Address
-    {
-        $address = new Address;
-        $address->fill([
-            'address_line_1' => $data['address_line_1'],
-            'city' => $data['city'],
-            'country_id' => $data['country_id'],
-            'postal_code' => $data['postal_code'],
-            'state' => $data['state'],
-        ]);
-        $address->created_by = (string) $request->user()->getKey();
-        $address->save();
-
-        return $address;
     }
 
     private function authorizeRoot(Request $request): void

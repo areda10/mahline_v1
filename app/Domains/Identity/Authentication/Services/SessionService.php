@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Identity\Authentication\Services;
 
 use App\Core\Foundation\Services\BaseService;
-use App\Domains\Audit\Services\AuditService;
+use App\Domains\Audit\Contracts\AuditWriter;
 use App\Domains\Identity\Authentication\Models\AuthenticationSession;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
@@ -17,7 +17,7 @@ final class SessionService extends BaseService
 {
     public function __construct(
         private readonly LoginHistoryService $loginHistoryService,
-        private readonly AuditService $audit,
+        private readonly AuditWriter $audit,
         private readonly ApiTokenService $apiTokens,
     ) {}
 
@@ -66,6 +66,18 @@ final class SessionService extends BaseService
                 );
             }
 
+            if ($lockedUser->emergency_locked_at !== null) {
+                throw new \RuntimeException(
+                    'The user account is emergency locked. A new session cannot be created.',
+                );
+            }
+
+            if (! $lockedUser->isAuthorized()) {
+                throw new \RuntimeException(
+                    'The user cooperative is not active. A new session cannot be created.',
+                );
+            }
+
             $session = AuthenticationSession::query()->create([
                 'user_id' => $user->getKey(),
                 'known_device_id' => $knownDeviceId,
@@ -91,12 +103,20 @@ final class SessionService extends BaseService
      */
     public function inactivityTimeoutMinutes(User $user): int
     {
+        $roleSlugs = $user->roles()
+            ->where('is_active', true)
+            ->pluck('slug')
+            ->all();
+
+        // Inactivity limits are a session policy, not an authorization check.
+        // Resolve roles directly so an inactive cooperative or an incomplete
+        // membership fixture cannot silently downgrade a privileged timeout.
         return match (true) {
-            $user->hasRole('super_admin_root') => 15,
-            $user->hasRole('super_admin') => 30,
-            $user->hasRole('cooperative_admin') => 30,
-            $user->hasRole('customer') => 60,
-            $user->hasRole('user') => 60,
+            in_array('super_admin_root', $roleSlugs, true) => 15,
+            in_array('super_admin', $roleSlugs, true) => 30,
+            in_array('cooperative_admin', $roleSlugs, true) => 30,
+            in_array('customer', $roleSlugs, true) => 60,
+            in_array('user', $roleSlugs, true) => 60,
             default => 60,
         };
     }
@@ -200,24 +220,38 @@ final class SessionService extends BaseService
      */
     public function revokeForUser(User $user, string $reason = 'logout'): bool
     {
-        $sessions = AuthenticationSession::query()
-            ->where('user_id', $user->getKey())
-            ->whereNull('revoked_at')
-            ->get();
+        return DB::transaction(function () use ($user, $reason): bool {
+            /*
+             * Serialize global logout against SessionService::create().
+             * Both operations acquire the user row before touching sessions,
+             * so a concurrent login cannot create a session after this
+             * operation has selected the active-session set.
+             */
+            $lockedUser = User::query()
+                ->whereKey($user->getKey())
+                ->lockForUpdate()
+                ->first();
 
-        if ($sessions->isEmpty()) {
-            return false;
-        }
-
-        $revoked = false;
-
-        foreach ($sessions as $session) {
-            if ($this->revoke($session, $reason)) {
-                $revoked = true;
+            if ($lockedUser === null) {
+                return false;
             }
-        }
 
-        return $revoked;
+            $sessions = AuthenticationSession::query()
+                ->where('user_id', $lockedUser->getKey())
+                ->whereNull('revoked_at')
+                ->lockForUpdate()
+                ->get();
+
+            $revoked = false;
+
+            foreach ($sessions as $session) {
+                if ($this->revoke($session, $reason)) {
+                    $revoked = true;
+                }
+            }
+
+            return $revoked;
+        });
     }
 
     /**
@@ -229,9 +263,15 @@ final class SessionService extends BaseService
      *
      * @return array{sessions: int, tokens: int}
      */
-    public function revokeAllAccessForUser(User $user): array
-    {
-        return DB::transaction(function () use ($user): array {
+    public function revokeAllAccessForUser(
+        User $user,
+        string $reason = 'global_logout',
+    ): array {
+        if (trim($reason) === '') {
+            throw new \InvalidArgumentException('An access revocation reason is required.');
+        }
+
+        return DB::transaction(function () use ($user, $reason): array {
             /*
              * SessionService::create() locks the same user row. This serializes
              * global revocation against a concurrent web login so a new
@@ -247,7 +287,7 @@ final class SessionService extends BaseService
                 ->whereNull('revoked_at')
                 ->count();
 
-            $this->revokeForUser($lockedUser, 'global_logout');
+            $this->revokeForUser($lockedUser, $reason);
 
             $actor = auth()->user();
             $actor = $actor instanceof User ? $actor : $lockedUser;
@@ -255,15 +295,21 @@ final class SessionService extends BaseService
             $revokedTokenCount = $this->revokeApiTokensForUser(
                 user: $lockedUser,
                 actor: $actor,
-                reason: 'global_logout',
+                reason: $reason,
+                eventKey: $reason === 'global_logout'
+                    ? 'identity.authentication.token_revoked'
+                    : 'identity.authentication.cooperative_access_revoked',
+                action: $reason,
             );
 
             $actor = auth()->user();
             $actor = $actor instanceof User ? $actor : null;
 
             $this->audit->record(new AuditEntryDTO(
-                eventKey: 'identity.authentication.global_logout',
-                action: 'global_logout',
+                eventKey: $reason === 'global_logout'
+                    ? 'identity.authentication.global_logout'
+                    : 'identity.authentication.cooperative_access_revoked',
+                action: $reason,
                 actorType: $actor ? User::class : null,
                 actorId: $actor ? (string) $actor->getKey() : null,
                 cooperativeId: $lockedUser->cooperative_id
@@ -296,11 +342,15 @@ final class SessionService extends BaseService
         User $user,
         User $actor,
         string $reason,
+        string $eventKey = 'identity.authentication.token_revoked',
+        string $action = 'token_revoked',
     ): int {
         return $this->apiTokens->revokeForUser(
             user: $user,
             actor: $actor,
             reason: $reason,
+            eventKey: $eventKey,
+            action: $action,
         );
     }
 

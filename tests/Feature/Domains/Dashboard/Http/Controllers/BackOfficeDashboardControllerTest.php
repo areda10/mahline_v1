@@ -40,7 +40,61 @@ final class BackOfficeDashboardControllerTest extends TestCase
         $this->actingAs($user)
             ->get(route('backoffice.dashboard'))
             ->assertOk()
-            ->assertViewIs('super-admin.dashboard');
+            ->assertViewIs('super-admin.dashboard')
+            ->assertSee('super-admin-theme', false)
+            ->assertSee('super-admin-sidebar', false)
+            ->assertSee('executive-metrics', false)
+            ->assertSee('executive-actions', false)
+            ->assertSee(route('backoffice.cooperatives.index'))
+            ->assertSee(route('backoffice.users.index'))
+            ->assertSee(route('backoffice.orders.cooperative.index'))
+            ->assertSee(route('backoffice.inventory.index'))
+            ->assertSee(route('inventory.security-reports.index'))
+            ->assertSee(route('notifications.index'))
+            ->assertSee(route('backoffice.profile.edit'))
+            ->assertSee('super-admin-account', false)
+            ->assertSee('Mon profil')
+            ->assertSee(route('authentication.logout'))
+            ->assertSee(route('backoffice.profile.address.edit'))
+            ->assertSee(route('security.password.edit'))
+            ->assertDontSee('root.backoffice.dashboard');
+    }
+
+    public function test_super_admin_dashboard_counts_its_two_assigned_cooperatives(): void
+    {
+        $superAdmin = $this->userWithRole('super_admin');
+        $first = Cooperative::factory()->active()->create(['name' => 'Coopérative affectée 1']);
+        $second = Cooperative::factory()->active()->create(['name' => 'Coopérative affectée 2']);
+        $unassigned = Cooperative::factory()->active()->create(['name' => 'Coopérative non affectée']);
+
+        $superAdmin->cooperatives()->attach([
+            $first->getKey(),
+            $second->getKey(),
+        ]);
+
+        User::factory()->create(['cooperative_id' => $first->getKey()]);
+        User::factory()->create(['cooperative_id' => $second->getKey()]);
+        User::factory()->create(['cooperative_id' => $unassigned->getKey()]);
+
+        $this->actingAs($superAdmin)
+            ->get(route('backoffice.dashboard'))
+            ->assertOk()
+            ->assertViewHas('cooperativeTotal', 2)
+            ->assertViewHas('userTotal', 2)
+            ->assertSee('Coopérative affectée 1')
+            ->assertSee('Coopérative affectée 2')
+            ->assertDontSee('Coopérative non affectée');
+    }
+
+    public function test_super_admin_can_view_and_edit_its_own_profile(): void
+    {
+        $superAdmin = $this->userWithRole('super_admin');
+
+        $this->actingAs($superAdmin)
+            ->get(route('backoffice.profile.edit'))
+            ->assertOk()
+            ->assertViewIs('identity.profile.edit')
+            ->assertSee($superAdmin->email);
     }
 
     public function test_root_can_view_its_dedicated_dashboard(): void
@@ -51,7 +105,9 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->get(route('root.backoffice.dashboard'))
             ->assertOk()
             ->assertViewIs('super-admin-root.dashboard')
-            ->assertSee('Vue globale de la plateforme MAHLINE');
+            ->assertSee('Vue globale de la plateforme MAHLINE')
+            ->assertSee('Choisir un super administrateur à affecter')
+            ->assertSee(route('root.backoffice.users.index', ['role' => 'super_admin']));
     }
 
     public function test_regular_user_can_view_its_personal_dashboard(): void
@@ -64,6 +120,37 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertViewIs('user.dashboard')
             ->assertSee('Votre espace personnel MAHLINE')
             ->assertSee($user->email);
+    }
+
+    public function test_cooperative_admin_dashboard_does_not_link_to_forbidden_user_directory(): void
+    {
+        $cooperativeAdmin = $this->userWithRole('cooperative_admin');
+
+        $this->actingAs($cooperativeAdmin)
+            ->get(route('backoffice.dashboard'))
+            ->assertOk()
+            ->assertViewIs('cooperative-admin.dashboard')
+            ->assertSee('cooperative-admin-theme', false)
+            ->assertSee('cooperative-sidebar', false)
+            ->assertSee('coop-welcome', false)
+            ->assertSee('coop-stats', false)
+            ->assertSee('super-admin-account', false)
+            ->assertSee('Ouvrir le menu du compte')
+            ->assertSee($cooperativeAdmin->first_name ?? $cooperativeAdmin->display_name)
+            ->assertSee('Administrateur coopératif')
+            ->assertSee(route('backoffice.profile.edit'))
+            ->assertSee(route('authentication.logout'))
+            ->assertSee(route('backoffice.cooperatives.index'))
+            ->assertSee(route('backoffice.cooperatives.show', $cooperativeAdmin->cooperative_id))
+            ->assertSee(route('backoffice.catalogs.index', ['cooperative' => $cooperativeAdmin->cooperative_id]))
+            ->assertSee(route('backoffice.products.index', ['cooperative' => $cooperativeAdmin->cooperative_id]))
+            ->assertSee(route('backoffice.categories.index', ['cooperative' => $cooperativeAdmin->cooperative_id]))
+            ->assertSee('coop-stat-link', false)
+            ->assertSee('coop-stat-card-static', false)
+            ->assertSee(route('backoffice.inventory.index'))
+            ->assertSee(route('backoffice.orders.cooperative.index'))
+            ->assertDontSee(route('backoffice.users.index'))
+            ->assertDontSee('Consulter les utilisateurs');
     }
 
     public function test_non_user_role_cannot_view_regular_user_dashboard(): void
@@ -117,7 +204,13 @@ final class BackOfficeDashboardControllerTest extends TestCase
 
     private function userWithRole(string $slug): User
     {
-        $user = User::factory()->create();
+        $attributes = [];
+        if (in_array($slug, ['cooperative_admin', 'user'], true)) {
+            $cooperative = Cooperative::factory()->active()->create();
+            $attributes['cooperative_id'] = $cooperative->getKey();
+        }
+
+        $user = User::factory()->create($attributes);
 
         $role = Role::query()->create([
             'name' => str($slug)->replace('_', ' ')->title()->toString(),
@@ -128,6 +221,13 @@ final class BackOfficeDashboardControllerTest extends TestCase
         $user->roles()->attach($role->getKey());
 
         return $user;
+    }
+
+    public function test_localized_staff_login_page_is_available(): void
+    {
+        $this->get('/fr/authentication/login')
+            ->assertOk()
+            ->assertViewIs('auth.login');
     }
 
     public function test_guest_cannot_view_dedicated_root_dashboard(): void
@@ -178,6 +278,11 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('Catégories globales')
             ->assertSee('Coopératives')
             ->assertSee('Utilisateurs')
+            ->assertSee('Inventaire')
+            ->assertSee('Notifications')
+            ->assertSee('Sécurité des accès')
+            ->assertSee('Affectations des super administrateurs')
+            ->assertSee(route('root.backoffice.users.index', ['role' => 'super_admin']))
             ->assertDontSee('Coopérative :');
     }
 }

@@ -1,6 +1,6 @@
 @extends(auth()->user()->hasRole('customer')
     ? 'layouts.customer'
-    : (auth()->user()->hasRole('super_admin_root') ? 'layouts.root' : 'layouts.admin'))
+    : (auth()->user()->hasRole('super_admin_root') ? 'layouts.root' : (auth()->user()->hasRole('user') ? 'layouts.user' : 'layouts.admin')))
 
 @section('title', 'Sécurité — Changer le mot de passe')
 

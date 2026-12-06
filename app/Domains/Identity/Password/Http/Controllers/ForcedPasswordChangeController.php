@@ -90,7 +90,7 @@ final class ForcedPasswordChangeController
                 PasswordPolicy::validate($validated['password'], $lockedUser);
 
                 PasswordPolicy::validateChange(
-                    $forced ? 'MahlineMahline' : (string) $validated['current_password'],
+                    $forced ? PasswordPolicy::INITIAL_TEMPORARY_PASSWORD : (string) $validated['current_password'],
                     $validated['password'],
                     $lockedUser,
                 );
@@ -158,6 +158,10 @@ final class ForcedPasswordChangeController
 
         if ($user->hasRole('super_admin_root')) {
             return redirect()->route('root.backoffice.dashboard');
+        }
+
+        if ($user->hasRole('delivery_carrier')) {
+            return redirect()->route('delivery.missions.index');
         }
 
         if ($user->hasRole('user')) {

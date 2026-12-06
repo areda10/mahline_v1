@@ -8,14 +8,18 @@ use App\Domains\Audit\Models\AuditEvent;
 use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Cooperatives\Services\CooperativeService;
+use App\Domains\Identity\Authentication\Services\ApiTokenService;
+use App\Domains\Identity\Authentication\Services\SessionService;
 use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
-use App\Domains\Localization\Models\Address;
+use App\Domains\Localization\Models\Country;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 final class CooperativeServiceTest extends TestCase
@@ -33,24 +37,58 @@ final class CooperativeServiceTest extends TestCase
     public function test_create_persists_cooperative_and_audit_event(): void
     {
         $actor = $this->rootActor();
-        $cooperative = $this->service->create($actor, $this->attributes());
+        $cooperative = $this->service->create((string) $actor->getKey(), $this->attributes(), $this->addressAttributes());
 
         $this->assertDatabaseHas('cooperatives', [
             'id' => $cooperative->id,
             'name' => 'Coopérative Audit',
             'created_by' => $actor->id,
         ]);
+        $this->assertDatabaseHas('addresses', [
+            'cooperative_id' => $cooperative->getKey(),
+            'user_id' => null,
+            'street' => '10 Avenue Hassan II',
+        ]);
+        $this->assertSame(1, $cooperative->address()->count());
         $this->assertAuditEvent('cooperatives.created', 'created', $actor, $cooperative);
+    }
+
+    public function test_create_rejects_a_pre_existing_address_id(): void
+    {
+        $actor = $this->rootActor();
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('A cooperative address must be created through the Localization address contract.');
+
+        $this->service->create(
+            (string) $actor->getKey(),
+            [...$this->attributes(), 'address_id' => '01H00000000000000000000000'],
+            $this->addressAttributes(),
+        );
     }
 
     public function test_super_admin_creator_is_automatically_assigned_to_created_cooperative(): void
     {
         $actor = $this->superAdminActor();
+        $existingToken = $actor->createToken('before-cooperative-creation');
 
-        $cooperative = $this->service->create($actor, $this->attributes());
+        $cooperative = $this->service->create((string) $actor->getKey(), $this->attributes(), $this->addressAttributes());
 
         $this->assertDatabaseHas('super_admin_cooperative', [
             'super_admin_id' => $actor->getKey(),
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $assignment = DB::table('super_admin_cooperative')
+            ->where('super_admin_id', $actor->getKey())
+            ->where('cooperative_id', $cooperative->getKey())
+            ->first();
+        self::assertNotNull($assignment?->created_at);
+        self::assertNotNull($assignment?->updated_at);
+        $this->assertNotNull($existingToken->accessToken->fresh()->revoked_at);
+        $this->assertDatabaseHas('audit_events', [
+            'event_key' => 'identity.super_admin.cooperative_assigned',
+            'actor_id' => $actor->getKey(),
+            'subject_id' => $actor->getKey(),
             'cooperative_id' => $cooperative->getKey(),
         ]);
         $this->assertTrue(
@@ -65,7 +103,7 @@ final class CooperativeServiceTest extends TestCase
     {
         $actor = $this->rootActor();
 
-        $cooperative = $this->service->create($actor, $this->attributes());
+        $cooperative = $this->service->create((string) $actor->getKey(), $this->attributes(), $this->addressAttributes());
 
         $this->assertDatabaseMissing('super_admin_cooperative', [
             'super_admin_id' => $actor->getKey(),
@@ -77,12 +115,12 @@ final class CooperativeServiceTest extends TestCase
     {
         $actor = $this->superAdminActor();
 
-        $first = $this->service->create($actor, $this->attributes());
-        $second = $this->service->create($actor, [
+        $first = $this->service->create((string) $actor->getKey(), $this->attributes(), $this->addressAttributes());
+        $second = $this->service->create((string) $actor->getKey(), [
             ...$this->attributes(),
             'name' => 'Deuxième coopérative',
             'email' => 'second-coop@example.test',
-        ]);
+        ], $this->addressAttributes());
 
         $this->assertSame(
             1,
@@ -118,7 +156,7 @@ final class CooperativeServiceTest extends TestCase
         );
 
         try {
-            $this->service->create($actor, $this->attributes());
+            $this->service->create((string) $actor->getKey(), $this->attributes(), $this->addressAttributes());
             $this->fail('The failed assignment must abort cooperative creation.');
         } catch (\RuntimeException $exception) {
             $this->assertSame('Simulated assignment insert failure.', $exception->getMessage());
@@ -132,10 +170,34 @@ final class CooperativeServiceTest extends TestCase
         ]);
     }
 
+    public function test_missing_morocco_configuration_rolls_back_cooperative_creation(): void
+    {
+        $actor = $this->rootActor();
+
+        try {
+            $this->service->create((string) $actor->getKey(), $this->attributes(), [
+                'street' => '10 Avenue Hassan II',
+                'city' => 'Casablanca',
+                'region' => 'Casablanca-Settat',
+            ]);
+            $this->fail('Cooperative creation must fail when Morocco is not configured.');
+        } catch (ValidationException) {
+            $this->assertDatabaseMissing('cooperatives', [
+                'name' => 'Coopérative Audit',
+            ]);
+            $this->assertDatabaseMissing('audit_events', [
+                'event_key' => 'cooperatives.created',
+            ]);
+            $this->assertDatabaseMissing('addresses', [
+                'street' => '10 Avenue Hassan II',
+            ]);
+        }
+    }
+
     public function test_create_excludes_confidential_fields_from_audit(): void
     {
         $actor = $this->rootActor();
-        $cooperative = $this->service->create($actor, $this->attributes());
+        $cooperative = $this->service->create((string) $actor->getKey(), $this->attributes(), $this->addressAttributes());
 
         $event = AuditEvent::query()
             ->where('event_key', 'cooperatives.created')
@@ -152,7 +214,7 @@ final class CooperativeServiceTest extends TestCase
         $actor = $this->rootActor();
         $cooperative = Cooperative::factory()->create(['name' => 'Ancien nom']);
 
-        $this->service->update($actor, $cooperative, [
+        $this->service->update((string) $actor->getKey(), $cooperative, [
             'name' => 'Nouveau nom',
             'rib' => '987654321098765432109876',
         ]);
@@ -183,7 +245,7 @@ final class CooperativeServiceTest extends TestCase
         ]);
         $actor = $this->cooperativeAdminActor($cooperative);
 
-        $updated = $this->service->update($actor, $cooperative, [
+        $updated = $this->service->update((string) $actor->getKey(), $cooperative, [
             'phone' => '+212611111111',
             'email' => 'new@example.test',
         ]);
@@ -193,7 +255,7 @@ final class CooperativeServiceTest extends TestCase
         $this->assertSame('Nom protégé', $updated->name);
 
         try {
-            $this->service->update($actor, $cooperative, ['name' => 'Nom modifié']);
+            $this->service->update((string) $actor->getKey(), $cooperative, ['name' => 'Nom modifié']);
             $this->fail('A cooperative_admin must not change the cooperative name.');
         } catch (AuthorizationException) {
             $this->assertSame('Nom protégé', $cooperative->fresh()->name);
@@ -205,7 +267,7 @@ final class CooperativeServiceTest extends TestCase
         $actor = $this->rootActor();
         $cooperative = Cooperative::factory()->create(['name' => 'Identique']);
 
-        $this->service->update($actor, $cooperative, ['name' => 'Identique']);
+        $this->service->update((string) $actor->getKey(), $cooperative, ['name' => 'Identique']);
 
         $this->assertDatabaseMissing('audit_events', [
             'event_key' => 'cooperatives.updated',
@@ -219,7 +281,7 @@ final class CooperativeServiceTest extends TestCase
         $cooperative = Cooperative::factory()->create();
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->service->update($actor, $cooperative, [
+        $this->service->update((string) $actor->getKey(), $cooperative, [
             'status' => CooperativeStatus::ACTIVE,
         ]);
     }
@@ -228,6 +290,97 @@ final class CooperativeServiceTest extends TestCase
     {
         $this->assertStatusTransition(CooperativeStatus::PENDING, CooperativeStatus::ACTIVE,
             'activate', 'cooperatives.activated', 'activated');
+    }
+
+    public function test_deactivating_cooperative_revokes_member_sessions_and_tokens_without_changing_identity_status(): void
+    {
+        $root = $this->rootActor();
+        $cooperative = Cooperative::factory()->create([
+            'status' => CooperativeStatus::ACTIVE,
+        ]);
+
+        $cooperativeAdmin = $this->cooperativeMember($cooperative, 'cooperative_admin');
+        $user = $this->cooperativeMember($cooperative, 'user');
+        $assignedSuperAdminLike = $this->cooperativeMember($cooperative, 'super_admin');
+        $rootSession = app(SessionService::class)->create(
+            $root,
+            'root-session-'.uniqid(),
+        );
+        $adminSession = app(SessionService::class)->create(
+            $cooperativeAdmin,
+            'cooperative-admin-session-'.uniqid(),
+        );
+        $userSession = app(SessionService::class)->create(
+            $user,
+            'cooperative-user-session-'.uniqid(),
+        );
+        $superAdminSession = app(SessionService::class)->create(
+            $assignedSuperAdminLike,
+            'super-admin-session-'.uniqid(),
+        );
+        $adminToken = $cooperativeAdmin->createToken('admin-device')->accessToken;
+        $userToken = $user->createToken('user-device')->accessToken;
+        $superAdminToken = $assignedSuperAdminLike->createToken('super-admin-device')->accessToken;
+        $rootToken = $root->createToken('root-device')->accessToken;
+
+        $this->actingAs($root);
+        $this->service->deactivate((string) $root->getKey(), $cooperative);
+
+        foreach ([$cooperativeAdmin, $user] as $member) {
+            self::assertSame(UserStatus::Active, $member->fresh()->status);
+            self::assertFalse($member->fresh()->isAuthorized());
+        }
+        self::assertTrue($assignedSuperAdminLike->fresh()->isAuthorized());
+
+        try {
+            app(SessionService::class)->create($user->fresh(), 'blocked-after-coop-deactivation');
+            self::fail('A member of an inactive cooperative must not create a new web session.');
+        } catch (\RuntimeException $exception) {
+            self::assertStringContainsString('cooperative is not active', $exception->getMessage());
+        }
+
+        try {
+            app(ApiTokenService::class)
+                ->createForOwner($user->fresh(), $user->fresh(), 'blocked-after-coop-deactivation');
+            self::fail('A member of an inactive cooperative must not create a new API token.');
+        } catch (\RuntimeException $exception) {
+            self::assertStringContainsString('not authorized', $exception->getMessage());
+        }
+
+        $this->assertDatabaseHas('authentication_sessions', [
+            'id' => $adminSession->getKey(),
+            'revocation_reason' => 'cooperative_inactive',
+        ]);
+        $this->assertDatabaseHas('authentication_sessions', [
+            'id' => $userSession->getKey(),
+            'revocation_reason' => 'cooperative_inactive',
+        ]);
+        self::assertNotNull(DB::table('personal_access_tokens')->where('id', $adminToken->getKey())->value('revoked_at'));
+        self::assertNotNull(DB::table('personal_access_tokens')->where('id', $userToken->getKey())->value('revoked_at'));
+        $this->assertDatabaseHas('authentication_sessions', [
+            'id' => $rootSession->getKey(),
+            'revoked_at' => null,
+        ]);
+        $this->assertDatabaseHas('authentication_sessions', [
+            'id' => $superAdminSession->getKey(),
+            'revoked_at' => null,
+        ]);
+        $this->assertDatabaseHas('personal_access_tokens', [
+            'id' => $rootToken->getKey(),
+            'revoked_at' => null,
+        ]);
+        $this->assertDatabaseHas('personal_access_tokens', [
+            'id' => $superAdminToken->getKey(),
+            'revoked_at' => null,
+        ]);
+
+        $this->service->activate((string) $root->getKey(), $cooperative->fresh());
+        self::assertTrue($cooperativeAdmin->fresh()->isAuthorized());
+        self::assertTrue($user->fresh()->isAuthorized());
+        self::assertNotNull(DB::table('personal_access_tokens')->where('id', $adminToken->getKey())->value('revoked_at'));
+        self::assertNotNull(DB::table('personal_access_tokens')->where('id', $userToken->getKey())->value('revoked_at'));
+        self::assertNotNull($adminSession->fresh()->revoked_at);
+        self::assertNotNull($userSession->fresh()->revoked_at);
     }
 
     public function test_deactivate_records_status_transition(): void
@@ -253,7 +406,7 @@ final class CooperativeServiceTest extends TestCase
         $actor = $this->rootActor();
         $cooperative = Cooperative::factory()->active()->create();
 
-        $this->service->activate($actor, $cooperative);
+        $this->service->activate((string) $actor->getKey(), $cooperative);
 
         $this->assertDatabaseMissing('audit_events', [
             'event_key' => 'cooperatives.activated',
@@ -266,7 +419,7 @@ final class CooperativeServiceTest extends TestCase
         $actor = $this->rootActor();
         $cooperative = Cooperative::factory()->create();
 
-        $this->service->delete($actor, $cooperative);
+        $this->service->delete((string) $actor->getKey(), $cooperative);
 
         $this->assertSoftDeleted('cooperatives', ['id' => $cooperative->id]);
         $this->assertDatabaseHas('cooperatives', [
@@ -276,13 +429,40 @@ final class CooperativeServiceTest extends TestCase
         $this->assertAuditEvent('cooperatives.deleted', 'deleted', $actor, $cooperative);
     }
 
+    public function test_deleting_cooperative_revokes_member_access_and_restore_does_not_restore_old_access(): void
+    {
+        $root = $this->rootActor();
+        $cooperative = Cooperative::factory()->create([
+            'status' => CooperativeStatus::ACTIVE,
+        ]);
+        $member = $this->cooperativeMember($cooperative, 'user');
+        $session = app(SessionService::class)->create($member, 'deleted-coop-session-'.uniqid());
+        $token = $member->createToken('deleted-coop-device')->accessToken;
+
+        $this->actingAs($root);
+        $this->service->delete((string) $root->getKey(), $cooperative);
+
+        $this->assertDatabaseHas('authentication_sessions', [
+            'id' => $session->getKey(),
+            'revocation_reason' => 'cooperative_deleted',
+        ]);
+        self::assertNotNull(DB::table('personal_access_tokens')->where('id', $token->getKey())->value('revoked_at'));
+        self::assertSame(UserStatus::Active, $member->fresh()->status);
+        self::assertFalse($member->fresh()->isAuthorized());
+
+        $this->service->restore((string) $root->getKey(), $cooperative);
+        self::assertTrue($member->fresh()->isAuthorized());
+        self::assertNotNull(DB::table('personal_access_tokens')->where('id', $token->getKey())->value('revoked_at'));
+        self::assertNotNull($session->fresh()->revoked_at);
+    }
+
     public function test_deleting_already_deleted_cooperative_is_idempotent(): void
     {
         $actor = $this->rootActor();
         $cooperative = Cooperative::factory()->create();
         $cooperative->delete();
 
-        $this->service->delete($actor, $cooperative);
+        $this->service->delete((string) $actor->getKey(), $cooperative);
 
         $this->assertDatabaseMissing('audit_events', [
             'event_key' => 'cooperatives.deleted',
@@ -312,7 +492,7 @@ final class CooperativeServiceTest extends TestCase
         );
 
         try {
-            $this->service->create($actor, $this->attributes());
+            $this->service->create((string) $actor->getKey(), $this->attributes(), $this->addressAttributes());
             $this->fail('The audit insert failure should abort cooperative creation.');
         } catch (\RuntimeException $exception) {
             $this->assertSame(
@@ -336,7 +516,7 @@ final class CooperativeServiceTest extends TestCase
 
         try {
             DB::transaction(function () use ($actor): void {
-                $this->service->create($actor, $this->attributes());
+                $this->service->create((string) $actor->getKey(), $this->attributes(), $this->addressAttributes());
                 throw new \RuntimeException('Rollback requested by test.');
             });
         } catch (\RuntimeException $exception) {
@@ -347,13 +527,42 @@ final class CooperativeServiceTest extends TestCase
         $this->assertDatabaseMissing('audit_events', ['event_key' => 'cooperatives.created']);
     }
 
+    public function test_assigned_super_admin_can_delete_only_its_assigned_cooperative(): void
+    {
+        $actor = $this->superAdminActor();
+        $assigned = Cooperative::factory()->create();
+        $unassigned = Cooperative::factory()->create();
+        $actor->cooperatives()->attach($assigned->getKey());
+        $assignedAddress = $assigned->address;
+
+        $this->service->delete((string) $actor->getKey(), $assigned);
+
+        $this->assertSoftDeleted('cooperatives', ['id' => $assigned->getKey()]);
+        $this->assertSoftDeleted('addresses', ['id' => $assignedAddress->getKey()]);
+        $this->assertAuditEvent('cooperatives.deleted', 'deleted', $actor, $assigned);
+
+        try {
+            $this->service->delete((string) $actor->getKey(), $unassigned);
+            $this->fail('A super admin cannot delete a cooperative outside its assignments.');
+        } catch (AuthorizationException) {
+            $this->assertDatabaseHas('cooperatives', [
+                'id' => $unassigned->getKey(),
+                'deleted_at' => null,
+            ]);
+            $this->assertDatabaseMissing('audit_events', [
+                'event_key' => 'cooperatives.deleted',
+                'subject_id' => $unassigned->getKey(),
+            ]);
+        }
+    }
+
     public function test_ordinary_actor_cannot_delete_cooperative(): void
     {
         $actor = User::factory()->create();
         $cooperative = Cooperative::factory()->create();
 
         try {
-            $this->service->delete($actor, $cooperative);
+            $this->service->delete((string) $actor->getKey(), $cooperative);
             $this->fail('Only super_admin_root may delete a cooperative.');
         } catch (AuthorizationException) {
             $this->assertDatabaseHas('cooperatives', [
@@ -376,7 +585,7 @@ final class CooperativeServiceTest extends TestCase
         ]);
 
         try {
-            $this->service->activate($ordinary, $cooperative);
+            $this->service->activate((string) $ordinary->getKey(), $cooperative);
             $this->fail('Ordinary actor must not reactivate an archived cooperative.');
         } catch (AuthorizationException) {
             $this->assertSame(CooperativeStatus::ARCHIVED, $cooperative->fresh()->status);
@@ -388,7 +597,7 @@ final class CooperativeServiceTest extends TestCase
 
         $superAdmin = $this->superAdminActor();
         $superAdmin->cooperatives()->attach($cooperative->id);
-        $this->service->deactivate($superAdmin, $cooperative);
+        $this->service->deactivate((string) $superAdmin->getKey(), $cooperative);
         $this->assertSame(CooperativeStatus::INACTIVE, $cooperative->fresh()->status);
     }
 
@@ -399,7 +608,7 @@ final class CooperativeServiceTest extends TestCase
             'status' => CooperativeStatus::ARCHIVED,
         ]);
 
-        $this->service->activate($root, $cooperative);
+        $this->service->activate((string) $root->getKey(), $cooperative);
 
         $this->assertSame(CooperativeStatus::ACTIVE, $cooperative->fresh()->status);
         $this->assertAuditEvent('cooperatives.activated', 'activated', $root, $cooperative);
@@ -413,7 +622,7 @@ final class CooperativeServiceTest extends TestCase
         ]);
 
         try {
-            $this->service->suspend($actor, $cooperative);
+            $this->service->suspend((string) $actor->getKey(), $cooperative);
             $this->fail('PENDING to SUSPENDED is not allowed.');
         } catch (\DomainException) {
             $this->assertSame(CooperativeStatus::PENDING, $cooperative->fresh()->status);
@@ -424,8 +633,49 @@ final class CooperativeServiceTest extends TestCase
         }
     }
 
+    public function test_root_can_restore_deleted_cooperative_and_its_owner_deleted_address(): void
+    {
+        $actor = $this->rootActor();
+        $cooperative = Cooperative::factory()->create();
+        $address = $cooperative->address;
+
+        $this->service->delete((string) $actor->getKey(), $cooperative);
+        $this->assertSoftDeleted('cooperatives', ['id' => $cooperative->getKey()]);
+        $this->assertSoftDeleted('addresses', ['id' => $address->getKey()]);
+
+        $restored = $this->service->restore((string) $actor->getKey(), $cooperative);
+
+        self::assertFalse($restored->trashed());
+        $this->assertDatabaseHas('addresses', [
+            'id' => $address->getKey(),
+            'cooperative_id' => $cooperative->getKey(),
+            'deleted_at' => null,
+            'deletion_source' => null,
+            'is_primary' => true,
+        ]);
+        $this->assertAuditEvent('cooperatives.restored', 'restored', $actor, $cooperative);
+    }
+
+    private function cooperativeMember(Cooperative $cooperative, string $roleSlug): User
+    {
+        $member = User::factory()->create([
+            'cooperative_id' => $cooperative->getKey(),
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+        ]);
+        $role = Role::query()->firstOrCreate(
+            ['slug' => $roleSlug],
+            ['name' => $roleSlug, 'is_active' => true],
+        );
+        $role->forceFill(['is_active' => true])->save();
+        $member->roles()->attach($role->getKey());
+
+        return $member;
+    }
+
     private function cooperativeAdminActor(Cooperative $cooperative): User
     {
+        $cooperative->forceFill(['status' => CooperativeStatus::ACTIVE])->save();
         $actor = User::factory()->create(['cooperative_id' => $cooperative->id]);
         $role = Role::query()->firstOrCreate(
             ['slug' => 'cooperative_admin'],
@@ -494,7 +744,7 @@ final class CooperativeServiceTest extends TestCase
         $actor = $this->rootActor();
         $cooperative = Cooperative::factory()->create(['status' => $from]);
 
-        $updated = $this->service->{$method}($actor, $cooperative);
+        $updated = $this->service->{$method}((string) $actor->getKey(), $cooperative);
 
         $this->assertSame($to, $updated->status);
         $this->assertDatabaseHas('cooperatives', [
@@ -523,13 +773,36 @@ final class CooperativeServiceTest extends TestCase
     }
 
     /** @return array<string, mixed> */
+    private function addressAttributes(): array
+    {
+        Country::query()->firstOrCreate(
+            ['code' => 'MA'],
+            [
+                'iso3' => 'MAR',
+                'name' => 'Maroc',
+                'native_name' => 'المغرب',
+                'phone_code' => '+212',
+                'currency' => 'MAD',
+                'locale' => 'fr',
+                'is_active' => true,
+            ],
+        );
+
+        return [
+            'street' => '10 Avenue Hassan II',
+            'city' => 'Casablanca',
+            'postal_code' => '20000',
+            'region' => 'Casablanca-Settat',
+        ];
+    }
+
+    /** @return array<string, mixed> */
     private function attributes(): array
     {
         return [
             'name' => 'Coopérative Audit',
             'rib' => '123456789012345678901234',
             'tax_id' => 'TAX-001',
-            'address_id' => Address::factory()->create()->id,
             'phone' => '+212600000001',
             'email' => 'audit-coop@example.test',
             'rc' => 'RC-001',

@@ -7,9 +7,13 @@
         );
         $sessionWarningTimeout = $sessionWarningService->inactivityTimeoutMinutes(auth()->user()) * 60;
         $sessionWarningLastActivity = $sessionWarningRecord?->last_activity_at?->timestamp;
-        $sessionWarningExtendRoute = auth()->user()->hasRole('super_admin_root')
-            ? route('root.backoffice.security.sessions.extend')
-            : route('backoffice.security.sessions.extend');
+        $sessionWarningUser = auth()->user();
+        $sessionWarningExtendRoute = match (true) {
+            $sessionWarningUser->hasRole('super_admin_root') => route('root.backoffice.security.sessions.extend'),
+            $sessionWarningUser->hasRole('customer') => route('customer.security.sessions.extend'),
+            $sessionWarningUser->hasRole('delivery_carrier') => route('delivery.security.sessions.extend'),
+            default => route('backoffice.security.sessions.extend'),
+        };
     @endphp
 
     @if($sessionWarningRecord !== null && $sessionWarningLastActivity !== null)

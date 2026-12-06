@@ -1,0 +1,77 @@
+# MAHLINE — Suivi d'implémentation Inventory V1
+
+- **Branche de travail :** `feature/Marketplace`
+- **Référence métier :** `INVENTORY_V1_DECISIONS_2026-11-21.md`
+- **Conception :** `INVENTORY_V1_TECHNICAL_DESIGN.md`
+- **Dernière mise à jour :** 2 décembre 2026 (intégrations Orders / Delivery / Root et documentation consolidée)
+- **Statut global :** implémentation du socle et des intégrations en cours ; aucune clôture avant exécution complète des contrôles.
+
+> Les décisions métier consolidées prévalent sur le cadrage initial de `INVENTORY_V1_SPECIFICATION.md`. La présence de code ne vaut pas validation : tests MySQL, suite complète et Pint doivent être exécutés et verts.
+
+## Fonctionnalités dont le code est présent
+
+| Domaine fonctionnel | Implémentation présente | Vérification restante |
+|---|---|---|
+| Solde par coopérative + produit/variante | Modèle et migration existants ; validation métier entière pour `kg`, `g`, `l`, `ml`, `u` appliquée dans les services Inventory ; formulaires et contrôleurs entiers ; tests ciblés à exécuter localement | Tests d'invariants et de concurrence sur MySQL |
+| Mouvements | Grand livre avant/après, acteurs, motifs, références, modèle protégé contre UPDATE/DELETE | Tests d'immutabilité et de cohérence |
+| Entrées et ajustements | Initialisation, réception, ajustement motivé, verrou de ligne | Tests rôles, unités, idempotence et refus de stock négatif |
+| Checkout / Orders | Preview sans réservation ; réservation atomique et persistante à la confirmation coopérative ; consommation lors de l'exécution ; libération en cas d'annulation de sécurité | Tests end-to-end Orders + Inventory, concurrence, rollback multi-coop, non-expiration après confirmation |
+| Quarantaine | Réception de retour, inspection, autorisation quantitative, révocation et allocation par autorisation | Tests complets des états, allocations et opérations concurrentes |
+| Inventaire physique | Sessions, participants, comptages, corrections historisées, validation partielle et annulation logique | Tests de sessions simultanées, verrous, reprise et immutabilité |
+| Seuils et alertes | Seuil par stock, historique, épisodes distincts low/out, réarmement et réconciliation périodique | Tests de concurrence et de notification |
+| Notifications de stock | Outbox vers notifications Laravel database pour cooperative_admin, super_admin affecté et user de la coopérative | Vérifier destinataires réels et absence de doublons |
+| Signalements de sécurité | Création, consultation scoped, fermeture/réouverture motivées, échéance urgente de 2 h, escalade sans levée automatique | Tests d'accès, délais, réouverture et intégration hold |
+| Preuves privées | Upload via contrat Media pendant la soumission ; type/antivirus/limites par Media ; consultation root-only | Tests de rollback fichier/DB et audit des consultations |
+| Blocage Orders | Contrat de safety hold, contrôle de périmètre coopératif, résolution humaine resume/cancel ; `assertCanShip` exige désormais une transaction appelante et conserve les verrous jusqu'à sa fin | Brancher le contrôle au flux d'expédition Delivery et tester la course blocage/expédition sur MySQL |
+| Libellés métier Inventory | Écrans Blade, sessions de comptage, quarantaines et rapports affichent les noms des produits/variantes et des coopératives ; formulaires de sélection des produits transmettent les ULID techniques en arrière-plan via le contrat public Products | Tests d'affichage, options simples/variantes, périmètre coopératif et export PDF |
+| Rapports PDF | Rapport complet managers et simplifié user, stocks/mouvements/alertes/comptages/quarantaines avec nom de coopérative et libellé produit/variante | Tests PDF, confidentialité et gros volumes |
+| Outbox / commandes planifiées | Expiration des seules réservations temporaires, publication outbox, réconciliation alertes, escalade signalements | Vérifier ordonnanceur en environnement déployé |
+
+## Interfaces HTTP présentes
+
+- `GET /cooperatives/{cooperativeId}/inventory/stocks` : état uniquement `En stock` / `Rupture de stock`.
+- Routes de mutation stock, seuils, inventaire physique et quarantaine sous `/cooperatives/{cooperativeId}/inventory`.
+- Soumission, liste, consultation, clôture et réouverture des signalements de sécurité.
+- Export PDF par coopérative.
+
+Les routes JSON/PDF sont complétées par l'espace Blade `backoffice.inventory.index` et l'espace de session de comptage. Les identifiants restent dans les formulaires et les routes uniquement comme valeurs techniques ; les utilisateurs lisent les noms métier.
+
+## Points à terminer avant clôture
+
+1. Exécuter les migrations sur MySQL 8 et corriger tout écart réel entre schéma et code.
+2. Obtenir les résultats verts des tests ciblés Inventory, tests Orders, suite complète et Pint.
+3. Ajouter/compléter les tests de concurrence, idempotence, rollback et autorisations, notamment sur la quarantaine et les alertes.
+4. Vérifier que la création d'un signalement urgent ne peut viser qu'une sous-commande de la même coopérative et que le hold reste actif jusqu'à une décision humaine.
+5. Vérifier par tests MySQL que `OrderSafetyHoldManager::assertCanShip` est bien appelé dans la même transaction que la transition de mission Delivery ; ne pas considérer le contrat seul comme preuve du scénario de concurrence complet.
+6. Exécuter les tests ciblés de présentation des noms produit/variante et coopérative, vérifier les options des formulaires pour les comptes root/super_admin, puis compléter les libellés des références historiques dans les PDF.
+7. Vérifier les journaux d'accès aux pièces jointes privées et la gestion de nettoyage des fichiers en cas de rollback global.
+8. Synchroniser la spécification fonctionnelle et les ADR si les tests révèlent un invariant nécessitant un ajustement.
+
+## CI
+
+Les exécutions GitHub Actions déclenchées pendant cette séquence étaient encore en file d'attente au moment de cette mise à jour. Aucun résultat vert n'est revendiqué ici.
+
+## Discipline de livraison
+
+- Pas de merge vers `main` sans accord explicite.
+- Pas de modification des migrations déjà exécutées.
+- Toute correction se fait par migration additionnelle.
+- Aucune fonctionnalité n'est déclarée terminée sur la seule base de la présence du code.
+
+
+## Revue de concurrence — 21 novembre 2026
+
+- Correction appliquée dans `OrderSafetyHoldService::assertCanShip` : suppression de la transaction interne qui libérait les verrous avant la transition d'expédition.
+- Le contrôle exige maintenant une transaction appelante active ; il verrouille la sous-commande et le blocage actif dans cette transaction.
+- Cette correction sécurise le contrat, mais ne constitue pas l'intégration finale : Delivery doit appeler le contrôle dans la même transaction que son changement d'état.
+- Tests MySQL de concurrence et suite complète non exécutés depuis cette correction ; aucun résultat vert n'est revendiqué.
+
+
+## Mise à jour de statut — 2 décembre 2026
+
+Inventory est raccordé au cycle Orders : confirmation coopérative/administrative avec réservation atomique, consommation lors de l'exécution de livraison, libération sur annulation éligible et coordination avec les missions Delivery. Le Root ne modifie pas directement les soldes ; les transitions appellent les services de domaine. Le contrôle final reste la validation locale des tests ciblés, MySQL/concurrence, suite complète et Pint. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
+
+
+## Mise à jour — 2 décembre 2026
+
+Inventory est raccordé au cycle Orders : réservation atomique à la confirmation, consommation lors de l'exécution de livraison, libération sur annulation éligible et coordination avec Delivery. Root agit via les services de domaine et ne modifie pas directement les soldes. Les tests ciblés, MySQL/concurrence, suite complète et Pint restent à exécuter localement. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.

@@ -7,12 +7,17 @@ namespace App\Domains\Identity\SuperAdminRoot\Http\Controllers;
 use App\Domains\Catalog\Models\Catalog;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Products\Models\Product;
+use App\Domains\Products\Models\ProductUnit;
+use App\Domains\Products\Models\ProductVariant;
 use App\Domains\Products\Repositories\ProductRepository;
 use App\Domains\Products\Services\ProductService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 final class ProductController
@@ -30,9 +35,10 @@ final class ProductController
 
         return view('super-admin-root.cooperatives.products.index', [
             'cooperative' => $coop,
-            'products' => $this->productRepository->paginateForCooperative(
+            'products' => $products = $this->productRepository->paginateForCooperative(
                 (string) $coop->getKey(),
             ),
+            'stockQuantities' => $this->stockQuantitiesForProducts($products->getCollection(), (string) $coop->getKey()),
         ]);
     }
 
@@ -47,6 +53,8 @@ final class ProductController
         return view('super-admin-root.cooperatives.products.create', [
             'cooperative' => $coop,
             'product' => new Product,
+            'productUnits' => ProductUnit::query()->whereIn('code', ProductUnit::V1_CODES)->where('is_active', true)->orderBy('sort_order')->orderBy('label')->get(),
+            'hasVariants' => false,
             'categories' => Category::query()
                 ->availableFor($cooperativeId)
                 ->active()
@@ -69,11 +77,32 @@ final class ProductController
 
         Gate::authorize('create', [Product::class, $cooperativeId]);
 
+        if (! $request->has('product_type')) {
+            $request->merge(['product_type' => 'simple']);
+        }
+
         $data = $request->validate([
+            'product_type' => ['required', Rule::in(['simple', 'variant'])],
             'name' => ['required', 'string', 'max:180'],
             'description' => ['nullable', 'string'],
+            'price' => ['required_if:product_type,simple', 'nullable', 'numeric', 'gt:0', 'decimal:0,2'],
+            'unit_id' => [
+                'required_if:product_type,simple',
+                'prohibited_if:product_type,variant',
+                'nullable',
+                'string',
+                'size:26',
+                Rule::exists('product_units', 'id')->where('is_active', true)->whereIn('code', ProductUnit::V1_CODES),
+            ],
+            'reference_value' => ['required_if:product_type,simple', 'nullable', 'integer', 'min:1', 'max:999999999'],
+            'variants' => ['required_if:product_type,variant', 'array', 'min:1'],
+            'variants.*.name' => ['required_if:product_type,variant', 'string', 'max:180'],
+            'variants.*.price' => ['required_if:product_type,variant', 'numeric', 'gt:0', 'decimal:0,2'],
+            'variants.*.unit_id' => ['required_if:product_type,variant', 'string', 'size:26', Rule::exists('product_units', 'id')->where('is_active', true)->whereIn('code', ProductUnit::V1_CODES)],
+            'variants.*.reference_value' => ['required_if:product_type,variant', 'integer', 'min:1', 'max:999999999'],
+            'variants.*.sku' => ['nullable', 'string', 'max:100'],
             'is_active' => ['sometimes', 'boolean'],
-            'category_ids' => ['sometimes', 'array'],
+            'category_ids' => ['required_if:product_type,variant', 'array', 'min:1'],
             'category_ids.*' => ['required', 'string', 'max:26', 'distinct'],
             'catalog_ids' => ['sometimes', 'array'],
             'catalog_ids.*' => ['required', 'string', 'max:26', 'distinct'],
@@ -82,7 +111,7 @@ final class ProductController
         $data['category_ids'] ??= [];
         $data['catalog_ids'] ??= [];
 
-        $product = $this->productService->create($cooperativeId, $data);
+        $product = $this->productService->create($cooperativeId, $data, $request->user());
 
         return redirect()
             ->route('root.backoffice.cooperatives.products.show', [
@@ -101,6 +130,11 @@ final class ProductController
             (string) $coop->getKey(),
         );
         Gate::authorize('view', $item);
+        if (($item->product_type ?? 'simple') === 'variant') {
+            $item->setRelation('variants', ProductVariant::withTrashed()
+                ->where('product_id', $item->getKey())
+                ->orderBy('label')->get());
+        }
 
         return view('super-admin-root.cooperatives.products.show', [
             'cooperative' => $coop,
@@ -119,6 +153,10 @@ final class ProductController
         return view('super-admin-root.cooperatives.products.edit', [
             'cooperative' => $coop,
             'product' => $item,
+            'productUnits' => ProductUnit::query()->whereIn('code', ProductUnit::V1_CODES)->where(function ($query) use ($item): void {
+                $query->where('is_active', true)->orWhere('id', $item->unit_id);
+            })->orderBy('sort_order')->orderBy('label')->get(),
+            'hasVariants' => ($item->product_type ?? 'simple') === 'variant',
             'categories' => Category::query()
                 ->availableFor($cooperativeId)
                 ->active()
@@ -141,9 +179,19 @@ final class ProductController
         $item = $this->productRepository->findForCooperativeOrFail($product, $cooperativeId);
         Gate::authorize('update', $item);
 
+        $isVariantProduct = ($item->product_type ?? 'simple') === 'variant';
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:180'],
             'description' => ['sometimes', 'nullable', 'string'],
+            'price' => $isVariantProduct
+                ? ['prohibited']
+                : ['sometimes', 'required', 'numeric', 'gt:0', 'decimal:0,2'],
+            'unit_id' => $isVariantProduct
+                ? ['prohibited']
+                : ['required', 'string', 'size:26'],
+            'reference_value' => $isVariantProduct
+                ? ['prohibited']
+                : ['sometimes', 'required', 'integer', 'min:1', 'max:999999999'],
             'is_active' => ['sometimes', 'boolean'],
             'category_ids' => ['sometimes', 'array'],
             'category_ids.*' => ['required', 'string', 'max:26', 'distinct'],
@@ -151,7 +199,7 @@ final class ProductController
             'catalog_ids.*' => ['required', 'string', 'max:26', 'distinct'],
         ]);
 
-        $this->productService->update($item, $cooperativeId, $data);
+        $this->productService->update($item, $cooperativeId, $data, $request->user());
 
         return redirect()
             ->route('root.backoffice.cooperatives.products.show', [
@@ -168,7 +216,7 @@ final class ProductController
         $cooperativeId = (string) $coop->getKey();
         $item = $this->productRepository->findForCooperativeOrFail($product, $cooperativeId);
         Gate::authorize('delete', $item);
-        $this->productService->delete($item);
+        $this->productService->delete($item, $request->user());
 
         return redirect()
             ->route('root.backoffice.cooperatives.products.index', [
@@ -184,7 +232,7 @@ final class ProductController
         $cooperativeId = (string) $coop->getKey();
         $item = $this->productRepository->findForCooperativeOrFail($product, $cooperativeId);
         Gate::authorize('reactivate', $item);
-        $this->productService->reactivate($item);
+        $this->productService->reactivate($item, $request->user());
 
         return redirect()
             ->route('root.backoffice.cooperatives.products.show', [
@@ -192,6 +240,61 @@ final class ProductController
                 'product' => $item->getKey(),
             ])
             ->with('success', 'Le produit a été réactivé avec succès.');
+    }
+
+    public function restore(Request $request, string $cooperative, string $product): RedirectResponse
+    {
+        $this->rootOnly($request);
+        $coop = $this->cooperative($cooperative);
+        $cooperativeId = (string) $coop->getKey();
+        $item = $this->productRepository->findTrashedForCooperativeOrFail($product, $cooperativeId);
+        Gate::authorize('restore', $item);
+        $this->productService->restore($item, $request->user());
+
+        return redirect()
+            ->route('root.backoffice.cooperatives.products.show', [
+                'cooperative' => $cooperativeId,
+                'product' => $item->getKey(),
+            ])
+            ->with('success', 'Le produit a été restauré.');
+    }
+
+    /** @return array<string, string> Available physical quantities, expressed in pieces. */
+    private function stockQuantitiesForProducts(Collection $products, string $cooperativeId): array
+    {
+        $productIds = $products->modelKeys();
+        $variantIds = $products->flatMap(fn (Product $product) => $product->variants->modelKeys())->all();
+        $stocks = InventoryStock::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->where(function ($query) use ($productIds, $variantIds): void {
+                $query->where(fn ($query) => $query->where('stockable_type', 'product')->whereIn('stockable_id', $productIds))
+                    ->orWhere(fn ($query) => $query->where('stockable_type', 'variant')->whereIn('stockable_id', $variantIds));
+            })
+            ->get()
+            ->keyBy(fn (InventoryStock $stock): string => $stock->stockable_type.'|'.$stock->stockable_id);
+
+        return $products->mapWithKeys(function (Product $product) use ($stocks): array {
+            $stockables = ($product->product_type ?? 'simple') === 'variant'
+                ? $product->variants->map(fn ($variant): string => 'variant|'.$variant->getKey())
+                : collect(['product|'.$product->getKey()]);
+
+            $availableMilli = $stockables->sum(function (string $key) use ($stocks): int {
+                $stock = $stocks->get($key);
+                if ($stock === null || $stock->active_count_session_id !== null) {
+                    return 0;
+                }
+
+                return max(0,
+                    (int) round((float) $stock->quantity_on_hand * 1000)
+                    - (int) round((float) $stock->quantity_reserved_normal * 1000)
+                    - (int) round((float) $stock->quantity_quarantined * 1000)
+                    + (int) round((float) $stock->quantity_quarantine_authorized * 1000)
+                    - (int) round((float) $stock->quantity_reserved_quarantine * 1000)
+                );
+            });
+
+            return [(string) $product->getKey() => rtrim(rtrim(number_format($availableMilli / 1000, 3, '.', ''), '0'), '.')];
+        })->all();
     }
 
     private function rootOnly(Request $request): void

@@ -6,12 +6,14 @@ namespace Tests\Framework\Domains\Identity\UserManagement\Services;
 
 use App\Domains\Audit\Models\AuditEvent;
 use App\Domains\Cooperatives\Models\Cooperative;
-use App\Domains\Countries\Models\Country;
+use App\Domains\Identity\Authentication\Services\SessionService;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\UserManagement\Services\UserManagementService;
 use App\Domains\Identity\Users\Models\User;
-use App\Domains\Localization\Models\Address;
+use App\Domains\Localization\Models\Country;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,7 +32,11 @@ final class UserManagementServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
+        $this->seed([
+            RoleSeeder::class,
+            PermissionSeeder::class,
+            RolePermissionSeeder::class,
+        ]);
 
         $this->service = app(UserManagementService::class);
     }
@@ -63,35 +69,26 @@ final class UserManagementServiceTest extends TestCase
         );
     }
 
-    public function test_super_admin_can_create_user_in_assigned_cooperative(): void
+    public function test_super_admin_can_create_user_in_an_assigned_cooperative(): void
     {
         $superAdmin = $this->createUserWithRole('super_admin');
-
         $cooperative = $this->createCooperative();
-
-        $superAdmin->cooperatives()->attach(
-            $cooperative->id,
-        );
+        $superAdmin->cooperatives()->attach($cooperative->getKey());
 
         $user = $this->service->createUser(
             $superAdmin,
             [
                 'first_name' => 'Jane',
                 'last_name' => 'Doe',
-                'display_name' => 'Jane Doe',
                 'email' => 'jane@example.com',
                 'telephone' => '+212600000002',
-                'password' => 'Password123',
-                'status' => UserStatus::Active,
-                'cooperative_id' => $cooperative->id,
+                'cooperative_id' => $cooperative->getKey(),
             ],
             'user',
         );
 
-        self::assertSame($cooperative->id, $user->cooperative_id);
-        self::assertTrue(
-            $user->roles()->where('slug', 'user')->exists(),
-        );
+        self::assertSame($cooperative->getKey(), $user->cooperative_id);
+        self::assertTrue($user->roles()->where('slug', 'user')->exists());
     }
 
     public function test_super_admin_cannot_create_user_in_unassigned_cooperative(): void
@@ -134,7 +131,7 @@ final class UserManagementServiceTest extends TestCase
 
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessage(
-            'The actor is not authorized to assign the "user" role.',
+            'Only the super admin root or a super admin can create users.',
         );
 
         $this->service->createUser(
@@ -210,6 +207,30 @@ final class UserManagementServiceTest extends TestCase
         );
     }
 
+    public function test_super_admin_cannot_update_cooperative_admin_account(): void
+    {
+        $cooperative = $this->createCooperative();
+        $superAdmin = $this->createUserWithRole('super_admin');
+        $superAdmin->cooperatives()->attach($cooperative->getKey());
+        $cooperativeAdmin = $this->createUserWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('The super admin cannot update this account outside its assigned cooperative scope.');
+
+        $this->service->updateUserAccount(
+            $superAdmin,
+            $cooperativeAdmin,
+            [
+                'first_name' => $cooperativeAdmin->first_name,
+                'last_name' => $cooperativeAdmin->last_name,
+                'email' => 'cooperative-admin-updated@example.test',
+                'telephone' => $cooperativeAdmin->telephone,
+                'cooperative_id' => $cooperative->getKey(),
+            ],
+            'cooperative_admin',
+        );
+    }
+
     public function test_email_role_and_cooperative_scope_changes_revoke_api_tokens(): void
     {
         $root = $this->createUserWithRole('super_admin_root');
@@ -255,12 +276,12 @@ final class UserManagementServiceTest extends TestCase
         $superAdmin = $this->createUserWithRole('super_admin');
 
         $beforeAssignment = $superAdmin->createToken('before-assignment');
-        $this->service->assignSuperAdminToCooperative($root, $superAdmin, $cooperative);
+        $this->service->assignSuperAdminToCooperative($root, $superAdmin, (string) $cooperative->getKey());
 
         self::assertNotNull($beforeAssignment->accessToken->fresh()->revoked_at);
 
         $afterAssignment = $superAdmin->createToken('after-assignment');
-        $this->service->removeSuperAdminFromCooperative($root, $superAdmin, $cooperative);
+        $this->service->removeSuperAdminFromCooperative($root, $superAdmin, (string) $cooperative->getKey());
 
         self::assertNotNull($afterAssignment->accessToken->fresh()->revoked_at);
         $this->assertDatabaseHas('audit_events', [
@@ -280,7 +301,7 @@ final class UserManagementServiceTest extends TestCase
         $this->service->assignSuperAdminToCooperative(
             $root,
             $superAdmin,
-            $cooperative,
+            (string) $cooperative->getKey(),
         );
 
         self::assertTrue(
@@ -305,7 +326,7 @@ final class UserManagementServiceTest extends TestCase
         $this->service->removeSuperAdminFromCooperative(
             $root,
             $superAdmin,
-            $cooperative,
+            (string) $cooperative->getKey(),
         );
 
         self::assertFalse(
@@ -328,37 +349,67 @@ final class UserManagementServiceTest extends TestCase
         $this->service->assignSuperAdminToCooperative(
             $superAdmin,
             $target,
-            $cooperative,
+            (string) $cooperative->getKey(),
         );
     }
 
-    public function test_root_temporary_activation_archives_the_existing_password(): void
+    public function test_root_activation_keeps_email_unverified_and_preserves_existing_password(): void
     {
         $root = $this->createUserWithRole('super_admin_root');
-        $target = User::factory()->create([
+        $target = $this->createUserWithRole('user');
+        $target->forceFill([
             'status' => UserStatus::Pending,
             'password' => 'ExistingPassword2026!',
             'email_verified_at' => null,
-        ]);
+        ])->save();
 
-        $activated = $this->service->activateAndVerifyUser($root, $target);
+        $activated = $this->service->activateUser($root, $target);
 
         $this->assertSame(UserStatus::Active, $activated->status);
-        $this->assertTrue($activated->must_change_password);
-        $this->assertTrue(Hash::check('MahlineMahline', (string) $activated->password));
+        $this->assertNull($activated->email_verified_at);
+        $this->assertFalse($activated->must_change_password);
+        $this->assertTrue(Hash::check('ExistingPassword2026!', (string) $activated->password));
+    }
 
-        $history = DB::table('user_password_histories')
-            ->where('user_id', $target->getKey())
-            ->first();
+    public function test_creator_assignment_rejects_a_non_super_admin_account(): void
+    {
+        $ordinaryUser = $this->createUserWithRole('user');
+        $cooperative = Cooperative::factory()->create();
 
-        $this->assertNotNull($history);
-        $this->assertTrue(Hash::check('ExistingPassword2026!', (string) $history->password_hash));
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('The target user must have the super_admin role.');
+
+        $this->service->assignCreatorToNewCooperative(
+            (string) $ordinaryUser->getKey(),
+            (string) $cooperative->getKey(),
+        );
+    }
+
+    public function test_super_admin_root_account_cannot_be_deleted_through_user_management(): void
+    {
+        $root = $this->createUserWithRole('super_admin_root');
+
+        try {
+            $this->service->deleteUser($root, $root);
+            self::fail('The super admin root account must not be deleted.');
+        } catch (\DomainException $exception) {
+            self::assertSame('The super admin root account cannot be deleted.', $exception->getMessage());
+        }
+
+        $this->assertDatabaseHas('users', [
+            'id' => $root->getKey(),
+            'deleted_at' => null,
+        ]);
+        $this->assertDatabaseMissing('audit_events', [
+            'event_key' => 'identity.user.deleted',
+            'subject_id' => $root->getKey(),
+        ]);
     }
 
     public function test_password_history_survives_soft_delete_and_cascades_on_force_delete(): void
     {
         $root = $this->createUserWithRole('super_admin_root');
-        $target = User::factory()->create();
+        $target = $this->createUserWithRole('user');
 
         DB::table('user_password_histories')->insert([
             'id' => (string) Str::ulid(),
@@ -385,6 +436,10 @@ final class UserManagementServiceTest extends TestCase
         string $roleSlug,
         ?string $cooperativeId = null,
     ): User {
+        if ($cooperativeId === null && in_array($roleSlug, ['cooperative_admin', 'user'], true)) {
+            $cooperativeId = (string) $this->createCooperative()->getKey();
+        }
+
         $user = User::factory()->create([
             'cooperative_id' => $cooperativeId,
         ]);
@@ -422,13 +477,7 @@ final class UserManagementServiceTest extends TestCase
             ],
         );
 
-        $address = Address::factory()->create([
-            'country_id' => $country->id,
-        ]);
-
-        return Cooperative::factory()->create([
-            'address_id' => $address->id,
-        ]);
+        return Cooperative::factory()->active()->create();
     }
 
     public function test_unknown_role_cannot_be_assigned_during_user_creation(): void
@@ -469,7 +518,7 @@ final class UserManagementServiceTest extends TestCase
 
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessage(
-            'The actor is not authorized to assign the "super_admin" role.',
+            'Only the super admin root or a super admin can create users.',
         );
 
         $this->service->createUser(
@@ -501,7 +550,7 @@ final class UserManagementServiceTest extends TestCase
 
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessage(
-            'The actor is not authorized to assign the "super_admin" role.',
+            'Only the super admin root can create another super admin.',
         );
 
         $this->service->createUser(
@@ -529,7 +578,7 @@ final class UserManagementServiceTest extends TestCase
 
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessage(
-            'The actor is not authorized to assign the "super_admin_root" role.',
+            'The super admin root role cannot be assigned through user management.',
         );
 
         $this->service->createUser(
@@ -649,7 +698,7 @@ final class UserManagementServiceTest extends TestCase
         $this->service->removeSuperAdminFromCooperative(
             $root,
             $superAdmin,
-            $cooperative,
+            (string) $cooperative->getKey(),
         );
 
         self::assertFalse(
@@ -705,7 +754,7 @@ final class UserManagementServiceTest extends TestCase
         $this->service->assignSuperAdminToCooperative(
             $root,
             $superAdmin,
-            $cooperative,
+            (string) $cooperative->getKey(),
         );
 
         $this->assertDatabaseHas('audit_events', [
@@ -728,7 +777,7 @@ final class UserManagementServiceTest extends TestCase
         $this->service->removeSuperAdminFromCooperative(
             $root,
             $superAdmin,
-            $cooperative,
+            (string) $cooperative->getKey(),
         );
 
         $this->assertDatabaseHas('audit_events', [
@@ -749,13 +798,13 @@ final class UserManagementServiceTest extends TestCase
         $this->service->assignSuperAdminToCooperative(
             $root,
             $superAdmin,
-            $cooperative,
+            (string) $cooperative->getKey(),
         );
 
         $this->service->assignSuperAdminToCooperative(
             $root,
             $superAdmin,
-            $cooperative,
+            (string) $cooperative->getKey(),
         );
 
         $this->assertDatabaseCount('super_admin_cooperative', 1);
@@ -771,6 +820,21 @@ final class UserManagementServiceTest extends TestCase
         ]);
     }
 
+    public function test_root_cannot_assign_a_second_super_admin_to_the_same_cooperative(): void
+    {
+        $root = $this->createUserWithRole('super_admin_root');
+        $cooperative = $this->createCooperative();
+        $firstSuperAdmin = $this->createUserWithRole('super_admin');
+        $secondSuperAdmin = $this->createUserWithRole('super_admin');
+
+        $this->service->assignSuperAdminToCooperative($root, $firstSuperAdmin, (string) $cooperative->getKey());
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('A cooperative can be assigned to only one super admin.');
+
+        $this->service->assignSuperAdminToCooperative($root, $secondSuperAdmin, (string) $cooperative->getKey());
+    }
+
     public function test_removing_non_existing_assignment_does_not_record_audit_event(): void
     {
         $root = $this->createUserWithRole('super_admin_root');
@@ -780,7 +844,7 @@ final class UserManagementServiceTest extends TestCase
         $this->service->removeSuperAdminFromCooperative(
             $root,
             $superAdmin,
-            $cooperative,
+            (string) $cooperative->getKey(),
         );
 
         $this->assertDatabaseMissing('audit_events', [
@@ -831,6 +895,186 @@ final class UserManagementServiceTest extends TestCase
         ]);
     }
 
+    public function test_super_admin_can_create_cooperative_admin_in_assigned_cooperative(): void
+    {
+        $superAdmin = $this->createUserWithRole('super_admin');
+        $cooperative = $this->createCooperative();
+        $superAdmin->cooperatives()->attach($cooperative->getKey());
+
+        $created = $this->service->createUser(
+            $superAdmin,
+            [
+                'first_name' => 'Cooperative',
+                'last_name' => 'Admin',
+                'email' => 'first.coop.admin@example.com',
+                'telephone' => '+212600000031',
+                'cooperative_id' => $cooperative->getKey(),
+            ],
+            'cooperative_admin',
+        );
+
+        self::assertSame($cooperative->getKey(), $created->cooperative_id);
+        self::assertTrue($created->roles()->where('slug', 'cooperative_admin')->exists());
+    }
+
+    public function test_root_can_create_multiple_cooperative_admins_in_same_cooperative(): void
+    {
+        $root = $this->createUserWithRole('super_admin_root');
+        $cooperative = $this->createCooperative();
+
+        foreach (['one', 'two'] as $suffix) {
+            $this->service->createUser(
+                $root,
+                [
+                    'first_name' => 'Cooperative',
+                    'last_name' => 'Admin',
+                    'email' => $suffix.'.coop.admin@example.com',
+                    'telephone' => '+212600000032',
+                    'cooperative_id' => $cooperative->getKey(),
+                ],
+                'cooperative_admin',
+            );
+        }
+
+        self::assertSame(
+            2,
+            User::query()
+                ->where('cooperative_id', $cooperative->getKey())
+                ->whereHas('roles', static fn ($query) => $query->where('slug', 'cooperative_admin'))
+                ->count(),
+        );
+    }
+
+    public function test_ordinary_profile_edits_preserve_active_sessions_and_api_tokens(): void
+    {
+        $superAdmin = $this->createUserWithRole('super_admin');
+        $cooperative = $this->createCooperative();
+        $superAdmin->cooperatives()->attach($cooperative->getKey());
+        $target = $this->createUserWithRole('user', (string) $cooperative->getKey());
+
+        $token = $target->createToken('profile-edit')->accessToken;
+        $session = app(SessionService::class)->create(
+            user: $target,
+            sessionId: 'profile-edit-session',
+            ipAddress: '127.0.0.1',
+            userAgent: 'MAHLINE test',
+            browser: 'Firefox',
+            device: 'Desktop',
+        );
+
+        $this->service->updateUserAccount(
+            $superAdmin,
+            $target,
+            [
+                'first_name' => 'Profile',
+                'last_name' => 'Updated',
+                'email' => $target->email,
+                'telephone' => '+212600000035',
+            ],
+            'user',
+        );
+
+        self::assertNull($token->fresh()->revoked_at);
+        self::assertNull($session->fresh()->revoked_at);
+    }
+
+    public function test_super_admin_can_update_user_profile_without_changing_role_or_cooperative(): void
+    {
+        $superAdmin = $this->createUserWithRole('super_admin');
+        $cooperative = $this->createCooperative();
+        $superAdmin->cooperatives()->attach($cooperative->getKey());
+        $target = $this->createUserWithRole('user', (string) $cooperative->getKey());
+
+        $updated = $this->service->updateUserAccount(
+            $superAdmin,
+            $target,
+            [
+                'first_name' => 'Updated',
+                'last_name' => 'Profile',
+                'email' => $target->email,
+                'telephone' => '+212600000033',
+            ],
+            'user',
+        );
+
+        self::assertSame('Updated', $updated->first_name);
+        self::assertSame($target->cooperative_id, $updated->cooperative_id);
+        self::assertTrue($updated->hasRole('user'));
+    }
+
+    public function test_cooperative_admin_can_update_only_contact_fields_for_user_in_own_cooperative(): void
+    {
+        $cooperative = $this->createCooperative();
+        $admin = $this->createUserWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $target = $this->createUserWithRole('user', (string) $cooperative->getKey());
+        $originalFirstName = $target->first_name;
+        $originalLastName = $target->last_name;
+
+        $updated = $this->service->updateUserAccount(
+            $admin,
+            $target,
+            [
+                'email' => $target->email,
+                'telephone' => '+212600000034',
+            ],
+            'user',
+        );
+
+        self::assertSame($originalFirstName, $updated->first_name);
+        self::assertSame($originalLastName, $updated->last_name);
+        self::assertSame('+212600000034', $updated->telephone);
+        self::assertSame($cooperative->getKey(), $updated->cooperative_id);
+    }
+
+    public function test_cooperative_admin_cannot_change_user_name_fields_through_service(): void
+    {
+        $cooperative = $this->createCooperative();
+        $admin = $this->createUserWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $target = $this->createUserWithRole('user', (string) $cooperative->getKey());
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('The actor supplied profile fields outside their permitted scope.');
+
+        $this->service->updateUserAccount(
+            $admin,
+            $target,
+            [
+                'first_name' => 'Forbidden',
+                'email' => $target->email,
+                'telephone' => $target->telephone,
+            ],
+            'user',
+        );
+    }
+
+    public function test_root_cannot_delete_customer_through_internal_user_management_service(): void
+    {
+        $root = $this->createUserWithRole('super_admin_root');
+        $customer = $this->createUserWithRole('customer');
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('Customer accounts cannot be deleted through internal user management.');
+
+        $this->service->deleteUser($root, $customer);
+    }
+
+    public function test_service_rejects_assignment_to_unverified_super_admin_like_policy(): void
+    {
+        $root = $this->createUserWithRole('super_admin_root');
+        $cooperative = $this->createCooperative();
+        $superAdmin = $this->createUserWithRole('super_admin');
+        $superAdmin->forceFill(['email_verified_at' => null])->save();
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('An inactive user cannot receive or retain a super admin assignment.');
+
+        $this->service->assignSuperAdminToCooperative(
+            $root,
+            $superAdmin,
+            (string) $cooperative->getKey(),
+        );
+    }
+
     public function test_database_rejects_duplicate_super_admin_cooperative_assignment(): void
     {
         $root = $this->createUserWithRole('super_admin_root');
@@ -840,7 +1084,7 @@ final class UserManagementServiceTest extends TestCase
         $this->service->assignSuperAdminToCooperative(
             $root,
             $superAdmin,
-            $cooperative,
+            (string) $cooperative->getKey(),
         );
 
         $this->expectException(QueryException::class);

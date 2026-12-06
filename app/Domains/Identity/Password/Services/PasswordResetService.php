@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Identity\Password\Services;
 
 use App\Core\Foundation\Services\BaseService;
-use App\Domains\Audit\Services\AuditService;
+use App\Domains\Audit\Contracts\AuditWriter;
 use App\Domains\Identity\Authentication\Services\SessionService;
 use App\Domains\Identity\Password\Exceptions\InvalidPasswordResetTokenException;
 use App\Domains\Identity\Password\Notifications\PasswordResetLinkNotification;
@@ -23,19 +23,36 @@ final class PasswordResetService extends BaseService
 
     public function __construct(
         private readonly SessionService $sessionService,
-        private readonly AuditService $audit,
+        private readonly AuditWriter $audit,
         private readonly PasswordHistoryService $passwordHistory,
     ) {}
+
+    public function canRequestReset(User $user, bool $customerOnly = false): bool
+    {
+        if ($user->status->value !== 'active') {
+            return false;
+        }
+
+        $isCustomer = $this->isCustomerAccount($user);
+
+        return $customerOnly ? $isCustomer : ! $isCustomer;
+    }
 
     public function createToken(User $user, bool $customerOnly = false): string
     {
         $token = bin2hex(random_bytes(self::TOKEN_BYTES));
 
-        DB::transaction(function () use ($user, $token): void {
+        DB::transaction(function () use ($user, $token, $customerOnly): void {
             $lockedUser = User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
 
             if ($lockedUser->status->value !== 'active') {
                 throw new InvalidPasswordResetTokenException('This account cannot reset its password.');
+            }
+
+            $isCustomer = $this->isCustomerAccount($lockedUser);
+
+            if (($customerOnly && ! $isCustomer) || (! $customerOnly && $isCustomer)) {
+                throw new InvalidPasswordResetTokenException('This account cannot use this password reset flow.');
             }
 
             DB::table('password_reset_tokens')
@@ -58,14 +75,19 @@ final class PasswordResetService extends BaseService
             '/',
         );
 
-        $resetPath = $customerOnly ? '/customer/password/reset' : '/password/reset';
-        $resetUrl = $resetBaseUrl.$resetPath.'?'.http_build_query([
-            'token' => $token,
-            'email' => $user->email,
-        ]);
+        $resetUrl = $customerOnly
+            ? $resetBaseUrl.route('customer.password.reset', [
+                'locale' => in_array($user->locale, ['fr', 'ar', 'en'], true) ? $user->locale : 'fr',
+                'token' => $token,
+                'email' => $user->email,
+            ], false)
+            : $resetBaseUrl.'/password/reset?'.http_build_query([
+                'token' => $token,
+                'email' => $user->email,
+            ]);
 
         Notification::route('mail', $user->email)->notify(
-            new PasswordResetLinkNotification($resetUrl),
+            new PasswordResetLinkNotification($resetUrl, in_array($user->locale, ['fr', 'ar', 'en'], true) ? $user->locale : 'fr', $customerOnly),
         );
 
         return $token;
@@ -126,16 +148,8 @@ final class PasswordResetService extends BaseService
             if (
                 $user === null
                 || $user->status->value !== 'active'
-                || ($customerOnly && (
-                    ! $user->hasRole('customer')
-                    || $user->hasAnyRole([
-                        'super_admin_root',
-                        'super_admin',
-                        'cooperative_admin',
-                        'user',
-                    ])
-                ))
-                || (! $customerOnly && $user->hasRole('customer'))
+                || ($customerOnly && ! $this->isCustomerAccount($user))
+                || (! $customerOnly && $this->isCustomerAccount($user))
             ) {
                 throw new InvalidPasswordResetTokenException('Invalid password reset token.');
             }
@@ -191,5 +205,19 @@ final class PasswordResetService extends BaseService
                 metadata: ['reason' => 'password_reset_token'],
             ));
         });
+    }
+
+    private function isCustomerAccount(User $user): bool
+    {
+        $roles = $user->roles()
+            ->where('roles.is_active', true)
+            ->pluck('roles.slug')
+            ->all();
+
+        return in_array('customer', $roles, true)
+            && array_intersect(
+                ['super_admin_root', 'super_admin', 'cooperative_admin', 'user'],
+                $roles,
+            ) === [];
     }
 }

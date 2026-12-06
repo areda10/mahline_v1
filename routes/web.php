@@ -6,13 +6,15 @@ use App\Domains\Categories\Http\Controllers\CategoryController;
 use App\Domains\Cooperatives\Http\Controllers\CooperativeController;
 use App\Domains\Dashboard\Http\Controllers\BackOfficeDashboardController;
 use App\Domains\Dashboard\Http\Controllers\UserDashboardController;
+use App\Domains\Delivery\Http\Controllers\DeliveryCarrierManagementController;
+use App\Domains\Delivery\Http\Controllers\DeliveryMissionController;
+use App\Domains\Finance\Http\Controllers\FinanceDocumentController;
 use App\Domains\Identity\Authentication\Http\Controllers\ApiTokenManagementController;
 use App\Domains\Identity\Authentication\Http\Controllers\AuthenticationController;
 use App\Domains\Identity\Authentication\Http\Controllers\AuthenticationLockoutController;
 use App\Domains\Identity\Authentication\Http\Controllers\AuthenticationSessionController;
 use App\Domains\Identity\Authentication\Http\Controllers\DeviceTrustController;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
-use App\Domains\Media\Http\Controllers\MediaController;
 use App\Domains\Identity\Customer\Http\Controllers\CustomerDashboardController;
 use App\Domains\Identity\Customer\Http\Controllers\CustomerProfileController;
 use App\Domains\Identity\Customer\Http\Controllers\CustomerRegistrationController;
@@ -23,15 +25,43 @@ use App\Domains\Identity\SuperAdminRoot\Http\Controllers\CatalogController as Su
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\CatalogProductController as SuperAdminRootCatalogProductController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\CooperativeCategoryController as SuperAdminRootCooperativeCategoryController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\CooperativeController as SuperAdminRootCooperativeController;
+use App\Domains\Identity\SuperAdminRoot\Http\Controllers\CooperativeMarketplacePublicationController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\DashboardController as SuperAdminRootDashboardController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\GlobalCategoryController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\ProductController as SuperAdminRootProductController;
+use App\Domains\Identity\SuperAdminRoot\Http\Controllers\ProductVariantController as SuperAdminRootProductVariantController;
+use App\Domains\Identity\SuperAdminRoot\Http\Controllers\RootOperationsController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\UserApiTokenController;
 use App\Domains\Identity\SuperAdminRoot\Http\Controllers\UserManagementController as SuperAdminRootUserManagementController;
 use App\Domains\Identity\UserManagement\Http\Controllers\SuperAdminCooperativeAssignmentController;
 use App\Domains\Identity\UserManagement\Http\Controllers\UserInvitationController;
 use App\Domains\Identity\UserManagement\Http\Controllers\UserManagementController;
+use App\Domains\Identity\Users\Http\Controllers\LocalePreferenceController;
+use App\Domains\Identity\Users\Http\Controllers\PersonalAddressController;
+use App\Domains\Identity\Users\Http\Controllers\UserProfileController;
+use App\Domains\Inventory\Http\Controllers\InventoryCountController;
+use App\Domains\Inventory\Http\Controllers\InventoryCountWorkspaceController;
+use App\Domains\Inventory\Http\Controllers\InventoryQuarantineController;
+use App\Domains\Inventory\Http\Controllers\InventoryReportController;
+use App\Domains\Inventory\Http\Controllers\InventorySecurityReportController;
+use App\Domains\Inventory\Http\Controllers\InventoryStockController;
+use App\Domains\Inventory\Http\Controllers\InventoryThresholdController;
+use App\Domains\Inventory\Http\Controllers\InventoryWorkspaceController;
+use App\Domains\Media\Http\Controllers\MediaController;
+use App\Domains\Media\Http\Controllers\MediaIncidentController;
+use App\Domains\Notifications\Http\Controllers\NotificationCenterController;
+use App\Domains\Orders\Http\Controllers\CooperativeOrderController;
+use App\Domains\Orders\Http\Controllers\CustomerOrderHistoryController;
+use App\Domains\Orders\Http\Controllers\OrderAvailabilityController;
+use App\Domains\Orders\Http\Controllers\OrderSafetyHoldController;
 use App\Domains\Products\Http\Controllers\ProductController;
+use App\Domains\Products\Http\Controllers\ProductStorefrontController;
+use App\Domains\Products\Http\Controllers\ProductVariantController as BackofficeProductVariantController;
+use App\Domains\Sales\Http\Controllers\SalesCartController;
+use App\Domains\Sales\Http\Controllers\SalesCartPageController;
+use App\Support\Http\Controllers\StorefrontContactController;
+use App\Support\Http\Middleware\SetStorefrontLocale;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -76,39 +106,8 @@ Route::prefix('authentication')
 Route::prefix('customer')
     ->name('customer.')
     ->group(function (): void {
-        Route::middleware('guest')->group(function (): void {
-            Route::get('login', [AuthenticationController::class, 'showCustomerLogin'])
-                ->name('login');
-            Route::post('login', [AuthenticationController::class, 'loginCustomer'])
-                ->middleware('throttle:5,1')
-                ->name('login.store');
-            Route::get('register', [CustomerRegistrationController::class, 'create'])
-                ->name('register');
-            Route::post('register', [CustomerRegistrationController::class, 'store'])
-                ->middleware('throttle:5,1')
-                ->name('register.store');
-
-            Route::get('password/forgot', [PasswordResetController::class, 'showForgotForm'])
-                ->name('password.request');
-            Route::post('password/forgot', [PasswordResetController::class, 'forgot'])
-                ->middleware('throttle:5,1')
-                ->name('password.email');
-            Route::get('password/reset', [PasswordResetController::class, 'showResetForm'])
-                ->name('password.reset');
-            Route::post('password/reset', [PasswordResetController::class, 'reset'])
-                ->middleware('throttle:10,1')
-                ->name('password.update');
-        });
-
-        Route::get('verification/notice', [CustomerRegistrationController::class, 'notice'])
-            ->name('verification.notice');
-        Route::get('verification/verify', [CustomerRegistrationController::class, 'verify'])
-            ->middleware('throttle:10,1')
-            ->name('verification.verify');
-        Route::post('verification/resend', [CustomerRegistrationController::class, 'resend'])
-            ->middleware('throttle:10,1')
-            ->name('verification.resend');
-
+        // Customer access screens are localized; all original security middleware and
+        // throttles are preserved. Private customer workspace routes remain unlocalized.
         Route::get('email/change/verify', [CustomerProfileController::class, 'verifyEmailChange'])
             ->middleware('throttle:10,1')
             ->name('email.change.verify');
@@ -141,6 +140,131 @@ Route::prefix('customer')
                 Route::get('/', [ForcedPasswordChangeController::class, 'edit'])->name('edit');
                 Route::put('/', [ForcedPasswordChangeController::class, 'update'])->name('update');
             });
+    });
+
+Route::permanentRedirect('/contact', '/fr/contact');
+Route::permanentRedirect('/tarifs', '/fr/tarifs');
+Route::permanentRedirect('/a-propos', '/fr/a-propos');
+Route::permanentRedirect('/solution', '/fr/solution');
+Route::permanentRedirect('/fonctionnalites', '/fr/fonctionnalites');
+Route::permanentRedirect('/faq', '/fr/faq');
+Route::permanentRedirect('/partenaires', '/fr/partenaires');
+Route::permanentRedirect('/boutique', '/fr/boutique');
+Route::permanentRedirect('/boutique/produits/{product}', '/fr/boutique/produits/{product}')->whereUlid('product');
+Route::permanentRedirect('/panier', '/fr/panier');
+Route::permanentRedirect('/customer/login', '/fr/customer/login');
+Route::permanentRedirect('/customer/register', '/fr/customer/register');
+Route::permanentRedirect('/customer/password/forgot', '/fr/customer/password/forgot');
+Route::permanentRedirect('/customer/verification/notice', '/fr/customer/verification/notice');
+Route::get('/customer/verification/verify', function (): RedirectResponse {
+    return redirect('/fr/customer/verification/verify?'.http_build_query(request()->query()), 301);
+})->middleware('throttle:10,1');
+Route::get('/customer/password/reset', function (): RedirectResponse {
+    return redirect('/fr/customer/password/reset?'.http_build_query(request()->query()), 301);
+});
+
+Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetStorefrontLocale::class)->group(function (): void {
+    Route::middleware('guest')->prefix('authentication')->name('authentication.localized.')->group(function (): void {
+        Route::get('login', [AuthenticationController::class, 'showLogin'])->name('login');
+    });
+
+    Route::middleware('guest')->prefix('customer')->name('customer.')->group(function (): void {
+        Route::get('login', [AuthenticationController::class, 'showCustomerLogin'])->name('login');
+        Route::post('login', [AuthenticationController::class, 'loginCustomer'])->middleware('throttle:5,1')->name('login.store');
+        Route::get('register', [CustomerRegistrationController::class, 'create'])->name('register');
+        Route::post('register', [CustomerRegistrationController::class, 'store'])->middleware('throttle:5,1')->name('register.store');
+        Route::get('password/forgot', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
+        Route::post('password/forgot', [PasswordResetController::class, 'forgot'])->middleware('throttle:5,1')->name('password.email');
+        Route::get('password/reset', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+        Route::post('password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
+    });
+
+    Route::prefix('customer')->name('customer.')->group(function (): void {
+        Route::get('verification/notice', [CustomerRegistrationController::class, 'notice'])->name('verification.notice');
+        Route::get('verification/verify', [CustomerRegistrationController::class, 'verify'])->middleware('throttle:10,1')->name('verification.verify');
+        Route::post('verification/resend', [CustomerRegistrationController::class, 'resend'])->middleware('throttle:10,1')->name('verification.resend');
+    });
+
+    Route::view('/', 'welcome')->name('storefront.home');
+    Route::get('/contact', [StorefrontContactController::class, 'show'])->name('storefront.contact.show');
+    Route::view('/tarifs', 'storefront.pricing')->name('storefront.pricing');
+    Route::view('/a-propos', 'storefront.institutional', ['page' => 'about'])->name('storefront.about');
+    Route::view('/solution', 'storefront.institutional', ['page' => 'solution'])->name('storefront.solution');
+    Route::view('/fonctionnalites', 'storefront.institutional', ['page' => 'features'])->name('storefront.features');
+    Route::view('/faq', 'storefront.institutional', ['page' => 'faq'])->name('storefront.faq');
+    Route::view('/partenaires', 'storefront.institutional', ['page' => 'partners'])->name('storefront.partners');
+    Route::post('/contact', [StorefrontContactController::class, 'store'])->middleware('throttle:3,10')->name('storefront.contact.store');
+    Route::get('/boutique', [ProductStorefrontController::class, 'index'])->name('storefront.products.index');
+    Route::get('/boutique/produits/{product}', [ProductStorefrontController::class, 'show'])->whereUlid('product')->name('storefront.products.show');
+    Route::get('/panier', [SalesCartPageController::class, 'show'])->name('sales.cart.page');
+
+    Route::prefix('cart')->name('sales.cart.')->group(function (): void {
+        Route::get('/', [SalesCartController::class, 'show'])
+            ->middleware('throttle:120,1')
+            ->name('show');
+        Route::post('/items', [SalesCartController::class, 'addItem'])
+            ->middleware('throttle:60,1')
+            ->name('items.store');
+        Route::post('/items/{itemId}/accept-current', [SalesCartController::class, 'acceptCurrentChanges'])
+            ->whereUlid('itemId')
+            ->middleware('throttle:30,1')
+            ->name('items.accept-current');
+        Route::patch('/items/{itemId}', [SalesCartController::class, 'updateItem'])
+            ->whereUlid('itemId')
+            ->middleware('throttle:60,1')
+            ->name('items.update');
+        Route::delete('/items/{itemId}', [SalesCartController::class, 'removeItem'])
+            ->whereUlid('itemId')
+            ->middleware('throttle:60,1')
+            ->name('items.destroy');
+        Route::delete('/', [SalesCartController::class, 'clear'])
+            ->middleware('throttle:20,1')
+            ->name('clear');
+
+        Route::middleware([
+            'auth',
+            EnsureActiveAuthenticationSession::class,
+            'role:customer',
+            EnsureCustomerAccount::class,
+        ])->group(function (): void {
+            Route::get('/checkout', [SalesCartController::class, 'checkoutPage'])
+                ->name('checkout.page');
+            Route::post('/checkout/direct', [SalesCartController::class, 'startDirectCheckout'])
+                ->middleware('throttle:20,1')
+                ->name('checkout.direct.start');
+            Route::get('/checkout/direct/{cartId}', [SalesCartController::class, 'directCheckoutPage'])
+                ->whereUlid('cartId')
+                ->name('checkout.direct');
+            Route::get('/checkout/preview', [SalesCartController::class, 'checkoutPreview'])
+                ->middleware('throttle:30,1')
+                ->name('checkout.preview');
+            Route::post('/checkout/confirm', [SalesCartController::class, 'checkoutConfirm'])
+                ->middleware('throttle:10,1')
+                ->name('checkout.confirm');
+        });
+    });
+});
+
+Route::middleware([
+    'auth',
+    EnsureActiveAuthenticationSession::class,
+    'role:super_admin_root,super_admin,cooperative_admin,user,customer',
+])->prefix('orders')->name('orders.')->group(function (): void {
+    Route::get('{orderId}/availability', [OrderAvailabilityController::class, 'show'])
+        ->whereUlid('orderId')
+        ->name('availability.show');
+});
+
+Route::prefix('notifications')
+    ->name('notifications.')
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root,super_admin,cooperative_admin,user,customer,delivery_carrier'])
+    ->group(function (): void {
+        Route::get('/', [NotificationCenterController::class, 'index'])->name('index');
+        Route::get('/{notificationId}/open', [NotificationCenterController::class, 'open'])
+            ->whereUuid('notificationId')->name('open');
+        Route::post('/read-all', [NotificationCenterController::class, 'markAllRead'])->name('read-all');
+        Route::post('/{notificationId}/read', [NotificationCenterController::class, 'markRead'])
+            ->whereUuid('notificationId')->name('read');
     });
 
 /*
@@ -178,14 +302,14 @@ Route::prefix('password')
 
 Route::prefix('password/change-required')
     ->name('password.force-change.')
-    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root,super_admin,cooperative_admin,user'])
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root,super_admin,cooperative_admin,user,delivery_carrier'])
     ->group(function (): void {
         Route::get('/', [ForcedPasswordChangeController::class, 'edit'])->name('edit');
         Route::put('/', [ForcedPasswordChangeController::class, 'update'])->name('update');
     });
 
 Route::get('/security/password', [ForcedPasswordChangeController::class, 'edit'])
-    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root,super_admin,cooperative_admin,user'])
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root,super_admin,cooperative_admin,user,delivery_carrier'])
     ->name('security.password.edit');
 
 /*
@@ -196,7 +320,7 @@ Route::get('/security/password', [ForcedPasswordChangeController::class, 'edit']
 
 Route::get('/', function () {
     if (! auth()->check()) {
-        return view('welcome');
+        return redirect()->route('storefront.home', ['locale' => 'fr']);
     }
 
     $user = auth()->user();
@@ -209,6 +333,10 @@ Route::get('/', function () {
 
     if ($user->must_change_password) {
         return redirect()->route('password.force-change.edit');
+    }
+
+    if ($user->hasRole('delivery_carrier')) {
+        return redirect()->route('delivery.missions.index');
     }
 
     if ($user->hasRole('super_admin_root')) {
@@ -226,11 +354,26 @@ Route::get('/', function () {
     abort(403);
 });
 
-Route::get('/user/dashboard', UserDashboardController::class)
+Route::get('/user/dashboard', [UserDashboardController::class, '__invoke'])
     ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:user'])
     ->name('user.dashboard');
 
-Route::get('/customer/dashboard', CustomerDashboardController::class)
+Route::prefix('customer/orders')
+    ->name('customer.orders.')
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:customer', EnsureCustomerAccount::class])
+    ->group(function (): void {
+        Route::get('/', [CustomerOrderHistoryController::class, 'index'])->name('index');
+        Route::get('/{orderId}', [CustomerOrderHistoryController::class, 'show'])
+            ->whereUlid('orderId')
+            ->name('show');
+        Route::post('/{orderId}/cooperatives/{cooperativeOrderId}/cancel', [CustomerOrderHistoryController::class, 'cancelSuborder'])
+            ->whereUlid('orderId')
+            ->whereUlid('cooperativeOrderId')
+            ->middleware('throttle:10,1')
+            ->name('cooperative-orders.cancel');
+    });
+
+Route::get('/customer/dashboard', [CustomerDashboardController::class, '__invoke'])
     ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:customer', EnsureCustomerAccount::class])
     ->name('customer.dashboard');
 
@@ -239,11 +382,26 @@ Route::prefix('customer/profile')
     ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:customer', EnsureCustomerAccount::class])
     ->group(function (): void {
         Route::get('/', [CustomerProfileController::class, 'edit'])->name('edit');
+        Route::patch('locale', [CustomerProfileController::class, 'updateLocale'])->name('locale.update');
         Route::put('/', [CustomerProfileController::class, 'update'])->name('update');
+        Route::post('photo', [CustomerProfileController::class, 'uploadProfileImage'])
+            ->middleware('throttle:10,1')
+            ->name('photo.store');
+        Route::delete('photo', [CustomerProfileController::class, 'deleteProfileImage'])
+            ->middleware('throttle:10,1')
+            ->name('photo.destroy');
+        Route::post('addresses', [CustomerProfileController::class, 'storeAddress'])->name('addresses.store');
+        Route::patch('addresses/{address}', [CustomerProfileController::class, 'updateAddress'])->name('addresses.update');
+        Route::patch('addresses/{address}/primary', [CustomerProfileController::class, 'setPrimaryAddress'])->name('addresses.primary');
+        Route::delete('addresses/{address}', [CustomerProfileController::class, 'deleteAddress'])->name('addresses.destroy');
         Route::post('email', [CustomerProfileController::class, 'requestEmailChange'])
             ->middleware('throttle:5,1')
             ->name('email.change');
     });
+
+Route::post('/customer/security/sessions/extend', [AuthenticationSessionController::class, 'extend'])
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:customer', EnsureCustomerAccount::class])
+    ->name('customer.security.sessions.extend');
 
 Route::get('/user/invitation/accept', [UserInvitationController::class, 'show'])
     ->middleware('throttle:10,1')
@@ -257,8 +415,26 @@ Route::prefix('root/back-office')
     ->name('root.backoffice.')
     ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root'])
     ->group(function (): void {
-        Route::get('dashboard', SuperAdminRootDashboardController::class)
+        Route::get('dashboard', [SuperAdminRootDashboardController::class, '__invoke'])
             ->name('dashboard');
+
+        Route::get('dashboard/orders', [SuperAdminRootDashboardController::class, 'orders'])
+            ->name('dashboard.orders');
+        Route::get('delivery-missions', [RootOperationsController::class, 'deliveryMissions'])->name('delivery-missions.index');
+
+        Route::get('cooperative-publications', [CooperativeMarketplacePublicationController::class, 'index'])
+            ->name('cooperative-publications.index');
+        Route::patch('cooperative-publications/{cooperative}/publish', [CooperativeMarketplacePublicationController::class, 'publish'])
+            ->whereUlid('cooperative')
+            ->name('cooperative-publications.publish');
+        Route::patch('cooperative-publications/{cooperative}/unpublish', [CooperativeMarketplacePublicationController::class, 'unpublish'])
+            ->whereUlid('cooperative')
+            ->name('cooperative-publications.unpublish');
+        Route::get('cod-receipts', [RootOperationsController::class, 'codReceipts'])->name('cod-receipts.index');
+
+        Route::get('profile/address', [PersonalAddressController::class, 'edit'])->name('profile.address.edit');
+        Route::put('profile/address', [PersonalAddressController::class, 'update'])->name('profile.address.update');
+        Route::put('users/{user}/address', [PersonalAddressController::class, 'updateUser'])->name('users.address.update');
 
         Route::get('security/authentication-lockouts', [AuthenticationLockoutController::class, 'index'])
             ->name('security.authentication-lockouts.index');
@@ -298,6 +474,8 @@ Route::prefix('root/back-office')
         Route::delete('users/{user}/sessions/{session}', [AuthenticationSessionController::class, 'revokeForUser'])
             ->name('users.sessions.destroy');
 
+        Route::post('users/{user}/api-tokens', [UserApiTokenController::class, 'storeForUser'])
+            ->name('users.api-tokens.store');
         Route::delete('users/{user}/api-tokens', [UserApiTokenController::class, 'destroyAllFromBackOffice'])
             ->name('users.api-tokens.destroy-all');
         Route::delete('users/{user}/api-tokens/{token}', [UserApiTokenController::class, 'destroyFromBackOffice'])
@@ -333,6 +511,8 @@ Route::prefix('root/back-office')
             ->name('users.restore-deleted');
         Route::post('users/{user}/resend-invitation', [SuperAdminRootUserManagementController::class, 'resendInvitation'])
             ->name('users.resend-invitation');
+        Route::post('users/{user}/send-password-reset', [SuperAdminRootUserManagementController::class, 'sendPasswordReset'])
+            ->name('users.send-password-reset');
 
         Route::get('users/{superAdmin}/cooperatives', [SuperAdminCooperativeAssignmentController::class, 'index'])
             ->name('users.cooperatives.index');
@@ -347,6 +527,8 @@ Route::prefix('root/back-office')
 
         Route::delete('cooperatives/{cooperative}', [SuperAdminRootCooperativeController::class, 'destroy'])
             ->name('cooperatives.destroy');
+        Route::patch('cooperatives/{cooperative}/restore-deleted', [SuperAdminRootCooperativeController::class, 'restoreDeleted'])
+            ->name('cooperatives.restore-deleted');
 
         foreach (['activate', 'deactivate', 'suspend', 'archive'] as $action) {
             Route::patch(
@@ -372,6 +554,9 @@ Route::prefix('root/back-office')
                     ->except(['destroy'])
                     ->names('catalogs');
 
+                Route::get('catalogs/{catalog}/pdf', [SuperAdminRootCatalogController::class, 'downloadPdf'])
+                    ->name('catalogs.pdf');
+
                 Route::delete(
                     'catalogs/{catalog}',
                     [SuperAdminRootCatalogController::class, 'destroy'],
@@ -396,11 +581,51 @@ Route::prefix('root/back-office')
                     'products/{product}/reactivate',
                     [SuperAdminRootProductController::class, 'reactivate'],
                 )->name('products.reactivate');
+
+                Route::patch(
+                    'products/{product}/restore',
+                    [SuperAdminRootProductController::class, 'restore'],
+                )->name('products.restore');
+
+                Route::prefix('products/{product}/variants')
+                    ->name('products.variants.')
+                    ->group(function (): void {
+                        Route::get('create', [SuperAdminRootProductVariantController::class, 'create'])
+                            ->whereUlid('product')->name('create');
+                        Route::post('/', [SuperAdminRootProductVariantController::class, 'store'])
+                            ->whereUlid('product')->name('store');
+                        Route::get('{variant}/edit', [SuperAdminRootProductVariantController::class, 'edit'])
+                            ->whereUlid('product')->whereUlid('variant')->name('edit');
+                        Route::put('{variant}', [SuperAdminRootProductVariantController::class, 'update'])
+                            ->whereUlid('product')->whereUlid('variant')->name('update');
+                        Route::patch('{variant}/activate', [SuperAdminRootProductVariantController::class, 'activate'])
+                            ->whereUlid('product')->whereUlid('variant')->name('activate');
+                        Route::patch('{variant}/deactivate', [SuperAdminRootProductVariantController::class, 'deactivate'])
+                            ->whereUlid('product')->whereUlid('variant')->name('deactivate');
+                        Route::patch('{variant}/restore', [SuperAdminRootProductVariantController::class, 'restore'])
+                            ->whereUlid('product')->whereUlid('variant')->name('restore');
+                        Route::delete('{variant}', [SuperAdminRootProductVariantController::class, 'destroy'])
+                            ->whereUlid('product')->whereUlid('variant')->name('destroy');
+                    });
             });
 
         Route::resource('categories', GlobalCategoryController::class)
             ->except(['show'])
             ->names('categories');
+    });
+
+Route::prefix('back-office/profile')
+    ->name('backoffice.profile.')
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin,cooperative_admin,user'])
+    ->group(function (): void {
+        Route::get('/', [UserProfileController::class, 'edit'])->name('edit');
+        Route::put('/', [UserProfileController::class, 'update'])->name('update');
+        Route::post('/photo', [UserProfileController::class, 'storePhoto'])
+            ->middleware('throttle:10,1')
+            ->name('photo.store');
+        Route::delete('/photo', [UserProfileController::class, 'deletePhoto'])
+            ->middleware('throttle:10,1')
+            ->name('photo.destroy');
     });
 
 /*
@@ -417,6 +642,10 @@ Route::prefix('back-office')
     ->name('backoffice.')
     ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin,cooperative_admin,user'])
     ->group(function (): void {
+        Route::get('profile/address', [PersonalAddressController::class, 'edit'])->name('profile.address.edit');
+        Route::put('profile/address', [PersonalAddressController::class, 'update'])->name('profile.address.update');
+        Route::put('users/{user}/address', [PersonalAddressController::class, 'updateUser'])->name('users.address.update');
+
         Route::get('security/sessions', [AuthenticationSessionController::class, 'index'])
             ->name('security.sessions.index');
         Route::post('security/sessions/extend', [AuthenticationSessionController::class, 'extend'])
@@ -442,6 +671,16 @@ Route::prefix('back-office')
             ->name('security.api-tokens.destroy-all');
         Route::delete('security/api-tokens/{token}', [ApiTokenManagementController::class, 'destroy'])
             ->name('security.api-tokens.destroy');
+
+        // Cooperative staff may consult their own product catalogue; mutations
+        // remain in the administrator-only route group below and are policy-guarded.
+        Route::get('cooperatives/{cooperative}/products', [ProductController::class, 'index'])
+            ->whereUlid('cooperative')
+            ->name('products.index');
+        Route::get('cooperatives/{cooperative}/products/{product}', [ProductController::class, 'show'])
+            ->whereUlid('cooperative')
+            ->whereUlid('product')
+            ->name('products.show');
     });
 
 Route::prefix('back-office')
@@ -449,7 +688,7 @@ Route::prefix('back-office')
     ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin,cooperative_admin'])
     ->group(function (): void {
 
-        Route::get('dashboard', BackOfficeDashboardController::class)
+        Route::get('dashboard', [BackOfficeDashboardController::class, '__invoke'])
             ->name('dashboard');
 
         Route::get('users', [UserManagementController::class, 'index'])
@@ -460,6 +699,12 @@ Route::prefix('back-office')
 
         Route::post('users', [UserManagementController::class, 'store'])
             ->name('users.store');
+
+        Route::get('users/{user}/edit', [UserManagementController::class, 'edit'])
+            ->name('users.edit');
+
+        Route::put('users/{user}', [UserManagementController::class, 'update'])
+            ->name('users.update');
 
         Route::get('users/{user}', [UserManagementController::class, 'show'])
             ->name('users.show');
@@ -487,6 +732,8 @@ Route::prefix('back-office')
 
         Route::post('users/{user}/resend-invitation', [UserManagementController::class, 'resendInvitation'])
             ->name('users.resend-invitation');
+        Route::post('users/{user}/send-password-reset', [UserManagementController::class, 'sendPasswordReset'])
+            ->name('users.send-password-reset');
 
         Route::prefix('super-admins/{superAdmin}')
             ->name('super-admins.')
@@ -529,6 +776,9 @@ Route::prefix('back-office')
                     ->except(['destroy'])
                     ->names('catalogs');
 
+                Route::get('catalogs/{catalog}/pdf', [CatalogController::class, 'downloadPdf'])
+                    ->name('catalogs.pdf');
+
                 Route::delete(
                     'catalogs/{catalog}',
                     [CatalogController::class, 'destroy'],
@@ -552,12 +802,31 @@ Route::prefix('back-office')
 
                 // Produits
                 Route::resource('products', ProductController::class)
+                    ->except(['index', 'show'])
                     ->names('products');
 
                 Route::patch(
                     'products/{product}/reactivate',
                     [ProductController::class, 'reactivate'],
                 )->name('products.reactivate');
+
+                Route::patch(
+                    'products/{product}/restore',
+                    [ProductController::class, 'restore'],
+                )->name('products.restore');
+
+                Route::prefix('products/{product}/variants')
+                    ->name('products.variants.')
+                    ->group(function (): void {
+                        Route::get('create', [BackofficeProductVariantController::class, 'create'])->whereUlid('product')->name('create');
+                        Route::post('/', [BackofficeProductVariantController::class, 'store'])->whereUlid('product')->name('store');
+                        Route::get('{variant}/edit', [BackofficeProductVariantController::class, 'edit'])->whereUlid('product')->whereUlid('variant')->name('edit');
+                        Route::put('{variant}', [BackofficeProductVariantController::class, 'update'])->whereUlid('product')->whereUlid('variant')->name('update');
+                        Route::patch('{variant}/activate', [BackofficeProductVariantController::class, 'activate'])->whereUlid('product')->whereUlid('variant')->name('activate');
+                        Route::patch('{variant}/deactivate', [BackofficeProductVariantController::class, 'deactivate'])->whereUlid('product')->whereUlid('variant')->name('deactivate');
+                        Route::delete('{variant}', [BackofficeProductVariantController::class, 'destroy'])->whereUlid('product')->whereUlid('variant')->name('destroy');
+                        Route::patch('{variant}/restore', [BackofficeProductVariantController::class, 'restore'])->whereUlid('product')->whereUlid('variant')->name('restore');
+                    });
             });
     });
 
@@ -572,6 +841,101 @@ Route::prefix('back-office')
 //     ]);
 // });
 
+Route::prefix('root/back-office/orders/cooperative')
+    ->name('root.backoffice.orders.cooperative.')
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root'])
+    ->group(function (): void {
+        Route::get('/', [CooperativeOrderController::class, 'index'])->name('index');
+        Route::get('/{cooperativeOrderId}', [CooperativeOrderController::class, 'show'])->whereUlid('cooperativeOrderId')->name('show');
+        Route::post('/{cooperativeOrderId}/administrative-decision', [CooperativeOrderController::class, 'administrativeDecision'])->whereUlid('cooperativeOrderId')->name('administrative-decision');
+        Route::post('/{cooperativeOrderId}/extend-deadline', [CooperativeOrderController::class, 'extendDeadline'])->whereUlid('cooperativeOrderId')->name('extend-deadline');
+        Route::patch('/{cooperativeOrderId}/order-status', [CooperativeOrderController::class, 'rootUpdateOrderStatus'])->whereUlid('cooperativeOrderId')->name('order-status');
+        Route::patch('/{cooperativeOrderId}/suborder-status', [CooperativeOrderController::class, 'rootUpdateSuborderStatus'])->whereUlid('cooperativeOrderId')->name('suborder-status');
+    });
+
+Route::prefix('back-office/orders/cooperative')
+    ->name('backoffice.orders.cooperative.')
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin,cooperative_admin,user'])
+    ->group(function (): void {
+        Route::get('/', [CooperativeOrderController::class, 'index'])->name('index');
+        Route::get('/{cooperativeOrderId}', [CooperativeOrderController::class, 'show'])->whereUlid('cooperativeOrderId')->name('show');
+        Route::post('/{cooperativeOrderId}/start-preparation', [CooperativeOrderController::class, 'startPreparation'])->whereUlid('cooperativeOrderId')->name('start-preparation');
+        Route::post('/{cooperativeOrderId}/ready-for-shipment', [CooperativeOrderController::class, 'markReadyForShipment'])->whereUlid('cooperativeOrderId')->name('ready-for-shipment');
+    });
+
+Route::prefix('back-office/orders/cooperative')
+    ->name('backoffice.orders.cooperative.')
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:cooperative_admin'])
+    ->group(function (): void {
+        Route::post('/{cooperativeOrderId}/confirm', [CooperativeOrderController::class, 'confirm'])->whereUlid('cooperativeOrderId')->name('confirm');
+        Route::post('/{cooperativeOrderId}/refuse', [CooperativeOrderController::class, 'refuse'])->whereUlid('cooperativeOrderId')->name('refuse');
+    });
+
+Route::prefix('back-office/orders/cooperative')
+    ->name('backoffice.orders.cooperative.')
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin'])
+    ->group(function (): void {
+        Route::post('/{cooperativeOrderId}/administrative-decision', [CooperativeOrderController::class, 'administrativeDecision'])->whereUlid('cooperativeOrderId')->name('administrative-decision');
+        Route::post('/{cooperativeOrderId}/extend-deadline', [CooperativeOrderController::class, 'extendDeadline'])->whereUlid('cooperativeOrderId')->name('extend-deadline');
+    });
+
+Route::post('/orders/safety-holds/{holdId}/resolve', [OrderSafetyHoldController::class, 'resolve'])
+    ->middleware([
+        'auth',
+        EnsureActiveAuthenticationSession::class,
+        'role:super_admin_root,super_admin,cooperative_admin',
+    ])
+    ->whereUlid('holdId')
+    ->name('orders.safety-holds.resolve');
+
+/*
+|--------------------------------------------------------------------------
+| Inventory PDF reports
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/cooperatives/{cooperativeId}/inventory/report.pdf', [InventoryReportController::class, '__invoke'])
+    ->middleware([
+        'auth',
+        EnsureActiveAuthenticationSession::class,
+        'role:super_admin_root,super_admin,cooperative_admin,user',
+    ])
+    ->whereUlid('cooperativeId')
+    ->name('inventory.reports.pdf');
+
+Route::get('/inventory/security-reports', [InventorySecurityReportController::class, 'index'])
+    ->middleware([
+        'auth',
+        EnsureActiveAuthenticationSession::class,
+        'role:super_admin_root,super_admin,cooperative_admin,user',
+    ])
+    ->name('inventory.security-reports.index');
+
+Route::prefix('cooperatives/{cooperativeId}/inventory/security-reports')
+    ->name('inventory.security-reports.')
+    ->middleware([
+        'auth',
+        EnsureActiveAuthenticationSession::class,
+        'role:super_admin_root,super_admin,cooperative_admin,user',
+    ])
+    ->where(['cooperativeId' => '[0-9A-HJKMNP-TV-Z]{26}'])
+    ->group(function (): void {
+        Route::post('/', [InventorySecurityReportController::class, 'store'])->name('store');
+    });
+
+Route::prefix('inventory/security-reports/{reportId}')
+    ->name('inventory.security-reports.')
+    ->middleware([
+        'auth',
+        EnsureActiveAuthenticationSession::class,
+        'role:super_admin_root,super_admin,cooperative_admin,user',
+    ])
+    ->where(['reportId' => '[0-9A-HJKMNP-TV-Z]{26}'])
+    ->group(function (): void {
+        Route::get('/', [InventorySecurityReportController::class, 'show'])->name('show');
+        Route::patch('/close', [InventorySecurityReportController::class, 'close'])->name('close');
+        Route::patch('/reopen', [InventorySecurityReportController::class, 'reopen'])->name('reopen');
+    });
 
 /*
 |--------------------------------------------------------------------------
@@ -583,14 +947,38 @@ Route::prefix('back-office')
 // their physical storage location. Private media requires an authenticated
 // owner/administrator and is authorized by MediaPolicy.
 Route::get('/media/{media}', [MediaController::class, 'show'])
+    ->middleware(['media.enumeration', 'throttle:media-public'])
     ->whereUlid('media')
     ->name('media.show');
+
+Route::get('/media/{media}/{variant}', [MediaController::class, 'show'])
+    ->middleware(['media.enumeration', 'throttle:media-public'])
+    ->whereUlid('media')
+    ->whereIn('variant', ['original', 'thumbnail', 'small', 'medium', 'large'])
+    ->name('media.variant');
 
 Route::middleware(['auth', EnsureActiveAuthenticationSession::class])
     ->prefix('media')
     ->name('media.')
     ->group(function (): void {
+        Route::prefix('incidents')
+            ->name('incidents.')
+            ->middleware(['media.root-audit', 'role:super_admin_root'])
+            ->group(function (): void {
+                Route::get('/', [MediaIncidentController::class, 'index'])->name('index');
+                Route::post('/', [MediaIncidentController::class, 'store'])->name('store');
+                Route::get('/export', [MediaIncidentController::class, 'export'])->name('export');
+                Route::get('/{incident}', [MediaIncidentController::class, 'show'])
+                    ->whereUlid('incident')->name('show');
+                Route::patch('/{incident}/status', [MediaIncidentController::class, 'transition'])
+                    ->whereUlid('incident')->name('status');
+                Route::post('/{incident}/reopen', [MediaIncidentController::class, 'reopen'])
+                    ->whereUlid('incident')->name('reopen');
+                Route::post('/{incident}/attachments', [MediaIncidentController::class, 'attach'])
+                    ->whereUlid('incident')->name('attachments.store');
+            });
         Route::get('{media}/private', [MediaController::class, 'showPrivate'])
+            ->middleware('throttle:media-public')
             ->whereUlid('media')
             ->name('private');
         Route::post('/', [MediaController::class, 'store'])
@@ -602,7 +990,147 @@ Route::middleware(['auth', EnsureActiveAuthenticationSession::class])
         Route::patch('{media}/order', [MediaController::class, 'reorder'])
             ->whereUlid('media')
             ->name('reorder');
+        Route::get('owners/{ownerType}/{ownerId}/history', [MediaController::class, 'ownerHistory'])
+            ->whereIn('ownerType', ['product', 'cooperative', 'user', 'incident'])
+            ->whereUlid('ownerId')
+            ->middleware(['media.root-audit', 'role:super_admin_root'])
+            ->name('owners.history');
+        Route::get('{media}/replacements', [MediaController::class, 'replacementHistory'])
+            ->whereUlid('media')
+            ->name('replacements');
+        Route::post('{media}/restore', [MediaController::class, 'restore'])
+            ->whereUlid('media')
+            ->name('restore');
         Route::delete('{media}', [MediaController::class, 'destroy'])
             ->whereUlid('media')
             ->name('destroy');
     });
+
+Route::middleware([
+    'auth',
+    EnsureActiveAuthenticationSession::class,
+    'role:super_admin_root,super_admin,cooperative_admin,user',
+])->prefix('backoffice/inventory')->name('backoffice.inventory.')->group(function (): void {
+    Route::get('/', [InventoryWorkspaceController::class, '__invoke'])->name('index');
+    Route::get('/stocks', [InventoryStockController::class, 'index'])
+        ->name('stocks.index.all');
+    Route::get('/cooperatives/{cooperativeId}/stocks', [InventoryStockController::class, 'index'])
+        ->whereUlid('cooperativeId')
+        ->name('stocks.index');
+    Route::get('/stocks/{stockId}', [InventoryStockController::class, 'show'])
+        ->whereUlid('stockId')
+        ->name('stocks.show');
+    Route::post('/cooperatives/{cooperativeId}/stocks/initialize', [InventoryStockController::class, 'initialize'])
+        ->whereUlid('cooperativeId')
+        ->name('stocks.initialize');
+    Route::post('/cooperatives/{cooperativeId}/stocks/receive', [InventoryStockController::class, 'receive'])
+        ->whereUlid('cooperativeId')
+        ->name('stocks.receive');
+    Route::post('/cooperatives/{cooperativeId}/stocks/adjust', [InventoryStockController::class, 'adjust'])
+        ->whereUlid('cooperativeId')
+        ->name('stocks.adjust');
+
+    Route::post('/stocks/{stockId}/threshold', [InventoryThresholdController::class, 'update'])
+        ->whereUlid('stockId')
+        ->name('stocks.threshold.update');
+
+    Route::get('/count-sessions/{sessionId}', [InventoryCountController::class, 'show'])
+        ->whereUlid('sessionId')
+        ->name('count-sessions.show');
+    Route::get('/count-sessions/{sessionId}/workspace', [InventoryCountWorkspaceController::class, '__invoke'])
+        ->whereUlid('sessionId')
+        ->name('count-sessions.workspace');
+    Route::get('/cooperatives/{cooperativeId}/count-sessions', [InventoryCountController::class, 'index'])
+        ->whereUlid('cooperativeId')
+        ->name('count-sessions.index');
+    Route::post('/cooperatives/{cooperativeId}/count-sessions', [InventoryCountController::class, 'create'])
+        ->whereUlid('cooperativeId')
+        ->name('count-sessions.create');
+    Route::post('/count-sessions/{sessionId}/items/{itemId}/count', [InventoryCountController::class, 'record'])
+        ->whereUlid('sessionId')
+        ->whereUlid('itemId')
+        ->name('count-sessions.items.count');
+    Route::post('/count-sessions/{sessionId}/validate', [InventoryCountController::class, 'validateSession'])
+        ->whereUlid('sessionId')
+        ->name('count-sessions.validate');
+    Route::post('/count-sessions/{sessionId}/cancel', [InventoryCountController::class, 'cancel'])
+        ->whereUlid('sessionId')
+        ->name('count-sessions.cancel');
+
+    Route::get('/cooperatives/{cooperativeId}/quarantines', [InventoryQuarantineController::class, 'index'])
+        ->whereUlid('cooperativeId')
+        ->name('quarantines.index');
+    Route::post('/cooperatives/{cooperativeId}/quarantines/receive', [InventoryQuarantineController::class, 'receive'])
+        ->whereUlid('cooperativeId')
+        ->name('quarantines.receive');
+    Route::post('/quarantines/{quarantineId}/inspect', [InventoryQuarantineController::class, 'inspect'])
+        ->whereUlid('quarantineId')
+        ->name('quarantines.inspect');
+    Route::post('/quarantines/{quarantineId}/authorize-sale', [InventoryQuarantineController::class, 'authorizeSale'])
+        ->whereUlid('quarantineId')
+        ->name('quarantines.authorize-sale');
+    Route::post('/quarantine-authorizations/{authorizationId}/revoke', [InventoryQuarantineController::class, 'revokeSale'])
+        ->whereUlid('authorizationId')
+        ->name('quarantine-authorizations.revoke');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Delivery carrier workspace and root configuration
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:delivery_carrier'])
+    ->prefix('delivery')
+    ->name('delivery.')
+    ->group(function (): void {
+        Route::post('/security/sessions/extend', [AuthenticationSessionController::class, 'extend'])
+            ->name('security.sessions.extend');
+        Route::get('/missions', [DeliveryMissionController::class, 'index'])->name('missions.index');
+        Route::get('/missions/{missionId}', [DeliveryMissionController::class, 'show'])->whereUlid('missionId')->name('missions.show');
+        Route::post('/missions/{missionId}/picking', [DeliveryMissionController::class, 'picking'])
+            ->whereUlid('missionId')->middleware('throttle:20,1')->name('missions.picking');
+        Route::post('/missions/{missionId}/delivered', [DeliveryMissionController::class, 'delivered'])
+            ->whereUlid('missionId')->middleware('throttle:20,1')->name('missions.delivered');
+    });
+
+Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin_root'])
+    ->prefix('root/back-office')
+    ->name('root.backoffice.')
+    ->group(function (): void {
+        Route::get('/delivery-carrier', [DeliveryCarrierManagementController::class, 'create'])
+            ->name('delivery-carrier.create');
+        Route::post('/delivery-carrier', [DeliveryCarrierManagementController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('delivery-carrier.store');
+    });
+
+Route::patch('/preferences/locale', [LocalePreferenceController::class, 'update'])
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class])
+    ->name('preferences.locale.update');
+
+/*
+|--------------------------------------------------------------------------
+| Finance documents
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:customer', EnsureCustomerAccount::class])
+    ->prefix('customer/finance')
+    ->name('customer.finance.')
+    ->group(function (): void {
+        Route::get('/invoices', [FinanceDocumentController::class, 'invoices'])->name('invoices.index');
+        Route::get('/invoices/{invoiceId}', [FinanceDocumentController::class, 'invoice'])->whereUlid('invoiceId')->name('invoices.show');
+        Route::get('/invoices/{invoiceId}/pdf', [FinanceDocumentController::class, 'invoicePdf'])->whereUlid('invoiceId')->name('invoices.pdf');
+        Route::get('/receipts', [FinanceDocumentController::class, 'receipts'])->name('receipts.index');
+        Route::get('/receipts/{receiptId}', [FinanceDocumentController::class, 'receipt'])->whereUlid('receiptId')->name('receipts.show');
+    });
+
+Route::middleware([
+    'auth',
+    EnsureActiveAuthenticationSession::class,
+    'role:super_admin_root,super_admin,cooperative_admin',
+    'can:finance.invoices.view',
+])->prefix('backoffice/finance')->name('backoffice.finance.')->group(function (): void {
+    Route::get('/invoices', [FinanceDocumentController::class, 'invoices'])->name('invoices.index');
+    Route::get('/invoices/{invoiceId}', [FinanceDocumentController::class, 'invoice'])->whereUlid('invoiceId')->name('invoices.show');
+    Route::get('/invoices/{invoiceId}/pdf', [FinanceDocumentController::class, 'invoicePdf'])->whereUlid('invoiceId')->name('invoices.pdf');
+});

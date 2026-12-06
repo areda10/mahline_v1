@@ -7,7 +7,6 @@ namespace App\Domains\Identity\UserManagement\Http\Controllers;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\UserManagement\Contracts\SuperAdminCooperativeAssignmentService;
 use App\Domains\Identity\Users\Models\User;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,10 +38,7 @@ final class SuperAdminCooperativeAssignmentController
         $availableCooperatives = $this->isSuperAdminRoot(request()->user())
             ? Cooperative::query()
                 ->with('address.country')
-                ->whereDoesntHave(
-                    'superAdmins',
-                    static fn (Builder $query) => $query->whereKey($superAdmin->getKey()),
-                )
+                ->whereDoesntHave('superAdmins')
                 ->orderBy('name')
                 ->paginate(15, ['*'], 'available_page')
             : new LengthAwarePaginator(
@@ -72,13 +68,13 @@ final class SuperAdminCooperativeAssignmentController
         User $superAdmin,
         Cooperative $cooperative,
     ): RedirectResponse {
-        Gate::authorize('assignCooperative', [$superAdmin, $cooperative]);
+        Gate::authorize('assignCooperative', [$superAdmin, (string) $cooperative->getKey()]);
 
         try {
             $this->userManagementService->assignSuperAdminToCooperative(
                 $request->user(),
                 $superAdmin,
-                $cooperative,
+                (string) $cooperative->getKey(),
             );
         } catch (\DomainException) {
             return redirect()
@@ -102,13 +98,13 @@ final class SuperAdminCooperativeAssignmentController
         User $superAdmin,
         Cooperative $cooperative,
     ): RedirectResponse {
-        Gate::authorize('unassignCooperative', [$superAdmin, $cooperative]);
+        Gate::authorize('unassignCooperative', [$superAdmin, (string) $cooperative->getKey()]);
 
         try {
             $this->userManagementService->removeSuperAdminFromCooperative(
                 $request->user(),
                 $superAdmin,
-                $cooperative,
+                (string) $cooperative->getKey(),
             );
         } catch (\DomainException) {
             return redirect()

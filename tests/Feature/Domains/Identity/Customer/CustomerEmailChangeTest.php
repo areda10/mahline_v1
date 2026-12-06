@@ -93,7 +93,7 @@ final class CustomerEmailChangeTest extends TestCase
         ]);
 
         $this->get(route('customer.email.change.verify', ['token' => $firstToken]))
-            ->assertRedirect(route('customer.login'));
+            ->assertRedirect(route('customer.login', ['locale' => 'fr']));
 
         $this->assertSame('client@example.com', $customer->fresh()->email);
     }
@@ -114,7 +114,7 @@ final class CustomerEmailChangeTest extends TestCase
         $this->travel(31)->minutes();
 
         $this->get(route('customer.email.change.verify', ['token' => $token]))
-            ->assertRedirect(route('customer.login'));
+            ->assertRedirect(route('customer.login', ['locale' => 'fr']));
 
         $this->assertSame('client@example.com', $customer->fresh()->email);
     }
@@ -144,7 +144,7 @@ final class CustomerEmailChangeTest extends TestCase
         $verificationToken = $this->lastVerificationToken();
 
         $this->get(route('customer.email.change.verify', ['token' => $verificationToken]))
-            ->assertRedirect(route('customer.login'))
+            ->assertRedirect(route('customer.login', ['locale' => 'fr']))
             ->assertSessionHas('status');
 
         $customer->refresh();
@@ -161,7 +161,7 @@ final class CustomerEmailChangeTest extends TestCase
         ]);
 
         $this->get(route('customer.email.change.verify', ['token' => $verificationToken]))
-            ->assertRedirect(route('customer.login'));
+            ->assertRedirect(route('customer.login', ['locale' => 'fr']));
 
         $this->assertSame('new@example.com', $customer->fresh()->email);
     }

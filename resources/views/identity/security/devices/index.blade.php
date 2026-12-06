@@ -5,7 +5,7 @@
     $baseRoute = $isCustomer
         ? 'customer.security.devices'
         : ($isRoot ? 'root.backoffice.security.devices' : 'backoffice.security.devices');
-    $layout = $isCustomer ? 'layouts.customer' : ($isRoot ? 'layouts.root' : 'layouts.admin');
+    $layout = $isCustomer ? 'layouts.customer' : ($isRoot ? 'layouts.root' : ($user->hasRole('user') ? 'layouts.user' : 'layouts.admin'));
 @endphp
 
 @extends($layout)

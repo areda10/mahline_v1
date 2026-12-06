@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(auth()->user()?->hasRole('super_admin_root') ? 'layouts.root' : 'layouts.admin')
 
 @section('title', 'Coopératives')
 
@@ -10,6 +10,7 @@
     @endcan
 </div>
 <div class="card">
+
     @if($cooperatives->isEmpty())
         <div class="empty">Aucune coopérative accessible.</div>
     @else

@@ -10,11 +10,13 @@ use App\Domains\Identity\Authentication\Services\ApiTokenService;
 use App\Domains\Identity\Authentication\Services\SessionService;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Password\Services\PasswordResetService;
 use App\Domains\Identity\UserManagement\Exceptions\UserInvitationDeliveryException;
 use App\Domains\Identity\UserManagement\Http\Requests\CreateUserRequest;
 use App\Domains\Identity\UserManagement\Services\UserInvitationService;
 use App\Domains\Identity\UserManagement\Services\UserManagementService;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Localization\Enums\MoroccanRegion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +34,7 @@ final class UserManagementController
         $actor = $request->user();
 
         $allowedRoles = $actor->hasRole('super_admin_root')
-            ? ['super_admin', 'cooperative_admin', 'user']
+            ? ['super_admin', 'cooperative_admin', 'user', 'delivery_carrier']
             : ['cooperative_admin', 'user'];
 
         $roles = Role::query()
@@ -55,17 +57,17 @@ final class UserManagementController
     public function edit(Request $request, User $user): View
     {
         $this->authorizeRoot($request);
-        Gate::authorize('view', $user);
+        abort_if($user->roles()->where('roles.is_active', true)->whereIn('roles.slug', ['super_admin_root', 'customer'])->exists(), 404);
 
-        abort_if($user->roles()->where('slug', 'super_admin_root')->exists(), 404);
+        Gate::authorize('update', $user);
 
-        $user->load(['roles', 'cooperative']);
+        $user->load(['roles', 'cooperative', 'primaryAddress.country']);
 
         return view('super-admin-root.users.edit', [
             'user' => $user,
             'roles' => Role::query()
                 ->where('is_active', true)
-                ->whereIn('slug', ['super_admin', 'cooperative_admin', 'user'])
+                ->whereIn('slug', ['super_admin', 'cooperative_admin', 'user', 'delivery_carrier'])
                 ->orderBy('name')
                 ->get(['name', 'slug']),
             'cooperatives' => Cooperative::query()
@@ -81,17 +83,17 @@ final class UserManagementController
         UserInvitationService $invitationService,
     ): RedirectResponse {
         $this->authorizeRoot($request);
-        Gate::authorize('view', $user);
-        abort_if($user->roles()->where('slug', 'super_admin_root')->exists(), 404);
+        abort_if($user->roles()->where('roles.is_active', true)->whereIn('roles.slug', ['super_admin_root', 'customer'])->exists(), 404);
+        Gate::authorize('update', $user);
 
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->getKey())],
             'telephone' => ['required', 'string', 'max:255'],
-            'role_slug' => ['required', Rule::in(['super_admin', 'cooperative_admin', 'user'])],
+            'role_slug' => ['required', Rule::in(['super_admin', 'cooperative_admin', 'user', 'delivery_carrier'])],
             'cooperative_id' => [
-                Rule::requiredIf(fn (): bool => $request->input('role_slug') !== 'super_admin'),
+                Rule::requiredIf(fn (): bool => ! in_array($request->input('role_slug'), ['super_admin', 'delivery_carrier'], true)),
                 'nullable',
                 'string',
                 Rule::exists('cooperatives', 'id')->whereNull('deleted_at'),
@@ -211,14 +213,38 @@ final class UserManagementController
             );
     }
 
+    public function sendPasswordReset(
+        Request $request,
+        User $user,
+        PasswordResetService $passwordResetService,
+    ): RedirectResponse {
+        $this->authorizeRoot($request);
+        Gate::authorize('sendPasswordReset', $user);
+        abort_if($user->roles()->where('roles.is_active', true)->whereIn('roles.slug', ['super_admin_root', 'customer'])->exists(), 404);
+
+        try {
+            $passwordResetService->createToken($user);
+        } catch (\Throwable) {
+            return redirect()
+                ->route('root.backoffice.users.show', $user)
+                ->with('error', 'Le lien de réinitialisation n’a pas pu être envoyé. Vous pourrez réessayer.');
+        }
+
+        return redirect()
+            ->route('root.backoffice.users.show', $user)
+            ->with('success', 'Un lien sécurisé de réinitialisation du mot de passe a été envoyé par e-mail.');
+    }
+
     public function show(Request $request, User $user, SessionService $sessionService, ApiTokenService $apiTokenService): View
     {
         $this->authorizeRoot($request);
         Gate::authorize('view', $user);
-
+        // Root may consult every account, including customer accounts. Edit and other
+        // management actions remain protected by their dedicated policies and routes.
         $user->load([
             'roles' => static fn ($query) => $query->orderBy('name'),
             'cooperative',
+            'primaryAddress.country',
         ]);
 
         $canViewAssignments = Gate::allows('viewAssignments', $user);
@@ -240,7 +266,32 @@ final class UserManagementController
             'canViewAssignments' => $canViewAssignments,
             'sessions' => $sessions,
             'apiTokens' => $apiTokens,
+            'apiTokenAbilities' => $apiTokenService->availableAbilities($user),
+            'activeApiTokenCount' => $apiTokenService->activeTokenCount($user),
+            'apiTokenLimit' => $apiTokenService->tokenLimitForUser($user),
+            'regions' => MoroccanRegion::values(),
         ]);
+    }
+
+    public function activateAndVerify(
+        Request $request,
+        User $user,
+        UserManagementService $userManagementService,
+    ): RedirectResponse {
+        $this->authorizeRoot($request);
+        Gate::authorize('activateAndVerify', $user);
+
+        try {
+            $userManagementService->activateAndVerifyUser($request->user(), $user);
+        } catch (\DomainException $exception) {
+            return redirect()
+                ->route('root.backoffice.users.index')
+                ->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('root.backoffice.users.index')
+            ->with('success', 'Compte activé, adresse email validée et mot de passe temporaire configuré. Le changement du mot de passe sera obligatoire à la première connexion.');
     }
 
     public function activate(
@@ -251,6 +302,25 @@ final class UserManagementController
     ): RedirectResponse {
         $this->authorizeRoot($request);
         Gate::authorize('activate', $user);
+
+        $isCustomer = $user->roles()
+            ->where('roles.slug', 'customer')
+            ->where('roles.is_active', true)
+            ->exists();
+
+        if ($isCustomer) {
+            try {
+                $userManagementService->reactivateCustomer($request->user(), $user);
+            } catch (\DomainException $exception) {
+                return redirect()
+                    ->route('root.backoffice.users.index')
+                    ->with('error', $exception->getMessage());
+            }
+
+            return redirect()
+                ->route('root.backoffice.users.index')
+                ->with('success', 'Le compte client a été réactivé. Les anciennes sessions et les anciens jetons restent révoqués.');
+        }
 
         try {
             $activeUser = $userManagementService->activateUser($request->user(), $user);
@@ -270,25 +340,6 @@ final class UserManagementController
             ->with('success', 'Le compte est actif, mais la connexion reste bloquée jusqu’à la vérification de l’adresse e-mail. Une invitation a été envoyée.');
     }
 
-    public function activateAndVerify(
-        Request $request,
-        User $user,
-        UserManagementService $userManagementService,
-    ): RedirectResponse {
-        $this->authorizeRoot($request);
-        Gate::authorize('activate', $user);
-
-        try {
-            $userManagementService->activateAndVerifyUser($request->user(), $user);
-        } catch (\DomainException $exception) {
-            return redirect()->route('root.backoffice.users.show', $user)
-                ->with('error', $exception->getMessage());
-        }
-
-        return redirect()->route('root.backoffice.users.show', $user)
-            ->with('success', 'Le compte est actif et l’e-mail est vérifié. Le mot de passe provisoire est MahlineMahline ; son remplacement sera obligatoire à la première connexion.');
-    }
-
     public function deactivate(
         Request $request,
         User $user,
@@ -297,16 +348,22 @@ final class UserManagementController
         $this->authorizeRoot($request);
         Gate::authorize('deactivate', $user);
 
+        $redirectToList = $user->roles()->where('roles.slug', 'customer')->exists();
+
         try {
             $userManagementService->deactivateUser($request->user(), $user);
         } catch (\DomainException) {
             return redirect()
-                ->route('root.backoffice.users.show', $user)
+                ->route($redirectToList
+                    ? 'root.backoffice.users.index'
+                    : 'root.backoffice.users.show', $redirectToList ? [] : $user)
                 ->with('error', 'Le statut du compte a changé ou cette transition n’est plus autorisée.');
         }
 
         return redirect()
-            ->route('root.backoffice.users.show', $user)
+            ->route($redirectToList
+                    ? 'root.backoffice.users.index'
+                    : 'root.backoffice.users.show', $redirectToList ? [] : $user)
             ->with('success', 'Le compte utilisateur a été désactivé. Ses sessions et jetons API ont été révoqués.');
     }
 
@@ -318,16 +375,22 @@ final class UserManagementController
         $this->authorizeRoot($request);
         Gate::authorize('suspend', $user);
 
+        $redirectToList = $user->roles()->where('roles.slug', 'customer')->exists();
+
         try {
             $userManagementService->suspendUser($request->user(), $user);
         } catch (\DomainException) {
             return redirect()
-                ->route('root.backoffice.users.show', $user)
+                ->route($redirectToList
+                    ? 'root.backoffice.users.index'
+                    : 'root.backoffice.users.show', $redirectToList ? [] : $user)
                 ->with('error', 'Le statut du compte a changé ou cette transition n’est plus autorisée.');
         }
 
         return redirect()
-            ->route('root.backoffice.users.show', $user)
+            ->route($redirectToList
+                    ? 'root.backoffice.users.index'
+                    : 'root.backoffice.users.show', $redirectToList ? [] : $user)
             ->with('success', 'Le compte utilisateur a été suspendu. Ses sessions et jetons API ont été révoqués.');
     }
 
@@ -337,18 +400,22 @@ final class UserManagementController
         UserManagementService $userManagementService,
     ): RedirectResponse {
         $this->authorizeRoot($request);
+        $isCustomer = $user->roles()->where('roles.slug', 'customer')->exists();
+        $destination = $isCustomer
+            ? route('root.backoffice.users.index')
+            : route('root.backoffice.users.show', $user);
         Gate::authorize('archive', $user);
 
         try {
             $userManagementService->archiveUser($request->user(), $user);
         } catch (\DomainException) {
             return redirect()
-                ->route('root.backoffice.users.show', $user)
+                ->to($destination)
                 ->with('error', 'Le compte ne peut plus être archivé : son état a changé ou cette action n’est plus autorisée.');
         }
 
         return redirect()
-            ->route('root.backoffice.users.show', $user)
+            ->to($destination)
             ->with('success', 'Le compte a été archivé. Ses sessions et jetons API ont été révoqués.');
     }
 
@@ -358,19 +425,25 @@ final class UserManagementController
         UserManagementService $userManagementService,
     ): RedirectResponse {
         $this->authorizeRoot($request);
+        $isCustomer = $user->roles()->where('roles.slug', 'customer')->exists();
+        $destination = $isCustomer
+            ? route('root.backoffice.users.index')
+            : route('root.backoffice.users.show', $user);
         Gate::authorize('restore', $user);
 
         try {
             $userManagementService->restoreArchivedUser($request->user(), $user);
         } catch (\DomainException $exception) {
             return redirect()
-                ->route('root.backoffice.users.show', $user)
+                ->to($destination)
                 ->with('error', $exception->getMessage());
         }
 
         return redirect()
-            ->route('root.backoffice.users.show', $user)
-            ->with('success', 'Le compte a été restauré en attente. Choisissez ensuite l’une des deux méthodes d’activation. Les anciens accès restent révoqués.');
+            ->to($destination)
+            ->with('success', $isCustomer
+                ? 'Le compte client a été restauré au statut inactif. Le Root peut le réactiver explicitement ; les anciens accès restent révoqués.'
+                : 'Le compte a été restauré en attente. Choisissez ensuite l’une des deux méthodes d’activation. Les anciens accès restent révoqués.');
     }
 
     public function destroy(Request $request, User $user, UserManagementService $service): RedirectResponse
@@ -436,6 +509,8 @@ final class UserManagementController
 
         abort_if($deletedOnly && ! $isRoot, 403);
 
+        // Root sees every account, regardless of role, role activation, account status or role assignment.
+        // This includes customers and root accounts; visibility alone does not grant management rights.
         $users = User::query()
             ->when($deletedOnly, static fn (Builder $query) => $query->onlyTrashed())
             ->when(
@@ -486,7 +561,7 @@ final class UserManagementController
 
         return view('super-admin-root.users.index', [
             'users' => $users,
-            'roles' => Role::query()->where('is_active', true)->orderBy('name')->get(['name', 'slug']),
+            'roles' => Role::query()->orderBy('name')->get(['name', 'slug']),
             'statuses' => UserStatus::cases(),
             'filters' => [
                 'search' => $filters['search'] ?? '',

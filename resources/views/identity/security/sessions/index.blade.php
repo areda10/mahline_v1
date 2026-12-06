@@ -1,4 +1,4 @@
-@extends(auth()->user()->hasRole('super_admin_root') ? 'layouts.root' : 'layouts.admin')
+@extends(auth()->user()->hasRole('super_admin_root') ? 'layouts.root' : (auth()->user()->hasRole('user') ? 'layouts.user' : 'layouts.admin'))
 
 @section('title', 'Sécurité — appareils connectés')
 

@@ -7,6 +7,7 @@ namespace App\Domains\Categories\Models;
 use App\Core\Foundation\Models\BaseModel;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Products\Models\Product;
+use App\Support\Concerns\HasLocalizedContent;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 final class Category extends BaseModel
 {
     use HasFactory;
+    use HasLocalizedContent;
     use SoftDeletes;
 
     protected $table = 'categories';
@@ -30,12 +32,14 @@ final class Category extends BaseModel
         'description',
         'is_active',
         'sort_order',
+        'translations',
     ];
 
     protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
+            'translations' => 'array',
             'sort_order' => 'integer',
             'deleted_at' => 'datetime',
         ];

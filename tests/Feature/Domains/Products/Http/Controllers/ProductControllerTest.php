@@ -8,6 +8,8 @@ use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Products\Models\Product;
+use App\Domains\Products\Models\ProductUnit;
+use Database\Seeders\ProductUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\Concerns\CreatesAuthorizedCooperativeAdmin;
 use Tests\TestCase;
@@ -21,9 +23,17 @@ final class ProductControllerTest extends TestCase
 
     private Category $category;
 
+    private string $unitId;
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Simulate the same-origin Fetch Metadata header sent by browsers.
+        $this->withHeader('Sec-Fetch-Site', 'same-origin');
+
+        $this->seed(ProductUnitSeeder::class);
+        $this->unitId = (string) ProductUnit::query()->where('code', 'kg')->value('id');
 
         $this->cooperative = Cooperative::factory()
             ->active()
@@ -60,6 +70,9 @@ final class ProductControllerTest extends TestCase
         ), [
             'name' => 'Miel de montagne',
             'description' => 'Miel naturel',
+            'price' => '125.50',
+            'unit_id' => $this->unitId,
+            'reference_value' => '1',
             'is_active' => true,
             'category_ids' => [
                 $this->category->getKey(),
@@ -84,6 +97,9 @@ final class ProductControllerTest extends TestCase
             'id' => $product->getKey(),
             'cooperative_id' => $this->cooperative->getKey(),
             'name' => 'Miel de montagne',
+            'price' => '125.50',
+            'reference_value' => '1.000',
+            'currency' => 'MAD',
             'slug' => 'miel-de-montagne',
             'is_active' => true,
             'deleted_at' => null,
@@ -93,6 +109,92 @@ final class ProductControllerTest extends TestCase
             'category_id' => $this->category->getKey(),
             'product_id' => $product->getKey(),
         ]);
+    }
+
+    public function test_gram_product_accepts_an_integer_reference_value(): void
+    {
+        $gramUnitId = (string) ProductUnit::query()->where('code', 'g')->value('id');
+
+        $this->post(route('backoffice.products.store', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]), [
+            'name' => 'Produit 500 grammes',
+            'price' => '25.00',
+            'unit_id' => $gramUnitId,
+            'reference_value' => '500',
+            'category_ids' => [$this->category->getKey()],
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('products', [
+            'cooperative_id' => $this->cooperative->getKey(),
+            'name' => 'Produit 500 grammes',
+            'reference_value' => '500.000',
+        ]);
+    }
+
+    public function test_fractional_reference_values_are_rejected_for_every_supported_unit(): void
+    {
+        foreach (['kg', 'g', 'l', 'ml', 'u'] as $unitCode) {
+            $unitId = (string) ProductUnit::query()->where('code', $unitCode)->value('id');
+
+            $this->from(route('backoffice.products.create', [
+                'cooperative' => $this->cooperative->getKey(),
+            ]))->post(route('backoffice.products.store', [
+                'cooperative' => $this->cooperative->getKey(),
+            ]), [
+                'name' => 'Produit fractionnaire '.$unitCode,
+                'price' => '25.00',
+                'unit_id' => $unitId,
+                'reference_value' => '1.5',
+                'category_ids' => [$this->category->getKey()],
+            ])->assertRedirect()->assertSessionHasErrors(['reference_value']);
+
+            $this->assertDatabaseMissing('products', [
+                'cooperative_id' => $this->cooperative->getKey(),
+                'name' => 'Produit fractionnaire '.$unitCode,
+            ]);
+        }
+    }
+
+    public function test_product_creation_requires_an_active_registered_unit(): void
+    {
+        $response = $this->from(route(
+            'backoffice.products.create',
+            ['cooperative' => $this->cooperative->getKey()],
+        ))->post(route(
+            'backoffice.products.store',
+            ['cooperative' => $this->cooperative->getKey()],
+        ), [
+            'name' => 'Produit sans unité',
+            'price' => '20.00',
+            'category_ids' => [$this->category->getKey()],
+        ]);
+
+        $response->assertRedirect()->assertSessionHasErrors(['unit_id']);
+
+        $this->assertDatabaseMissing('products', [
+            'cooperative_id' => $this->cooperative->getKey(),
+            'name' => 'Produit sans unité',
+        ]);
+    }
+
+    public function test_product_creation_rejects_an_inactive_unit(): void
+    {
+        $unit = ProductUnit::query()->whereKey($this->unitId)->firstOrFail();
+        $unit->update(['is_active' => false]);
+
+        $this->from(route(
+            'backoffice.products.create',
+            ['cooperative' => $this->cooperative->getKey()],
+        ))->post(route(
+            'backoffice.products.store',
+            ['cooperative' => $this->cooperative->getKey()],
+        ), [
+            'name' => 'Produit unité inactive',
+            'price' => '20.00',
+            'unit_id' => $this->unitId,
+            'category_ids' => [$this->category->getKey()],
+        ])->assertRedirect()->assertSessionHasErrors(['unit_id']);
     }
 
     public function test_product_creation_requires_a_name(): void
@@ -105,6 +207,7 @@ final class ProductControllerTest extends TestCase
             ['cooperative' => $this->cooperative->getKey()],
         ), [
             'description' => 'Produit sans nom',
+            'unit_id' => $this->unitId,
             'category_ids' => [$this->category->getKey()],
         ]);
 
@@ -114,6 +217,25 @@ final class ProductControllerTest extends TestCase
         $this->assertDatabaseMissing('products', [
             'cooperative_id' => $this->cooperative->getKey(),
             'description' => 'Produit sans nom',
+        ]);
+    }
+
+    public function test_simple_product_update_requires_a_registered_unit(): void
+    {
+        $product = Product::factory()
+            ->forCooperative($this->cooperative)
+            ->create(['name' => 'Produit historique sans unité']);
+
+        $this->patch(route('backoffice.products.update', [
+            'cooperative' => $this->cooperative->getKey(),
+            'product' => $product->getKey(),
+        ]), [
+            'name' => 'Produit modifié sans unité',
+        ])->assertRedirect()->assertSessionHasErrors(['unit_id']);
+
+        $this->assertDatabaseHas('products', [
+            'id' => $product->getKey(),
+            'name' => 'Produit historique sans unité',
         ]);
     }
 
@@ -137,6 +259,8 @@ final class ProductControllerTest extends TestCase
             ],
         ), [
             'name' => 'Produit modifié',
+            'unit_id' => $this->unitId,
+            'reference_value' => '1',
         ]);
 
         $response->assertRedirectToRoute(

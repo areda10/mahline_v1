@@ -10,6 +10,9 @@
     </div>
 
     <div class="actions">
+        @can('update', $user)
+            <a class="button" href="{{ route('backoffice.users.edit', $user) }}">Modifier la fiche</a>
+        @endcan
         <a class="button button-secondary" href="{{ route('backoffice.dashboard') }}">Retour au tableau de bord</a>
         @if($canViewAssignments)
             <a class="button button-secondary" href="{{ route('backoffice.super-admins.cooperatives.index', $user) }}">Gérer les affectations</a>
@@ -26,6 +29,14 @@
                 <button class="button" type="submit">
                     Renvoyer l’invitation
                 </button>
+            </form>
+        @endcan
+
+        @can('sendPasswordReset', $user)
+            <form method="POST" action="{{ route('backoffice.users.send-password-reset', $user) }}"
+                  onsubmit="return confirm('Envoyer un lien sécurisé de réinitialisation du mot de passe ?');">
+                @csrf
+                <button class="button button-secondary" type="submit">Envoyer un lien de réinitialisation</button>
             </form>
         @endcan
 
@@ -115,6 +126,34 @@
         </table>
     </div>
 </section>
+
+@can('updateUserAddress', $user)
+<section class="card" aria-labelledby="personal-address-heading">
+    <h2 id="personal-address-heading">Adresse personnelle</h2>
+    <p class="muted">Modification soumise aux autorisations de la politique d’adresse. Pays fixé à Maroc pour la V1.</p>
+    <form method="POST" action="{{ route('backoffice.users.address.update', $user) }}">
+        @csrf
+        @method('PUT')
+        <div class="form-grid">
+            <label>Numéro<input name="number" maxlength="50" value="{{ old('number', $user->primaryAddress?->number) }}"></label>
+            <label>Rue<input name="street" required maxlength="255" value="{{ old('street', $user->primaryAddress?->street) }}"></label>
+            <label>Étage / Complément<input name="floor" maxlength="50" value="{{ old('floor', $user->primaryAddress?->floor) }}"></label>
+            <label>Ville<input name="city" required maxlength="120" value="{{ old('city', $user->primaryAddress?->city) }}"></label>
+            <label>Région
+                <select name="region" required>
+                    <option value="">Sélectionner une région</option>
+                    @foreach ($regions as $region)
+                        <option value="{{ $region }}" @selected(old('region', $user->primaryAddress?->region) === $region)>{{ $region }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label>Code postal<input name="postal_code" maxlength="20" value="{{ old('postal_code', $user->primaryAddress?->postal_code) }}"></label>
+            <label>Pays<input value="Maroc" readonly></label>
+        </div>
+        <button class="button" type="submit">Enregistrer l’adresse</button>
+    </form>
+</section>
+@endcan
 
 <section class="card" aria-labelledby="account-heading">
     <h2 id="account-heading">Compte et autorisations</h2>

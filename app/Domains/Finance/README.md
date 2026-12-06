@@ -1,0 +1,32 @@
+# MAHLINE V1 — Domaine Finance
+
+- **Statut :** socle V1 implémenté — émission idempotente, PDF téléchargeable et email avec pièce jointe PDF pour chaque facture, reçus COD partiels/final — archivage Media, fiscalité, contrats, rapprochements et reversements à poursuivre.
+- **Spécification :** [FINANCE_V1_SPECIFICATION.md](../../../docs/domains/marketplace/FINANCE_V1_SPECIFICATION.md)
+- **Règles de référence :** [ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md](../../../docs/domains/marketplace/ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md)
+- **Architecture :** ADR-009, ADR-011, ADR-012, ADR-017 et ADR-021.
+
+## Responsabilité
+
+Finance possède la facturation (une facture par sous-commande coopérative), les reçus COD partiels puis finaux consolidés par commande parent, les paiements/encaissements, remboursements, commissions, rapprochements, allocations et reversements transporteurs/coopératives.
+
+Finance ne possède ni les commandes et leurs statuts (Orders), ni les missions et expéditions (Delivery), ni le stock (Inventory), ni les comptes et autorisations générales (Identity). Subscriptions/SaaS Billing reste autonome.
+
+## Flux COD
+
+Le transporteur collecte le paiement auprès du client puis reverse les fonds à MAHLINE. Finance rapproche les sommes reçues, les affecte aux commandes et calcule les commissions et reversements dus aux coopératives. Delivery publie les faits logistiques ; Finance reste propriétaire des écritures et soldes.
+
+## État technique
+
+Le socle Finance comprend les tables de séquences, factures/lignes, reçus COD/ventilations, les modèles immuables, les services d'émission idempotente et les listeners des événements publics Orders/Delivery. La facture est émise après confirmation et réservation effective du stock, avec une séquence annuelle propre à la coopérative (`FAC-AAAA-NNNNNN`). Delivery ne valide qu'un encaissement COD exact ; Finance revérifie l'égalité avant d'émettre le reçu partiel. Le reçu final consolide les ventilations partielles lorsque le nombre attendu de sous-commandes livrables est atteint. Les espaces client et back-office disposent des routes de consultation et de téléchargement PDF des factures ; le client consulte également ses reçus. À l'émission, Finance adresse automatiquement la facture PDF au courriel du compte client via la file Laravel. Le téléchargement est soumis au même filtrage d'accès que la consultation.
+
+Restent à terminer : archivage PDF via Media privé, suivi des tentatives et rebonds email, facturation/consultation plus avancée, permissions dédiées, contrats versionnés, calcul des commissions, transferts transporteur, reversements coopératives, remboursements, ledger et rapprochements. Aucun calcul fiscal nouveau n'est inventé : les valeurs de taxes existantes sont conservées dans les snapshots, le régime HT/TTC et les arrondis restent à arbitrer.
+
+
+> **Registre d'implémentation courant (2 décembre 2026) :** consulter [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](../../docs/IMPLEMENTATION_STATUS_2026-12-02.md) pour l'état consolidé du code, les limites V1/V2 et les validations restantes. Les spécifications historiques restent des décisions/contrats et ne valent pas preuve d'implémentation.
+
+
+## État d'implémentation — 2 décembre 2026
+
+Le code Finance comprend les factures immuables par sous-commande, numérotation annuelle par coopérative, lignes et snapshots, consultation client/back-office, génération et téléchargement PDF A4 des factures, mise en file d'un email avec PDF joint, ainsi que les reçus COD partiels et finaux idempotents liés aux sous-commandes livrées/encaissées. Le contrôle du COD exact est assuré dans le flux Delivery puis revérifié côté Finance.
+
+Restent à livrer : PDF/téléchargement des reçus, archivage Media, suivi SMTP/rebonds/renvoi, contrats versionnés, commissions, transferts transporteur, reversements coopératives, remboursements, ledger et rapprochements. Fiscalité HT/TTC et arrondis restent à arbitrer. Tests à exécuter localement. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
