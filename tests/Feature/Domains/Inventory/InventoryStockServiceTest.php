@@ -425,6 +425,119 @@ final class InventoryStockServiceTest extends TestCase
         $this->assertSame([], $preview->cooperatives[0]->unavailableLineKeys);
     }
 
+    public function test_receipt_rejects_manual_adjustment_movement_type(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unit->getKey(),
+        ]);
+        $manager = app(InventoryStockManager::class);
+        $cooperativeId = (string) $cooperative->getKey();
+        $productId = (string) $product->getKey();
+        $actorId = (string) $admin->getKey();
+        $stockId = $manager->initialize(
+            $cooperativeId,
+            InventoryStockableType::PRODUCT,
+            $productId,
+            'u',
+            '3',
+            'Initialisation.',
+            $actorId,
+            'receipt-adjust-separation-init',
+        );
+
+        try {
+            $manager->receive(
+                $cooperativeId,
+                InventoryStockableType::PRODUCT,
+                $productId,
+                '2',
+                'Une correction ne doit pas être une réception.',
+                $actorId,
+                'receipt-adjust-separation-invalid',
+                'manual_adjustment_in',
+            );
+            $this->fail('Le service de réception ne doit pas accepter une correction.');
+        } catch (\\InvalidArgumentException) {
+            $this->assertSame('3.000', InventoryStock::query()->findOrFail($stockId)->quantity_on_hand);
+            $this->assertSame(1, InventoryMovement::query()->where('stock_id', $stockId)->count());
+        }
+    }
+
+    public function test_adjustment_uses_piece_ledger_after_commercial_unit_change(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $kgUnit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
+        $mlUnit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'ml'],
+            ['label' => 'Millilitre', 'dimension' => 'volume', 'sort_order' => 40, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $kgUnit->getKey(),
+        ]);
+        $manager = app(InventoryStockManager::class);
+        $cooperativeId = (string) $cooperative->getKey();
+        $productId = (string) $product->getKey();
+        $actorId = (string) $admin->getKey();
+        $stockId = $manager->initialize(
+            $cooperativeId,
+            InventoryStockableType::PRODUCT,
+            $productId,
+            'u',
+            '10',
+            'Stock initial.',
+            $actorId,
+            'adjust-piece-unit-init',
+        );
+
+        $product->update(['unit_id' => $mlUnit->getKey()]);
+
+        $manager->adjust(
+            $cooperativeId,
+            InventoryStockableType::PRODUCT,
+            $productId,
+            '-2',
+            'Écart constaté lors du contrôle physique.',
+            $actorId,
+            'adjust-piece-unit-negative',
+        );
+        $manager->adjust(
+            $cooperativeId,
+            InventoryStockableType::PRODUCT,
+            $productId,
+            '1',
+            'Correction positive documentée.',
+            $actorId,
+            'adjust-piece-unit-positive',
+        );
+
+        $stock = InventoryStock::query()->findOrFail($stockId);
+        $movements = InventoryMovement::query()->where('stock_id', $stockId)->orderBy('id')->get();
+
+        $this->assertSame('9.000', $stock->quantity_on_hand);
+        $this->assertSame('u', $stock->unit_code);
+        $this->assertSame('manual_adjustment_out', $movements[1]->movement_type);
+        $this->assertSame('-2.000', $movements[1]->quantity_delta);
+        $this->assertSame('manual_adjustment_in', $movements[2]->movement_type);
+        $this->assertSame('1.000', $movements[2]->quantity_delta);
+        $this->assertSame(['u'], $movements->pluck('unit_code')->unique()->all());
+        $this->assertSame('10.000', $movements[1]->balance_before['quantity_on_hand']);
+        $this->assertSame('8.000', $movements[1]->balance_after['quantity_on_hand']);
+    }
+
     private function userWithRole(string $roleSlug, array $attributes = []): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
