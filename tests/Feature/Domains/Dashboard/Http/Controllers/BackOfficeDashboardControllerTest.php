@@ -49,6 +49,12 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee(route('backoffice.users.index'))
             ->assertSee(route('backoffice.orders.cooperative.index'))
             ->assertSee(route('backoffice.inventory.index'))
+            ->assertSee(route('inventory.security-reports.index'))
+            ->assertSee(route('notifications.index'))
+            ->assertSee(route('backoffice.profile.edit'))
+            ->assertSee('super-admin-account', false)
+            ->assertSee('Mon profil')
+            ->assertSee(route('authentication.logout'))
             ->assertSee(route('backoffice.profile.address.edit'))
             ->assertSee(route('security.password.edit'))
             ->assertDontSee('root.backoffice.dashboard');
