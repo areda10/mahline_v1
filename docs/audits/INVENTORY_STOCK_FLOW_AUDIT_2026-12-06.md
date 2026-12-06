@@ -1,0 +1,116 @@
+# Audit du flux de stock — MAHLINE V7.0 — 6 décembre 2026
+
+## Périmètre et référence
+
+Audit réalisé sur la branche `feature/Marketplace`, HEAD observé : `a6f56edc177d9cd6ce4ed329ecd47d168554a42f`.
+
+Fichiers examinés :
+- `InventoryWorkspaceController`, `InventoryStockController`, `InventoryStockService`, `InventoryStockQueryService`, `InventoryStockUnitChangeGuardService`.
+- `InventoryCheckoutAvailabilityService`, `InventoryOrderAvailabilityService`, `InventoryReservationService`.
+- `InventoryCountService`, `InventoryCountQueryService`, `InventoryQuarantineService`, `InventoryQuarantineQueryService`, `InventoryReportService`.
+- `ProductService`, `ProductVariantService`, `InventoryStockableData`, `CheckoutProductData`, `InventoryCheckoutLineData`, `InventoryReservationLineData`, `OrderCreationService`, `SalesCheckoutService`.
+- Migration `2026_11_21_000001_create_inventory_core_tables`.
+
+Cet audit est une lecture statique du dépôt GitHub. Aucun test n'a été exécuté dans l'environnement Laragon de l'utilisateur.
+
+## Règle métier validée
+
+- Le stock est toujours compté en pièces physiques : unité Inventory canonique `u`.
+- L'unité Products (`kg`, `g`, `l`, `ml`, `u`) et `reference_value` décrivent le contenu d'une pièce.
+- Une quantité de stock, de panier, de commande, de réservation, de quarantaine ou de comptage correspond au nombre de pièces.
+- Aucun calcul de stock ne doit multiplier ou diviser une quantité par `reference_value`.
+- Les snapshots commerciaux de Sales/Orders conservent l'unité de contenu et la valeur de référence achetées.
+
+## Constats
+
+### 1. Initialisation
+
+- L'écran exclut déjà les éléments possédant un enregistrement de stock, en utilisant la clé composite coopérative/type/identifiant. Correctif présent dans les commits `69560b9` et `a6f56ed`.
+- Le schéma impose une unicité sur `(cooperative_id, stockable_type, stockable_id)` via `inventory_stockable_unique`. C'est une bonne protection contre deux soldes pour le même élément et la même coopérative.
+- Le service initialise le solde et crée le mouvement d'ouverture, l'idempotence, l'audit et le message Outbox dans une transaction.
+- Le service autorise une initialisation à zéro. Cette possibilité peut être conservée pour enregistrer un stock suivi mais momentanément nul.
+- Le verrou `lockForUpdate` ne verrouille pas une ligne qui n'existe pas encore. L'index unique protège l'intégrité, mais le comportement applicatif d'une double initialisation simultanée doit être couvert par un test concurrent et, si nécessaire, convertir proprement la violation d'unicité en conflit métier.
+- Le formulaire et le contrôleur demandent encore un `unit_code` commercial et acceptent les codes `kg/g/l/ml/u`.
+
+### 2. Réception et ajustement
+
+- `receive` ajoute une quantité entière positive, exige un motif et une clé d'idempotence, puis écrit un mouvement.
+- La réception accepte actuellement `purchase_receipt`, `production_entry` **et** `manual_adjustment_in`. Cette dernière valeur mélange la réception et l'ajustement ; elle doit être retirée du parcours Réception.
+- `adjust` prend actuellement un delta signé, exige un motif et crée un mouvement d'ajustement entrant/sortant. L'interface doit rendre le sens de l'opération explicite.
+- Le parcours de comptage physique existe déjà : session, verrou de stock, comptage, justification des écarts, validation et mouvement d'ajustement. Il doit rester le parcours de référence lorsqu'on corrige le solde à partir d'un comptage physique.
+- Réception et ajustement verrouillent le solde existant, empêchent les opérations pendant un comptage actif et vérifient le produit/variante.
+
+### 3. Couplage incorrect entre unité commerciale et unité Inventory
+
+- `Products` renvoie actuellement l'unité commerciale dans `InventoryStockableData::unitCode`.
+- `InventoryStockService::initialize` exige que le code transmis corresponde à l'unité Products et enregistre ce code dans `inventory_stocks.unit_code`.
+- `receive` et `adjust` comparent encore l'unité Products courante au code enregistré dans le stock.
+- `OrderCreationService` et `SalesCheckoutService` transmettent l'unité commerciale aux DTOs Inventory.
+- `InventoryCheckoutAvailabilityService`, `InventoryOrderAvailabilityService` et `InventoryReservationService` comparent cette unité commerciale au code unité du stock.
+- Les services de comptage et de quarantaine valident également leurs quantités à partir du code enregistré sur le stock.
+- `InventoryStockQueryService` affiche déjà `u` et calcule directement les pièces disponibles, mais ce correctif d'affichage ne délie pas encore les services d'écriture et de réservation.
+- Les réservations conservent un `unit_code` venant de la ligne de commande. Ce champ doit devenir l'unité Inventory `u`; l'unité commerciale reste dans le snapshot Order.
+
+**Conséquence :** les soldes sont opérationnellement des nombres de pièces, mais leur code unité et les contrôles de cohérence restent liés au conditionnement commercial. Un changement d'unité de contenu avec stock existant peut rendre les réceptions et ajustements ultérieurs incompatibles avec le code historique du solde.
+
+### 4. Modification d'unité du produit avec stock existant
+
+- `ProductService` et `ProductVariantService` mettent à jour `unit_id`. La garde existante protège le changement effectif de `reference_value` lorsqu'un stock existe, mais elle ne constitue pas une stratégie de migration de l'unité Inventory.
+- Même si le changement d'unité commerciale est accepté côté Products, `InventoryStockService` peut ensuite rejeter réception/ajustement parce que l'unité commerciale actuelle ne correspond plus à `inventory_stocks.unit_code`.
+- La correction doit donc séparer définitivement l'unité de contenu Products de l'unité de comptage Inventory. Ne pas supprimer aveuglément les gardes de référence : la modification de `reference_value` reste une décision métier distincte et protégée.
+
+### 5. Historique, réservations, comptages et quarantaine
+
+- Les tables `inventory_stocks`, `inventory_movements` et `inventory_reservation_items` portent un `unit_code`.
+- Les autres quantités de comptage, quarantaine, autorisations, allocations, seuils et rapports sont rattachées au stock et doivent hériter de son unité canonique.
+- Les colonnes quantitatives sont en `DECIMAL(15,3)`, tandis que les opérations applicatives actuelles exigent des quantités entières de pièces. Il faut conserver la précision SQL pour compatibilité, mais refuser toute quantité fractionnaire lors du précontrôle de normalisation.
+- Les journaux de mouvement, snapshots de balance, clés d'idempotence, audits et messages Outbox doivent rester cohérents et immuables.
+
+### 6. Sécurité et périmètres
+
+- Les opérations de stock vérifient les permissions Inventory et le périmètre coopératif.
+- `super_admin_root` conserve le périmètre global ; `super_admin` reste limité aux coopératives affectées ; `cooperative_admin` reste limité à sa coopérative.
+- Les rôles et permissions ne doivent pas être élargis dans cette refonte.
+
+## Architecture cible
+
+1. Products expose séparément les données commerciales (unité de contenu et valeur de référence) et l'identité du stockable.
+2. Inventory utilise exclusivement `u` pour initialisation, réception, ajustement, disponibilité checkout, réservation, consommation, libération, quarantaine, comptage, seuils, alertes, rapports et historique.
+3. Les DTOs traversant Products → Inventory ne doivent plus réutiliser l'unité commerciale comme unité de stock. Les snapshots Sales/Orders restent commerciaux.
+4. Le formulaire Initialiser ne demande plus une unité de stock sélectionnable : l'unité est fixée à `u`. Le libellé de produit peut afficher séparément son conditionnement (ex. `500 ml par pièce`).
+5. Réception et ajustement sont des opérations distinctes. Réception ajoute des pièces ; l'ajustement manuel corrige un écart avec motif ; le comptage physique garde son workflow de validation.
+6. Une migration dédiée normalise uniquement les codes d'unité Inventory vers `u` dans stocks, mouvements et lignes de réservation. Elle ne change aucune quantité, aucun delta, aucun snapshot commercial.
+7. La migration doit commencer par un précontrôle bloquant couvrant toutes les colonnes de quantité/delta/seuil concernées. Si une valeur fractionnaire est détectée, arrêt avec rapport précis ; aucun arrondi automatique. La stratégie de retour arrière doit préserver les anciens codes par ligne, ou la migration doit être explicitement irréversible après sauvegarde/validation.
+8. Les modifications d'unité commerciale ne changent jamais les quantités Inventory. La protection de `reference_value` est traitée séparément.
+
+## Plan de correction et tests
+
+### Lot B — Initialisation
+- Imposer `u` dans le service et le contrôleur.
+- Enlever le choix d'unité de stock de l'interface et afficher le conditionnement à titre informatif.
+- Garantir un conflit métier lisible en cas de double initialisation concurrente.
+- Tests : produit simple/variante, zéro/pièces, coopératives isolées, idempotence, double requête concurrente, élément déjà initialisé exclu.
+
+### Lot C — Réception et ajustement
+- Retirer `manual_adjustment_in` du type accepté par la réception.
+- Unifier les opérations sur `u`, sans comparer avec l'unité commerciale courante.
+- Vérifier les soldes réservés, quarantaine et verrou de comptage avant toute correction.
+- Tests : réception positive, refus zéro/négatif/fractionnaire, ajustement positif/négatif, motif obligatoire, idempotence, concurrence et protection du stock réservé.
+
+### Lot D — Réservations, comptages et quarantaine
+- Adapter les DTOs, validations et comparaisons à `u`.
+- Garder les snapshots commerciaux Orders intacts.
+- Tester checkout, réservation, consommation, libération, retours/quarantaine, comptage physique, seuils, alertes et rapports.
+
+### Lot E — Migration et écrans
+- Ajouter précontrôle, normalisation sans conversion arithmétique et stratégie de rollback documentée.
+- Mettre à jour les tableaux, formulaires, détails et historiques pour afficher les pièces et le conditionnement séparément.
+- Auditer les liens, permissions et périmètres de chaque rôle.
+
+## État
+
+- Lot A : audit statique réalisé et documenté.
+- Lots B à E : non implémentés dans le cadre de cet audit.
+- Aucun changement de données n'a été effectué.
+- Aucun test local Laragon n'a été exécuté par cet audit.
+- Toutes les modifications suivantes restent sur `feature/Marketplace`, sans fusion vers `main`.
