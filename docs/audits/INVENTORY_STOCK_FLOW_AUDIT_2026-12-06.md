@@ -107,10 +107,31 @@ Cet audit est une lecture statique du dépôt GitHub. Aucun test n'a été exéc
 - Mettre à jour les tableaux, formulaires, détails et historiques pour afficher les pièces et le conditionnement séparément.
 - Auditer les liens, permissions et périmètres de chaque rôle.
 
+
+## Mise à jour — Lot B, première tranche (6 décembre 2026)
+
+Les premiers changements du flux d'initialisation sont publiés sur `feature/Marketplace`.
+
+- Le formulaire d'initialisation n'offre plus de sélecteur d'unité : il envoie `u` et précise que le stock compte des articles physiques.
+- Le service crée désormais les nouveaux soldes et leurs mouvements d'ouverture avec `unit_code = u`.
+- Pour compatibilité transitoire, le service accepte encore les appels historiques qui transmettent l'unité Products ; ils créent malgré tout un solde en `u`. Les appels qui transmettent `u` sont également acceptés.
+- Les réceptions et ajustements acceptent un stock en `u` même si l'unité commerciale du produit a changé. Les soldes historiques avec une unité commerciale restent temporairement acceptés.
+- Le checkout, la disponibilité de commande et la réservation acceptent les nouveaux soldes en `u`. Les lignes de réservation enregistrent l'unité réelle du stock, donc `u` pour les nouveaux soldes.
+- Une violation d'unicité pendant l'initialisation est convertie en conflit métier ; si la requête concurrente est un rejeu strictement identique avec la même clé d'idempotence, le solde existant est retourné.
+- Les tests couvrent désormais une initialisation en `u`, la réception après changement de l'unité commerciale, l'absence de double initialisation séquentielle et le maintien du journal en `u`.
+
+**Limites de cette tranche :**
+- Aucun ancien stock n'a été migré ; le précontrôle n'est pas une migration.
+- Les contrôles de concurrence restent à valider sur MySQL/Laragon avec des processus séparés. Le test séquentiel ne remplace pas un test de concurrence réel.
+- Le retrait de `manual_adjustment_in` du parcours de réception appartient au Lot C.
+- Les adaptations des parcours de comptage/quarantaine et l'audit complet des DTOs restent à finaliser avant clôture du Lot B.
+- Les tests de la tranche n'ont pas été exécutés par l'assistant ; validation locale requise.
+
 ## État
 
 - Lot A : audit statique réalisé et documenté.
-- Lots B à E : non implémentés dans le cadre de cet audit.
+- Lot B : première tranche implémentée ; validation locale et adaptations complémentaires encore requises.
+- Lots C à E : à réaliser.
 - Aucun changement de données n'a été effectué.
 - Aucun test local Laragon n'a été exécuté par cet audit.
 - Toutes les modifications suivantes restent sur `feature/Marketplace`, sans fusion vers `main`.
