@@ -7,6 +7,8 @@ namespace App\Domains\Inventory\Services\Stock;
 use App\Core\Foundation\Services\BaseService;
 use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
 use App\Domains\Inventory\Models\InventoryStock;
+use App\Domains\Products\Models\Product;
+use App\Domains\Products\Models\ProductVariant;
 use App\Domains\Products\Contracts\CheckoutCatalog;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
@@ -120,9 +122,38 @@ final class InventoryStockQueryService extends BaseService
             'stockable_type' => (string) $stock->stockable_type,
             'stockable_id' => (string) $stock->stockable_id,
             'stockable_name' => $stockableName,
+            'primary_image_url' => $this->primaryImageUrl($stock),
             'unit_code' => (string) $stock->unit_code,
+            'available_quantity' => rtrim(rtrim(number_format($available / 1000, 3, '.', ''), '0'), '.'),
             'status' => $available > 0 ? 'En stock' : 'Rupture de stock',
         ];
+    }
+
+    private function primaryImageUrl(InventoryStock $stock): string
+    {
+        $productId = (string) $stock->stockable_id;
+
+        if ($stock->stockable_type === 'variant') {
+            $productId = (string) (ProductVariant::withTrashed()
+                ->whereKey($stock->stockable_id)
+                ->value('product_id') ?? '');
+        }
+
+        if ($productId === '') {
+            return '';
+        }
+
+        $product = Product::withTrashed()
+            ->with('primaryImage')
+            ->whereKey($productId)
+            ->where('cooperative_id', $stock->cooperative_id)
+            ->first();
+
+        $image = $product?->primaryImage;
+
+        return $image === null
+            ? ''
+            : route('media.variant', ['media' => $image, 'variant' => 'medium']);
     }
 
     private function milli(string|int|float $value): int
