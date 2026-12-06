@@ -65,6 +65,13 @@ final class InventoryStockServiceTest extends TestCase
 
         $stock = InventoryStock::query()->findOrFail($stockId);
         $this->assertSame('0.000', $stock->quantity_on_hand);
+        $this->assertSame('u', $stock->unit_code);
+
+        $mlUnit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'ml'],
+            ['label' => 'Millilitre', 'dimension' => 'volume', 'sort_order' => 40, 'is_active' => true],
+        );
+        $product->update(['unit_id' => $mlUnit->getKey()]);
 
         $manager->receive(
             (string) $cooperative->getKey(),
@@ -79,6 +86,8 @@ final class InventoryStockServiceTest extends TestCase
 
         $stock->refresh();
         $this->assertSame('4.000', $stock->quantity_on_hand);
+        $this->assertSame('u', $stock->unit_code);
+        $this->assertSame(['u'], InventoryMovement::query()->where('stock_id', $stockId)->pluck('unit_code')->unique()->all());
         $this->assertSame(2, InventoryMovement::query()->where('stock_id', $stockId)->count());
     }
 
