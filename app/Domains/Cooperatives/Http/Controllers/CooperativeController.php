@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domains\Cooperatives\Http\Controllers;
 
-use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Cooperatives\Services\CooperativeService;
 use App\Domains\Localization\Contracts\CooperativeAddressManager;
@@ -14,7 +13,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 final class CooperativeController
@@ -28,19 +26,10 @@ final class CooperativeController
     public function index(Request $request): View
     {
         Gate::authorize('viewAny', Cooperative::class);
-        $filters = $request->validate([
-            'status' => ['sometimes', 'nullable', Rule::in(array_map(
-                static fn (CooperativeStatus $status): string => $status->value,
-                CooperativeStatus::cases(),
-            ))],
-        ]);
         $cooperatives = Cooperative::query()->visibleTo(
             $request->user(),
             $this->assignments->cooperativeIdsFor((string) $request->user()->getKey()),
-        )->when(
-            isset($filters['status']) && $filters['status'] !== '',
-            static fn ($query) => $query->where('status', $filters['status']),
-        )->with('address')->orderBy('name')->paginate(15)->withQueryString();
+        )->with('address')->orderBy('name')->paginate(15);
 
         return view('backoffice.cooperatives.index', compact('cooperatives'));
     }
