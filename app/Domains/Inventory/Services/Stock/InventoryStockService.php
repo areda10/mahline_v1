@@ -73,92 +73,92 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 $requestHash,
                 $legacyRequestHash,
             ): string {
-            $stockable = $this->resolveStockable($cooperativeId, $stockableType, $stockableId, requireOperational: false);
-            if ($unitCode !== 'u' && $stockable->unitCode !== $unitCode) {
-                throw new InvalidArgumentException('The stock unit must be a piece or match the legacy Products unit.');
-            }
-
-            $stock = InventoryStock::query()
-                ->where('cooperative_id', $cooperativeId)
-                ->where('stockable_type', $stockableType->value)
-                ->where('stockable_id', $stockableId)
-                ->lockForUpdate()
-                ->first();
-
-            if ($stock !== null) {
-                $existing = $this->existingInitializationOperation(
-                    (string) $stock->getKey(),
-                    $idempotencyKey,
-                    $requestHash,
-                    $legacyRequestHash,
-                );
-                if ($existing !== null) {
-                    return (string) $stock->getKey();
+                $stockable = $this->resolveStockable($cooperativeId, $stockableType, $stockableId, requireOperational: false);
+                if ($unitCode !== 'u' && $stockable->unitCode !== $unitCode) {
+                    throw new InvalidArgumentException('The stock unit must be a piece or match the legacy Products unit.');
                 }
 
-                throw new InventoryReservationConflict('The stock balance has already been initialized.');
-            }
+                $stock = InventoryStock::query()
+                    ->where('cooperative_id', $cooperativeId)
+                    ->where('stockable_type', $stockableType->value)
+                    ->where('stockable_id', $stockableId)
+                    ->lockForUpdate()
+                    ->first();
 
-            if (! $stockable->isOperational) {
-                throw new InvalidArgumentException('Inactive or deleted products and variants cannot receive a new stock initialization.');
-            }
+                if ($stock !== null) {
+                    $existing = $this->existingInitializationOperation(
+                        (string) $stock->getKey(),
+                        $idempotencyKey,
+                        $requestHash,
+                        $legacyRequestHash,
+                    );
+                    if ($existing !== null) {
+                        return (string) $stock->getKey();
+                    }
 
-            $stock = InventoryStock::query()->create([
-                'cooperative_id' => $cooperativeId,
-                'stockable_type' => $stockableType->value,
-                'stockable_id' => $stockableId,
-                'unit_code' => $stockUnitCode,
-                'quantity_on_hand' => $this->format($quantityMilli),
-                'created_by' => $actor->id,
-                'updated_by' => $actor->id,
-            ]);
+                    throw new InventoryReservationConflict('The stock balance has already been initialized.');
+                }
 
-            $this->movement(
-                $stock,
-                InventoryMovementType::OPENING_BALANCE,
-                [
-                    'quantity_on_hand' => '0.000',
-                    'quantity_reserved' => '0.000',
-                    'quantity_reserved_normal' => '0.000',
-                    'quantity_reserved_quarantine' => '0.000',
-                    'quantity_quarantined' => '0.000',
-                    'quantity_quarantine_authorized' => '0.000',
-                ],
-                $actor,
-                $idempotencyKey,
-                quantityDelta: $quantityMilli,
-                reason: trim($reason),
-            );
+                if (! $stockable->isOperational) {
+                    throw new InvalidArgumentException('Inactive or deleted products and variants cannot receive a new stock initialization.');
+                }
 
-            $this->completeOperation(
-                (string) $stock->getKey(),
-                'initialize',
-                $idempotencyKey,
-                $requestHash,
-                (string) $stock->getKey(),
-            );
-
-            $this->audit->record(new AuditEntryDTO(
-                eventKey: 'inventory.stock.initialized',
-                action: 'create',
-                actorType: $actor->actorType,
-                actorId: $actor->id,
-                cooperativeId: $cooperativeId,
-                subjectType: 'inventory_stock',
-                subjectId: (string) $stock->getKey(),
-                newValues: [
+                $stock = InventoryStock::query()->create([
+                    'cooperative_id' => $cooperativeId,
                     'stockable_type' => $stockableType->value,
                     'stockable_id' => $stockableId,
-                    'quantity_on_hand' => $this->format($quantityMilli),
                     'unit_code' => $stockUnitCode,
-                    'reason' => trim($reason),
-                ],
-            ));
+                    'quantity_on_hand' => $this->format($quantityMilli),
+                    'created_by' => $actor->id,
+                    'updated_by' => $actor->id,
+                ]);
 
-            $this->outbox('inventory.stock.changed', [
-                'stock_id' => (string) $stock->getKey(),
-                'cooperative_id' => $cooperativeId,
-            ]);
+                $this->movement(
+                    $stock,
+                    InventoryMovementType::OPENING_BALANCE,
+                    [
+                        'quantity_on_hand' => '0.000',
+                        'quantity_reserved' => '0.000',
+                        'quantity_reserved_normal' => '0.000',
+                        'quantity_reserved_quarantine' => '0.000',
+                        'quantity_quarantined' => '0.000',
+                        'quantity_quarantine_authorized' => '0.000',
+                    ],
+                    $actor,
+                    $idempotencyKey,
+                    quantityDelta: $quantityMilli,
+                    reason: trim($reason),
+                );
+
+                $this->completeOperation(
+                    (string) $stock->getKey(),
+                    'initialize',
+                    $idempotencyKey,
+                    $requestHash,
+                    (string) $stock->getKey(),
+                );
+
+                $this->audit->record(new AuditEntryDTO(
+                    eventKey: 'inventory.stock.initialized',
+                    action: 'create',
+                    actorType: $actor->actorType,
+                    actorId: $actor->id,
+                    cooperativeId: $cooperativeId,
+                    subjectType: 'inventory_stock',
+                    subjectId: (string) $stock->getKey(),
+                    newValues: [
+                        'stockable_type' => $stockableType->value,
+                        'stockable_id' => $stockableId,
+                        'quantity_on_hand' => $this->format($quantityMilli),
+                        'unit_code' => $stockUnitCode,
+                        'reason' => trim($reason),
+                    ],
+                ));
+
+                $this->outbox('inventory.stock.changed', [
+                    'stock_id' => (string) $stock->getKey(),
+                    'cooperative_id' => $cooperativeId,
+                ]);
 
                 return (string) $stock->getKey();
             }, 3);
