@@ -633,4 +633,52 @@
         :where(input, select, textarea, .form-control, .button, .btn, button) { transition: none !important; }
     }
 
+<
+    /* Fallback for legacy views whose tables do not use a wrapper class. */
+    table:not(.table-unstyled) {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        color: var(--mahline-table-ink, #24352f);
+        background: #fff;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+    table:not(.table-unstyled) thead th {
+        padding: 13px 15px;
+        border: 0;
+        border-bottom: 1px solid var(--mahline-table-line, #dce6df);
+        background: var(--mahline-table-head, #edf4f0);
+        color: var(--mahline-table-head-ink, #244b3d);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .04em;
+        text-align: start;
+        vertical-align: middle;
+    }
+    table:not(.table-unstyled) tbody td {
+        padding: 13px 15px;
+        border: 0;
+        border-bottom: 1px solid var(--mahline-table-line, #e2eae5);
+        vertical-align: middle;
+        line-height: 1.45;
+    }
+    table:not(.table-unstyled) tbody tr:nth-child(even) td {
+        background: var(--mahline-table-row-alt, #f8faf9);
+    }
+    table:not(.table-unstyled) tbody tr:hover td {
+        background: var(--mahline-table-hover, #edf6f0);
+    }
+    table:not(.table-unstyled) tbody tr:last-child td { border-bottom: 0; }
+    @media (max-width: 680px) {
+        table:not(.table-unstyled) {
+            display: block;
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        table:not(.table-unstyled) :is(th, td) {
+            padding: 11px 12px;
+        }
+    }
 </style>
