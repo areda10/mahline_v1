@@ -99,7 +99,7 @@ final class InventoryQuarantineServiceTest extends TestCase
                 ),
             ],
             'test-quarantine-reservation-01',
-            (string) $customer->getKey(),
+            (string) $admin->getKey(),
         );
 
         $authorization = InventoryQuarantineAuthorization::query()->findOrFail($authorizationId);
