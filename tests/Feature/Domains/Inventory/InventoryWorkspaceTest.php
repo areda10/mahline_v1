@@ -92,7 +92,7 @@ final class InventoryWorkspaceTest extends TestCase
             ->assertDontSee('>Huile déjà initialisée · ml</option>', false);
     }
 
-    public function test_user_cannot_read_stock_quantities_or_thresholds_from_inventory_json_endpoints(): void
+    public function test_user_can_read_available_stock_quantities_but_not_management_thresholds(): void
     {
         $this->seed([RoleSeeder::class, PermissionSeeder::class, RolePermissionSeeder::class]);
 
@@ -127,20 +127,20 @@ final class InventoryWorkspaceTest extends TestCase
         $this->getJson(route('backoffice.inventory.stocks.index.all'))
             ->assertOk()
             ->assertJsonPath('data.0.status', 'Stock faible')
-            ->assertJsonPath('data.0.available_quantity', '')
-            ->assertJsonPath('data.0.available_pieces', '')
+            ->assertJsonPath('data.0.available_quantity', '200')
+            ->assertJsonPath('data.0.available_pieces', '200')
             ->assertJsonPath('data.0.low_stock_threshold', '');
 
         $this->getJson(route('backoffice.inventory.stocks.show', ['stockId' => $stock->getKey()]))
             ->assertOk()
-            ->assertJsonPath('data.available_quantity', '')
-            ->assertJsonPath('data.available_pieces', '')
+            ->assertJsonPath('data.available_quantity', '200')
+            ->assertJsonPath('data.available_pieces', '200')
             ->assertJsonPath('data.low_stock_threshold', '');
 
         $this->get(route('backoffice.inventory.index'))
             ->assertOk()
-            ->assertDontSee('<th>Quantité</th>', false)
-            ->assertDontSee('200 pièces');
+            ->assertSee('<th>Quantité disponible</th>', false)
+            ->assertSee('200 pièces');
     }
 
     public function test_inventory_workspace_shows_status_without_exposing_stock_quantities(): void
