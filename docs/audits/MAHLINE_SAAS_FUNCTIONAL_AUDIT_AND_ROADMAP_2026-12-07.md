@@ -551,3 +551,8 @@ La valeur de référence du conditionnement est un entier strictement positif po
 ## Rectification — valeur de référence Products — 7 décembre 2026
 
 Toutes les valeurs de référence sont des entiers strictement positifs pour kg, g, L, ml et u. Les décimales sont rejetées pour g et ml. Cette règle est confirmée par ProductReferenceValue::normalize() ; la représentation SQL DECIMAL est historique et ne change pas la validation métier.
+
+
+## Synchronisation Dashboard / Statistics — 7 décembre 2026
+
+Les tableaux de bord actuels sont des vues de synthèse par rôle, calculées dans les contrôleurs Dashboard et Identity. Le domaine Statistics reste sans code métier PHP ; il n'existe pas encore de moteur KPI, projection, agrégation analytique, export statistique ni historique de périodes. Référence : docs/domains/dashboard/DASHBOARD_V1_IMPLEMENTATION_AUDIT.md et app/Domains/Statistics/README.md.
