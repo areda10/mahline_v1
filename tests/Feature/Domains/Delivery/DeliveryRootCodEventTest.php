@@ -8,6 +8,7 @@ use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Delivery\Events\DeliveryCodCollected;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Services\DeliveryMissionService;
+use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryReservationManager;
@@ -33,6 +34,42 @@ final class DeliveryRootCodEventTest extends TestCase
     {
         parent::setUp();
         $this->seed(RoleSeeder::class);
+    }
+
+    public function test_root_delivery_board_exposes_a_reasoned_cod_confirmation_action(): void
+    {
+        $role = Role::query()->where('slug', 'super_admin_root')->firstOrFail();
+        $root = User::factory()->create();
+        $root->roles()->attach($role->getKey());
+
+        $mission = DeliveryMission::query()->create([
+            'carrier_id' => null,
+            'cooperative_order_id' => (string) Str::ulid(),
+            'status' => 'awaiting_pickup',
+            'cod_expected_amount' => '60.00',
+        ]);
+
+        $service = \Mockery::mock(DeliveryMissionService::class);
+        $service->shouldReceive('markDeliveredByRoot')
+            ->once()
+            ->withArgs(static fn ($actualMission, $actualRoot, string $amount, string $reason): bool =>
+                $actualMission instanceof DeliveryMission
+                && $actualMission->is($mission)
+                && $actualRoot->is($root)
+                && $amount === '60.00'
+                && $reason === 'Confirmation transporteur vérifiée.'
+            )
+            ->andReturn($mission);
+        $this->app->instance(DeliveryMissionService::class, $service);
+
+        $this->actingAs($root)
+            ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->post(route('root.backoffice.delivery-missions.delivered', $mission), [
+                'collected_amount' => '60.00',
+                'reason' => 'Confirmation transporteur vérifiée.',
+            ])
+            ->assertRedirect(route('root.backoffice.delivery-missions.index'))
+            ->assertSessionHas('success');
     }
 
     public function test_root_delivery_confirmation_publishes_cod_event_after_commit(): void
