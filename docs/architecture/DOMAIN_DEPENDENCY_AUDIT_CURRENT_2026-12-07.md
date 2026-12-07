@@ -260,3 +260,8 @@ Notifications contient un seul contrôleur HTTP et utilise la table database not
 ## Addendum Finance — liaisons et robustesse
 
 CodReceiptIssuanceService verrouille Order avant l'évaluation du reçu final, afin de sérialiser les finalisations COD concurrentes. L'émission d'une notification facture database et son dispatch marker sont atomiques. InvoiceIssuedMail utilise la locale client et les templates PDF/HTML indiquent les quantités en pièces, avec la référence commerciale distincte.
+
+
+## Addendum Dashboard — surfaces de lecture — 7 décembre 2026
+
+Dashboard fournit le back-office super_admin/cooperative_admin et l'espace user ; Root et Customer sont servis par Identity, Carrier par Delivery. Les contrôleurs lisent directement Cooperatives, Identity, Catalog, Categories, Products, Orders et Audit ; aucune écriture métier. Les métriques restent dans le périmètre d'accès de chaque rôle. Statistics ne fournit aucun service métier.
