@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Delivery\\Services;
+namespace App\Domains\Delivery\Services;
 
-use App\\Domains\\Delivery\\Models\\DeliveryMission;
-use App\\Domains\\Orders\\DTOs\\DeliveryOrderDetails;
-use Dompdf\\Dompdf;
-use Dompdf\\Options;
+use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Orders\DTOs\DeliveryOrderDetails;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 
 final class DeliveryMissionPdfService
 {
