@@ -25,7 +25,7 @@ final class AddressPolicy
 
     /**
      * Every active supported account may update its own personal address.
-     * Updating another account requires users.update and is limited to root or the target user's own cooperative administrator.
+     * Updating another account requires users.update and is Root-only.
      */
     public function updateUserAddress(ActorContext $actor, UserAddressOwnerData $target): bool
     {
