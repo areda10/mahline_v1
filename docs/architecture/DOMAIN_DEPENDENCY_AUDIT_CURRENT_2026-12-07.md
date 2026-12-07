@@ -146,3 +146,8 @@ Audit fournit AuditWriter aux domaines. AuditService nettoie les clés sensibles
 ## Addendum Notifications / Dashboard / Statistics — 7 décembre 2026
 
 Notifications est un centre de lecture transversal d'un seul contrôleur ; le stockage appartient au système Laravel database notifications du modèle Identity User. Les émetteurs et dispatchers restent dans leurs domaines. Dashboard contient seulement deux contrôleurs ; Root/Customer appartiennent à Identity et carrier à Delivery. Statistics n'a aucun code métier ni test au HEAD courant ; les agrégations sont calculées dans Dashboard. Voir les rapports propriétaires.
+
+
+## Addendum Identity — 7 décembre 2026
+
+Identity est le propriétaire de User, rôles/permissions, auth, sessions, appareils, login history, tokens API, invitations, password history, profils, sécurité et compte transporteur. Il implémente plusieurs contrats consommés par Cooperatives, Localization, Inventory, Delivery, Audit et Notifications. Les règles exactes de session, device trust, password, tokens et lifecycle sont dans ID-I-* ; le rapport Identity détaille les flux. Attention : les routes backoffice.users autorisent encore middleware cooperative_admin alors que Policy/service refusent ce rôle.
