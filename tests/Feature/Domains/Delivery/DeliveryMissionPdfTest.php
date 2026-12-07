@@ -54,6 +54,8 @@ final class DeliveryMissionPdfTest extends TestCase
 
         $customer = User::factory()->create();
         $cooperative = Cooperative::factory()->active()->create();
+        $pendingCooperative = Cooperative::factory()->active()->create();
+        $foreignCooperative = Cooperative::factory()->active()->create();
         $order = Order::query()->create([
             'customer_id' => (string) $customer->getKey(),
             'reference' => 'CMD-BL-PDF-001',
@@ -67,8 +69,8 @@ final class DeliveryMissionPdfTest extends TestCase
         ]);
 
         $completedSuborder = $this->suborder($order, $cooperative, 'CO-BL-PDF-001');
-        $pendingSuborder = $this->suborder($order, $cooperative, 'CO-BL-PDF-002');
-        $foreignSuborder = $this->suborder($order, $cooperative, 'CO-BL-PDF-003');
+        $pendingSuborder = $this->suborder($order, $pendingCooperative, 'CO-BL-PDF-002');
+        $foreignSuborder = $this->suborder($order, $foreignCooperative, 'CO-BL-PDF-003');
 
         $completedMission = DeliveryMission::query()->create([
             'carrier_id' => (string) $carrier->getKey(),
