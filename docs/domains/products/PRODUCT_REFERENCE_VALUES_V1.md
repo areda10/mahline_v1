@@ -113,3 +113,8 @@ Rapport de code complet : docs/domains/products/PRODUCTS_V1_IMPLEMENTATION_AUDIT
 La règle normative est celle du code `ProductReferenceValue::normalize()` : seules les chaînes/chiffres correspondant à `^[0-9]{1,9}$` et strictement supérieurs à zéro sont acceptés, pour kg, g, l, ml et u. La valeur persistée est représentée sous forme `.000` en raison du type SQL historique DECIMAL(12,3). Les casts Eloquent `decimal:3` et les zéros décimaux n'autorisent aucune fraction métier.
 
 Le prix reste distinct de la référence : prix monétaire à deux décimales ; valeur de référence entière. Les quantités de stock et de panier sont des pièces entières. Modifier l'unité commerciale ne convertit pas le stock ; modifier la valeur de référence après initialisation reste interdit par StockUnitChangeGuard. Pour un produit avec variantes, chaque variante possède sa propre unité/référence/prix ; le parent ne porte pas ces champs.
+
+
+## Addendum — changement d'unité sans modification de référence — 7 décembre 2026
+
+Les services Products conservent désormais la valeur de référence existante lorsqu'une mise à jour ne transmet que `unit_id`. Le changement d'unité ne déclenche pas de recalcul ni de conversion de la valeur de référence. Si une valeur de référence est explicitement fournie, elle reste validée comme entier positif et demeure immuable après initialisation du stock. Les tests Feature Products couvrent le changement d'unité après stock sans renvoyer la référence.
