@@ -10,7 +10,7 @@
 
 | Domaine | PHP | Fichiers de tests | État observé dans le code | Principaux écarts / suites |
 |---|---:|---:|---|---|
-| Identity | 123 | 75 | Comptes, rôles, auth, sessions multiples, devices, tokens, invitations, reset, profils, customer | Resserrer middleware des routes backoffice.users ; QA MySQL et par rôle |
+| Identity | 123 | 75 | Auth, comptes, rôles, sessions, appareils, tokens, invitations, customer et lifecycle | Arbitrer périmètre cooperative_admin sur users ; QA MySQL et par rôle |
 | Cooperatives | 18 | 13 | CRUD, statuts, adresses, publication Root, affectations et révocation accès membres | Settings CRUD absent ; factorisation prudente des contrôleurs |
 | Localization | 16 | 10 | Countries MA, Address Book, quotas, ownership gateways, snapshots checkout | QA triggers MySQL, concurrence, internationalisation |
 | Catalog | 8 | 10 | Catalogues par coopérative, pivot produits, slugs uniques, PDF | Catalogues mono-langue ; restore non exposé ; QA deux espaces |
@@ -118,3 +118,8 @@ L'arbre récursif contient 1 677 entrées et 170 fichiers Markdown. Orders conti
 ## Addendum nettoyage Finance — 7 décembre 2026
 
 Le listener non enregistré IssueInvoiceForConfirmedSuborder a été supprimé après vérification des références. Finance compte maintenant 21 fichiers PHP et 2 tests dédiés ; EmailIssuedInvoiceToCustomer reste l'unique listener pour CooperativeOrderConfirmedForInvoicing.
+
+
+## Arbitrage ouvert Identity — 7 décembre 2026
+
+La permission matrix et UserManagementService autorisent cooperative_admin à consulter/éditer les champs de contact des users de sa coopérative ; UserPolicy et les tests Feature refusent l'annuaire et les fiches. Le rôle ne peut pas créer/inviter dans les deux cas. Ne pas déclarer le comportement final avant décision.
