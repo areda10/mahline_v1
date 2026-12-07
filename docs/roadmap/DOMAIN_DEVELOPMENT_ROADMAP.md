@@ -1333,3 +1333,10 @@ Ne pas réutiliser les anciens statuts de ce document comme preuve de l'état ac
 - Plan directeur V1 synchronisé : docs/roadmap/MAHLINE_V1_MODULE_BLUEPRINT.md.
 - Décisions et cadrage fonctionnel : docs/roadmap/FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md.
 - État technique et limites par domaine : docs/IMPLEMENTATION_STATUS_2026-12-02.md.
+
+
+## Addendum de synchronisation — 7 décembre 2026
+
+La branche active de stabilisation est `feature/Marketplace`. L'utilisateur rapporte que la suite complète `php artisan test` est verte sur Laragon. Ce résultat est une preuve de tests automatisés dans cet environnement, et ne clôt pas les validations de déploiement, Pint, migration sur base vierge, rollback, QA navigateur ou les fonctionnalités explicitement non développées.
+
+Les domaines déjà raccordés au parcours transactionnel V1 sont principalement Identity, Cooperatives, Products/Catalog, Sales, Orders, Inventory, Delivery, Finance, Media et Notifications, avec des niveaux de maturité différents. Statistics demeure non implémenté au sens analytique. Les capacités de comptabilité coopérative complète, gouvernance/membres, abonnement SaaS, reversements industrialisés, support/SLA et exploitation multi-tenant restent dans la feuille de route et ne doivent pas être marquées livrées sur la base de la suite verte.
