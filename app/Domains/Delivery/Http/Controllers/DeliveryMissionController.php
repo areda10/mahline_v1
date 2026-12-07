@@ -7,11 +7,13 @@ namespace App\Domains\Delivery\Http\Controllers;
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Services\DeliveryMissionReconciliationService;
+use App\Domains\Delivery\Services\DeliveryMissionPdfService;
 use App\Domains\Delivery\Services\DeliveryMissionService;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 final class DeliveryMissionController
 {
@@ -99,6 +101,31 @@ final class DeliveryMissionController
         $details = $detailsReader->forSuborders([(string) $mission->cooperative_order_id])[(string) $mission->cooperative_order_id] ?? abort(404);
 
         return view('delivery.missions.show', compact('mission', 'details'));
+    }
+
+    public function pdf(
+        Request $request,
+        string $missionId,
+        OrderDeliveryDetailsReader $detailsReader,
+        DeliveryMissionPdfService $pdf,
+    ): Response {
+        $carrier = $this->carrierFor($request);
+        $mission = DeliveryMission::query()
+            ->where('carrier_id', (string) $carrier->getKey())
+            ->whereKey($missionId)
+            ->where('status', 'delivered')
+            ->firstOrFail();
+
+        $details = $detailsReader->forSuborders([(string) $mission->cooperative_order_id])[(string) $mission->cooperative_order_id] ?? abort(404);
+        $content = $pdf->render($mission, $details);
+        $reference = preg_replace('/[^A-Za-z0-9_-]/', '-', (string) $details->cooperativeOrderReference);
+
+        return response($content, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="bon-livraison-'.$reference.'.pdf"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function picking(Request $request, string $missionId, DeliveryMissionService $service): RedirectResponse
