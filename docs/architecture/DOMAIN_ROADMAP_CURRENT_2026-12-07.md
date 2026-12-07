@@ -1,0 +1,86 @@
+# MAHLINE V7.0 — feuille de route actuelle des domaines
+
+- Branche : feature/Marketplace
+- HEAD de référence : f5b92eeb47591af6514dfe93fced556022d507d2
+- Date : 7 décembre 2026
+- Arbre Git : 1 665 entrées, 167 fichiers Markdown
+- Portée : synthèse d'état et index ; les rapports par domaine restent les références détaillées.
+
+## 1. Statut des domaines
+
+| Domaine | Code PHP | Tests sous tests/.../Domains | État observé | Priorité restante |
+|---|---:|---:|---|---|
+| Identity | 123 | 75 | Socle auth, comptes, rôles, sessions, sécurité et customer présent ; audit initial publié | Exécuter tests profil/reset Root ; compléter routes, migrations et QA par rôle |
+| Cooperatives | 18 | 13 | CRUD, statuts, affectations, adresses et publication Root présents | Recette cycle de vie, settings, liaisons Catalog/Products |
+| Localization | 16 | 10 | Country, Address, AddressService, snapshots checkout ; intégrité MySQL par triggers | Validation MySQL et audit i18n complet |
+| Catalog | 8 | 10 | Catalogue par coopérative, association produits, PDF | Recette UI et contraintes MySQL |
+| Categories | 6 | 10 | Taxonomie globale/localisée et locale, hiérarchie, pivots | Recette suppression de branche et traductions Root |
+| Products | 16 | 27 | Produits simples/variants, unités, prix, références, checkout | Exécuter tests du verrouillage unit_id ; QA storefront/stock |
+| Media | 25 | 12 | Fichiers, images, documents, stockage privé/public, incidents, purge | Exécuter tests visibilité publique ; vérifier VPS/GD/EXIF |
+| Inventory | 78 | 14 | Stocks en pièces, mouvements, réservations, quarantaine, comptages, seuils, outbox | MySQL vierge/rollback, concurrence PCNTL, QA UI/Delivery |
+| Sales | 15 | 5 | Paniers, fusion, version optimiste, snapshots, idempotence checkout | Recette guest/direct, conflits et retries |
+| Orders | 54 | 5 | Commandes/sous-commandes, statuts, confirmation, holds, escalades | QA des délais et transactions Inventory/Delivery/Finance |
+| Delivery | 17 | 3 | Transporteur global, missions, prise en charge, livraison COD | Recette terrain, réconciliation et panne événement |
+| Finance | 22 | 2 | Factures, PDF, reçus COD partiels/finals, dispatches | Reprise email/notification, scénarios COD et QA accès |
+| Audit | 11 | 2 | Événements append-only, chaîne SHA-256, triggers MySQL | Valider triggers MySQL, backup externe et alerte intégrité |
+| Notifications | 1 | 2 | Centre des six rôles ; émission distribuée par domaines | Préférences, rétention, push/SMS non livrés |
+| Dashboard | 2 | 1 | Tableaux de lecture par rôle ; workspace carrier dans Delivery | QA liens, métriques et nettoyage des vues legacy |
+| Statistics | 0 | 0 | Aucun PHP métier ; README seulement | Développer KPI, agrégations, exports et historiques si requis |
+
+Les nombres de tests comptent les fichiers PHP sous tests/ qui contiennent le chemin /Domains/<domaine>/ ; les tests transversaux portant un nom de domaine ne sont pas inclus.
+
+## 2. Correctifs code ajoutés dans cette passe — tests locaux en attente
+
+| Domaine | Correctif | Tests ajoutés/modifiés |
+|---|---|---|
+| Products | Bloquer séparément tout changement de unit_id après création d'un stock, même si reference_value reste identique | ProductServiceTest, ProductVariantServiceTest |
+| Media | Aligner la diffusion publique des images sur le storefront : produit/coop active et marketplace approuvée ; catalogue non requis | MediaControllerTest |
+| Identity | Profil personnel super_admin accepté conformément à UserPolicy | UserProfileControllerTest |
+| Identity | Suppression du mot de passe temporaire partagé ; activation Root génère un secret aléatoire et envoie un lien reset individuel ; reset efface must_change_password | UserManagementControllerTest, PasswordResetServiceTest |
+
+Ces correctifs sont publiés sur feature/Marketplace. Aucun résultat de test n'est revendiqué pour les nouveaux tests avant exécution dans Laragon.
+
+## 3. Flux métier transversal
+
+1. Products fournit les fiches, variantes, unités et prix.
+2. Catalog/ Categories organisent les produits ; Cooperatives possède la publication marketplace.
+3. Sales rafraîchit le panier, valide prix et adresse, pré-évalue Inventory et calcule le devis Delivery.
+4. Orders crée la commande et les sous-commandes sans réserver le stock.
+5. La confirmation coopérative réserve atomiquement Inventory.
+6. La préparation mène à ready_for_shipment ; Delivery crée et affecte une mission au transporteur global.
+7. La prise en charge consomme la réservation ; la livraison COD exacte marque la sous-commande delivered.
+8. Finance crée le reçu partiel, puis le reçu final après traitement de toutes les sous-commandes.
+9. Audit conserve les mutations sensibles ; Notifications expose le centre commun.
+
+## 4. Fonctionnalités V2 / non livrées identifiées
+
+- remplacements/réductions de ligne avec acceptation client et workflow OrderChangeProposal complet ;
+- retours, refus de livraison, remboursements, avoirs et reversements coopératives ;
+- multi-transporteurs, affectation par zone, géolocalisation et optimisation de tournée ;
+- téléversement, conversion et diffusion vidéo ;
+- moteur de statistiques/KPI, rapports analytiques et exports historiques ;
+- préférences de notification, digest, SMS et push ;
+- MFA/2FA, SSO, passkeys, SCIM ;
+- comptabilité générale, rapprochement bancaire et paiement en ligne.
+
+## 5. Validation de release
+
+L'utilisateur a rapporté la suite complète php artisan test verte le 7 décembre 2026 avant les correctifs listés ci-dessus. À exécuter maintenant :
+- tests ciblés Products, Media et Identity ;
+- suite complète php artisan test ;
+- vendor/bin/pint --test ;
+- migrations MySQL vierge et rollback sur base jetable ;
+- QA navigateur des six rôles et des flux checkout/commande/livraison/facturation ;
+- SMTP, queues, tâches planifiées, backups et supervision sur VPS.
+
+Ne jamais utiliser la base métier mahline pour tester un rollback destructif. Aucun merge vers main, tag ou release n'est autorisé sans accord explicite.
+
+## 6. Références détaillées
+
+- Architecture : docs/framework/ARCHITECTURE.md et docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md
+- ADR : docs/architecture/decisions/README.md
+- Audit fonctionnel SaaS : docs/audits/MAHLINE_SAAS_FUNCTIONAL_AUDIT_AND_ROADMAP_2026-12-07.md
+- Registre V1 : docs/FONCTIONNALITES_V1.md
+- Nettoyage documentaire : docs/audits/MAHLINE_V1_RELEASE_DOCUMENTATION_CLEANUP_2026-12-07.md
+
+Chaque domaine garde une seule référence d'implémentation détaillée ; les spécifications et décisions restent séparées par rôle.
