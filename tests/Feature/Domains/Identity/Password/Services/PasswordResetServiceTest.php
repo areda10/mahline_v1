@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Identity\Password\Services;
 
 use App\Domains\Identity\Authorization\Models\Role;
-use App\Domains\Identity\Password\Exceptions\PasswordResetDeliveryException;
 use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Password\Exceptions\PasswordResetDeliveryException;
 use App\Domains\Identity\Password\Services\PasswordResetService;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
