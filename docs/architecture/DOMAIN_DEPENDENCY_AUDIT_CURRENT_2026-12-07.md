@@ -280,3 +280,8 @@ Catalog possède les catalogues par coopérative et le pivot catalog_product ; l
 ## Addendum Categories — 7 décembre 2026
 
 Categories possède la taxonomie globale et locale, hiérarchie parent/enfant et pivots category_product. Les catégories globales sont Root-managed ; catégories locales accessibles selon permission et périmètre coopératif. Une catégorie globale peut être parent d'une catégorie locale ; une catégorie locale ne peut avoir pour parent qu'une catégorie globale ou locale de la même coopérative. Suppression de branche détache les pivots et désactive les produits sans catégorie active ; suppression globale préserve les sous-arbres locaux en les détachant du parent global. Le back-office local accepte translations AR/EN ; les contrôleurs Root global/local ne les acceptent pas encore. Voir docs/domains/categories/CATEGORIES_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Addendum Products — 7 décembre 2026
+
+Products possède Product, ProductVariant et ProductUnit ; Catalog/ Categories ne sont que des associations de regroupement. Le contrat CheckoutCatalog est fourni par ProductService. Inventory consomme InventoryStockableData et StockUnitChangeGuard : quantités de pièces en ledger u, unité commerciale/référence par pièce. Sales consomme CheckoutProductData et Order persiste les snapshots. Media fournit les images via relations polymorphiques. Storefront filtre produits actifs, coopératives actives et approuvées Root, unité/prix disponibles et variantes vendables. Voir docs/domains/products/PRODUCTS_V1_IMPLEMENTATION_AUDIT.md.
