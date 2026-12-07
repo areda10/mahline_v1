@@ -228,7 +228,7 @@ L'audit a trouvé que Root UserManagementController affichait `delivery_carrier`
 1. Tester les migrations/rollback Identity sur MySQL réel, les contraintes des appareils/sessions, password history et la concurrence invitations/reset.
 2. Tester la remise de mot de passe transporteur hors bande et imposer le changement au premier login.
 3. La rétention Identity est détaillée dans la section 14 : seule la purge des API tokens expirés est actuellement planifiée ; les autres historiques et jetons temporaires nécessitent une décision de conservation et une implémentation dédiée.
-4. Invalider le token de reset si l'envoi du mail échoue, puis couvrir ce cas par un test de régression.
+4. Correctif réalisé le 7 décembre : si l'envoi du mail de reset échoue, PasswordResetService invalide le jeton nouvellement créé et lève PasswordResetDeliveryException ; le contrôleur conserve une réponse générique. PasswordResetServiceTest et PasswordHistoryServiceTest sont rapportés verts localement par l'utilisateur.
 5. Recetter les parcours e-mail/reset sur le transport Mail de production et vérifier les liens localisés.
 
 
