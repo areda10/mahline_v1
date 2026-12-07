@@ -58,6 +58,11 @@ final class CooperativeOrder extends BaseModel
         return $this->belongsTo(Cooperative::class, 'cooperative_id');
     }
 
+    public function safetyHolds(): HasMany
+    {
+        return $this->hasMany(OrderSafetyHold::class, 'cooperative_order_id');
+    }
+
     public function deliveryMission(): HasOne
     {
         return $this->hasOne(DeliveryMission::class, 'cooperative_order_id');
