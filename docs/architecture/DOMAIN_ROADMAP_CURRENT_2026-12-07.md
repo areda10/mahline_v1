@@ -113,3 +113,8 @@ Audit de 8 fichiers PHP et 10 tests dédiés. Catalog CRUD et associations de pr
 ## Addendum — Products / Inventory, quantités physiques — 7 décembre 2026
 
 Le calcul de disponibilité des stocks est centralisé dans InventoryStock::availablePieces(). Les écrans Produits Root et back-office et InventoryStockQueryService utilisent désormais ce calcul entier. Les quantités physiques sont des pièces, pas des fractions de kg/g/ml ; la valeur de référence décrit le contenu commercial de la pièce et reste un entier positif pour toutes les unités V1.
+
+
+### Addendum Products / Inventory — tests d'affichage — 7 décembre 2026
+
+Les tableaux de produits Root et back-office coopératif sont maintenant couverts par des tests d'affichage en pièces entières. Le nouveau calcul InventoryStock::availablePieces() est la source commune. Le test de modèle Inventory couvre le calcul et le refus des fractions. Tests locaux à exécuter après pull.
