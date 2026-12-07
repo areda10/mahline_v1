@@ -485,3 +485,12 @@ Le décompte de 152 fichiers Markdown inscrit dans les lots précédents corresp
 - Suppression d'un bloc commenté obsolète dans validateParent sans changement de comportement.
 - Points ouverts : validations translations AR/EN Root, autorisation centralisée dans CategoryService (actuellement portée par contrôleurs/Gates), collisions concurrentes de slug et validation MySQL.
 - Tests du correctif non exécutés localement ; aucun résultat vert revendiqué.
+
+
+### Lot 9 — Catalog — 7 décembre 2026
+
+- Audit de 8 fichiers PHP, 10 fichiers de tests dédiés, deux migrations de base, une migration translations transversale, deux contrôleurs de domaine et deux contrôleurs Root.
+- Précision documentaire : soft delete Catalog conserve catalog_product ; seule une suppression physique cascade supprime les pivots. Aucun restore/forceDelete service/route n'est présent malgré les capacités de Policy.
+- PDF : Root/super_admin autorisés uniquement, images distantes désactivées, WebP converti si GD disponible.
+- Catalog ne possède pas de translations en base/modèle ; migration translations ne vise que products/categories/cooperatives.
+- Aucun code métier supprimé ou modifié dans ce lot ; validations MySQL et PDF restent ouvertes.
