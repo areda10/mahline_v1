@@ -233,3 +233,8 @@ Le domaine est limité à Country/Address et au carnet marocain V1 ; ce n'est pa
 ## Addendum Categories — 7 décembre 2026
 
 La suppression d'une branche locale supprime logiquement la sous-branche, détache les produits et désactive ceux sans catégorie active. La suppression d'une branche globale préserve les branches locales enfants en supprimant leur parent_id, puis détache les produits globaux et désactive ceux devenus sans catégorie active. Le back-office local accepte translations.ar/en ; les formulaires Root global/local n'exposent pas encore ces champs. Les migrations calculées et collisions de slug nécessitent validation MySQL.
+
+
+## Addendum Products — 7 décembre 2026
+
+Le type simple/variant est immuable. Les produits variant ont au moins une variante, et le parent ne porte pas de prix/unité/référence. Les valeurs de référence sont entières strictement positives pour les cinq unités ; le stock reste en pièces. Le changement d'unité n'effectue aucune conversion ; la référence reste verrouillée après stock. La publication storefront exige coopérative active et approuvée Root, produit actif et conditionnement vendable.
