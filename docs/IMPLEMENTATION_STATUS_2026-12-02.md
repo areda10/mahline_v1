@@ -228,3 +228,8 @@ Ces résultats remplacent les mentions antérieures « à exécuter » pour ces 
 ## Rectification — valeurs de référence — 7 décembre 2026
 
 Les valeurs de référence des produits et variantes sont des entiers strictement positifs pour les unités kg, g, L, ml et u. Les décimales sont rejetées pour g et ml également, conformément à ProductReferenceValue::normalize(). Le type SQL DECIMAL(12,3) ne constitue qu'une représentation de persistance historique.
+
+
+## Addendum de statut courant — 7 décembre 2026
+
+Ce rapport du 2 décembre est une photographie historique. Les correctifs récents et l'état par domaine sont désormais centralisés dans docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md et docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md. Correctifs postérieurs à la suite complète rapportée verte : verrou unit_id Products, visibilité Media, self-service profil super_admin et activation Root par reset link sécurisé. Exécution des tests ciblés et Pint en attente.
