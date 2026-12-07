@@ -219,11 +219,11 @@ La présence des commandes et de leurs entrées Scheduler est vérifiée ; elle 
 Le code actuel de InventoryStockQueryService et les tests affichent trois états lorsque le seuil est configuré : « En stock », « Stock faible » et « Rupture de stock ». La décision consolidée Inventory V1, section 3, décrit toutefois uniquement « En stock » / « Rupture de stock ». Les alertes de seuil bas sont bien prévues séparément. Cet écart de libellé est conservé comme arbitrage métier ouvert ; aucun état n'est supprimé ni ajouté sans validation explicite. La phrase d'aide du workspace doit être harmonisée après décision.
 
 
-### Initialisation strictement positive — décision confirmée
+### Initialisation à zéro ou positive — décision métier confirmée
 
-Décision métier confirmée : toute création d'un registre de stock exige une quantité initiale strictement positive. Une initialisation à zéro est refusée et ne crée ni registre, ni mouvement, ni reçu d'idempotence. Si le produit n'a pas encore de stock physique, il ne doit pas être initialisé ; la première initialisation intervient lorsque la quantité réelle est connue. Les réceptions ultérieures restent réservées aux stocks déjà initialisés.
+L'initialisation du registre accepte une quantité entière égale à zéro ou strictement positive. Les deux parcours sont valides : créer le suivi à zéro puis effectuer la première réception, ou initialiser directement avec le stock physique déjà présent. Une réception ultérieure doit toujours être strictement positive. Le service autorise zéro uniquement pour `initialize`; `receive` conserve son contrôle strictement positif. Le formulaire et la validation HTTP acceptent zéro pour l'initialisation.
 
-Le service n'autorise plus `allowZero` et un test Feature vérifie le refus à zéro puis la création avec une quantité positive.
+Un test Feature couvre le parcours initialisation à zéro puis première réception positive ; les tests existants couvrent l'initialisation positive et les réceptions.
 
 ### Autorisation des réservations — correctif de frontière
 
