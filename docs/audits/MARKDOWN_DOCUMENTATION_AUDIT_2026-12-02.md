@@ -269,3 +269,8 @@ Les autres documents classés « conserver » n'ont pas été réécrits : stand
 Un nouvel inventaire récursif de l'arbre Git `feature/Marketplace` compte **145 fichiers Markdown** (README racine compris), contre 129 lors de la photographie du 2 décembre. L'écart provient de documents ajoutés depuis cet audit et ne signifie pas que 16 doublons ont été identifiés. La classification et les totaux de la photographie initiale restent historiques ; ils ne doivent pas être interprétés comme le résultat du nouvel inventaire.
 
 Le nettoyage des doublons reste suspendu jusqu'à la vérification des liens entrants, références dans le code/CI, statut ADR, historique et propriétaire documentaire. Aucun document n'est supprimé sur la seule base d'un titre proche.
+
+
+## Correction de l'inventaire — 7 décembre 2026
+
+Le comptage récursif le plus récent de l'arbre Git `feature/Marketplace` retourne **152 fichiers Markdown** (README racine compris). Ce chiffre remplace le total provisoire de 145 indiqué dans l'addendum précédent. Le relevé initial de 129 fichiers au 2 décembre reste une photographie historique. Le comptage porte sur les fichiers suivis dans l'arbre Git, pas sur le nombre de documents dont le contenu a été intégralement audité.
