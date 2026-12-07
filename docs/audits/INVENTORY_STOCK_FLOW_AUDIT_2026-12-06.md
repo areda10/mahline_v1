@@ -231,3 +231,22 @@ L'utilisateur a confirmé l'exécution de la migration sur sa base Laragon et le
 - Les tests checkout et disponibilité de commande couvrent maintenant un produit commercialisé en `kg` avec un registre de stock en `u`.
 
 **Validation requise après ces derniers correctifs :** exécuter les deux tests ciblés puis la suite Inventory, Orders et Sales. Ces derniers changements n'ont pas encore été exécutés dans l'environnement Laragon de l'utilisateur.
+
+## Mise à jour — contrôle strict des mutations de stock après migration (7 décembre 2026)
+
+L'audit du code de réception et d'ajustement a identifié une tolérance résiduelle : après migration, `InventoryStockService::mutateExistingStock()` acceptait encore les codes historiques `kg/g/l/ml`. Comme les registres ont été normalisés et vérifiés en `u`, cette tolérance pouvait laisser écrire de nouveaux mouvements avec une unité non canonique si une ancienne ligne était réintroduite ou si une donnée était incohérente.
+
+Correctif publié sur `feature/Marketplace` :
+- Les opérations de réception et d'ajustement exigent désormais strictement `inventory_stocks.unit_code = u`.
+- Toute ligne de stock non canonique déclenche un conflit métier avant modification du solde, création d'un mouvement, audit ou message Outbox.
+- La compatibilité des anciennes unités reste uniquement dans la validation des paramètres d'initialisation historiques ; le service persiste toujours le stock initial et son mouvement en `u`.
+- La réception reste limitée à `purchase_receipt` et `production_entry`.
+- L'ajustement conserve le delta signé, le motif obligatoire et la protection contre une disponibilité normale négative.
+- Un test couvre le refus des réceptions et ajustements sur un registre historique `kg`, et vérifie l'absence de mutation et de mouvement.
+
+Commits :
+- `06ce4bb5ee9b8e03cc101eb0c023c609596e9c02` — garde stricte de l'unité canonique.
+- `feda92cef6d94803aed42a1242881d10689d9362` — test de non-régression.
+
+**Validation Laragon requise :** exécuter `php artisan test tests/Feature/Domains/Inventory/InventoryStockServiceTest.php`, puis la suite Inventory complète. Les résultats ne sont pas encore confirmés.
+
