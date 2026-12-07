@@ -10,7 +10,7 @@
         h2 { font-size: 13px; margin: 18px 0 8px; }
         .muted { color: #667085; }
         .mahline-pdf-logo { width: 170px; height: auto; display: block; margin: 0 0 8px; }
-.pdf-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.pdf-brand { margin-bottom: 8px; }
 .header { border-bottom: 2px solid #26364a; padding-bottom: 14px; margin-bottom: 16px; }
         .meta { width: 100%; margin: 12px 0; }
         .meta td { vertical-align: top; width: 50%; padding: 4px 0; }
