@@ -58,7 +58,7 @@
 - Les quantités de stock, réservation, comptage, quarantaine, panier et commande sont des nombres entiers de pièces physiques, quelle que soit l'unité commerciale du produit.
 - Le registre Inventory, ses mouvements et ses lignes de réservation utilisent exclusivement l'unité canonique u.
 - L'unité commerciale (kg, g, L, ml, u) et reference_value décrivent le contenu d'une pièce ; elles ne changent jamais le nombre de pièces en stock.
-- La valeur de référence peut être décimale pour g et ml ; elle est entière pour kg, L et u. Les quantités de stock et de commande restent toujours entières.
+- La valeur de référence est un entier strictement positif pour kg, g, L, ml et u. Les quantités de stock et de commande restent toujours entières.
 - Aucun calcul de stock ne doit multiplier ou diviser une quantité par reference_value.
 - Le tarif initial de livraison validé est de 40 MAD par expédition coopérative ; deux coopératives donnent 80 MAD, trois donnent 120 MAD.
 - Le montant COD doit correspondre exactement au montant attendu ; aucun écart silencieux n'est accepté.
@@ -181,4 +181,4 @@ Le routage et les traductions des vues existantes ont été étendus à l'accuei
 
 L'utilisateur confirme que la suite complète `php artisan test` est verte sur son environnement Laragon. Les tests ciblés Inventory, Orders, Sales, Dashboard et profil Identity ont également été rapportés verts. Cette validation automatisée ne certifie pas la recette visuelle de tous les rôles, la migration sur une base vierge, le rollback, Pint ou le déploiement de production.
 
-Règle Inventory à jour : les quantités physiques de stock, mouvements, réservations, comptages, quarantaines, panier et commandes sont des nombres entiers de pièces (`u`). L'unité commerciale et la valeur de référence décrivent le contenu par pièce ; `reference_value` peut être décimale pour `g` et `ml`, entière pour `kg`, `L` et `u`. Voir les décisions et le tracker Inventory actualisés.
+Règle Inventory à jour : les quantités physiques de stock, mouvements, réservations, comptages, quarantaines, panier et commandes sont des nombres entiers de pièces (`u`). L'unité commerciale et la valeur de référence décrivent le contenu par pièce ; `reference_value` peut être décimale pour `g` et `ml`, entière pour `kg`, `L` et `u`. Voir les décisions et le tracker Inventory actualisés.\n\n## Rectification — valeurs de référence des produits — 7 décembre 2026\n\nLa ligne précédente qui autorisait des valeurs de référence décimales pour g et ml était incorrecte et est annulée. La règle appliquée par le code est un entier strictement positif pour les cinq unités commerciales kg, g, L, ml et u. Le service ProductReferenceValue::normalize() rejette toute décimale et normalise la représentation SQL en .000. Les quantités physiques de stock, de panier, de commande, de réservation, de mouvement et de comptage restent des entiers de pièces ; le ledger Inventory utilise u.\n
