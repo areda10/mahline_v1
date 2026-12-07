@@ -250,3 +250,26 @@ Commits :
 
 **Validation Laragon requise :** exécuter `php artisan test tests/Feature/Domains/Inventory/InventoryStockServiceTest.php`, puis la suite Inventory complète. Les résultats ne sont pas encore confirmés.
 
+## Audit idempotence et concurrence — réception / ajustement (7 décembre 2026)
+
+Contrôles du code :
+- La mutation charge le registre par coopérative + type + identifiant, puis utilise `lockForUpdate()` dans une transaction avec trois tentatives Laravel.
+- Le solde, le mouvement immuable, le reçu d'idempotence, l'audit et le message Outbox sont écrits dans la même transaction.
+- La contrainte unique `inventory_stockable_unique` protège l'existence d'un seul registre par article et coopérative.
+- La contrainte unique `inventory_idempotency_subject_operation_unique` protège la clé par sujet et opération.
+- Une répétition avec la même clé et le même hash retourne le registre sans créer un nouveau mouvement.
+- Une réutilisation de la clé avec un payload différent lève `InventoryReservationConflict`.
+- Le modèle `InventoryIdempotencyRecord` est immuable ; les mouvements sont également immuables.
+- Les mouvements de réception/ajustement stockent l'acteur, le type d'acteur, le motif, l'unité `u`, le delta et les soldes avant/après.
+
+Test ajouté :
+- `InventoryStockServiceTest::test_receipt_idempotency_replay_does_not_duplicate_stock_and_rejects_key_reuse_with_new_payload`
+- Vérifie la répétition sans double entrée, l'unicité du reçu d'idempotence, puis le refus d'une même clé avec une quantité/motif différents.
+
+Limite de validation :
+- Le verrou `lockForUpdate()` est adapté à MySQL/InnoDB, mais SQLite ne reproduit pas fidèlement cette concurrence. Les tests fonctionnels usuels ne prouvent donc pas l'absence de perte de mise à jour en concurrence réelle.
+- Un test multi-processus ciblant MySQL reste nécessaire pour prouver deux réceptions simultanées sur le même stock, ainsi que le cas réception contre ajustement. Ne pas déclarer la concurrence validée avant cette exécution sur la base MySQL de test.
+- Vérifier également que l'environnement PHPUnit utilise bien une base MySQL dédiée et isolée avant d'exécuter le test multi-processus.
+
+Commit test : `9ba0da4599d07755c964d35bc9c424c0cce6037d`.
+
