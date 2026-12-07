@@ -752,3 +752,19 @@ Aucun code ni migration supprimés. Les tests locaux, collisions MySQL concurren
 | Tests | 6 fichiers PHP et 10 tests dédiés sous le domaine |
 
 Aucun code ni pivot supprimé. Le workflow restore n'est pas exposé malgré les méthodes Policy ; aucune restauration de branche n'est annoncée comme fonctionnalité livrée.
+
+
+### Lot 10 — Products — 7 décembre 2026
+
+| Contrôle | Résultat documentaire |
+|---|---|
+| Modèles/services | Product, ProductVariant, ProductUnit, ProductService, ProductVariantService, repositories, Policy, CheckoutCatalog |
+| Tests dédiés | 27 fichiers : 12 Feature, 14 Framework, 1 Unit |
+| Types | type simple/variant définitif ; parent variant sans unité/prix/référence ; au moins une variante à la création |
+| Unités/références | kg/g/l/ml/u ; référence entière positive ; DECIMAL(12,3) historique ; stock physique en pièces |
+| Stock | changement unité sans conversion ; référence verrouillée après initialisation via StockUnitChangeGuard |
+| Publication | produit actif + coopérative active et approuvée Root + conditionnement vendable |
+| Lifecycle | réactivation exige catégorie active ; restauration produit ne restaure pas les variantes |
+| Frontières | ProductService fournit CheckoutCatalog ; Inventory consomme InventoryStockableData ; Media reste propriétaire des fichiers |
+
+Les tests locaux et la QA navigateur sont à confirmer. La migration de normalisation des données variantes a un rollback volontairement non restaurateur. Aucun code ou enregistrement produit supprimé.
