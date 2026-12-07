@@ -9,6 +9,7 @@ use App\Domains\Identity\Retention\Services\IdentityRetentionService;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Str;
 use Mockery;
 use Tests\TestCase;
