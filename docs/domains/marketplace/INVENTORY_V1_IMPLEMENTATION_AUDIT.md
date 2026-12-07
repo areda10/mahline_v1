@@ -212,3 +212,8 @@ Il reste à ajouter ou à confirmer explicitement des tests de commandes Console
 - escalade idempotente des signalements urgents et absence de levée automatique du safety hold.
 
 La présence des commandes et de leurs entrées Scheduler est vérifiée ; elle ne remplace pas ces tests ni la preuve que cron/Windows Task Scheduler déclenche effectivement schedule:run en production.
+
+
+### Arbitrage métier à confirmer — libellés de disponibilité
+
+Le code actuel de InventoryStockQueryService et les tests affichent trois états lorsque le seuil est configuré : « En stock », « Stock faible » et « Rupture de stock ». La décision consolidée Inventory V1, section 3, décrit toutefois uniquement « En stock » / « Rupture de stock ». Les alertes de seuil bas sont bien prévues séparément. Cet écart de libellé est conservé comme arbitrage métier ouvert ; aucun état n'est supprimé ni ajouté sans validation explicite. La phrase d'aide du workspace doit être harmonisée après décision.
