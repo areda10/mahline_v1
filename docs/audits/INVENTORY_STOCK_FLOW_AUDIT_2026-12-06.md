@@ -168,12 +168,12 @@ Une première tranche du Lot D est publiée sur `feature/Marketplace`.
 ## État
 
 - Lot A : audit statique réalisé et documenté.
-- Lot B : première tranche implémentée ; validation locale et adaptations complémentaires encore requises.
-- Lot C : séparation réception / ajustement implémentée ; validation locale requise.
-- Lot D : première tranche de normalisation des comptages, quarantaines, seuils et rapports publiée ; audit/validation locale complémentaires requis.
-- Lot E : migration historique et finalisation des écrans à réaliser.
-- Aucun changement de données n'a été effectué.
-- Aucun test local Laragon n'a été exécuté par cet audit.
+- Lot B : initialisation en pièces implémentée ; validation locale de la suite Inventory confirmée par l'utilisateur.
+- Lot C : séparation réception / ajustement implémentée ; suite Inventory confirmée verte par l'utilisateur.
+- Lot D : comptages, quarantaines, seuils et rapports harmonisés ; suite Inventory confirmée verte par l'utilisateur.
+- Lot E : migration des unités exécutée et vérifiée sur la base locale ; audit des intégrations checkout/réservation/commandes en cours.
+- La migration a modifié uniquement les codes unité et ajouté les sauvegardes historiques ; les quantités n'ont pas été converties.
+- Les tests locaux sont exécutés par l'utilisateur dans Laragon ; les résultats confirmés sont consignés ci-dessous.
 - Toutes les modifications suivantes restent sur `feature/Marketplace`, sans fusion vers `main`.
 
 
@@ -211,4 +211,23 @@ La migration de normalisation est ajoutée sur `feature/Marketplace` :
 - La migration effectue elle-même un contrôle bloquant des colonnes quantitatives et des codes unité pris en charge avant toute modification. Elle refuse les quantités fractionnaires et les codes inconnus.
 - Un test dédié couvre la normalisation, l'absence de conversion des quantités, le rollback et l'arrêt avant modification en présence d'une quantité fractionnaire.
 
-**Important :** la migration n'a pas été exécutée sur la base Laragon. La validation des tests et du précontrôle local reste obligatoire avant toute exécution de `php artisan migrate`.
+**Validation locale confirmée par l'utilisateur :** migration enregistrée dans `migrations` (batch 12), trois colonnes `legacy_unit_code` présentes, et `unit_code = u` sur les 3 stocks, 11 mouvements et 7 lignes de réservation contrôlés. Les anciennes unités `l` et `kg` sont conservées dans les colonnes historiques. Le précontrôle avait confirmé 32 colonnes sans quantité fractionnaire. Suites exécutées après migration : Inventory 41 passed (195 assertions), Orders 59 passed (396 assertions), Sales 32 passed (193 assertions), 1 skipped.
+
+## Mise à jour — audit des intégrations après migration (7 décembre 2026)
+
+L'utilisateur a confirmé l'exécution de la migration sur sa base Laragon et les résultats suivants :
+
+- `inventory_stocks` : 3 lignes, toutes en `u`; sauvegardes historiques : `l` (1), `kg` (2).
+- `inventory_movements` : 11 lignes, toutes en `u`; sauvegardes historiques : `l` (6), `kg` (5).
+- `inventory_reservation_items` : 7 lignes, toutes en `u`; sauvegardes historiques : `l` (4), `kg` (3).
+- Précontrôle : 32 colonnes contrôlées, aucune quantité fractionnaire détectée.
+- Suites locales après migration : Inventory 41 passed (195 assertions), Orders 59 passed (396 assertions), Sales 32 passed (193 assertions), 1 skipped.
+
+### Correctifs complémentaires publiés
+
+- `InventoryReservationService` exige maintenant que le solde verrouillé utilise l'unité canonique `u`; il ne compare plus le solde à l'unité commerciale de la ligne.
+- `InventoryCheckoutAvailabilityService` calcule la disponibilité uniquement à partir des quantités physiques et du solde en `u`. L'unité commerciale ne conditionne plus l'accès au stock.
+- `InventoryOrderAvailabilityService` exige `u` dans le chemin de disponibilité sans réservation, tout en conservant l'unité commerciale de l'article dans le résultat destiné à l'affichage.
+- Les tests checkout et disponibilité de commande couvrent maintenant un produit commercialisé en `kg` avec un registre de stock en `u`.
+
+**Validation requise après ces derniers correctifs :** exécuter les deux tests ciblés puis la suite Inventory, Orders et Sales. Ces derniers changements n'ont pas encore été exécutés dans l'environnement Laragon de l'utilisateur.
