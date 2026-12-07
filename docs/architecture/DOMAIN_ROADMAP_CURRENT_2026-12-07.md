@@ -218,3 +218,8 @@ Dashboard a 2 contrôleurs PHP et 1 fichier de tests (16 méthodes). Les espaces
 ### Addendum Statistics — 7 décembre 2026
 
 Le domaine Statistics contient uniquement un README et une spécification de proposition. Aucun PHP métier, migration, provider, route, test, projection ou consommateur d'événements. Les compteurs affichés par Dashboard sont calculés directement par les contrôleurs Root/back-office et ne constituent pas une implémentation analytique.
+
+
+## Addendum Localization — 7 décembre 2026
+
+Le domaine est limité à Country/Address et au carnet marocain V1 ; ce n'est pas un moteur complet de langues/devises/fuseaux horaires. 10 fichiers de tests sont dans le sous-arbre dédié. La migration MySQL 2026_11_17_000001 est irréversible ; le test de migration et les triggers doivent être validés sur MySQL jetable. Les 13 tests précédemment annoncés comprenaient trois tests transversaux hors du dossier Localization.
