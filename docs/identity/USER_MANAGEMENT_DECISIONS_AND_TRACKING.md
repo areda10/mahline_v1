@@ -2599,3 +2599,10 @@ Le mot de passe temporaire est commun à tous les comptes activés par cette act
 ### Validation
 
 Le code et les tests ont été ajoutés sur `feature/Marketplace`. Les tests PHPUnit et Pint doivent encore être exécutés localement sur Laragon ; aucun résultat vert n'est déclaré dans cette entrée.
+
+
+## Addendum de synchronisation — profil personnel — 7 décembre 2026
+
+Le principe de la section 3 (« tous les utilisateurs peuvent modifier leur propre profil ») s'applique au rôle `super_admin` également. La Policy et les routes de profil de la branche active `feature/Marketplace` autorisent `super_admin`, `cooperative_admin` et `user` uniquement sur leur propre fiche ; `super_admin_root` reste exclu de cet espace. Les droits de gestion des fiches d'autres comptes restent ceux définis dans les sections précédentes et ne sont pas élargis.
+
+Les tests `UserProfileControllerTest` et `BackOfficeDashboardControllerTest`, puis la suite complète `php artisan test`, sont rapportés verts par l'utilisateur le 7 décembre 2026. La branche `feature/Identity` mentionnée dans les anciens en-têtes/consignes est historique ; la branche active de livraison V1 est `feature/Marketplace`.
