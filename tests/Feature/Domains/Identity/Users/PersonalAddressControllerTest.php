@@ -64,6 +64,26 @@ final class PersonalAddressControllerTest extends TestCase
         ]);
     }
 
+
+    public function test_saving_primary_address_promotes_an_existing_non_primary_address(): void
+    {
+        $user = $this->userWithRole('user');
+        $address = \\App\\Domains\\Localization\\Models\\Address::factory()
+            ->forUser($user)
+            ->state(['is_primary' => false])
+            ->create();
+
+        $this->actingAs($user)
+            ->put(route('backoffice.profile.address.update'), $this->addressAttributes())
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('addresses', [
+            'id' => $address->getKey(),
+            'is_primary' => true,
+            'street' => 'Avenue Hassan II',
+        ]);
+    }
+
     public function test_internal_user_address_screen_uses_the_user_workspace_layout(): void
     {
         $user = $this->userWithRole('user');
