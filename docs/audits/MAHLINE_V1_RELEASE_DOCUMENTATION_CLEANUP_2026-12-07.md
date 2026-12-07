@@ -616,3 +616,11 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Correction/confirmation visibilité publique alignée storefront ; catalogue actif non requis ; coopérative active + marketplace_published_at obligatoire.
 - Écarts consignés : assignation incident non exposée, vidéo validateur isolé, antivirus absent, risque de cohérence purge fichiers/transaction DB, scheduler VPS à confirmer.
 - Pas de code ni migration supprimés ; références fonctionnelles image/vidéo restent ciblées, audit Media unique pour l'implémentation.
+
+
+### Lot 12 — synchronisation Inventory/Products — 7 décembre 2026
+
+- Correction du décompte Inventory : 15 fichiers de tests dédiés dans l'arbre actuel (les anciens 17/14 étaient des comptages de snapshots différents).
+- Réconciliation des docs Inventory : StockUnitChangeGuard indique l'existence d'un stock et protège la valeur de référence ; il n'interdit pas le changement d'unité commerciale.
+- Mise à jour du README, audit d'implémentation, design technique, tracker, dépendances et roadmap.
+- Rappel du ledger canonique `u` et de l'absence de conversion des quantités physiques lors d'un changement d'unité commerciale.
