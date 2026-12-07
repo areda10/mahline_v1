@@ -149,3 +149,31 @@ La concurrence checkout utilise un test spécifique ; sa capacité d'exécution 
 - DELIVERY_V1_SPECIFICATION.md décrit les devis et la livraison.
 
 Les règles de stock, de commande, d'adresse et de livraison ne doivent pas être recopiées intégralement dans les documents Sales. Aucune ligne de panier, commande ou tentative n'a été supprimée.
+
+
+## 12. Correctif de sécurité direct checkout — 7 décembre 2026
+
+### Défaut détecté
+
+Dans checkoutPreview et checkoutConfirm, le contrôleur appelait SalesCartManager::refresh(cartId) avant que SalesCheckoutService::findCheckoutCart ne vérifie le propriétaire du panier direct. Un autre customer qui connaissait l'ULID d'un panier direct pouvait donc provoquer une actualisation des snapshots/prix du panier d'autrui avant de recevoir 404. L'ULID n'est pas un secret d'autorisation.
+
+### Correctif publié
+
+- SalesCartManager expose maintenant refreshDirectCheckoutCart(cartId, customerId).
+- SalesCartService verrouille le panier puis vérifie customer_id null, direct_checkout_customer_id correspondant, merged_into_cart_id null et expiration non dépassée avant toute actualisation des lignes.
+- Les deux actions controller (preview et confirm) utilisent cette méthode pour les paniers directs.
+- Les contrôles d'appartenance restent également dans SalesCheckoutService::findCheckoutCart et dans la page directe.
+- Le test SalesCustomerCheckoutFlowsTest change le prix du produit, tente preview et confirm avec un autre customer, vérifie 404 et prouve que current_unit_price n'a pas été modifié. Le prix est ensuite restauré pour poursuivre le test nominal.
+
+Ce correctif ne change pas les droits de checkout ; il empêche une mutation de panier avant autorisation. Test à exécuter localement.
+
+## 13. Nettoyage et points ouverts
+
+- Les quantités panier restent entières de 1 à 100 par ligne, avec représentation SQL DECIMAL:3 et format stocké x.000 ; aucune fraction acceptée.
+- Le panier guest utilise un token aléatoire 64 caractères dont seul SHA-256 est stocké ; cookie HttpOnly, SameSite=Lax, Secure selon config session, durée 30 jours.
+- Le panier customer est isolé du panier direct ; la fusion guest/customer utilise verrous ordonnés et empreinte commerciale.
+- Le checkout idempotent stocke hash de clé et snapshot de réponse dans SalesCheckoutAttempt ; une clé rejouée avec autre panier/adresse est rejetée.
+- Aucun job de purge des paniers expirés ou SalesCheckoutAttempt n'est identifié dans routes/console.php ; la politique de rétention et de nettoyage reste à décider.
+- Les méthodes service acceptent des identifiants de panier et contrôlent la propriété dans les parcours checkout ; conserver ce contrôle avant toute mutation dans les futurs endpoints.
+- Sales ne réserve jamais Inventory ; la réservation appartient au workflow Orders à confirmation coopérative.
+
