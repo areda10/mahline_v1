@@ -295,3 +295,14 @@ Ils garantissent la stabilité de la Foundation, sécurisent les évolutions et 
 * Adoption du modèle Arrange / Act / Assert.
 * Formalisation des critères de validation des composants.
 * Publication de la première version officielle.
+
+
+# Addendum — organisation observée et stratégie de validation — 7 décembre 2026
+
+L'arbre Git courant contient des tests `Feature/Domains`, `Unit/Domains`, `Unit/Core`, `Framework` et `Support`. Le dépôt ne suit donc pas uniquement l'arborescence simplifiée présentée dans la version 1.0 ci-dessus. Les tests Feature couvrent des parcours HTTP/métier, les tests Unit isolent des composants, et les tests Framework vérifient les fondations et mécanismes transversaux. Les tests d'intégration peuvent être rangés selon le sujet technique plutôt que dans un dossier `Integration/` unique.
+
+Le code comprend des tests de concurrence Inventory nécessitant des capacités de processus (`pcntl`) et une base compatible. Sur Windows/Laragon, un test peut être conditionnellement ignoré si `pcntl` n'est pas disponible ; un tel skip doit être reporté séparément d'un test exécuté et réussi. Les tests MySQL doivent utiliser une base de test dédiée, jamais la base métier `mahline`. Toute validation de migration vierge/rollback doit se faire sur une base jetable isolée.
+
+État communiqué par l'utilisateur le 7 décembre 2026 : la suite `php artisan test` est verte. Ce document ne certifie pas que cette exécution a été reproduite par l'audit GitHub. `vendor/bin/pint --test`, migration MySQL vierge, rollback, QA navigateur et contrôles de production restent indépendants et ne sont pas couverts par la seule réussite PHPUnit.
+
+La commande de référence reste `php artisan test`. Pour diagnostiquer, lancer d'abord le fichier ou le répertoire concerné, puis la suite complète après correction. Ne jamais modifier la configuration pour faire pointer les tests vers la base de production/développement.
