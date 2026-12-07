@@ -170,3 +170,8 @@ Le dépôt contient 6 fichiers PHP sous app/Domains/Categories et 10 fichiers de
 ### Épuration
 
 Le présent audit est la référence technique unique. Les détails d'accès coopérative, de publication storefront, de produits et d'internationalisation restent dans les documents propriétaires correspondants. Aucun code, catégorie ou pivot n'a été supprimé dans ce lot.
+
+
+## Addendum de liaison Products — 7 décembre 2026
+
+ProductService valide les catégories globales ou locales actives du périmètre, puis synchronise directement `category_product` lors de la création/mise à jour d'une fiche produit. CategoryService possède aussi le nettoyage de ce pivot lors de la suppression d'une branche et désactive les produits qui n'ont plus de catégorie active. Le pivot est bien la responsabilité de Categories, mais la mutation depuis le formulaire Products ne passe pas encore par un contrat public Categories. La contractisation de cette opération reste une dette d'architecture ; toute évolution doit préserver les catégories globales, le périmètre local, les effets de suppression de branche et la règle produit actif avec catégorie active.
