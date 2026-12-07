@@ -30,3 +30,8 @@ Restent à terminer : archivage PDF via Media privé, suivi des tentatives et re
 Le code Finance comprend les factures immuables par sous-commande, numérotation annuelle par coopérative, lignes et snapshots, consultation client/back-office, génération et téléchargement PDF A4 des factures, mise en file d'un email avec PDF joint, ainsi que les reçus COD partiels et finaux idempotents liés aux sous-commandes livrées/encaissées. Le contrôle du COD exact est assuré dans le flux Delivery puis revérifié côté Finance.
 
 Restent à livrer : PDF/téléchargement des reçus, archivage Media, suivi SMTP/rebonds/renvoi, contrats versionnés, commissions, transferts transporteur, reversements coopératives, remboursements, ledger et rapprochements. Fiscalité HT/TTC et arrondis restent à arbitrer. Tests à exécuter localement. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
+
+
+## Synchronisation V1 — 7 décembre 2026
+
+Le socle V1 comprend les factures par sous-commande, PDF téléchargeable et email initial mis en file, ainsi que les reçus COD partiels/final selon les flux documentés. Cela ne signifie pas que Finance dispose d'une comptabilité complète ni d'un rapprochement bancaire/transporteur industrialisé. Les commissions contractuelles, transferts, reversements, remboursements, ledger comptable, rapprochements, archivage Media et suivi des rebonds email restent à développer ou certifier selon les décisions de périmètre. Les tests Orders/Sales et la suite complète `php artisan test` sont rapportés verts par l'utilisateur ; ils ne valident pas à eux seuls l'ensemble des opérations Finance.
