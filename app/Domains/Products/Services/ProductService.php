@@ -288,10 +288,10 @@ final class ProductService implements CheckoutCatalog
 
             if (! $hasVariants) {
                 $changes['unit_id'] = $unitId;
-                if (array_key_exists('reference_value', $attributes) || $unitId !== $product->unit_id) {
+                if (array_key_exists('reference_value', $attributes)) {
                     $unitCode = (string) ProductUnit::query()->whereKey($unitId)->value('code');
                     $newReferenceValue = ProductReferenceValue::normalize(
-                        $attributes['reference_value'] ?? null,
+                        $attributes['reference_value'],
                         $unitCode,
                     );
                     $hasStockRecord = $this->stockUnitGuard->hasStockRecord(
