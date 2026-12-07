@@ -117,7 +117,7 @@ Le changement d'unité commerciale après stock est permis par ProductService et
 
 Le contrôle complet du domaine confirme les 78 fichiers PHP, 8 migrations de domaine et 16 fichiers de tests dédiés. Les responsabilités Inventory / Products / Orders / Delivery / Media / Identity / Audit / Notifications sont détaillées dans le rapport canonique d'implémentation.
 
-Correctif ajouté après audit des routes : le rôle `user` ne reçoit plus les quantités disponibles ni les seuils dans les réponses JSON `backoffice.inventory.stocks.index.all` et `backoffice.inventory.stocks.show`. La colonne Quantité est masquée dans le workspace user ; le statut de disponibilité demeure. Le test Feature correspondant doit être exécuté localement.
+Rectification métier du 7 décembre : le rôle `user` voit `available_quantity` et `available_pieces` dans les réponses JSON `backoffice.inventory.stocks.index.all` et `backoffice.inventory.stocks.show`, ainsi que la quantité disponible dans le workspace HTML, toujours dans le périmètre de sa coopérative. Le seuil de gestion `low_stock_threshold` reste masqué pour ce rôle. Le test Feature vérifie ces règles.
 
 La permission description a été corrigée : réservation à la confirmation coopérative (pas au checkout) ; consommation au retrait effectif par la livraison (pas à la confirmation). Le flux réel de `CooperativeOrderResponseService` appelle `reserveForSuborder(... retainUntilFulfillment: true)`, puis `DeliveryMissionService` appelle `consumeForSuborder` au passage vers picking.
 
