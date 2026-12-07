@@ -12,6 +12,7 @@ use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\UserManagement\Models\UserInvitation;
 use App\Domains\Identity\UserManagement\Notifications\UserInvitationNotification;
+use App\Domains\Identity\Password\Notifications\PasswordResetLinkNotification;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -167,23 +168,135 @@ final class UserManagementControllerTest extends TestCase
             ->assertDontSee('Renvoyer l’invitation');
     }
 
-    public function test_cooperative_admin_cannot_open_another_users_detail_page(): void
+    public function test_cooperative_admin_can_list_and_view_users_in_own_cooperative(): void
     {
         $cooperative = Cooperative::factory()->create();
+        $otherCooperative = Cooperative::factory()->create();
 
-        $actor = $this->actor('cooperative_admin', ['users.view', 'users.create'], [
+        $actor = $this->actor('cooperative_admin', ['users.view', 'users.invite'], [
             'cooperative_id' => $cooperative->getKey(),
         ]);
 
         $target = $this->managedUser([
             'cooperative_id' => $cooperative->getKey(),
-            'status' => UserStatus::Pending,
-            'email_verified_at' => null,
+            'email' => 'member-in-scope@example.test',
+            'status' => UserStatus::Active,
+        ]);
+        $outside = $this->managedUser([
+            'cooperative_id' => $otherCooperative->getKey(),
+            'email' => 'member-outside-scope@example.test',
+            'status' => UserStatus::Active,
         ]);
 
         $this->actingAs($actor)
+            ->get(route('backoffice.users.index'))
+            ->assertOk()
+            ->assertSee('member-in-scope@example.test')
+            ->assertDontSee('member-outside-scope@example.test');
+
+        $this->actingAs($actor)
             ->get(route('backoffice.users.show', $target))
+            ->assertOk()
+            ->assertSee('member-in-scope@example.test')
+            ->assertSee('Modifier la fiche')
+            ->assertSee('Envoyer un lien de réinitialisation');
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.users.show', $outside))
             ->assertForbidden();
+    }
+
+    public function test_cooperative_admin_can_edit_only_email_and_telephone_of_own_user(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $actor = $this->actor('cooperative_admin', ['users.update'], [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $target = $this->managedUser([
+            'cooperative_id' => $cooperative->getKey(),
+            'first_name' => 'Amina',
+            'last_name' => 'Initial',
+            'telephone' => '+212600000001',
+        ]);
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.users.edit', $target))
+            ->assertOk()
+            ->assertSee('name="email"', false)
+            ->assertSee('name="telephone"', false)
+            ->assertDontSee('name="first_name"', false)
+            ->assertDontSee('name="last_name"', false);
+
+        $this->actingAs($actor)
+            ->put(route('backoffice.users.update', $target), [
+                'email' => $target->email,
+                'telephone' => '+212600000099',
+                'first_name' => 'Intrusion',
+                'last_name' => 'Refusée',
+                'cooperative_id' => (string) Cooperative::factory()->create()->getKey(),
+            ])
+            ->assertRedirect(route('backoffice.users.show', $target));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $target->getKey(),
+            'first_name' => 'Amina',
+            'last_name' => 'Initial',
+            'telephone' => '+212600000099',
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+    }
+
+    public function test_cooperative_admin_can_send_password_reset_email_to_own_user(): void
+    {
+        Notification::fake();
+
+        $cooperative = Cooperative::factory()->create();
+        $actor = $this->actor('cooperative_admin', ['users.view', 'users.invite'], [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $target = $this->managedUser([
+            'cooperative_id' => $cooperative->getKey(),
+            'status' => UserStatus::Active,
+        ]);
+
+        $this->actingAs($actor)
+            ->post(route('backoffice.users.send-password-reset', $target))
+            ->assertRedirect(route('backoffice.users.show', $target))
+            ->assertSessionHas('success');
+
+        Notification::assertSentOnDemand(PasswordResetLinkNotification::class);
+        $this->assertDatabaseHas('password_reset_tokens', [
+            'user_id' => $target->getKey(),
+            'used_at' => null,
+        ]);
+    }
+
+    public function test_cooperative_admin_cannot_view_or_reset_password_for_user_in_another_cooperative(): void
+    {
+        Notification::fake();
+
+        $cooperative = Cooperative::factory()->create();
+        $otherCooperative = Cooperative::factory()->create();
+        $actor = $this->actor('cooperative_admin', ['users.view', 'users.invite'], [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $outside = $this->managedUser([
+            'cooperative_id' => $otherCooperative->getKey(),
+            'status' => UserStatus::Active,
+        ]);
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.users.show', $outside))
+            ->assertForbidden();
+
+        $this->actingAs($actor)
+            ->post(route('backoffice.users.send-password-reset', $outside))
+            ->assertForbidden();
+
+        Notification::assertNothingSent();
+        $this->assertDatabaseMissing('password_reset_tokens', [
+            'user_id' => $outside->getKey(),
+        ]);
     }
 
     public function test_root_can_view_super_admin_cooperative_assignments(): void
