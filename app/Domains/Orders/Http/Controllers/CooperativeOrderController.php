@@ -267,7 +267,7 @@ final class CooperativeOrderController
 
         if ($targetStatus === CooperativeOrderStatus::DELIVERED) {
             $mission = DeliveryMission::query()->where('cooperative_order_id', (string) $suborder->getKey())->firstOrFail();
-            $delivered = app(DeliveryMissionService::class)->markDeliveredByRoot(
+            app(DeliveryMissionService::class)->markDeliveredByRoot(
                 $mission, $request->user(), (string) $data['collected_amount'], $data['reason'],
             );
 
