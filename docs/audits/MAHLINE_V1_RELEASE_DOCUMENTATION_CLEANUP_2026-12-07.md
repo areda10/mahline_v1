@@ -981,3 +981,8 @@ Aucune configuration modifiée dans ce lot ; audit seulement, la rationalisation
 - Les anciennes mentions Reviews/Favorites/Coupons/CMS dans config/mahline.php sont des flags historiques non probants.
 
 Aucun code ni lead/contact supprimé.
+
+
+### Snapshot après consolidation finale — 7 décembre 2026
+
+L'arbre Git récursif contient maintenant 1 675 entrées et 172 fichiers Markdown. Le total a diminué de deux providers Core non enregistrés et du listener Finance non enregistré, et augmenté par les nouveaux rapports de configuration et storefront. Les comptes par domaine sont dans DOMAIN_ROADMAP_CURRENT_2026-12-07.md ; les fichiers historiques restent conservés et explicitement archivés.
