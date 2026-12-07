@@ -180,3 +180,8 @@ Les routes publiques sont limitées aux images produit et médias coopératifs p
 ## Addendum Sales — contrôle de propriété avant mutation
 
 Le checkout direct ne peut pas se contenter d'un ULID. SalesCartService vérifie désormais propriétaire, non-fusion et expiration sous verrou avant le refresh du panier ; le controller ne rafraîchit plus un panier direct sans cette vérification. Les autres liaisons restent : Sales → Products/Cooperatives/Inventory/Localization/Delivery/Orders.
+
+
+## Addendum Orders — sécurité et agrégation
+
+Le flux Inventory.quarantine.authorization.revoked déclenche un OrderSafetyHold. La résolution cancel libère la réservation, annule la sous-commande puis utilise OrderStatusAggregationService commun. Le service n'a plus de deuxième algorithme de statut parent ; le contexte système est actor_id null / actor_role system.
