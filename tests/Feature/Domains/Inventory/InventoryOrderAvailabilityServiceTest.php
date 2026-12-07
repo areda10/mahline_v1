@@ -41,6 +41,61 @@ final class InventoryOrderAvailabilityServiceTest extends TestCase
         );
     }
 
+    public function test_unreserved_order_uses_piece_ledger_without_comparing_commercial_unit(): void
+    {
+        ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'mass', 'sort_order' => 10, 'is_active' => true],
+        );
+        $customerRole = Role::query()->firstOrCreate(
+            ['slug' => 'customer'],
+            ['name' => 'Customer', 'is_active' => true],
+        );
+        $customer = User::factory()->create([
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+        ]);
+        $customer->roles()->attach($customerRole->getKey());
+
+        $cooperative = Cooperative::factory()->active()->create();
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'price' => '20.00',
+            'currency' => 'MAD',
+            'unit_id' => ProductUnit::query()->where('code', 'kg')->value('id'),
+        ]);
+        InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => 'product',
+            'stockable_id' => (string) $product->getKey(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '2.000',
+        ]);
+
+        $order = app(OrderCreationService::class)->createFromCheckout($customer, [
+            'idempotency_key' => 'inventory-availability-commercial-unit-01',
+            'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
+            'delivery_quotes' => [[
+                'quote_reference' => 'quote-inventory-availability-commercial-unit-01',
+                'cooperative_id' => (string) $cooperative->getKey(),
+                'amount' => '40.00',
+                'currency' => 'MAD',
+                'tariff_code' => 'TEST_INITIAL_FLAT',
+                'issued_at' => now()->toIso8601String(),
+                'expires_at' => now()->addMinutes(30)->toIso8601String(),
+            ]],
+            'items' => [['product_id' => (string) $product->getKey(), 'quantity' => '1.000']],
+        ]);
+        $suborder = $order->cooperativeOrders->firstOrFail();
+
+        $availability = app(InventoryOrderAvailabilityService::class)
+            ->forSuborder((string) $suborder->getKey());
+
+        $this->assertTrue($availability->available);
+        $this->assertCount(1, $availability->lines);
+        $this->assertTrue($availability->lines[0]->available);
+        $this->assertSame('kg', $availability->lines[0]->unitCode);
+    }
+
     public function test_expired_active_reservation_is_unavailable_even_before_expiry_command_runs(): void
     {
         $customerRole = Role::query()->firstOrCreate(
@@ -57,7 +112,10 @@ final class InventoryOrderAvailabilityServiceTest extends TestCase
         $product = Product::factory()->forCooperative($cooperative)->create([
             'price' => '20.00',
             'currency' => 'MAD',
-            'unit_id' => ProductUnit::query()->where('code', 'u')->value('id'),
+            'unit_id' => ProductUnit::query()->where('code', 'kg')->value('id')
+                ?? ProductUnit::query()->create([
+                    'code' => 'kg', 'label' => 'Kilogramme', 'dimension' => 'mass', 'sort_order' => 10, 'is_active' => true,
+                ])->getKey(),
         ]);
         $stock = InventoryStock::query()->create([
             'cooperative_id' => (string) $cooperative->getKey(),
