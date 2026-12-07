@@ -103,3 +103,8 @@ Le rapport Localization couvre 16 fichiers PHP et 10 fichiers de tests dédiés.
 ## Addendum Categories — 7 décembre 2026
 
 Audit de 6 fichiers PHP et 10 fichiers de tests dédiés. Catégories globales Root et locales par coopérative, hiérarchie, slug unique par périmètre, suppression de branches, détachement pivot et désactivation produit sans catégorie active. Correctif : Root local category controller transmet désormais l'acteur pour audit create/update/delete ; test ajouté. Tests locaux en attente. Traductions AR/EN des écrans Root et enforcement d'autorisation dans le service restent des points ouverts.
+
+
+## Addendum Catalog — 7 décembre 2026
+
+Audit de 8 fichiers PHP et 10 tests dédiés. Catalog CRUD et associations de produits par coopérative, slug unique, audit, PDF A4 des produits/variants actifs. Le soft delete conserve les pivots ; aucun restore/forceDelete complet n'est présent malgré les méthodes de Policy. PDF Root/super_admin seulement ; WebP converti si GD. Pas de champ translations sur Catalog. Tests MySQL/PDF avec et sans GD et QA des périmètres restent à confirmer.
