@@ -77,3 +77,8 @@ php artisan route:list --name=sales.cart
 Puis vérifier manuellement avec un compte `super_admin_root` : publication d'une coopérative active, visibilité de ses produits dans les trois langues, accès direct à une fiche produit, retrait de publication, puis désactivation/réactivation. Une coopérative réactivée doit rester masquée jusqu'à une nouvelle approbation.
 
 **État :** implémentation committée sur `feature/Marketplace`. Les commandes de validation restent à exécuter dans l'environnement local MAHLINE ; aucun résultat de test local n'est présumé.
+
+
+## Addendum — statut de validation — 7 décembre 2026
+
+La suite complète `php artisan test` est rapportée verte par l'utilisateur. Cela ne certifie pas à lui seul la recette du cycle de publication complet : coopérative active, catalogue actif, produits publiés, visibilité des médias et disponibilité publique. Vérifier les transitions, l'isolation par coopérative et les états inactifs/suspendus dans le navigateur avant la release.
