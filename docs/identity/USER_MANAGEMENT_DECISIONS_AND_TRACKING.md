@@ -2588,7 +2588,7 @@ Depuis la liste `/root/back-office/users`, le `super_admin_root` dispose de l'ac
 | Contrôleur | `SuperAdminRoot/Http/Controllers/UserManagementController::activateAndVerify` autorise puis délègue au service Identity. |
 | Policy | `Authorization/Policies/UserPolicy::activateAndVerify` réserve l'action au Root et vérifie le rôle unique cible. |
 | Service | `UserManagementService::activateAndVerifyUser` verrouille le compte, effectue la transition transactionnelle, audite et révoque les anciens accès. |
-| Mot de passe | `PasswordPolicy::INITIAL_TEMPORARY_PASSWORD` est partagé avec `ForcedPasswordChangeController`. `UserManagementService` dépend du contrat `PasswordHistoryManager` du domaine Password ; `PasswordHistoryService` l'implémente. |
+| Mot de passe | Note historique supersédée : le mot de passe temporaire partagé a été supprimé. L'activation Root génère un secret aléatoire individuel et envoie un lien de reset à usage unique ; PasswordResetService efface must_change_password après reset. Voir docs/domains/identity/IDENTITY_V1_IMPLEMENTATION_AUDIT.md. |
 | Vérification client | `CustomerRegistrationService` implémente `CustomerEmailVerificationManager` ; `AppServiceProvider` lie le contrat à ce service afin de révoquer les anciens liens sans faire accéder UserManagement directement à la table Customer. |
 | Tests | `UserManagementControllerTest::test_root_can_activate_customer_verify_email_and_force_temporary_password_change` couvre la cible customer, le hash, le statut, l'email, le flag de rotation, l'historique, les révocations des invitations et liens Customer, l'audit et le changement réel du mot de passe à la première connexion. `test_root_can_deactivate_every_supported_account_role_without_cooperative_scope` couvre les quatre rôles sans affectation de coopérative. |
 
@@ -2621,3 +2621,8 @@ Les consignes d'en-tête mentionnant la branche `feature/Identity` et la règle 
 Cet errata ne réécrit pas l'historique des décisions. Il distingue la règle initiale de la règle courante retenue par le code et les tests. Toute modification ultérieure de cette matrice doit synchroniser UserPolicy, middleware/routes, Form Requests, services, tests et cette documentation.
 
 La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026. `vendor/bin/pint --test` et la recette navigateur restent à confirmer.
+
+
+## Rectification du workflow d'activation Root — 7 décembre 2026
+
+La section historique qui mentionne PasswordPolicy::INITIAL_TEMPORARY_PASSWORD ne décrit plus le code courant. La constante et le mot de passe partagé ont été supprimés. L'activation Root remplace le credential par un hash aléatoire individuel, envoie un lien de réinitialisation à usage unique par email, puis le reset efface must_change_password. Voir docs/domains/identity/IDENTITY_V1_IMPLEMENTATION_AUDIT.md.
