@@ -159,3 +159,8 @@ L'utilisateur rapporte que la suite complète `php artisan test` est verte le 7 
 La règle d'accès au profil personnel est actualisée : super_admin, cooperative_admin et user peuvent accéder au self-service de leur propre compte ; super_admin_root n'utilise pas cette route. Le contrôle d'accès est effectué côté serveur par la route et UserPolicy et ne permet pas à un rôle de modifier le profil d'un autre compte.
 
 La suite complète php artisan test a été rapportée verte par l'utilisateur le 7 décembre 2026. Cet état ne constitue pas une recette navigateur complète de toutes les vues, ni une validation des e-mails sortants ou du rendu PDF sur l'environnement cible.
+
+
+## Addendum — couverture des espaces et actions — 7 décembre 2026
+
+Les espaces Root, super_admin, cooperative_admin, user, customer et delivery_carrier sont cartographiés dans docs/domains/dashboard/DASHBOARD_V1_IMPLEMENTATION_AUDIT.md et les rapports propriétaires. Les actions de profil personnel sont désormais cohérentes pour super_admin, cooperative_admin et user ; super_admin_root reste exclu du self-service. Les raccourcis de dashboard restent à recetter route par route, notamment les actions Root redondantes vers le même filtre super_admin.
