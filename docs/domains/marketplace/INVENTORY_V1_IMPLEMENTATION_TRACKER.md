@@ -95,12 +95,12 @@ Toutes les valeurs de référence sont des entiers strictement positifs pour kg,
 
 ## Lot d'audit d'implémentation — 7 décembre 2026
 
-Rapport ajouté : docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Il cartographie les 78 fichiers PHP Inventory, les 8 migrations, les contrats et 15 fichiers de tests. Il confirme l'unité canonique u, l'initialisation unique, les réceptions/ajustements séparés, les réservations à la confirmation coopérative, la consommation à la livraison, la quarantaine, les comptages, les seuils, les rapports de sécurité, l'outbox et les contrats inter-domaines. Les tests de concurrence PCNTL/MySQL, le double test d'initialisation, les migrations MySQL vierges/rollback et la QA navigateur restent à confirmer.
+Rapport ajouté : docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Il cartographie les 78 fichiers PHP Inventory, les 8 migrations, les contrats et 16 fichiers de tests. Il confirme l'unité canonique u, l'initialisation unique, les réceptions/ajustements séparés, les réservations à la confirmation coopérative, la consommation à la livraison, la quarantaine, les comptages, les seuils, les rapports de sécurité, l'outbox et les contrats inter-domaines. Les tests de concurrence PCNTL/MySQL, le double test d'initialisation, les migrations MySQL vierges/rollback et la QA navigateur restent à confirmer.
 
 
 ## Synchronisation calcul des pièces — 7 décembre 2026
 
-InventoryStock::availablePieces() est désormais la source commune du calcul de disponibilité physique. Les écrans Produits et InventoryStockQueryService ne convertissent plus les quantités en millièmes et n'affichent plus trois décimales. Un test de modèle couvre la formule, le comptage actif et le rejet des fractions. 15 fichiers de tests Inventory sont présents ; exécution locale requise.
+InventoryStock::availablePieces() est désormais la source commune du calcul de disponibilité physique. Les écrans Produits et InventoryStockQueryService ne convertissent plus les quantités en millièmes et n'affichent plus trois décimales. Un test de modèle couvre la formule, le comptage actif et le rejet des fractions. 16 fichiers de tests Inventory sont présents ; exécution locale requise.
 
 
 ## Addendum — état des conversions internes
@@ -115,7 +115,7 @@ Le changement d'unité commerciale après stock est permis par ProductService et
 
 ## Addendum audit croisé et confidentialité — 7 décembre 2026
 
-Le contrôle complet du domaine confirme les 78 fichiers PHP, 8 migrations de domaine et 15 fichiers de tests dédiés. Les responsabilités Inventory / Products / Orders / Delivery / Media / Identity / Audit / Notifications sont détaillées dans le rapport canonique d'implémentation.
+Le contrôle complet du domaine confirme les 78 fichiers PHP, 8 migrations de domaine et 16 fichiers de tests dédiés. Les responsabilités Inventory / Products / Orders / Delivery / Media / Identity / Audit / Notifications sont détaillées dans le rapport canonique d'implémentation.
 
 Correctif ajouté après audit des routes : le rôle `user` ne reçoit plus les quantités disponibles ni les seuils dans les réponses JSON `backoffice.inventory.stocks.index.all` et `backoffice.inventory.stocks.show`. La colonne Quantité est masquée dans le workspace user ; le statut de disponibilité demeure. Le test Feature correspondant doit être exécuté localement.
 
