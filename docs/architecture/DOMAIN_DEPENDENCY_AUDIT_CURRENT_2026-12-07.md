@@ -151,3 +151,8 @@ Notifications est un centre de lecture transversal d'un seul contrôleur ; le st
 ## Addendum Identity — 7 décembre 2026
 
 Identity est le propriétaire de User, rôles/permissions, auth, sessions, appareils, login history, tokens API, invitations, password history, profils, sécurité et compte transporteur. Il implémente plusieurs contrats consommés par Cooperatives, Localization, Inventory, Delivery, Audit et Notifications. Les règles exactes de session, device trust, password, tokens et lifecycle sont dans ID-I-* ; le rapport Identity détaille les flux. Attention : les routes backoffice.users autorisent encore middleware cooperative_admin alors que Policy/service refusent ce rôle.
+
+
+## Addendum Core/Shared — 7 décembre 2026
+
+Core contient 28 fichiers PHP après suppression de deux providers inactifs ; Shared contient 11 contrats/DTO. AppServiceProvider fournit trois bindings, trois observers et le rate limiter média. Les domaines métier sont enregistrés explicitement. Le scheduler actif couvre Identity, Media, Inventory et Orders, mais pas la purge Sales, le retry Finance ou la réconciliation Delivery par commande planifiée.
