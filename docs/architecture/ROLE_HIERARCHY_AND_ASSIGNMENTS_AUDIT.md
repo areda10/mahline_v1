@@ -208,3 +208,10 @@ Points de contrôle déjà identifiés :
 - Développement : **à planifier — non commencé**.
 - Tests V2 : **non exécutés**.
 - Fusion : **aucune**.
+
+
+## Addendum — profil personnel et validation locale — 7 décembre 2026
+
+La photographie de novembre ci-dessus est historique. La règle de profil personnel est distincte de la gestion des fiches d'autres comptes : `super_admin`, `cooperative_admin` et `user` peuvent accéder à leur propre profil, sous contrôle de propriété ; `super_admin_root` reste hors de cet espace de profil interne. Aucun droit supplémentaire de consulter ou modifier la fiche d'un autre compte n'est accordé par cette règle.
+
+La Policy `UserPolicy::canManageOwnProfile()` et le middleware des routes de profil ont été alignés sur cette règle. Le test `UserProfileControllerTest` et `BackOfficeDashboardControllerTest` sont rapportés verts par l'utilisateur le 7 décembre 2026. La suite complète `php artisan test` est également rapportée verte à cette date. Ces résultats proviennent de l'environnement local Laragon de l'utilisateur.
