@@ -114,6 +114,33 @@ final class SalesCartService implements SalesCartManager
         });
     }
 
+    public function refreshDirectCheckoutCart(string $cartId, string $customerId): SalesCart
+    {
+        return DB::transaction(function () use ($cartId, $customerId): SalesCart {
+            $cart = $this->lockCart($cartId);
+
+            $isOwnedActiveDirectCart = $cart->customer_id === null
+                && (string) $cart->direct_checkout_customer_id === $customerId
+                && $cart->merged_into_cart_id === null
+                && ($cart->expires_at === null || $cart->expires_at->isFuture());
+
+            if (! $isOwnedActiveDirectCart) {
+                throw (new ModelNotFoundException)->setModel(SalesCart::class, [$cartId]);
+            }
+
+            $changed = false;
+            foreach ($cart->activeItems()->lockForUpdate()->get() as $item) {
+                $changed = $this->refreshItem($item) || $changed;
+            }
+
+            if ($changed) {
+                $this->touch($cart);
+            }
+
+            return $cart->fresh()->load('activeItems');
+        });
+    }
+
     public function acceptCurrentChanges(
         string $cartId,
         string $itemId,
