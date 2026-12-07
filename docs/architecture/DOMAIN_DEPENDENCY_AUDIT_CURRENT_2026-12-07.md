@@ -135,7 +135,7 @@ Ne pas déplacer des migrations déjà exécutées sans stratégie de compatibil
 - Dashboard : `docs/domains/dashboard/DASHBOARD_V1_IMPLEMENTATION_AUDIT.md`
 - Statistics : `app/Domains/Statistics/README.md`
 
-Cette cartographie remplace les anciens snapshots volumineux `DOMAIN_DEPENDENCY_AUDIT.md` et `DOMAIN_ROADMAP.md). Ceux-ci sont conservés pour l'historique ; ne pas y ajouter de nouveaux états.
+Cette cartographie remplace les anciens snapshots volumineux `DOMAIN_DEPENDENCY_AUDIT.md` et `DOMAIN_ROADMAP.md`. Ceux-ci sont conservés pour l'historique ; ne pas y ajouter de nouveaux états.
 
 
 ## Addendum Audit — 7 décembre 2026
