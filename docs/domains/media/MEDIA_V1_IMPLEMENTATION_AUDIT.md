@@ -78,7 +78,7 @@ MediaPolicy vérifie le compte autorisé, l'adéquation category/owner, le statu
 - Cooperative : Root, super_admin affecté, cooperative_admin de la coopérative ; user peut lire si cooperatives.view mais ne gère pas ;
 - User : l'utilisateur accède à ses propres médias ; Root/super_admin peuvent consulter certains médias selon users.view et périmètre ;
 - MediaIncident : accès Root uniquement.
-- `PrivateMediaAttachmentOwner` : le contrat et le flux d'upload existent, mais aucun modèle concret du dépôt ne l'implémente actuellement ; `MediaPolicy.view()` n'accorde donc pas de lecture au reporter pour ce contrat. Ne pas présenter l'accès reporter comme livré tant qu'un propriétaire concret, ses règles de visibilité et ses tests ne sont pas ajoutés.
+- `PrivateMediaAttachmentOwner` : `InventorySecurityReport` est un propriétaire concret. Le reporter peut uploader pendant l'état draft ; `MediaPolicy.view()` reste Root-only pour ce contrat. Le reporter et les managers peuvent consulter le signalement selon leurs permissions, mais seuls les Root peuvent lire les fichiers joints.
 
 La restauration d'un média supprimé est Root-only. Les documents privés de coopérative conservés après suppression ne sont restaurés que par super_admin_root autorisé, après vérification d'intégrité et dans la période de rétention.
 
@@ -234,7 +234,7 @@ MediaOwnerObserver intervient sur la restauration de Product, Cooperative ou Use
 
 ## 17. Rectification du contrat de pièces jointes privées — 7 décembre 2026
 
-Le contrôle croisé du dépôt complet confirme qu'aucune classe concrète n'implémente actuellement `PrivateMediaAttachmentOwner`. Le service d'upload est donc un point d'extension non consommé. La politique de lecture actuelle autorise Root uniquement pour ce type d'entité ; le reporter n'obtient pas automatiquement le droit de consulter les pièces jointes. L'ancien libellé « Root ou reporter propriétaire » était trop large et est remplacé par l'état réellement implémenté. Toute future intégration devra ajouter un propriétaire concret, vérifier `privateMediaReporterId()` et `privateMediaCooperativeId()` dans la politique, puis couvrir lecture, upload, clôture et isolation inter-coopératives par tests.
+Le contrôle croisé du dépôt confirme que `InventorySecurityReport` implémente `PrivateMediaAttachmentOwner`. Le flux d'upload est consommé par Inventory : le reporter peut joindre des fichiers pendant l'état draft, avant le passage à open. La politique de lecture autorise Root uniquement pour ce type d'entité ; le reporter n'obtient pas le droit de télécharger les pièces jointes. Le contrat fournit `privateMediaCooperativeId()` et `privateMediaReporterId()`, mais la politique actuelle n'utilise le reporter que pour l'upload et n'accorde pas de lecture sur cette base. Un test dédié couvre l'upload pendant draft et la lecture Root-only. Toute évolution de visibilité doit préciser si le reporter peut relire les pièces et vérifier explicitement le périmètre coopératif.
 
 ## Addendum — interprétation des avertissements de rétention et vérification Scheduler — 7 décembre 2026
 
@@ -245,3 +245,8 @@ Configuration attendue : `MEDIA_RETENTION_DAYS=90` (entier strictement positif).
 Le test d'orphelins couvre la détection, le délai de sécurité minimum de 24 heures, la revalidation des références et la suppression. Les journaux de détection/suppression consultés proviennent également du canal `testing`.
 
 Le Scheduler contient les commandes Media quotidiennes à 02:00, 02:30 et 03:00. La sortie `schedule:run -v` du 7 décembre à 06:56 confirme l'exécution de quatre autres tâches minute, mais ne constitue pas une preuve d'exécution des tâches Media quotidiennes ni des deux tâches Inventory planifiées toutes les cinq minutes. Le contrôle des tâches à cinq minutes doit être effectué à une échéance multiple de cinq ; les tâches quotidiennes doivent être vérifiées dans leur fenêtre d'exécution. La présence d'une tâche dans `schedule:list` ne prouve pas que le déclencheur Windows Task Scheduler ou cron tourne en continu.
+
+
+## Addendum rectificatif — propriétaire concret Inventory — 7 décembre 2026
+
+Rectification de la section 17 précédente : `InventorySecurityReport` implémente bien `PrivateMediaAttachmentOwner`. Le domaine Inventory est donc un consommateur concret du contrat. La politique Media réserve toutefois la lecture des pièces jointes au Root ; le reporter peut uploader pendant draft mais ne peut pas relire les fichiers. Les managers coopératifs voient les informations du rapport sans les pièces jointes. Un test de politique confirme ces limites. L'ancien constat « aucune classe concrète » est obsolète.
