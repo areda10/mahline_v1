@@ -61,3 +61,8 @@ La première ligne de statut en tête de ce README est historique sur deux point
 ## Synchronisation du statut — 7 décembre 2026
 
 La description d'en-tête est un instantané initial. Le workflow V1 documenté comprend l'affectation automatique des missions éligibles au transporteur global, la préparation/picking, les transitions de livraison et le contrôle du montant COD exact avec les intégrations Orders/Finance. Le socle Finance de reçus COD partiels et finaux, de PDF téléchargeable et de mise en file email est décrit dans `app/Domains/Finance/README.md` ; ne pas le requalifier comme totalement absent. Restent notamment à certifier ou développer selon le périmètre : preuve photo avancée, retours/litiges, rapprochement des transferts, contrats financiers, archivage média et recette de bout en bout. Les tests ciblés Orders/Sales et la suite complète sont rapportés verts par l'utilisateur le 7 décembre 2026 ; aucune recette navigateur de bout en bout n'est certifiée par cette mention.
+
+
+## Référence d'implémentation — 7 décembre 2026
+
+Voir docs/domains/marketplace/DELIVERY_V1_IMPLEMENTATION_AUDIT.md pour le modèle, l'affectation automatique, la réconciliation, les transitions, le COD et les contrats Orders/Inventory/Finance/Identity. Ce README reste le point d'entrée du code Delivery.
