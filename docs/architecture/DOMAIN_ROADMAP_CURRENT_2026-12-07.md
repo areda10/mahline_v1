@@ -1,7 +1,7 @@
 # MAHLINE V7.0 — feuille de route actuelle des domaines
 
 - Branche : feature/Marketplace
-- HEAD de référence : f5b92eeb47591af6514dfe93fced556022d507d2
+- HEAD de référence avant le lot Foundation/Cooperatives : f5b92eeb47591af6514dfe93fced556022d507d2
 - Date : 7 décembre 2026
 - Arbre Git : 1 665 entrées, 169 fichiers Markdown
 - Portée : synthèse d'état et index ; les rapports par domaine restent les références détaillées.
@@ -11,7 +11,7 @@
 | Domaine | Code PHP | Tests sous tests/.../Domains | État observé | Priorité restante |
 |---|---:|---:|---|---|
 | Identity | 123 | 75 | Socle auth, comptes, rôles, sessions, sécurité et customer présent ; audit initial publié | Exécuter tests profil/reset Root ; compléter routes, migrations et QA par rôle |
-| Cooperatives | 18 | 13 | CRUD, statuts, affectations, adresses et publication Root présents | Recette cycle de vie, settings, liaisons Catalog/Products |
+| Cooperatives | 18 | 13 | CRUD, statuts, affectations, adresses, publication Root ; révocation des sessions/tokens membres | Recette cycle de vie, Settings CRUD absent, dédoublonner validations des deux contrôleurs sans fusionner leurs périmètres |
 | Localization | 16 | 10 | Country, Address, AddressService, snapshots checkout ; intégrité MySQL par triggers | Validation MySQL et audit i18n complet |
 | Catalog | 8 | 10 | Catalogue par coopérative, association produits, PDF | Recette UI et contraintes MySQL |
 | Categories | 6 | 10 | Taxonomie globale/localisée et locale, hiérarchie, pivots | Recette suppression de branche et traductions Root |
@@ -84,3 +84,12 @@ Ne jamais utiliser la base métier mahline pour tester un rollback destructif. A
 - Nettoyage documentaire : docs/audits/MAHLINE_V1_RELEASE_DOCUMENTATION_CLEANUP_2026-12-07.md
 
 Chaque domaine garde une seule référence d'implémentation détaillée ; les spécifications et décisions restent séparées par rôle.
+
+
+## Addendum Foundation et Cooperatives — 7 décembre 2026
+
+Foundation : audit des 15 classes PHP sous app/Core/Foundation ; plusieurs classes de base sont des squelettes, BaseModel autorise l'assignation massive et BaseRequest autorise par défaut. La sécurité doit rester portée par les classes concrètes.
+
+Cooperatives : 18 fichiers PHP et 13 fichiers de tests dédiés ; statut pending/active/suspended/inactive/archived ; création super_admin auto-affectée via CooperativeCreatedV1 synchrone dans la transaction ; toute transition hors active dépublie et révoque les sessions/tokens des cooperative_admin/user ; UserStatus reste inchangé ; restauration Root ne restaure pas les accès ni la publication. CooperativeSettings CRUD et test MySQL de triggers restent à confirmer.
+
+Les nouveaux documents et commits ont modifié HEAD après le snapshot précédent ; reconsulter la branche pour le SHA courant. Le compte Markdown est maintenant 169.
