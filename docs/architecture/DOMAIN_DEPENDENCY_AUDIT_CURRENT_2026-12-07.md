@@ -250,3 +250,8 @@ Orders publie CooperativeOrderConfirmedForInvoicing et CooperativeOrderDecisionR
 ## Addendum Audit — intégrité et consommateurs — 7 décembre 2026
 
 Les domaines métier appellent AuditWriter ; AuditService filtre les secrets, AuditEventRepository sérialise la chaîne SHA-256 et AuditEvent est append-only. CorrelationIdMiddleware est ajouté aux groupes web/API. Une commande planifiée `media:verify-audit` vérifie la chaîne globale quotidiennement à 03:00 et logue l'échec sans alerte externe. L'accès API reste Root-only.
+
+
+## Addendum Notifications — centre et émetteurs — 7 décembre 2026
+
+Notifications contient un seul contrôleur HTTP et utilise la table database notifications Laravel attachée à User. Les six rôles ont accès à leur propre centre ; toutes les requêtes sont scoppées au compte courant. Les émetteurs restent distribués dans Identity, Orders, Delivery, Finance et Inventory (via dispatchers Identity). Aucun moteur central, provider, préférences ou purge n'est présent.
