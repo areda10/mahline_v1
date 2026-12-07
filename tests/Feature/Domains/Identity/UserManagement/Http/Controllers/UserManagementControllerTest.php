@@ -103,7 +103,7 @@ final class UserManagementControllerTest extends TestCase
 
     public function test_root_sees_resend_invitation_button_for_pending_user(): void
     {
-        $root = $this->actor('super_admin_root', ['users.view', 'users.invite']);
+        $root = $this->actor('super_admin_root', ['users.view', 'users.password_reset']);
         $target = $this->managedUser([
             'status' => UserStatus::Pending,
             'email_verified_at' => null,
@@ -119,7 +119,7 @@ final class UserManagementControllerTest extends TestCase
     {
         $cooperative = Cooperative::factory()->create();
 
-        $actor = $this->actor('super_admin', ['users.view', 'users.invite']);
+        $actor = $this->actor('super_admin', ['users.view', 'users.password_reset']);
         $actor->cooperatives()->attach($cooperative->getKey());
 
         $target = $this->managedUser([
@@ -137,7 +137,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_assigned_super_admin_cannot_resend_verification_for_an_active_unverified_user(): void
     {
         $cooperative = Cooperative::factory()->create();
-        $actor = $this->actor('super_admin', ['users.view', 'users.invite']);
+        $actor = $this->actor('super_admin', ['users.view', 'users.password_reset']);
         $actor->cooperatives()->attach($cooperative->getKey());
 
         $target = $this->managedUser([
@@ -157,7 +157,7 @@ final class UserManagementControllerTest extends TestCase
 
     public function test_root_does_not_see_resend_invitation_button_for_active_user(): void
     {
-        $root = $this->actor('super_admin_root', ['users.view', 'users.invite']);
+        $root = $this->actor('super_admin_root', ['users.view', 'users.password_reset']);
         $target = $this->managedUser([
             'status' => UserStatus::Active,
         ]);
@@ -173,7 +173,7 @@ final class UserManagementControllerTest extends TestCase
         $cooperative = Cooperative::factory()->create();
         $otherCooperative = Cooperative::factory()->create();
 
-        $actor = $this->actor('cooperative_admin', ['users.view', 'users.invite'], [
+        $actor = $this->actor('cooperative_admin', ['users.view', 'users.password_reset'], [
             'cooperative_id' => $cooperative->getKey(),
         ]);
 
@@ -251,7 +251,7 @@ final class UserManagementControllerTest extends TestCase
         Notification::fake();
 
         $cooperative = Cooperative::factory()->create();
-        $actor = $this->actor('cooperative_admin', ['users.view', 'users.invite'], [
+        $actor = $this->actor('cooperative_admin', ['users.view', 'users.password_reset'], [
             'cooperative_id' => $cooperative->getKey(),
         ]);
         $target = $this->managedUser([
@@ -277,7 +277,7 @@ final class UserManagementControllerTest extends TestCase
 
         $cooperative = Cooperative::factory()->create();
         $otherCooperative = Cooperative::factory()->create();
-        $actor = $this->actor('cooperative_admin', ['users.view', 'users.invite'], [
+        $actor = $this->actor('cooperative_admin', ['users.view', 'users.password_reset'], [
             'cooperative_id' => $cooperative->getKey(),
         ]);
         $outside = $this->managedUser([
