@@ -98,3 +98,8 @@ Les quantités de stock sont des pièces entières. Les écrans Produits Root et
 ## Note sur la représentation SQL
 
 Les champs DECIMAL(15,3) et les casts decimal:3 sont conservés pour compatibilité de schéma. Les quantités sont validées comme pièces entières ; l'affichage utilise mahline_quantity et l'unité canonique u. Le calcul commun de disponibilité est InventoryStock::availablePieces(). Les conversions internes milli encore présentes dans certains services ne changent pas la règle métier.
+
+
+## Synchronisation Products/Inventory — 7 décembre 2026
+
+Le changement de l'unité commerciale (contenu par pièce) peut être autorisé après initialisation du stock ; il ne convertit jamais le nombre de pièces, réservations ou mouvements. Le ledger Inventory reste `u`. La valeur de référence demeure verrouillée après stock par Products via StockUnitChangeGuard. Cette distinction est décrite dans INVENTORY_V1_IMPLEMENTATION_AUDIT.md ; ne pas présenter StockUnitChangeGuard comme un verrouillage global de unit_id.
