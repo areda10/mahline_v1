@@ -118,3 +118,8 @@ Le calcul de disponibilité des stocks est centralisé dans InventoryStock::avai
 ### Addendum Products / Inventory — tests d'affichage — 7 décembre 2026
 
 Les tableaux de produits Root et back-office coopératif sont maintenant couverts par des tests d'affichage en pièces entières. Le nouveau calcul InventoryStock::availablePieces() est la source commune. Le test de modèle Inventory couvre le calcul et le refus des fractions. Tests locaux à exécuter après pull.
+
+
+### Addendum Inventory — précision interne et affichage
+
+Les sorties utilisateur sont des entiers de pièces. Les modèles SQL DECIMAL(15,3) sont conservés pour compatibilité et certains services utilisent encore une arithmétique fixed-point millième, toujours validée comme multiple exact de 1000. Ce n'est pas une permission de fractionner les pièces. Le refactoring de ces helpers est un lot distinct après tests des workflows transactionnels.
