@@ -151,3 +151,14 @@ La suite complète php artisan test a été rapportée verte par l'utilisateur l
 Ce rapport est la référence unique d'implémentation du domaine Cooperatives. docs/marketplace/COOPERATIVE_MARKETPLACE_PUBLICATION.md reste la spécification ciblée du workflow de publication ; les rôles/permissions restent dans Identity et les adresses dans Localization. Les anciens résumés de ces règles ne doivent pas être recopiés ici.
 
 Aucune classe, méthode, migration ou table n'a été supprimée dans cette passe.
+
+
+## Addendum de liaison avec Identity — révocation des accès membres — 7 décembre 2026
+
+`CooperativeService` dépend du contrat `Cooperatives\Contracts\CooperativeMemberAccessRevoker`, et non directement des modèles de sessions/tokens Identity. L'implémentation est fournie par `IdentityServiceProvider` : `CooperativeMemberAccessRevokerService`.
+
+Lorsqu'une coopérative sort de l'état actif ou est supprimée, Cooperatives déclenche dans sa transaction la révocation des sessions Web et API tokens des comptes `cooperative_admin` et `user` rattachés à cette coopérative. Identity verrouille les comptes membres, révoque les accès via `SessionService::revokeAllAccessForUser()`, conserve les comptes et leurs statuts, et écrit les événements Audit. La réponse agrégée contient le nombre de comptes, sessions et tokens affectés.
+
+La restauration de la coopérative ne restaure pas les anciens accès : les membres doivent se réauthentifier. Les statuts des comptes ne sont pas modifiés par cette révocation.
+
+La relation est volontairement inversée par contrat : Cooperatives décide du moment métier, Identity possède les mécanismes de sécurité. Ne pas importer AuthenticationSession ou PersonalAccessToken directement dans CooperativeService.
