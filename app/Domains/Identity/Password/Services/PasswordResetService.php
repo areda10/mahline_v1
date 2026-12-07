@@ -100,7 +100,7 @@ final class PasswordResetService extends BaseService
                 ->whereNull('used_at')
                 ->update(['used_at' => now()]);
 
-            throw $exception;
+            throw new PasswordResetDeliveryException($exception);
         }
 
         return $token;
