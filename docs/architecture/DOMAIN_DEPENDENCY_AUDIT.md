@@ -1,4 +1,6 @@
-# Audit des dépendances et relations inter-domaines — MAHLINE
+# ARCHIVE — Audit des dépendances et relations inter-domaines — MAHLINE
+
+> Cette cartographie datée du 19 novembre 2026 est conservée pour l'historique. La référence actuelle est docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md, qui intègre les domaines Inventory, Sales, Orders, Delivery, Finance, Media, Notifications et Dashboard.
 
 - **Date :** 19 novembre 2026
 - **Branche :** `feature/Marketplace`
