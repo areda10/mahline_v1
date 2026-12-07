@@ -207,6 +207,24 @@ final class FinanceIssuanceTest extends TestCase
         app(CodReceiptIssuanceService::class)->issueForDeliveredSuborder($delivery);
     }
 
+    public function test_invoice_document_displays_piece_quantity_and_commercial_reference_separately(): void
+    {
+        $snapshot = $this->invoiceSnapshot();
+        $snapshot['items'][0]['product'] = [
+            'product_name' => 'Huile d’argan',
+            'variant_label' => 'Bouteille 500 ml',
+            'reference_value' => '500',
+        ];
+        $snapshot['items'][0]['quantity'] = '2.000';
+        $snapshot['items'][0]['unit'] = 'ml';
+
+        $invoice = app(InvoiceIssuanceService::class)->issue($snapshot);
+        $html = view('finance.invoices.pdf', ['invoice' => $invoice->load('lines')])->render();
+
+        $this->assertStringContainsString('2 pièces', $html);
+        $this->assertStringContainsString('Référence : 500 ml', $html);
+    }
+
     public function test_issued_invoice_can_be_rendered_as_a_pdf_document(): void
     {
         $invoice = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
