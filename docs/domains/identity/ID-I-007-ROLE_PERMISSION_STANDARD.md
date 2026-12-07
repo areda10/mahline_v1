@@ -239,3 +239,21 @@ Le dépôt présente deux règles incompatibles :
 - UserPolicy::viewAny/view/update et les tests Feature refusent actuellement l'annuaire et les fiches, même dans la coopérative propre ; les contrôleurs ont toutefois du code d'édition contact pour cooperative_admin et le groupe de routes l'admet.
 
 La règle commune non contestée : cooperative_admin ne peut ni créer, ni inviter, ni changer rôle/statut/affectation. L'accès lecture/édition des comptes user de sa propre coopérative nécessite une décision métier avant nettoyage. Ne pas appliquer la matrice de permission seule ni la Policy seule comme source normative tant que ce conflit n'est pas tranché.
+
+
+## Addendum de décision et d'implémentation — cooperative_admin / comptes user — 7 décembre 2026
+
+Cet addendum remplace les paragraphes contradictoires des sections 12 et 13 ci-dessus qui indiquent que `cooperative_admin` n'a aucun accès aux fiches des autres utilisateurs ou que ce périmètre reste à arbitrer.
+
+La règle métier validée et implémentée est la suivante :
+
+- consultation de la liste et de la fiche des comptes dont le rôle opérationnel unique est `user`, uniquement dans la coopérative de l'acteur ;
+- modification limitée à l'adresse e-mail et au téléphone de ces comptes ;
+- possibilité de déclencher l'envoi d'un lien de réinitialisation sécurisé à un compte `user` actif de la même coopérative ; le titulaire choisit lui-même son nouveau mot de passe ;
+- aucun accès aux comptes d'une autre coopérative ;
+- aucune création/invitation, modification d'adresse personnelle d'un tiers, changement de rôle/statut/affectation ou suppression ;
+- droits Root et Super Admin inchangés par cette décision.
+
+Les permissions `users.view`, `users.update` et `users.password_reset` sont distinctes. L'absence de `users.create` et `users.invite` pour `cooperative_admin` est intentionnelle. La Policy ressource vérifie également le rôle cible et le périmètre ; les permissions seules ne suffisent pas.
+
+Références vérifiées : `UserPolicy`, `config/authorization.php`, `PermissionSeeder`, `UserManagementController`, `PersonalAddressController`, vues back-office et tests Feature `UserManagementControllerTest`. L'utilisateur confirme les tests ciblés verts localement le 7 décembre 2026. La recette navigateur reste distincte.
