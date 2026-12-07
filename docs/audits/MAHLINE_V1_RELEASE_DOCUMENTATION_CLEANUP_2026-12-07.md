@@ -33,7 +33,7 @@ Les ADR acceptés, standards gelés et décisions métier ne doivent pas être r
 ## Constats initiaux à traiter
 
 1. Plusieurs audits datés contiennent des statuts historiques « tests à exécuter » ou « migration à faire » qui ne reflètent plus les validations ultérieures. Il faut ajouter un statut consolidé ou corriger les passages concernés, sans falsifier la photographie historique.
-2. Les règles de quantité étaient contradictoires : l'ancien registre disait que toutes les valeurs de référence étaient entières. La règle courante est : quantités de stock/commande entières en pièces ; valeur de référence décimale possible pour `g` et `ml`, entière pour `kg`, `L` et `u`.
+2. Les règles de quantité étaient contradictoires. La règle vérifiée dans `ProductReferenceValue::normalize()` est : valeurs de référence strictement entières et positives pour `kg`, `g`, `L`, `ml` et `u`. Les quantités de stock, de panier, de commande, de mouvement et de réservation sont des nombres entiers de pièces. Aucune décimale métier n'est autorisée pour `g` ou `ml`.
 3. Le README contenait `Finance` deux fois dans l'arborescence des domaines.
 4. L'audit Markdown du 2 décembre inventorie 129 fichiers à cette date. Ce nombre est un instantané historique et doit être recalculé depuis l'arbre Git actuel avant de présenter un nouveau total.
 5. Les trackers Inventory ont déjà été signalés comme contenant des addenda répétés ; vérifier l'historique et consolider les journaux sans supprimer les décisions utiles.
@@ -233,3 +233,19 @@ Toutes les valeurs de référence sont des entiers strictement positifs pour kg,
 - Documents alignés : PRODUCT_REFERENCE_VALUES_V1.md, INVENTORY_V1_SPECIFICATION.md, INVENTORY_V1_DECISIONS_2026-11-21.md, PRODUCT_STOCK_PIECE_UNIT_AUDIT_2026-12-06.md, INVENTORY_V1_IMPLEMENTATION_TRACKER.md, INVENTORY_V1_TECHNICAL_DESIGN.md, app/Domains/Inventory/README.md, FONCTIONNALITES_V1.md et IMPLEMENTATION_STATUS_2026-12-02.md.
 - ID-I-006-USER_STATUS_SPECIFICATION.md : addendum ajouté pour signaler que l'Enum UserStatus courant ne contient pas blocked, inclut pending et archived, et que plusieurs sessions Web actives sont autorisées.
 - La revue des standards Identity se poursuit ; les documents gelés ne sont pas réécrits, mais reçoivent des addenda lorsqu'un écart avec le code est confirmé.
+
+
+### Lot 3 — mise à jour des standards et frontières — 7 décembre 2026
+
+| Document | Vérification sur le code | Action |
+|---|---|---|
+| `docs/framework/ARCHITECTURE.md` | Comparaison de l'arbre `app/` et de `bootstrap/providers.php` | Inventaire des domaines et providers corrigé ; distinction entre dossier présent et provider enregistré. |
+| `docs/framework/TESTING_STANDARD.md` | Comparaison de l'arbre `tests/` ; 133 fichiers sous `tests/Feature/Domains` dans l'arbre observé | Organisation réelle décrite ; stratégie Windows/PCNTL et base MySQL jetable explicitée. |
+| `docs/framework/CODING_STANDARD.md` | Comparaison des couches et structures présentes ; architecture hybride | Diagrammes Request/DTO/Action/Service/Repository requalifiés comme principes, non comme pipeline obligatoire ; héritage Foundation contextualisé. |
+| `docs/framework/DOMAIN_BOUNDARIES.md` | Comparaison des domaines présents et des providers réellement déclarés | Addendum sur les domaines actuels, les anciennes tables prospectives et l'audit des flux inter-domaines. |
+
+La passe a aussi révélé et corrigé dans ce registre une ancienne phrase qui autorisait à tort des valeurs de référence décimales pour `g` et `ml`, ainsi qu'un caractère `\\n` littéral dans l'état des tests. La règle actuelle est entière pour les cinq unités.
+
+### État du lot 3
+
+Les documents de principes sont maintenant alignés sur l'architecture hybride observée, mais la cartographie complète des dépendances n'est pas terminée. La prochaine passe doit auditer chaque domaine à partir de ses modèles, migrations, routes, policies, services, événements, vues et tests, puis synchroniser ses spécifications et backlinks. Aucun code métier n'a été supprimé dans ce lot.
