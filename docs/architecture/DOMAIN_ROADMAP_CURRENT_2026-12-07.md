@@ -143,3 +143,8 @@ Le site public et le storefront disposent désormais d'un rapport dédié `docs/
 ## Snapshot final de cette passe — 7 décembre 2026
 
 Arbre Git : 1 675 entrées, 172 fichiers Markdown. Domaines PHP/tests : Identity 123/75, Cooperatives 18/13, Localization 16/10, Catalog 8/10, Categories 6/10, Products 16/27, Media 25/12, Inventory 78/15, Sales 15/5, Orders 56/8, Delivery 17/4, Finance 21/2, Audit 11/2, Notifications 1/2, Dashboard 2/1, Statistics 0/0. Comptages de fichiers, pas nombre de tests exécutés.
+
+
+## Addendum audit Products — 7 décembre 2026
+
+Products a fait l'objet d'une nouvelle revue des 16 fichiers PHP et 27 fichiers de tests dédiés, des migrations, routes, vues coopératives/Root/storefront et liaisons Inventory/Sales/Categories/Catalog/Media. Correctifs publiés : changement d'unité sans renvoyer ni modifier la valeur de référence, tests Framework réalignés sur la règle métier, disponibilité de la fiche back-office déléguée à InventoryStock::availablePieces(), traductions ar/en activées dans l'espace Root. Dette d'architecture identifiée : synchronisation directe par ProductService des pivots appartenant à Categories et Catalog, à encapsuler ultérieurement dans des contrats publics sans casser les parcours existants. Les tests ciblés restent à exécuter localement après pull.
