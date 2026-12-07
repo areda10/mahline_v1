@@ -143,3 +143,8 @@ Orders contient maintenant 6 fichiers de tests dédiés (dont OrderSafetyHoldSer
 ### Addendum Localization — 7 décembre 2026
 
 Le rapport propriétaire Localization est synchronisé avec AddressService et les consommateurs Sales/Orders : 5 adresses actives customer, 1 autres comptes, 1 coopérative ; adresse marocaine MA ; ownership exclusif ; snapshot checkout copié dans la commande ; migrations MySQL à triggers irréversibles. Les tests MySQL et la QA navigateur restent ouverts.
+
+
+## Addendum Orders — cancellation
+
+Le domaine Orders compte désormais 7 fichiers de tests dédiés. Les annulations Customer, Root et Safety partagent le même service d'annulation des lignes et le même recalcul des totaux. Root et Safety publient l'événement Finance après commit et notifient le client. Tests ajoutés pour les workflows Root et Safety ; exécution locale en attente.
