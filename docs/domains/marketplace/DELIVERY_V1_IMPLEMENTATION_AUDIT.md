@@ -1,0 +1,116 @@
+# Delivery V1 — audit d'implémentation et de liaisons
+
+- Branche : feature/Marketplace
+- Date : 7 décembre 2026
+- Statut : cartographie des 17 fichiers PHP du domaine, migration, provider, événements, contrôleurs, vues et 3 tests Feature ; recette navigateur et supervision à poursuivre
+
+## 1. Responsabilité
+
+Delivery possède les transporteurs, missions, états de livraison, événements de suivi, collecte COD et affectation des missions. Orders conserve les statuts commerciaux de sous-commande ; Inventory conserve les réservations et mouvements physiques ; Finance possède les reçus COD et leur rapprochement.
+
+## 2. Modèles et stockage
+
+- DeliveryCarrier : transporteur, user_id unique, email de contact unique, is_global, is_active, soft delete.
+- DeliveryMission : carrier_id nullable, cooperative_order_id unique, status, cod_expected_amount, cod_collected_amount, picked_at, delivered_at.
+- DeliveryShipmentEvent : historique immuable par mission, event_type, acteur, metadata et occurred_at.
+
+Une mission maximum est créée par sous-commande. Une mission sans transporteur peut exister avant la configuration du transporteur global. Les tables sont créées par la migration du domaine Delivery sous app/Domains/Delivery/Database/Migrations.
+
+## 3. Devis de livraison V1
+
+InitialFlatRateDeliveryQuoteProvider produit un devis par coopérative commandée :
+- tarif configurable delivery.initial_fee_per_cooperative, 40.00 MAD par défaut ;
+- montant strictement positif et deux décimales max ;
+- référence ULID, issued_at et expires_at ;
+- durée configurable delivery.quote_ttl_minutes, 30 minutes par défaut ;
+- devise MAD et code INITIAL_FLAT_PER_COOPERATIVE.
+
+Orders conserve le snapshot du devis dans chaque sous-commande. Le montant de livraison est par coopérative, pas un seul tarif global par panier.
+
+## 4. Affectation automatique au transporteur global
+
+V1 utilise une seule société/structure de livraison globale active :
+- DeliveryCarrierManagementController est un workflow Root de création de la société et du compte transporteur via Identity DeliveryCarrierAccountProvisioner ;
+- l'index unique is_global empêche plusieurs transporteurs globaux ;
+- à la création du transporteur, les missions sans carrier_id lui sont affectées et les notifications sont envoyées ;
+- quand une sous-commande passe ready_for_shipment, CreateDeliveryMission crée une mission unique et l'assigne au transporteur global actif s'il existe ;
+- si le transporteur n'était pas encore configuré ou si l'événement a échoué, DeliveryMissionReconciliationService synchronise toutes les sous-commandes prêtes, sans doublon et sans réaffecter une mission déjà attribuée ;
+- la notification est idempotente et n'est envoyée que si le compte transporteur est actif, vérifié par email, non verrouillé et doté du rôle delivery_carrier actif.
+
+Le transporteur reçoit donc automatiquement toutes les missions éligibles ; V1 ne propose pas de sélection manuelle par coopérative ou par Root. La sélection de transporteur/zone reste V2.
+
+## 5. Cycle de mission
+
+États utilisés par le workflow V1 :
+- awaiting_pickup : mission créée et assignée ;
+- picking : transporteur a pris en charge la mission ;
+- delivered : livraison confirmée et COD encaissé exactement ;
+- cancelled : mission annulée avant prise en charge par un événement Orders.
+
+DeliveryMissionService :
+- markPicked : vérifie que le transporteur connecté est bien l'affectataire ; consomme la réservation Inventory via InventoryReservationManager ; passe la mission picking ; met la sous-commande Orders à shipped et écrit l'événement de suivi ;
+- markDelivered : exige l'état picking et un montant collecté exactement égal au COD attendu ; stocke le montant et la date, écrit l'événement, marque la sous-commande Orders delivered ; le contrôleur émet le fait DeliveryCodCollected après la transaction ;
+- markDeliveredByRoot : Root peut confirmer la livraison après confirmation téléphonique du transporteur, motif obligatoire, montant COD exact ; le service publie DeliveryCodCollected après commit.
+
+Le replay d'une livraison déjà enregistrée est idempotent uniquement si le montant est strictement identique au montant attendu et au montant collecté enregistré. Un écart est refusé.
+
+Le COD attendu est le grand_total de la sous-commande, incluant ses articles et son devis de livraison. La devise est MAD.
+
+## 6. Annulation de mission
+
+CancelDeliveryMissionForCooperativeOrder écoute CooperativeOrderCancelled. La mission n'est annulée que si elle existe et reste awaiting_pickup. Une mission déjà prise en charge n'est pas silencieusement annulée par ce listener ; le workflow de sécurité/retour doit traiter ce cas séparément.
+
+## 7. Liaisons inter-domaines
+
+| Domaine | Contrat / événement | Rôle |
+|---|---|---|
+| Orders → Delivery | CooperativeOrderReadyForShipment | Créer une mission lorsque la sous-commande est prête |
+| Orders → Delivery | CooperativeOrderCancelled | Annuler une mission non prise en charge |
+| Delivery → Orders | OrderDeliveryStatusUpdater | Marquer shipped puis delivered, historique et agrégation |
+| Orders → Delivery | ReadyForShipmentSuborderReader | Réconcilier les missions manquantes |
+| Orders → Delivery | OrderDeliveryDetailsReader | Lire snapshots, client, coopérative et lignes sans faire d'Orders le propriétaire de mission |
+| Delivery → Inventory | InventoryReservationManager | Consommer la réservation à la prise en charge réelle |
+| Delivery → Finance | DeliveryCodCollected | Émettre le fait d'encaissement COD après commit |
+| Delivery → Identity | DeliveryCarrierAccountProvisioner | Créer le compte transporteur et lui attribuer le rôle |
+| Delivery → Notifications | DeliveryMissionAssignedNotification | Alerter le transporteur de ses missions |
+
+Le provider Delivery lie DeliveryQuoteProvider à InitialFlatRateDeliveryQuoteProvider, charge ses migrations et écoute les deux événements Orders.
+
+## 8. Autorisations et workspace
+
+Le transporteur ne peut lister/ouvrir/modifier que les missions dont carrier_id correspond à son DeliveryCarrier global actif. Le service revalide la correspondance user_id ↔ carrier_id avant mutation.
+
+L'interface transporteur contient la liste filtrable (awaiting_pickup, picking, delivered), recherche par référence/coopérative/client, dates et détail mission. Actions disponibles : prise en charge et livraison avec montant encaissé. Root dispose d'un workspace des missions et d'un écran de configuration du transporteur global.
+
+## 9. Tests présents
+
+L'arbre contient 3 tests Feature Delivery :
+- DeliveryNotificationRoutingTest ;
+- DeliveryRootCodEventTest ;
+- InitialFlatRateDeliveryQuoteProviderTest.
+
+Les tests doivent couvrir l'affectation, la réconciliation, l'isolation carrier_id, les transitions, le montant COD exact et les événements Finance. L'utilisateur a rapporté la suite complète php artisan test verte le 7 décembre 2026 ; aucun résultat nouveau n'est affirmé pour cette cartographie.
+
+## 10. Écarts et contrôles ouverts
+
+1. Recetter le transporteur global, la création du compte Identity, la première connexion/changement de mot de passe et la notification.
+2. Vérifier la réconciliation de toutes les missions prêtes quand le transporteur est créé après les premières commandes.
+3. Vérifier l'idempotence de la notification et l'absence de double mission lors d'un événement rejoué.
+4. Vérifier les transactions imbriquées Delivery → Inventory consume → Orders shipped et Delivery → Orders delivered ; simuler un échec Finance après commit.
+5. Vérifier la collecte COD exacte, les replays et la non-duplication du reçu Finance, y compris le parcours Root.
+6. Vérifier qu'une mission déjà picking ne peut pas être annulée par un simple événement d'annulation Orders ; documenter le traitement V1/V2.
+7. Confirmer le calendrier et l'exploitation de DeliveryMissionReconciliationService : l'index le déclenche actuellement en ouvrant le workspace transporteur ; la supervision hors connexion doit être examinée.
+8. Vérifier le cas transporteur inactif/supprimé, utilisateur désactivé/verrouillé, email non vérifié et absence de carrier.
+9. V1 n'inclut pas le choix d'un transporteur parmi plusieurs, géolocalisation, optimisation de tournée, preuve photo/signature, refus client, retour ou gestion d'échec de livraison.
+
+## 11. Références et épuration
+
+- Ce rapport est la cartographie du code Delivery et des liaisons.
+- DELIVERY_V1_SPECIFICATION.md reste la spécification fonctionnelle.
+- DELIVERY_CARRIER_WORKSPACE.md reste l'audit ciblé du workspace transporteur.
+- ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md reste le document transversal historique, à lire avec les références propriétaires Orders/Finance/Delivery.
+- ORDERS_V1_IMPLEMENTATION_AUDIT.md décrit le statut commercial.
+- INVENTORY_V1_IMPLEMENTATION_AUDIT.md décrit les réservations physiques.
+- FINANCE_V1_IMPLEMENTATION_AUDIT.md décrira la réception du fait COD et le reçu.
+
+Aucune mission, affectation ou donnée COD n'a été supprimée.
