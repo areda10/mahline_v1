@@ -223,3 +223,8 @@ Aucun test ne sera déclaré vert sans exécution réelle. Le domaine ne sera pa
 ## Addendum — valeur de référence entière — 7 décembre 2026
 
 La valeur de référence est un entier strictement positif pour toutes les unités commerciales V1, y compris g et ml. Toute formulation qui autoriserait des décimales pour ces deux unités est annulée. Le code Products rejette toute entrée décimale et persiste la représentation normalisée en .000. Les colonnes DECIMAL de stock conservent leur compatibilité historique mais ne permettent que des quantités entières de pièces.
+
+
+## Référence d'implémentation
+
+La cartographie des services, contrats, providers, événements, migrations et tests réellement présents est centralisée dans docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Le présent document reste le design technique de référence et conserve les décisions de transaction/idempotence ; éviter d'y recopier la liste complète des classes.
