@@ -86,9 +86,22 @@ final class PasswordResetService extends BaseService
                 'email' => $user->email,
             ]);
 
-        Notification::route('mail', $user->email)->notify(
-            new PasswordResetLinkNotification($resetUrl, in_array($user->locale, ['fr', 'ar', 'en'], true) ? $user->locale : 'fr', $customerOnly),
-        );
+        $tokenHash = hash('sha256', $token);
+
+        try {
+            Notification::route('mail', $user->email)->notify(
+                new PasswordResetLinkNotification($resetUrl, in_array($user->locale, ['fr', 'ar', 'en'], true) ? $user->locale : 'fr', $customerOnly),
+            );
+        } catch (\\Throwable $exception) {
+            // A token whose delivery failed must never remain usable.
+            DB::table('password_reset_tokens')
+                ->where('user_id', $user->getKey())
+                ->where('token_hash', $tokenHash)
+                ->whereNull('used_at')
+                ->update(['used_at' => now()]);
+
+            throw $exception;
+        }
 
         return $token;
     }
