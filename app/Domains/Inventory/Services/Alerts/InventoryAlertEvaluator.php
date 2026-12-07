@@ -65,8 +65,8 @@ final class InventoryAlertEvaluator
                     'stock_id' => (string) $stock->getKey(),
                     'cooperative_id' => (string) $stock->cooperative_id,
                     'alert_type' => $type,
-                    'available_quantity' => $this->format($availablePieces),
-                    'threshold' => $thresholdPieces === null ? null : $this->format($thresholdPieces),
+                    'available_quantity' => (string) $availablePieces,
+                    'threshold' => $thresholdPieces === null ? null : (string) $thresholdPieces,
                 ],
                 'available_at' => now(),
             ]);
