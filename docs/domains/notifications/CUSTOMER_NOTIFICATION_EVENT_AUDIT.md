@@ -94,3 +94,8 @@ Les statuts historiques des lots B (Delivery) et D (Finance) ci-dessus sont remp
 Cette campagne a ajouté le routage Database vers le transporteur lors de l'affectation d'une mission, les notifications client de facture et de reçus COD, la publication COD également sur le parcours de confirmation Root, le ciblage exact des notifications de livraison par sous-commande et les filtres de sécurité des destinataires d'escalade/préparation.
 
 Le présent document reste la référence historique du lot Customer du 26 novembre ; pour l'état actuel de Delivery, Finance, Identity, Inventory et les six rôles, utiliser l'audit du 3 décembre.
+
+
+## Addendum de mise à jour — 7 décembre 2026
+
+La section Delivery ci-dessus est historique et obsolète : le domaine Delivery possède désormais DeliveryMission, affectation automatique au transporteur global, notifications de mission, prise en charge, livraison et fait DeliveryCodCollected. Les notifications order.shipped et order.delivered sont émises après les transitions réelles. Finance émet également les notifications facture et reçus COD. Voir docs/domains/notifications/NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md et docs/domains/marketplace/DELIVERY_V1_IMPLEMENTATION_AUDIT.md.
