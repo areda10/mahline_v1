@@ -2,17 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Feature\\Domains\\Identity\\Password\\Services;
+namespace Tests\Feature\Domains\Identity\Password\Services;
 
-use App\\Domains\\Identity\\Authorization\\Models\\Role;
-use App\\Domains\\Identity\\Enums\\UserStatus;
-use App\\Domains\\Identity\\Users\\Models\\User;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Notification;
-use Mockery;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Users\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use RuntimeException;
-use Tests\\TestCase;
+use Tests\TestCase;
 
 final class PasswordResetServiceTest extends TestCase
 {
@@ -37,7 +36,7 @@ final class PasswordResetServiceTest extends TestCase
             ->andThrow(new RuntimeException('Mail transport unavailable'));
 
         try {
-            app(\\App\\Domains\\Identity\\Password\\Services\\PasswordResetService::class)
+            app(\App\Domains\Identity\Password\Services\PasswordResetService::class)
                 ->createToken($user);
             $this->fail('Expected the mail delivery exception to be rethrown.');
         } catch (RuntimeException $exception) {
