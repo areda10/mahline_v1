@@ -83,13 +83,13 @@ L'utilisateur a rapporté la suite complète php artisan test verte le 7 décemb
 
 ## 8. Écarts et contrôles ouverts
 
-1. Vérifier que CorrelationIdMiddleware est enregistré dans le groupe middleware attendu pour les routes web/API et les jobs.
+1. CorrelationIdMiddleware est confirmé dans les groupes web et API de bootstrap/app.php ; les jobs/commands n'ont pas de contexte HTTP et doivent recevoir une correlation_id explicite si nécessaire.
 2. Vérifier la configuration MySQL et les triggers update/delete/head sur une base jetable.
 3. Vérifier les transactions des domaines consommateurs : AuditWriter doit écrire dans la même transaction lorsque l'opération et sa trace doivent être atomiques.
 4. Vérifier les domaines qui refusent une mutation si verifyIntegrity retourne false et la procédure d'incident/restauration de la chaîne.
 5. Mesurer le coût de verifyIntegrity qui parcourt toute la chaîne et le verrou global head à mesure que l'historique grandit.
 6. Définir une politique d'archivage/backup hors base ; les événements sont append-only et aucune purge/rétention n'est implémentée.
-7. Ajouter une alerte opérationnelle quand verifyIntegrity échoue ; le simple booléen n'est pas une procédure de réponse.
+7. VerifyMediaAuditIntegrity (commande media:verify-audit) est planifiée chaque jour à 03:00 ; en cas d'échec, elle écrit Log::critical et retourne FAILURE, mais n'envoie ni notification ni alerte externe. Ajouter une alerte opérationnelle et une procédure d'incident.
 8. Clarifier si l'API Audit doit rester Root-only ; si oui, supprimer les branches non-Root mortes de Policy/Controller. Si une ouverture à d'autres rôles est décidée, modifier viewAny et les tests plutôt que de laisser des branches inatteignables.
 9. Évaluer une réplication externe des événements pour éviter que l'administrateur DB puisse supprimer simultanément audit_events et audit_chain_heads.
 10. Vérifier que les événements ne stockent pas d'informations personnelles excessives et que les métadonnées imbriquées sont minimisées.
@@ -102,3 +102,17 @@ L'utilisateur a rapporté la suite complète php artisan test verte le 7 décemb
 - Les événements de session, Inventory, Orders, Delivery et Media restent dans leurs domaines propriétaires.
 
 Aucun événement d'audit ni historique n'a été supprimé.
+
+
+## 10. Addendum d'exécution et de périmètre — 7 décembre 2026
+
+- Le dépôt contient 11 fichiers PHP sous app/Domains/Audit et 2 tests Framework ; la commande de vérification est hors domaine sous app/Console/Commands/VerifyMediaAuditIntegrity.php.
+- CorrelationIdMiddleware est effectivement ajouté aux groupes web et API dans bootstrap/app.php et génère un UUID serveur, renvoyé dans X-Correlation-ID.
+- La vérification complète est planifiée chaque jour à 03:00 sous le nom `media:verify-audit` dans routes/console.php. Le nom est historique/incorrect : la commande vérifie toute la chaîne Audit, pas uniquement Media. Elle ne logue que info/critical et n'alerte pas un opérateur.
+- L'API /api/audit/events est Sanctum + ability audit.view ; AuditEventPolicy::viewAny impose en plus Root + permission. La Policy::view et le contrôleur contiennent des branches super_admin/cooperative_admin inaccessibles car viewAny refuse ces rôles. Elles peuvent être supprimées après scan d'usage ; aucune ouverture de l'accès n'est autorisée implicitement.
+- AuditService contient la logique de sanitation et délègue au repository ; AuditWriterService est un adaptateur du contrat AuditWriter, pas une seconde implémentation métier. Ne pas fusionner ces couches au seul motif de leur proximité de nom.
+- Les triggers MySQL n'existent pas sous SQLite ; l'immutabilité SQL n'est donc certifiée que par exécution MySQL. Le test de trigger peut être skipped en SQLite.
+
+### Nettoyage documentaire
+
+`AUDIT_V1_IMPLEMENTATION_AUDIT.md` est la référence technique ; `AUDIT_DOMAIN.md` conserve les principes fonctionnels et d'immutabilité. Les deux ne doivent plus recopier la cartographie des 11 fichiers et les détails de chaque domaine.
