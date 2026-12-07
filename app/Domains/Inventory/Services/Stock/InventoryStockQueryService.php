@@ -41,9 +41,12 @@ final class InventoryStockQueryService extends BaseService
             ->whereIn('stock_id', $stocks->modelKeys())
             ->pluck('low_stock_threshold', 'stock_id');
 
+        $hideQuantities = $actor->hasRole('user');
+
         return $stocks->map(fn (InventoryStock $stock): array => $this->present(
             $stock,
             $thresholds->get((string) $stock->getKey()),
+            $hideQuantities,
         ))->all();
     }
 
@@ -58,7 +61,11 @@ final class InventoryStockQueryService extends BaseService
             ->where('stock_id', $stock->getKey())
             ->value('low_stock_threshold');
 
-        return $this->present($stock, $threshold === null ? null : (string) $threshold);
+        return $this->present(
+            $stock,
+            $threshold === null ? null : (string) $threshold,
+            $actor->hasRole('user'),
+        );
     }
 
     /** @return list<string>|null Null means global root scope. */
@@ -112,7 +119,7 @@ final class InventoryStockQueryService extends BaseService
     }
 
     /** @return array<string, string> */
-    private function present(InventoryStock $stock, ?string $lowStockThreshold = null): array
+    private function present(InventoryStock $stock, ?string $lowStockThreshold = null, bool $hideQuantities = false): array
     {
         $available = $stock->availablePieces();
 
@@ -139,9 +146,9 @@ final class InventoryStockQueryService extends BaseService
             'primary_image_url' => $this->primaryImageUrl($stock),
             // Inventory quantities are physical article counts; the content unit remains in the product reference above.
             'unit_code' => 'u',
-            'available_quantity' => (string) $available,
-            'available_pieces' => (string) $available,
-            'low_stock_threshold' => $lowStockThreshold === null ? '' : (string) $thresholdPieces,
+            'available_quantity' => $hideQuantities ? '' : (string) $available,
+            'available_pieces' => $hideQuantities ? '' : (string) $available,
+            'low_stock_threshold' => $hideQuantities || $lowStockThreshold === null ? '' : (string) $thresholdPieces,
             'status' => $status,
         ];
     }
