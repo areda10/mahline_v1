@@ -131,14 +131,23 @@ final class DeliveryMissionPdfTest extends TestCase
             ->andReturn([(string) $completedSuborder->getKey() => $details]);
         $this->app->instance(OrderDeliveryDetailsReader::class, $reader);
 
-        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+        $response = $this->withoutMiddleware(EnsureActiveAuthenticationSession::class)
             ->actingAs($carrierUser)
-            ->get(route('delivery.missions.delivery-note', $completedMission))
+            ->get(route('delivery.missions.delivery-note', $completedMission));
+
+        $response
             ->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
-            ->assertHeader('Cache-Control', 'private, no-store')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertSee('%PDF', false);
+
+        // Cache-Control directives are unordered; assert the policy, not their serialization order.
+        $cacheControl = array_map(
+            'trim',
+            explode(',', (string) $response->headers->get('Cache-Control')),
+        );
+        $this->assertContains('private', $cacheControl);
+        $this->assertContains('no-store', $cacheControl);
 
         $this->actingAs($carrierUser)
             ->get(route('delivery.missions.delivery-note', $pendingMission))
