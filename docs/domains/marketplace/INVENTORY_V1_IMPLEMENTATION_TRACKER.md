@@ -122,3 +122,6 @@ Correctif ajouté après audit des routes : le rôle `user` ne reçoit plus les 
 La permission description a été corrigée : réservation à la confirmation coopérative (pas au checkout) ; consommation au retrait effectif par la livraison (pas à la confirmation). Le flux réel de `CooperativeOrderResponseService` appelle `reserveForSuborder(... retainUntilFulfillment: true)`, puis `DeliveryMissionService` appelle `consumeForSuborder` au passage vers picking.
 
 Pièces jointes de signalement : `InventorySecurityReport` implémente `PrivateMediaAttachmentOwner`. Le reporter peut uploader en état draft, mais `MediaPolicy.view()` réserve la lecture des pièces au Root. Le reporter et les managers voient le signalement selon leurs permissions, pas le contenu des fichiers. Cette limite est désormais explicitement documentée et couverte par un test de politique Media.
+
+
+Réservation : le service ne permet plus au rôle customer de créer ou libérer une réservation par exemption ; ces opérations sont réservées aux managers autorisés et aux workflows système d'expiration. Deux tests couvrent ces refus. Arbitrage fonctionnel toujours ouvert : le code permet une initialisation de stock à zéro alors que la spécification demande une quantité strictement positive. Voir le rapport d'audit canonique avant toute modification.
