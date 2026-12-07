@@ -291,3 +291,20 @@ La première passe de concordance et le correctif du self-service sont publiés.
 Constats structurants : les migrations Cooperative sont dans database/migrations (et non dans app/Domains/Cooperatives), CooperativeSettings possède modèle/table/factory, les adresses appartiennent à Localization, les affectations super_admin appartiennent à Identity, les médias appartiennent à Media, et la publication marketplace est Root-only. Aucune migration ni donnée n'a été supprimée.
 
 Le dossier Cooperative contient 18 fichiers PHP de domaine et 36 fichiers de tests dont le nom/chemin mentionne Cooperative dans l'arbre courant. La revue complète de chaque route/vue/test et des flux Products/Sales/Orders/Delivery reste nécessaire avant de clôturer le domaine.
+
+
+### Lot 2 — Localization : audit des adresses et des liaisons — 7 décembre 2026
+
+| Document | Action | Résultat |
+|---|---|---|
+| docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md | Nouveau rapport basé sur les modèles, policy, services, contrats, provider, migrations et tests | Référence technique initiale créée ; vérification exhaustive des consommateurs à poursuivre |
+| docs/domains/localization/ADDRESS_BOOK_V1.md | Addendum sur les triggers MySQL, migration irréversible et périmètre réel des modèles | Correction de l'ancien CHECK présenté comme actif ; clarification que le carnet V1 est Maroc |
+| docs/audits/LOCALIZATION_IMPLEMENTATION_AUDIT_2026-12-04.md | Addendum de synchronisation | Photographie datée conservée, statuts historiques requalifiés |
+| docs/audits/LOCALIZATION_INTERNATIONALIZATION_AUDIT_2026-12-04.md | Addendum de portée | Audit i18n historique relié aux références courantes |
+| docs/localization/LOCALIZATION_IMPLEMENTATION_ROADMAP.md | Addendum de périmètre des modèles et contrôles MySQL | Séparation du domaine d'adresses et de l'internationalisation distribuée |
+
+L'arbre audité contient 16 fichiers PHP sous app/Domains/Localization et 19 fichiers de tests portant sur Localization/Address. Les migrations restent sous database/migrations. La migration d'intégrité des adresses est volontairement irréversible sur MySQL ; elle doit être exclue des attentes de rollback standard.
+
+### Statut Localization
+
+Le socle adresse/pays et les contrats checkout sont cartographiés. L'audit i18n de tous les layouts, routes, dictionnaires, e-mails, notifications et contenus métier reste un chantier distinct. Les liens inter-domaines Identity/Cooperatives/Sales doivent être vérifiés fichier par fichier avant clôture.
