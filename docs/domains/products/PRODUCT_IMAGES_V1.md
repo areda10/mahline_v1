@@ -12,7 +12,7 @@
 3. Ajouter une ou plusieurs images depuis la section « Images du produit ».
 4. La première image ajoutée devient automatiquement l'image principale.
 5. Définir une autre image comme principale, ou supprimer une image. La suppression est logique ; MediaService promeut automatiquement une image restante lorsque l'image principale est supprimée.
-6. Après publication du produit (produit actif, coopérative active et catalogue actif associé), l'image principale apparaît dans la liste de la boutique et la galerie complète sur la fiche publique.
+6. Après publication du produit (produit actif, coopérative active et approuvée par Root ; l'association à un catalogue actif n'est pas une condition de visibilité publique du produit), l'image principale apparaît dans la liste de la boutique et la galerie complète sur la fiche publique.
 
 ## Contraintes MEDIA préservées
 
@@ -38,7 +38,7 @@ L'autorisation effective reste contrôlée par MediaPolicy et ProductPolicy côt
 
 ## Visibilité des brouillons
 
-Les médias de catégorie `product_image` restent de visibilité logique publique pour le catalogue publié. Pour éviter qu'un brouillon soit exposé, le endpoint média exige une session authentifiée et `MediaPolicy.view` lorsque les conditions de publication ne sont pas réunies. Cette réponse utilise `Cache-Control: private, no-store`. Un visiteur anonyme reçoit 404. Le flux public des produits publiés conserve les contrôles de publication existants.
+Les médias de catégorie `product_image` restent de visibilité logique publique lorsque le produit est actif et que sa coopérative est active et approuvée par Root. La présence d'un catalogue, son état actif ou sa suppression logique ne conditionnent pas l'accès à l'image, conformément au storefront qui expose les produits sans exiger de catalogue. Pour éviter qu'un brouillon soit exposé, le endpoint média exige une session authentifiée et `MediaPolicy.view` lorsque les conditions de publication ne sont pas réunies. Cette réponse utilise `Cache-Control: private, no-store`. Un visiteur anonyme reçoit 404. Le flux public des produits publiés conserve les contrôles de publication existants.
 
 ## Fichiers intégrés
 
@@ -66,3 +66,8 @@ Ne pas déclarer cette fonctionnalité clôturée avant le passage des tests cib
 ## Addendum — validation — 7 décembre 2026
 
 La suite complète `php artisan test` est rapportée verte par l'utilisateur. Cette validation automatisée ne remplace pas la recette navigateur de l'upload, du remplacement de l'image principale, de la suppression logique, de l'ordre de galerie et de l'affichage public. Les contrôles de stockage privé, d'accès aux brouillons et de cache doivent également être vérifiés sur la configuration VPS cible avant clôture Media/Products V1.
+
+
+## Addendum — alignement visibilité image / storefront — 7 décembre 2026
+
+L'audit a détecté une incohérence : ProductStorefrontController et ProductStorefrontTest autorisent un produit actif d'une coopérative active/approuvée sans catalogue actif, alors que MediaController refusait son image sans catalogue actif et ne vérifiait pas l'approbation Root de la coopérative. Le contrôleur Media a été corrigé : l'accès public aux images produit et aux médias coopératifs exige désormais le statut active ET marketplace_published_at non nul, sans dépendance à un catalogue. Des tests couvrent l'image sans catalogue, avec catalogue inactif/supprimé et le refus pour une coopérative non approuvée. Exécution locale en attente.
