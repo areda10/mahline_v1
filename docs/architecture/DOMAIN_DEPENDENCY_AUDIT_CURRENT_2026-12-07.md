@@ -171,3 +171,8 @@ Le rapport propriétaire `docs/domains/statistics/STATISTICS_V1_IMPLEMENTATION_A
 ## Addendum Products — 7 décembre 2026
 
 Products fournit CheckoutCatalog à Sales et InventoryStockableData à Inventory ; il consomme StockUnitChangeGuard pour verrouiller la valeur de référence après stock. Les domaines Categories, Catalog, Cooperatives et Media restent propriétaires de leurs données respectives. Le contrôle storefront applique coopérative active/publiée + produit actif et vendable, sans exiger un catalogue actif. L'audit propriétaire Products détaille les corrections du changement d'unité, du calcul de pièces sur la fiche back-office et de la gestion des traductions dans l'espace Root.
+
+
+## Addendum mutation des pivots Products — 7 décembre 2026
+
+La revue Products révèle une liaison d'écriture à documenter : ProductService synchronise directement `category_product` et `catalog_product` après validation des périmètres. CategoryService nettoie `category_product` lors des suppressions de branches ; CatalogService expose addProduct/removeProduct sur `catalog_product`. Les pivots restent déclarés propriétaires respectivement de Categories et Catalog, mais la mutation depuis ProductService n'est pas encore encapsulée dans des contrats publics de ces domaines. C'est une dette de frontière connue, non une fonctionnalité manquante visible ; la contractisation doit préserver les règles existantes et la traçabilité Audit.
