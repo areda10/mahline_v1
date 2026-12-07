@@ -22,14 +22,14 @@ final class AuditEventControllerTest extends TestCase
     public function test_root_with_audit_permission_and_token_ability_can_list_audit_events(): void
     {
         $root = $this->userWithRole('super_admin_root');
-        Sanctum::actingAs($root, ['audit.view']);
+        $token = $root->createToken('audit-read', ['audit.view']);
 
         app(AuditService::class)->record(new AuditEntryDTO(
             eventKey: 'AUDIT_CONTROLLER_TEST',
             action: 'READ_TEST',
         ));
 
-        $this->getJson('/api/audit/events')
+        $this->withToken($token->plainTextToken)->getJson('/api/audit/events')
             ->assertOk()
             ->assertJsonPath('data.0.event_key', 'AUDIT_CONTROLLER_TEST');
     }
@@ -38,9 +38,11 @@ final class AuditEventControllerTest extends TestCase
     {
         $cooperative = Cooperative::factory()->active()->create();
         $admin = $this->userWithRole('cooperative_admin', $cooperative->getKey());
-        Sanctum::actingAs($admin, ['audit.view']);
+        $token = $admin->createToken('audit-read', ['audit.view']);
 
-        $this->getJson('/api/audit/events')->assertForbidden();
+        $this->withToken($token->plainTextToken)
+            ->getJson('/api/audit/events')
+            ->assertForbidden();
     }
 
     private function userWithRole(string $slug, ?string $cooperativeId = null): User
