@@ -805,3 +805,8 @@ L'utilisateur rapporte verts les tests `tests/Feature/Domains/Sales`, `tests/Fea
 Les quantités de panier sont des entiers positifs de 1 à 100 par ligne, quelle que soit l'unité commerciale. Le stockage DECIMAL(3) et les valeurs sérialisées comme 1.000 sont techniques ; les fractions comme 1.5 sont rejetées. Les valeurs de référence Products sont aussi des entiers positifs pour kg, g, l, ml et u, mais ne sont jamais converties en quantités de panier.
 
 Sales orchestre le panier et le checkout ; Orders crée et possède la commande. Le checkout pré-évalue la disponibilité Inventory sans réserver. La réservation physique est déclenchée par la confirmation de la sous-commande dans Orders. Voir docs/domains/marketplace/SALES_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Addendum sécurité — direct checkout
+
+Avant toute actualisation des lignes d'un panier direct, SalesCartService vérifie désormais le propriétaire customer, l'état non fusionné et l'expiration sous verrou. Un client tiers ne peut plus provoquer une mise à jour des snapshots/prix en connaissant l'ULID. Le test Feature vérifie 404 et l'absence de mutation. Les quantités restent des entiers 1–100 par ligne.
