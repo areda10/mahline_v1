@@ -77,3 +77,22 @@ Pour le code, le nettoyage des redondances sera un chantier distinct : recherche
 ## Critère de fin
 
 Le nettoyage documentaire est terminé lorsque chaque document du dépôt est classé, qu'aucune règle active ne se contredit, que les doublons ont une décision explicite et que les liens pointent vers les références canoniques. La release V1 n'est validée qu'après réussite des tests, migrations, contrôles de sécurité, QA des parcours et checklist de déploiement. Aucun merge vers `main` ni publication de release ne sera fait sans accord explicite de l'utilisateur.
+
+
+## Deuxième passe documentaire — rôles et Inventory — 7 décembre 2026
+
+| Document | Constat | Action |
+|---|---|---|
+| `docs/domains/marketplace/INVENTORY_V1_SPECIFICATION.md` | Avertissement historique décrivait encore les quantités en unités commerciales comme entières et le flux de réservation de façon ambiguë | Règle actuelle explicitée : quantités en pièces, valeur de référence par pièce selon l'unité ; document conservé comme cadrage historique |
+| `docs/domains/marketplace/INVENTORY_V1_TECHNICAL_DESIGN.md` | Comptabilité des quantités et cycle checkout/confirmation/livraison contenaient des règles périmées | Synchronisation du registre canonique `u` et du cycle sans réservation au checkout |
+| `docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_TRACKER.md` | Suite complète encore indiquée comme à exécuter | Statut actualisé après confirmation utilisateur du 7 décembre ; Pint, base vierge/rollback et QA restent ouverts |
+| `docs/architecture/ROLE_HIERARCHY_AND_ASSIGNMENTS_AUDIT.md` | Ancienne matrice ne décrivait pas explicitement l'accès self-service super_admin | Addendum daté sur le profil personnel et les tests verts |
+| `docs/audits/MAHLINE_ROLE_SCREENS_FUNCTIONAL_AUDIT_2026-12-05.md` | Photographie du 5 décembre précédait le correctif de profil | Addendum daté ; recette navigateur toujours non certifiée |
+| `docs/identity/REMAINING_FEATURES_BACKLOG.md` | En-tête et branche historique pouvaient faire croire que le backlog était encore la source active | Addendum de synchronisation sur `feature/Marketplace` et revalidation obligatoire avant reprise |
+| `docs/identity/USER_MANAGEMENT_DECISIONS_AND_TRACKING.md` | Décision « tous les utilisateurs » pas explicitement reliée au correctif super_admin récent | Addendum de clarification sans changer la décision métier |
+
+Aucune documentation ni aucun code n'a été supprimé pendant cette passe. Les documents datés restent des instantanés historiques. Les modifications sont publiées uniquement sur `feature/Marketplace`.
+
+## Prochaine étape documentaire
+
+Poursuivre l'inventaire des spécifications de Cooperatives, Products/Catalog, Sales, Orders, Finance, Media, Notifications, Statistics et Audit. Vérifier chaque règle contre les implémentations et tests courants avant de modifier les statuts. Le nettoyage des doublons documentaires et du code reste séparé de cette synchronisation fonctionnelle.
