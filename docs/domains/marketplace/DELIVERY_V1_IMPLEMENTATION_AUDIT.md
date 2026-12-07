@@ -2,7 +2,7 @@
 
 - Branche : feature/Marketplace
 - Date : 7 décembre 2026
-- Statut : cartographie des 17 fichiers PHP du domaine, migration, provider, événements, contrôleurs, vues et 3 tests Feature ; recette navigateur et supervision à poursuivre
+- Statut : cartographie des 17 fichiers PHP du domaine, migration, provider, événements, contrôleurs, vues et 4 tests Feature ; recette navigateur et supervision à poursuivre
 
 ## 1. Responsabilité
 
@@ -149,3 +149,43 @@ OrderDeliveryStatusUpdateService appelle maintenant OrderSafetyHoldManager::asse
 4. Refus de livraison, retour, encaissement partiel, preuve photo/signature, géolocalisation et multi-transporteurs restent hors V1/V2.
 5. Scheduler/queue et notifications transporteur doivent être testés en production.
 
+
+
+## 14. Concordance complète du workflow — 7 décembre 2026
+
+### Affectation et récupération
+
+- V1 supporte une seule DeliveryCarrier `is_global = true`, liée à un compte Identity `delivery_carrier` ; la contrainte unique et le contrôleur Root empêchent la création d'une deuxième société globale.
+- À ready_for_shipment, CreateDeliveryMission crée une mission unique par sous-commande, `awaiting_pickup`, avec COD attendu égal au total de la sous-commande. Si le transporteur global n'existe pas encore, carrier_id reste null.
+- À la création du transporteur global, les missions sans carrier_id sont affectées et une notification est envoyée au compte actif/vérifié/déverrouillé. Le service de réconciliation récupère aussi les sous-commandes ready_for_shipment sans hold et crée/affecte les missions manquantes sans doublon ni réaffectation.
+- `DeliveryMissionController::index` déclenche cette réconciliation pendant l'accès à la page : lecture non pure avec écriture/notifications. Dette technique déjà identifiée ; déplacer vers une commande planifiée tout en conservant un mécanisme de recovery.
+
+### États et mouvement de stock
+
+- Mission : awaiting_pickup → picking → delivered ; une mission peut être cancelled avant prise en charge par événement Orders. L'événement historique est conservé.
+- À picking, Delivery consomme la réservation Inventory dans la même transaction, puis Orders passe la sous-commande à shipped. Un hold de sécurité actif provoque l'échec de transition et le rollback de la consommation.
+- À delivered, le montant encaissé doit être exactement égal au COD attendu en MAD (2 décimales). Pas d'encaissement partiel ni d'écart autorisé en V1.
+- La transition met à jour Orders et programme DeliveryCodCollected après commit. Le replay du même montant sur une mission déjà livrée réémet le fait pour reprise Finance sans dupliquer l'historique ; un montant différent est rejeté.
+- Root peut confirmer la livraison d'une mission awaiting_pickup ou picking avec motif (3 caractères minimum), montant COD exact ; si la mission n'a pas encore été prise en charge, Root consomme aussi la réservation, renseigne picked_at/delivered_at, trace l'acteur et déclenche le même fait COD.
+
+### Devis et facturation
+
+- InitialFlatRateDeliveryQuoteProvider émet un devis distinct par coopérative ; valeur par défaut 40,00 MAD, config `delivery.initial_fee_per_cooperative`, durée 30 min par défaut, code tarif INITIAL_FLAT_PER_COOPERATIVE.
+- Le devis expiré est refusé par assertUsable ; Orders conserve un snapshot immuable dans Order/CooperativeOrder.
+- Delivery ne crée pas de facture ni de reçu : il émet DeliveryCodCollected après commit. Finance possède l'allocation du COD et les reçus partiels/finals.
+
+### Permissions et interfaces
+
+- Root seul crée le transporteur global via `root.backoffice.delivery-carrier.*`. L'activation du compte et le rôle delivery_carrier sont provisionnés via Identity.
+- Le transporteur n'accède qu'aux missions rattachées à son propre DeliveryCarrier global actif ; missionFor filtre carrier_id, ULID seul insuffisant.
+- Routes transporteur : index, détail, picking, delivered ; middleware auth, session active, rôle delivery_carrier. Actions picking/delivered sont throttled.
+- Root a une action de confirmation livraison dans le tableau global, avec montant COD et motif.
+- Pas d'interface de modification, désactivation ou remplacement du transporteur global ; pas d'affectation manuelle d'une mission à un autre transporteur.
+
+### Couverture et écarts
+
+- 17 fichiers PHP Delivery, 1 migration de domaine, 4 tests Feature dédiés, 6 vues/layouts de mission/carrier.
+- Aucun test n'établit une vraie intégration transporteur externe ; le domaine est une orchestration interne avec saisie manuelle des étapes.
+- Le formulaire Root exige un mot de passe temporaire et Identity force le changement à la première connexion ; contrairement à l'activation Root récente, aucun reset link automatique n'est envoyé ici. Le secret est remis hors bande.
+- Pas de refus de livraison, retours, preuves photo/signature, géolocalisation, tarification par zone, multi-transporteurs, suivi externe, encaissement partiel ou rapprochement cash avancé.
+- `DELIVERY_V1_IMPLEMENTATION_AUDIT.md` est la référence d'implémentation ; `DELIVERY_V1_SPECIFICATION.md` reste le contrat fonctionnel et `ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md` le workflow métier transversal. Ne pas dupliquer les détails techniques entre ces documents.
