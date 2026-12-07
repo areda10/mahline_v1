@@ -205,7 +205,7 @@ final class InventoryQuarantineServiceTest extends TestCase
                 ),
             ],
             'test-quarantine-consume-reserve-01',
-            (string) $customer->getKey(),
+            (string) $admin->getKey(),
         );
 
         app(InventoryReservationManager::class)->consumeForSuborder(
