@@ -148,3 +148,12 @@ Arbre Git : 1 675 entrées, 172 fichiers Markdown. Domaines PHP/tests : Identity
 ## Addendum audit Products — 7 décembre 2026
 
 Products a fait l'objet d'une nouvelle revue des 16 fichiers PHP et 27 fichiers de tests dédiés, des migrations, routes, vues coopératives/Root/storefront et liaisons Inventory/Sales/Categories/Catalog/Media. Correctifs publiés : changement d'unité sans renvoyer ni modifier la valeur de référence, tests Framework réalignés sur la règle métier, disponibilité de la fiche back-office déléguée à InventoryStock::availablePieces(), traductions ar/en activées dans l'espace Root. Dette d'architecture identifiée : synchronisation directe par ProductService des pivots appartenant à Categories et Catalog, à encapsuler ultérieurement dans des contrats publics sans casser les parcours existants. Les tests ciblés restent à exécuter localement après pull.
+
+
+## Addendum audit Inventory — 7 décembre 2026
+
+Inventory a fait l'objet d'une revue croisée des 78 fichiers PHP, 8 migrations, 15 fichiers de tests, routes, permissions, commandes planifiées, modèles immuables, services de stock/réservation/quarantaine/comptage/alertes/rapports et liaisons Products/Orders/Delivery/Media/Identity/Audit/Notifications.
+
+Correctif de confidentialité publié : le rôle `user` ne reçoit plus les quantités ni seuils dans les endpoints JSON stock et la colonne Quantité est masquée dans le workspace. Les descriptions des permissions réservation/consommation sont alignées sur la confirmation coopérative et le pickup Delivery. Le statut des pièces jointes privées est corrigé : InventorySecurityReport implémente le contrat Media, upload reporter en draft, lecture des fichiers Root-only.
+
+Les tests de confidentialité ajoutés et les tests complets Inventory/Media restent à exécuter localement. Les contrôles de déploiement encore ouverts sont les migrations MySQL vierge/rollback, la concurrence PCNTL/MySQL, la supervision du Scheduler/worker et la recette navigateur/Media sur VPS.
