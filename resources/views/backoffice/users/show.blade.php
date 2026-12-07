@@ -127,6 +127,7 @@
     </div>
 </section>
 
+@unless(auth()->user()?->hasRole('cooperative_admin'))
 @can('updateUserAddress', $user)
 <section class="card" aria-labelledby="personal-address-heading">
     <h2 id="personal-address-heading">Adresse personnelle</h2>
@@ -154,6 +155,7 @@
     </form>
 </section>
 @endcan
+@endunless
 
 <section class="card" aria-labelledby="account-heading">
     <h2 id="account-heading">Compte et autorisations</h2>
