@@ -1,0 +1,148 @@
+# Media V1 — audit d'implémentation
+
+- Branche : feature/Marketplace
+- Date : 7 décembre 2026
+- Statut : cartographie des 25 fichiers PHP du domaine, migrations, contrôleurs, services et tests ; vérification opérationnelle VPS et recette navigateur à poursuivre
+
+## 1. Responsabilité et propriétaires
+
+Media possède le stockage et le cycle de vie des fichiers, les validations de sécurité, dérivés d'images, métadonnées, catégories de médias, médias principaux, incidents de sécurité Media, nettoyage, rétention et audit des accès.
+
+Les ressources métier restent possédées par leurs domaines : Product (Products), Cooperative (Cooperatives), User (Identity), MediaIncident (Media). Les médias sont reliés par une relation polymorphique mediable_type/mediable_id. Media ne doit pas devenir propriétaire des entités métier.
+
+## 2. Catégories et règles
+
+MediaCategory contient :
+- product_image : Product ; public ; galerie ;
+- cooperative_logo : Cooperative ; public ; média unique ;
+- cooperative_photo : Cooperative ; public ; galerie ;
+- profile_image : User ; privé ; média unique ;
+- document : Product, Cooperative ou User ; privé ;
+- incident_attachment : MediaIncident ou propriétaire implémentant PrivateMediaAttachmentOwner ; privé.
+
+Limites par catégorie :
+- images : 5 Mo maximum ;
+- documents et pièces jointes incident : 10 Mo maximum ;
+- images : JPG/JPEG, PNG, WebP ;
+- documents : PDF, JPG/JPEG, PNG ;
+- sous-catégories de documents : identity, legal, administrative, certification, other.
+
+Configuration media.php :
+- galerie produit : 10 images actives ;
+- documents par propriétaire : 20 ;
+- rétention : 90 jours ;
+- sécurité avant purge orphelin : au moins 24 heures ;
+- disques public/private configurables séparément.
+
+## 3. Validation des fichiers
+
+MediaValidationService vérifie le fichier uploadé, extension, MIME réel via Fileinfo, cohérence extension/MIME, contenu image, dimensions, animation et signature PDF/EOF. Le nom original est réduit à basename et limité à 255 caractères.
+
+MediaImageProcessor :
+- nécessite PHP GD avec support WebP ;
+- corrige l'orientation EXIF des JPEG et nécessite l'extension EXIF ;
+- génère thumbnail 150×150, small 300×300, medium 600×600, large 1600×1600 ;
+- convertit JPEG/WebP vers WebP ; PNG transparent reste PNG, PNG opaque peut devenir WebP ;
+- conserve l'alpha et respecte les proportions.
+
+L'upload stocke l'original et les dérivés, conserve les checksums SHA-256 et les chemins en métadonnées. En cas d'échec, MediaService tente de supprimer les objets écrits avant de relancer l'exception. Les opérations sont transactionnelles et auditées.
+
+## 4. Stockage et diffusion
+
+Les catégories product_image, cooperative_logo et cooperative_photo utilisent le disque public logique ; profile_image, document et incident_attachment utilisent le disque privé logique. Les disques sont configurables par MEDIA_PUBLIC_DISK et MEDIA_PRIVATE_DISK.
+
+Le navigateur ne choisit jamais un chemin de stockage. MediaController résout le propriétaire depuis le type autorisé et l'ID ULID, puis appelle MediaService. Les URLs renvoient vers des contrôleurs de streaming, jamais vers un chemin de stockage brut.
+
+- Public : Content-Type, Content-Disposition inline, X-Content-Type-Options nosniff et Cache-Control public, no-cache, must-revalidate.
+- Privé : accès via MediaPolicy, journalisation des accès/refus et Cache-Control private, no-store.
+- Un média de brouillon public-logique n'est pas accessible à un visiteur anonyme ; un acteur authentifié doit passer MediaPolicy.view et le cache reste privé.
+
+## 5. Visibilité Marketplace — correction du 7 décembre
+
+ProductStorefrontController expose les produits actifs d'une coopérative active et approuvée Root, sans exiger de catalogue actif. Le contrôleur Media doit appliquer la même condition de publication à l'image du produit.
+
+L'audit a trouvé une incohérence : MediaController exigeait un catalogue actif pour diffuser l'image, et ne vérifiait pas marketplace_published_at pour les images produit et coopérative. Un produit pouvait donc être visible dans la boutique sans son image, et un média direct pouvait être diffusé pour une coopérative active mais non approuvée.
+
+Correctif publié sur feature/Marketplace :
+- product_image public si le produit est actif ET sa coopérative est active ET marketplace_published_at non nul ;
+- cooperative_logo/photo public si la coopérative est active ET marketplace_published_at non nul ;
+- la présence/activité/suppression logique d'un catalogue n'est pas une condition de diffusion ;
+- une coopérative active mais non approuvée ne diffuse pas publiquement ses médias.
+
+Les tests MediaControllerTest ont été mis à jour pour couvrir ces règles. Leur exécution locale est en attente.
+
+## 6. Autorisations
+
+MediaPolicy vérifie le compte autorisé, l'adéquation category/owner, le statut de suppression et le périmètre :
+- Product : Root, super_admin affecté, cooperative_admin de la coopérative ; user peut lire si products.view mais ne gère pas ;
+- Cooperative : Root, super_admin affecté, cooperative_admin de la coopérative ; user peut lire si cooperatives.view mais ne gère pas ;
+- User : l'utilisateur accède à ses propres médias ; Root/super_admin peuvent consulter certains médias selon users.view et périmètre ;
+- MediaIncident et PrivateMediaAttachmentOwner : accès réservé au Root ou au reporter propriétaire selon le contrat privé.
+
+La restauration d'un média supprimé est Root-only. Les documents privés de coopérative conservés après suppression ne sont restaurés que par super_admin_root autorisé, après vérification d'intégrité et dans la période de rétention.
+
+## 7. Cycle de vie du propriétaire
+
+MediaOwnerObserver est enregistré dans AppServiceProvider pour Product, Cooperative et User :
+- suppression logique du propriétaire : audit du cycle de vie des médias ; les documents privés de coopérative sont supprimés logiquement ;
+- suppression définitive : les médias actifs sont supprimés logiquement et audités avant purge ;
+- restauration : vérifie les fichiers conservés et ne restaure pas les médias manquants/corrompus ;
+- restauration d'une coopérative : les documents privés retenus ne sont restaurés que par Root autorisé.
+
+La règle de suppression du compte super_admin_root appartient à Identity ; l'observer Media évite d'émettre des événements avant le refus Identity.
+
+## 8. Incidents Media
+
+MediaIncident est une entité du domaine Media avec référence, reporter, assigné, description, résolution et dates de transition. MediaIncidentService est Root-only :
+- OPEN → IN_PROGRESS ;
+- IN_PROGRESS → RESOLVED, résolution obligatoire ;
+- RESOLVED → CLOSED ;
+- RESOLVED ou CLOSED → OPEN par réouverture motivée ;
+- aucun ajout de pièce jointe après CLOSED.
+
+Les pièces jointes sont privées et passent par MediaService. Les opérations sont auditées ; les Root reçoivent des notifications. Le contrôleur expose API JSON, export CSV avec neutralisation des cellules potentiellement exécutables et accès aux pièces jointes.
+
+## 9. Protection contre l'énumération et audit Root
+
+MediaEnumerationGuard observe les 404 par IP hashée sur 10 minutes ; à partir de 5 tentatives, il journalise, tente un événement Audit si la chaîne est intègre et notifie les Root selon le seuil. Les identifiants demandés et IP sont hashés dans les métadonnées de sécurité.
+
+MediaRootAccessAuditMiddleware refuse les opérations Root aux acteurs non Root/ non autorisés et tente de journaliser le refus si la chaîne Audit est valide.
+
+## 10. Nettoyage et rétention
+
+MediaCleanupService purge les médias soft-deleted au-delà de MEDIA_RETENTION_DAYS (90 jours par défaut), verrouille la ligne, vérifie l'intégrité de la chaîne Audit et supprime uniquement les chemins gérés sous media/. Si des fichiers ne peuvent pas être supprimés, le record reste pour reprise ultérieure.
+
+MediaOrphanCleanupService repère les fichiers non référencés, les enregistre dans media_orphan_candidates, attend la période de sécurité (minimum 24 h), re-vérifie la référence en base juste avant suppression et supprime uniquement les chemins gérés. La purge ne doit pas être exécutée manuellement sans contrôle des disques configurés.
+
+## 11. Vidéo — socle non intégré au téléversement
+
+MediaVideoInspector, FfprobeMediaVideoInspector et MediaVideoValidationService sont présents et testables. La validation accepte MP4, MOV, WebM, contrôle MIME/signature/conteneur réel, durée max 60 secondes, taille max 20 Mo et résolution max 1080p.
+
+Mais MediaCategory ne contient pas de catégorie VIDEO, MediaController.store ne propose pas video et MediaService.upload ne stocke pas de flux vidéo. Le socle est donc un validateur/inspecteur isolé, pas une fonctionnalité de téléversement/diffusion vidéo livrée. Les binaires FFmpeg/FFprobe ne sont pas garantis installés sur Laragon ou le VPS ; configuration et workers restent opérationnels à mettre en place.
+
+## 12. Migrations et tests
+
+Tables observées : media, media_orphan_candidates, media_incidents. Les migrations sont dans database/migrations. L'index calculé garantit au plus un média principal actif par propriétaire/catégorie.
+
+L'arbre contient 19 fichiers de tests Media (migrations, modèles, policy, services, contrôleurs, incidents, nettoyage, validation vidéo, cycle de vie propriétaire). L'utilisateur a rapporté la suite complète php artisan test verte le 7 décembre 2026 avant les corrections de visibilité publique. Les tests Media modifiés doivent être réexécutés localement.
+
+## 13. Écarts et contrôles ouverts
+
+1. Exécuter les tests MediaControllerTest, MediaServiceTest, MediaOwnerLifecycleTest, MediaIncidentControllerTest, MediaVideoValidationServiceTest.
+2. Tester les disques public/private réellement configurés sur le VPS, permissions, sauvegardes, liens, cache et streaming.
+3. Vérifier GD WebP et EXIF sur l'environnement cible ; l'upload image échoue si les extensions nécessaires manquent.
+4. Vérifier la planification effective des commandes de purge et le monitoring des erreurs de stockage.
+5. Mettre en place antivirus/inspection avancée si retenu pour V2 ; aucune intégration antivirus n'est constatée ici.
+6. Compléter le flux vidéo : catégorie, stockage privé, modèle/métadonnées, job de conversion, dérivés, streaming, quotas, purge des originaux et permissions.
+7. Vérifier la recette navigateur des galeries produit, logos/photos coopératives, profil, documents privés et incidents Root.
+8. Les anciennes recommandations de découplage de MEDIA dans l'audit du 19 novembre restent une cible d'architecture, pas une preuve qu'elles ont été réalisées.
+
+## 14. Références et épuration
+
+- Ce rapport devient la cartographie actuelle du code Media.
+- docs/domains/products/PRODUCT_IMAGES_V1.md reste la spécification du parcours image produit.
+- docs/architecture/MEDIA_VIDEO_IMPLEMENTATION_STATUS.md reste la note ciblée sur le validateur vidéo isolé.
+- docs/architecture/MEDIA_DOMAIN_BOUNDARY_AUDIT.md est un audit daté de novembre, à lire comme historique.
+- Les règles d'accès utilisateur/coopérative restent dans Identity/Cooperatives ; ne pas les recopier intégralement.
+
+Aucune table, migration ou classe Media n'a été supprimée.
