@@ -64,4 +64,11 @@ return [
     'total' => 'Total',
     'no_invoice_items' => 'No items are recorded on this invoice.',
     'pieces' => 'pieces',
+    'invoice_email_subject' => 'Your invoice :number — MAHLINE',
+    'invoice_email_greeting' => 'Hello :name,',
+    'invoice_email_body' => 'Your invoice :number for order :order is attached as a PDF.',
+    'invoice_email_amount' => 'Amount: :amount',
+    'invoice_email_access' => 'You can also find your invoices in your MAHLINE customer account.',
+    'invoice_email_thanks' => 'Thank you for your trust,',
+    'invoice_email_signature' => 'The MAHLINE team',
 ];
