@@ -27,7 +27,7 @@ MAHLINE dispose déjà d'un socle conséquent de plateforme coopérative et de m
 | Fichiers sous `tests/` | 381 |
 | Fichiers de tests PHP | 234 |
 | Vues Blade | 122 |
-| Documents Markdown au relevé courant | 169 |
+| Documents Markdown au relevé courant | 170 |
 | Domaines sous `app/Domains/` | 16 |
 
 Domaines présents : Audit, Catalog, Categories, Cooperatives, Dashboard, Delivery, Finance, Identity, Inventory, Localization, Media, Notifications, Orders, Products, Sales et Statistics.
@@ -560,7 +560,7 @@ Les tableaux de bord actuels sont des vues de synthèse par rôle, calculées da
 
 ## Addendum de synchronisation du dépôt — 7 décembre 2026
 
-Le HEAD de référence a évolué après l'audit initial : f5b92eeb47591af6514dfe93fced556022d507d2. L'arbre Git compte maintenant 1 667 entrées et 169 fichiers Markdown (contre 150 dans le relevé initial du rapport). Les audits d'implémentation par domaine sont indexés dans docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md. Les correctifs Products (verrou unit_id), Media (visibilité publique alignée storefront) et Identity (profil super_admin et reset Root sécurisé) sont postérieurs à la suite complète rapportée verte ; tests ciblés et Pint restent à exécuter localement.
+Le HEAD de référence a évolué après l'audit initial : f5b92eeb47591af6514dfe93fced556022d507d2. L'arbre Git compte maintenant 1 668 entrées et 170 fichiers Markdown (contre 150 dans le relevé initial du rapport). Les audits d'implémentation par domaine sont indexés dans docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md. Les correctifs Products (verrou unit_id), Media (visibilité publique alignée storefront) et Identity (profil super_admin et reset Root sécurisé) sont postérieurs à la suite complète rapportée verte ; tests ciblés et Pint restent à exécuter localement.
 
 
 ## Index des audits d'implémentation par domaine — 7 décembre 2026
