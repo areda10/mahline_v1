@@ -678,3 +678,14 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Correction documentaire : middleware effectivement enregistré ; commande `media:verify-audit` est dans app/Console, vérifie Audit global et n'émet pas d'alerte externe.
 - Branches super_admin/cooperative_admin de Policy/Controller inaccessibles sous viewAny Root-only ; candidate de simplification, sans changement d'autorisation.
 - AuditService et AuditWriterService conservés comme service métier + adaptateur de contrat, non considérés comme doublon.
+
+
+### Lot 16 — Finance — 7 décembre 2026
+
+- Audit de 22 fichiers PHP, 4 migrations, 2 tests Feature, services d'émission, listeners, accès, PDF, emails et notifications.
+- Fix concurrence : lockForUpdate sur Order avant décision du reçu COD final ; fixtures Finance créent maintenant des commandes réelles.
+- Fix notification : marker et notification database facture dans la même transaction.
+- Localisation : customer_locale ajouté au snapshot facture, sujet et corps mail traduits fr/ar/en.
+- Affichage facture : quantité en pièces (unité u), référence commerciale séparée (ex. 2 pièces, référence 500 ml).
+- Test email idempotent et test locale ajoutés dans FinanceIssuanceTest ; exécution locale en attente.
+- Dette ouverte : marker email enregistré avant queue, pas d'outbox de retry ; TVA tax_rate=0/tax_amount=0 ; pas de PDF COD, avoirs, remboursement, comptabilité ou paiement en ligne.
