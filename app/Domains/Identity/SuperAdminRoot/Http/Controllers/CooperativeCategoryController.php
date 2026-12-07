@@ -80,6 +80,7 @@ final class CooperativeCategoryController
         $this->categoryService->createForCooperative(
             (string) $cooperativeModel->getKey(),
             $data,
+            $request->user(),
         );
 
         return redirect()
@@ -145,7 +146,7 @@ final class CooperativeCategoryController
             'sort_order' => ['sometimes', 'integer', 'min:0'],
         ]);
 
-        $this->categoryService->update($categoryModel, $data);
+        $this->categoryService->update($categoryModel, $data, $request->user());
 
         return redirect()
             ->route('root.backoffice.cooperatives.categories.index', [
@@ -170,7 +171,7 @@ final class CooperativeCategoryController
 
         Gate::authorize('delete', $categoryModel);
 
-        $this->categoryService->delete($categoryModel);
+        $this->categoryService->delete($categoryModel, $request->user());
 
         return redirect()
             ->route('root.backoffice.cooperatives.categories.index', [
