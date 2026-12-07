@@ -590,3 +590,8 @@ La carte des documents canoniques, des archives et des candidats redondants est 
 Le snapshot de code audité avant consolidation documentaire est `3423b7dc0e82e7716cf066309838a0da2b79825a`. Le dépôt compte 1 677 entrées et 170 fichiers Markdown. Les 16 domaines ont désormais un statut consolidé dans `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md` ; les liaisons sont dans `DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`. Les rapports techniques propriétaires sont les références détaillées, les anciens audits de dépendances sont archivés.
 
 Les correctifs récents de Products (unité commerciale modifiable sans conversion), Identity (carrier provisionné avec Delivery) et Dashboard (action Root dupliquée supprimée) sont postérieurs à la suite complète rapportée verte ; tests ciblés à relancer. Les lacunes TVA, Settings CRUD, Statistics, retours, remplacements, préférences notifications et vidéo restent ouvertes.
+
+
+## Addendum de clôture de passe — 7 décembre 2026
+
+Le dépôt compte 1 675 entrées et 172 fichiers Markdown au HEAD de cette passe. Les audits d'implémentation par domaine et la cartographie des liaisons sont indexés dans `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md` et `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`. Le site public est documenté dans `docs/audits/PUBLIC_STOREFRONT_V1_IMPLEMENTATION_AUDIT_2026-12-07.md` ; Core/Shared/configuration dans `docs/architecture/CORE_SHARED_AND_APPLICATION_AUDIT_2026-12-07.md`.
