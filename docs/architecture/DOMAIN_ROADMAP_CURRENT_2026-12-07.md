@@ -243,3 +243,8 @@ Le type simple/variant est immuable. Les produits variant ont au moins une varia
 ## Addendum Media — 7 décembre 2026
 
 Media est documenté dans docs/domains/media/MEDIA_V1_IMPLEMENTATION_AUDIT.md. Le validateur vidéo n'est pas un workflow vidéo complet. L'interface incidents ne permet pas encore d'affecter un incident malgré les colonnes/relation d'assignee. Scheduler et capacités GD/EXIF/FFprobe sont à valider sur VPS.
+
+
+## Addendum Sales — 7 décembre 2026
+
+Sales possède les paniers guest/customer/direct, les lignes, snapshots/fingerprints et tentatives d'idempotence. Checkout standard/direct est réservé au rôle customer. Les quantités sont entières 1–100 malgré DECIMAL(15,3) technique. Preview ne réserve pas ; la confirmation transmet à Orders et seule la confirmation coopérative déclenche Inventory. Aucun job de purge des paniers/tentatives n'est présent.
