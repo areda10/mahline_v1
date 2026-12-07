@@ -265,3 +265,8 @@ CodReceiptIssuanceService verrouille Order avant l'évaluation du reçu final, a
 ## Addendum Dashboard — surfaces de lecture — 7 décembre 2026
 
 Dashboard fournit le back-office super_admin/cooperative_admin et l'espace user ; Root et Customer sont servis par Identity, Carrier par Delivery. Les contrôleurs lisent directement Cooperatives, Identity, Catalog, Categories, Products, Orders et Audit ; aucune écriture métier. Les métriques restent dans le périmètre d'accès de chaque rôle. Statistics ne fournit aucun service métier.
+
+
+## Addendum Localization — 7 décembre 2026
+
+Localization possède Address/Country, AddressService et CheckoutAddressSnapshotService. Les adresses n'acceptent qu'un propriétaire User OU Cooperative ; les triggers MySQL et index uniques garantissent la contrainte physique. Les services écriture imposent MA actif, allowlist stricte des champs, policy, transactions, verrouillage du propriétaire et Audit. Checkout expose une liste et un snapshot client validé à Sales/Orders ; la commande conserve le snapshot, pas une relation vivante. Les migrations restent dans database/migrations ; la migration 2026_11_17_000001 est volontairement irréversible. Voir les deux documents propriétaires Localization pour quotas, suppression/restauration et limites V1.
