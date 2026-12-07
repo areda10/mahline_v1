@@ -45,7 +45,6 @@ final class InventoryQuarantineServiceTest extends TestCase
         $admin = $this->userWithRole('cooperative_admin', [
             'cooperative_id' => $cooperative->getKey(),
         ]);
-        $customer = $this->userWithRole('customer');
         $stockableId = (string) $this->stockableProduct($cooperative)->getKey();
 
         $stock = InventoryStock::query()->create([
@@ -128,7 +127,7 @@ final class InventoryQuarantineServiceTest extends TestCase
             $cooperativeOrderId,
             'test-quarantine-release-01',
             'Sous-commande annulée avant confirmation.',
-            (string) $customer->getKey(),
+            (string) $admin->getKey(),
         );
 
         $authorization->refresh();
