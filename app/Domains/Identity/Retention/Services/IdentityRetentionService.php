@@ -27,7 +27,7 @@ final class IdentityRetentionService extends BaseService
      *
      * @return array<string, int>
      */
-    public function pruneTemporaryCredentials(): array
+    private function pruneTemporaryCredentials(): array
     {
         $cutoff = now()->subDays(self::TEMPORARY_CREDENTIAL_RETENTION_DAYS);
 
@@ -70,7 +70,7 @@ final class IdentityRetentionService extends BaseService
      * Purge only sessions that were already soft-deleted at least 90 days ago.
      * Revoked-but-retained sessions are not removed by this operation.
      */
-    public function pruneSoftDeletedSessions(): int
+    private function pruneSoftDeletedSessions(): int
     {
         $cutoff = now()->subDays(self::SESSION_RETENTION_DAYS);
 
@@ -85,7 +85,7 @@ final class IdentityRetentionService extends BaseService
      * Purge only explicitly revoked devices older than 90 days and only after
      * every referencing session (including soft-deleted sessions) is gone.
      */
-    public function pruneRevokedDevices(): int
+    private function pruneRevokedDevices(): int
     {
         $cutoff = now()->subDays(self::REVOKED_DEVICE_RETENTION_DAYS);
 
@@ -111,31 +111,33 @@ final class IdentityRetentionService extends BaseService
      */
     public function prune(): array
     {
-        $deleted = [
-            ...$this->pruneTemporaryCredentials(),
-            'authentication_sessions' => $this->pruneSoftDeletedSessions(),
-            'known_devices' => $this->pruneRevokedDevices(),
-        ];
+        return DB::transaction(function (): array {
+            $deleted = [
+                ...$this->pruneTemporaryCredentials(),
+                'authentication_sessions' => $this->pruneSoftDeletedSessions(),
+                'known_devices' => $this->pruneRevokedDevices(),
+            ];
 
-        $total = array_sum($deleted);
+            $total = array_sum($deleted);
 
-        if ($total > 0) {
-            $this->audit->record(new AuditEntryDTO(
-                eventKey: 'identity.retention.records_purged',
-                action: 'retention_purge',
-                metadata: [
-                    'deleted_by_table' => $deleted,
-                    'total_deleted' => $total,
-                    'temporary_credential_retention_days' => self::TEMPORARY_CREDENTIAL_RETENTION_DAYS,
-                    'session_retention_days' => self::SESSION_RETENTION_DAYS,
-                    'revoked_device_retention_days' => self::REVOKED_DEVICE_RETENTION_DAYS,
-                    'login_history_touched' => false,
-                    'security_events_touched' => false,
-                ],
-            ));
-        }
+            if ($total > 0) {
+                $this->audit->record(new AuditEntryDTO(
+                    eventKey: 'identity.retention.records_purged',
+                    action: 'retention_purge',
+                    metadata: [
+                        'deleted_by_table' => $deleted,
+                        'total_deleted' => $total,
+                        'temporary_credential_retention_days' => self::TEMPORARY_CREDENTIAL_RETENTION_DAYS,
+                        'session_retention_days' => self::SESSION_RETENTION_DAYS,
+                        'revoked_device_retention_days' => self::REVOKED_DEVICE_RETENTION_DAYS,
+                        'login_history_touched' => false,
+                        'security_events_touched' => false,
+                    ],
+                ));
+            }
 
-        return $deleted;
+            return $deleted;
+        });
     }
 
     private function deleteInChunks(Builder $query): int
