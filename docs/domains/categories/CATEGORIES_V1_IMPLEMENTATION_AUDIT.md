@@ -135,3 +135,38 @@ Le dépôt contient 6 fichiers PHP sous app/Domains/Categories et 10 fichiers de
 3. Les pivots produit-catégorie sont gérés indirectement par le service de suppression de branche ; aucun écran dédié d'association produit-catégorie n'a été trouvé dans le domaine Categories au HEAD audité.
 4. Les tests MySQL de slug généré, parent et contraintes FK restent à exécuter.
 5. Le service accepte actor nullable et ne fait pas de Policy lui-même ; conserver les Gate dans chaque contrôleur et auditer tout futur appel direct.
+
+
+## Addendum de vérification approfondie — 7 décembre 2026
+
+### Hiérarchie et périmètres exacts
+
+- Une catégorie globale peut avoir un parent global et être parent d'une catégorie locale.
+- Une catégorie locale peut être enfant d'une catégorie globale ou d'une catégorie de la même coopérative ; elle ne peut pas dépendre d'une catégorie locale d'une autre coopérative.
+- Le service refuse un parent inactif, l'auto-parentage et tout déplacement qui crée un cycle. Le changement de cooperative_id est retiré des données de mise à jour.
+- Les slugs actifs sont uniques par périmètre global ou coopérative grâce à scope_key + active_slug ; le service génère un suffixe en cas de collision séquentielle.
+
+### Suppression de branches : comportement métier réel
+
+- Suppression d'une branche locale : supprime logiquement toute la sous-branche locale, détache ses pivots category_product et désactive chaque produit qui n'a plus aucune catégorie active. Les produits ne sont pas supprimés.
+- Suppression d'une branche globale : supprime logiquement les catégories globales descendantes uniquement ; les catégories locales enfants sont préservées et leur parent_id est mis à NULL. Les produits liés à la branche globale sont détachés ; ceux qui n'ont plus aucune catégorie active sont désactivés.
+- Le service détecte les cycles pendant la collecte de branche et verrouille les lignes. Les opérations sont transactionnelles et auditables lorsque l'acteur est transmis.
+- La suppression de branche est destructive au niveau des associations et des états produits : aucun workflow de restauration n'est exposé dans les contrôleurs examinés. Les permissions Policy restore/forceDelete ne signifient donc pas que ces parcours existent.
+
+### Traductions réellement acceptées
+
+- Category utilise HasLocalizedContent, cast translations en array et la table possède translations JSON via migration du 4 décembre.
+- Le contrôleur back-office local accepte translations.ar.name/description et translations.en.name/description.
+- Les contrôleurs Root global et Root local n'acceptent pas translations dans leurs validateurs au HEAD audité. Le modèle et la migration ne suffisent donc pas à affirmer que l'interface Root permet de gérer ces traductions.
+- La migration 2026_12_04_000001 ajoute translations à products, categories et cooperatives ; elle ne fournit pas de gestion UI universelle.
+
+### Accès et audit
+
+- CategoryPolicy autorise la consultation des catégories globales aux comptes autorisés ayant categories.view ; la gestion des catégories globales est Root-only.
+- Les catégories locales sont gérées par Root, super_admin affecté et cooperative_admin/user dans leur coopérative, sous réserve des permissions categories.*.
+- Le contrôleur Root local transmet maintenant l'acteur au service pour create/update/delete ; les tests vérifient created_by, updated_by, deleted_by et événements Audit. Le contrôleur Root global transmet également l'acteur.
+- Le service accepte encore actor nullable : les appels applicatifs hors contrôleur doivent fournir l'acteur s'ils doivent produire une trace Audit.
+
+### Épuration
+
+Le présent audit est la référence technique unique. Les détails d'accès coopérative, de publication storefront, de produits et d'internationalisation restent dans les documents propriétaires correspondants. Aucun code, catégorie ou pivot n'a été supprimé dans ce lot.
