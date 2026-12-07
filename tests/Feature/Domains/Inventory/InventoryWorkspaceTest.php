@@ -143,7 +143,7 @@ final class InventoryWorkspaceTest extends TestCase
             ->assertSee('200 pièces');
     }
 
-    public function test_inventory_workspace_shows_status_without_exposing_stock_quantities(): void
+    public function test_inventory_workspace_shows_status_and_available_quantities(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
         $admin = $this->createCooperativeAdminFor($cooperative);
