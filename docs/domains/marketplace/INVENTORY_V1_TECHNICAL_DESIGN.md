@@ -94,6 +94,8 @@ Invariants :
 
 Les réservations allouent d'abord `normal_available`, puis `authorized_quarantine_available`. Une réservation conserve ces deux allocations par ligne. Une quantité en quarantaine non autorisée n'est jamais vendable.
 
+L'état affiché est dérivé de `available` et du seuil : zéro = `Rupture de stock` ; strictement positif et inférieur ou égal au seuil = `Stock faible` ; supérieur au seuil = `En stock`. Le seuil est inclus dans le niveau faible et la rupture à zéro est prioritaire. Le back-office affiche toujours le nombre de pièces disponibles, y compris `0 pièces en stock` en rupture.
+
 L'agrégat est mis à jour sous `SELECT ... FOR UPDATE` dans une transaction. Les contrôles de cohérence sont répétés dans le service avant écriture ; des contraintes SQL sont ajoutées lorsque le moteur MySQL les applique réellement.
 
 ## 4. Mouvements
@@ -186,7 +188,7 @@ Les événements de sécurité sont append-only. Les détails de reprise de comm
 - `InventoryCountManager` : gérer les sessions, comptages, validations partielles et annulations logiques.
 - `InventoryThresholdManager` : gérer les seuils et épisodes d'alerte.
 - `InventorySecurityReportManager` : créer, consulter et traiter les signalements via DTO.
-- `InventoryStockQueryService` / `InventoryStockReadService` : lectures de disponibilité dans le périmètre, sans quantité détaillée dans l'indicateur de statut.
+- `InventoryStockQueryService` / `InventoryStockReadService` : lectures de disponibilité dans le périmètre, avec quantité disponible affichée à côté de l'indicateur de statut.
 
 ### Inventory consomme
 
