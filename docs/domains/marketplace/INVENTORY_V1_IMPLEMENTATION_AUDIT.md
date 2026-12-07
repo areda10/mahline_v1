@@ -1,0 +1,160 @@
+# Inventory V1 — audit d'implémentation et de liaisons
+
+- Branche : feature/Marketplace
+- Date : 7 décembre 2026
+- Statut : cartographie des 78 fichiers PHP du domaine, des 8 migrations, des providers, contrats et 17 fichiers de tests ; audit UI approfondi et QA MySQL à poursuivre
+
+## 1. Propriété du domaine
+
+Inventory est propriétaire des stocks physiques, du ledger des mouvements, des réservations, des retours en quarantaine, des autorisations de vente en quarantaine, des sessions d'inventaire, des seuils/alertes, des rapports de sécurité, des messages outbox et des enregistrements d'idempotence.
+
+Products reste propriétaire des produits, variantes, unités commerciales et valeurs de référence. Orders reste propriétaire des commandes et de leurs statuts commerciaux. Delivery possède les missions/livraisons. Sales possède panier et checkout. Inventory ne modifie pas les statuts Orders directement.
+
+## 2. Unité de stock et valeurs physiques
+
+Les quantités de stock, réservations, quarantaine, comptage, seuils et mouvements sont des nombres entiers de pièces. Le code interne convertit ces entiers en millièmes techniques pour les calculs et le stockage DECIMAL(…,3), mais la validation métier refuse les fractions.
+
+- ledger canonique : unit_code = u ;
+- stockable_type : product ou variant ;
+- un stock correspond à un produit simple ou à une variante, jamais au parent d'un produit à variantes ;
+- unités commerciales Products autorisées : kg, g, l, ml, u ;
+- reference_value Products : entier positif pour toutes les unités, sans conversion de stock ;
+- le contenu d'une bouteille 500 ml est 500 ml par pièce ; 200 bouteilles en stock = 200 pièces, pas 100 000 ml.
+
+La migration 2026_12_06_000001_normalize_inventory_unit_codes_to_pieces normalise les codes historiques vers u sans convertir les quantités. legacy_unit_code conserve l'ancienne unité lorsque nécessaire. Le préflight AuditFractionalInventoryQuantities a examiné 32 colonnes de quantité ; l'utilisateur a confirmé localement l'absence de fractions avant migration.
+
+## 3. Initialisation, réception et ajustement
+
+InventoryStockService expose :
+- initialize : initialise une seule fois le stock d'un produit/variante opérationnel ; quantité initiale entière, motif et idempotency key obligatoires ; crée le mouvement opening_balance ;
+- receive : réception positive entière ; seuls purchase_receipt et production_entry sont acceptés ;
+- adjust : ajustement signé non nul, entier, motif et idempotency key obligatoires ; produit un mouvement manuel IN/OUT.
+
+Une seconde initialisation ne remet pas le stock à zéro. Un replay avec même clé et même payload retourne le résultat précédent ; même clé avec payload différent est un conflit. Les opérations verrouillent les lignes, utilisent transaction et audit, et publient inventory.stock.changed via outbox.
+
+## 4. Ledger et historique
+
+InventoryStock, InventoryMovement, InventoryReservation, InventoryReservationItem, InventoryQuarantine, InventoryQuarantineAuthorization, InventoryCountSession/Item, InventoryIdempotencyRecord et plusieurs historiques empêchent les suppressions directes. Les mouvements, éléments de réservation, opérations d'idempotence et comptages validés sont immuables.
+
+Les soldes sont modifiés uniquement par les services Inventory. Les écrans ne doivent jamais faire un update direct de quantity_on_hand, quantity_reserved, quantity_quarantined ou des deltas de ledger.
+
+## 5. Réservations et commandes
+
+InventoryReservationService :
+- reserveForSuborder : réserve la sous-commande complète, en transaction, lors de la confirmation coopérative ;
+- consumeForSuborder : consomme la réservation lors de l'étape de livraison effective ;
+- releaseForSuborder : libère la réservation lorsque l'annulation/refus est autorisé ;
+- restoreAfterSafetyCancellation : traite le retour de sécurité selon son workflow.
+
+La réservation est atomique : toutes les lignes de la sous-commande sont réservées ou aucune ne l'est. Les stocks sont verrouillés, les quantités disponibles sont calculées en pièces, et les clés d'idempotence empêchent les doubles réservations. La réservation n'est pas créée au checkout : le checkout pré-évalue la disponibilité ; la confirmation coopérative engage la réservation.
+
+Les états de réservation sont active, consumed, released, expired et safety_returned. Les états commerciaux de commande restent dans Orders.
+
+## 6. Quarantaine et retours
+
+InventoryQuarantineService :
+- receiveReturn : enregistre le retour en quarantaine sans le remettre dans le stock vendable ;
+- inspect : clôt l'inspection en compliant ou non_compliant, avec motif ;
+- authorizeSale : permet, avec motif et quantité bornée, de vendre une partie du stock en quarantaine ;
+- revokeSale : révoque l'autorisation, libère les réservations affectées et émet un événement de domaine.
+
+Les retours ne deviennent pas disponibles automatiquement. La quantité en quarantaine, la quantité autorisée, la quantité réservée sous autorisation et la quantité vendable restent des compartiments distincts.
+
+Quand une autorisation de vente en quarantaine est révoquée après confirmation de sous-commandes, Inventory publie un InventoryDomainEvent. Orders/HandleInventoryDomainEvent consomme inventory.quarantine.authorization.revoked et lève un safety hold sur les sous-commandes concernées via OrderSafetyHoldManager. Orders garde la décision commerciale et l'état du hold.
+
+## 7. Comptages physiques
+
+InventoryCountService :
+- createSession : crée une session pour une liste de stocks, triée/dédupliquée, avec idempotency key ;
+- recordCount : enregistre les quantités réellement comptées et les événements de saisie ;
+- validateSession : valide le comptage et applique les écarts via mouvements d'ajustement ;
+- cancelSession : annule avec motif.
+
+Les stocks impliqués sont verrouillés. Une session complétée/annulée et ses éléments validés deviennent immuables. Les écarts nécessitent une justification. Les comptages ne réécrivent pas directement l'historique : ils produisent des mouvements.
+
+## 8. Seuils et alertes
+
+InventoryThresholdService définit un seuil entier non négatif, avec motif et idempotency key. InventoryAlertEvaluator recalcule la disponibilité après sauvegarde du stock et gère les épisodes d'alerte. InventoryAlertEpisode conserve déclenchement et résolution ; InventoryThresholdHistory conserve les changements de seuil.
+
+La disponibilité tient compte des réservations normales, quarantaines, autorisations et réservations de quarantaine, et d'une session de comptage active. Les alertes sont dispatchées via les contrats Identity/Notifications.
+
+Le seuil et les épisodes existent en base et dans les services. La complétude du workspace UI et de l'historique d'épisodes doit être vérifiée séparément ; ne pas déclarer l'écran complet sur la seule présence des modèles.
+
+## 9. Rapports de sécurité
+
+InventorySecurityReportService permet de signaler un risque lié à une coopérative ou une sous-commande, avec catégorie, description, urgence et pièces justificatives. Les fichiers sont transmis à Media via PrivateMediaAttachmentUploader ; InventorySecurityReport implémente PrivateMediaAttachmentOwner.
+
+Le rapport suit ses états et événements propres, réponse due/escalade, clôture et réouverture motivées. OrderSafetyHoldManager permet d'imposer un hold de sécurité à la sous-commande. Les commandes d'escalade et notifications sont séparées du cycle de commande.
+
+Les pièces jointes sont privées ; seul le reporter autorisé peut les déposer pendant la fenêtre d'upload définie, et Root peut les consulter selon MediaPolicy.
+
+## 10. Contrats, providers et liaisons
+
+InventoryServiceProvider lie :
+- InventoryStockManager → InventoryStockService ;
+- InventoryReservationManager → InventoryReservationService ;
+- InventoryOrderAvailabilityReader → InventoryOrderAvailabilityService ;
+- InventoryCheckoutAvailabilityReader → InventoryCheckoutAvailabilityService ;
+- InventoryQuarantineManager → InventoryQuarantineService ;
+- InventoryCountManager → InventoryCountService ;
+- InventoryThresholdManager → InventoryThresholdService ;
+- InventorySecurityReportManager → InventorySecurityReportService ;
+- Shared StockUnitChangeGuard → InventoryStockUnitChangeGuardService.
+
+Liaisons sortantes :
+- Products : CheckoutCatalog pour résoudre stockables, unités et état ; StockUnitChangeGuard pour verrouiller unité/référence après stock ;
+- Orders : InventoryDomainEvent et InventoryOrderAvailabilityReader ; listener OrderSafetyHoldManager ;
+- Sales : InventoryCheckoutAvailabilityReader pour pré-évaluer la disponibilité sans réserver ;
+- Delivery : InventoryReservationManager pour consommer/libérer les réservations selon le résultat réel de livraison ;
+- Identity : ActorContextProvider, SuperAdminCooperativeAssignmentReader, dispatchers de notification et utilisateur authentifié ;
+- Media : PrivateMediaAttachmentUploader pour les preuves des rapports de sécurité ;
+- Audit : AuditWriter pour chaque mutation sensible.
+
+Les migrations sont propres au domaine sous app/Domains/Inventory/Database/Migrations et chargées par InventoryServiceProvider. C'est différent des domaines Cooperatives/Localization/Products dont les migrations sont dans database/migrations ; ne pas uniformiser par déplacement de migrations déjà exécutées.
+
+## 11. Permissions et périmètres
+
+Les services reconstruisent ActorContext depuis actorId, vérifient l'autorisation et la permission d'action, puis bornent la coopérative :
+- super_admin_root : toutes les coopératives ;
+- super_admin : coopératives affectées ;
+- cooperative_admin : sa coopérative ;
+- user : seulement les opérations explicitement permises par les permissions seedées ;
+- customer/delivery_carrier : pas d'accès de gestion Inventory.
+
+Les contrôleurs HTTP et workspace doivent être vérifiés contre les permissions réellement seedées ; ne pas déduire l'autorisation du seul affichage des boutons.
+
+## 12. Outbox, commandes et exploitation
+
+InventoryOutboxMessage publie les événements après commit ; PublishInventoryOutbox gère les tentatives et erreurs. ExpireInventoryReservations traite les réservations expirées. ReconcileInventoryAlerts réconcilie les alertes. EscalateInventorySecurityReports escalade les rapports. AuditFractionalInventoryQuantities vérifie les fractions historiques.
+
+Les tâches planifiées, workers, fréquence et supervision doivent être configurés sur l'environnement cible ; leur présence en code ne prouve pas leur planification effective.
+
+## 13. Tests et concurrence
+
+L'arbre contient 17 fichiers de tests Inventory, dont services stock, réservation, quarantaine, comptage, seuils, sécurité, disponibilité checkout/order, migrations, notifications, workspace, préflight et concurrency.
+
+InventoryStockConcurrencyTest couvre plusieurs opérations concurrentes (réceptions distinctes, replay de clé, réception et ajustement). Il nécessite PCNTL et MySQL ; sur Windows/Laragon sans PCNTL, le test peut être conditionnellement ignoré. Un skip n'est pas un test exécuté. L'utilisateur a rapporté les tests Inventory et la suite complète verts le 7 décembre 2026 ; les derniers changements Products/Media exigent une nouvelle exécution ciblée.
+
+## 14. Écarts et contrôles ouverts
+
+1. Test de concurrence double initialisation non encore établi dans le corpus identifié ; l'ajouter si absent.
+2. Vérifier prévalidation du schéma de migration avant DDL et comparer les colonnes protégées par la migration aux 32 colonnes du préflight.
+3. Exécuter migration vierge/rollback sur une base MySQL jetable ; ne jamais risquer la base mahline.
+4. Vérifier les limites de transaction entre Inventory et Orders/Delivery, notamment la consommation effective au moment de livraison et les refus/annulations.
+5. Vérifier l'outbox et les listeners après commit, les tentatives, les événements dupliqués et l'idempotence.
+6. Vérifier la révocation d'une autorisation de quarantaine après réservation/confirmation, la création du hold et sa levée manuelle par Orders.
+7. Vérifier que l'UI ne propose pas de réinitialisation, que les réceptions ne servent pas d'ajustement, et que chaque ajustement exige un motif.
+8. Vérifier les tableaux, rapports PDF, filtres, photos et affichage des quantités en pièces ; tous les formats affichés doivent rester entiers.
+9. Vérifier l'écran d'historique des seuils/épisodes et les notifications réelles.
+10. Vérifier la politique d'expiration des réservations et le calendrier d'exécution des commandes.
+
+## 15. Références et épuration
+
+- Ce rapport est la cartographie d'implémentation et des liaisons Inventory.
+- INVENTORY_V1_SPECIFICATION.md reste la référence fonctionnelle.
+- INVENTORY_V1_TECHNICAL_DESIGN.md reste la référence technique des composants et transactions.
+- INVENTORY_V1_DECISIONS_2026-11-21.md reste le registre de décisions.
+- INVENTORY_V1_IMPLEMENTATION_TRACKER.md reste le suivi de livraison et des tests.
+- PRODUCT_STOCK_PIECE_UNIT_AUDIT_2026-12-06.md reste le rapport ciblé sur l'unité physique pièce.
+
+Les mêmes règles ne doivent plus être recopiées intégralement dans chaque document : utiliser les liens ci-dessus et ne conserver dans chaque document que son rôle spécifique. Aucune table, ligne de stock, réservation ou mouvement n'a été supprimé.
