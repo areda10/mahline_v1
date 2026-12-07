@@ -321,3 +321,10 @@ Le workflow Delivery de base et la publication de l'événement d'encaissement C
 - Le tarif initial de 40 MAD par expédition coopérative reste la règle de départ validée ; il ne constitue pas un contrat tarifaire versionné complet.
 
 Les tests d'intégration inter-domaines, MySQL/concurrence, suite complète et Pint doivent être exécutés localement après les derniers commits. Voir docs/IMPLEMENTATION_STATUS_2026-12-02.md.
+
+
+## Addendum de synchronisation — 7 décembre 2026
+
+Le workflow de base V1 couvre le compte transporteur, l'affectation des missions éligibles, les étapes opérationnelles de préparation/livraison et le contrôle du montant COD exact avec les domaines Orders et Finance. Le socle Finance de reçus COD partiels/final et de PDFs est documenté dans la spécification Finance ; l'archivage Media, la preuve photo avancée, les retours/litiges et les rapprochements des transferts ne doivent pas être considérés comme livrés sans preuve dédiée.
+
+L'utilisateur rapporte verts les tests Orders/Sales et la suite complète `php artisan test` le 7 décembre 2026. La recette réelle du transporteur, la cohérence d'une livraison partielle/multi-coopérative et les transitions Inventory/Orders/Delivery en navigateur restent à effectuer.
