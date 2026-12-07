@@ -1,0 +1,79 @@
+# MAHLINE V1 — Audit et nettoyage documentaire pour la release
+
+- Date de démarrage : 7 décembre 2026
+- Branche : `feature/Marketplace`
+- Dépôt : `areda10/mahline_v1`
+- Statut : audit en cours ; aucune certification globale V1 à ce stade
+- Règle : aucune suppression de document, règle, classe ou méthode sans vérification des références, dépendances et tests.
+
+## Objectif
+
+Établir une documentation unique, cohérente avec le code réel et les décisions métier, puis réduire les répétitions sans effacer la traçabilité. Distinguer systématiquement : implémenté, testé localement, validé fonctionnellement, non livré et reporté en V2.
+
+## Sources d'autorité
+
+1. Décisions métier validées et ADR acceptés pour les règles et frontières.
+2. Code et tests de la branche `feature/Marketplace` pour l'implémentation réelle.
+3. `docs/FONCTIONNALITES_V1.md` pour le registre fonctionnel V1.
+4. `docs/IMPLEMENTATION_STATUS_2026-12-02.md` pour l'état technique consolidé.
+5. Spécifications et trackers de domaine pour les détails, sans les laisser contredire les sources précédentes.
+6. Résultats datés communiqués après exécution locale pour la validation ; un test présent dans le dépôt n'est pas une preuve d'exécution.
+
+Les ADR acceptés, standards gelés et décisions métier ne doivent pas être réécrits comme de simples documents redondants. Une évolution de décision doit créer une nouvelle décision ou un addendum traçable.
+
+## Première passe effectuée — 7 décembre 2026
+
+| Document | Action | Résultat |
+|---|---|---|
+| `README.md` | Correction de la liste des domaines (suppression du doublon Finance), synchronisation du statut de préparation release et lien vers audit Markdown à revalider | Mis à jour |
+| `docs/FONCTIONNALITES_V1.md` | Correction des règles de quantité/référence ; Inventory décrit avec registre canonique en pièces ; ajout des validations Inventory rapportées et des contrôles encore ouverts | Mis à jour |
+| `docs/IMPLEMENTATION_STATUS_2026-12-02.md` | Ajout de l'état Inventory après migration, précontrôle, idempotence, concurrence et validations utilisateur | Mis à jour |
+| `docs/audits/INVENTORY_STOCK_FLOW_AUDIT_2026-12-06.md` | Ajout d'un errata consolidé qui prévaut sur les états intermédiaires périmés | Mis à jour |
+
+## Constats initiaux à traiter
+
+1. Plusieurs audits datés contiennent des statuts historiques « tests à exécuter » ou « migration à faire » qui ne reflètent plus les validations ultérieures. Il faut ajouter un statut consolidé ou corriger les passages concernés, sans falsifier la photographie historique.
+2. Les règles de quantité étaient contradictoires : l'ancien registre disait que toutes les valeurs de référence étaient entières. La règle courante est : quantités de stock/commande entières en pièces ; valeur de référence décimale possible pour `g` et `ml`, entière pour `kg`, `L` et `u`.
+3. Le README contenait `Finance` deux fois dans l'arborescence des domaines.
+4. L'audit Markdown du 2 décembre inventorie 129 fichiers à cette date. Ce nombre est un instantané historique et doit être recalculé depuis l'arbre Git actuel avant de présenter un nouveau total.
+5. Les trackers Inventory ont déjà été signalés comme contenant des addenda répétés ; vérifier l'historique et consolider les journaux sans supprimer les décisions utiles.
+6. Les audits de vues, de navigation, de rôles et de responsive restent des audits statiques ; ils ne doivent pas être présentés comme une recette navigateur certifiée.
+
+## Méthode de nettoyage
+
+Pour chaque fichier Markdown :
+
+- relever son chemin, son titre, sa date, sa branche/commit de référence et son propriétaire fonctionnel ;
+- le classer : référence active, spécification vivante, standard/ADR gelé, audit daté, historique supersédé, backlog actif ou archive ;
+- comparer ses règles et son statut au code, aux tests et aux décisions plus récentes ;
+- identifier les paragraphes dupliqués, addenda contradictoires, liens cassés et références de fichiers déplacés ;
+- choisir une action : conserver, corriger, fusionner le contenu dans une référence canonique puis archiver, ou supprimer seulement si la preuve d'inutilité est établie ;
+- mettre à jour les liens entrants et le registre des documents ;
+- exécuter les contrôles de liens et les tests pertinents après les modifications.
+
+Pour le code, le nettoyage des redondances sera un chantier distinct : rechercher les classes/services/méthodes équivalents, les imports inutilisés, les vues/partials dupliqués, les routes et helpers en doublon, puis vérifier les appels et tests avant toute suppression. Aucun refactoring massif ne sera mélangé à une simple mise à jour documentaire.
+
+## Lots de travail
+
+- **Lot 1 — Registres centraux :** README, fonctionnalités V1, état d'implémentation, architecture et roadmap.
+- **Lot 2 — Domaines métier :** Identity, Cooperatives, Localization, Products/Catalog, Inventory, Sales, Orders, Delivery, Finance, Media, Notifications, Statistics, Audit.
+- **Lot 3 — Architecture et standards :** ADR, frontières de domaines, Foundation, standards DB, tests et qualité. Préserver les ADR acceptés et standards gelés.
+- **Lot 4 — Audits et UI :** vues, navigation par rôle, responsive, sécurité, PDF, notifications et parcours.
+- **Lot 5 — Index et hygiène :** inventaire Markdown actuel, liens internes, dates, titres, archives, fichiers réellement redondants.
+- **Lot 6 — Épuration du code :** déduplication contrôlée par domaine, avec tests avant/après.
+- **Lot 7 — Release V1 :** checklist de déploiement, migrations vierges, sécurité, sauvegardes, observabilité, configuration, notes de version et tag candidat.
+
+## État des validations au démarrage
+
+- InventoryStockServiceTest : vert selon l'utilisateur.
+- InventoryStockConcurrencyTest : vert selon l'utilisateur.
+- Suite `tests/Feature/Domains/Inventory` : verte selon l'utilisateur.
+- Suites Orders et Sales après les derniers correctifs : à rejouer.
+- Suite complète `php artisan test` : à exécuter.
+- `vendor/bin/pint --test` : à exécuter.
+- Migration sur base MySQL vierge et contrôle rollback : à vérifier.
+- QA navigateur pour Root, super_admin, cooperative_admin, user, customer et delivery_carrier : à réaliser.
+
+## Critère de fin
+
+Le nettoyage documentaire est terminé lorsque chaque document du dépôt est classé, qu'aucune règle active ne se contredit, que les doublons ont une décision explicite et que les liens pointent vers les références canoniques. La release V1 n'est validée qu'après réussite des tests, migrations, contrôles de sécurité, QA des parcours et checklist de déploiement. Aucun merge vers `main` ni publication de release ne sera fait sans accord explicite de l'utilisateur.
