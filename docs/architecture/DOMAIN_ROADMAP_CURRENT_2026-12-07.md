@@ -93,3 +93,8 @@ Chaque domaine garde une seule référence technique d'implémentation. Les spé
 ## Addendum Finance — 7 décembre 2026
 
 Les documents émis sont immuables. Le listener actif émet facture, email et notification ; un listener d'émission alternatif n'est pas enregistré et reste candidat à suppression après recherche de références. Les dispatch markers email nécessitent reprise/outbox. Les reçus COD sont HTML seulement, sans PDF. TVA à zéro, pas de comptabilité générale.
+
+
+## Addendum Audit — 7 décembre 2026
+
+11 fichiers PHP et 2 tests Framework. Chaîne SHA-256 append-only, sanitation des secrets, corrélation web/API et consultation Root-only. Triggers spécifiques MySQL ; pas de purge/rétention ni alerte externe. Le nom media:verify-audit est historique et vérifie toute la chaîne.
