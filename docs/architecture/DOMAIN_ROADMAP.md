@@ -1,7 +1,7 @@
 # MAHLINE V7.0 — Feuille de route centrale des domaines
 
 - **Version :** 1.0
-- **Mise à jour :** 19 novembre 2026
+- **Mise à jour :** 7 décembre 2026
 - **Dépôt :** `areda10/mahline_v1`
 - **Branche de référence :** `feature/Marketplace`
 - **Statut :** registre de suivi — périmètres à auditer et décisions à consolider
@@ -58,7 +58,7 @@ Sur la branche `feature/Marketplace`, l'arborescence `app/Domains/` contient act
 - `Finance`
 - `Statistics`
 
-Cet inventaire décrit la présence des dossiers racines dans le dépôt au moment de cette mise à jour. Pour Sales, Inventory, Delivery, Finance et Statistics, la présence correspond à un README de domaine et à une racine applicative ; elle ne signifie pas que les services métier, modèles, migrations, routes, policies ou providers sont implémentés.
+Cet inventaire décrit les domaines présents dans le code au 7 décembre 2026. Sales, Inventory, Delivery et Finance disposent de modèles/services/contrats/migrations/providers et de parcours intégrés. Statistics possède un README et une spécification, mais pas encore de socle PHP métier ni de provider enregistré. La seule présence d'un dossier ne vaut jamais validation fonctionnelle.
 
 **Référence historique :** le contrôle du 19 novembre 2026 recensait dix domaines avant le scaffold Marketplace. Les cinq dossiers ajoutés ensuite sont documentés dans le journal A21. `Orders` était déjà présent et reste le propriétaire des commandes ; il ne doit pas être absorbé dans Sales.
 
@@ -1243,3 +1243,36 @@ Ne pas réutiliser les anciens statuts de ce document comme preuve de l'état ac
 Le développement Marketplace a progressé au-delà de l'inventaire initial. Sales, Orders, Inventory, Delivery et Finance possèdent des implémentations et intégrations V1 substantielles : checkout, sous-commandes, réservations, fulfillment, missions, livraison COD, factures et reçus. Root dispose de workflows administratifs encadrés. Les espaces de rôles partagent un socle CSS responsive.
 
 Ne pas réutiliser les anciens statuts comme preuve de l'état actuel sans comparaison au code. Le registre à jour est `docs/IMPLEMENTATION_STATUS_2026-12-02.md`. Les spécifications/ADR restent normatifs ; les tests non exécutés ne sont pas validés.
+
+
+## Rebaselining du code — 7 décembre 2026
+
+Cette section prévaut sur les statuts historiques des tableaux précédents lorsqu'ils décrivent uniquement le scaffold de novembre ou l'état du 2 décembre.
+
+### État observé dans le dépôt
+
+| Domaine | Preuve de code observée sur `feature/Marketplace` | État fonctionnel à retenir |
+|---|---|---|
+| Identity | Authentification, sessions, appareils de confiance, historique de connexion, événements de sécurité, jetons, gestion utilisateurs/invitations, profils client et internes, providers et Policies | Socle avancé livré ; recette navigateur, délivrabilité et contrôles d'exploitation restent à certifier |
+| Localization | Modèles Country/Address, services, contrats de propriétaires, snapshot checkout, Policy et provider | Carnet d'adresses et intégration checkout présents ; couverture native/RTL/PDF/SEO à vérifier |
+| Sales | Panier invité/authentifié, versions, fusion, contrat CheckoutCatalog, checkout panier/direct et devis Delivery, migrations/provider | Parcours précommande V1 présent ; vérifier bout en bout et alignement du README historique |
+| Orders | Commandes et sous-commandes, statuts, historique, propositions, checkout, réponses coopératives, escalade, fulfillment, contrats/events/provider | Cycle commercial V1 présent ; réservation atomique à confirmation et consommation/libération via Inventory |
+| Inventory | Stocks, mouvements, réservations, quarantaine, comptages, seuils/alertes, rapports, sécurité, idempotence, outbox, contrats/services/migrations/provider | Domaine métier implémenté ; suite complète rapportée verte par l'utilisateur le 7 décembre ; Pint, DB vierge/rollback et QA navigateur restent ouverts |
+| Delivery | Missions, transporteurs, événements, listeners, affectation/notifier, réconciliation, service et provider | Workflow V1 et COD intégrés ; tarification avancée, retours et industrialisation restent partiels |
+| Finance | Factures/lignes, reçus COD/allocations, émission, PDF, notifications/e-mails, réconciliation et provider | Facturation et reçus COD V1 présents ; comptabilité, reversements, commissions, remboursements et rapprochements complets non livrés |
+| Statistics | README et spécification uniquement ; aucun provider Statistics dans `bootstrap/providers.php` et aucun service métier PHP recensé dans le domaine | Non implémenté ; ne pas annoncer des statistiques métier disponibles |
+| Audit | Provider et contrat AuditWriter consommés par Inventory et autres domaines | Journalisation transversale présente ; rétention, intégrité et exploitation à auditer séparément |
+
+### Cycle inter-domaines de commande à documenter comme règle active
+
+1. Sales orchestre le panier et le checkout ; il transmet la demande de création à Orders.
+2. Le checkout vérifie la disponibilité mais ne réserve pas le stock.
+3. Orders crée une commande globale et une sous-commande par coopérative.
+4. À la confirmation d'une sous-commande, Orders et Inventory exécutent la réservation dans le flux transactionnel prévu ; une insuffisance ne doit pas laisser de réservation partielle.
+5. Lors de l'exécution/livraison, Inventory consomme la réservation et décrémente le stock ; les refus/annulations éligibles libèrent la réservation.
+6. Delivery possède les missions et le suivi physique ; Finance émet les documents et reçus COD à partir des faits métier concernés.
+7. Orders reste propriétaire des statuts commerciaux ; Inventory ne doit pas écrire directement les statuts de commande.
+
+### État des tests
+
+La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026. Cette preuve est une déclaration d'exécution locale, pas une exécution réalisée par cet audit GitHub. `vendor/bin/pint --test`, migration sur base MySQL vierge, rollback et QA navigateur restent à confirmer.
