@@ -12,6 +12,10 @@ Schedule::command('identity:tokens:prune-expired')
     ->daily()
     ->withoutOverlapping();
 
+Schedule::command('identity:retention:prune')
+    ->dailyAt('01:00')
+    ->withoutOverlapping();
+
 Schedule::command('identity:devices:promote-pending')
     ->everyMinute()
     ->withoutOverlapping();
