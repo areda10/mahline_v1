@@ -39,7 +39,7 @@
                 <td>{{ $item['name'] }}
                     @if(!empty($item['variant']))<div class="muted">{{ $item['variant'] }}</div>@endif
                 </td>
-                <td>{{ mahline_number($item['quantity']) }} {{ $item['unit'] }}</td>
+                <td>{{ mahline_quantity($item['quantity'], 'u') }} pièce(s)</td>
                 <td>{{ mahline_money($item['line_total']) }}</td>
             </tr>
         @endforeach
@@ -70,6 +70,7 @@
 @elseif($mission->status === 'delivered')
 <div class="card">
     <h2>{{ __('delivery.delivery_registered') }}</h2>
+    <p><a class="button button-secondary" href="{{ route('delivery.missions.delivery-note', $mission) }}">{{ __('delivery.download_delivery_note') }}</a></p>
     <p>{{ __('delivery.cod_collected_amount') }} : <strong>{{ mahline_money($mission->cod_collected_amount) }}</strong>.</p>
     <p class="muted">{{ __('delivery.receipt_relaunch_note') }}</p>
     <form method="POST" action="{{ route('delivery.missions.delivered', $mission) }}">
