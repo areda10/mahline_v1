@@ -134,3 +134,22 @@ Tests à exécuter : suites Feature Identity, Customer, Orders, Delivery, Financ
 - Espace transporteur désormais séparé de l'administration Root.
 - Règles d'accès conservées ; écart UserPolicy documenté pour correction dédiée.
 - Validation fonctionnelle réelle et tests locaux encore en attente.
+
+
+## Addendum de correction — permissions Identity et état de recette — 7 décembre 2026
+
+La matrice et les parcours ci-dessus sont un inventaire UI daté du 2 décembre. Les permissions réelles doivent être lues dans `UserPolicy`, les middleware et les services Identity, et non déduites de la présence d'un lien Blade.
+
+### Correction de la gestion des utilisateurs
+
+- `super_admin_root` peut consulter l'annuaire global et gérer les comptes dans le périmètre Root selon ses permissions.
+- `super_admin` peut consulter l'annuaire dans le périmètre qui lui est affecté et, si la permission et le scope sont présents, créer/inviter les comptes autorisés dans ce périmètre.
+- `cooperative_admin` ne peut pas consulter l'annuaire ni les fiches personnelles des autres utilisateurs ; il ne peut ni créer ni inviter. Le contrôle `UserPolicy::viewAny()` ne l'autorise pas, et `view()` le refuse explicitement.
+- `cooperative_admin`, `super_admin` et `user` peuvent consulter/modifier uniquement leur propre profil via les capacités self-service prévues. `super_admin_root` n'utilise pas cet espace de profil interne.
+- Les contrôles serveur restent obligatoires même si un lien ou une action est masqué dans Blade.
+
+Les mentions antérieures « cooperative_admin : utilisateurs consultables » ou tout lien vers un annuaire depuis son dashboard sont supersédées par cette règle et par les tests de régression correspondants.
+
+### État de validation
+
+L'utilisateur rapporte que la suite complète `php artisan test` est verte le 7 décembre 2026. Cela ne transforme pas cet audit statique en recette navigateur : le rendu réel, les liens, les états vides, les erreurs, la navigation clavier, les tailles mobiles, le RTL arabe et les documents PDF/e-mails restent à vérifier dans Laragon.
