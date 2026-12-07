@@ -152,7 +152,7 @@ final class InventoryStockServiceTest extends TestCase
 
         $replayedStockId = $manager->initialize(
             $cooperativeId, InventoryStockableType::PRODUCT, $productId,
-            'kg', '0.000', 'Initialisation initiale.', $actorId, 'idempotent-inactive-init-001',
+            'kg', '2.000', 'Initialisation initiale.', $actorId, 'idempotent-inactive-init-001',
         );
         $replayedReceiveId = $manager->receive(
             $cooperativeId, InventoryStockableType::PRODUCT, $productId,
