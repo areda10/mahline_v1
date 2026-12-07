@@ -21,6 +21,8 @@ interface SalesCartManager
 
     public function refresh(string $cartId): SalesCart;
 
+    public function refreshDirectCheckoutCart(string $cartId, string $customerId): SalesCart;
+
     public function acceptCurrentChanges(
         string $cartId,
         string $itemId,
