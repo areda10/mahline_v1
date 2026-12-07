@@ -263,3 +263,9 @@ Les autres documents classés « conserver » n'ont pas été réécrits : stand
 - Aucun merge vers `main`.
 
 **Règle pour la suite :** toute modification métier doit mettre à jour le registre `FONCTIONNALITES_V1.md`, le statut d'implémentation, le document de domaine concerné et, si la décision métier change, le registre des décisions.
+
+## Addendum — inventaire Markdown actualisé — 7 décembre 2026
+
+Un nouvel inventaire récursif de l'arbre Git `feature/Marketplace` compte **145 fichiers Markdown** (README racine compris), contre 129 lors de la photographie du 2 décembre. L'écart provient de documents ajoutés depuis cet audit et ne signifie pas que 16 doublons ont été identifiés. La classification et les totaux de la photographie initiale restent historiques ; ils ne doivent pas être interprétés comme le résultat du nouvel inventaire.
+
+Le nettoyage des doublons reste suspendu jusqu'à la vérification des liens entrants, références dans le code/CI, statut ADR, historique et propriétaire documentaire. Aucun document n'est supprimé sur la seule base d'un titre proche.
