@@ -133,3 +133,8 @@ Les providers CoreServiceProvider et DomainServiceProvider ont été supprimés 
 ## Addendum configuration — 7 décembre 2026
 
 Le statut runtime dépend de l'environnement : mail log par défaut, queue database, after_commit=false, filesystem local, S3 optionnel ; scheduler et workers sont à installer/superviser sur VPS. Les flags de config/mahline.php sont un ancien inventaire de modules et ne prouvent pas l'implémentation des fonctionnalités.
+
+
+## Addendum site public — 7 décembre 2026
+
+Le site public et le storefront disposent désormais d'un rapport dédié `docs/audits/PUBLIC_STOREFRONT_V1_IMPLEMENTATION_AUDIT_2026-12-07.md`. Contact throttle 3/10 min + honeypot, locales FR/AR/EN, SEO canonical/hreflang et visibilité storefront sont implémentés ; CMS, CRM, reviews, favorites, coupons et analytics ne sont pas livrés.
