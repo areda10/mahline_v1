@@ -1,7 +1,7 @@
 # Cartographie actuelle des dépendances inter-domaines — MAHLINE
 
 - Branche : `feature/Marketplace`
-- Snapshot du code avant consolidation documentaire : `3423b7dc0e82e7716cf066309838a0da2b79825a`
+- Dernier commit de code avant les mises à jour documentaires finales : `03669cb3ebb4029210bb0731a37ae80cc8f77302`
 - Date : 7 décembre 2026
 - Arbre : 1 677 entrées ; 170 fichiers Markdown
 - Nature : cartographie des responsabilités et flux réellement observés, pas une certification de toutes les références/imports du dépôt.
