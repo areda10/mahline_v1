@@ -52,6 +52,37 @@ final class InventoryStock extends BaseModel
         });
     }
 
+    /**
+     * Available physical pieces. Inventory quantities are stored as DECIMAL for
+     * schema compatibility, but every business quantity must be a whole number.
+     */
+    public function availablePieces(): int
+    {
+        if ($this->active_count_session_id !== null) {
+            return 0;
+        }
+
+        return max(
+            0,
+            self::wholePieces($this->quantity_on_hand)
+            - self::wholePieces($this->quantity_reserved_normal)
+            - self::wholePieces($this->quantity_quarantined)
+            + self::wholePieces($this->quantity_quarantine_authorized)
+            - self::wholePieces($this->quantity_reserved_quarantine),
+        );
+    }
+
+    private static function wholePieces(mixed $value): int
+    {
+        $raw = trim((string) $value);
+
+        if (! preg_match('/^[0-9]+(?:\\.0{1,3})?$/', $raw)) {
+            throw new LogicException('Inventory quantities must be whole physical piece counts.');
+        }
+
+        return (int) $raw;
+    }
+
     public function movements(): HasMany
     {
         return $this->hasMany(InventoryMovement::class, 'stock_id')
