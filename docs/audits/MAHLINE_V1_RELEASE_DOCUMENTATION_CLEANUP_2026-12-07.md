@@ -545,3 +545,12 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Purge 90 jours, nettoyage orphelins après minimum 24 h et vérification Audit sont planifiés dans routes/console.php ; scheduler VPS non confirmé.
 - GD/WebP obligatoire pour images ; vidéo MP4/MOV/WebM est seulement un validateur isolé, pas un workflow d'upload/streaming.
 - Aucun correctif code supplémentaire requis dans ce lot ; tests Media modifiés après visibilité doivent être exécutés localement.
+
+
+### Lot 12 — Sales — 7 décembre 2026
+
+- Audit de 15 fichiers PHP, 5 fichiers de tests dédiés, cinq migrations, modèles, services, contrôleurs, contrat et provider.
+- Défaut IDOR/mutation avant autorisation corrigé : preview/confirm direct actualisaient le panier avant de vérifier direct_checkout_customer_id. Nouvelle méthode refreshDirectCheckoutCart verrouille et vérifie propriétaire, état non fusionné et expiration avant de rafraîchir.
+- Test Feature étendu : client tiers reçoit 404 et ne modifie pas current_unit_price du panier direct.
+- Règles confirmées : guest token hashé, cookie HttpOnly/SameSite Lax, panier séparé, quantités entières 1–100, version optimiste, fingerprint commercial et idempotence checkout.
+- Aucun job de purge des paniers/checkout attempts identifié ; rétention à spécifier. Tests du correctif non exécutés localement.
