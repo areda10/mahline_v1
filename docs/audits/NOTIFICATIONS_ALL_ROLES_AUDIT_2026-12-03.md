@@ -103,3 +103,8 @@ Le périmètre événement par événement a ensuite été approfondi et les cor
 - `docs/audits/NOTIFICATIONS_EVENT_ROUTING_AUDIT_2026-12-03.md`
 
 Ce complément couvre les producteurs et consommateurs réels de Orders, Delivery, Finance, Inventory et Identity, les destinataires par rôle, les canaux, les destinations, l'idempotence et les tests ajoutés. Il remplace la limite de périmètre signalée dans la première version de cet audit.
+
+
+## Addendum — validation de la suite — 7 décembre 2026
+
+L'utilisateur rapporte la suite complète `php artisan test` verte sur Laragon. Cet audit reste une photographie statique datée du 3 décembre : elle décrit les six espaces et les routes observées à cette date, mais ne certifie pas à elle seule que chaque événement, canal email, destinataire, lien profond et comportement d'idempotence a été rejoué manuellement. La recette navigateur et les vérifications de délivrabilité email restent distinctes.
