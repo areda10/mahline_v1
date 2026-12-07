@@ -160,3 +160,40 @@ Ce correctif centralise les règles de statut parent dans une seule méthode. Te
 5. Vérifier les notifications déclenchées après commit, les événements prêts à expédier et la reprise après échec queue.
 6. Confirmer les statuts globaux pour toutes les combinaisons de sous-commandes, y compris livré/expédié/préparation + refus/annulation/expiration.
 
+
+
+## 15. Épuration des effets de cancellation — 7 décembre 2026
+
+### Défauts corrigés
+
+Les trois voies d'annulation (customer, Root, safety hold) n'utilisaient pas la même implémentation :
+- Customer marquait les OrderItems actifs comme cancelled et recalculait les totaux parent.
+- Root annulait la sous-commande sans annuler les OrderItems et sans recalculer les totaux parent.
+- Safety hold faisait de même ; en plus, il n'émettait pas CooperativeOrderCancelled vers Finance et ne notifiait pas le customer.
+
+Cela pouvait laisser des lignes affichées actives sous une sous-commande annulée, conserver un total parent incluant des lignes annulées et ne pas finaliser le reçu COD après une annulation de sécurité.
+
+### Refactoring publié
+
+- OrderItemCancellationService centralise le passage des lignes actives à CANCELLED avec cancelled_at, cancellation_reason et updated_by ; il exige une transaction active.
+- OrderTotalsAggregationService centralise le recalcul des totaux parent à partir des sous-commandes non annulées/refusées/expirées, en arithmétique cents exacte ; il exige une transaction active.
+- CustomerOrderCancellationService réutilise les deux services au lieu de garder son propre bloc de calcul.
+- RootOrderStatusOverrideService annule maintenant les lignes actives, recalcule les totaux, agrège le statut et émet CooperativeOrderCancelled après commit vers Finance ; il notifie le customer.
+- OrderSafetyHoldService annule aussi les lignes, recalcule les totaux, agrège le statut via OrderStatusAggregationService, émet CooperativeOrderCancelled après commit vers Finance et notifie le customer.
+- RootOrderStatusOverrideService injecte maintenant OrderStatusAggregationService au lieu d'utiliser app() directement.
+
+Tests ajoutés :
+- RootOrderStatusOverrideServiceTest : annulation Root, lignes, totaux à zéro, événement Finance et notification customer.
+- OrderSafetyHoldServiceTest : annulation sécurité d'une sous-commande, lignes annulées, totaux des sous-commandes restantes, statut parent SHIPPED, libération de réservation, événement Finance et notification customer.
+
+Ces tests doivent être exécutés localement après pull.
+
+## 16. Références canoniques
+
+- OrderItemCancellationService : état des lignes annulées.
+- OrderTotalsAggregationService : totaux parent recalculés.
+- OrderStatusAggregationService : statut global.
+- CooperativeOrderCancelled : clôture/ajustement Finance après commit.
+- CustomerOrderLifecycleNotification : notification customer après commit.
+
+Ne pas recopier ces calculs dans les contrôleurs ou d'autres services.
