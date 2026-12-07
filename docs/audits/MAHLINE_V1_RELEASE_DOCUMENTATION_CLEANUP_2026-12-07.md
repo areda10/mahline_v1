@@ -598,3 +598,12 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Rappel du correctif antérieur de transmission de l'acteur Root pour assurer Audit sur les mutations de catégories locales.
 - Doublons de validation repérés entre trois contrôleurs ; pas de fusion/suppression sans tests de périmètre.
 - Traductions Root, MySQL réel et QA navigateur restent ouverts.
+
+
+### Lot 10 — Products / unité commerciale — 7 décembre 2026
+
+- Relecture des 16 fichiers PHP Products, 27 tests dédiés, migrations, modèles, services, Policy, contrats, contrôleurs et vues produit/variante.
+- Contradiction code/test identifiée : les tests exigeaient un changement d'unité après stock, les services le refusaient. Conformément au besoin métier établi, les services ont été corrigés pour autoriser le changement d'unité sans conversion des pièces.
+- Valeur de référence toujours verrouillée après stock ; toutes les valeurs restent des entiers positifs pour kg/g/L/ml/u.
+- Test ProductInventoryUnitGuardTest aligné sur l'unité de ledger canonique u.
+- Documentation de Products, référence de valeur, registre V1, design Inventory, dépendances et roadmap synchronisés. Tests locaux ciblés en attente.
