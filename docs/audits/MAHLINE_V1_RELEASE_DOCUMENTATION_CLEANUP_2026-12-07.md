@@ -526,3 +526,8 @@ Les candidats de code redondant (listener Finance non enregistré, branches non-
 - Suppression du code de conversion milli/formatage 3 décimales dans ces trois lectures ; aucune conversion de stock n'est effectuée.
 - Ajout de InventoryStockAvailabilityTest (3 tests) ; exécution locale à effectuer.
 - Inventory compte maintenant 15 fichiers de tests dédiés.
+
+
+### Lot 10 — extension de tests UI — 7 décembre 2026
+
+Deux tests Feature ont été ajoutés aux contrôleurs Product : le tableau de produits cooperative_admin et celui de super_admin_root doivent afficher 193 pièces entières dans le scénario de calcul avec réservations/quarantaine. Ils complètent le test de modèle InventoryStockAvailabilityTest. Les trois fichiers de tests modifiés/ajoutés restent à exécuter localement.
