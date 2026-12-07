@@ -308,3 +308,15 @@ L'arbre audité contient 16 fichiers PHP sous app/Domains/Localization et 19 fic
 ### Statut Localization
 
 Le socle adresse/pays et les contrats checkout sont cartographiés. L'audit i18n de tous les layouts, routes, dictionnaires, e-mails, notifications et contenus métier reste un chantier distinct. Les liens inter-domaines Identity/Cooperatives/Sales doivent être vérifiés fichier par fichier avant clôture.
+
+
+### Lot 2 — Catalog et Categories : cartographies d'implémentation — 7 décembre 2026
+
+| Document | Action | Résultat |
+|---|---|---|
+| docs/domains/catalog/CATALOG_V1_IMPLEMENTATION_AUDIT.md | Nouveau rapport à partir des modèles, Policy, service/repository, contrôleurs, PDF, migrations et tests | Catalogue de produits par coopérative documenté ; Catalog ne possède pas Product |
+| docs/domains/categories/CATEGORIES_V1_IMPLEMENTATION_AUDIT.md | Nouveau rapport à partir du modèle, Policy, service/repository, contrôleurs, migrations et tests | Catégories globales/locales, hiérarchie, traductions et effets sur les produits documentés |
+
+Constats : Catalog et Categories sont deux domaines applicatifs séparés. Catalog référence Products par catalog_product ; Categories référence Products par category_product. Les catégories globales sont gérées par Root ; les catégories locales sont bornées à la coopérative. La suppression d'une branche de catégories détache ses produits et désactive ceux qui n'ont plus de catégorie active. La migration de traductions cible products, categories et cooperatives, pas catalogs ; les modèles de Catalog n'exposent pas le mécanisme de contenu traduit.
+
+Les arbres contiennent 8 fichiers PHP Catalog et 6 fichiers PHP Categories. Les contrôleurs Root sont hébergés dans Identity/SuperAdminRoot, pas dans les domaines Catalog/Categories. Les vues et tests Feature doivent encore être parcourus intégralement avant clôture des deux domaines.
