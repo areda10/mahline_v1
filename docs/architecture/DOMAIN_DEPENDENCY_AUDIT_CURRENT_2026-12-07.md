@@ -205,3 +205,8 @@ Catalog dépend de Cooperatives pour le périmètre propriétaire, de Products p
 ## Addendum de liaison — Categories — 7 décembre 2026
 
 Categories possède les catégories globales et locales, la hiérarchie, translations JSON et le pivot category_product. Il lit Cooperatives pour le périmètre, référence Products via pivot et peut désactiver un Product lorsqu'il n'a plus de catégorie active ; AuditWriter reçoit les changements de catégories et produits. Les catégories globales peuvent être parents de catégories locales ; la suppression d'une branche globale détache et conserve les enfants locaux, tandis que la suppression locale supprime la branche du même périmètre. Les contrôleurs Root sont composés dans Identity/SuperAdminRoot.
+
+
+## Addendum Products — règle d'unité révisée — 7 décembre 2026
+
+Products autorise maintenant le changement de l'unité commerciale de contenu après initialisation du stock sans conversion de la quantité physique ; Inventory garde son ledger en pièces (u). Le garde-fou partagé protège la valeur de référence contre une modification après stock. Les services Products ont été corrigés et ProductInventoryUnitGuardTest a été aligné sur le code canonique u.
