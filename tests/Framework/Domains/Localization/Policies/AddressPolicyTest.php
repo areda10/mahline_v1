@@ -42,7 +42,7 @@ final class AddressPolicyTest extends TestCase
         self::assertTrue(app(AddressPolicy::class)->updateUserAddress($this->actorContext($root), $this->userOwner($target)));
     }
 
-    public function test_super_admin_can_update_personal_address_of_user_in_assigned_cooperative(): void
+    public function test_super_admin_cannot_update_personal_address_of_user_even_in_assigned_cooperative(): void
     {
         $cooperative = $this->createCooperative();
         $admin = $this->userWithRoleAndPermissions('super_admin', ['users.update']);
