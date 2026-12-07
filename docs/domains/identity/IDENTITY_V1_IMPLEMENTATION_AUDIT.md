@@ -183,7 +183,7 @@ Les règles détaillées ne doivent plus être recopiées intégralement dans ch
 - Rôles actifs du produit : super_admin_root, super_admin, cooperative_admin, user, customer, delivery_carrier.
 - `super_admin_root` gère globalement les comptes internes et customers, les statuts, l'affectation des super_admin, les sessions/tokens et le verrouillage d'urgence.
 - `super_admin` est limité aux coopératives affectées ; peut créer/inviter cooperative_admin et user dans son périmètre, modifier les users de son périmètre et gérer leur accès selon Policy. Il ne peut pas créer un autre super_admin ni affecter un super_admin.
-- `cooperative_admin` ne crée/invite pas de comptes. Le tableau de bord indique que la gestion des comptes n'est pas disponible. Les routes UserManagement génériques sont dans un groupe `role:super_admin,cooperative_admin`, mais UserPolicy::viewAny/update refuse cooperative_admin. Le service contient encore une branche de mise à jour cooperative_admin : elle n'est pas accessible via la Policy/route actuelle et doit être réconciliée explicitement avant suppression.
+- `cooperative_admin` peut consulter les comptes `user` de sa coopérative, modifier uniquement leur email/téléphone et déclencher un reset par lien sécurisé. Il ne peut ni créer/inviter, ni gérer les statuts, rôles, affectations ou adresses personnelles de tiers, ni accéder aux autres coopératives. Voir l'addendum de liaisons et le standard ID-I-007 pour la règle complète.
 - `user` n'a aucun accès à la gestion d'autres comptes ; self-service uniquement.
 - `customer` possède son propre profil, carnet d'adresses, email, sessions, appareils, tokens si autorisés, commandes et achats ; les rôles internes ne passent pas par le checkout.
 - `delivery_carrier` est créé via DeliveryCarrierManagementController, qui crée ensemble le User et l'enregistrement DeliveryCarrier global. Le chemin générique Root UserManagement ne doit pas créer un rôle carrier orphelin.
@@ -225,11 +225,11 @@ L'audit a trouvé que Root UserManagementController affichait `delivery_carrier`
 
 ### Contrôles ouverts
 
-1. Réconcilier la branche cooperative_admin de UserManagementService avec UserPolicy et la politique produit (aucune interface user management pour cooperative_admin).
-2. Réduire le middleware `role:super_admin,cooperative_admin` des routes user management ou déplacer les routes dans un groupe super_admin-only, sans modifier la route dashboard.
-3. Tester MySQL migrations/rollback Identity, contraintes des appareils et sessions, password history et reset invitation concurrency.
-4. Tester la remise de mot de passe transporteur hors bande et imposer le changement au premier login.
-5. Revoir la rétention des LoginHistory, AuthenticationSession, KnownDevice, invitations, reset tokens et security events.
+1. Tester les migrations/rollback Identity sur MySQL réel, les contraintes des appareils/sessions, password history et la concurrence invitations/reset.
+2. Tester la remise de mot de passe transporteur hors bande et imposer le changement au premier login.
+3. Revoir la rétention des LoginHistory, AuthenticationSession, KnownDevice, invitations, reset tokens et security events.
+4. Invalider le token de reset si l'envoi du mail échoue, puis couvrir ce cas par un test de régression.
+5. Recetter les parcours e-mail/reset sur le transport Mail de production et vérifier les liens localisés.
 
 
 ## Addendum d'audit approfondi — 7 décembre 2026
@@ -262,7 +262,7 @@ L'audit a trouvé que Root UserManagementController affichait `delivery_carrier`
 ### Cycle de vie et gestion des comptes
 
 - UserManagementService n'autorise la création qu'à Root et super_admin. Root peut créer super_admin/cooperative_admin/user ; super_admin ne peut créer que cooperative_admin/user dans une coopérative affectée. Toute création démarre pending, non vérifiée, avec un secret aléatoire non communiqué ; UserInvitationService envoie une invitation à usage unique (60 minutes).
-- cooperative_admin ne peut pas créer/inviter ni gérer les statuts. Le périmètre lecture/édition est contradictoire : config/authorization.php et RolePermissionSeeder accordent users.view/users.update ; UserManagementService et les tests Framework autorisent l'édition limitée aux champs email/téléphone sur les users de sa coopérative ; mais UserPolicy::viewAny/view/update et les tests Feature refusent l'annuaire et les fiches, et la route middleware admet cooperative_admin. Il faut décider si le rôle doit consulter/éditer les users de sa coopérative (sans création/invitation) ou n'avoir aucun accès à la gestion des users. Ne pas modifier ces règles de sécurité avant arbitrage.
+- `cooperative_admin` : consultation des comptes `user` de sa coopérative, édition limitée à email/téléphone et déclenchement du reset par lien sécurisé ; aucun accès inter-coopératives, création/invitation, gestion des statuts/rôles/affectations ou édition d'adresse personnelle de tiers. Cette décision est implémentée dans Policy, contrôleur, permissions, vues et tests ; l'ancien conflit de concordance est résolu.
 - Root dispose du workflow activate-and-verify client distinct. Les restaurations révoquent les anciens sessions/tokens et ne les réactivent jamais.
 - Deux UserManagementControllers (Root et back-office) gardent des vues/périmètres séparés mais dupliquent des validations ; extraction future de FormRequests/DTO communs possible après tests.
 - Customer s'inscrit lui-même : statut pending, token email hashé, validité 24 h, réponse publique générique pour éviter l'énumération. Le renvoi est limité à 5 requêtes/heure puis blocage d'une heure.
@@ -280,7 +280,7 @@ L'audit a trouvé que Root UserManagementController affichait `delivery_carrier`
 
 Les références normatives actuelles sont ID-I-002 Authentication, ID-I-003 Session, ID-I-006 UserStatus, ID-I-007 Authorization, ID-I-008 API Token et ID-I-010 User migration. ID-I-001.1 et users/ID-001.4 sont archives de migration ; users/ID-001.2.1 est archive de statut. Les spécifications User/Model/Authentication historiques sont annotées ci-dessous. Ne pas recopier les règles détaillées dans plusieurs fichiers.
 
-À arbitrer : périmètre lecture/édition cooperative_admin (voir contradiction détaillée ci-dessus). Puis aligner Policy, routes, service, seeder et tests. Autres contrôles : tests MySQL migrations/uniqueness et concurrence des invitations/reset ; rétention sessions/login history/devices/security events ; reset link du transporteur ; recenser tous les domaines qui écrivent directement les champs User ; QA UI de chaque rôle. Aucun code utilisateur ni credential supprimé dans cette passe.
+Le périmètre cooperative_admin est résolu et documenté dans ID-I-007. Contrôles encore ouverts : tests MySQL migrations/uniqueness et concurrence invitations/reset ; invalidation du token si l'envoi du reset échoue ; rétention sessions/login history/devices/security events ; remise hors bande transporteur ; recensement des écritures User par les autres domaines ; QA UI de chaque rôle. Aucun code utilisateur ni credential n'a été supprimé dans cette passe.
 
 
 ## Addendum de réconciliation finale — droits cooperative_admin — 7 décembre 2026
