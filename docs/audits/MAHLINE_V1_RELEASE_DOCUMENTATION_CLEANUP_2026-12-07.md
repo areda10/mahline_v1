@@ -624,3 +624,12 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Réconciliation des docs Inventory : StockUnitChangeGuard indique l'existence d'un stock et protège la valeur de référence ; il n'interdit pas le changement d'unité commerciale.
 - Mise à jour du README, audit d'implémentation, design technique, tracker, dépendances et roadmap.
 - Rappel du ledger canonique `u` et de l'absence de conversion des quantités physiques lors d'un changement d'unité commerciale.
+
+
+### Lot 13 — Sales — 7 décembre 2026
+
+- Relecture des 15 fichiers PHP Sales, 5 migrations, 5 tests Feature, modèles, services, contrats, provider, contrôleurs, routes et vues panier/checkout.
+- Audit du token invité, fusion, panier direct isolé, contrôle d'ownership avant refresh, version optimiste, fingerprint commercial, règles de hausse/baisse de prix, quantités entières, preview, devis, exclusions, confirmation et idempotence.
+- SALES_V1_IMPLEMENTATION_AUDIT.md devient référence technique unique ; SALES_DEPENDENCY_AUDIT.md conservé comme instantané historique et relié à la cartographie actuelle.
+- Absence de purge planifiée des paniers expirés et tentatives de checkout signalée comme dette de rétention.
+- Aucun panier/commande/tentative supprimé ; tests locaux après les derniers changements restent à confirmer.
