@@ -178,7 +178,7 @@ final class ProductController
                 try {
                     $availablePieces = (string) $stock->availablePieces();
                     $hasFractionalLegacyValue = false;
-                } catch (\\LogicException) {
+                } catch (\LogicException) {
                     // Keep legacy fractional rows visible for remediation without
                     // duplicating Inventory's availability formula in Products.
                     $availablePieces = null;
