@@ -228,3 +228,16 @@ Un test Feature couvre le parcours initialisation à zéro puis première récep
 ### Autorisation des réservations — correctif de frontière
 
 Le contrôle de service ne laisse plus passer le rôle `customer` sans permission pour `reserveForSuborder` ou `releaseForSuborder`. Les seules réservations V1 sont déclenchées par Orders à la confirmation coopérative ; la consommation reste réservée au workflow Delivery validant le carrier. Un test Feature vérifie les refus customer sur création et libération. Les chemins système d'expiration (`actorId = null`) restent autorisés par le service interne planifié.
+
+## Liaison Delivery — audit transversal du 7 décembre 2026
+
+Inventory expose `InventoryReservationManager` comme contrat consommé par Orders et Delivery. Orders crée la réservation lors de la confirmation de la sous-commande et la conserve jusqu'à fulfillment. Delivery appelle `consumeForSuborder` à la prise en charge physique (`awaiting_pickup → picking`) ; le parcours exceptionnel Root peut consommer au moment de la confirmation de livraison si le picking n'a pas été enregistré.
+
+La consommation est idempotente par clé liée à la sous-commande et sérialisée par verrou sur la réservation et les stocks. Le contrat vérifie l'acteur ; les rôles `delivery_carrier` sont autorisés pour la consommation parce que Delivery a déjà vérifié le lien transporteur actif ↔ utilisateur ↔ mission. Inventory reste indépendant de Delivery et ne possède ni mission ni statut de commande.
+
+Les transitions Delivery et Orders sont exécutées dans la même transaction applicative : si Orders refuse une transition (notamment hold de sécurité actif), la consommation Inventory est rollbackée. L'annulation Root libère une réservation active ; si elle intervient après consommation dans le workflow de sécurité autorisé, Inventory exécute la restauration dédiée. Le workflow Root interdit toutefois l'annulation ordinaire d'une sous-commande déjà expédiée/livrée.
+
+Les quantités de commande et de stock restent des nombres entiers de pièces métier (`u`). Le service conserve une représentation interne millième pour compatibilité des colonnes décimales, mais `normalizeLines` refuse toute quantité non entière (valeur interne non divisible par 1000) et le ledger doit utiliser l'unité canonique `u`. Ne pas interpréter les colonnes DECIMAL ou les chaînes `0.000` comme une autorisation de stock fractionnaire.
+
+Point de vigilance : les retours physiques et la remise en stock après livraison ne sont pas un workflow V1 complet ; ils nécessitent une inspection/autorisation Inventory dédiée et ne doivent pas être simulés par une simple annulation de mission.
+
