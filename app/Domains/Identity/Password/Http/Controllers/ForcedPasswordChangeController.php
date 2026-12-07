@@ -89,11 +89,13 @@ final class ForcedPasswordChangeController
                 // afin d'utiliser les données utilisateur les plus récentes.
                 PasswordPolicy::validate($validated['password'], $lockedUser);
 
-                PasswordPolicy::validateChange(
-                    $forced ? PasswordPolicy::INITIAL_TEMPORARY_PASSWORD : (string) $validated['current_password'],
-                    $validated['password'],
-                    $lockedUser,
-                );
+                if (! $forced) {
+                    PasswordPolicy::validateChange(
+                        (string) $validated['current_password'],
+                        $validated['password'],
+                        $lockedUser,
+                    );
+                }
 
                 $passwordHistory->assertNotReused($lockedUser, $validated['password']);
                 $passwordHistory->archiveCurrentPassword($lockedUser);
