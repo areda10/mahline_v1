@@ -199,3 +199,16 @@ Correctif : `InventoryStockQueryService` conserve les mêmes calculs de statut e
 ### Pièces jointes des signalements de sécurité
 
 `InventorySecurityReport` implémente concrètement `PrivateMediaAttachmentOwner`. Le reporter peut uploader une pièce jointe `incident_attachment` pendant l'état technique draft ; le service passe le rapport à open dans la même transaction. La politique Media autorise actuellement la lecture de ces pièces uniquement au Root. Le reporter peut consulter son signalement, mais pas télécharger ses pièces jointes ; les managers de la coopérative consultent les métadonnées du rapport, sans accès aux fichiers. Cette restriction est confirmée par un test MediaPolicy dédié et doit être traitée comme une décision de confidentialité, pas comme un accès reporter livré.
+
+
+### Matrice de tests — lacunes restantes après cette passe
+
+Les 15 fichiers de tests présents couvrent les services principaux, les permissions, les workflows de stock, les réservations, la quarantaine, les comptages, les alertes, les signalements, la normalisation et la concurrence PCNTL. Deux tests ciblés supplémentaires ont été ajoutés dans cette passe : non-divulgation des quantités aux utilisateurs via JSON/HTML, et politique de lecture/upload des pièces jointes privées Inventory.
+
+Il reste à ajouter ou à confirmer explicitement des tests de commandes Console pour :
+- expiration des seules réservations temporaires et conservation des réservations dont expires_at est null ;
+- publication outbox avec listener qui échoue, rollback de la transaction de publication, attempts, last_error et nouvelle tentative après cinq minutes ;
+- réconciliation des épisodes d'alertes après modification externe ou incident d'exécution ;
+- escalade idempotente des signalements urgents et absence de levée automatique du safety hold.
+
+La présence des commandes et de leurs entrées Scheduler est vérifiée ; elle ne remplace pas ces tests ni la preuve que cron/Windows Task Scheduler déclenche effectivement schedule:run en production.
