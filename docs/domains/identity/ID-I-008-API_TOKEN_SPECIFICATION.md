@@ -1211,3 +1211,8 @@ La création d'un API Token est permise :
 - à super_admin_root, depuis la fiche d'un autre utilisateur qu'il est autorisé à consulter.
 
 Aucun autre rôle ne peut créer un token pour un tiers. Le token créé pour un tiers appartient au compte cible, utilise exclusivement les permissions actives de ce compte et consigne super_admin_root comme acteur d'audit. Le quota actif et l'expiration de 90 jours sont calculés sur le compte propriétaire, jamais sur le compte de l'acteur.
+
+
+## Référence d'implémentation — 7 décembre 2026
+
+ApiTokenService gère les tokens Sanctum, capacités, limite active, révocation et affichage du secret à la création. Les changements sensibles et cycles de vie révoquent les tokens selon le workflow. Voir docs/domains/identity/IDENTITY_V1_IMPLEMENTATION_AUDIT.md.
