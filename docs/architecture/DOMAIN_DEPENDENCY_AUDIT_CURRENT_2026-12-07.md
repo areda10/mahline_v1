@@ -175,3 +175,8 @@ Catalog possède les regroupements commerciaux par coopérative, sans propriét�
 ## Addendum Media — contrôle opérationnel
 
 Les routes publiques sont limitées aux images produit et médias coopératifs publiés. Les documents, profils et pièces d'incident sont servis via accès authentifié et Cache-Control private, no-store. Les tâches Media de purge 90 jours, nettoyage orphelins (sécurité minimum 24 h) et vérification Audit sont planifiées quotidiennement ; l'activation du scheduler et les disques VPS restent à vérifier.
+
+
+## Addendum Sales — contrôle de propriété avant mutation
+
+Le checkout direct ne peut pas se contenter d'un ULID. SalesCartService vérifie désormais propriétaire, non-fusion et expiration sous verrou avant le refresh du panier ; le controller ne rafraîchit plus un panier direct sans cette vérification. Les autres liaisons restent : Sales → Products/Cooperatives/Inventory/Localization/Delivery/Orders.
