@@ -324,3 +324,18 @@ Les composants fondamentaux sont développés, documentés et validés.
 L'architecture est cohérente avec les objectifs du projet MAHLINE et constitue une base solide pour le développement des domaines métier.
 
 Le framework est désormais prêt à entrer dans les phases de construction des fonctionnalités métier tout en conservant une architecture propre, modulaire et évolutive.
+
+
+---
+
+# Addendum — portée historique et état du produit au 7 décembre 2026
+
+Ce rapport décrit l'audit de la Foundation V1.0 au moment où les domaines métier étaient encore en phase de construction. Les phrases historiques « tous les principes sont respectés », « aucun risque bloquant » et « architecture validée » ne constituent pas une certification de l'ensemble du produit MAHLINE Marketplace actuel.
+
+Depuis cette photographie, le dépôt contient les domaines métier Identity, Cooperatives, Catalog, Categories, Products, Localization, Audit, Dashboard, Media, Orders, Sales, Inventory, Delivery et Finance. Le domaine Statistics reste au stade documentaire. Les providers métier sont assemblés dans `bootstrap/providers.php`.
+
+Le modèle applicatif réel est celui du monolithe modulaire hybride décrit par ADR-021 : domaines propriétaires de leurs données et règles, contrats publics/DTO et événements pour les intégrations, avec quelques relations Eloquent et contraintes SQL inter-domaines qui doivent être évaluées individuellement. La présence de ces mécanismes ne prouve pas l'absence de tout couplage ou de toute dépendance circulaire.
+
+La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026. Ce résultat ne certifie ni Pint, ni les migrations sur base vierge, ni le rollback, ni les scénarios de production, ni la recette UI multi-rôles. Ces contrôles restent dans le plan de release.
+
+**Statut actuel du présent document :** audit Foundation historique conservé ; ne pas utiliser son statut « VALIDÉ » comme validation globale de l'architecture et des domaines métier.
