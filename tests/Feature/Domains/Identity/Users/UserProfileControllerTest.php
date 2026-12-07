@@ -244,11 +244,11 @@ final class UserProfileControllerTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_other_roles_cannot_use_the_internal_self_service_profile_routes(): void
+    public function test_platform_root_cannot_use_the_internal_self_service_profile_routes(): void
     {
-        $superAdmin = $this->userWithRole('super_admin');
+        $root = $this->userWithRole('super_admin_root');
 
-        $this->actingAs($superAdmin)
+        $this->actingAs($root)
             ->get(route('backoffice.profile.edit'))
             ->assertForbidden();
     }
