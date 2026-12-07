@@ -128,3 +128,14 @@ L'utilisateur rapporte que la suite complète `php artisan test` est verte sur L
 La référence de code détaillée est désormais docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md. Rectification du mécanisme d'intégrité : la migration 2026_11_17_000001_replace_address_owner_check_with_triggers.php remplace l'ancien CHECK par des triggers MySQL BEFORE INSERT/UPDATE et des colonnes générées/index uniques. Le down() de cette migration est volontairement irréversible et lève LogicException. Ne pas présenter le CHECK historique comme la contrainte actuellement utilisée sur MySQL, ni promettre un rollback standard de cette migration.
 
 Le domaine PHP Localization contient actuellement Country et Address, mais pas de modèles dédiés Language, Currency ou Timezone. Les mécanismes d'interface fr/ar/en et RTL relèvent d'autres couches applicatives ; l'Address Book demeure centré sur les adresses V1 Maroc.
+
+
+## Référence de sécurité et de persistance — 7 décembre 2026
+
+La source d'implémentation est désormais docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md. Le quota est contrôlé dans AddressService sous verrou du propriétaire : customer jusqu'à 5 adresses actives ; comptes internes et coopérative 1. L'adresse doit appartenir à exactement un User ou une Cooperative ; sur MySQL, des triggers BEFORE INSERT/UPDATE et des colonnes générées/index uniques garantissent cette règle ainsi que les limites d'adresse active et principale.
+
+Les services d'écriture V1 fixent le pays MA et refusent si le pays Maroc n'est pas actif. CountrySeeder ne crée que MA (Maroc, MAD, fr) ; l'internationalisation d'interface et le multi-pays ne sont pas encore des fonctions livrées par ce domaine.
+
+Attention : la migration corrective 2026_11_17_000001_replace_address_owner_check_with_triggers.php est volontairement irréversible (down() lève LogicException). Ne pas annoncer de rollback standard de cette migration.
+
+La policy n'accorde pas au super_admin le droit de modifier l'adresse personnelle d'un membre même si celui-ci appartient à une coopérative affectée. Le test contradictoirement nommé a été renommé pour exprimer le refus réellement attendu ; aucun droit n'a été élargi.
