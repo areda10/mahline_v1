@@ -71,10 +71,18 @@ final class PasswordResetController
             ]);
         }
 
-        return redirect()
-            ->route($request->routeIs('customer.password.email')
-                ? 'customer.password.request'
-                : 'password.request')
+        $redirect = redirect();
+
+        if ($customerOnly) {
+            return $redirect
+                ->route('customer.password.request', [
+                    'locale' => $request->route('locale', app()->getLocale()),
+                ])
+                ->with('status', $message);
+        }
+
+        return $redirect
+            ->route('password.request')
             ->with('status', $message);
     }
 
@@ -127,11 +135,17 @@ final class PasswordResetController
             ]);
         }
 
+        if ($request->routeIs('customer.password.update')) {
+            return redirect()
+                ->route('customer.login', [
+                    'locale' => $request->route('locale', app()->getLocale()),
+                ])
+                ->with('status', __('customer.reset_success'));
+        }
+
         return redirect()
-            ->route($request->routeIs('customer.password.update')
-                ? 'customer.login'
-                : 'authentication.login')
-            ->with('status', $request->routeIs('customer.password.update') ? __('customer.reset_success') : 'Password has been reset successfully.');
+            ->route('authentication.login')
+            ->with('status', 'Password has been reset successfully.');
     }
 
     private function wantsJson(Request $request): bool
