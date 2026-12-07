@@ -84,7 +84,8 @@ final class MediaPolicy extends BasePolicy
         if ($owner instanceof PrivateMediaAttachmentOwner) {
             return $mediaCategory === MediaCategory::INCIDENT_ATTACHMENT
                 && $owner->privateMediaUploadOpen()
-                && (string) $user->getKey() === $owner->privateMediaReporterId();
+                && (string) $user->getKey() === $owner->privateMediaReporterId()
+                && (string) $user->cooperative_id === $owner->privateMediaCooperativeId();
         }
 
         if ($owner instanceof User) {
