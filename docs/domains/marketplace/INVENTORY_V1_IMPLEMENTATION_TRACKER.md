@@ -101,3 +101,8 @@ Rapport ajouté : docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md.
 ## Synchronisation calcul des pièces — 7 décembre 2026
 
 InventoryStock::availablePieces() est désormais la source commune du calcul de disponibilité physique. Les écrans Produits et InventoryStockQueryService ne convertissent plus les quantités en millièmes et n'affichent plus trois décimales. Un test de modèle couvre la formule, le comptage actif et le rejet des fractions. 15 fichiers de tests Inventory sont présents ; exécution locale requise.
+
+
+## Addendum — état des conversions internes
+
+Les validations des services d'écriture continuent d'imposer des multiples exacts de 1000 dans leur représentation fixed-point interne. Cela n'autorise aucune quantité fractionnaire : l'unité métier demeure la pièce entière u. Les sorties de lecture, alertes et PDF utilisent désormais le calcul commun InventoryStock::availablePieces() et sont formatées en entiers. Le nettoyage des helpers milli restants est différé jusqu'à la validation des workflows sensibles.
