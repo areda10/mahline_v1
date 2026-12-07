@@ -66,7 +66,7 @@ final class UserManagementControllerTest extends TestCase
         Notification::assertSentOnDemand(UserInvitationNotification::class);
     }
 
-    public function test_root_can_create_delivery_carrier_without_cooperative(): void
+    public function test_root_cannot_create_delivery_carrier_through_generic_user_management(): void
     {
         Notification::fake();
 
@@ -76,26 +76,17 @@ final class UserManagementControllerTest extends TestCase
         $this->actingAs($root)
             ->get(route('root.backoffice.users.create'))
             ->assertOk()
-            ->assertSee('delivery_carrier', false);
+            ->assertDontSee('delivery_carrier', false);
 
         $payload = $this->validCreationPayload('delivery_carrier');
 
         $this->actingAs($root)
             ->post(route('root.backoffice.users.store'), $payload)
-            ->assertRedirect(route('root.backoffice.users.index'))
-            ->assertSessionHas('success');
+            ->assertSessionHas('error');
 
-        $created = User::query()->where('email', $payload['email'])->firstOrFail();
-
-        $this->assertSame(UserStatus::Pending, $created->status);
-        $this->assertNull($created->cooperative_id);
-        $this->assertTrue($created->roles()->where('slug', 'delivery_carrier')->exists());
-        $this->assertDatabaseHas('user_invitations', [
-            'user_id' => $created->getKey(),
-            'used_at' => null,
-            'revoked_at' => null,
-        ]);
-        Notification::assertSentOnDemand(UserInvitationNotification::class);
+        $this->assertDatabaseMissing('users', ['email' => $payload['email']]);
+        $this->assertDatabaseMissing('delivery_carriers', ['contact_email' => $payload['email']]);
+        Notification::assertNothingSent();
     }
 
     public function test_root_can_create_cooperative_admin_and_user_in_selected_cooperative(): void
