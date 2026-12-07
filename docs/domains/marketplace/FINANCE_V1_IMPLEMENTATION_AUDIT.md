@@ -263,3 +263,12 @@ Suppression de `app/Domains/Finance/Listeners/IssueInvoiceForConfirmedSuborder.p
 ## Frontière documentaire transporteur — 7 décembre 2026
 
 Le rôle `delivery_carrier` ne reçoit pas de permission de téléchargement de facture Finance. Pour ses seules missions terminées, le domaine Delivery fournit un bon de livraison PDF distinct, limité à la sous-commande affectée. Ce bon logistique contient les articles, quantités, références, prix et frais de livraison nécessaires à la remise ; il ne constitue ni facture ni reçu COD Finance.
+
+## Liaison Delivery — audit transversal du 7 décembre 2026
+
+Delivery publie `DeliveryCodCollected` via `DB::afterCommit` après avoir persisté la mission livrée, mis à jour Orders et validé l'égalité exacte entre COD attendu et encaissé. FinanceServiceProvider enregistre `IssueCodReceiptsForDelivery`, qui délègue à `CodReceiptIssuanceService`.
+
+Finance revalide les montants en centimes entiers, crée un reçu partiel unique par sous-commande et une allocation détaillée, puis verrouille la commande parent avant de calculer le reçu final. Les événements de décision/annulation Orders réévaluent le nombre de sous-commandes attendues. Le bon de livraison Delivery n'est ni une facture ni un reçu Finance.
+
+Le replay Delivery d'une mission déjà livrée republie le même fait COD uniquement si le montant est identique à l'attendu et au montant collecté enregistré. Les créations de reçus/allocation sont idempotentes. Cependant, l'événement après commit et son listener synchrone ne constituent pas un outbox durable : si le listener échoue et qu'aucun replay n'est déclenché, la reprise automatique n'est pas garantie. Un outbox COD (event ID, payload immuable, pending/processed/failed, tentatives, backoff et monitoring) est recommandé avant une exploitation financière à fort volume.
+
