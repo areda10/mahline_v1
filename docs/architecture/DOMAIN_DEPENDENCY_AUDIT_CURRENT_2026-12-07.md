@@ -3,7 +3,7 @@
 - Branche : `feature/Marketplace`
 - Dernier commit de code avant les mises à jour documentaires finales : `03669cb3ebb4029210bb0731a37ae80cc8f77302`
 - Date : 7 décembre 2026
-- Arbre : 1 677 entrées ; 170 fichiers Markdown
+- Arbre : 1 675 entrées ; 172 fichiers Markdown
 - Nature : cartographie des responsabilités et flux réellement observés, pas une certification de toutes les références/imports du dépôt.
 
 ## 1. Ownership par domaine
@@ -156,3 +156,8 @@ Identity est le propriétaire de User, rôles/permissions, auth, sessions, appar
 ## Addendum Core/Shared — 7 décembre 2026
 
 Core contient 28 fichiers PHP après suppression de deux providers inactifs ; Shared contient 11 contrats/DTO. AppServiceProvider fournit trois bindings, trois observers et le rate limiter média. Les domaines métier sont enregistrés explicitement. Le scheduler actif couvre Identity, Media, Inventory et Orders, mais pas la purge Sales, le retry Finance ou la réconciliation Delivery par commande planifiée.
+
+
+## Snapshot courant — 7 décembre 2026
+
+Arbre Git : 1 675 entrées, 172 fichiers Markdown. Le code Core contient 28 PHP ; Finance 21 PHP après suppression du listener redondant ; les comptes complets par domaine sont dans DOMAIN_ROADMAP_CURRENT_2026-12-07.md.
