@@ -56,7 +56,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
             throw new InvalidArgumentException('The stock unit must be a piece or match the legacy Products unit.');
         }
         $stockUnitCode = self::STOCK_UNIT;
-        $quantityMilli = $this->quantity($quantity, $stockUnitCode);
+        $quantityMilli = $this->quantity($quantity, $stockUnitCode, allowZero: true);
         $this->requireReasonAndKey($reason, $idempotencyKey);
         $requestHash = $this->hash([$cooperativeId, $stockableType->value, $stockableId, $stockUnitCode, $quantityMilli, trim($reason)]);
         $legacyRequestHash = $this->hash([$cooperativeId, $stockableType->value, $stockableId, $unitCode, $quantityMilli, trim($reason)]);
@@ -539,14 +539,14 @@ final class InventoryStockService extends BaseService implements InventoryStockM
         }
     }
 
-    private function quantity(string $value, string $unitCode): int
+    private function quantity(string $value, string $unitCode, bool $allowZero = false): int
     {
         if (! in_array($unitCode, self::UNITS, true)) {
             throw new InvalidArgumentException('Unsupported stock unit.');
         }
 
         $quantity = $this->milli($value);
-        if ($quantity <= 0 || ($quantity % 1000 !== 0)) {
+        if (($quantity < 0 || (! $allowZero && $quantity === 0)) || ($quantity % 1000 !== 0)) {
             throw new InvalidArgumentException('The stock quantity is invalid for its unit.');
         }
 
