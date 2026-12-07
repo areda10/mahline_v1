@@ -124,7 +124,7 @@ Mais MediaCategory ne contient pas de catégorie VIDEO, MediaController.store ne
 
 Tables observées : media, media_orphan_candidates, media_incidents. Les migrations sont dans database/migrations. L'index calculé garantit au plus un média principal actif par propriétaire/catégorie.
 
-L'arbre contient 19 fichiers de tests Media (migrations, modèles, policy, services, contrôleurs, incidents, nettoyage, validation vidéo, cycle de vie propriétaire). L'utilisateur a rapporté la suite complète php artisan test verte le 7 décembre 2026 avant les corrections de visibilité publique. Les tests Media modifiés doivent être réexécutés localement.
+L'arbre contient 12 fichiers de tests Media (migrations, modèles, policy, services, contrôleurs, incidents, nettoyage, validation vidéo, cycle de vie propriétaire). L'utilisateur a rapporté la suite complète php artisan test verte le 7 décembre 2026 avant les corrections de visibilité publique. Les tests Media modifiés doivent être réexécutés localement.
 
 ## 13. Écarts et contrôles ouverts
 
