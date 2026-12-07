@@ -3,8 +3,8 @@
 - **Branche de travail :** `feature/Marketplace`
 - **Référence métier :** `INVENTORY_V1_DECISIONS_2026-11-21.md`
 - **Conception :** `INVENTORY_V1_TECHNICAL_DESIGN.md`
-- **Dernière mise à jour :** 2 décembre 2026 (intégrations Orders / Delivery / Root et documentation consolidée)
-- **Statut global :** implémentation du socle et des intégrations en cours ; aucune clôture avant exécution complète des contrôles.
+- **Dernière mise à jour :** 7 décembre 2026 (registre canonique en pièces, idempotence, concurrence et tests Inventory/Orders/Sales confirmés)
+- **Statut global :** socle et intégrations principales présents ; clôture V1 conditionnée aux contrôles transversaux et à la recette.
 
 > Les décisions métier consolidées prévalent sur le cadrage initial de `INVENTORY_V1_SPECIFICATION.md`. La présence de code ne vaut pas validation : tests MySQL, suite complète et Pint doivent être exécutés et verts.
 
@@ -12,7 +12,7 @@
 
 | Domaine fonctionnel | Implémentation présente | Vérification restante |
 |---|---|---|
-| Solde par coopérative + produit/variante | Modèle et migration existants ; validation métier entière pour `kg`, `g`, `l`, `ml`, `u` appliquée dans les services Inventory ; formulaires et contrôleurs entiers ; tests ciblés à exécuter localement | Tests d'invariants et de concurrence sur MySQL |
+| Solde par coopérative + produit/variante | Modèle et migration existants ; registre canonique `u` ; quantités de pièces entières ; unité commerciale et valeur de référence séparées ; tests ciblés confirmés verts localement | Tests d'invariants et de concurrence sur MySQL |
 | Mouvements | Grand livre avant/après, acteurs, motifs, références, modèle protégé contre UPDATE/DELETE | Tests d'immutabilité et de cohérence |
 | Entrées et ajustements | Initialisation, réception, ajustement motivé, verrou de ligne | Tests rôles, unités, idempotence et refus de stock négatif |
 | Checkout / Orders | Preview sans réservation ; réservation atomique et persistante à la confirmation coopérative ; consommation lors de l'exécution ; libération en cas d'annulation de sécurité | Tests end-to-end Orders + Inventory, concurrence, rollback multi-coop, non-expiration après confirmation |
@@ -75,3 +75,15 @@ Inventory est raccordé au cycle Orders : confirmation coopérative/administrati
 ## Mise à jour — 2 décembre 2026
 
 Inventory est raccordé au cycle Orders : réservation atomique à la confirmation, consommation lors de l'exécution de livraison, libération sur annulation éligible et coordination avec Delivery. Root agit via les services de domaine et ne modifie pas directement les soldes. Les tests ciblés, MySQL/concurrence, suite complète et Pint restent à exécuter localement. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`.
+
+
+## Statut consolidé — 7 décembre 2026
+
+- Migration `2026_12_06_000001_normalize_inventory_unit_codes_to_pieces` exécutée localement ; stocks, mouvements et lignes de réservation normalisés à `u`, anciens codes préservés dans `legacy_unit_code`.
+- Précontrôle : 32 colonnes quantitatives, aucune quantité fractionnaire détectée. Aucune quantité historique n'a été convertie.
+- Les services de réservation et de disponibilité exigent le registre canonique `u` ; les unités commerciales sont conservées dans les données produit/commande.
+- Tests confirmés verts par l'utilisateur : `InventoryStockServiceTest.php`, `InventoryStockConcurrencyTest.php`, `tests/Feature/Domains/Inventory`, `tests/Feature/Domains/Orders` et `tests/Feature/Domains/Sales`.
+- Concurrence couverte : réceptions concurrentes distinctes, même clé d'idempotence, réception et ajustement simultanés. Double initialisation simultanée reste un scénario à ajouter si inclus dans les garanties certifiées.
+- Restent ouverts : suite complète, Pint, migration sur base vierge et rollback, recette navigateur, et vérification du branchement Delivery du safety hold dans la même transaction que l'expédition.
+
+Les résultats de tests ci-dessus sont rapportés par l'utilisateur depuis son environnement local ; ils n'ont pas été exécutés par l'assistant dans Laragon.
