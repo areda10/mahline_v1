@@ -154,7 +154,6 @@ final class InventoryQuarantineServiceTest extends TestCase
         $admin = $this->userWithRole('cooperative_admin', [
             'cooperative_id' => $cooperative->getKey(),
         ]);
-        $customer = $this->userWithRole('customer');
         $stockableId = (string) $this->stockableProduct($cooperative)->getKey();
         $stock = InventoryStock::query()->create([
             'cooperative_id' => (string) $cooperative->getKey(),
