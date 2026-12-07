@@ -992,3 +992,35 @@ La présence des bindings ne suffit pas à valider les scénarios transactionnel
 ## Rebaselining des intégrations — 2 décembre 2026
 
 Les sections d'inventaire initial datées du 19 novembre 2026 sont des photographies historiques. Depuis, les contrats et événements de collaboration Marketplace sont présents dans le cycle : Sales → Orders (création checkout), Sales → Delivery (devis), Orders → Inventory (réservation/consommation/libération), Orders → Delivery (prêt à expédier / missions), Delivery → Orders/Inventory/Finance (statuts, stock et COD), Finance → faits de livraison/encaissement. Ces intégrations ne valent pas certification de conformité de toutes les dépendances statiques : les imports Eloquent inter-domaines, l'ownership SQL, les providers, les contrats, les transactions et les événements doivent être recontrôlés sur le HEAD courant. Toute matrice antérieure doit être lue à sa date d'audit. Les tests d'architecture et MySQL/concurrence restent à exécuter localement.
+
+
+## Revue complémentaire des intégrations présentes — 7 décembre 2026
+
+Les sections 2 à 5 ci-dessus sont une photographie statique datée du 19 novembre et ne doivent pas être utilisées comme inventaire courant. La relecture du code sur `feature/Marketplace` confirme depuis l'intégration Marketplace les composants suivants :
+
+| Domaine | Éléments source présents | Frontière constatée |
+|---|---|---|
+| Identity | Authentication, Authorization, Password, Customer, UserManagement, SuperAdminRoot, Users, providers et Policies | Identity possède comptes, authentification, sessions, sécurité, rôles et permissions. Le périmètre d'un acteur est fourni aux autres domaines par contrats/services partagés |
+| Localization | Address/Country, AddressService, CheckoutAddressSnapshotService, contrats de propriétaires et provider | Localization possède les adresses et snapshots de livraison ; Identity/Cooperatives fournissent les gateways d'identité/propriétaire |
+| Sales | SalesCartService, SalesCheckoutService, contrats panier et migrations | Sales possède panier et orchestration précommande ; délègue la création de commande à Orders et le devis à Delivery |
+| Orders | OrderCreationService, OrderCheckoutService, CooperativeOrderResponseService, CooperativeOrderFulfillmentService, contrats, événements et provider | Orders possède commande, sous-commandes, statuts et historique ; coordonne les transitions et ne devient pas propriétaire du stock |
+| Inventory | Services Stock, Reservations, Counts, Quarantine, Alerts, Reports, Security, Outbox, contrats et migrations | Inventory possède soldes, mouvements, réservations, comptages, quarantaines et alertes ; ledger canonique en pièces `u` |
+| Delivery | DeliveryMissionService, mission assignment/reconciliation, listeners, événements, modèles et provider | Delivery possède missions/transporteurs et exécution physique ; interagit avec Orders, Inventory et Finance via intégrations |
+| Finance | InvoiceIssuanceService, InvoicePdfService, CodReceiptIssuanceService, modèles, listeners, notifications et provider | Finance possède factures et reçus COD ; le socle n'équivaut pas à un grand livre comptable, reversement ou rapprochement complet |
+| Statistics | Aucun provider ou service métier Statistics observé ; README/specification présents | Domaine non implémenté à la date de l'audit |
+
+### Vérification de composition
+
+`bootstrap/providers.php` enregistre explicitement les providers Audit, Catalog, Categories, Cooperatives, Delivery, Finance, Identity, Inventory, Localization, Media, Orders, Products et Sales. Aucun `StatisticsServiceProvider` n'y est déclaré. La présence du dossier Statistics ne doit donc pas être présentée comme une intégration applicative achevée.
+
+### Cycle checkout / stock / livraison
+
+- Sales/Orders ne créent pas de réservation au checkout.
+- La confirmation coopérative déclenche la réservation complète dans Inventory.
+- Inventory conserve l'unité de ledger canonique `u` et les quantités physiques en pièces entières ; les unités commerciales et valeurs de référence restent des données Products.
+- La livraison effective consomme la réservation ; les scénarios d'annulation/refus éligibles libèrent la réservation.
+- Orders demeure l'autorité des statuts commerciaux.
+
+### Limites de cette revue
+
+Cette mise à jour est une revue ciblée des fichiers source, contrats, providers et migrations cités ; elle ne remplace pas un graphe complet généré automatiquement des imports PHP, des appels, des FK, des triggers et des transactions. La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026. Les tests d'architecture, Pint, MySQL vierge/rollback et la QA navigateur restent à confirmer. Aucun code n'a été modifié pendant cette passe documentaire.
