@@ -536,3 +536,10 @@ L'arbre complet a été inventorié. La revue détaillée doit se faire dans cet
 7. Garder tous les travaux sur `feature/Marketplace` ; aucune fusion vers `main`.
 
 **Objectif produit final :** MAHLINE doit permettre à une coopérative marocaine de gérer son organisation, ses membres, ses produits, ses opérations, ses ventes, son stock, sa trésorerie, sa comptabilité, ses documents et son pilotage, tout en pouvant vendre sur la marketplace et travailler avec ses partenaires depuis une plateforme sécurisée et simple à utiliser.
+
+
+## Addendum — validation locale et synchronisation documentaire — 7 décembre 2026
+
+Depuis la photographie statique décrite dans l'en-tête, l'utilisateur confirme que la suite complète `php artisan test` est verte sur son environnement Laragon. Les suites ciblées Inventory, Orders, Sales, Dashboard et profil Identity sont également rapportées vertes. Cette preuve est une déclaration d'exécution locale de l'utilisateur, pas une exécution distante par l'auteur de cet audit. Elle ne certifie ni la recette visuelle multi-rôles, ni Pint, ni le déploiement, ni une base MySQL vierge.
+
+Les documents de domaine ont été synchronisés sur la branche active : registre V1, cycle Sales/Orders/Inventory/Delivery, règles de valeur de référence Product, état Finance et état Statistics. Les limites majeures du produit restent inchangées : comptabilité coopérative complète, gouvernance/membres, abonnement SaaS, reversements et rapprochements industrialisés, analytique Statistics, support et exploitation SaaS ne doivent pas être présentés comme livrés sur la seule base de la suite verte.
