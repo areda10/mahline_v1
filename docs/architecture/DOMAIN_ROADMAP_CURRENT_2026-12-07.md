@@ -20,7 +20,7 @@
 | Inventory | 78 | 15 | Stocks en pièces, disponibilité centralisée availablePieces(), mouvements, réservations, quarantaine, comptages, seuils, outbox | MySQL vierge/rollback, concurrence PCNTL, QA UI/Delivery |
 | Sales | 15 | 5 | Paniers invité/customer/direct, fusion, version optimiste, snapshots, acceptation des changements, checkout idempotent | QA parcours client, retries concurrence MySQL, politique de purge paniers/tentatives absente |
 | Orders | 54 | 5 | Commandes/sous-commandes, statuts, confirmation, holds, escalades | QA des délais et transactions Inventory/Delivery/Finance |
-| Delivery | 17 | 3 | Transporteur global, missions, prise en charge, livraison COD | Recette terrain, réconciliation et panne événement |
+| Delivery | 17 | 4 | Transporteur global, missions, prise en charge, livraison COD | Recette terrain, réconciliation et panne événement |
 | Finance | 22 | 2 | Factures, PDF, reçus COD partiels/finals, dispatches | Reprise email/notification, scénarios COD et QA accès |
 | Audit | 11 | 2 | Événements append-only, chaîne SHA-256, triggers MySQL | Valider triggers MySQL, backup externe et alerte intégrité |
 | Notifications | 1 | 2 | Centre des six rôles ; émission distribuée par domaines | Préférences, rétention, push/SMS non livrés |
@@ -183,3 +183,8 @@ Sales est couvert par 15 fichiers PHP, 5 tests Feature et 5 migrations. Les parc
 ## Addendum Delivery — 7 décembre 2026
 
 Delivery : 17 fichiers PHP et 4 fichiers de tests dédiés. COD carrier et Root sont maintenant émis après commit par DeliveryMissionService, avec replay idempotent ; le contrôleur ne dispatch plus directement. Root peut confirmer livraison et COD via route/formulaire. Les transitions Delivery vérifient les holds actifs ; la réconciliation exclut les sous-commandes bloquées. Le mot de passe transporteur reste transmis manuellement ; réaffectation et multi-transporteurs non livrés.
+
+
+## Addendum tests — Orders / Delivery — 7 décembre 2026
+
+Orders compte maintenant 8 fichiers de tests dédiés (agrégation safety, annulation Root, blocage hold avant expédition) ; Delivery compte 4 fichiers (COD Root, COD carrier, notification routing, flat rate). Les tests ajoutés après la dernière suite complète rapportée verte restent à exécuter localement.
