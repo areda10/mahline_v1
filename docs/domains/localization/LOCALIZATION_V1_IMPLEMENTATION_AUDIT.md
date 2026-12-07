@@ -75,7 +75,7 @@ La migration d'intégrité conditionne les triggers/colonnes générées au driv
 
 LocalizationServiceProvider lie AddressService à CooperativeAddressManager et UserAddressLifecycleManager ; CheckoutAddressSnapshotService implémente CheckoutAddressReader et CustomerCheckoutAddressListReader.
 
-AddressPolicy autorise la modification de sa propre adresse pour les rôles supportés, dont customer ; la gestion de l'adresse d'une coopérative est limitée à Root, super_admin affecté ou cooperative_admin de cette coopérative selon la permission. Les modifications de l'adresse d'un autre utilisateur restent soumises aux règles users.update et au périmètre.
+AddressPolicy autorise la modification de sa propre adresse pour les rôles supportés, dont customer. L'administration de l'adresse d'un autre utilisateur est Root-only et exige users.update ; ni cooperative_admin ni super_admin ne reçoit ce droit par son périmètre coopératif. La gestion de l'adresse d'une coopérative est limitée à Root, super_admin affecté ou cooperative_admin de cette coopérative selon la permission.
 
 ## 8. Snapshot checkout
 
@@ -235,3 +235,30 @@ Le contrat `Localization\Contracts\UserAddressOwnerGateway` est fourni par Ident
 Localization reste propriétaire de Address, AddressService, des règles de quota, des mutations et de l'audit d'adresse. Identity reste propriétaire de User et de son autorisation d'accès. Le contrôleur Identity refuse explicitement à cooperative_admin l'édition de l'adresse personnelle d'un autre compte ; la capacité de modifier email/téléphone via UserManagement ne doit jamais être interprétée comme un droit d'édition de l'adresse.
 
 Le contrat est lié dans IdentityServiceProvider et non dans LocalizationServiceProvider, car l'implémentation lit le modèle User et applique les rôles Identity. Aucun cycle de dépendance vers un domaine Countries n'est introduit.
+
+
+## 12. Correctifs issus de la revue des frontières — 7 décembre 2026
+
+### Accès aux adresses personnelles de tiers
+
+La revue croisée a révélé une incohérence entre la règle métier demandée et AddressPolicy : le contrôleur PersonalAddressController refusait déjà l'édition par cooperative_admin, mais la policy autorisait encore le même accès via le gateway UserAddressOwnerGateway pour un membre de la même coopérative.
+
+Correctif appliqué :
+- AddressPolicy refuse maintenant l'administration de l'adresse personnelle d'un autre compte par cooperative_admin et super_admin ; Root reste soumis à users.update et ne peut pas modifier l'adresse d'un autre Root ou d'un customer.
+- L'édition de sa propre adresse reste autorisée pour les rôles supportés.
+- AddressPolicyTest couvre le refus de l'adresse d'un membre et le maintien du self-service cooperative_admin.
+
+### Cohérence de l'adresse principale
+
+La méthode savePrimaryAddressForUser choisissait l'adresse principale ou, en cas d'absence, la plus ancienne adresse active. Lorsqu'elle sélectionnait une adresse existante non principale, elle mettait à jour les champs sans la promouvoir comme principale. Le correctif promeut désormais cette adresse dans la même transaction et écrit l'événement Audit de changement de principale.
+
+PersonalAddressControllerTest couvre le cas d'une adresse existante non principale qui doit devenir principale après sauvegarde du formulaire.
+
+### Vérifications locales à exécuter
+
+- php artisan test tests/Feature/Domains/Localization/AddressPolicyTest.php
+- php artisan test tests/Feature/Domains/Identity/Users/PersonalAddressControllerTest.php
+- php artisan test tests/Feature/Domains/Cooperatives
+- php artisan test tests/Feature/Domains/Identity/Users
+
+Cette revue GitHub n'a pas exécuté Artisan. Les triggers, colonnes générées et index de propriété doivent encore être validés sur MySQL réel.
