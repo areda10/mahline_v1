@@ -2,7 +2,7 @@
 
 - Branche : feature/Marketplace
 - Date : 7 décembre 2026
-- Statut : cartographie des 78 fichiers PHP du domaine, des 8 migrations, des providers, contrats et 17 fichiers de tests ; audit UI approfondi et QA MySQL à poursuivre
+- Statut : cartographie des 78 fichiers PHP du domaine, des 8 migrations, des providers, contrats et 15 fichiers de tests ; audit UI approfondi et QA MySQL à poursuivre
 
 ## 1. Propriété du domaine
 
@@ -102,7 +102,7 @@ InventoryServiceProvider lie :
 - Shared StockUnitChangeGuard → InventoryStockUnitChangeGuardService.
 
 Liaisons sortantes :
-- Products : CheckoutCatalog pour résoudre stockables, unités et état ; StockUnitChangeGuard pour verrouiller unité/référence après stock ;
+- Products : CheckoutCatalog pour résoudre stockables, unités et état ; StockUnitChangeGuard pour verrouiller uniquement la valeur de référence après stock ; l'unité commerciale peut changer sans conversion des pièces ;
 - Orders : InventoryDomainEvent et InventoryOrderAvailabilityReader ; listener OrderSafetyHoldManager ;
 - Sales : InventoryCheckoutAvailabilityReader pour pré-évaluer la disponibilité sans réserver ;
 - Delivery : InventoryReservationManager pour consommer/libérer les réservations selon le résultat réel de livraison ;
@@ -131,7 +131,7 @@ Les tâches planifiées, workers, fréquence et supervision doivent être config
 
 ## 13. Tests et concurrence
 
-L'arbre contient 14 fichiers de tests Inventory, dont services stock, réservation, quarantaine, comptage, seuils, sécurité, disponibilité checkout/order, migrations, notifications, workspace, préflight et concurrency.
+L'arbre contient 15 fichiers de tests Inventory, dont services stock, réservation, quarantaine, comptage, seuils, sécurité, disponibilité checkout/order, migrations, notifications, workspace, préflight et concurrency.
 
 InventoryStockConcurrencyTest couvre plusieurs opérations concurrentes (réceptions distinctes, replay de clé, réception et ajustement). Il nécessite PCNTL et MySQL ; sur Windows/Laragon sans PCNTL, le test peut être conditionnellement ignoré. Un skip n'est pas un test exécuté. L'utilisateur a rapporté les tests Inventory et la suite complète verts le 7 décembre 2026 ; les derniers changements Products/Media exigent une nouvelle exécution ciblée.
 
@@ -181,3 +181,8 @@ Le calcul de lecture commun est désormais InventoryStock::availablePieces(), qu
 
 Le refactoring des services d'écriture internes (remplacer leurs conversions milli par des opérations int et supprimer les helpers dupliqués) reste une étape séparée, après validation des flux de réservation, quarantaine, comptage, idempotence et concurrency. Ne pas modifier la précision SQL ni les hashes d'idempotence sans tests de compatibilité.
 
+
+
+## Addendum — évolution du contrat Products/Inventory — 7 décembre 2026
+
+Le contrat partagé `StockUnitChangeGuard` expose `hasStockRecord()` ; il n'interdit pas en lui-même le changement d'unité. Products l'utilise désormais pour maintenir l'immutabilité de `reference_value` après stock. Le changement de `unit_id` est autorisé pour produit simple et variante, sans convertir les soldes : Inventory reste en pièces canoniques `u`. L'initialisation accepte encore `u` ou l'ancienne unité commerciale correspondante pour compatibilité d'appel, mais écrit toujours `unit_code = u`.
