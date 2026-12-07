@@ -796,10 +796,6 @@ final class InventoryReservationService extends BaseService implements Inventory
             throw new AuthorizationException('The actor is not authorized to reserve stock.');
         }
 
-        if ($actor->hasRole('customer')) {
-            return;
-        }
-
         $this->authorizeManager($actor, $cooperativeId, 'inventory.reservations.create');
     }
 
@@ -807,10 +803,6 @@ final class InventoryReservationService extends BaseService implements Inventory
     {
         if (! $actor->authorized) {
             throw new AuthorizationException('The actor is not authorized to release stock.');
-        }
-
-        if ($actor->hasRole('customer')) {
-            return;
         }
 
         $this->authorizeManager($actor, $cooperativeId, 'inventory.reservations.release');
