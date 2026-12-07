@@ -9,7 +9,6 @@ use App\Domains\Audit\Contracts\AuditWriter;
 use App\Shared\DTOs\AuditEntryDTO;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use RuntimeException;
 
 final class IdentityRetentionService extends BaseService
 {
