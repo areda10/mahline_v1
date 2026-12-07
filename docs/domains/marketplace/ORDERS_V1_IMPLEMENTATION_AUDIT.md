@@ -197,3 +197,8 @@ Ces tests doivent être exécutés localement après pull.
 - CustomerOrderLifecycleNotification : notification customer après commit.
 
 Ne pas recopier ces calculs dans les contrôleurs ou d'autres services.
+
+
+## Addendum Orders / Delivery — 7 décembre 2026
+
+Les transitions shipped/delivered appellent OrderSafetyHoldManager::assertCanShip dans la transaction de livraison ; un hold actif bloque la transition et fait annuler la consommation de réservation. ReadyForShipmentSuborderQueryService exclut les sous-commandes avec hold actif lors de la réconciliation Delivery. Le test OrderDeliveryStatusUpdateServiceTest couvre le refus de transition.
