@@ -419,3 +419,14 @@ Constats : une facture est émise par sous-commande confirmée ; le numéro est 
 | docs/audits/NOTIFICATIONS_ALL_ROLES_AUDIT_2026-12-03.md | Lien vers cartographie courante | Matrice six rôles conservée sans dupliquer le routage métier |
 
 Le domaine Notifications ne contient qu'un contrôleur de centre ; les classes d'émission sont dans les domaines propriétaires et Identity. Aucun système de préférences, SMS, push ou purge de notifications n'est constaté. Aucune notification n'a été supprimée.
+
+
+### Lot 2 — Dashboard et Statistics : statut du code — 7 décembre 2026
+
+| Document | Action | Résultat |
+|---|---|---|
+| docs/domains/dashboard/DASHBOARD_V1_IMPLEMENTATION_AUDIT.md | Nouveau rapport basé sur contrôleurs, vues, rôles et tests | Tableaux Root, super_admin, cooperative_admin, user et customer cartographiés ; workspace carrier relié à Delivery |
+| app/Domains/Statistics/README.md | Addendum de concordance | Domaine Statistics sans PHP métier ; KPI futurs non livrés |
+| docs/audits/MAHLINE_SAAS_FUNCTIONAL_AUDIT_AND_ROADMAP_2026-12-07.md | Synchronisation du statut | Les compteurs des dashboards ne sont pas assimilés à un moteur analytique |
+
+Écart : la vue resources/views/backoffice/dashboard.blade.php existe mais BackOfficeDashboardController ne la rend pas ; candidate legacy à conserver jusqu'au scan des références. Le dashboard Root présente deux actions d'en-tête vers la même route filtrée super_admin ; redondance UI à examiner. Aucun code de dashboard ni donnée n'a été supprimé.
