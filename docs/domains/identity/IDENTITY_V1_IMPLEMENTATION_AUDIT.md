@@ -353,7 +353,7 @@ Les tests CustomerEmailChange présents couvrent les comportements cités. Le te
 | Jetons de réinitialisation | `password_reset_tokens` contient `expires_at`, `used_at` et un hash ; PasswordResetService invalide les anciens jetons, mais aucun nettoyage planifié des lignes expirées/consommées n'a été identifié. | Non identifiée. |
 | Vérification email customer | `customer_email_verifications` contient expiration, usage et révocation ; les flux invalident les demandes précédentes, mais aucune purge planifiée n'a été identifiée. | Non identifiée. |
 | Changement email customer | `customer_email_change_requests` contient expiration, usage et révocation ; les flux invalident les demandes précédentes, mais aucune purge planifiée n'a été identifiée. | Non identifiée. |
-| Invitations internes | Le service contrôle expiration, usage et révocation ; aucune commande de purge dédiée n'a été identifiée lors de cette passe. | Non identifiée. |
+| Invitations internes | `UserInvitationService` émet un token hashé de 32 bytes, valide 60 minutes, révoque les invitations précédentes et révoque le nouveau jeton si l'email échoue. La validation vérifie expiration, usage et révocation ; aucune commande de purge dédiée n'a été identifiée. | Non identifiée. |
 
 ### Contraintes techniques à respecter
 
@@ -388,4 +388,4 @@ La durée des API tokens est déjà fixée à 90 jours après expiration et ne d
 
 ### Conclusion de cette passe
 
-La purge des API tokens expirés est implémentée et planifiée. Les autres catégories sont conservées sans purge automatique identifiée. Il s'agit d'un écart de gouvernance/rétention, pas d'une preuve que les données sont supprimées prématurément. Aucune donnée utilisateur ou historique n'a été supprimé pendant cet audit.
+La purge des API tokens expirés est implémentée et planifiée (commande testée et présence au scheduler couvertes par `PruneExpiredApiTokensCommandTest`). Les invitations internes sont à durée de validité 60 minutes et les échecs de livraison révoquent le lien ; aucune purge de leurs anciennes lignes n'est planifiée. Les autres catégories sont conservées sans purge automatique identifiée. Il s'agit d'un écart de gouvernance/rétention, pas d'une preuve que les données sont supprimées prématurément. Aucune donnée utilisateur ou historique n'a été supprimé pendant cet audit.
