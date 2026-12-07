@@ -3,10 +3,10 @@
 - **Branche de travail :** `feature/Marketplace`
 - **Référence métier :** `INVENTORY_V1_DECISIONS_2026-11-21.md`
 - **Conception :** `INVENTORY_V1_TECHNICAL_DESIGN.md`
-- **Dernière mise à jour :** 7 décembre 2026 (registre canonique en pièces, idempotence, concurrence et tests Inventory/Orders/Sales confirmés)
+- **Dernière mise à jour :** 7 décembre 2026 (registre canonique en pièces, idempotence, concurrence et suite complète validée localement)
 - **Statut global :** socle et intégrations principales présents ; clôture V1 conditionnée aux contrôles transversaux et à la recette.
 
-> Les décisions métier consolidées prévalent sur le cadrage initial de `INVENTORY_V1_SPECIFICATION.md`. La présence de code ne vaut pas validation : tests MySQL, suite complète et Pint doivent être exécutés et verts.
+> Les décisions métier consolidées prévalent sur le cadrage initial de `INVENTORY_V1_SPECIFICATION.md`. La présence de code ne vaut pas validation : les résultats d'exécution sont consignés séparément et restent limités à l'environnement indiqué.
 
 ## Fonctionnalités dont le code est présent
 
@@ -39,7 +39,7 @@ Les routes JSON/PDF sont complétées par l'espace Blade `backoffice.inventory.i
 ## Points à terminer avant clôture
 
 1. Exécuter les migrations sur MySQL 8 et corriger tout écart réel entre schéma et code.
-2. Obtenir les résultats verts des tests ciblés Inventory, tests Orders, suite complète et Pint.
+2. Exécuter `vendor/bin/pint --test` et conserver son résultat ; les tests ciblés et la suite complète sont désormais rapportés verts localement.
 3. Ajouter/compléter les tests de concurrence, idempotence, rollback et autorisations, notamment sur la quarantaine et les alertes.
 4. Vérifier que la création d'un signalement urgent ne peut viser qu'une sous-commande de la même coopérative et que le hold reste actif jusqu'à une décision humaine.
 5. Vérifier par tests MySQL que `OrderSafetyHoldManager::assertCanShip` est bien appelé dans la même transaction que la transition de mission Delivery ; ne pas considérer le contrat seul comme preuve du scénario de concurrence complet.
@@ -82,8 +82,8 @@ Inventory est raccordé au cycle Orders : réservation atomique à la confirmati
 - Migration `2026_12_06_000001_normalize_inventory_unit_codes_to_pieces` exécutée localement ; stocks, mouvements et lignes de réservation normalisés à `u`, anciens codes préservés dans `legacy_unit_code`.
 - Précontrôle : 32 colonnes quantitatives, aucune quantité fractionnaire détectée. Aucune quantité historique n'a été convertie.
 - Les services de réservation et de disponibilité exigent le registre canonique `u` ; les unités commerciales sont conservées dans les données produit/commande.
-- Tests confirmés verts par l'utilisateur : `InventoryStockServiceTest.php`, `InventoryStockConcurrencyTest.php`, `tests/Feature/Domains/Inventory`, `tests/Feature/Domains/Orders` et `tests/Feature/Domains/Sales`.
+- Tests confirmés verts par l'utilisateur : `InventoryStockServiceTest.php`, `InventoryStockConcurrencyTest.php`, `tests/Feature/Domains/Inventory`, `tests/Feature/Domains/Orders`, `tests/Feature/Domains/Sales`, `BackOfficeDashboardControllerTest.php`, `UserProfileControllerTest.php` et la suite complète `php artisan test` (confirmation du 7 décembre 2026).
 - Concurrence couverte : réceptions concurrentes distinctes, même clé d'idempotence, réception et ajustement simultanés. Double initialisation simultanée reste un scénario à ajouter si inclus dans les garanties certifiées.
-- Restent ouverts : suite complète, Pint, migration sur base vierge et rollback, recette navigateur, et vérification du branchement Delivery du safety hold dans la même transaction que l'expédition.
+- Restent ouverts : Pint, migration sur base MySQL vierge et rollback, recette navigateur, et vérification du branchement Delivery du safety hold dans la même transaction que l'expédition.
 
 Les résultats de tests ci-dessus sont rapportés par l'utilisateur depuis son environnement local ; ils n'ont pas été exécutés par l'assistant dans Laragon.
