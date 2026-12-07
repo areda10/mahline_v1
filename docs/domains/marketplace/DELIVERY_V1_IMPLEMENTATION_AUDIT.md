@@ -49,7 +49,7 @@ Le transporteur reçoit donc automatiquement toutes les missions éligibles ; V1
 
 DeliveryMissionService :
 - markPicked : vérifie que le transporteur connecté est bien l'affectataire ; consomme la réservation Inventory via InventoryReservationManager ; passe la mission picking ; met la sous-commande Orders à shipped et écrit l'événement de suivi ;
-- markDelivered : exige l'état picking et un montant collecté exactement égal au COD attendu ; stocke le montant et la date, écrit l'événement, marque la sous-commande Orders delivered ; le contrôleur émet le fait DeliveryCodCollected après la transaction ;
+- markDelivered : exige l'état picking et un montant collecté exactement égal au COD attendu ; stocke le montant et la date, écrit l'événement, marque la sous-commande Orders delivered ; le service publie le fait DeliveryCodCollected via DB::afterCommit ;
 - markDeliveredByRoot : Root peut confirmer la livraison après confirmation téléphonique du transporteur, motif obligatoire, montant COD exact ; le service publie DeliveryCodCollected après commit.
 
 Le replay d'une livraison déjà enregistrée est idempotent uniquement si le montant est strictement identique au montant attendu et au montant collecté enregistré. Un écart est refusé.
@@ -220,3 +220,8 @@ InitialFlatRateDeliveryQuoteProvider crée un devis par coopérative distincte, 
 - Le formulaire Root du carrier exige un mot de passe temporaire remis hors bande ; contrairement à l'activation Root des utilisateurs, aucun reset-link automatique n'est envoyé par ce flux.
 - Les 4 tests dédiés ne couvrent pas un véritable prestataire externe. Vérifier le scheduler, notifications, comptes carrier, MySQL et parcours réel.
 - Ce rapport est la référence technique Delivery. DELIVERY_V1_SPECIFICATION.md conserve les décisions fonctionnelles ; le document transversal d'invoicing/COD conserve uniquement le parcours métier. Les anciennes règles multi-transporteurs y sont historiques et remplacées pour V1 par le carrier global unique.
+
+
+## Correctif de publication COD Root — 7 décembre 2026
+
+Le parcours Root appelle DeliveryMissionService::markDeliveredByRoot, qui publie déjà DeliveryCodCollected via DB::afterCommit. Le contrôleur Orders ne republie plus cet événement après le retour du service. Une confirmation Root normale produit donc une seule publication COD ; le rejeu volontaire d'une mission déjà livrée conserve la republication idempotente du service pour permettre à Finance de reprendre un traitement échoué. Le test DeliveryRootCodEventTest vérifie exactement une publication sur le parcours HTTP Root.
