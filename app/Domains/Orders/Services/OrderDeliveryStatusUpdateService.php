@@ -6,6 +6,7 @@ namespace App\Domains\Orders\Services;
 
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
+use App\Shared\Contracts\OrderSafetyHoldManager;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
@@ -16,7 +17,10 @@ use Illuminate\Validation\ValidationException;
 
 final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdater
 {
-    public function __construct(private readonly OrderStatusAggregationService $aggregation) {}
+    public function __construct(
+        private readonly OrderStatusAggregationService $aggregation,
+        private readonly OrderSafetyHoldManager $safetyHolds,
+    ) {}
 
     public function markShipped(string $cooperativeOrderId, string $actorUserId): void
     {
@@ -34,6 +38,7 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
 
         DB::transaction(function () use ($cooperativeOrderId, $root, $reason): void {
             $locked = CooperativeOrder::query()->whereKey($cooperativeOrderId)->lockForUpdate()->firstOrFail();
+            $this->safetyHolds->assertCanShip((string) $locked->getKey());
             $from = $locked->status;
             if (! in_array($from, [CooperativeOrderStatus::READY_FOR_SHIPMENT, CooperativeOrderStatus::SHIPPED], true)) {
                 throw ValidationException::withMessages(['mission' => ['La sous-commande doit être prête à l’envoi ou prise en charge pour être déclarée livrée.']]);
@@ -79,6 +84,7 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
             $actor = User::query()->whereKey($actorUserId)->firstOrFail();
             abort_unless($actor->hasRole('delivery_carrier'), 403);
             $locked = CooperativeOrder::query()->whereKey($cooperativeOrderId)->lockForUpdate()->firstOrFail();
+            $this->safetyHolds->assertCanShip((string) $locked->getKey());
 
             if ($locked->status !== $from) {
                 throw ValidationException::withMessages([
