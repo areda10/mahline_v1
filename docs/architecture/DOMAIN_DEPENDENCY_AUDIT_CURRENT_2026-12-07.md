@@ -245,3 +245,8 @@ Orders émet CooperativeOrderReadyForShipment ; Delivery crée/réconcilie une m
 ## Addendum Finance — événements et propriété — 7 décembre 2026
 
 Orders publie CooperativeOrderConfirmedForInvoicing et CooperativeOrderDecisionRecorded ; Delivery publie DeliveryCodCollected ; Orders publie CooperativeOrderCancelled. Finance possède la numérotation annuelle par coopérative, factures/lignes immuables, reçus COD partiels/finals et allocations. Finance consomme des snapshots Orders/Delivery et ne modifie pas les commandes ni les missions. Le listener d'émission de facture fait aussi l'envoi email/notification ; un listener d'émission séparé semble non enregistré.
+
+
+## Addendum Audit — intégrité et consommateurs — 7 décembre 2026
+
+Les domaines métier appellent AuditWriter ; AuditService filtre les secrets, AuditEventRepository sérialise la chaîne SHA-256 et AuditEvent est append-only. CorrelationIdMiddleware est ajouté aux groupes web/API. Une commande planifiée `media:verify-audit` vérifie la chaîne globale quotidiennement à 03:00 et logue l'échec sans alerte externe. L'accès API reste Root-only.
