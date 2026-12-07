@@ -227,7 +227,7 @@ L'audit a trouvé que Root UserManagementController affichait `delivery_carrier`
 
 1. Tester les migrations/rollback Identity sur MySQL réel, les contraintes des appareils/sessions, password history et la concurrence invitations/reset.
 2. Tester la remise de mot de passe transporteur hors bande et imposer le changement au premier login.
-3. Revoir la rétention des LoginHistory, AuthenticationSession, KnownDevice, invitations, reset tokens et security events.
+3. La rétention Identity est détaillée dans la section 14 : seule la purge des API tokens expirés est actuellement planifiée ; les autres historiques et jetons temporaires nécessitent une décision de conservation et une implémentation dédiée.
 4. Invalider le token de reset si l'envoi du mail échoue, puis couvrir ce cas par un test de régression.
 5. Recetter les parcours e-mail/reset sur le transport Mail de production et vérifier les liens localisés.
 
@@ -338,3 +338,54 @@ Les tests CustomerEmailChange présents couvrent les comportements cités. Le te
 - [x] Préserver la locale dans les redirections Customer après demande et après réinitialisation.
 - [ ] Recetter le transport SMTP réel en environnement de préproduction/production et vérifier la réception effective.
 - [ ] Vérifier que `PASSWORD_RESET_URL` pointe vers le domaine HTTPS public et que les liens Customer/internal ouvrent les formulaires correspondants dans les trois locales.
+
+## 14. Audit rétention, purge et conservation — 7 décembre 2026
+
+### État observé dans le code de feature/Marketplace
+
+| Donnée | État et comportement vérifiés | Purge planifiée identifiée |
+|---|---|---|
+| API tokens Sanctum | `ApiTokenService::pruneExpiredTokens()` supprime les tokens dont `expires_at` remonte à au moins 90 jours. Un événement Audit est écrit avant suppression. La révocation seule ne raccourcit pas la conservation. | Oui, `identity:tokens:prune-expired`, chaque jour. |
+| Sessions Web | `AuthenticationSession` utilise SoftDeletes ; la révocation est conservée avec son motif et une entrée LoginHistory/Audit. Aucun service de purge des sessions révoquées/inactives n'a été identifié. | Non identifiée. |
+| Historique de connexion | `LoginHistory` est append-only dans le modèle. La migration MySQL installe des triggers empêchant UPDATE et DELETE. Aucune stratégie d'archivage/partitionnement ou rétention n'a été identifiée. | Non ; suppression directe bloquée par conception. |
+| Appareils connus | `KnownDevice` conserve état, hash de preuve, dates de confiance/révocation et liens vers sessions. La FK `authentication_sessions.known_device_id` utilise `restrictOnDelete`. Aucun nettoyage des appareils révoqués/inactifs n'a été identifié. | Non identifiée. |
+| Événements de sécurité | `SecurityEvent` conserve les événements et métadonnées assainies. Aucune politique de durée, archivage ou purge n'a été identifiée. | Non identifiée. |
+| Jetons de réinitialisation | `password_reset_tokens` contient `expires_at`, `used_at` et un hash ; PasswordResetService invalide les anciens jetons, mais aucun nettoyage planifié des lignes expirées/consommées n'a été identifié. | Non identifiée. |
+| Vérification email customer | `customer_email_verifications` contient expiration, usage et révocation ; les flux invalident les demandes précédentes, mais aucune purge planifiée n'a été identifiée. | Non identifiée. |
+| Changement email customer | `customer_email_change_requests` contient expiration, usage et révocation ; les flux invalident les demandes précédentes, mais aucune purge planifiée n'a été identifiée. | Non identifiée. |
+| Invitations internes | Le service contrôle expiration, usage et révocation ; aucune commande de purge dédiée n'a été identifiée lors de cette passe. | Non identifiée. |
+
+### Contraintes techniques à respecter
+
+- Ne pas appliquer un `DELETE` global aux sessions : les lignes sont liées à l'historique de connexion, aux appareils connus et à des événements d'audit.
+- La FK des sessions vers `known_devices` est restrictive. Un appareil ne peut pas être supprimé tant que des sessions le référencent.
+- L'historique LoginHistory est append-only à trois niveaux : modèle Eloquent, trigger MySQL de protection UPDATE/DELETE et intention de conservation documentée. Une purge SQL naïve échouerait sur MySQL et violerait le contrat actuel.
+- Les SecurityEvent et AuditEvent ne sont pas interchangeables. Une règle de purge de l'un ne doit pas supprimer l'autre.
+- Les jetons temporaires expirés/consommés peuvent être candidats à une purge ciblée, mais la durée de conservation, la traçabilité et les dépendances doivent être définies avant l'implémentation.
+- Le scheduler actuel planifie la purge API tokens quotidiennement et la promotion des appareils pending chaque minute. La promotion pending n'est pas une purge.
+
+### Décisions métier encore nécessaires
+
+Avant de coder la rétention, définir et faire valider les durées distinctes pour :
+1. sessions révoquées et sessions soft-deleted ;
+2. login histories (y compris les tentatives échouées liées à une adresse email inconnue) ;
+3. appareils non trusted/révoqués ;
+4. security events ;
+5. reset tokens consommés/expirés ;
+6. email verification et email change requests consommés/expirés ;
+7. invitations révoquées/consommées/expirées.
+
+La durée des API tokens est déjà fixée à 90 jours après expiration et ne doit pas être modifiée implicitement par cette décision.
+
+### Ordre d'implémentation recommandé
+
+1. Décider les durées de conservation et les obligations d'archivage/export.
+2. Définir les frontières transactionnelles et l'ordre de suppression des données dépendantes.
+3. Créer des services de purge par responsabilité Identity, avec traitement par lots, idempotence, verrouillage et métriques de lignes supprimées.
+4. Pour LoginHistory, décider explicitement si la conservation append-only est permanente ou si une archive froide/partitionnée est autorisée ; ne pas retirer les triggers sans décision et tests MySQL dédiés.
+5. Ajouter des tests de non-suppression avant échéance, de suppression après échéance, de sécurité FK et d'absence de suppression des événements Audit.
+6. Planifier les commandes uniquement après validation de ces tests et vérifier le scheduler en production.
+
+### Conclusion de cette passe
+
+La purge des API tokens expirés est implémentée et planifiée. Les autres catégories sont conservées sans purge automatique identifiée. Il s'agit d'un écart de gouvernance/rétention, pas d'une preuve que les données sont supprimées prématurément. Aucune donnée utilisateur ou historique n'a été supprimé pendant cet audit.
