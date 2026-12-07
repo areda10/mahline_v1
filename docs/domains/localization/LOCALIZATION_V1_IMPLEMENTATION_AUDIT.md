@@ -256,7 +256,7 @@ PersonalAddressControllerTest couvre le cas d'une adresse existante non principa
 
 ### Vérifications locales à exécuter
 
-- php artisan test tests/Feature/Domains/Localization/AddressPolicyTest.php
+- php artisan test tests/Framework/Domains/Localization/Policies/AddressPolicyTest.php
 - php artisan test tests/Feature/Domains/Identity/Users/PersonalAddressControllerTest.php
 - php artisan test tests/Feature/Domains/Cooperatives
 - php artisan test tests/Feature/Domains/Identity/Users
