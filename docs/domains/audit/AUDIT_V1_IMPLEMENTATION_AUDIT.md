@@ -146,3 +146,10 @@ Les appels Identity vérifiés écrivent notamment :
 Les appels `AuditWriter` ont lieu dans les transactions métier pour les changements d'e-mail, le reset et les révocations, afin que mutation, invalidation des credentials et trace Audit restent atomiques. Les notifications Mail sont envoyées après la confirmation du changement d'adresse ; leur échec ne supprime pas l'événement Audit déjà commité.
 
 Le filtrage Audit des secrets s'applique récursivement aux clés sensibles des valeurs avant/après et métadonnées. Les domaines doivent néanmoins ne pas transmettre de données personnelles inutiles : la sanitation n'est pas une autorisation à journaliser tout payload.
+
+
+## Addendum — sanitation des clés token_hash — 7 décembre 2026
+
+La revue des clés imbriquées a relevé que les clés composées telles que api_token_hash étaient filtrées par le suffixe _token_hash, mais que la clé nue token_hash n'était pas couverte. AuditService inclut maintenant explicitement token_hash dans SENSITIVE_KEYS. Le test AuditServiceTest ajoute cette clé au scénario de sanitation récursive et vérifie qu'elle n'est pas persistée.
+
+La sanitation reste une défense en profondeur : les domaines ne doivent jamais transmettre les valeurs de secrets ou les hashes de credentials dans leurs DTO Audit.
