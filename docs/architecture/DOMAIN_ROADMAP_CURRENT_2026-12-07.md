@@ -18,7 +18,7 @@
 | Products | 16 | 27 | Produits simples/variants, unités, prix, références, checkout ; unité de contenu modifiable après stock sans conversion | Exécuter tests changement unit_id/reference_value ; QA storefront/stock |
 | Media | 25 | 12 | Fichiers polymorphiques, streaming public/privé, dérivés GD, incidents Root, rétention/purge | QA VPS/disques, scheduler, GD/EXIF, reprise purge, workflow assignation incident absent, antivirus et vidéo V2 |
 | Inventory | 78 | 15 | Stocks en pièces, disponibilité centralisée availablePieces(), mouvements, réservations, quarantaine, comptages, seuils, outbox | MySQL vierge/rollback, concurrence PCNTL, QA UI/Delivery |
-| Sales | 15 | 5 | Paniers, fusion, version optimiste, snapshots, idempotence checkout | Recette guest/direct, conflits et retries |
+| Sales | 15 | 5 | Paniers invité/customer/direct, fusion, version optimiste, snapshots, acceptation des changements, checkout idempotent | QA parcours client, retries concurrence MySQL, politique de purge paniers/tentatives absente |
 | Orders | 54 | 5 | Commandes/sous-commandes, statuts, confirmation, holds, escalades | QA des délais et transactions Inventory/Delivery/Finance |
 | Delivery | 17 | 3 | Transporteur global, missions, prise en charge, livraison COD | Recette terrain, réconciliation et panne événement |
 | Finance | 22 | 2 | Factures, PDF, reçus COD partiels/finals, dispatches | Reprise email/notification, scénarios COD et QA accès |
@@ -173,3 +173,8 @@ Media possède 25 fichiers PHP et 12 tests dédiés. Routes publiques/privées, 
 ### Addendum Inventory/Products — unité — 7 décembre 2026
 
 L'unité commerciale de contenu est modifiable après stock sans conversion ; le registre physique demeure en pièces `u`. La valeur de référence reste verrouillée. Le contrat StockUnitChangeGuard ne doit plus être décrit comme un verrouillage de unit_id.
+
+
+### Addendum Sales — 7 décembre 2026
+
+Sales est couvert par 15 fichiers PHP, 5 tests Feature et 5 migrations. Les parcours panier invité/customer/direct, snapshots, acceptation hausse prix/changement commercial, baisse de prix automatique, preview disponibilité, exclusions par coopérative et confirmation idempotente sont présents. Aucun job de purge des paniers/tentatives n'a été identifié.
