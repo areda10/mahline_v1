@@ -1,7 +1,7 @@
 # MAHLINE V7.0 — feuille de route actuelle des domaines
 
 - Branche : `feature/Marketplace`
-- Snapshot du code avant cette consolidation documentaire : `3423b7dc0e82e7716cf066309838a0da2b79825a`
+- Dernier commit de code avant les mises à jour documentaires finales : `03669cb3ebb4029210bb0731a37ae80cc8f77302`
 - Date : 7 décembre 2026
 - Arbre Git : **1 677 entrées**, **170 fichiers Markdown**
 - Portée : inventaire des fichiers PHP et tests dédiés par domaine. Les rapports propriétaires contiennent les détails ; ce document est l'index unique des statuts.
