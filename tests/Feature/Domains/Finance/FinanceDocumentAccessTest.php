@@ -80,6 +80,44 @@ final class FinanceDocumentAccessTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_root_can_download_invoices_from_any_cooperative(): void
+    {
+        $root = $this->userWithRole('super_admin_root');
+        $cooperativeA = Cooperative::factory()->active()->create();
+        $cooperativeB = Cooperative::factory()->active()->create();
+        $invoiceA = $this->invoiceFor($this->userWithRole('customer'), $cooperativeA);
+        $invoiceB = $this->invoiceFor($this->userWithRole('customer'), $cooperativeB);
+
+        $this->actingAs($root)
+            ->get(route('backoffice.finance.invoices.pdf', $invoiceA))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $this->actingAs($root)
+            ->get(route('backoffice.finance.invoices.pdf', $invoiceB))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+    }
+
+    public function test_super_admin_can_download_only_invoices_from_assigned_cooperatives(): void
+    {
+        $superAdmin = $this->userWithRole('super_admin');
+        $assignedCooperative = Cooperative::factory()->active()->create();
+        $unassignedCooperative = Cooperative::factory()->active()->create();
+        $superAdmin->cooperatives()->attach($assignedCooperative->getKey());
+        $assignedInvoice = $this->invoiceFor($this->userWithRole('customer'), $assignedCooperative);
+        $unassignedInvoice = $this->invoiceFor($this->userWithRole('customer'), $unassignedCooperative);
+
+        $this->actingAs($superAdmin)
+            ->get(route('backoffice.finance.invoices.pdf', $assignedInvoice))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $this->actingAs($superAdmin)
+            ->get(route('backoffice.finance.invoices.pdf', $unassignedInvoice))
+            ->assertNotFound();
+    }
+
     public function test_customer_cannot_download_an_invoice_through_backoffice_route(): void
     {
         $customer = $this->userWithRole('customer');
