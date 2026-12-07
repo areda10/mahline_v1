@@ -27,18 +27,20 @@ final class EmailIssuedInvoiceToCustomer
             ->first();
 
         if ($customer !== null) {
-            $notificationDispatchId = (string) Str::ulid();
-            $notificationInserted = DB::table('finance_invoice_notification_dispatches')->insertOrIgnore([
-                'id' => $notificationDispatchId,
-                'invoice_id' => $invoice->getKey(),
-                'dispatched_at' => now(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            DB::transaction(function () use ($customer, $invoice): void {
+                $notificationInserted = DB::table('finance_invoice_notification_dispatches')->insertOrIgnore([
+                    'id' => (string) Str::ulid(),
+                    'invoice_id' => $invoice->getKey(),
+                    'dispatched_at' => now(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
 
-            if ($notificationInserted === 1) {
-                $customer->notify(new InvoiceIssuedNotification($invoice));
-            }
+                if ($notificationInserted === 1) {
+                    // Database notification and idempotency marker commit atomically.
+                    $customer->notify(new InvoiceIssuedNotification($invoice));
+                }
+            });
         }
 
         $email = $event->snapshot['customer_email'] ?? null;
