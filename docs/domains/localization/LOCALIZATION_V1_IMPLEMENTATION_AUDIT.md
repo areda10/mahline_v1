@@ -85,7 +85,7 @@ L'adresse de livraison est donc sélectionnée depuis le carnet du client et tra
 
 ## 9. Tests présents
 
-L'arbre contient 19 fichiers de tests dont le nom/chemin mentionne Localization ou Address, notamment :
+L'arbre contient 13 fichiers de tests dont le chemin mentionne Localization ou Address, notamment :
 - tests Framework des modèles Address/Country ;
 - factories ;
 - AddressPolicy ;
@@ -161,7 +161,7 @@ Country est un référentiel Eloquent avec code ISO2/ISO3, nom, nom natif, indic
 - Localization fournit CooperativeAddressManager et UserAddressLifecycleManager via AddressService ; Identity fournit UserAddressOwnerGateway ; Cooperatives fournit CooperativeAddressOwnerGateway.
 - Localization fournit CheckoutAddressReader et CustomerCheckoutAddressListReader via CheckoutAddressSnapshotService ; Sales consomme le snapshot.
 - Audit reçoit les événements de création, modification, changement principal, suppression, restauration et suppression/restauration du propriétaire.
-- Le dépôt contient 16 fichiers PHP Localization et 10 fichiers de tests dédiés. Les tests couvrent modèles, relations, policy, factories, gateways, services et contraintes d'intégrité. Les tests MySQL (triggers, colonnes générées, index) doivent être exécutés sur MySQL réel ; SQLite ne prouve pas leur fonctionnement.
+- Le dépôt contient 16 fichiers PHP sous app/Domains/Localization et 10 fichiers de tests dans le sous-arbre tests/.../Domains/Localization. En incluant les tests transversaux Identity/PersonalAddress, Cooperative/Address et Database/Migrations/Addresses, 13 fichiers de tests couvrent le domaine. Les tests couvrent modèles, relations, policy, factories, gateways, services et contraintes d'intégrité. Les tests MySQL (triggers, colonnes générées, index) doivent être exécutés sur MySQL réel ; SQLite ne prouve pas leur fonctionnement.
 
 ## 13. Points ouverts
 
@@ -173,3 +173,24 @@ Country est un référentiel Eloquent avec code ISO2/ISO3, nom, nom natif, indic
 6. Vérifier les adresses de transporteur et d'autres acteurs si de nouveaux types d'owner sont envisagés ; le schéma actuel n'accepte que User ou Cooperative.
 7. L'internationalisation fr/ar/en/RTL reste un audit séparé ; ce domaine ne contient pas un moteur de localisation complet.
 
+
+
+## Addendum d'audit et de consolidation — 7 décembre 2026
+
+### Vérifications supplémentaires du code
+
+- AddressService expose 15 méthodes publiques pour les adresses personnelles et coopératives ; toutes les écritures sont transactionnelles et verrouillent la ligne propriétaire via le gateway de son domaine. Les méthodes de restauration réutilisent les lots owner_deletion_batch_id et recalculent les limites avant restauration.
+- Quotas confirmés dans le code : customer 5 adresses actives ; tout autre User 1 ; coopérative 1. Une adresse utilisateur est principale lorsqu'elle est la première ; l'adresse coopérative est unique et principale.
+- Les champs acceptés par AddressService sont une allowlist stricte (number, street, floor, postal_code, city, region, latitude, longitude). Les IDs propriétaire/pays ne sont jamais acceptés depuis le tableau d'attributs. Street et city sont obligatoires ; latitude/longitude sont bornées ; région est restreinte aux 12 valeurs MoroccanRegion.
+- AddressPolicy autorise l'auto-édition de l'adresse pour les rôles Root, super_admin, cooperative_admin, user et customer. Cette règle est distincte du self-service du profil utilisateur : le Root peut gérer sa propre adresse via son écran dédié, même si le profil général Root n'expose pas la même capacité.
+- Le contrôleur PersonalAddressController appartient techniquement à Identity et utilise UserAddressLifecycleManager. Le CRUD d'adresses n'est pas un contrôleur Localization autonome.
+- SalesCheckoutService demande CheckoutAddressReader::snapshotForCustomer ; OrderCheckoutService transmet la copie dans delivery_address_snapshot. Les commandes conservent donc l'adresse choisie au checkout, et non une relation vivante vers le carnet.
+- Les triggers et colonnes générées sont spécifiques MySQL. La migration 2026_11_17_000001 est irréversible ; la migration 2026_10_04_224228 installe aussi les triggers et index. Les tests SQLite ne certifient pas les contraintes MySQL réelles.
+
+### Dédoublonnage documentaire
+
+- Référence fonctionnelle unique du carnet et des quotas : docs/domains/localization/ADDRESS_BOOK_V1.md.
+- Référence d'implémentation unique : le présent fichier.
+- LOCALIZATION_IMPLEMENTATION_AUDIT_2026-12-04.md et LOCALIZATION_INTERNATIONALIZATION_AUDIT_2026-12-04.md sont conservés comme instantanés historiques, non normatifs.
+- LOCALIZATION_IMPLEMENTATION_ROADMAP.md reste la feuille de route i18n ; ne pas recopier ses listes de langues, RTL ou devise ici.
+- Aucun document historique n'est supprimé : les décisions et constats datés restent utiles pour retracer les changements.
