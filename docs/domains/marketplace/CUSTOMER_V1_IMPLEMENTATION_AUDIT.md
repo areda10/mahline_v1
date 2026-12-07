@@ -239,3 +239,8 @@ Le tableau de la section 7.2 contenait encore un constat antérieur indiquant qu
 | Préférences de notifications | V2, hors périmètre V1 |
 
 Les lignes historiques de la section 7.2 doivent être lues avec cette correction : la facture PDF est maintenant livrée ; le PDF des reçus et les fonctions de paiement en ligne ne le sont pas. Les tests ciblés, la suite complète et Pint doivent être exécutés localement après les derniers commits.
+
+
+## Index public et storefront — 7 décembre 2026
+
+Le site institutionnel, les routes publiques localisées, le formulaire contact anti-spam, les filtres boutique et la séparation public/Customer sont détaillés dans `docs/audits/PUBLIC_STOREFRONT_V1_IMPLEMENTATION_AUDIT_2026-12-07.md`. Le présent rapport conserve les règles du parcours Customer connecté, profil, commandes, factures et notifications.
