@@ -147,3 +147,8 @@ Aucune donnée de dashboard ni donnée métier n'a été supprimée.
 - Les deux boutons Root redondants vers le même filtre super_admin ont été consolidés en une seule action ; ne pas réintroduire un second raccourci identique.
 - Statistics ne possède aucun PHP, test, provider ni read model. Les métriques actuelles sont des requêtes synchrones dans les contrôleurs ; les KPI historiques, graphiques, exports et projections sont à développer.
 
+
+
+## Addendum de liaison Statistics — 7 décembre 2026
+
+Les agrégations décrites dans ce rapport restent des lectures synchrones des contrôleurs Dashboard/Identity. Elles ne sont pas des projections historiques du domaine Statistics. Le rapport propriétaire Statistics confirme l'absence de code, de routes, de provider, de migrations et de tests dédiés ; aucun transfert de responsabilité n'est effectué dans ce lot.
