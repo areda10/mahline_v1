@@ -221,3 +221,10 @@ Les modifications restent documentaires. Aucun fichier de code, aucune migration
 ### Rectification importante — valeurs de référence — 7 décembre 2026
 
 Une formulation erronée publiée lors de la passe précédente autorisait des valeurs décimales pour g et ml. Elle est annulée. Le code actuel app/Domains/Products/Services/ProductReferenceValue.php exige un entier strictement positif pour les cinq unités (kg, g, L, ml, u). Les documents Products, Inventory et les audits doivent tous refléter cette règle. Le type SQL DECIMAL est un choix de persistance historique et n'autorise aucune fraction métier.\n\n### Rectification de la règle Products — valeurs de référence\n\nToutes les valeurs de référence sont des entiers strictement positifs pour kg, g, L, ml et u. Les mentions précédentes autorisant les décimales pour g et ml sont annulées. Le code ProductReferenceValue::normalize() rejette les décimales. Le type SQL DECIMAL est conservé pour compatibilité et ne change pas la validation métier.\n
+
+### Lot 4 — rectification Identity et valeurs de référence — 7 décembre 2026
+
+- Correction de la règle Products : toutes les valeurs de référence sont des entiers strictement positifs pour kg, g, L, ml et u. Les précédents addenda qui autorisaient des décimales pour g/ml ont été annulés après vérification du service ProductReferenceValue::normalize().
+- Documents alignés : PRODUCT_REFERENCE_VALUES_V1.md, INVENTORY_V1_SPECIFICATION.md, INVENTORY_V1_DECISIONS_2026-11-21.md, PRODUCT_STOCK_PIECE_UNIT_AUDIT_2026-12-06.md, INVENTORY_V1_IMPLEMENTATION_TRACKER.md, INVENTORY_V1_TECHNICAL_DESIGN.md, app/Domains/Inventory/README.md, FONCTIONNALITES_V1.md et IMPLEMENTATION_STATUS_2026-12-02.md.
+- ID-I-006-USER_STATUS_SPECIFICATION.md : addendum ajouté pour signaler que l'Enum UserStatus courant ne contient pas blocked, inclut pending et archived, et que plusieurs sessions Web actives sont autorisées.
+- La revue des standards Identity se poursuit ; les documents gelés ne sont pas réécrits, mais reçoivent des addenda lorsqu'un écart avec le code est confirmé.
