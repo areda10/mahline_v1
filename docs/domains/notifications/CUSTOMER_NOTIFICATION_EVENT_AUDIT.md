@@ -1,4 +1,4 @@
-# ARCHIVE — # MAHLINE V1 — Audit et implémentation des notifications Customer
+# ARCHIVE — Audit et implémentation des notifications Customer
 
 > Audit historique du 26 novembre 2026. Les affirmations Delivery et Finance « non implémenté » sont obsolètes depuis l'intégration des missions, du COD et des reçus. Ne pas utiliser ce document comme état courant ; consulter `NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md` pour la matrice actuelle et les audits Delivery/Finance pour leurs producteurs.
 
@@ -101,3 +101,8 @@ Le présent document reste la référence historique du lot Customer du 26 novem
 ## Addendum de mise à jour — 7 décembre 2026
 
 La section Delivery ci-dessus est historique et obsolète : le domaine Delivery possède désormais DeliveryMission, affectation automatique au transporteur global, notifications de mission, prise en charge, livraison et fait DeliveryCodCollected. Les notifications order.shipped et order.delivered sont émises après les transitions réelles. Finance émet également les notifications facture et reçus COD. Voir docs/domains/notifications/NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md et docs/domains/marketplace/DELIVERY_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Statut documentaire — 7 décembre 2026
+
+Ce fichier est un instantané historique du 26 novembre. Les sections Delivery/Finance qui indiquent absence de missions, expédition ou reçus sont dépassées et ne doivent pas être utilisées pour décrire l'état courant. La référence transversale actuelle est NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md ; les producteurs sont détaillés dans les audits Orders, Delivery, Finance et Identity.
