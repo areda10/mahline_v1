@@ -268,3 +268,8 @@ La branche active de développement et de stabilisation reste `feature/Marketpla
 ## Cartographie actuelle des domaines
 
 La feuille de route de référence est désormais [DOMAIN_ROADMAP_CURRENT_2026-12-07.md](docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md) et la cartographie des liaisons [DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md](docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md). Les anciens documents volumineux `DOMAIN_ROADMAP.md` et `DOMAIN_DEPENDENCY_AUDIT.md` sont conservés comme archives datées.
+
+
+## Déduplication documentaire
+
+La carte des références canoniques et des documents historiques est [MAHLINE_DOCUMENTATION_DEDUPLICATION_MAP_2026-12-07.md](docs/audits/MAHLINE_DOCUMENTATION_DEDUPLICATION_MAP_2026-12-07.md). Utiliser cette carte pour éviter de recopier les règles métier dans plusieurs spécifications.
