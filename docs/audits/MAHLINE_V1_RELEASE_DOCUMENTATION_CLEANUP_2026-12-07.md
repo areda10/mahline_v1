@@ -580,7 +580,7 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Correctif Safety : mêmes effets, plus libération réservation et agrégation parent canonique ; événement Finance et notification customer manquants ajoutés.
 - Customer cancellation refactoré vers les deux services communs.
 - Deux tests Feature ajoutés : RootOrderStatusOverrideServiceTest et extension OrderSafetyHoldServiceTest.
-- Orders compte 7 fichiers de tests dédiés ; tests locaux non exécutés.
+- Orders compte 7 fichiers de tests dédiés et 56 fichiers PHP au dernier relevé ; tests locaux non exécutés.
 
 
 ### Lot 8 — Catalog — 7 décembre 2026
