@@ -141,3 +141,8 @@ La transition Root directe vers `SHIPPED`, les retours (`RETURNED`) et rembourse
 ## Addendum de concordance avec le code — 7 décembre 2026
 
 La cartographie actuelle est publiée dans docs/domains/marketplace/ORDERS_V1_IMPLEMENTATION_AUDIT.md. Précisions : l'annulation par le client est permise uniquement tant que la sous-commande est awaiting_cooperative ; après décision coopérative, le workflow client V1 refuse l'annulation. OrderChangeProposal existe comme modèle/enums mais aucun service, contrôleur ou parcours client complet n'est livré dans le domaine courant. Le statut RETURNED existe sans constituer à lui seul un workflow de retour. Les remplacements, retours et remboursements restent V2 jusqu'à implémentation complète.
+
+
+## Addendum lifecycle — agrégation canonique
+
+L'annulation de sécurité réutilise désormais OrderStatusAggregationService ; le deuxième calcul partiel de statut parent a été supprimé. Le service d'agrégation accepte un acteur null pour les transitions système et écrit actor_role=system. Voir le test OrderSafetyHoldServiceTest.
