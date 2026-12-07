@@ -108,3 +108,8 @@ Ce complément couvre les producteurs et consommateurs réels de Orders, Deliver
 ## Addendum — validation de la suite — 7 décembre 2026
 
 L'utilisateur rapporte la suite complète `php artisan test` verte sur Laragon. Cet audit reste une photographie statique datée du 3 décembre : elle décrit les six espaces et les routes observées à cette date, mais ne certifie pas à elle seule que chaque événement, canal email, destinataire, lien profond et comportement d'idempotence a été rejoué manuellement. La recette navigateur et les vérifications de délivrabilité email restent distinctes.
+
+
+## Addendum de concordance — 7 décembre 2026
+
+Le centre des six rôles est toujours présent. Le détail actuel des routes, redirections, dispatchers et événements est centralisé dans docs/domains/notifications/NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md. Les tests couvrent l'isolation des notifications, les six rôles et les destinations historiques ; les canaux et déclencheurs métier restent distribués entre Orders, Delivery, Finance et Identity.
