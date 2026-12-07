@@ -71,3 +71,8 @@ La suite complète `php artisan test` est rapportée verte par l'utilisateur. Ce
 ## Addendum — alignement visibilité image / storefront — 7 décembre 2026
 
 L'audit a détecté une incohérence : ProductStorefrontController et ProductStorefrontTest autorisent un produit actif d'une coopérative active/approuvée sans catalogue actif, alors que MediaController refusait son image sans catalogue actif et ne vérifiait pas l'approbation Root de la coopérative. Le contrôleur Media a été corrigé : l'accès public aux images produit et aux médias coopératifs exige désormais le statut active ET marketplace_published_at non nul, sans dépendance à un catalogue. Des tests couvrent l'image sans catalogue, avec catalogue inactif/supprimé et le refus pour une coopérative non approuvée. Exécution locale en attente.
+
+
+## Synchronisation Media — 7 décembre 2026
+
+Le contrôle d'accès image publique est aligné sur le storefront : produit actif + coopérative active et approuvée, ou coopérative active et approuvée ; aucun catalogue actif requis. Les documents, profils et incidents restent privés/no-store. Les tâches purge, nettoyage orphelins et vérification Audit sont planifiées à 02:00, 02:30 et 03:00, mais le scheduler VPS doit être activé. Le validateur vidéo MP4/MOV/WebM n'est pas un flux upload/stream vidéo.
