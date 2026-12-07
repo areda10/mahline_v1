@@ -7,6 +7,7 @@ namespace App\Domains\Finance\Services;
 use App\Domains\Finance\Models\CodReceipt;
 use App\Domains\Finance\Models\CodReceiptAllocation;
 use App\Domains\Finance\Notifications\CodReceiptIssuedNotification;
+use App\Domains\Orders\Models\Order;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -76,6 +77,11 @@ final class CodReceiptIssuanceService
     /** @param array<string, mixed> $context */
     private function issueFinalIfCompleteWithinTransaction(array $context): ?CodReceipt
     {
+        // Serialize completion checks for this order. Concurrent deliveries may
+        // create their partial allocations simultaneously; the second finalizer
+        // must wait and then observe the first committed allocation.
+        Order::query()->whereKey($context['order_id'])->lockForUpdate()->firstOrFail();
+
         $allocationsQuery = CodReceiptAllocation::query()
             ->whereHas('receipt', static fn ($query) => $query
                 ->where('order_id', $context['order_id'])
