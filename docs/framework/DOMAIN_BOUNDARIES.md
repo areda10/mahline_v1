@@ -1188,3 +1188,29 @@ Finance possède les opérations et documents financiers, y compris factures, pa
 Les contrats doivent être explicites, idempotents, traçables et testés. Aucun domaine ne doit écrire directement dans les tables d'un autre domaine.
 
 **Statut :** frontières de responsabilité enregistrées pour le montage V1 ; spécifications détaillées et contrats techniques à auditer avant implémentation des flux.
+
+
+# 34. État observé du dépôt — 7 décembre 2026
+
+Cette section remplace, pour la description de l'implémentation actuelle, les formulations prospectives des sections antérieures. Les sections historiques restent conservées pour la traçabilité des décisions initiales.
+
+## 34.1 Domaines et dossiers réellement présents
+
+L'arbre `app/Domains` contient : `Audit`, `Catalog`, `Categories`, `Cooperatives`, `Dashboard`, `Delivery`, `Finance`, `Identity`, `Inventory`, `Localization`, `Media`, `Notifications`, `Orders`, `Products`, `Sales` et `Statistics`. Il existe aussi des composants transversaux dans `app/Core`, `app/Shared`, `app/Support`, `app/Http`, `app/Providers` et `app/Mail`. La présence d'un dossier n'implique pas que toutes ses fonctionnalités soient complètes.
+
+## 34.2 Providers observés
+
+`bootstrap/providers.php` enregistre actuellement les providers applicatifs suivants : AppServiceProvider, DatabaseMacroServiceProvider, Audit, Catalog, Categories, Cooperatives, Delivery, Finance, Identity, Identity Authorization, Identity PermissionGate, Inventory, Localization, Media, Orders, Products et Sales. Aucun provider dédié Dashboard, Notifications ou Statistics n'apparaît dans cette liste au HEAD audité. Il faut vérifier le chargement effectif de leurs composants par routes, listeners, providers Laravel ou enregistrement explicite avant toute conclusion de livraison.
+
+## 34.3 Corrections aux anciennes spécifications
+
+- Les sections 7 à 10 décrivent des noms d'entités et tables « attendus » qui ne correspondent pas toujours au code actuel ; elles ne doivent pas servir de schéma de migration sans vérification des migrations réelles.
+- `Cooperatives`, `Catalog`, `Categories` et `Products` sont des domaines distincts dans l'arborescence courante ; les anciens passages qui regroupent Product/Category sous un seul domaine Catalog sont historiques et ne définissent plus seuls l'organisation du code.
+- `Orders` possède le cycle de commande et `Sales` le panier/checkout ; `Inventory` reste propriétaire des stocks et réservations ; `Delivery` porte les missions/livraisons ; `Finance` porte les opérations financières/facturation selon les implémentations et contrats réels. Les spécifications V1 propres à chaque domaine doivent être utilisées pour les détails.
+- Les sections prospectives concernant API tokens, CMS, Warehouses, transferts, reversements, retours, ou autres concepts ne constituent pas une preuve d'implémentation. Les statuts doivent être vérifiés dans les modèles, migrations, routes, services, vues et tests du domaine correspondant.
+
+## 34.4 Règle d'audit des frontières
+
+Pour chaque flux inter-domaines, cartographier : propriétaire de la donnée, table/migration, modèle, contrat public, événement/listener, service appelant, autorisation, transaction, idempotence et tests. Une clé étrangère ou relation Eloquent inter-domaines n'est pas automatiquement un défaut dans le monolithe modulaire hybride, mais doit avoir un propriétaire explicite et ne pas autoriser un domaine consommateur à muter directement les données d'un autre.
+
+**Statut :** document de frontières à synchroniser progressivement après l'audit de chaque domaine ; ne pas considérer l'ancien statut « Proposed for Freeze » comme une approbation finale du code courant.
