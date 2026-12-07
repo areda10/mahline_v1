@@ -1,7 +1,7 @@
 # Cartographie actuelle des dépendances inter-domaines — MAHLINE
 
 - Branche : feature/Marketplace
-- HEAD du snapshot de code audité (avant les commits documentaires de consolidation) : 0deb18e78cddd8688ffe504f3a507b57c44a229b
+- HEAD du snapshot de code audité après le lot Inventory/Products : 89666ac669a319c7d5026981f436bc1917438c02 (commits suivants documentaires uniquement)
 - Date : 7 décembre 2026
 - Nature : cartographie statique fondée sur l'arbre, les providers, contrats, services, modèles et migrations audités ; non substitutive à une revue ligne par ligne de chaque import
 
