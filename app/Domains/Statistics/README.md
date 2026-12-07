@@ -1,6 +1,7 @@
 # MAHLINE V1 — Domaine Statistics
 
 - **Statut :** domaine créé — spécification initiale à cadrer — implémentation non démarrée.
+- **Audit technique :** [STATISTICS_V1_IMPLEMENTATION_AUDIT.md](../../../docs/domains/statistics/STATISTICS_V1_IMPLEMENTATION_AUDIT.md)
 - **Spécification :** [STATISTICS_V1_SPECIFICATION.md](../../../docs/domains/marketplace/STATISTICS_V1_SPECIFICATION.md)
 - **Architecture :** ADR-009, ADR-010, ADR-011, ADR-012, ADR-017 et ADR-021.
 
@@ -32,3 +33,8 @@ L'audit de l'arbre confirme qu'app/Domains/Statistics ne contient qu'un README e
 ## Audit de concordance — 7 décembre 2026
 
 Le scan de l'arbre confirme qu'il n'existe aucun fichier PHP, modèle, migration, provider, route ou test Statistics. Les indicateurs existants sont calculés directement par les contrôleurs Dashboard/Identity et ne sont pas des projections Statistics. Cette spécification demeure une proposition : KPI, périodes, annulations, retours, taxes, frais, droits d'accès, événements sources et rétention doivent être validés avant implémentation.
+
+
+## Référence canonique
+
+Le statut, l'inventaire, les frontières, les dépendances et les critères d'acceptation sont consolidés dans `docs/domains/statistics/STATISTICS_V1_IMPLEMENTATION_AUDIT.md`. Ce README ne doit pas dupliquer l'audit détaillé.
