@@ -225,3 +225,8 @@ StockUnitChangeGuardService ne fait qu'exposer l'existence d'un stock. Products 
 ## Addendum Sales — flux et propriété — 7 décembre 2026
 
 Sales reçoit les données produit via CheckoutCatalog, vérifie l'état/publication via CooperativeStatusReader, demande une pré-évaluation Inventory, lit un snapshot d'adresse depuis Localization, obtient les devis de Delivery et délègue la création à Orders via OrderCheckoutCreator. Le panier invité/customer/direct reste sous ownership Sales. Le checkout ne réserve pas le stock. Les paniers directs vérifient leur propriétaire avant refresh. Les changements de prix/commercial sont explicitement acceptés (sauf baisse de prix automatiquement appliquée).
+
+
+## Addendum Delivery — événements et sécurité
+
+DeliveryMissionService est la source unique de DeliveryCodCollected pour carrier et Root. Les transitions commerciales sont protégées par OrderSafetyHoldManager ; les sous-commandes avec hold actif sont exclues de la réconciliation des missions. Root dispose d'une action de confirmation de livraison et de COD avec raison, consommant la réservation et traçant l'historique.
