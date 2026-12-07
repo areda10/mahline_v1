@@ -198,7 +198,7 @@
                 </div>
                 <div class="field">
                     <label>Quantité initiale</label>
-                    <input name="quantity" type="number" min="0" step="1" inputmode="numeric" required placeholder="Ex. 0">
+                    <input name="quantity" type="number" min="1" step="1" inputmode="numeric" required placeholder="Ex. 1">
                 </div>
                 <div class="field">
                     <label>Motif obligatoire</label>
