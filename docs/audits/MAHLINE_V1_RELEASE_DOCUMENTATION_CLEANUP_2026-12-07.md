@@ -494,3 +494,8 @@ Le décompte de 152 fichiers Markdown inscrit dans les lots précédents corresp
 - PDF : Root/super_admin autorisés uniquement, images distantes désactivées, WebP converti si GD disponible.
 - Catalog ne possède pas de translations en base/modèle ; migration translations ne vise que products/categories/cooperatives.
 - Aucun code métier supprimé ou modifié dans ce lot ; validations MySQL et PDF restent ouvertes.
+
+
+### Lot 2 — Carte de déduplication et références canoniques — 7 décembre 2026
+
+Le document docs/audits/MAHLINE_DOCUMENTATION_DEDUPLICATION_MAP_2026-12-07.md centralise les références canoniques par domaine, distingue spécification/implémentation/tracker, marque les archives/supersedes et liste les candidats de code redondant non supprimés faute de scan exhaustif. Les documents historiques sont conservés ; les nouvelles corrections doivent être faites dans la référence propriétaire et liées depuis les audits datés.
