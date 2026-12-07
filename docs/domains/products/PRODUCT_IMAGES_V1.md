@@ -76,3 +76,8 @@ L'audit a détecté une incohérence : ProductStorefrontController et ProductSto
 ## Synchronisation Media — 7 décembre 2026
 
 Le contrôle d'accès image publique est aligné sur le storefront : produit actif + coopérative active et approuvée, ou coopérative active et approuvée ; aucun catalogue actif requis. Les documents, profils et incidents restent privés/no-store. Les tâches purge, nettoyage orphelins et vérification Audit sont planifiées à 02:00, 02:30 et 03:00, mais le scheduler VPS doit être activé. Le validateur vidéo MP4/MOV/WebM n'est pas un flux upload/stream vidéo.
+
+
+## Synchronisation de la responsabilité Products — 7 décembre 2026
+
+Ce document ne définit que la galerie et les règles d'accès aux médias produit. Le produit reste propriétaire des champs descriptifs, du type, des variantes, du prix et des unités ; Media reste propriétaire des fichiers et de leur stockage. La visibilité d'une image publique suit le même périmètre que le storefront : produit actif et coopérative active/approuvée Root ; un catalogue actif n'est pas requis. La politique de médias privés/brouillons et les incidents restent décrits dans docs/domains/media/MEDIA_V1_IMPLEMENTATION_AUDIT.md.
