@@ -87,3 +87,9 @@ Toutes les valeurs de référence sont des entiers strictement positifs pour kg,
 ## Référence d'implémentation consolidée — 7 décembre 2026
 
 Voir docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md pour la cartographie des services, contrats, providers, migrations, transactions, liaisons Orders/Sales/Delivery/Products/Identity/Media, tests et contrôles restants. Le présent README conserve les règles essentielles et les instructions du domaine ; éviter de recopier la cartographie complète ici.
+
+
+## Addendum affichage stock — 7 décembre 2026
+
+Les quantités de stock sont des pièces entières. Les écrans Produits Root et coopératif affichent maintenant un entier, et le calcul est centralisé dans InventoryStock::availablePieces(). Les colonnes DECIMAL restent pour compatibilité du schéma, non pour autoriser les fractions.
+
