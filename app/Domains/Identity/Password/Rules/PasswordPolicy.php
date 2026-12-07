@@ -13,9 +13,6 @@ final class PasswordPolicy
 
     public const MAX_LENGTH = 128;
 
-    /** Temporary credential assigned only by the Root activation workflow. */
-    public const INITIAL_TEMPORARY_PASSWORD = 'MahlineMahline@1234';
-
     public static function validate(string $password, ?User $user = null): void
     {
         $length = mb_strlen($password);
