@@ -67,7 +67,7 @@ final class InventoryStockServiceTest extends TestCase
                 'stock-init-zero-rejected-001',
             );
             $this->fail('Une initialisation à zéro doit être refusée.');
-        } catch (\\InvalidArgumentException) {
+        } catch (\InvalidArgumentException) {
             $this->assertDatabaseMissing('inventory_stocks', [
                 'cooperative_id' => (string) $cooperative->getKey(),
                 'stockable_id' => (string) $product->getKey(),
