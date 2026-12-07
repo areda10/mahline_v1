@@ -313,3 +313,8 @@ La commande de référence reste `php artisan test`. Pour diagnostiquer, lancer 
 `phpunit.xml` déclare trois suites : Unit (`tests/Unit`), Feature (`tests/Feature`) et Framework (`tests/Framework`). Il configure par défaut MySQL, `DB_DATABASE=mahline_test`, cache array, mail array, queue sync et session file. Les variables DB ne portent pas `force=true` : un environnement de processus préexistant peut donc remplacer les valeurs XML. En cas de doute, vérifier la configuration effective dans le processus de test et s'assurer que la base est dédiée et jetable avant toute migration destructive.
 
 La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026 avant les derniers correctifs Identity/Products/Media. Les tests correspondants doivent être relancés après pull. Pint, migration vierge/rollback MySQL et QA navigateur restent des validations séparées.
+
+
+## Scheduler — validation requise — 7 décembre 2026
+
+`routes/console.php` planifie les tokens, devices, purge Media, vérification Audit, expirations/réconciliation Inventory et escalades Orders. L'exécution réelle dépend du cron/scheduler VPS ; les tests PHPUnit ne prouvent pas la planification système. Les commandes détaillées sont listées dans `CORE_SHARED_AND_APPLICATION_AUDIT_2026-12-07.md`.
