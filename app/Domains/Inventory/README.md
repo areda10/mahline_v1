@@ -33,7 +33,7 @@ Aucun autre domaine n'écrit directement dans les tables Inventory. Les intégra
 
 - Un stock logique par coopérative et par produit simple ou variante ; pas de transfert inter-coopératives ni de multi-emplacements en V1.
 - Quantités physiques en pièces entières ; le registre Inventory (stocks, mouvements et réservations) utilise exclusivement l'unité canonique `u`.
-- L'unité commerciale (`kg`, `g`, `l`, `ml`, `u`) et `reference_value` décrivent le contenu d'une pièce, sans conversion du nombre de pièces en stock. `reference_value` peut être décimale pour `g` et `ml`, entière pour `kg`, `l` et `u`.
+- L'unité commerciale (`kg`, `g`, `l`, `ml`, `u`) et `reference_value` décrivent le contenu d'une pièce, sans conversion du nombre de pièces en stock. `reference_value` est un entier strictement positif pour `kg`, `g`, `l`, `ml` et `u`.
 - Aucun stock négatif ; transactions et verrous de ligne obligatoires.
 - Mouvements append-only ; correction par mouvement compensatoire.
 - Aucune réservation au checkout ni pendant l'attente de réponse coopérative.
@@ -77,4 +77,4 @@ Le statut initial « socle et intégrations en cours de vérification » doit ê
 
 ## Statut consolidé — 7 décembre 2026
 
-La migration de normalisation est exécutée sur la base locale : les tables de registre utilisent `u` et les anciens codes sont conservés dans `legacy_unit_code`. Le précontrôle a examiné 32 colonnes quantitatives sans détecter de quantité fractionnaire. Les quantités historiques n'ont pas été converties. Les services de mutation exigent désormais le registre canonique. Les détails de validation et les limites restantes sont consignés dans le tracker et l'audit Inventory daté du 6 décembre, avec errata du 7 décembre.
+La migration de normalisation est exécutée sur la base locale : les tables de registre utilisent `u` et les anciens codes sont conservés dans `legacy_unit_code`. Le précontrôle a examiné 32 colonnes quantitatives sans détecter de quantité fractionnaire. Les quantités historiques n'ont pas été converties. Les services de mutation exigent désormais le registre canonique. Les détails de validation et les limites restantes sont consignés dans le tracker et l'audit Inventory daté du 6 décembre, avec errata du 7 décembre.\n\n## Rectification — valeurs de référence — 7 décembre 2026\n\nToutes les valeurs de référence sont des entiers strictement positifs pour kg, g, l, ml et u. Les décimales sont rejetées pour g et ml également. Le service Products ProductReferenceValue::normalize() applique une validation entière stricte. Les colonnes DECIMAL historiques ne changent pas la règle métier. Le stock, lui, reste compté en pièces entières avec unité canonique u.\n
