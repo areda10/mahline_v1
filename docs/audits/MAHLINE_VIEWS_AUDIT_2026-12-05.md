@@ -108,3 +108,8 @@ La section 1 de cet audit contient une ancienne formulation indiquant que les va
 - Il ne faut jamais convertir le nombre de pièces en grammes, millilitres ou litres pour calculer le stock disponible.
 
 L'utilisateur a rapporté la suite complète php artisan test verte le 7 décembre 2026. Les tests ciblés Dashboard et profil Identity ont également été rapportés verts. Cela ne certifie pas les 122 vues par recette navigateur : view:cache, affichage réel par rôle, responsive, PDF et e-mails restent à vérifier manuellement.
+
+
+## Addendum — correctifs UI et cohérence d'accès — 7 décembre 2026
+
+L'audit de code a aligné le self-service profil super_admin entre UserPolicy et UserProfileService ; le test UserProfileControllerTest a été étendu. L'accès public aux images produit/coopérative a été aligné sur la publication marketplace : statut active et approbation Root requises, catalogue non requis. Les tests MediaControllerTest ont été adaptés. Ces changements doivent être validés en navigateur et par les tests ciblés après pull.
