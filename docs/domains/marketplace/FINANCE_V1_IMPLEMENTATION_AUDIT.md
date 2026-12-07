@@ -1,0 +1,129 @@
+# Finance V1 — audit d'implémentation et de liaisons
+
+- Branche : feature/Marketplace
+- Date : 7 décembre 2026
+- Statut : cartographie des 22 fichiers PHP du domaine, 4 migrations, listeners, modèles, services, contrôleurs, vues et 2 tests Feature ; revue complète des scénarios comptables et des dispatchers à poursuivre
+
+## 1. Responsabilité et limites
+
+Finance possède les factures émises, lignes de facture, séquences par coopérative/année, reçus COD partiels/finals, allocations de reçus, PDF, notifications et dispatches email/notification.
+
+Finance V1 n'est pas un logiciel de comptabilité générale. Aucun journal comptable en partie double, rapprochement bancaire, paiement par carte/gateway, reversement coopérative, remboursements, avoirs ou gestion de créances complète n'est établi par les classes présentes. Le domaine couvre principalement la facturation des sous-commandes confirmées et les reçus d'encaissement COD.
+
+## 2. Modèles et immutabilité
+
+- Invoice (finance_invoices) : order_id, cooperative_order_id unique, cooperative_id, customer_id, number, currency, status, sous-total, livraison, total, snapshot, issued_at.
+- InvoiceLine (finance_invoice_lines) : snapshot ligne, quantité, unité/prix/taxes/total.
+- CodReceipt (finance_cod_receipts) : reçu partial/final, order_id, cooperative_order_id selon type, customer_id, numéro, devise, montant, snapshot, issued_at.
+- CodReceiptAllocation : ventilation d'un reçu vers une sous-commande et une coopérative.
+- finance_invoice_sequences : compteur par cooperative_id et sequence_year.
+- finance_invoice_email_dispatches : une ligne de dispatch par facture.
+- finance_invoice_notification_dispatches : une ligne de notification par facture.
+
+Invoice et InvoiceLine interdisent update et delete après émission. CodReceipt et CodReceiptAllocation interdisent aussi modification et suppression. Les snapshots sont donc la source de vérité du document émis, pas une projection dynamique des produits ou de la commande courante.
+
+## 3. Facturation d'une sous-commande confirmée
+
+Orders émet CooperativeOrderConfirmedForInvoicing après confirmation coopérative et réussite de la réservation Inventory. L'événement transporte un snapshot immuable préparé par Orders.
+
+FinanceServiceProvider écoute l'événement via EmailIssuedInvoiceToCustomer. Ce listener :
+1. appelle InvoiceIssuanceService::issue ;
+2. retrouve le client doté du rôle customer actif ;
+3. insère un dispatch notification unique et envoie InvoiceIssuedNotification si la ligne vient d'être créée ;
+4. insère un dispatch email unique et met en file InvoiceIssuedMail après commit si un email est présent.
+
+InvoiceIssuanceService :
+- retourne une facture existante si la sous-commande a déjà été facturée ;
+- verrouille la séquence de la coopérative et de l'année ;
+- re-vérifie l'existence après le verrou ;
+- incrémente le numéro et crée facture + lignes depuis le snapshot ;
+- numéro FAC-YYYY-000001 par coopérative et année ;
+- utilise MAD par défaut.
+
+L'unicité cooperative_order_id et cooperative_id/number complète le verrou de séquence pour éviter les doublons.
+
+## 4. Réconciliation des factures
+
+InvoiceReconciliationService::reconcileCustomer est appelée à l'ouverture de la liste des factures par un customer. Elle récupère les sous-commandes confirmées via ConfirmedCooperativeOrderInvoiceSnapshotReader et crée les factures manquantes.
+
+Cette réconciliation garantit la présence de la facture dans l'espace client si un événement de facturation a été manqué. Elle ne passe pas par EmailIssuedInvoiceToCustomer : la facture réconciliée par consultation n'est donc pas nécessairement accompagnée d'un email ou d'une notification d'émission. Vérifier ce choix fonctionnel et le mécanisme de reprise des dispatches.
+
+## 5. Reçus COD
+
+Delivery émet DeliveryCodCollected après la transition delivered et l'encaissement. FinanceServiceProvider écoute ce fait via IssueCodReceiptsForDelivery.
+
+CodReceiptIssuanceService :
+- refuse un reçu si collected_amount diffère de expected_amount au centime ;
+- crée un reçu partial par sous-commande livrée, idempotent sur cooperative_order_id + receipt_type ;
+- crée une allocation par sous-commande ;
+- notifie le client à la création du reçu partiel ;
+- crée un reçu final lorsque toutes les sous-commandes attendues ont été livrées/prises en compte par les décisions/annulations ;
+- somme les allocations partielles pour le montant final ;
+- numéro partiel REC-<order-reference>-<suffixe> et final REC-<order-reference>-FINAL.
+
+CooperativeOrderDecisionRecorded et CooperativeOrderCancelled déclenchent la réévaluation du reçu final. Une sous-commande annulée n'est plus comptée comme un encaissement attendu ; le reçu final est créé seulement s'il existe au moins une allocation partielle. Si aucune sous-commande n'a été encaissée, aucun reçu final de montant zéro n'est créé.
+
+Les reçus et allocations sont immuables. Les événements rejoués ne doivent pas créer un deuxième reçu partiel ni une deuxième allocation.
+
+## 6. Documents et accès
+
+InvoicePdfService génère un PDF A4 portrait avec Dompdf, DejaVu Sans et isRemoteEnabled=false.
+
+FinanceDocumentController :
+- customer : ne voit que ses factures et ses reçus ;
+- super_admin_root : toutes les factures ;
+- super_admin : factures des coopératives affectées ;
+- cooperative_admin : factures de sa coopérative ;
+- autres rôles : refusés ;
+- reçus COD : accessibles uniquement au customer propriétaire ;
+- PDF facture : Cache-Control private, no-store et X-Content-Type-Options nosniff.
+
+Les pages comprennent liste/détail/PDF des factures et liste/détail des reçus. Les filtres facture couvrent référence, coopérative, statut, dates et montant.
+
+## 7. Liaisons inter-domaines
+
+| Domaine | Contrat / événement | Rôle |
+|---|---|---|
+| Orders → Finance | CooperativeOrderConfirmedForInvoicing | Snapshot de sous-commande confirmée et réservée |
+| Orders → Finance | ConfirmedCooperativeOrderInvoiceSnapshotReader | Réconciliation des factures manquantes pour un customer |
+| Orders → Finance | CooperativeOrderDecisionRecorded | Réévaluer le reçu COD final |
+| Orders → Finance | CooperativeOrderCancelled | Retirer une sous-commande annulée du nombre attendu et réévaluer le final |
+| Delivery → Finance | DeliveryCodCollected | Fait d'encaissement COD après livraison |
+| Identity → Finance | User/customer | Destinataire, périmètre et langue des documents |
+| Finance → Notifications | InvoiceIssuedNotification / CodReceiptIssuedNotification | Notification database |
+| Finance → Mail | InvoiceIssuedMail | Email avec PDF joint après commit |
+| Finance → Orders | snapshot | Finance lit les commandes via contrats Orders, sans recalculer les lignes depuis Products |
+
+## 8. Migrations et tests
+
+Les migrations Finance sont sous app/Domains/Finance/Database/Migrations :
+- core tables et séquences ;
+- dispatch email facture ;
+- élargissement du numéro de reçu COD à 80 caractères, down() ne réduit pas la colonne ;
+- dispatch notification facture.
+
+L'arbre contient 2 tests Feature Finance : FinanceDocumentAccessTest et FinanceIssuanceTest. La suite complète php artisan test a été rapportée verte par l'utilisateur le 7 décembre 2026 ; aucun nouveau résultat d'exécution n'est affirmé pour ce rapport.
+
+## 9. Écarts et contrôles ouverts
+
+1. Vérifier la reprise si l'insertion de dispatch est réussie mais l'envoi notification/email échoue ensuite : le dispatch unique peut empêcher un nouvel envoi automatique.
+2. Vérifier la réconciliation facture : elle crée une facture manquante mais n'envoie pas l'email/notification ; décider si c'est voulu ou s'il faut un dispatcher de reprise distinct.
+3. Vérifier la séquence de numérotation sous concurrence MySQL et les numéros par coopérative/année.
+4. Vérifier les événements DeliveryCodCollected rejoués et l'idempotence des reçus/allocations.
+5. Vérifier la création du reçu final après combinaison livraison, refus, annulation client, annulation Root et safety cancellation.
+6. Vérifier les rôles et périmètres d'accès en navigateur, y compris URL directe et téléchargement PDF.
+7. Vérifier les snapshots facture, lignes, taxe, livraison et adresse, et l'absence d'assets distants dans PDF.
+8. Vérifier l'usage de InvoiceReconciliationService à chaque consultation : volumétrie, pagination et impact des scans client.
+9. Vérifier les tâches de réconciliation et le monitoring des files mail ; aucune garantie de configuration queue/SMTP de production n'est apportée par les classes.
+10. Les classes IssueInvoiceForConfirmedSuborder et EmailIssuedInvoiceToCustomer appellent toutes deux InvoiceIssuanceService, mais seule EmailIssuedInvoiceToCustomer est enregistrée dans FinanceServiceProvider. La première est un candidat de code mort/redondant ; rechercher toutes ses références et vérifier l'historique avant suppression.
+
+## 10. Références et épuration
+
+- Ce rapport est la cartographie du code Finance.
+- FINANCE_V1_SPECIFICATION.md reste la spécification fonctionnelle.
+- ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md reste le document transversal historique, à lire avec les domaines propriétaires.
+- ORDERS_V1_IMPLEMENTATION_AUDIT.md décrit l'événement et le snapshot de confirmation.
+- DELIVERY_V1_IMPLEMENTATION_AUDIT.md décrit le fait d'encaissement COD.
+- Les règles de commande, livraison et stock ne doivent pas être recopiées intégralement ici.
+
+Aucune facture, ligne, reçu ou allocation n'a été supprimé.
