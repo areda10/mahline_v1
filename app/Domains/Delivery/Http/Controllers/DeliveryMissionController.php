@@ -8,6 +8,7 @@ use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Services\DeliveryMissionReconciliationService;
 use App\Domains\Delivery\Services\DeliveryMissionService;
+use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
