@@ -96,3 +96,50 @@ Aucune documentation ni aucun code n'a été supprimé pendant cette passe. Les 
 ## Prochaine étape documentaire
 
 Poursuivre l'inventaire des spécifications de Cooperatives, Products/Catalog, Sales, Orders, Finance, Media, Notifications, Statistics et Audit. Vérifier chaque règle contre les implémentations et tests courants avant de modifier les statuts. Le nettoyage des doublons documentaires et du code reste séparé de cette synchronisation fonctionnelle.
+
+
+## Troisième passe documentaire — domaines V1 complémentaires — 7 décembre 2026
+
+| Domaine / document | Synchronisation effectuée | Limites conservées |
+|---|---|---|
+| Registre fonctionnel `docs/FONCTIONNALITES_V1.md` | Date et état des tests mis à jour ; règle de comptage en pièces rappelée | QA navigateur et release technique ouvertes |
+| Products — `PRODUCT_REFERENCE_VALUES_V1.md` | Ancienne règle entière-only corrigée par addendum : décimales autorisées pour les références `g` et `ml` | Les quantités restent des pièces entières |
+| Products — `PRODUCT_IMAGES_V1.md` | Statut de validation actualisé | QA upload/galerie et stockage VPS ouverts |
+| Sales / Orders / Delivery | README et spécifications synchronisés sur le cycle checkout sans réservation, confirmation avec réservation, livraison avec consommation | Recette bout en bout multi-coopérative ouverte |
+| Finance | README et spécification précisent le socle factures/PDF/email initial/reçus COD et les absences comptables | Ledger, rapprochements, commissions, reversements, remboursements, fiscalité et suivi SMTP à poursuivre |
+| Statistics | README et spécification maintiennent le statut non implémenté | KPI à valider avant développement |
+| Media | README actualisé avec les limites de certification | VPS, sécurité fichiers, rétention et QA restent ouverts |
+| Localization | Audits et carnet d'adresses complétés par l'état de validation | Relecture native, RTL, emails/PDF et SEO technique restent ouverts |
+| Cooperatives / marketplace publication | Audit de publication complété | Recette du cycle d'activation/publication/isolation ouverte |
+| Notifications | Audits tous rôles et routage complétés par le statut des tests | Délivrabilité SMTP et QA des liens restent ouvertes |
+| Audit | Domaine complété par une note de limite de validation | Contrôle opérationnel de rétention, intégrité et supervision reste ouvert |
+| Roadmap / README | Branche active et preuve de suite complète consignées | Pint, DB vierge/rollback et release QA restent ouvertes |
+
+### Documents actualisés pendant cette passe
+
+- `README.md`
+- `docs/FONCTIONNALITES_V1.md`
+- `docs/roadmap/DOMAIN_DEVELOPMENT_ROADMAP.md`
+- `docs/audits/MAHLINE_SAAS_FUNCTIONAL_AUDIT_AND_ROADMAP_2026-12-07.md`
+- `docs/audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md`
+- `docs/audits/NOTIFICATIONS_ALL_ROLES_AUDIT_2026-12-03.md`
+- `docs/audits/NOTIFICATIONS_EVENT_ROUTING_AUDIT_2026-12-03.md`
+- `docs/audits/LOCALIZATION_IMPLEMENTATION_AUDIT_2026-12-04.md`
+- `docs/audits/LOCALIZATION_INTERNATIONALIZATION_AUDIT_2026-12-04.md`
+- `docs/domains/marketplace/SALES_V1_SPECIFICATION.md`
+- `docs/domains/marketplace/DELIVERY_V1_SPECIFICATION.md`
+- `docs/domains/marketplace/FINANCE_V1_SPECIFICATION.md`
+- `docs/domains/marketplace/STATISTICS_V1_SPECIFICATION.md`
+- `docs/domains/products/PRODUCT_REFERENCE_VALUES_V1.md`
+- `docs/domains/products/PRODUCT_IMAGES_V1.md`
+- `docs/domains/localization/ADDRESS_BOOK_V1.md`
+- `docs/marketplace/COOPERATIVE_MARKETPLACE_PUBLICATION.md`
+- `docs/domains/audit/AUDIT_DOMAIN.md`
+- `app/Domains/Delivery/README.md`
+- `app/Domains/Orders/README.md`
+- `app/Domains/Sales/README.md`
+- `app/Domains/Finance/README.md`
+- `app/Domains/Media/README.md`
+- `app/Domains/Statistics/README.md`
+
+Les addenda mettent à jour les statuts sans supprimer les instantanés historiques. Aucun fichier ni code n'a été supprimé. Les documents restants (architecture, standards, ADR, identité détaillée et audits UI spécialisés) doivent être traités dans une passe séparée avec vérification de leur pertinence actuelle ; les ADR et standards gelés ne seront pas réécrits pour suivre chaque changement d'implémentation.
