@@ -111,8 +111,8 @@ final class InventoryReservationService extends BaseService implements Inventory
                     );
                 }
 
-                if ($stock->unit_code !== 'u' && $stock->unit_code !== $line['unit_code']) {
-                    throw new InventoryReservationConflict('The requested unit does not match the stock unit.');
+                if ((string) $stock->unit_code !== 'u') {
+                    throw new InventoryReservationConflict('The inventory ledger must use the canonical piece unit.');
                 }
 
                 if ($stock->active_count_session_id !== null) {
