@@ -940,3 +940,8 @@ Le dernier arbre Git contient 1 677 entrées et 170 fichiers Markdown. Les nombr
 ### Nettoyage code Finance — 7 décembre 2026
 
 `IssueInvoiceForConfirmedSuborder.php` supprimé : listener non enregistré, non référencé dans FinanceServiceProvider/tests/bootstrap. `EmailIssuedInvoiceToCustomer` est le listener actif et assure déjà l'émission de facture et les dispatches. Le compte Finance passe de 22 à 21 fichiers PHP. Aucun document métier, facture ou enregistrement SQL supprimé.
+
+
+### Arbitrage sécurité Identity — 7 décembre 2026
+
+Le nettoyage du middleware des routes users a été suspendu après découverte d'une contradiction entre config/authorization.php + UserManagementService/tests Framework (lecture/édition limitée pour cooperative_admin) et UserPolicy/tests Feature (aucun accès à l'annuaire/fiches). La règle création/invitation reste interdite pour cooperative_admin. Aucun changement de permission ou de route maintenu avant arbitrage.
