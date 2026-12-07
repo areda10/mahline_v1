@@ -19,12 +19,21 @@ final class InventoryFractionalQuantityPreflightTest extends TestCase
     public function test_preflight_fails_and_preserves_a_fractional_historical_quantity(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
-        $stock = InventoryStock::query()->create([
+        $stockableId = (string) Str::ulid();
+        DB::table('inventory_stocks')->insert([
+            'id' => (string) Str::ulid(),
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::PRODUCT->value,
-            'stockable_id' => (string) Str::ulid(),
+            'stockable_id' => $stockableId,
             'unit_code' => 'ml',
             'quantity_on_hand' => '12.500',
+            'quantity_reserved' => '0.000',
+            'quantity_reserved_normal' => '0.000',
+            'quantity_reserved_quarantine' => '0.000',
+            'quantity_quarantined' => '0.000',
+            'quantity_quarantine_authorized' => '0.000',
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         $exitCode = Artisan::call('inventory:audit-fractional-quantities');
