@@ -160,3 +160,10 @@ Cette section précise l'état du code par rapport à la cible de ce document.
 - Gestion complète des moyens de paiement en ligne ; le parcours V1 reste COD.
 
 La présence des factures et reçus COD ne signifie donc pas que le domaine Finance complet décrit dans les sections 2 à 8 est terminé. Les migrations, tests transactionnels, sécurité et intégration doivent être validés localement après les derniers changements.
+
+
+## Addendum de synchronisation — 7 décembre 2026
+
+Le socle implémenté et décrit comprend les factures par sous-commande, le rendu/téléchargement PDF, la mise en file de l'email initial et les reçus COD partiels/final. Le contrôle du montant COD exact est partagé avec Delivery. Cela ne constitue pas une comptabilité générale complète ni un système de rapprochement et reversement industrialisé.
+
+Restent à développer ou certifier selon le périmètre : contrats de commission versionnés, rapprochement des sommes collectées/transférées, reversements aux coopératives, remboursements et écritures compensatoires, ledger comptable, archivage documentaire Media, suivi SMTP/rebonds/renvois et conformité fiscale. La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre ; ce résultat ne prouve pas que les fonctionnalités absentes de ce périmètre sont implémentées.
