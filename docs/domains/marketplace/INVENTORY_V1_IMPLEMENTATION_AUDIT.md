@@ -166,3 +166,8 @@ Les quantités en base restent DECIMAL(15,3) pour compatibilité, mais la règle
 
 Un test Framework couvre le calcul entier, le verrou de comptage et le rejet des fractions. Le dépôt contient maintenant 15 fichiers de tests Inventory dédiés. Exécution locale des nouveaux tests en attente.
 
+
+
+### Couverture UI du calcul en pièces — 7 décembre 2026
+
+Les tests Feature Products vérifient désormais l'affichage entier des disponibilités dans le tableau de produits pour cooperative_admin et super_admin_root. Le calcul est centralisé dans InventoryStock::availablePieces ; les tests Framework Inventory couvrent la formule, le verrou de comptage et le rejet d'une valeur fractionnaire.
