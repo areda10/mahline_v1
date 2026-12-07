@@ -1,4 +1,6 @@
-# MAHLINE V7.0 — Feuille de route centrale des domaines
+# ARCHIVE — MAHLINE V7.0 — Feuille de route centrale des domaines
+
+> Ce document conserve les notes et décisions historiques des lots précédents. La synthèse actuelle et les liens canoniques sont dans docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md. Ne pas ajouter de nouveaux états de domaine dans cette archive.
 
 - **Version :** 1.0
 - **Mise à jour :** 7 décembre 2026
