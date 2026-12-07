@@ -447,3 +447,23 @@ Correctifs publiés sur feature/Marketplace : PasswordPolicy, UserManagementServ
 ### Synchronisation de l'inventaire documentaire — 7 décembre 2026
 
 Le décompte de 152 fichiers Markdown inscrit dans les lots précédents correspondait à un snapshot avant les nouveaux rapports d'implémentation par domaine. Le nouvel arbre Git récursif contient 1 665 entrées et 169 fichiers Markdown. La feuille de route courante est désormais docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md ; la cartographie de dépendances courante est docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md. Les anciens fichiers volumineux sont conservés comme archives et ne doivent plus recevoir de nouveaux addenda d'état.
+
+
+### Lot 5 — Foundation / base de données — 7 décembre 2026
+
+| Fichier | Alignement avec le code |
+|---|---|
+| docs/framework/ARCHITECTURE.md | Structure Core/Shared/Domains et organisation hybride des migrations ; liens vers la cartographie actuelle |
+| docs/framework/ARCHITECTURE_AUDIT.md | « Validé » recadré comme statut historique Foundation, pas validation globale actuelle |
+| docs/framework/CODING_STANDARD.md | BaseModel guarded=[] et BaseRequest authorize()=true documentés comme risques nécessitant validation/autorisation concrètes |
+| docs/framework/TESTING_STANDARD.md | Suites PHPUnit et configuration MySQL mahline_test, variables non forcées et contrôles séparés explicités |
+| docs/framework/DOMAIN_BOUNDARIES.md | Dépendances réelles et organisation hybride, limites des contrats documentées |
+| docs/framework/FOUNDATION_V1-0.md | Inventaire réel de Foundation, classes squelettes et règles de sécurité ajoutés |
+| DB-001 / DB-002 / DB-012 | Localisation réelle des migrations et enregistrement des macros corrigés |
+
+### Lot 6 — Cooperatives — 7 décembre 2026
+
+- Audit de 18 fichiers PHP, 13 tests dédiés, six migrations, deux contrôleurs distincts, services, policy, provider et contrat Identity.
+- Rapport Cooperatives corrigé : test count, event CooperativeCreatedV1 synchrone dans la transaction, Settings CRUD absent, révocation des sessions/tokens sans changement de UserStatus, restoration Root sans réactivation des accès ni republication.
+- Cartographie inter-domaines et feuille de route synchronisées.
+- Aucun code métier supprimé dans ces lots ; aucun historique de migration supprimé.
