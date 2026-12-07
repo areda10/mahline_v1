@@ -51,14 +51,10 @@ final class AddressPolicy
             return ! $target->hasAnyRole([self::ROLE_SUPER_ADMIN_ROOT, self::ROLE_CUSTOMER]);
         }
 
-        if ($actor->hasRole(self::ROLE_COOPERATIVE_ADMIN)) {
-            return $actor->cooperativeId !== null
-                && $actor->cooperativeId === $target->cooperativeId
-                && $target->hasRole(self::ROLE_USER);
-        }
-
-        // A super_admin may manage cooperative resources in assigned scopes,
-        // but personal user addresses remain under the root / own-cooperative boundary.
+        // Managing a cooperative member's contact details does not grant
+        // permission to read or modify that member's personal address.
+        // Personal-address administration of another account is Root-only.
+        // A super_admin's cooperative assignment is not a personal-address grant.
         return false;
     }
 
