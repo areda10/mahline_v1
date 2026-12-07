@@ -222,3 +222,10 @@ La matrice de gestion des comptes, les permissions users.* et les restrictions d
 L'audit a relevé un écart entre UserPolicy::canManageOwnProfile() (qui autorisait super_admin, cooperative_admin et user) et UserProfileService::updateOwnProfile() (qui refusait super_admin). Cet écart a été corrigé sur feature/Marketplace : le service accepte désormais les trois rôles internes, toujours pour le compte courant uniquement. Le rôle super_admin_root reste exclu du self-service interne.
 
 Le test UserProfileControllerTest a été étendu pour couvrir l'affichage du profil par les trois rôles et la modification personnelle par super_admin. Les tests doivent être réexécutés localement après récupération de la branche ; aucun résultat de cette nouvelle couverture n'est déclaré avant cette exécution.
+
+
+## Rectification de concordance routes / Policy — 7 décembre 2026
+
+Le code courant n'accorde pas à cooperative_admin l'accès à l'annuaire ni à la gestion d'autres comptes. UserPolicy::viewAny et create limitent ces actions à super_admin_root et super_admin avec les permissions users.* ; UserManagementService::createUser applique la même restriction. super_admin crée uniquement cooperative_admin/user dans son périmètre affecté ; Root peut également créer super_admin.
+
+Le groupe routes/web.php protégeant les routes backoffice.users admet encore role:super_admin,cooperative_admin. Ce middleware est plus large que la Policy et le service, qui refusent cooperative_admin. Cette incohérence doit être corrigée dans le groupe des routes users sans restreindre les autres routes du dashboard/profil. Le rôle cooperative_admin conserve le self-service de son propre profil, pas la gestion d'autres utilisateurs.
