@@ -220,3 +220,8 @@ Media stocke les fichiers polymorphiques des propriétaires Product, Cooperative
 ## Addendum Products/Inventory — contrat de garde — 7 décembre 2026
 
 StockUnitChangeGuardService ne fait qu'exposer l'existence d'un stock. Products utilise ce fait pour verrouiller la valeur de référence ; le changement d'unité commerciale est permis sans conversion des pièces. Le ledger Inventory reste canonique `u`.
+
+
+## Addendum Sales — flux et propriété — 7 décembre 2026
+
+Sales reçoit les données produit via CheckoutCatalog, vérifie l'état/publication via CooperativeStatusReader, demande une pré-évaluation Inventory, lit un snapshot d'adresse depuis Localization, obtient les devis de Delivery et délègue la création à Orders via OrderCheckoutCreator. Le panier invité/customer/direct reste sous ownership Sales. Le checkout ne réserve pas le stock. Les paniers directs vérifient leur propriétaire avant refresh. Les changements de prix/commercial sont explicitement acceptés (sauf baisse de prix automatiquement appliquée).
