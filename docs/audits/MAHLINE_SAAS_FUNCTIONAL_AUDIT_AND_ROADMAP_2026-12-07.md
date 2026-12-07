@@ -561,3 +561,8 @@ Les tableaux de bord actuels sont des vues de synthèse par rôle, calculées da
 ## Addendum de synchronisation du dépôt — 7 décembre 2026
 
 Le HEAD de référence a évolué après l'audit initial : f5b92eeb47591af6514dfe93fced556022d507d2. L'arbre Git compte maintenant 1 665 entrées et 167 fichiers Markdown (contre 150 dans le relevé initial du rapport). Les audits d'implémentation par domaine sont indexés dans docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md. Les correctifs Products (verrou unit_id), Media (visibilité publique alignée storefront) et Identity (profil super_admin et reset Root sécurisé) sont postérieurs à la suite complète rapportée verte ; tests ciblés et Pint restent à exécuter localement.
+
+
+## Index des audits d'implémentation par domaine — 7 décembre 2026
+
+La cartographie courante des dépendances est docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md ; la synthèse des 16 domaines est docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md. Les rapports détaillés sont dans docs/domains/<domaine>/ ou docs/domains/marketplace/ selon le domaine. Les nouveaux correctifs Products, Media et Identity sont postérieurs au résultat de tests complet rapporté par l'utilisateur ; leurs tests ciblés doivent être exécutés avant de déclarer le HEAD stabilisé.
