@@ -66,7 +66,7 @@ Toutes les tables métier Inventory utilisent ULID, timestamps, acteurs logiques
 
 ### 3.1 Colonnes de solde
 
-`inventory_stocks` conserve les colonnes de compteurs en `DECIMAL(15,3)` pour compatibilité avec le schéma existant. **La règle métier actuelle impose toutefois des valeurs entières uniquement** pour les cinq unités (`kg`, `g`, `l`, `ml`, `u`). Toute fraction doit être rejetée côté validation/service ; aucun arrondi silencieux n'est autorisé. Le type SQL décimal ne constitue pas une autorisation de saisir des fractions :
+`inventory_stocks` conserve les colonnes historiques de compteurs en `DECIMAL(15,3)` pour compatibilité de schéma, mais les valeurs enregistrées représentent des nombres entiers de pièces. Le registre canonique du stock, des mouvements et des lignes de réservation utilise `unit_code = u`. L'unité commerciale et la valeur de référence par pièce restent dans Products/les snapshots de commande ; `reference_value` peut être décimale pour `g` et `ml`, entière pour `kg`, `L` et `u`. Toute quantité de pièce fractionnaire est rejetée ; aucun arrondi silencieux n'est autorisé :
 
 - `quantity_on_hand` : quantité physique totale.
 - `quantity_reserved` : réservations totales.
