@@ -189,3 +189,34 @@ OrderDeliveryStatusUpdateService appelle maintenant OrderSafetyHoldManager::asse
 - Le formulaire Root exige un mot de passe temporaire et Identity force le changement à la première connexion ; contrairement à l'activation Root récente, aucun reset link automatique n'est envoyé ici. Le secret est remis hors bande.
 - Pas de refus de livraison, retours, preuves photo/signature, géolocalisation, tarification par zone, multi-transporteurs, suivi externe, encaissement partiel ou rapprochement cash avancé.
 - `DELIVERY_V1_IMPLEMENTATION_AUDIT.md` est la référence d'implémentation ; `DELIVERY_V1_SPECIFICATION.md` reste le contrat fonctionnel et `ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md` le workflow métier transversal. Ne pas dupliquer les détails techniques entre ces documents.
+
+
+## Addendum de concordance transactionnelle — 7 décembre 2026
+
+### Modèle et affectation
+
+- 17 fichiers PHP Delivery et 4 tests Feature dédiés.
+- Une seule société de livraison globale active est supportée. DeliveryCarrier est lié à un compte Identity ; Root crée le carrier et le compte par DeliveryCarrierAccountProvisioner.
+- Une mission unique est créée par sous-commande grâce à l'unicité cooperative_order_id. carrier_id peut être nul si la société n'est pas encore configurée.
+- CreateDeliveryMission écoute CooperativeOrderReadyForShipment. Si le carrier existe, il assigne et notifie ; sinon la mission reste non assignée.
+- DeliveryMissionReconciliationService rattrape les sous-commandes prêtes, sans hold actif, crée les missions manquantes ou assigne les missions sans carrier. Il ne réassigne pas une mission déjà attribuée.
+- DeliveryMissionController::index déclenche la réconciliation, donc l'accès à la page a un effet d'écriture/notification. Ce n'est pas un simple GET pur ; déplacer à terme vers une commande planifiée tout en gardant un recovery explicite.
+
+### Mouvement de stock, Orders et COD
+
+- awaiting_pickup → picking consomme la réservation Inventory sous transaction et appelle OrderDeliveryStatusUpdater::markShipped.
+- picking → delivered exige que le COD encaissé égale exactement le montant attendu, au centime près. Le service enregistre l'événement de livraison, met Orders à delivered et émet DeliveryCodCollected après commit.
+- Un replay d'une mission déjà delivered n'accepte que le même montant exact ; il réémet le fait COD après commit pour permettre à Finance de reprendre un échec downstream sans dupliquer l'historique de livraison.
+- Root peut confirmer une livraison depuis awaiting_pickup ou picking, avec motif d'au moins 3 caractères et COD exact ; si nécessaire, il consomme la réservation avec la même clé idempotente, puis met à jour Orders et émet le fait COD après commit.
+- L'annulation d'une sous-commande ne marque une mission cancelled que si elle est encore awaiting_pickup ; une mission picking/delivered n'est pas réécrite.
+
+### Devis
+
+InitialFlatRateDeliveryQuoteProvider crée un devis par coopérative distincte, par défaut 40,00 MAD, tarif positif, expiration par défaut 30 minutes et code INITIAL_FLAT_PER_COOPERATIVE. Orders conserve le snapshot du devis ; Delivery ne crée pas de facture/reçu et ne possède pas le COD comptabilisé.
+
+### Risques / limites
+
+- Pas de multi-transporteurs, affectation manuelle, réaffectation, API externe, tracking, preuve photo/signature, géolocalisation, refus livraison, retour, COD partiel ou rapprochement cash.
+- Le formulaire Root du carrier exige un mot de passe temporaire remis hors bande ; contrairement à l'activation Root des utilisateurs, aucun reset-link automatique n'est envoyé par ce flux.
+- Les 4 tests dédiés ne couvrent pas un véritable prestataire externe. Vérifier le scheduler, notifications, comptes carrier, MySQL et parcours réel.
+- Ce rapport est la référence technique Delivery. DELIVERY_V1_SPECIFICATION.md conserve les décisions fonctionnelles ; le document transversal d'invoicing/COD conserve uniquement le parcours métier. Les anciennes règles multi-transporteurs y sont historiques et remplacées pour V1 par le carrier global unique.
