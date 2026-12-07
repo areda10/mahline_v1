@@ -884,3 +884,29 @@ Aucune facture, ligne, allocation ou migration supprimée. Le périmètre compta
 | Exploitation | commande media:verify-audit à 03:00, log critical/FAILURE sans alerte externe ; pas de purge/rétention |
 
 Aucun événement d'audit supprimé. Test MySQL réel, sauvegarde externe, séparation DBA et supervision d'alerte restent ouverts.
+
+
+### Lot 17 — Notifications — 7 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Code | 1 contrôleur PHP, aucun provider/modèle/migration métier |
+| Tests | 2 fichiers Feature dédiés |
+| Rôles | six rôles, centre et cloche |
+| Confidentialité | notifications scoppées à User authentifié ; aucune lecture cross-user |
+| Liens | destination locale seulement ; reconstruction des deep links historiques Orders |
+| Producteurs | Identity, Orders, Delivery, Finance, Inventory ; pas de dispatcher universel |
+| Limites | payload non versionné, préférences/canaux, digest, SMS/push, rétention/purge absents |
+
+### Lot 18 — Dashboard / Statistics — 7 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Dashboard code | 2 contrôleurs, 1 test Feature avec 16 méthodes |
+| Surfaces | super_admin/cooperative_admin/user ; Root et Customer dans Identity ; carrier dans Delivery |
+| Métriques | agrégations directes ; Root sépare parent/suborders ; super_admin scope affectations |
+| Redondance UI | deux raccourcis Root identiques déjà consolidés en un seul |
+| Legacy | resources/views/backoffice/dashboard.blade.php non rendu, suppression différée après scan |
+| Statistics | aucun PHP, provider, test, read model ou export ; fonctionnalités analytiques à développer |
+
+Aucun payload de notification ni donnée métier supprimé. La suppression de la vue legacy est différée à la phase de scan complet des références.
