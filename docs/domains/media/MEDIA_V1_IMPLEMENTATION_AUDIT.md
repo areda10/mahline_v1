@@ -189,3 +189,43 @@ MediaOwnerObserver intervient sur la restauration de Product, Cooperative ou Use
 5. Vérifier que les notifications sécurité Root sont envoyées et que l'intégrité Audit reste valide.
 6. Vidéo reste un validateur isolé ; aucune route upload/stream vidéo n'est livrée.
 
+
+
+## 16. Concordance des routes et des limites réelles — 7 décembre 2026
+
+### API et routes effectivement exposées
+
+- Public : GET /media/{media} et /media/{media}/{variant}, protégés par `media.enumeration` et `throttle:media-public` ; variantes original/thumbnail/small/medium/large.
+- Authentifié : POST /media, GET /media/{media}/private, PUT /media/{media}/primary, PATCH /media/{media}/order, DELETE /media/{media}, POST /media/{media}/restore, GET historique propriétaire et historique de remplacement.
+- Incidents Root : index JSON paginé, création, détail, changement de statut, réouverture, pièce jointe et export CSV. Le groupe utilise auth + session active + media.root-audit + role:super_admin_root.
+- Le contrôleur résout seulement owner_type product/cooperative/user/incident et exige un ULID de 26 caractères. Le navigateur ne peut pas transmettre un chemin disque.
+
+### Validation et traitement image/document
+
+- Extension et MIME réel Fileinfo doivent correspondre exactement à la catégorie.
+- Images limitées à 4000×4000 pixels et 16 millions de pixels ; WebP animé refusé ; le contenu est décodé avant dérivés.
+- PDF : signature `%PDF-` et marqueur `%%EOF` obligatoires. Documents acceptés : PDF/JPG/JPEG/PNG ; WebP interdit pour document.
+- Images : JPG/JPEG/PNG/WebP, 5 Mo ; documents et pièces incident : 10 Mo. Nom original réduit à basename et 255 caractères.
+- Le processeur GD génère 4 dérivés ; il exige GD/WebP et EXIF pour orientation JPEG. Les images originales et dérivées ont checksums SHA-256 stockés en métadonnées.
+
+### Cycle incident et écarts fonctionnels
+
+- Les statuts sont OPEN, IN_PROGRESS, RESOLVED, CLOSED. Résolution et réouverture exigent un motif ; les transitions sont verrouillées et auditées.
+- Aucune pièce jointe après CLOSED. Les incidents et pièces jointes sont accessibles au Root uniquement dans le code MediaIncident/MediaPolicy.
+- Le modèle contient `assigned_to` et la relation assignee, mais aucun endpoint/service d'affectation d'incident n'a été trouvé dans les routes et méthodes auditées. L'affectation n'est donc pas une fonction opérationnelle exposée à ce HEAD.
+- L'export CSV neutralise les cellules commençant par des caractères de formule ; consultation, export et mutations vérifient l'intégrité de la chaîne Audit.
+
+### Nettoyage, sécurité et risques
+
+- Le purgeur des médias supprimés vérifie Audit, verrouille le média, supprime les fichiers originaux/dérivés et forceDelete le record. Si le stockage réussit mais que la transaction DB échoue ensuite, le record peut survivre avec un fichier manquant : surveiller les erreurs et disposer d'une procédure de reprise/réconciliation.
+- Le purgeur orphelin re-vérifie les références avant suppression et attend au moins 24 h ; il ne doit agir que sous le préfixe `media/`.
+- L'énumération compte les 404 par IP hashée sur 10 minutes ; c'est un signal de détection, pas un remplacement du WAF, du rate limit global ou de la protection réseau.
+- Aucun antivirus/scanner externe n'est présent. La validation MIME/signature et GD ne remplacent pas un antivirus.
+- Le validateur vidéo accepte MP4/MOV/WebM, limite 20 Mo/60 s/1080p et utilise FFprobe, mais aucun modèle/route/catégorie vidéo ou pipeline de stockage/dérivés/streaming n'est exposé.
+
+### Épuration des références
+
+- Le présent rapport est la référence d'implémentation Media.
+- `PRODUCT_IMAGES_V1.md` décrit le parcours fonctionnel des images produit ; ne pas y recopier les règles techniques génériques de sécurité Media.
+- `MEDIA_VIDEO_IMPLEMENTATION_STATUS.md` décrit seulement le validateur vidéo isolé ; la feuille de route d'intégration vidéo reste dans le présent rapport.
+- `MEDIA_DOMAIN_BOUNDARY_AUDIT.md` est un instantané d'architecture historique, pas une seconde spécification vivante.
