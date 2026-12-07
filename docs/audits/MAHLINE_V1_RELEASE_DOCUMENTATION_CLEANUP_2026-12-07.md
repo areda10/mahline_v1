@@ -516,3 +516,13 @@ Le document docs/audits/MAHLINE_DOCUMENTATION_DEDUPLICATION_MAP_2026-12-07.md ce
 Le scan ciblé des 170 fichiers Markdown a permis de corriger les contradictions connues sur les valeurs de référence, les sessions multiples, le workflow Delivery, le mot de passe Root et les snapshots de comptage. Il ne constitue pas une preuve que chaque paragraphe de chaque document a été relu ligne par ligne ; les rapports propriétaires et la carte de déduplication définissent maintenant le chemin de lecture.
 
 Les candidats de code redondant (listener Finance non enregistré, branches non-Root Audit inaccessibles, vue Dashboard legacy et action Root potentiellement dupliquée) ne sont pas supprimés sans scan exhaustif des références entrantes. Aucune ligne de base de données métier n'a été supprimée ou modifiée ; cette passe a porté sur le code et la documentation du dépôt GitHub.
+
+
+### Lot 10 — calcul et affichage du stock en pièces — 7 décembre 2026
+
+- Ajout de InventoryStock::availablePieces() avec contrôle strict des quantités entières et zéro disponibilité pendant un comptage actif.
+- InventoryStockQueryService utilise le calcul commun et retourne des chaînes entières ; le seuil est interprété en pièces.
+- Les deux ProductController (back-office et Root) utilisent le même calcul et affichent les pièces sans millièmes ni décimales.
+- Suppression du code de conversion milli/formatage 3 décimales dans ces trois lectures ; aucune conversion de stock n'est effectuée.
+- Ajout de InventoryStockAvailabilityTest (3 tests) ; exécution locale à effectuer.
+- Inventory compte maintenant 15 fichiers de tests dédiés.
