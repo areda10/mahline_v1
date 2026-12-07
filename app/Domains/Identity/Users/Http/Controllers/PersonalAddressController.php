@@ -64,6 +64,10 @@ final class PersonalAddressController
         $actor = $request->user();
         abort_unless($actor instanceof User, 403);
 
+        // Cooperative administrators may edit contact details only; address
+        // changes remain reserved to root and delegated super administrators.
+        abort_if($actor->hasRole('cooperative_admin'), 403);
+
         $data = $request->validate([
             'number' => ['nullable', 'string', 'max:50'],
             'street' => ['required', 'string', 'max:255'],
