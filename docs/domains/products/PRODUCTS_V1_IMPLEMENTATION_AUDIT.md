@@ -1,0 +1,126 @@
+# Products V1 — audit d'implémentation
+
+- Branche : feature/Marketplace
+- Date : 7 décembre 2026
+- Statut : cartographie du code central, migrations, tests et vues ; audit complet des routes/vues et des contrats Inventory/Sales à poursuivre
+
+## 1. Responsabilité
+
+Products possède les fiches produits, les variantes, les unités commerciales, les prix, les valeurs de référence, le cycle de vie des produits/variantes et les données de lecture nécessaires au checkout et à l'inventaire. Il ne possède pas les catégories (Categories), catalogues (Catalog), stocks/réservations (Inventory), médias (Media), commandes (Orders) ni panier/checkout (Sales).
+
+## 2. Modèles et relations
+
+### Product
+
+Table products : ULID, cooperative_id, product_type, name, slug, description, price, currency, unit_id nullable, reference_value nullable, is_active, translations JSON, audit columns, timestamps, soft delete. Le slug actif est unique par coopérative via active_slug calculé.
+
+Relations : Cooperative, ProductUnit, variants, categories (category_product), catalogs (catalog_product), media, images, primaryImage et documents.
+
+### ProductVariant
+
+Table product_variants : appartient à un Product ; label, normalized_label, SKU nullable, price, unit_id, reference_value, attributes JSON, is_active, audit columns, timestamps et soft delete. Le label normalisé est unique parmi les variantes actives d'un produit via active_normalized_label.
+
+### ProductUnit
+
+Table product_units ; codes V1 autorisés par ProductUnit::V1_CODES : kg, g, l, ml, u. Les unités sont un référentiel partagé ; leur disponibilité est contrôlée par is_active. Le seed initial est ProductUnitSeeder.
+
+## 3. Deux types de produits
+
+- simple : le produit porte prix, unité commerciale et valeur de référence ; il ne doit pas porter de variantes.
+- variant : le parent ne porte ni unité, ni prix de vente, ni valeur de référence ; il doit avoir au moins une variante à la création. Chaque variante porte son prix, son unité et sa valeur de référence.
+
+La conversion d'un produit simple déjà doté d'une unité/stock en produit avec variantes ne se fait pas par une simple modification de product_type : le service refuse l'ajout de variantes à un parent portant une unité. Le transfert de stock éventuel doit être orchestré par Inventory.
+
+## 4. Règle commerciale des unités et valeurs de référence
+
+Unités commerciales autorisées : kg, g, l, ml, u.
+
+La valeur de référence est un entier strictement positif pour toutes les unités, sans exception :
+- 500 ml : référence 500 ;
+- 250 g : référence 250 ;
+- 1 kg : référence 1 ;
+- 2 L : référence 2 ;
+- pièce : référence entière.
+
+ProductReferenceValue::normalize() accepte uniquement une chaîne de chiffres entiers positifs jusqu'à 9 chiffres et retourne une représentation à trois décimales (.000) pour la compatibilité de stockage. Les casts Eloquent DECIMAL(12,3) et la colonne SQL DECIMAL ne signifient pas que des fractions sont permises par les règles métier. 500.5 g et 250.5 ml sont invalides.
+
+La valeur de référence décrit le contenu d'une pièce commerciale. Elle ne convertit pas les quantités de stock, de panier ou de commande. Les quantités de stock et de vente restent des nombres entiers de pièces. Inventory conserve son ledger canonique unit_code=u.
+
+## 5. Prix
+
+Les prix sont positifs, avec au maximum deux décimales. Le produit simple porte son prix ; le produit variant porte un prix par variante. Le code fixe la devise du produit à MAD lors de la création. Le format de stockage/affichage attendu est deux décimales, par exemple 20.00 MAD/DH. Les paramètres de taxe sont ailleurs (CooperativeSettings/Finance) et ne doivent pas être confondus avec le prix unitaire produit.
+
+## 6. Règles d'immutabilité liées au stock
+
+ProductService et ProductVariantService utilisent StockUnitChangeGuard :
+- le changement d'unité est bloqué lorsque l'enregistrement de stock du stockable existe ;
+- la valeur de référence ne peut plus être modifiée après initialisation du stock correspondant ;
+- le stock est exprimé en pièces et aucune conversion n'est appliquée lors d'un changement de contenu/unité ;
+- l'unité d'un produit simple ne peut pas être modifiée si Inventory a déjà initialisé le stock ;
+- les variantes sont des stockables indépendants.
+
+La conversion produit simple → produit variant doit être traitée par le workflow Inventory de transfert atomique, pas par le formulaire Product.
+
+## 7. Cycle de vie
+
+ProductService prend en charge création, mise à jour, suppression logique, restauration, réactivation, résolution checkout et résolution d'options d'inventaire. ProductVariantService gère création, modification, activation/désactivation, suppression/restauration et unicité du label actif.
+
+Les changements sont transactionnels et journalisés via AuditWriter lorsque l'acteur est fourni. Les produits/variantes inactifs ou supprimés restent lisibles pour certains contrôles historiques de panier/checkout, mais ne doivent pas être proposés comme disponibles à l'achat.
+
+La création d'un produit vérifie les catégories disponibles dans le périmètre de la coopérative et les catalogues appartenant à cette même coopérative. Un produit créé sans catégorie active est désactivé.
+
+## 8. Autorisations
+
+ProductPolicy exige un compte autorisé et les permissions products.* :
+- super_admin_root : toutes les coopératives ;
+- super_admin : uniquement les coopératives affectées ;
+- cooperative_admin : uniquement sa coopérative ;
+- user : peut consulter les produits de sa coopérative si products.view, mais ne reçoit pas les permissions de gestion ;
+- customer : pas de gestion back-office via ProductPolicy.
+
+Les contrôleurs Root sont dans Identity/SuperAdminRoot ; les contrôleurs coopératifs sont dans Products. Les actions de variante héritent de l'autorisation update du produit parent et vérifient l'appartenance de la variante à ce produit.
+
+## 9. Marketplace et checkout
+
+ProductStorefrontController n'expose que les produits actifs appartenant à une coopérative active et approuvée marketplace. Les catégories affichées sont actives et globales ou appartiennent à une coopérative active/approuvée. Les fiches produit directes et produits associés appliquent la même règle de publication.
+
+Le storefront ne présente un produit simple que si l'unité et le prix sont définis et qu'il n'a pas de variantes ; pour les produits avec variantes, il exige des variantes actives avec unité et prix disponible. Les contrôles de disponibilité au checkout restent réexécutés côté serveur via CheckoutCatalog/ProductService ; ne pas traiter la visibilité storefront comme une autorisation d'achat.
+
+## 10. Liaisons inter-domaines
+
+| Domaine | Liaison | Responsabilité |
+|---|---|---|
+| Cooperatives | cooperative_id / Cooperative | propriétaire du produit et portée d'accès |
+| Categories | category_product / Category | classification et visibilité des produits |
+| Catalog | catalog_product / Catalog | regroupement commercial |
+| Media | relation polymorphique / Media | images principales, galeries, documents |
+| Inventory | InventoryStockableData + StockUnitChangeGuard | résolution des stockables et protection de l'unité/référence |
+| Sales / Orders | CheckoutCatalog + CheckoutProductData | résolution prix, variante, unité, état pour panier/checkout |
+| Audit | AuditWriter | journalisation des opérations produit et variantes |
+
+## 11. Tests et interface présents
+
+L'arbre comprend des tests Feature pour contrôleurs, storefront, variantes, lifecycle, relations coopératives, unités, références, routes et vues ; des tests Framework pour modèles, factories, policy, repositories, sécurité, relations, services et seeder ; un test Unit dédié ProductReferenceValue.
+
+Les vues back-office couvrent liste, création, édition, détail, images et variantes ; les vues Root sont dans super-admin-root/cooperatives/products ; le storefront possède index et show. L'utilisateur a rapporté la suite complète php artisan test verte le 7 décembre 2026 ; aucun résultat d'exécution nouveau n'est affirmé pour cette passe.
+
+## 12. Écarts et contrôles ouverts
+
+1. Vérifier sur MySQL vierge les migrations produits, variantes, unités, prix, product_type et reference_value, y compris colonnes calculées et index uniques.
+2. Vérifier l'initialisation et le seed des cinq unités V1 et la cohérence de leurs labels/dimensions.
+3. Vérifier les formulaires Root/back-office et toutes les vues de variante pour la règle de référence entière ; aucune validation client ne doit remplacer ProductReferenceValue côté serveur.
+4. Vérifier l'interaction exacte ProductService ↔ Inventory StockUnitChangeGuard pour les produits/variantes avec stock initialisé, y compris concurrence.
+5. Vérifier le transfert Inventory lors de toute conversion d'un produit simple en variantes ; ne pas inventer une conversion automatique par unité.
+6. Vérifier que les produits désactivés faute de catégorie active ne sont pas réactivés automatiquement lors de la réactivation d'une catégorie.
+7. Vérifier les surfaces Sales/Orders : panier ancien, changement prix/unité, variante inactive/supprimée, retrait de publication coopérative et checkout direct.
+8. Vérifier le stockage privé des médias, les limites d'images, le choix de l'image principale et les documents selon docs/domains/products/PRODUCT_IMAGES_V1.md.
+9. Les casts DECIMAL:3 sont une représentation de stockage historique ; garder les validations strictes entières et éviter de déduire les règles métier du type SQL.
+
+## 13. Références et épuration
+
+- Ce rapport est la cartographie d'implémentation Products.
+- docs/domains/products/PRODUCT_REFERENCE_VALUES_V1.md reste la référence de la règle métier des valeurs de référence.
+- docs/domains/products/PRODUCT_IMAGES_V1.md reste la référence des médias produit.
+- Les règles de stock, de panier, de checkout et de publication restent dans Inventory, Sales, Orders et Cooperatives.
+
+Aucun code, migration, produit ou variante n'a été supprimé dans cette passe.
