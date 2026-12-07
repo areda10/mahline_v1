@@ -3,7 +3,7 @@
 - Branche : feature/Marketplace
 - HEAD de référence avant le lot Foundation/Cooperatives : f5b92eeb47591af6514dfe93fced556022d507d2
 - Date : 7 décembre 2026
-- Arbre Git : 1 665 entrées, 169 fichiers Markdown
+- Arbre Git : 1 667 entrées, 169 fichiers Markdown
 - Portée : synthèse d'état et index ; les rapports par domaine restent les références détaillées.
 
 ## 1. Statut des domaines
@@ -92,4 +92,4 @@ Foundation : audit des 15 classes PHP sous app/Core/Foundation ; plusieurs class
 
 Cooperatives : 18 fichiers PHP et 13 fichiers de tests dédiés ; statut pending/active/suspended/inactive/archived ; création super_admin auto-affectée via CooperativeCreatedV1 synchrone dans la transaction ; toute transition hors active dépublie et révoque les sessions/tokens des cooperative_admin/user ; UserStatus reste inchangé ; restauration Root ne restaure pas les accès ni la publication. CooperativeSettings CRUD et test MySQL de triggers restent à confirmer.
 
-Les nouveaux documents et commits ont modifié HEAD après le snapshot précédent ; reconsulter la branche pour le SHA courant. Le compte Markdown est maintenant 169.
+Le SHA de HEAD sera actualisé à la fin de cette passe documentaire. Le compte courant est de 169 fichiers Markdown et 1 667 entrées dans l'arbre Git.
