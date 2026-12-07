@@ -19,7 +19,7 @@ final class OrderStatusAggregationService
      * suborders. Refused and cancelled suborders are excluded from fulfillment
      * progress, while the remaining suborders continue independently.
      */
-    public function refresh(Order $order, User $actor, string $reason): Order
+    public function refresh(Order $order, ?User $actor, string $reason): Order
     {
         $lockedOrder = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
 
@@ -44,21 +44,21 @@ final class OrderStatusAggregationService
             $lockedOrder->cancelled_at = now();
         }
 
-        $lockedOrder->forceFill(['updated_by' => (string) $actor->getKey()])->save();
+        $lockedOrder->forceFill(['updated_by' => $actor === null ? null : (string) $actor->getKey()])->save();
 
         OrderStatusHistory::query()->create([
             'subject_type' => 'order',
             'subject_id' => (string) $lockedOrder->getKey(),
             'from_status' => $previous->value,
             'to_status' => $next->value,
-            'actor_id' => (string) $actor->getKey(),
-            'actor_role' => $this->actorRole($actor),
+            'actor_id' => $actor === null ? null : (string) $actor->getKey(),
+            'actor_role' => $actor === null ? 'system' : $this->actorRole($actor),
             'reason' => $reason,
             'metadata' => ['workflow' => 'cooperative_suborder_aggregation'],
             'occurred_at' => now(),
         ]);
 
-        if ($next === OrderStatus::CONFIRMED) {
+        if ($next === OrderStatus::CONFIRMED && $actor !== null) {
             $customer = $lockedOrder->customer;
             if ($customer !== null) {
                 $customer->notify(new CustomerOrderLifecycleNotification(
@@ -156,8 +156,12 @@ final class OrderStatusAggregationService
             : ($refused > 0 ? OrderStatus::PARTIALLY_REFUSED : OrderStatus::AWAITING_COOPERATIVES);
     }
 
-    private function actorRole(User $actor): string
+    private function actorRole(?User $actor): string
     {
+        if ($actor === null) {
+            return 'system';
+        }
+
         foreach (['super_admin_root', 'super_admin', 'cooperative_admin', 'user', 'customer', 'delivery_carrier'] as $role) {
             if ($actor->hasRole($role)) {
                 return $role;
