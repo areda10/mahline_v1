@@ -136,3 +136,8 @@ Cet audit initial contient des constats désormais historiques. Orders ↔ Inven
 Root peut intervenir immédiatement sur une sous-commande en attente avec motif obligatoire. L'annulation Root cible uniquement la sous-commande affichée. Le panneau « Intervention administrative » précède « Intervention Root — sous-commande ». La confirmation Root passe par le service de décision Orders ; préparation et prêt à expédier utilisent le fulfillment ; la confirmation exceptionnelle de livraison requiert une mission existante et le montant COD exact.
 
 La transition Root directe vers `SHIPPED`, les retours (`RETURNED`) et remboursements sont hors V1. Le statut parent est agrégé depuis les sous-commandes. Les anciens constats indiquant Finance absent, Delivery non raccordé ou routes/vues absentes décrivent l'audit initial uniquement. Voir `docs/IMPLEMENTATION_STATUS_2026-12-02.md`. Tests locaux à exécuter.
+
+
+## Addendum de concordance avec le code — 7 décembre 2026
+
+La cartographie actuelle est publiée dans docs/domains/marketplace/ORDERS_V1_IMPLEMENTATION_AUDIT.md. Précisions : l'annulation par le client est permise uniquement tant que la sous-commande est awaiting_cooperative ; après décision coopérative, le workflow client V1 refuse l'annulation. OrderChangeProposal existe comme modèle/enums mais aucun service, contrôleur ou parcours client complet n'est livré dans le domaine courant. Le statut RETURNED existe sans constituer à lui seul un workflow de retour. Les remplacements, retours et remboursements restent V2 jusqu'à implémentation complète.
