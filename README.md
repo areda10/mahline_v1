@@ -263,3 +263,8 @@ Tous les développements doivent respecter les conventions et l'architecture dé
 ## État de stabilisation V1 — 7 décembre 2026
 
 La branche active de développement et de stabilisation reste `feature/Marketplace`. L'utilisateur rapporte que la suite complète `php artisan test` est verte sur Laragon. Cela valide l'exécution automatisée dans cet environnement à la date indiquée, mais ne remplace pas Pint, les migrations sur une base vierge, le rollback, la recette navigateur, les tests de charge ou la validation de déploiement. Le registre fonctionnel de référence est `docs/FONCTIONNALITES_V1.md` ; la feuille de route SaaS et les écarts V1/V2 sont détaillés dans `docs/audits/MAHLINE_SAAS_FUNCTIONAL_AUDIT_AND_ROADMAP_2026-12-07.md`.
+
+
+## Cartographie actuelle des domaines
+
+La feuille de route de référence est désormais [DOMAIN_ROADMAP_CURRENT_2026-12-07.md](docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md) et la cartographie des liaisons [DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md](docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md). Les anciens documents volumineux `DOMAIN_ROADMAP.md` et `DOMAIN_DEPENDENCY_AUDIT.md` sont conservés comme archives datées.
