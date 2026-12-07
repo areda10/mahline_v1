@@ -255,3 +255,8 @@ Les domaines métier appellent AuditWriter ; AuditService filtre les secrets, Au
 ## Addendum Notifications — centre et émetteurs — 7 décembre 2026
 
 Notifications contient un seul contrôleur HTTP et utilise la table database notifications Laravel attachée à User. Les six rôles ont accès à leur propre centre ; toutes les requêtes sont scoppées au compte courant. Les émetteurs restent distribués dans Identity, Orders, Delivery, Finance et Inventory (via dispatchers Identity). Aucun moteur central, provider, préférences ou purge n'est présent.
+
+
+## Addendum Finance — liaisons et robustesse
+
+CodReceiptIssuanceService verrouille Order avant l'évaluation du reçu final, afin de sérialiser les finalisations COD concurrentes. L'émission d'une notification facture database et son dispatch marker sont atomiques. InvoiceIssuedMail utilise la locale client et les templates PDF/HTML indiquent les quantités en pièces, avec la référence commerciale distincte.
