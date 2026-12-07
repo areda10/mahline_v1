@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Feature\\Domains\\Delivery;
+namespace Tests\Feature\Domains\Delivery;
 
-use App\\Domains\\Cooperatives\\Models\\Cooperative;
-use App\\Domains\\Delivery\\Models\\DeliveryCarrier;
-use App\\Domains\\Delivery\\Models\\DeliveryMission;
-use App\\Domains\\Identity\\Authorization\\Models\\Role;
-use App\\Domains\\Identity\\Enums\\UserStatus;
-use App\\Domains\\Identity\\Users\\Models\\User;
-use App\\Domains\\Orders\\Contracts\\OrderDeliveryDetailsReader;
-use App\\Domains\\Orders\\DTOs\\DeliveryOrderDetails;
-use App\\Domains\\Orders\\Enums\\CooperativeOrderStatus;
-use App\\Domains\\Orders\\Enums\\OrderStatus;
-use App\\Domains\\Orders\\Models\\CooperativeOrder;
-use App\\Domains\\Orders\\Models\\Order;
-use Database\\Seeders\\RoleSeeder;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use App\\Domains\\Identity\\Authentication\\Http\\Middleware\\EnsureActiveAuthenticationSession;
-use Tests\\TestCase;
+use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Delivery\Models\DeliveryCarrier;
+use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
+use App\Domains\Orders\DTOs\DeliveryOrderDetails;
+use App\Domains\Orders\Enums\CooperativeOrderStatus;
+use App\Domains\Orders\Enums\OrderStatus;
+use App\Domains\Orders\Models\CooperativeOrder;
+use App\Domains\Orders\Models\Order;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
+use Tests\TestCase;
 
 final class DeliveryMissionPdfTest extends TestCase
 {
@@ -123,7 +123,7 @@ final class DeliveryMissionPdfTest extends TestCase
             cooperativeOrderCount: 1,
         );
 
-        $reader = \\Mockery::mock(OrderDeliveryDetailsReader::class);
+        $reader = \Mockery::mock(OrderDeliveryDetailsReader::class);
         $reader->shouldReceive('forSuborders')
             ->once()
             ->with([(string) $completedSuborder->getKey()])
