@@ -20,7 +20,7 @@ final class AuditService
     private const SENSITIVE_KEYS = [
         'password', 'password_confirmation', 'current_password', 'new_password',
         'temporary_password', 'password_hash', 'token', 'access_token',
-        'refresh_token', 'plain_text_token', 'reset_token', 'verification_token',
+        'refresh_token', 'plain_text_token', 'reset_token', 'verification_token', 'token_hash',
         'secret', 'client_secret', 'api_key', 'authorization', 'cookie',
         'set_cookie', 'session', 'session_id', 'session_secret', 'remember_token',
         'private_key', 'otp', 'otp_code', 'one_time_password', 'recovery_code',
