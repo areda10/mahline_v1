@@ -58,3 +58,8 @@ La configuration opérationnelle devra aussi couvrir :
 - exécuter localement toute la suite PHPUnit et Pint ; exécuter les tests d'intégration FFmpeg sur le VPS.
 
 L'antivirus et la quarantaine restent hors de MEDIA V1 conformément au périmètre validé ; ils ne sont pas inclus dans ce socle.
+
+
+## Addendum — état confirmé au 7 décembre 2026
+
+La validation vidéo reste un socle isolé : MediaCategory n'a pas de catégorie VIDEO, MediaController.store n'accepte pas de vidéo et MediaService ne stocke ni ne diffuse de flux vidéo. FfprobeMediaVideoInspector et MediaVideoValidationService vérifient les métadonnées/contraintes, mais l'intégration upload, stockage, conversion et diffusion n'est pas livrée. Voir docs/domains/media/MEDIA_V1_IMPLEMENTATION_AUDIT.md.
