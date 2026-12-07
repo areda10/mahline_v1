@@ -360,3 +360,14 @@ La valeur de référence est un entier strictement positif pour toutes les unit�
 ## Référence d'implémentation
 
 Pour l'état exact du code, les liaisons inter-domaines et les limites de validation, voir docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Cette spécification reste la référence fonctionnelle V1 ; elle ne doit pas être utilisée comme inventaire exhaustif des classes actuelles.
+
+
+## Addendum audit d'implémentation et confidentialité — 7 décembre 2026
+
+Le rapport d'implémentation `INVENTORY_V1_IMPLEMENTATION_AUDIT.md` est la source technique actuelle pour les services, routes, migrations, tests et dépendances. Les sections historiques 7/8 restent un état de cadrage initial et ne décrivent pas l'état du code actuel.
+
+Contrôle d'accès : le rôle `user` consulte le statut de disponibilité dans son périmètre, sans quantité disponible ni seuil. Cette restriction s'applique aux vues HTML et aux endpoints JSON index/show du stock. Les managers autorisés conservent les données détaillées de gestion.
+
+Le flux réel confirmé est : pré-évaluation checkout sans réservation ; réservation atomique à la confirmation coopérative ; consommation lors du passage de la mission Delivery vers picking ; libération/expiration ou retour de sécurité selon les workflows autorisés. Les descriptions de permissions ont été alignées sur ces étapes.
+
+Les pièces jointes privées de signalement sont uploadées par le reporter pendant la phase draft, puis le rapport passe à open. La lecture des fichiers reste Root-only dans MediaPolicy ; ne pas confondre accès au signalement avec accès à ses pièces jointes.
