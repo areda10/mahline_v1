@@ -578,3 +578,8 @@ Cooperatives : 18 fichiers PHP et 13 tests dédiés ; statut, affectation, publi
 ## Synchronisation Localization — 7 décembre 2026
 
 Le domaine Localization est désormais décrit par un rapport d'implémentation qui distingue l'Address Book livré de l'internationalisation encore à étendre. Le pays Maroc MA est l'unique pays provisionné et accepté en V1. Les adresses appartiennent à User ou Cooperative, avec quotas et contraintes MySQL. Le snapshot checkout doit être conservé par Sales/Orders. La migration corrective MySQL du 17 novembre est irréversible. Aucun CRUD pays/langue/devise/fuseau horaire n'a été identifié dans ce domaine.
+
+
+## Carte de déduplication documentaire
+
+La carte des documents canoniques, des archives et des candidats redondants est désormais docs/audits/MAHLINE_DOCUMENTATION_DEDUPLICATION_MAP_2026-12-07.md. Les documents historiques ne doivent plus recevoir de nouveaux addenda de statut ; mettre à jour la référence propriétaire et l'index courant.
