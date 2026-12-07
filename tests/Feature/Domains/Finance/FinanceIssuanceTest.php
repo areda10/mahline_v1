@@ -247,6 +247,18 @@ final class FinanceIssuanceTest extends TestCase
         );
     }
 
+    public function test_invoice_email_uses_the_customer_locale_from_the_order_snapshot(): void
+    {
+        $snapshot = $this->invoiceSnapshot();
+        $snapshot['customer_locale'] = 'en';
+        $invoice = app(InvoiceIssuanceService::class)->issue($snapshot);
+
+        $mail = (new InvoiceIssuedMail($invoice))->build();
+
+        $this->assertSame('en', $mail->locale);
+        $this->assertSame('Your invoice '.$invoice->number.' — MAHLINE', $mail->subject);
+    }
+
     public function test_invoice_issued_notification_is_idempotent_and_customer_scoped(): void
     {
         Mail::fake();
