@@ -280,3 +280,10 @@ La carte des références canoniques et des documents historiques est [MAHLINE_D
 Dernier commit de code audité : `03669cb3ebb4029210bb0731a37ae80cc8f77302`. L'arbre Git comprend 1 675 entrées et 172 fichiers Markdown. La feuille de route canonique des 16 domaines et la cartographie de leurs liaisons sont regroupées dans `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md` et `DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`. Les détails restent dans les rapports d'implémentation propriétaires.
 
 Des correctifs Products, Identity et Dashboard ont été publiés après la suite complète rapportée verte par l'utilisateur ; leurs tests ciblés doivent être relancés localement après pull. Aucun résultat de test local n'est revendiqué par cet audit distant.
+
+
+## Audits complémentaires
+
+- [Audit du site public et storefront](docs/audits/PUBLIC_STOREFRONT_V1_IMPLEMENTATION_AUDIT_2026-12-07.md)
+- [Audit Core, Shared, routes et scheduler](docs/architecture/CORE_SHARED_AND_APPLICATION_AUDIT_2026-12-07.md)
+- [Nettoyage documentaire et code](docs/audits/MAHLINE_V1_RELEASE_DOCUMENTATION_CLEANUP_2026-12-07.md)
