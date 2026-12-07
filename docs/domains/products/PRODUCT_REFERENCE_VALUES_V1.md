@@ -78,20 +78,20 @@ Cette règle remplace toute interprétation antérieure où `inventory_stocks.un
 
 Les libellés des formulaires et écrans doivent distinguer « Unité de contenu » et « Quantité en stock (pièces) ». Aucun écran ne doit présenter `kg`, `g`, `l` ou `ml` comme unité de comptage du stock.
 
+## Addendum rectificatif — valeurs de référence entières — 7 décembre 2026
 
+**Correction faisant foi : toutes les valeurs de référence des cinq unités V1 sont des entiers strictement positifs.** Cela inclut g et ml. L'addendum précédent qui autorisait les décimales pour ces deux unités était erroné et est annulé.
 
-## Addendum — règle de référence corrigée — 7 décembre 2026
-
-Les sections historiques ci-dessus qui imposent une valeur de référence entière pour les cinq unités sont remplacées par la règle validée suivante :
-
-| Unité commerciale | Valeur de référence par pièce |
+| Unité commerciale | Valeur de référence autorisée |
 |---|---|
-| `kg` | Entier positif |
-| `g` | Nombre positif, décimales autorisées |
-| `L` (`l`) | Entier positif |
-| `ml` | Nombre positif, décimales autorisées |
-| `u` | Entier positif |
+| kg | Entier positif |
+| g | Entier positif |
+| L / l | Entier positif |
+| ml | Entier positif |
+| u | Entier positif |
 
-Cette règle concerne uniquement le contenu/format d'une pièce. Les quantités physiques de stock, de panier, de commande, de réservation, de mouvement, de comptage et de quarantaine restent des nombres entiers de pièces ; le grand livre Inventory utilise `unit_code = u`. Exemple : 30 bouteilles de 500 ml = 30 pièces en stock, et non 15 000 ml. Aucune conversion automatique de la quantité de pièces par `reference_value` n'est effectuée.
+Exemples : 500 g, 250 ml, 1 kg, 1 L, 2 u. Exemples invalides : 500.5 g et 250.5 ml.
 
-Cet addendum prévaut sur les exemples et formulations antérieurs de ce document qui interdisent les valeurs décimales pour `g` et `ml`. Les écrans et documents doivent afficher la valeur de référence selon sa précision utile, sans arrondir silencieusement.
+Cette règle est directement confirmée par app/Domains/Products/Services/ProductReferenceValue.php : la validation applique l'expression régulière entière ^[0-9]{1,9}$ et rejette toute décimale, quelle que soit l'unité. Le stockage SQL historique en DECIMAL ne change pas la règle métier ; la valeur normalisée est persistée avec une représentation .000.
+
+Les quantités physiques de stock, panier, commande, réservation, mouvement, comptage et quarantaine restent elles aussi des entiers de pièces. Le grand livre Inventory utilise l'unité canonique u. Il n'y a aucune conversion arithmétique entre quantité de pièces et valeur de référence.
