@@ -428,3 +428,14 @@ La politique de conservation de LoginHistory et SecurityEvent reste une décisio
 - php artisan test tests/Feature/Domains/Identity
 
 Cette passe distante n'a pas exécuté Artisan ni modifié les données de la base locale.
+
+## Addendum — isolation des tests Password Reset et lecture des journaux — 7 décembre 2026
+
+Le journal de test du 7 décembre montrait deux avertissements `PasswordResetDeliveryException` dont la cause précédente était `Mockery\\Exception\\BadMethodCallException`, puis un avertissement dont la cause était une `RuntimeException` contrôlée.
+
+Analyse du code :
+- Les deux traces Mockery provenaient de tests de service qui appelaient `PasswordResetService::createToken()` sans neutraliser le canal de notification. Ces tests vérifient les règles de jeton et de mot de passe, pas la disponibilité SMTP.
+- `tests/Framework/Domains/Identity/Password/Services/PasswordResetServiceTest.php` utilise désormais `Notification::fake()` dans son `setUp()` pour isoler ces tests du transport mail.
+- Le test dédié d'échec de livraison reste dans `tests/Feature/Domains/Identity/Password/Services/PasswordResetServiceTest.php` et remplace explicitement le canal mail par un transport qui lève une `RuntimeException`. Il vérifie que le jeton créé est immédiatement invalidé et que la réponse client reste générique.
+
+Les traces `RuntimeException` d'authentification et de livraison mail restent des scénarios d'échec contrôlés par les tests. Les logs historiques ne sont pas réécrits ; les prochaines exécutions permettront de vérifier la disparition des deux causes Mockery.
