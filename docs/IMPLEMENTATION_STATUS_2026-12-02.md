@@ -223,4 +223,8 @@ Mise à jour après le dernier retour de l'utilisateur sur son environnement Lar
 - `php artisan test tests/Feature/Domains/Identity/Users/UserProfileControllerTest.php` : vert.
 - Suite complète `php artisan test` : verte selon l'utilisateur.
 
-Ces résultats remplacent les mentions antérieures « à exécuter » pour ces commandes uniquement. Ils ne remplacent pas la validation Pint, la migration sur une base MySQL vierge, le contrôle de rollback ni la recette navigateur. L'assistant n'a pas exécuté ces commandes dans l'environnement Laragon.\n\n## Rectification — valeurs de référence — 7 décembre 2026\n\nLes valeurs de référence des produits et variantes sont des entiers strictement positifs pour les unités kg, g, L, ml et u. Les décimales sont rejetées pour g et ml également, conformément à ProductReferenceValue::normalize(). Le type SQL DECIMAL(12,3) ne constitue qu'une représentation de persistance historique.\n
+Ces résultats remplacent les mentions antérieures « à exécuter » pour ces commandes uniquement. Ils ne remplacent pas la validation Pint, la migration sur une base MySQL vierge, le contrôle de rollback ni la recette navigateur. L'assistant n'a pas exécuté ces commandes dans l'environnement Laragon.
+
+## Rectification — valeurs de référence — 7 décembre 2026
+
+Les valeurs de référence des produits et variantes sont des entiers strictement positifs pour les unités kg, g, L, ml et u. Les décimales sont rejetées pour g et ml également, conformément à ProductReferenceValue::normalize(). Le type SQL DECIMAL(12,3) ne constitue qu'une représentation de persistance historique.
