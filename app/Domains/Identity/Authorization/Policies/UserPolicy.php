@@ -24,7 +24,7 @@ final class UserPolicy extends BasePolicy
     private const ROLE_COOPERATIVE_ADMIN = 'cooperative_admin';
 
     /**
-     * Cooperative administrators and ordinary users may view only their own profile.
+     * Internal staff may view only their own self-service profile.
      */
     public function viewOwnProfile(User $actor, User $target): bool
     {
@@ -45,6 +45,7 @@ final class UserPolicy extends BasePolicy
             && ! $target->trashed()
             && $actor->isAuthorized()
             && $actor->hasAnyRole([
+                self::ROLE_SUPER_ADMIN,
                 self::ROLE_COOPERATIVE_ADMIN,
                 'user',
             ]);
