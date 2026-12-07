@@ -1,4 +1,6 @@
-# MAHLINE V1 — Audit et implémentation des notifications Customer
+# ARCHIVE — # MAHLINE V1 — Audit et implémentation des notifications Customer
+
+> Audit historique du 26 novembre 2026. Les affirmations Delivery et Finance « non implémenté » sont obsolètes depuis l'intégration des missions, du COD et des reçus. Ne pas utiliser ce document comme état courant ; consulter `NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md` pour la matrice actuelle et les audits Delivery/Finance pour leurs producteurs.
 
 > Branche : `feature/Marketplace`
 > Audit de référence : 26 novembre 2026
