@@ -47,7 +47,7 @@ La disponibilité ne peut jamais être négative. La quantité physique ne doit 
 ### 2.2 Initialisation et mouvements
 
 - Toute initialisation crée un mouvement immuable `opening_balance`.
-- L'initialisation exige un responsable, une date, une quantité strictement positive et un motif obligatoire.
+- L'initialisation exige un responsable, une date, une quantité entière nulle ou positive et un motif obligatoire. Elle peut créer le suivi à zéro avant la première réception, ou enregistrer directement une quantité initiale positive. Toute réception ultérieure doit être strictement positive.
 - Types de mouvements V1 : `opening_balance`, `purchase_receipt`, `sale`, `customer_return`, `supplier_return`, `manual_adjustment_in`, `manual_adjustment_out`, `damaged`, `lost`, `expired`.
 - Toute entrée/sortie manuelle et toute correction d'inventaire exigent un motif.
 - Un comptage physique ne modifie jamais directement le solde : Inventory calcule l'écart et enregistre un mouvement correctif.
