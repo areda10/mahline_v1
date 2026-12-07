@@ -12,7 +12,7 @@ use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Customer\Models\CustomerEmailVerification;
 use App\Domains\Identity\Enums\UserStatus;
-use App\Domains\Identity\Password\Rules\PasswordPolicy;
+use App\Domains\Identity\Password\Notifications\PasswordResetLinkNotification;
 use App\Domains\Identity\UserManagement\Models\UserInvitation;
 use App\Domains\Identity\UserManagement\Notifications\UserInvitationNotification;
 use App\Domains\Identity\Users\Models\User;
