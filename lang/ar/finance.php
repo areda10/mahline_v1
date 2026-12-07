@@ -64,4 +64,11 @@ return [
     'total' => 'الإجمالي',
     'no_invoice_items' => 'لا توجد منتجات مسجلة في هذه الفاتورة.',
     'pieces' => 'قطع',
+    'invoice_email_subject' => 'فاتورتك :number — MAHLINE',
+    'invoice_email_greeting' => 'مرحباً :name،',
+    'invoice_email_body' => 'فاتورتك :number الخاصة بالطلب :order مرفقة بصيغة PDF.',
+    'invoice_email_amount' => 'المبلغ: :amount',
+    'invoice_email_access' => 'يمكنك أيضاً العثور على فواتيرك في حسابك على MAHLINE.',
+    'invoice_email_thanks' => 'شكراً لثقتك بنا،',
+    'invoice_email_signature' => 'فريق MAHLINE',
 ];
