@@ -161,3 +161,8 @@ La route client est `customer.orders.cooperative-orders.cancel`. Le parcours est
 ## Synchronisation V1 — 7 décembre 2026
 
 Le statut initial du 2 décembre est historique. Les tests `tests/Feature/Domains/Orders` et la suite complète `php artisan test` sont rapportés verts par l'utilisateur le 7 décembre 2026. Le cycle de stock à retenir est : le checkout ne réserve pas ; la confirmation coopérative réserve atomiquement la sous-commande complète ; la livraison effective consomme la réservation ; les annulations/refus éligibles libèrent le stock selon la transition métier. Les quantités du registre sont des pièces entières (`u`). La recette navigateur et la vérification de bout en bout des transitions Delivery restent nécessaires avant clôture V1.
+
+
+## Référence d'implémentation — 7 décembre 2026
+
+Voir docs/domains/marketplace/ORDERS_V1_IMPLEMENTATION_AUDIT.md pour la cartographie actuelle des modèles, services, événements, contrats et dépendances Sales/Inventory/Delivery/Finance. Le README reste le point d'entrée du domaine ; ne pas recopier le détail des flux inter-domaines.
