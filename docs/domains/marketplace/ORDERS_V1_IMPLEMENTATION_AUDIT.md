@@ -1,0 +1,135 @@
+# Orders V1 — audit d'implémentation et de liaisons
+
+- Branche : feature/Marketplace
+- Date : 7 décembre 2026
+- Statut : cartographie des modèles, enums, services, événements, contrats, provider, migrations et 5 tests Feature ; QA complète des écrans et du flux Delivery à poursuivre
+
+## 1. Responsabilité
+
+Orders possède les commandes, sous-commandes coopératives, lignes commandées, snapshots commerciaux, états commerciaux, historique des transitions, propositions de modification (modèle), délais de réponse, annulation, holds de sécurité et orchestration de confirmation/réservation.
+
+Sales possède les paniers et tentatives de checkout. Products possède les produits et variantes. Inventory possède les stocks et réservations physiques. Delivery possède les missions et preuves de livraison. Finance possède factures et paiements/COD. Orders conserve le statut commercial et les snapshots de commande.
+
+## 2. Modèle de commande
+
+- Order : commande client, référence, statut agrégé, devise, payment_method, sous-totaux, frais livraison, total, snapshot d'adresse, snapshot livraison, dates, clé/hash d'idempotence checkout et coopératives exclues par disponibilité.
+- CooperativeOrder : sous-commande par coopérative, référence, statut, montants, snapshot du devis, deadline de réponse, alertes H+12/H+24, confirmation/refus, motifs et champs d'annulation de sécurité.
+- OrderItem : ligne commerciale avec product_id/variant_id, snapshot produit, quantité, unité, prix, taux/montant de taxe, sous-total/total et état.
+- OrderStatusHistory : historique polymorphique des transitions, acteur, rôle, motif, metadata et date.
+- OrderSafetyHold : hold associé à une sous-commande, source, motif, statut, résolution et acteurs.
+- OrderChangeProposal : modèle de proposition de modification, quantité de remplacement ou produit/variante de remplacement, statut et deadline client.
+
+Les prix et totaux sont décimaux à deux chiffres ; la quantité est stockée DECIMAL:3 pour compatibilité, mais SalesCheckoutService exige des quantités entières positives. Les snapshots conservent l'état commercial au moment de l'achat ; les modifications ultérieures du catalogue ne doivent pas réécrire la commande passée.
+
+## 3. Statuts
+
+OrderStatus : awaiting_cooperatives, partially_confirmed, confirmed, partially_refused, refused, preparing, partially_shipped, shipped, completed, partially_cancelled, cancelled.
+
+CooperativeOrderStatus : awaiting_cooperative, confirmed, refused, expired, preparing, ready_for_shipment, shipped, delivered, returned, cancelled.
+
+OrderItemStatus : active, cancelled, replaced.
+
+Le statut Order est agrégé à partir des sous-commandes par OrderStatusAggregationService ; il ne doit pas être arbitrairement édité. RootOrderStatusOverrideService n'autorise que l'annulation globale et la propage aux sous-commandes éligibles ; les autres statuts globaux sont calculés.
+
+## 4. Checkout et création
+
+OrderCreationService :
+- prévisualise les articles et vérifie produits/variantes, coopératives actives et disponibilité Inventory ;
+- n'expose pas au client les quantités physiques ou réservées ;
+- crée un Order et une CooperativeOrder par coopérative ;
+- stocke les snapshots d'adresse, livraison, produit, variante, prix et ligne ;
+- protège la création par idempotency key + request hash ;
+- conserve les coopératives exclues pour indisponibilité selon la réponse de checkout.
+
+OrderCheckoutService implémente OrderCheckoutCreator et reçoit OrderCheckoutData de Sales. Le checkout n'effectue pas de réservation Inventory : il vérifie la disponibilité et enregistre la commande ; la réservation physique est créée au moment de la confirmation coopérative.
+
+## 5. Décision coopérative et délais
+
+CooperativeOrderResponseService :
+- cooperative_admin de la coopérative confirme ou refuse sa sous-commande ; refus avec motif obligatoire ;
+- super_admin affecté peut intervenir après l'expiration de la fenêtre de réponse ;
+- super_admin_root peut intervenir dans son workflow d'administration ;
+- toute décision administrative sur la coopérative exige un motif ;
+- confirmation et réservation Inventory sont atomiques dans le workflow ;
+- refus ne réserve pas de stock.
+
+CooperativeOrderEscalationService ne modifie pas le statut de sous-commande :
+- H+12 : notifie le super_admin affecté ;
+- H+24 : escalade vers Root ;
+- les timestamps empêchent les notifications répétées.
+
+Le workflow de préparation est séparé : CooperativeOrderFulfillmentService fait confirmed → preparing → ready_for_shipment. Les transitions sont transactionnelles, vérifient le statut précédent et enregistrent l'historique.
+
+## 6. Annulation, intervention Root et sécurité
+
+CustomerOrderCancellationService permet au client propriétaire d'annuler une sous-commande uniquement tant qu'elle est awaiting_cooperative ; le motif est obligatoire. Une fois la coopérative décidée, le client ne peut pas utiliser ce parcours V1.
+
+RootOrderStatusOverrideService autorise l'annulation globale motivée et traite les sous-commandes éligibles, réservations et notifications. Il n'offre pas de modification arbitraire du statut global.
+
+OrderSafetyHoldService implémente OrderSafetyHoldManager :
+- raiseHold : crée un hold sur la sous-commande depuis une source (ex. rapport Inventory) ;
+- resolveHold : résolution motivée et auditée ;
+- assertCanShip : empêche l'expédition si un hold actif existe ;
+- assertSecurityReportCanReopen : bloque la réouverture de rapports liés à une sous-commande déjà expédiée/livrée/retournée selon V1.
+
+Le listener HandleInventoryDomainEvent transforme la révocation d'une autorisation de vente en quarantaine en hold de sécurité sur les sous-commandes concernées. Inventory n'écrit pas le statut Orders.
+
+## 7. Propositions de modification et retours
+
+OrderChangeProposal, OrderChangeProposalStatus, OrderChangeProposalType et OrderItemStatus::REPLACED existent dans le code. Dans l'arbre courant, aucun service, contrôleur ou parcours client complet de proposition/acceptation/remplacement n'est présent dans Orders. La présence du modèle ne prouve pas la livraison du workflow. Les réductions, remplacements, refus client, retours et remboursements restent à traiter comme fonctionnalités V2 tant que les services/transactions/écrans ne sont pas livrés.
+
+CooperativeOrderStatus::RETURNED existe comme valeur de statut, mais la présence de cette valeur ne constitue pas à elle seule un flux de retour livré.
+
+## 8. Liaisons inter-domaines
+
+| Domaine | Contrat / événement | Rôle |
+|---|---|---|
+| Sales | OrderCheckoutCreator / OrderCheckoutData | Sales transmet le panier validé, snapshot d'adresse, devis et idempotency key |
+| Products | CheckoutCatalog / CheckoutProductData | résolution du produit/variante/prix/unité au checkout |
+| Cooperatives | CooperativeStatusReader | vérification d'état actif et de périmètre |
+| Inventory | InventoryCheckoutAvailabilityReader | pré-évaluation sans réservation au checkout |
+| Inventory | InventoryReservationManager | réserver à confirmation, consommer/libérer selon les transitions |
+| Inventory → Orders | InventoryDomainEvent | listener crée un safety hold après révocation d'autorisation de quarantaine |
+| Delivery | ReadyForShipmentSuborderReader, OrderDeliveryDetailsReader, OrderDeliveryStatusUpdater | expose les sous-commandes prêtes, snapshots et mises à jour de livraison |
+| Finance | CooperativeOrderConfirmedForInvoicing | déclenche l'émission de facture après confirmation |
+| Finance | CooperativeOrderCancelled / CooperativeOrderDecisionRecorded | finalisation des reçus COD selon décisions/annulations |
+| Identity | User, notifications | client, acteurs coopératifs, super_admin et Root |
+| Audit | AuditWriter | traçabilité des décisions, annulations et holds |
+
+Les modèles Order/CooperativeOrder exposent des relations vers les domaines consommateurs (ex. DeliveryMission) ; ces relations Eloquent directes sont un couplage du monolithe hybride à documenter, pas un transfert de propriété.
+
+## 9. Notifications et migrations
+
+OrdersServiceProvider lie OrderCheckoutCreator, ConfirmedCooperativeOrderInvoiceSnapshotReader, OrderDeliveryStatusUpdater, ReadyForShipmentSuborderReader, OrderDeliveryDetailsReader et OrderSafetyHoldManager. Il charge ses migrations et écoute InventoryDomainEvent.
+
+Les migrations Orders sont sous app/Domains/Orders/Database/Migrations ; la création initiale des tables marketplace_orders reste dans database/migrations. Les migrations ajoutent checkout idempotency, safety holds, safety cancellation, snapshots de devis, payment_method et timestamps d'escalade.
+
+Notifications présentes : CooperativeOrderWorkflowNotification, CustomerOrderCancelledNotification, CustomerOrderLifecycleNotification, OrderPreparationStartedNotification, OrderReadyForShipmentNotification.
+
+## 10. Tests et interface
+
+L'arbre contient 5 tests Feature Orders : contrôleur coopératif, historique client, réponse coopérative, checkout et création. Les vues incluent commandes client, sous-commandes coopératives et dashboard Root. L'utilisateur a rapporté la suite complète php artisan test verte le 7 décembre 2026 ; aucun nouveau résultat d'exécution n'est affirmé pour cette cartographie.
+
+À vérifier en navigateur : client voit uniquement ses commandes, cooperative_admin voit uniquement les sous-commandes de sa coopérative, super_admin voit ses coopératives affectées, Root voit l'ensemble ; raccourcis, motifs obligatoires, délais, notifications, factures et holds.
+
+## 11. Écarts et contrôles ouverts
+
+1. Parcourir chaque route, Form Request, Policy, contrôleur et vue pour confirmer la matrice de rôle et l'absence d'accès croisé aux sous-commandes.
+2. Vérifier que confirmation Orders et réservation Inventory sont dans la même transaction et que les notifications/events ne partent qu'après commit.
+3. Vérifier la consommation Inventory à la livraison effective, libération sur refus/annulation et traitement d'une livraison partielle.
+4. Vérifier les délais H+12/H+24 avec timezone, commandes planifiées et idempotence des escalades.
+5. Vérifier le workflow des safety holds, en particulier l'empêchement de l'expédition et la résolution manuelle.
+6. Vérifier que les snapshots produit/prix/adresse/devis/frais restent stables après modification des ressources sources.
+7. Implémenter ou documenter comme V2 le cycle OrderChangeProposal et les retours/remplacements/remboursements ; ne pas annoncer ces fonctionnalités comme disponibles sur la seule présence des modèles/enums.
+8. Confirmer la cohérence Finance/COD après annulation globale, refus coopératif et safety cancellation.
+9. Vérifier les exports/PDF/invoices à travers le contrat Finance, sans dupliquer la logique de facture dans Orders.
+
+## 12. Références et épuration
+
+- Ce rapport est la cartographie du code Orders et de ses dépendances.
+- ORDERS_V1_LIFECYCLE_AUDIT.md reste le document de cycle de vie ciblé.
+- SALES_V1_SPECIFICATION.md et SALES_DEPENDENCY_AUDIT.md restent les références du panier/checkout.
+- DELIVERY_V1_SPECIFICATION.md reste la référence de mission et livraison.
+- FINANCE_V1_SPECIFICATION.md reste la référence facture/paiement/COD.
+
+Les règles communes ne doivent plus être copiées en entier dans chaque document ; chaque domaine conserve son propre workflow et référence les contrats. Aucune commande, sous-commande, ligne ou historique n'a été supprimé.
