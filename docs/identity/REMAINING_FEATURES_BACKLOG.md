@@ -425,3 +425,8 @@ Les éléments suivants ont depuis été intégrés ou étendus dans le dépôt 
 ### Règle d'autorité
 
 Pour l'état courant, utiliser docs/IMPLEMENTATION_STATUS_2026-12-02.md et les audits récents. Pour les règles métier validées, utiliser les standards Identity à jour et USER_MANAGEMENT_DECISIONS_AND_TRACKING.md après réconciliation. Les tests anciens confirmés verts restent des preuves datées, pas une certification de la suite actuelle. Conserver ce backlog comme historique jusqu'à sa refonte structurée ; ne pas supprimer ses entrées sans traçabilité.
+
+
+## Addendum de synchronisation — 7 décembre 2026
+
+La branche `feature/Identity` et les dates de ce backlog décrivent son contexte historique de création. Le développement actif et la validation V1 sont désormais suivis sur `feature/Marketplace`. Ce fichier reste un backlog historique détaillé, pas une preuve que toutes les lignes non cochées sont encore absentes du code. Avant de reprendre une tâche, vérifier les contrôleurs, services, policies, routes, vues et tests actuels, puis mettre à jour son statut avec une preuve. La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026 ; cela ne valide pas automatiquement chaque exigence de ce backlog ni la recette navigateur.
