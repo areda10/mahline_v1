@@ -66,26 +66,22 @@
 
 Chaque audit de domaine renvoie à ces références plutôt que de reproduire les mêmes règles intégralement.
 
-## 5. Candidats de code redondant — non supprimés
+## 5. Candidats de code redondant — à traiter séparément
 
 | Élément | Constat | Décision |
 |---|---|---|
 | Finance IssueInvoiceForConfirmedSuborder | Classe présente, non enregistrée dans FinanceServiceProvider ; EmailIssuedInvoiceToCustomer appelle déjà InvoiceIssuanceService | Candidat ; scan des références et historique requis avant suppression |
-| AuditEventPolicy/Controller | Branches super_admin/cooperative_admin inaccessibles car viewAny est Root-only et audit.view n'est attribuée qu'à Root | Candidat de simplification sans changement d'autorisation |
-| resources/views/backoffice/dashboard.blade.php | BackOfficeDashboardController rend les vues super-admin/cooperative-admin, pas cette vue | Candidat legacy ; scan des routes/références requis |
-| Identity UserManagement — branche cooperative_admin | Le service autorise certaines mises à jour que UserPolicy refuse et l'interface n'expose pas la gestion des comptes cooperative_admin | Décision de rôle nécessaire ; ne pas ouvrir l'accès implicitement |
-| Routes backoffice.users.* | Groupe middleware inclut cooperative_admin, mais Policy viewAny/update refuse ce rôle | Réduire le groupe à super_admin dans un nested group après revue routes |
-| Root/back-office UserManagementControllers | Contrôleurs et validations proches, périmètres différents | Factoriser FormRequests/DTO communs sans fusionner les contrôleurs |
-| Catalog/Category controllers | Validations proches entre surfaces Root et back-office | Candidat de factorisation contextuelle avec tests |
-| Finance IssueInvoiceForConfirmedSuborder | Classe présente, non enregistrée dans FinanceServiceProvider ; EmailIssuedInvoiceToCustomer appelle déjà InvoiceIssuanceService | Candidat ; scan des références et historique requis avant suppression |
 | AuditEventPolicy/Controller | Branches super_admin/cooperative_admin inaccessibles car viewAny est Root-only | Candidat de simplification sans changement d'autorisation |
 | resources/views/backoffice/dashboard.blade.php | BackOfficeDashboardController rend les vues super-admin/cooperative-admin, pas cette vue | Candidat legacy ; scan des routes/références requis |
+| Identity UserManagement cooperative_admin | Le service autorise certaines mises à jour que UserPolicy refuse et l'interface n'expose pas la gestion des comptes | Décision de rôle nécessaire ; ne pas ouvrir l'accès implicitement |
+| Routes backoffice.users.* | Groupe middleware inclut cooperative_admin, mais Policy viewAny/update refuse ce rôle | Réduire au rôle super_admin dans un sous-groupe après revue des routes |
+| Root/back-office UserManagementControllers | Contrôleurs et validations proches, périmètres différents | Factoriser FormRequests/DTO communs sans fusionner les contrôleurs |
+| Catalog/Category controllers | Validations proches entre surfaces Root et back-office | Factorisation contextuelle candidate avec tests |
 | Finance dispatch markers | Marker unique inséré avant notification/queue ; un échec externe peut bloquer le retry | Prévoir pending/sent/failed ou reprise contrôlée |
-| Notifications | Pas de provider/service central ; dispatchers sont dans Identity et domaines émetteurs | Ne pas créer de deuxième moteur de notification |
-| Notifications | Pas de provider/service central ; dispatchers sont dans Identity et domaines émetteurs | Ne pas créer de deuxième moteur de notification |
+| Notifications | Pas de provider/service central ; dispatchers dans Identity et domaines émetteurs | Ne pas créer un deuxième moteur de notification |
 
-Aucune classe ou méthode candidate n'a été supprimée dans cette passe faute de scan exhaustif des références entrantes et de tests runtime. En revanche, deux défauts fonctionnels avérés ont été corrigés : l'action Root dupliquée du dashboard a été consolidée ; la création générique delivery_carrier qui produisait un User sans DeliveryCarrier a été retirée et remplacée par le workflow Delivery propriétaire.
-
+Deux défauts fonctionnels avérés ont déjà été corrigés : l'action Root dupliquée du dashboard a été consolidée ; la création générique delivery_carrier qui produisait un User sans DeliveryCarrier a été retirée au profit du workflow Delivery. Aucune classe candidate de la table ci-dessus n'a été supprimée ; toute suppression future exige un scan de références et des tests.
+ 
 ## 6. État de validation
 
-L'utilisateur a rapporté php artisan test complet vert le 7 décembre 2026 avant les correctifs Products, Media et Identity ajoutés ensuite. Les tests ciblés des correctifs Products, Identity et Dashboard restent à exécuter ; Pint, migration vierge/rollback MySQL et QA navigateur restent à faire. Les comptes de fichiers Markdown sont des instantanés ; le dernier arbre compté contient 1 677 entrées et 170 fichiers Markdown.
+L'utilisateur a rapporté php artisan test complet vert le 7 décembre 2026 avant les correctifs Products, Identity et Dashboard ajoutés ensuite. Les tests ciblés des correctifs Products, Identity et Dashboard restent à exécuter ; Pint, migration vierge/rollback MySQL et QA navigateur restent à faire. Les comptes de fichiers Markdown sont des instantanés ; le dernier arbre compté contient 1 677 entrées et 170 fichiers Markdown.
