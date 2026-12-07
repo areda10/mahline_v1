@@ -132,3 +132,10 @@ Aucune notification utilisateur n'a été supprimée.
 ### Références et dédoublonnage
 
 `NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md` est la référence actuelle du centre et du routage transversal. `CUSTOMER_NOTIFICATION_EVENT_AUDIT.md` est conservé comme audit historique des notifications client du 26 novembre ; ses sections Delivery/Finance « non implémenté » ne sont plus valides. Les événements individuels restent dans les audits de leurs domaines propriétaires.
+
+
+## Addendum de synchronisation — 7 décembre 2026
+
+Le contrôleur Notifications ne fait que l'interface du centre : index paginé 20, open, markRead et markAllRead. Toutes les opérations sont scoppées à l'utilisateur authentifié. Six rôles sont admis par le middleware et leurs layouts portent la cloche. Les producteurs restent distribués dans Identity, Orders, Delivery, Finance et Inventory ; aucun provider/dispatcher universel n'existe ni ne doit être dupliqué.
+
+Le lien historique de sous-commande est reconstruit vers le fragment exact. Les liens nouveaux doivent rester relatifs ; l'exception aux IP privées/localhost ne concerne que les notifications historiques. Aucun préférentiel de canal, digest, SMS/push, désabonnement ou purge centrale n'est implémenté. Le centre ne versionne pas le schéma hétérogène des payloads.
