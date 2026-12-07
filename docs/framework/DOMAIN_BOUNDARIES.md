@@ -1214,3 +1214,10 @@ L'arbre `app/Domains` contient : `Audit`, `Catalog`, `Categories`, `Cooperatives
 Pour chaque flux inter-domaines, cartographier : propriétaire de la donnée, table/migration, modèle, contrat public, événement/listener, service appelant, autorisation, transaction, idempotence et tests. Une clé étrangère ou relation Eloquent inter-domaines n'est pas automatiquement un défaut dans le monolithe modulaire hybride, mais doit avoir un propriétaire explicite et ne pas autoriser un domaine consommateur à muter directement les données d'un autre.
 
 **Statut :** document de frontières à synchroniser progressivement après l'audit de chaque domaine ; ne pas considérer l'ancien statut « Proposed for Freeze » comme une approbation finale du code courant.
+
+
+## État des frontières — 7 décembre 2026
+
+Le projet a évolué vers un monolithe modulaire hybride avec base partagée et ownership par domaine. Les dépendances se font par contrats, événements, relations Eloquent et clés étrangères ; elles ne sont pas toutes abstraites derrière des ports. Les migrations ne sont pas toutes dans `app/Domains` : plusieurs domaines métier chargent leurs migrations via leurs ServiceProviders, tandis que d'autres utilisent `database/migrations`. Cette situation est documentée dans `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`.
+
+Le contrôle d'une frontière doit suivre une mutation réelle (route/controller → policy/gate → service → contrat/événement → transaction → table propriétaire → tests). Une simple présence de contrat ou de dossier n'établit pas que toutes les écritures l'utilisent. Les rapports actuels distinguent les flux confirmés des points à vérifier.
