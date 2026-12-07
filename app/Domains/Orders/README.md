@@ -156,3 +156,8 @@ Le client peut annuler une sous-commande uniquement tant qu'elle est `AWAITING_C
 Le traitement verrouille la sous-commande puis la commande globale, annule logiquement les lignes actives, écrit l'historique, recalcule les totaux globaux à partir des sous-commandes restantes et notifie le client ainsi que les administrateurs de la coopérative. Une commande multi-coopératives conserve les autres sous-commandes indépendantes. Aucun stock n'est libéré : aucune réservation n'existe avant confirmation.
 
 La route client est `customer.orders.cooperative-orders.cancel`. Le parcours est couvert par `CustomerOrderHistoryTest` (à valider localement).
+
+
+## Synchronisation V1 — 7 décembre 2026
+
+Le statut initial du 2 décembre est historique. Les tests `tests/Feature/Domains/Orders` et la suite complète `php artisan test` sont rapportés verts par l'utilisateur le 7 décembre 2026. Le cycle de stock à retenir est : le checkout ne réserve pas ; la confirmation coopérative réserve atomiquement la sous-commande complète ; la livraison effective consomme la réservation ; les annulations/refus éligibles libèrent le stock selon la transition métier. Les quantités du registre sont des pièces entières (`u`). La recette navigateur et la vérification de bout en bout des transitions Delivery restent nécessaires avant clôture V1.
