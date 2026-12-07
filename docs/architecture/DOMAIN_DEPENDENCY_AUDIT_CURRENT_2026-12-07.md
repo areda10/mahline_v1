@@ -195,3 +195,8 @@ Localization possède 16 fichiers PHP et 10 tests dans son sous-arbre dédié ; 
 ## Addendum Orders — ownership et effets de cancellation
 
 Orders centralise maintenant les effets de cancellation dans OrderItemCancellationService et OrderTotalsAggregationService. Root et Safety envoient l'événement CooperativeOrderCancelled après commit, consommé par Finance pour finaliser le reçu COD ; les notifications client sont également après commit. OrderStatusAggregationService reste la source unique du statut global.
+
+
+## Addendum de liaison — Catalog — 7 décembre 2026
+
+Catalog dépend de Cooperatives pour le périmètre propriétaire, de Products pour les produits actifs et leurs variantes, de Media pour les images, et d'AuditWriter pour la traçabilité. Le pivot catalog_product est la seule association ; le catalogue ne possède pas les fiches produit. Les contrôleurs Root sont dans Identity/SuperAdminRoot et utilisent la Policy/service Catalog. Les catalogues n'ont pas encore de champ translations, contrairement aux produits, catégories et coopératives.
