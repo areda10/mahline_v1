@@ -852,3 +852,19 @@ Aucun code, mission ou historique supprimé. La recette transporteur et la véri
 - DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md réécrit en carte unique ownership/contrats/flux/risques ; détails techniques conservés dans les rapports propriétaires.
 - README, audit SaaS et audit Markdown synchronisés sur le snapshot et le nombre de fichiers.
 - Aucun document historique ni code métier supprimé ; les doublons avérés sont signalés comme archives, et les doublons d'actions UI ont été retirés uniquement après vérification de la route et du test.
+
+
+### Lot 15 — Finance — 7 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Code | 22 fichiers PHP, 4 migrations de domaine |
+| Tests | 2 fichiers Feature dédiés |
+| Factures | une facture par sous-commande confirmée, numéro séquentiel coopérative/année, snapshot Orders, PDF A4 et email |
+| Reçus COD | partial par sous-commande livrée, final consolidé, allocations, immutabilité et idempotence |
+| Accès | Customer propre compte ; Root global ; super_admin affecté ; cooperative_admin propre coopérative |
+| Limites | reçus sans PDF ; TVA 0 ; pas de ledger, rapprochement, commissions, reversements, remboursement ou paiement en ligne |
+| Dette technique | reconciliation facture sur GET customer ; email marker peut bloquer retry après échec queue |
+| Doublon potentiel | IssueInvoiceForConfirmedSuborder non enregistré ; EmailIssuedInvoiceToCustomer actif ; suppression reportée à une recherche exhaustive |
+
+Aucune facture, ligne, allocation ou migration supprimée. Le périmètre comptable/fiscal doit être défini avant production.
