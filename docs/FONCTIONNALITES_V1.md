@@ -190,7 +190,7 @@ La ligne précédente qui autorisait des valeurs de référence décimales pour 
 
 ## Synchronisation des correctifs et audits — 7 décembre 2026
 
-- Products : changement d'unité bloqué séparément de la valeur de référence après initialisation du stock, pour produit simple et variante.
+- Products : changement d'unité commerciale permis après initialisation du stock sans conversion des pièces ; valeur de référence toujours verrouillée après stock.
 - Media : images produit et coopérative publiques uniquement si l'entité est active et la coopérative approuvée Root ; aucun catalogue actif n'est requis pour l'image, conformément au storefront.
 - Identity : profil personnel super_admin aligné entre Policy et service ; activation Root ne définit plus de mot de passe partagé, elle envoie un lien de reset individuel.
 - Sales/Orders/Inventory : checkout pré-évalue la disponibilité ; réservation seulement à confirmation coopérative ; annulation client V1 limitée à awaiting_cooperative.
