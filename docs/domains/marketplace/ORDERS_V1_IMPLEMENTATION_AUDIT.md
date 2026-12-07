@@ -133,3 +133,30 @@ L'arbre contient 5 tests Feature Orders : contrôleur coopératif, historique cl
 - FINANCE_V1_SPECIFICATION.md reste la référence facture/paiement/COD.
 
 Les règles communes ne doivent plus être copiées en entier dans chaque document ; chaque domaine conserve son propre workflow et référence les contrats. Aucune commande, sous-commande, ligne ou historique n'a été supprimé.
+
+
+## 13. Correctif d'agrégation après annulation de sécurité — 7 décembre 2026
+
+### Défaut détecté
+
+OrderSafetyHoldService possédait une deuxième implémentation privée de l'agrégation du statut parent. Cette version ne traitait que confirmed/refused/cancelled/expired et ignorait preparing, ready_for_shipment, shipped et delivered. Exemple : une commande parent partiellement expédiée avec une sous-commande SHIPPED et une autre PREPARING annulée pour sécurité était recalculée PARTIALLY_CANCELLED, alors que la sous-commande restante est déjà SHIPPED et que le statut parent correct est SHIPPED.
+
+### Correctif publié
+
+- Suppression de l'agrégateur dupliqué dans OrderSafetyHoldService.
+- Réutilisation de OrderStatusAggregationService::refresh après l'annulation sécurité.
+- OrderStatusAggregationService accepte désormais un acteur User nullable ; null signifie acteur système, avec actor_id null et actor_role system dans l'historique.
+- Une agrégation système ne déclenche pas de notification utilisateur « commande confirmée ».
+- Nouveau test OrderSafetyHoldServiceTest : une commande parent PARTIALLY_SHIPPED avec sous-commandes SHIPPED + PREPARING devient SHIPPED après annulation sécurité de la seconde ; libération de réservation et historique système vérifiés.
+
+Ce correctif centralise les règles de statut parent dans une seule méthode. Test local à exécuter.
+
+## 14. Contrôles ouverts
+
+1. Exécuter OrderSafetyHoldServiceTest et toute la suite Orders.
+2. Vérifier que l'annulation sécurité n'est possible qu'avant expédition et libère la réservation de façon idempotente.
+3. Vérifier que le contrôle active hold est exécuté dans la transaction Delivery qui prend en charge l'expédition.
+4. Vérifier les transitions Root, notamment les effets sur Delivery et Inventory.
+5. Vérifier les notifications déclenchées après commit, les événements prêts à expédier et la reprise après échec queue.
+6. Confirmer les statuts globaux pour toutes les combinaisons de sous-commandes, y compris livré/expédié/préparation + refus/annulation/expiration.
+
