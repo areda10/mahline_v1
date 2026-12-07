@@ -67,3 +67,8 @@ La suite complète `php artisan test` est rapportée verte par l'utilisateur sur
 ## Référence d'implémentation — 7 décembre 2026
 
 Voir docs/domains/audit/AUDIT_V1_IMPLEMENTATION_AUDIT.md pour la chaîne SHA-256, les triggers MySQL, le filtrage des secrets, la corrélation, les tests et les liaisons inter-domaines. La consultation reste Root-only avec audit.view ; les branches non-Root présentes dans Policy/Controller sont actuellement inatteignables et à simplifier après vérification.
+
+
+## Synchronisation de l'exécution — 7 décembre 2026
+
+CorrelationIdMiddleware est enregistré sur les groupes web et API. La vérification de chaîne est planifiée via `media:verify-audit` chaque jour à 03:00 ; la commande se trouve dans app/Console/Commands, et non dans le domaine Media. En cas d'échec, elle logue critical et retourne FAILURE, sans notification externe. Voir AUDIT_V1_IMPLEMENTATION_AUDIT.md pour les limites API Root-only et les branches Policy non atteignables.
