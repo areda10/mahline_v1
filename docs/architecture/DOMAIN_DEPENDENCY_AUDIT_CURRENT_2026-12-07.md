@@ -240,3 +240,8 @@ Orders possède les commandes et statuts commerciaux ; Sales délègue la créat
 ## Addendum Delivery — flux — 7 décembre 2026
 
 Orders émet CooperativeOrderReadyForShipment ; Delivery crée/réconcilie une mission unique par sous-commande et l'affecte au transporteur global. À picking, Delivery consomme Inventory et met Orders à shipped. À delivered COD exact, Orders passe delivered et Delivery émet DeliveryCodCollected après commit vers Finance. Les holds Orders bloquent la consommation/transition. Les devis Delivery sont fournis à Sales/Orders par DeliveryQuoteProvider.
+
+
+## Addendum Finance — événements et propriété — 7 décembre 2026
+
+Orders publie CooperativeOrderConfirmedForInvoicing et CooperativeOrderDecisionRecorded ; Delivery publie DeliveryCodCollected ; Orders publie CooperativeOrderCancelled. Finance possède la numérotation annuelle par coopérative, factures/lignes immuables, reçus COD partiels/finals et allocations. Finance consomme des snapshots Orders/Delivery et ne modifie pas les commandes ni les missions. Le listener d'émission de facture fait aussi l'envoi email/notification ; un listener d'émission séparé semble non enregistré.
