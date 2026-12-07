@@ -176,3 +176,12 @@ Products fournit CheckoutCatalog à Sales et InventoryStockableData à Inventory
 ## Addendum mutation des pivots Products — 7 décembre 2026
 
 La revue Products révèle une liaison d'écriture à documenter : ProductService synchronise directement `category_product` et `catalog_product` après validation des périmètres. CategoryService nettoie `category_product` lors des suppressions de branches ; CatalogService expose addProduct/removeProduct sur `catalog_product`. Les pivots restent déclarés propriétaires respectivement de Categories et Catalog, mais la mutation depuis ProductService n'est pas encore encapsulée dans des contrats publics de ces domaines. C'est une dette de frontière connue, non une fonctionnalité manquante visible ; la contractisation doit préserver les règles existantes et la traçabilité Audit.
+
+
+## Addendum Inventory — 7 décembre 2026
+
+Inventory consomme `CheckoutCatalog` et `StockUnitChangeGuard` depuis Products, les références coopératives via Cooperatives, `ActorContextProvider`/affectations depuis Identity, `AuditWriter` depuis Audit et `PrivateMediaAttachmentUploader` depuis Media. Il fournit à Orders `InventoryReservationManager`, à Sales/Orders les lecteurs de disponibilité, et à Products le garde-fou d'unité commerciale.
+
+Orders appelle `reserveForSuborder` lors de la confirmation coopérative, `OrderSafetyHoldService` libère lors d'une annulation de sécurité, et Delivery appelle `consumeForSuborder` au pickup (transition picking). Orders écoute `InventoryDomainEvent` pour créer les safety holds après révocation d'une autorisation de vente en quarantaine. Identity écoute les événements outbox stock/rapport et distribue les notifications database.
+
+`InventorySecurityReport` implémente `PrivateMediaAttachmentOwner`; upload reporter en draft, lecture Media Root-only. Les managers et le reporter peuvent consulter les métadonnées du rapport selon les permissions, sans que cela leur accorde l'accès aux pièces jointes.
