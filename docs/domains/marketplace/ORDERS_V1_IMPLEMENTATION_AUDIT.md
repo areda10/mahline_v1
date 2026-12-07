@@ -278,3 +278,16 @@ Le présent audit reste la référence technique Orders. ORDERS_V1_LIFECYCLE_AUD
 ## Rectification du comptage — snapshot courant 7 décembre 2026
 
 L'arbre Git récursif courant contient 56 fichiers PHP sous app/Domains/Orders (et non 54 comme indiqué dans le snapshot précédent), 6 migrations de domaine et 8 fichiers de tests Feature. Les deux fichiers supplémentaires sont OrderAvailabilityController et OrderAvailabilityQueryService ; ils servent le contrôle de disponibilité et ne changent pas la propriété du cycle de vie commercial.
+
+## Liaison Delivery — audit transversal du 7 décembre 2026
+
+Orders reste propriétaire des statuts commerciaux. Le contrat `OrderDeliveryStatusUpdater` est lié à `OrderDeliveryStatusUpdateService` dans `OrdersServiceProvider`. Delivery appelle ce contrat au picking (`ready_for_shipment → shipped`) et à la livraison (`shipped → delivered`) ; le parcours Root dédié permet `ready_for_shipment` ou `shipped → delivered` avec motif.
+
+Chaque transition verrouille la sous-commande, vérifie le hold de sécurité via `OrderSafetyHoldManager`, écrit `OrderStatusHistory`, recalcule le statut parent et programme la notification client après commit. Le statut global n'est donc pas modifié directement par Delivery.
+
+Orders publie `CooperativeOrderReadyForShipment` après commit. Delivery lit les sous-commandes prêtes via `ReadyForShipmentSuborderReader` et les détails figés via `OrderDeliveryDetailsReader`. Le COD et les articles utilisés pour le bon de livraison sont lus depuis les snapshots de sous-commande, sans recalcul à partir du catalogue courant.
+
+Le flux d'annulation Root publie `CooperativeOrderCancelled` après commit, après libération/restauration Inventory et recalcul du total parent. Delivery ne passe à `cancelled` que les missions encore `awaiting_pickup`. Le workflow Root bloque l'annulation d'une commande parent lorsqu'une sous-commande est déjà expédiée, livrée ou en retour.
+
+Limites à conserver dans la roadmap : le reçu COD et son rapprochement relèvent de Finance ; la mission et son état physique relèvent de Delivery ; les réservations/mouvements relèvent d'Inventory. Un échec Finance après commit de livraison ne doit pas faire revenir le statut Orders ; la reprise repose aujourd'hui sur le replay idempotent du fait COD, pas sur un outbox durable.
+
