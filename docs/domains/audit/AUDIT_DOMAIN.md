@@ -62,3 +62,8 @@ Les tests existent dans le dépôt, mais leur exécution sur MySQL 8.4 et la sui
 ## Addendum — validation transversale — 7 décembre 2026
 
 La suite complète `php artisan test` est rapportée verte par l'utilisateur sur Laragon. Cette validation ne remplace pas la vérification opérationnelle de l'append-only, de la chaîne d'intégrité, des permissions de consultation, des rétentions, des exports ni de la supervision des incidents en environnement de production. Ne pas confondre présence du domaine Audit et certification de la conformité opérationnelle.
+
+
+## Référence d'implémentation — 7 décembre 2026
+
+Voir docs/domains/audit/AUDIT_V1_IMPLEMENTATION_AUDIT.md pour la chaîne SHA-256, les triggers MySQL, le filtrage des secrets, la corrélation, les tests et les liaisons inter-domaines. La consultation reste Root-only avec audit.view ; les branches non-Root présentes dans Policy/Controller sont actuellement inatteignables et à simplifier après vérification.
