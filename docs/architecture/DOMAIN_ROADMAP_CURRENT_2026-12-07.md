@@ -21,7 +21,7 @@
 | Sales | 15 | 5 | Paniers guest/customer/direct, fusion, version, snapshots, acceptation changements, checkout idempotent | Purge paniers/tentatives absente ; QA retries et guest/direct |
 | Orders | 56 | 8 | Commandes/sous-commandes, statuts, décision H+12/H+24, réservation, holds, annulation | Propositions réduction/remplacement non implémentées ; TVA à zéro |
 | Delivery | 17 | 4 | Transporteur global unique, missions automatiques, picking, COD exact, événements Finance | Réconciliation dans index, reset carrier hors bande, retours/multi-carrier V2 |
-| Finance | 22 | 2 | Factures immuables/PDF, reçus COD partiels/finals, allocations et dispatches | TVA à zéro, PDF reçu absent, reprise dispatch et comptabilité |
+| Finance | 21 | 2 | Factures immuables/PDF, reçus COD partiels/finals, allocations et dispatches | TVA à zéro, PDF reçu absent, reprise dispatch et comptabilité |
 | Audit | 11 | 2 | Chaîne SHA-256, append-only, triggers MySQL, correlation ID, vérification quotidienne | Alerte externe absente ; Policy Root-only à simplifier |
 | Notifications | 1 | 2 | Centre database Laravel partagé aux six rôles ; émetteurs distribués | Préférences, rétention, digest, SMS/push absents |
 | Dashboard | 2 | 1 | Back-office super_admin/cooperative_admin, espace user ; Root/Customer dans Identity, Carrier dans Delivery | KPI historiques absents ; QA raccourcis navigateur |
@@ -113,3 +113,8 @@ Notifications est un centre transversal sans provider ni dispatcher universel. D
 ## Rectification des comptes — snapshot courant 7 décembre 2026
 
 L'arbre récursif contient 1 677 entrées et 170 fichiers Markdown. Orders contient 56 fichiers PHP (dont OrderAvailabilityController et OrderAvailabilityQueryService), 6 migrations de domaine et 8 tests Feature. Inventory contient 78 fichiers PHP, 8 migrations et 15 fichiers de tests. Identity : 123 fichiers PHP et 75 tests. Ces comptes sont des fichiers présents, pas un résultat d'exécution des tests.
+
+
+## Addendum nettoyage Finance — 7 décembre 2026
+
+Le listener non enregistré IssueInvoiceForConfirmedSuborder a été supprimé après vérification des références. Finance compte maintenant 21 fichiers PHP et 2 tests dédiés ; EmailIssuedInvoiceToCustomer reste l'unique listener pour CooperativeOrderConfirmedForInvoicing.
