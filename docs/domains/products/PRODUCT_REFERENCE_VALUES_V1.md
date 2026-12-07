@@ -97,8 +97,12 @@ Cette règle est directement confirmée par app/Domains/Products/Services/Produc
 Les quantités physiques de stock, panier, commande, réservation, mouvement, comptage et quarantaine restent elles aussi des entiers de pièces. Le grand livre Inventory utilise l'unité canonique u. Il n'y a aucune conversion arithmétique entre quantité de pièces et valeur de référence.
 
 
-## Addendum de verrouillage de l'unité — 7 décembre 2026
+## Décision — changement d'unité commerciale après stock — 7 décembre 2026
 
-La règle d'immutabilité après initialisation du stock est vérifiée par StockUnitChangeGuard. L'audit a découvert que ProductService et ProductVariantService comparaient uniquement la nouvelle valeur de référence à l'ancienne ; un changement d'unité pouvait donc passer si la valeur numérique restait identique. Le correctif sur feature/Marketplace vérifie désormais séparément le changement de unit_id et refuse celui-ci dès qu'un enregistrement de stock existe, pour les produits simples comme pour les variantes. Deux tests de service couvrent le cas même référence / unité différente. Ces tests doivent être exécutés localement après pull.
+L'unité commerciale décrit le contenu d'une pièce et peut être modifiée même après initialisation du stock, pour un produit simple comme pour une variante. Le stock est un nombre de pièces ; le changement d'unité ne convertit ni la quantité en main, ni les réservations, ni les mouvements. Le ledger Inventory conserve l'unité canonique u.
+
+La valeur de référence reste distincte et verrouillée après initialisation du stock. Une modification de contenance/poids nécessite un workflow métier séparé si elle doit être autorisée ultérieurement ; elle n'est pas impliquée automatiquement par le changement d'unité.
+
+Les services ProductService et ProductVariantService ont été corrigés sur feature/Marketplace pour retirer le blocage unit_id tout en gardant le garde-fou reference_value. Le test ProductInventoryUnitGuardTest vérifie que le stock reste inchangé et utilise unit_code = u. Exécution locale des tests ciblés en attente.
 
 Rapport de code complet : docs/domains/products/PRODUCTS_V1_IMPLEMENTATION_AUDIT.md.
