@@ -355,3 +355,8 @@ Référence : `DELIVERY_V1_SPECIFICATION.md`.
 ## Addendum rectificatif — valeur de référence — 7 décembre 2026
 
 La valeur de référence est un entier strictement positif pour toutes les unités V1 (kg, g, L, ml, u). Les décimales sont rejetées également pour g et ml. Le service Products ProductReferenceValue::normalize() confirme cette règle par une validation entière stricte et une normalisation SQL en .000. Toute formulation antérieure de ce document autorisant les décimales pour g ou ml est annulée.
+
+
+## Référence d'implémentation
+
+Pour l'état exact du code, les liaisons inter-domaines et les limites de validation, voir docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Cette spécification reste la référence fonctionnelle V1 ; elle ne doit pas être utilisée comme inventaire exhaustif des classes actuelles.
