@@ -589,3 +589,12 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Audit synchronisé : permissions par rôle/périmètre, règles d'ajout/retrait, slug unique actif, suppression logique et pivot, PDF et limitations GD, traduction absente sur catalogs.
 - Doublons repérés entre contrôleurs Root et back-office ; aucun code supprimé car les surfaces ont des routes, vues et autorisations distinctes. La factorisation est un chantier code séparé.
 - Pas de suppression de documents historiques ni de migrations.
+
+
+### Lot 9 — Categories — 7 décembre 2026
+
+- Relecture des 6 fichiers PHP du domaine, 10 tests dédiés, migrations, contrôleurs local/Root global/Root local, vues, Policy, Repository et Service.
+- Documentation détaillée de l'ownership global/local, hiérarchie, slugs, translations, suppression de branches et effets sur Products.
+- Rappel du correctif antérieur de transmission de l'acteur Root pour assurer Audit sur les mutations de catégories locales.
+- Doublons de validation repérés entre trois contrôleurs ; pas de fusion/suppression sans tests de périmètre.
+- Traductions Root, MySQL réel et QA navigateur restent ouverts.
