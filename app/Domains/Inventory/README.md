@@ -93,3 +93,8 @@ Voir docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md pour la carto
 
 Les quantités de stock sont des pièces entières. Les écrans Produits Root et coopératif affichent maintenant un entier, et le calcul est centralisé dans InventoryStock::availablePieces(). Les colonnes DECIMAL restent pour compatibilité du schéma, non pour autoriser les fractions.
 
+
+
+## Note sur la représentation SQL
+
+Les champs DECIMAL(15,3) et les casts decimal:3 sont conservés pour compatibilité de schéma. Les quantités sont validées comme pièces entières ; l'affichage utilise mahline_quantity et l'unité canonique u. Le calcul commun de disponibilité est InventoryStock::availablePieces(). Les conversions internes milli encore présentes dans certains services ne changent pas la règle métier.
