@@ -15,12 +15,18 @@ use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderSafetyHold;
+use App\Domains\Orders\Models\OrderItem;
+use App\Domains\Orders\Enums\OrderItemStatus;
+use App\Domains\Orders\Events\CooperativeOrderCancelled;
+use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use App\Domains\Orders\Services\OrderSafetyHoldService;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Mockery;
 use Tests\TestCase;
 
@@ -82,6 +88,19 @@ final class OrderSafetyHoldServiceTest extends TestCase
             'grand_total' => '70.00',
         ]);
 
+        $item = OrderItem::query()->create([
+            'cooperative_order_id' => (string) $preparingSuborder->getKey(),
+            'product_snapshot' => ['name' => 'Produit test'],
+            'quantity' => '1.000',
+            'unit' => 'u',
+            'unit_price' => '50.00',
+            'tax_rate' => '0.000',
+            'tax_amount' => '0.00',
+            'line_subtotal' => '50.00',
+            'line_total' => '50.00',
+            'status' => OrderItemStatus::ACTIVE,
+        ]);
+
         $hold = OrderSafetyHold::query()->create([
             'cooperative_order_id' => (string) $preparingSuborder->getKey(),
             'cooperative_id' => (string) $preparingCooperative->getKey(),
@@ -91,6 +110,9 @@ final class OrderSafetyHoldServiceTest extends TestCase
             'status' => 'active',
             'raised_at' => now(),
         ]);
+
+        Event::fake([CooperativeOrderCancelled::class]);
+        Notification::fake();
 
         $reservations = Mockery::mock(InventoryReservationManager::class);
         $reservations->shouldReceive('releaseForSuborder')
@@ -116,7 +138,14 @@ final class OrderSafetyHoldServiceTest extends TestCase
         );
 
         self::assertSame(CooperativeOrderStatus::CANCELLED, $preparingSuborder->fresh()->status);
+        self::assertSame(OrderItemStatus::CANCELLED, $item->fresh()->status);
+        self::assertSame('Risque sanitaire confirmé', $item->fresh()->cancellation_reason);
         self::assertSame(OrderStatus::SHIPPED, $order->fresh()->status);
+        self::assertSame('50.00', $order->fresh()->items_subtotal);
+        self::assertSame('20.00', $order->fresh()->delivery_total);
+        self::assertSame('70.00', $order->fresh()->grand_total);
+        Event::assertDispatched(CooperativeOrderCancelled::class);
+        Notification::assertSentTo($customer, CustomerOrderLifecycleNotification::class);
         $this->assertDatabaseHas('order_status_histories', [
             'subject_type' => 'order',
             'subject_id' => (string) $order->getKey(),
