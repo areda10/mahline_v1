@@ -7,7 +7,7 @@
 
 ## 1. Architecture et ownership
 
-MAHLINE est un monolithe modulaire hybride : base SQL partagée, domaines propriétaires des données et services, contrats publics, événements après commit et quelques relations Eloquent inter-domaines documentées. Les domaines n'ont pas tous la même organisation de migrations ou les mêmes couches.
+MAHLINE est un monolithe modulaire hybride : base SQL partagée, domaines propriétaires des données et services, contrats publics, événements Laravel synchrones ou après commit selon le flux et quelques relations Eloquent inter-domaines documentées. Les domaines n'ont pas tous la même organisation de migrations ou les mêmes couches.
 
 | Domaine | Donnée / responsabilité propriétaire |
 |---|---|
@@ -32,7 +32,7 @@ MAHLINE est un monolithe modulaire hybride : base SQL partagée, domaines propri
 
 | Domaine appelant | Domaine appelé | Contrat / mécanisme | Type |
 |---|---|---|---|
-| Identity | Cooperatives | CooperativeIdentityReference, CooperativeStatusReader, CooperativeNameReader, CooperativeMemberAccessRevoker | Contrats de lecture et révocation d'accès |
+| Identity | Cooperatives | CooperativeIdentityReference, CooperativeStatusReader, CooperativeNameReader, CooperativeMemberAccessRevoker, écoute CooperativeCreatedV1 | Contrats de lecture/révocation ; affectation créateur synchrone dans la transaction de création |
 | Identity | Localization | UserAddressOwnerGateway, UserAddressLifecycleManager | Propriété et cycle de vie adresse User |
 | Identity | Audit | AuditWriter | Trace append-only |
 | Identity | Media | relation profile_image et MediaPolicy | Média privé de profil |
@@ -146,3 +146,12 @@ Les FK, pivots, relations Eloquent et contrats doivent être cartographiés sép
 - Dashboard : docs/domains/dashboard/DASHBOARD_V1_IMPLEMENTATION_AUDIT.md
 
 Ce rapport est une carte de dépendances de haut niveau. Les relations non vérifiées ligne par ligne restent marquées comme contrôle ouvert ; aucune conformité globale n'est déclarée.
+
+
+## Addendum Foundation et Cooperatives — 7 décembre 2026
+
+- Foundation : BaseModel est ULID/timestamps mais `guarded = []` ; BaseRequest a `authorize() = true` par défaut. Les FormRequests et services concrets doivent donc contrôler explicitement autorisation, validation et allowlist de champs. Les classes de base Service/Action/DTO/Policy/ValueObject sont des squelettes légers.
+- Database : le provider central enregistre BlueprintMacros, qui active les macros Column, Audit, AuditActor, ForeignKey, Index et SoftDelete. Les migrations sont hybrides, sous app/Domains pour Inventory/Orders/Sales/Delivery/Finance et sous database/migrations pour plusieurs autres domaines.
+- Cooperatives : statut et publication sont propriétaires de Cooperatives ; toute sortie du statut active dépublie, révoque les sessions/tokens des membres cooperative_admin/user et conserve leur UserStatus. La restauration Root ne réactive pas les accès révoqués et ne republie pas.
+- CooperativeCreatedV1 est un événement synchrone dans la transaction de création, consommé par Identity pour affecter le super_admin créateur ; ne pas le décrire comme un événement after-commit/outbox.
+- CooperativeSettings n'a pas de workflow CRUD complet identifié : modèle/migration/factory/tests seulement. Deux contrôleurs distincts (back-office et Root) ont des validations proches à garder synchronisées.
