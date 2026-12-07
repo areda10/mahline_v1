@@ -81,7 +81,7 @@ final class InventoryAlertEvaluator
                     'stock_id' => (string) $stock->getKey(),
                     'cooperative_id' => (string) $stock->cooperative_id,
                     'alert_type' => $type,
-                    'available_quantity' => $this->format($availablePieces),
+                    'available_quantity' => (string) $availablePieces,
                 ],
                 'available_at' => now(),
             ]);
