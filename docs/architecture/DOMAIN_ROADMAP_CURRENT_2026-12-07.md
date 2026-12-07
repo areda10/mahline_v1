@@ -128,3 +128,8 @@ La permission matrix et UserManagementService autorisent cooperative_admin à co
 ## Addendum Core/Shared et Application — 7 décembre 2026
 
 Les providers CoreServiceProvider et DomainServiceProvider ont été supprimés ; les macros DB sont désormais enregistrées sans imports/appels commentés doublons. Le détail Core/Shared/routes/scheduler est dans `docs/architecture/CORE_SHARED_AND_APPLICATION_AUDIT_2026-12-07.md`. Le nombre de PHP Core passe à 28 ; Shared reste 11.
+
+
+## Addendum configuration — 7 décembre 2026
+
+Le statut runtime dépend de l'environnement : mail log par défaut, queue database, after_commit=false, filesystem local, S3 optionnel ; scheduler et workers sont à installer/superviser sur VPS. Les flags de config/mahline.php sont un ancien inventaire de modules et ne prouvent pas l'implémentation des fonctionnalités.
