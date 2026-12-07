@@ -292,3 +292,29 @@ Décision validée : `cooperative_admin` peut consulter les comptes `user` de sa
 La matrice attribue à `cooperative_admin` `users.view`, `users.update` et `users.password_reset`, mais ni `users.create` ni `users.invite`. La Policy limite la cible aux comptes `user` et contrôle la coopérative. Le contrôleur n'accepte que les champs de contact pour ce rôle ; le contrôleur d'adresse refuse explicitement l'édition d'une adresse de tiers par cooperative_admin. Le lien de reset est envoyé via PasswordResetService ; aucun mot de passe n'est exposé à l'administrateur.
 
 Les tests Feature couvrent la consultation intra-coopérative et le refus inter-coopératif, l'édition email/téléphone, le refus de modification d'adresse et l'envoi/refus du reset. L'utilisateur confirme les tests ciblés verts localement le 7 décembre 2026. Ce rapport distant n'a pas exécuté Artisan.
+
+
+## Addendum de liaisons et cycle de sécurité — 7 décembre 2026
+
+### Contrats inter-domaines vérifiés
+
+- Identity fournit l'implémentation de `Localization\Contracts\UserAddressOwnerGateway` via `IdentityServiceProvider` → `IdentityUserAddressOwnerGateway`. Localization conserve la propriété des adresses et de `AddressService` ; Identity résout le propriétaire User, construit `UserAddressOwnerData` et délègue la décision à `Localization\Policies\AddressPolicy`.
+- Identity fournit l'implémentation de `Cooperatives\Contracts\CooperativeMemberAccessRevoker` via `IdentityServiceProvider` → `CooperativeMemberAccessRevokerService`. Cooperatives décide quand révoquer (sortie de statut actif/suppression) ; Identity possède sessions et API tokens et exécute la révocation.
+- Cooperatives appelle `Localization\Contracts\CooperativeAddressManager` pour les adresses. Identity ne crée pas directement les adresses ; les opérations de propriétaire restent dans Localization.
+- Identity consomme `CooperativeCreatedV1` pour affecter le créateur super_admin ; la table d'affectation reste propriété Identity.
+
+### Changement d'e-mail Customer
+
+`CustomerEmailChangeService` exige le mot de passe courant, normalise l'adresse, vérifie l'unicité y compris les comptes soft-deleted, révoque les demandes précédentes et crée un token hashé valable 30 minutes. La notification de vérification est envoyée à la nouvelle adresse par Mail uniquement. À la confirmation, le service verrouille User puis la demande, vérifie token/expiration/usage/éligibilité, change l'e-mail, consomme la demande, révoque les autres demandes, révoque sessions et tokens dans la transaction et écrit `identity.customer.email_changed`. L'ancienne adresse reçoit ensuite une notification de sécurité Mail ; un échec de cette notification ne réannule pas le changement confirmé.
+
+Le contrôleur de vérification est une route publique limitée par `throttle:10,1`. Les tests `CustomerEmailChangeTest` couvrent mot de passe courant, adresse déjà utilisée, révocation d'un ancien lien, expiration, usage unique, révocation de toutes les sessions/tokens et événement Audit.
+
+### Reset de mot de passe
+
+`PasswordResetService` sépare le flux customer du flux interne, stocke uniquement SHA-256 du token, révoque les précédents, applique 30 minutes et usage unique. Le reset consomme le token, applique PasswordPolicy/PasswordHistory, modifie le hash, révoque sessions et API tokens et écrit `identity.password.reset` dans la transaction. Le mail du lien est envoyé après la transaction de création du token.
+
+**Point de fiabilité à traiter :** si le transport Mail échoue pendant `createToken()`, le token créé reste actuellement non consommé jusqu'à son expiration (30 minutes). Le demandeur ne reçoit pas le lien, mais un lien non remis reste techniquement valide si son token a été divulgué par un autre canal. Ajouter l'invalidation du token en cas d'échec d'envoi et un test de régression avant de considérer ce parcours totalement robuste.
+
+### Limites de preuve
+
+Les tests CustomerEmailChange présents couvrent les comportements cités. Le test local ciblé de gestion des utilisateurs est rapporté vert par l'utilisateur ; ce rapport d'audit GitHub n'exécute pas Artisan. Les tests MySQL réels, la remise mail via le transport de production et la recette UI restent des vérifications séparées.
