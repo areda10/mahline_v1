@@ -79,8 +79,8 @@ final class IdentityRetentionServiceTest extends TestCase
         ]);
 
         DB::table('authentication_sessions')->insert([
-            $this->session($oldSessionId, $user->getKey(), null, now()->subDays(91)),
-            $this->session($recentSessionId, $user->getKey(), $referencedDeviceId, now()->subDays(30)),
+            $this->authenticationSession($oldSessionId, $user->getKey(), null, now()->subDays(91)),
+            $this->authenticationSession($recentSessionId, $user->getKey(), $referencedDeviceId, now()->subDays(30)),
         ]);
 
         $loginHistoryId = (string) Str::ulid();
@@ -231,7 +231,7 @@ final class IdentityRetentionServiceTest extends TestCase
         ];
     }
 
-    private function session(string $id, string $userId, ?string $deviceId, $deletedAt): array
+    private function authenticationSession(string $id, string $userId, ?string $deviceId, $deletedAt): array
     {
         return [
             'id' => $id,
