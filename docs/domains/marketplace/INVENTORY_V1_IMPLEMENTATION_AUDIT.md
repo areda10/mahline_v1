@@ -158,3 +158,11 @@ InventoryStockConcurrencyTest couvre plusieurs opérations concurrentes (récept
 - PRODUCT_STOCK_PIECE_UNIT_AUDIT_2026-12-06.md reste le rapport ciblé sur l'unité physique pièce.
 
 Les mêmes règles ne doivent plus être recopiées intégralement dans chaque document : utiliser les liens ci-dessus et ne conserver dans chaque document que son rôle spécifique. Aucune table, ligne de stock, réservation ou mouvement n'a été supprimé.
+
+
+## Addendum — affichage et calcul centralisé des pièces — 7 décembre 2026
+
+Les quantités en base restent DECIMAL(15,3) pour compatibilité, mais la règle métier et les contrôles imposent des nombres entiers de pièces. InventoryStock::availablePieces() calcule on_hand - reserved_normal - quarantined + quarantine_authorized - reserved_quarantine, retourne zéro pendant un comptage actif, et rejette une donnée fractionnaire. InventoryStockQueryService et les tableaux Produits Root/back-office réutilisent maintenant cette méthode ; les anciennes conversions milli et les formats à trois décimales ont été supprimés de ces vues.
+
+Un test Framework couvre le calcul entier, le verrou de comptage et le rejet des fractions. Le dépôt contient maintenant 15 fichiers de tests Inventory dédiés. Exécution locale des nouveaux tests en attente.
+
