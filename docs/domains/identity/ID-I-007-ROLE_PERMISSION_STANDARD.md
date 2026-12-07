@@ -188,3 +188,18 @@ Any change to roles, permissions, Gates or authorization semantics requires sync
 The emergency account lock and its release are root-only administrative capabilities. Both HTTP actions are registered inside the root back-office route group protected by authentication, active-session enforcement and the super_admin_root role. AuthenticationLockoutController repeats the root-role check at action level. A super_admin, cooperative_admin or user must receive HTTP 403 when attempting either action.
 
 The emergency-locked target is denied by User::isAuthorized(); therefore role and permission checks based on this method also deny access while the lock is active. The emergency lock is not a role, permission or business status transition. Its application and release are audited by the Authentication domain.
+
+
+## 12. Errata de concordance avec UserPolicy — 7 décembre 2026
+
+Les versions historiques 1.1 à 1.3 ci-dessus consignent des décisions successives ; certains énoncés ne correspondent plus à la Policy réellement présente sur `feature/Marketplace`. Pour décrire le comportement courant, appliquer la matrice suivante, qui prévaut sur les phrases historiques contradictoires :
+
+- `super_admin_root` : annuaire global, gestion des comptes selon permissions, création globale et affectations Root.
+- `super_admin` : annuaire limité à son périmètre affecté ; création/invitation des rôles autorisés uniquement dans ce périmètre et avec les permissions correspondantes.
+- `cooperative_admin` : aucun accès à l'annuaire ou aux fiches des autres utilisateurs ; aucun droit de création/invitation. Il conserve uniquement son propre profil self-service.
+- `user` : aucun annuaire ni gestion de comptes ; propre profil self-service uniquement.
+- `super_admin_root` est exclu du self-service de profil interne décrit par `viewOwnProfile` / `updateOwnProfile`; ces méthodes autorisent `super_admin`, `cooperative_admin` et `user` uniquement lorsque l'acteur et la cible sont le même compte.
+
+Cette matrice est alignée sur `app/Domains/Identity/Authorization/Policies/UserPolicy.php` (notamment `viewAny`, `view`, `create`, `updateOwnProfile`) et sur les routes protégées. Ne pas réutiliser les phrases historiques « cooperative_admin may view users » ou « users.create is root-only » sans revalidation du code.
+
+La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026 ; les contrôles navigateur et le test Pint restent à confirmer.
