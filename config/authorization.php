@@ -32,6 +32,7 @@ return [
             'users.update',
             'users.create',
             'users.invite',
+            'users.password_reset',
             'users.activate',
             'users.deactivate',
             'users.suspend',
@@ -105,6 +106,7 @@ return [
             'users.update',
             'users.create',
             'users.invite',
+            'users.password_reset',
             'users.deactivate',
             'users.suspend',
 
@@ -164,6 +166,7 @@ return [
 
             'users.view',
             'users.update',
+            'users.password_reset',
             // Invitations are reserved to root and super administrators.
 
             'catalogs.view',
