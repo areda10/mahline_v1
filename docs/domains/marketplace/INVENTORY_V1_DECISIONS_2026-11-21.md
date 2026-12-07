@@ -39,10 +39,14 @@
 
 ## 3. Disponibilité et visibilité
 
-1. Tous les rôles sauf `customer` peuvent consulter l'état de disponibilité, sans quantité détaillée dans cette vue.
-2. L'affichage est limité à `En stock` / `Rupture de stock`.
-3. Périmètre : root toutes les coopératives ; super_admin coopératives affectées ; cooperative_admin sa coopérative ; user l'état de disponibilité autorisé.
-4. Les quantités physiques, réservées et en quarantaine ne sont pas exposées par l'indicateur de disponibilité.
+1. Dans le back-office Inventory, les rôles autorisés sauf `customer` consultent la quantité réellement disponible en pièces ; le rôle `user` voit également `available_quantity` et `available_pieces` dans son périmètre coopératif. Les seuils de gestion restent réservés aux rôles habilités.
+2. L'état de disponibilité comporte trois états exclusifs, calculés sur la disponibilité nette après réservations, quarantaines et blocage de comptage :
+   - `Rupture de stock` si la disponibilité est égale à zéro ; l'écran affiche `0 pièces en stock`.
+   - `Stock faible` si la disponibilité est strictement positive et inférieure ou égale au seuil configuré ; l'écran affiche aussi le nombre de pièces disponibles.
+   - `En stock` si la disponibilité est strictement supérieure au seuil configuré ; l'écran affiche aussi le nombre de pièces disponibles.
+3. Le seuil est inclus dans `Stock faible` : disponibilité égale au seuil = stock faible. La rupture à zéro est prioritaire et ne doit pas être affichée simultanément comme état faible.
+4. Périmètre : root toutes les coopératives ; super_admin coopératives affectées ; cooperative_admin et user leur propre coopérative.
+5. Le catalogue public ne reçoit pas les quantités internes exactes ; il consomme un indicateur public adapté.
 
 ## 4. Quarantaine, inspection et vente conditionnelle
 
