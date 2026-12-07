@@ -1321,3 +1321,8 @@ Les deux domaines sont distincts de Products. Les contrôleurs Root sont situés
 ### Domaine Products — 7 décembre 2026
 
 Le domaine gère produits simples/à variantes, unités commerciales, prix MAD, valeurs de référence entières, médias via Media, catégories via Categories, catalogues via Catalog et résolution checkout/Inventory. Un défaut de verrouillage du unit_id après initialisation du stock a été corrigé pour les produits et variantes ; les tests de non-régression ont été ajoutés et restent à exécuter localement. Voir docs/domains/products/PRODUCTS_V1_IMPLEMENTATION_AUDIT.md.
+
+
+### Domaine Media — 7 décembre 2026
+
+Media livre les fichiers polymorphiques, catégories, validation image/document, dérivés, stockage public/privé, Policy, accès privé audité, incidents Root, purge 90 jours et nettoyage d'orphelins après 24 h. Le validateur vidéo MP4/MOV/WebM existe mais le flux upload/stockage/diffusion vidéo n'est pas intégré. Un défaut de visibilité des images publiques a été corrigé pour exiger l'approbation Root de la coopérative et ne pas exiger un catalogue actif. Voir docs/domains/media/MEDIA_V1_IMPLEMENTATION_AUDIT.md. Tests de non-régression en attente d'exécution locale.
