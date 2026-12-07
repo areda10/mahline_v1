@@ -145,7 +145,7 @@ final class IdentityRetentionService extends BaseService
 
         $query->select('id')
             ->orderBy('id')
-            ->chunk(self::CHUNK_SIZE, function ($records) use ($query, &$deleted): void {
+            ->chunkById(self::CHUNK_SIZE, function ($records) use ($query, &$deleted): void {
                 $ids = $records->pluck('id')->all();
 
                 if ($ids === []) {
