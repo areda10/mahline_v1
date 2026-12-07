@@ -133,3 +133,16 @@ Aucun événement d'audit ni historique n'a été supprimé.
 ### Dédoublonnage
 
 AUDIT_V1_IMPLEMENTATION_AUDIT.md est la seule cartographie technique. AUDIT_DOMAIN.md conserve les principes, l'immutabilité, la politique de consultation et les consignes d'utilisation ; il ne doit pas répéter l'inventaire de classes ou de tous les événements consommateurs.
+
+
+## Addendum — événements Audit Identity et révocation des accès — 7 décembre 2026
+
+Les appels Identity vérifiés écrivent notamment :
+- `identity.customer.email_change_requested` lors de la demande de changement d'e-mail ;
+- `identity.customer.email_changed` après confirmation, avec `request_id` et `access_revoked`, sans enregistrer l'ancienne/nouvelle adresse dans les valeurs de l'événement ;
+- `identity.password.reset` lors du reset consommé, sans enregistrer le mot de passe ni le token ;
+- `identity.authentication.global_logout` ou `identity.authentication.cooperative_access_revoked` lors des révocations globales d'accès, avec les nombres de sessions/tokens révoqués.
+
+Les appels `AuditWriter` ont lieu dans les transactions métier pour les changements d'e-mail, le reset et les révocations, afin que mutation, invalidation des credentials et trace Audit restent atomiques. Les notifications Mail sont envoyées après la confirmation du changement d'adresse ; leur échec ne supprime pas l'événement Audit déjà commité.
+
+Le filtrage Audit des secrets s'applique récursivement aux clés sensibles des valeurs avant/après et métadonnées. Les domaines doivent néanmoins ne pas transmettre de données personnelles inutiles : la sanitation n'est pas une autorisation à journaliser tout payload.
