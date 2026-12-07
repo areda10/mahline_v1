@@ -345,3 +345,10 @@ Le flux carrier et Root publie désormais le même événement DeliveryCodCollec
 ## Synchronisation code — 7 décembre 2026
 
 Le workflow V1 livré est : un transporteur global unique, mission créée/affectée automatiquement pour chaque sous-commande prête, prise en charge qui consomme la réservation et passe Orders à shipped, livraison COD exacte qui passe Orders à delivered et émet DeliveryCodCollected après commit. Le tarif est 40 MAD par coopérative par défaut, configurable et snapshoté. Le détail d'implémentation et les limites (réconciliation déclenchée à l'ouverture de l'index, absence de multi-transporteurs/retours/preuves) sont dans `DELIVERY_V1_IMPLEMENTATION_AUDIT.md`.
+
+
+## Rectification de périmètre — 7 décembre 2026
+
+La V1 réellement implémentée utilise un seul transporteur global, affectation automatique de toutes les sous-commandes ready_for_shipment et réconciliation des missions manquantes. Il n'existe pas de choix client/Root entre plusieurs transporteurs, ni de réaffectation manuelle. Les anciennes décisions multi-transporteurs sont historiques et remplacées.
+
+La prise en charge consomme la réservation Inventory et passe Orders à shipped. La livraison n'est validée que si le COD encaissé est exactement égal au COD attendu ; DeliveryCodCollected est émis après commit et peut être rejoué avec le même montant exact. Le Root peut confirmer une livraison avec motif et montant exact via DeliveryMissionService. Les retours, refus à la livraison, preuve photo/signature, géolocalisation et COD partiel restent hors V1.
