@@ -8,7 +8,6 @@ use App\Core\Foundation\Services\BaseService;
 use App\Domains\Audit\Contracts\AuditWriter;
 use App\Domains\Inventory\Contracts\InventoryReservationManager;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
-use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Exceptions\OrderFulfillmentBlocked;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
@@ -30,6 +29,7 @@ final class OrderSafetyHoldService extends BaseService implements OrderSafetyHol
         private readonly InventoryReservationManager $inventoryReservations,
         private readonly ActorContextProvider $actors,
         private readonly SuperAdminCooperativeAssignmentReader $assignments,
+        private readonly OrderStatusAggregationService $statusAggregation,
     ) {}
 
     public function assertSecurityReportCanReopen(?string $cooperativeOrderId): void
@@ -226,7 +226,12 @@ final class OrderSafetyHoldService extends BaseService implements OrderSafetyHol
                     'occurred_at' => now(),
                 ]);
 
-                $this->refreshOrderStatus((string) $cooperativeOrder->order_id);
+                $order = Order::query()->whereKey($cooperativeOrder->order_id)->firstOrFail();
+                $this->statusAggregation->refresh(
+                    $order,
+                    null,
+                    'Agrégation après annulation de sécurité d’une sous-commande.',
+                );
             }
 
             $hold->status = 'resolved';
@@ -285,61 +290,6 @@ final class OrderSafetyHoldService extends BaseService implements OrderSafetyHol
         }
 
         return 'system';
-    }
-
-    private function refreshOrderStatus(string $orderId): void
-    {
-        $order = Order::query()->whereKey($orderId)->lockForUpdate()->firstOrFail();
-        $statuses = $order->cooperativeOrders()->pluck('status')->map(
-            static fn ($status): string => $status instanceof CooperativeOrderStatus
-                ? $status->value
-                : (string) $status,
-        );
-
-        $total = $statuses->count();
-        $confirmed = $statuses->filter(
-            static fn (string $status): bool => $status === CooperativeOrderStatus::CONFIRMED->value,
-        )->count();
-        $cancelled = $statuses->filter(
-            static fn (string $status): bool => $status === CooperativeOrderStatus::CANCELLED->value,
-        )->count();
-        $closed = $statuses->filter(
-            static fn (string $status): bool => in_array($status, [
-                CooperativeOrderStatus::REFUSED->value,
-                CooperativeOrderStatus::EXPIRED->value,
-                CooperativeOrderStatus::CANCELLED->value,
-            ], true),
-        )->count();
-
-        $next = match (true) {
-            $total > 0 && $cancelled === $total => OrderStatus::CANCELLED,
-            $cancelled > 0 => OrderStatus::PARTIALLY_CANCELLED,
-            $total > 0 && $closed === $total => OrderStatus::REFUSED,
-            $confirmed > 0 && $closed > 0 => OrderStatus::PARTIALLY_REFUSED,
-            $confirmed > 0 => OrderStatus::PARTIALLY_CONFIRMED,
-            $closed > 0 => OrderStatus::PARTIALLY_REFUSED,
-            default => $order->status,
-        };
-
-        if ($next === $order->status) {
-            return;
-        }
-
-        $fromStatus = $order->status->value;
-        $order->status = $next;
-        $order->save();
-
-        OrderStatusHistory::query()->create([
-            'subject_type' => 'order',
-            'subject_id' => (string) $order->getKey(),
-            'from_status' => $fromStatus,
-            'to_status' => $next->value,
-            'actor_id' => null,
-            'actor_role' => 'system',
-            'reason' => 'Agrégation de l’annulation de sécurité d’une sous-commande.',
-            'metadata' => ['source' => 'order_safety_hold', 'cooperative_order_id' => null],
-            'occurred_at' => now(),
-        ]);
     }
 
     public function assertCanShip(string $cooperativeOrderId): void
