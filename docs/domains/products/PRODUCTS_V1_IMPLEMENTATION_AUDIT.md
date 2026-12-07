@@ -181,3 +181,32 @@ Correctif publié sur feature/Marketplace : suppression du blocage unit_id dans 
 Le présent audit est la référence unique de l'implémentation Products. PRODUCT_REFERENCE_VALUES_V1.md conserve la règle entière et le modèle de stock en pièces ; PRODUCT_IMAGES_V1.md conserve uniquement la galerie et la visibilité des médias. Les détails Inventory, Catalog, Categories, Sales et Orders ne sont pas recopiés ici.
 
 Points restant à valider : tests Products après les derniers correctifs, tests MySQL des index calculés et unicités concurrentes, transfert Inventory lors de conversion simple→variantes, QA des vues Root/back-office/storefront et cohérence complète des snapshots checkout.
+
+
+## Addendum — audit croisé Products / Inventory / Root — 7 décembre 2026
+
+### Vérifications de code et liaisons
+
+Le parcours Products a été relu sur les 16 fichiers PHP du domaine, les 27 fichiers de tests dédiés, les migrations produits/variantes/unités/prix/traductions/références, les routes et les vues coopératives/Root/storefront. Les contrats observés sont :
+- Products fournit `CheckoutCatalog` à Sales et les données de résolution de stock à Inventory via `InventoryStockableData`.
+- Products consomme `StockUnitChangeGuard` de Shared pour protéger la valeur de référence après initialisation du stock.
+- Products lit Categories, Catalog, Cooperatives et Media ; ces domaines restent propriétaires de leurs données.
+- Sales reçoit des snapshots de résolution et ne devient pas propriétaire des fiches ou variantes.
+- Le storefront impose coopérative active et publiée par Root, produit actif, unité/prix valides et variante active vendable si le produit est à variantes. Un catalogue actif n'est pas exigé.
+
+### Correctifs réalisés dans cette passe
+
+1. **Unité modifiée sans renvoyer la référence** : ProductService et ProductVariantService n'exigeaient une nouvelle valeur de référence dès que l'unité changeait. Les services ne normalisent désormais la référence que lorsqu'elle est explicitement fournie. Un changement d'unité seul conserve la référence existante ; le garde-fou interdit toujours sa modification après stock.
+2. **Tests contradictoires** : deux tests Framework conservaient l'ancienne règle « unité immuable après stock », alors que la règle validée autorise le changement sans conversion. Ils vérifient maintenant l'autorisation du changement et la conservation de la référence.
+3. **Calcul de stock sur la fiche back-office** : ProductController::show reproduisait la formule de disponibilité avec des flottants. Il délègue maintenant à `InventoryStock::availablePieces()` et conserve un indicateur de quantité historique à vérifier si la méthode rejette une ligne fractionnaire. Les tableaux Root/back-office et la fiche utilisent ainsi la même formule propriétaire Inventory.
+4. **Traductions de contenu dans Root** : le formulaire et le contrôleur Root n'acceptaient pas les traductions ar/en alors que le back-office coopératif les gérait et que Product possède le champ JSON. Root peut maintenant créer/modifier ces traductions avec les mêmes règles de validation. Les libellés Root distinguent désormais unité de contenu et quantité de stock.
+
+### Limites conservées
+
+- La migration conserve `DECIMAL(12,3)` et les casts decimal:3 pour compatibilité ; la règle métier reste entière positive pour kg, g, L, ml et u.
+- Les colonnes calculées et index d'unicité doivent encore être validés sur MySQL réel, notamment les collisions concurrentes de slug et de libellé de variante.
+- Le transfert simple → variantes avec stock reste un workflow Inventory séparé ; le service refuse la conversion implicite.
+- La QA navigateur des espaces Root, cooperative_admin, user et storefront, ainsi que la recette Media/VPS, restent à effectuer.
+- Les tests Products et Pint doivent être exécutés localement après pull ; aucun résultat d'exécution locale n'est affirmé dans cet addendum.
+
+Le présent rapport demeure la référence technique Products. Les règles de référence restent dans `PRODUCT_REFERENCE_VALUES_V1.md`, la galerie dans `PRODUCT_IMAGES_V1.md`, et les règles de stock dans l'audit Inventory.
