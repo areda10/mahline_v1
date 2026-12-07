@@ -44,6 +44,7 @@ final class InventoryStockQueryService extends BaseService
         return $stocks->map(fn (InventoryStock $stock): array => $this->present(
             $stock,
             $thresholds->get((string) $stock->getKey()),
+            $actor->hasRole('user'),
         ))->all();
     }
 
@@ -61,6 +62,7 @@ final class InventoryStockQueryService extends BaseService
         return $this->present(
             $stock,
             $threshold === null ? null : (string) $threshold,
+            $actor->hasRole('user'),
         );
     }
 
@@ -115,7 +117,7 @@ final class InventoryStockQueryService extends BaseService
     }
 
     /** @return array<string, string> */
-    private function present(InventoryStock $stock, ?string $lowStockThreshold = null): array
+    private function present(InventoryStock $stock, ?string $lowStockThreshold = null, bool $hideThreshold = false): array
     {
         $available = $stock->availablePieces();
 
@@ -144,7 +146,7 @@ final class InventoryStockQueryService extends BaseService
             'unit_code' => 'u',
             'available_quantity' => (string) $available,
             'available_pieces' => (string) $available,
-            'low_stock_threshold' => $lowStockThreshold === null ? '' : (string) $thresholdPieces,
+            'low_stock_threshold' => $hideThreshold || $lowStockThreshold === null ? '' : (string) $thresholdPieces,
             'status' => $status,
         ];
     }
