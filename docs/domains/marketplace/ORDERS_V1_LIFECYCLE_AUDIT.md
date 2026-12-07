@@ -156,3 +156,8 @@ Les annulations Customer, Root et Safety utilisent maintenant OrderItemCancellat
 ## Synchronisation avec l'audit Orders courant — 7 décembre 2026
 
 Ce document conserve le détail de l'annulation client et des correctifs de totaux/holds. Pour l'inventaire complet des 54 fichiers PHP, des 8 tests Feature, des statuts, permissions Root/H+12/H+24, de la livraison et des propositions de changement non implémentées, consulter `ORDERS_V1_IMPLEMENTATION_AUDIT.md`. Les propositions de réduction/remplacement restent non livrées malgré le modèle et les enums.
+
+
+## Synchronisation avec le code Orders courant — 7 décembre 2026
+
+Les anciens paragraphes qui indiquent que Delivery et Finance ne sont pas raccordés sont des snapshots historiques et sont remplacés par l'audit technique courant. Les transitions Delivery shipped/delivered, missions, COD, factures et reçus sont raccordés. Les statuts RETURNED et OrderChangeProposal ne constituent pas un workflow V1 : propositions réduction/remplacement, retours et remboursements restent non livrés. La référence complète est ORDERS_V1_IMPLEMENTATION_AUDIT.md.
