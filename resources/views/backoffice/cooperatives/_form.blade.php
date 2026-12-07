@@ -133,7 +133,7 @@
                     </tr>
                     <tr>
                         <th scope="row">Pays</th>
-                        <td><span class="cooperative-edit-country">Maroc</span></td>
+                        <td><span class="cooperative-edit-country">Pays : Maroc</span></td>
                     </tr>
                 </tbody>
             </table>
