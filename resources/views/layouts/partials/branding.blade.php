@@ -1,5 +1,5 @@
-<link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-<link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+<link rel="icon" type="image/webp" href="{{ asset('images/branding/mahline-symbol.webp') }}">
+<link rel="shortcut icon" type="image/webp" href="{{ asset('images/branding/mahline-symbol.webp') }}">
 <meta name="theme-color" content="#0B5E3B">
 <style>
 .mahline-brand-image{display:block;width:auto;max-width:100%;object-fit:contain}
