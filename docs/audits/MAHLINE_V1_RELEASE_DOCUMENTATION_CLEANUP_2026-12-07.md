@@ -698,3 +698,10 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Nettoyage code : suppression d'un bouton Root dupliqué vers la même liste/filtre super_admin ; libellé restant explicite et assertion ajoutée au test.
 - Vue backoffice/dashboard.blade.php conservée comme legacy potentiel jusqu'au scan de références complet.
 - Statistics reste non implémenté en PHP métier.
+
+
+### Lot 20 — Statistics — 7 décembre 2026
+
+- Vérification de l'arbre complet app/Domains/Statistics, routes, providers, migrations et tests : README seul dans app, spécification de conception, aucun code métier ni test.
+- Clarification du statut : KPI, projections, historique, exports, consommateur d'événements et reconstruction restent à développer ; les compteurs Dashboard ne sont pas une implémentation Statistics.
+- README et spécification synchronisés ; aucune donnée analytique ou code n'a été supprimé.
