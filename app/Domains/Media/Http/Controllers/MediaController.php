@@ -91,11 +91,9 @@ final class MediaController
         $isPublished = match (true) {
             $owner instanceof Product => $owner->is_active
                 && $owner->cooperative?->status === CooperativeStatus::ACTIVE
-                && $owner->catalogs()
-                    ->where('catalogs.cooperative_id', $owner->cooperative_id)
-                    ->where('catalogs.is_active', true)
-                    ->exists(),
-            $owner instanceof Cooperative => $owner->status === CooperativeStatus::ACTIVE,
+                && $owner->cooperative?->marketplace_published_at !== null,
+            $owner instanceof Cooperative => $owner->status === CooperativeStatus::ACTIVE
+                && $owner->marketplace_published_at !== null,
             default => false,
         };
 
