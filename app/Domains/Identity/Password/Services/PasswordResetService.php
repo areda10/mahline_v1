@@ -8,6 +8,7 @@ use App\Core\Foundation\Services\BaseService;
 use App\Domains\Audit\Contracts\AuditWriter;
 use App\Domains\Identity\Authentication\Services\SessionService;
 use App\Domains\Identity\Password\Exceptions\InvalidPasswordResetTokenException;
+use App\Domains\Identity\Password\Exceptions\PasswordResetDeliveryException;
 use App\Domains\Identity\Password\Notifications\PasswordResetLinkNotification;
 use App\Domains\Identity\Password\Rules\PasswordPolicy;
 use App\Domains\Identity\Users\Models\User;
