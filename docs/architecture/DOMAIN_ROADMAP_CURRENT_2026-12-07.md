@@ -223,3 +223,8 @@ Le domaine Statistics contient uniquement un README et une spécification de pro
 ## Addendum Localization — 7 décembre 2026
 
 Le domaine est limité à Country/Address et au carnet marocain V1 ; ce n'est pas un moteur complet de langues/devises/fuseaux horaires. 10 fichiers de tests sont dans le sous-arbre dédié. La migration MySQL 2026_11_17_000001 est irréversible ; le test de migration et les triggers doivent être validés sur MySQL jetable. Les 13 tests précédemment annoncés comprenaient trois tests transversaux hors du dossier Localization.
+
+
+## Addendum Catalog — 7 décembre 2026
+
+8 fichiers PHP et 10 tests dédiés. Le même service est utilisé par les contrôleurs Root et back-office. Catalog n'est pas traduit malgré la migration de traductions des produits/categories/cooperatives. La suppression logique conserve les pivots ; le PDF lit les produits/variantes actifs et les médias locaux. Les contrôles de concurrence des slugs et le QA navigateur restent ouverts.
