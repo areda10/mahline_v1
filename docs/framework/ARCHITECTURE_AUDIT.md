@@ -339,3 +339,12 @@ Le modèle applicatif réel est celui du monolithe modulaire hybride décrit par
 La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026. Ce résultat ne certifie ni Pint, ni les migrations sur base vierge, ni le rollback, ni les scénarios de production, ni la recette UI multi-rôles. Ces contrôles restent dans le plan de release.
 
 **Statut actuel du présent document :** audit Foundation historique conservé ; ne pas utiliser son statut « VALIDÉ » comme validation globale de l'architecture et des domaines métier.
+
+
+## Rectification de portée — 7 décembre 2026
+
+Le statut « VALIDÉ » ci-dessus se rapporte à la phase Foundation V1.0 historique, pas à une validation actuelle de l'ensemble du dépôt. Le code Foundation contient désormais davantage que les neuf abstractions listées à l'origine : BaseAuthenticatable, BaseController, BaseEnum et ses helpers, ainsi que les composants Requests/Resources. Plusieurs classes de base sont volontairement minces (BaseService, BaseAction, BaseDTO, BasePolicy, BaseValueObject) ; leur présence ne prouve pas une couche métier complète.
+
+BaseModel utilise ULID et `guarded = []` : l'assignation massive n'est donc pas automatiquement restreinte par la classe de base. Chaque contrôleur/service doit valider et filtrer explicitement les données avant `create`, `fill` ou `update`. BaseRequest retourne `authorize() = true` par défaut : chaque FormRequest métier doit définir son autorisation réelle ou déléguer explicitement à une Policy/Gate. Ne pas traiter le défaut de BaseRequest comme une autorisation métier.
+
+Le provider DatabaseMacroServiceProvider enregistre BlueprintMacros, qui appelle les sept familles de macros ; les appels individuels sont commentés mais les macros restent enregistrées via BlueprintMacros. L'audit actuel des domaines est dans `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md`.
