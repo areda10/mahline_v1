@@ -133,7 +133,7 @@ Ne pas déplacer des migrations déjà exécutées sans stratégie de compatibil
 - Audit : `docs/domains/audit/AUDIT_V1_IMPLEMENTATION_AUDIT.md`
 - Notifications : `docs/domains/notifications/NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md`
 - Dashboard : `docs/domains/dashboard/DASHBOARD_V1_IMPLEMENTATION_AUDIT.md`
-- Statistics : `app/Domains/Statistics/README.md`
+- Statistics : `docs/domains/statistics/STATISTICS_V1_IMPLEMENTATION_AUDIT.md`
 
 Cette cartographie remplace les anciens snapshots volumineux `DOMAIN_DEPENDENCY_AUDIT.md` et `DOMAIN_ROADMAP.md`. Ceux-ci sont conservés pour l'historique ; ne pas y ajouter de nouveaux états.
 
@@ -161,3 +161,8 @@ Core contient 28 fichiers PHP après suppression de deux providers inactifs ; Sh
 ## Snapshot courant — 7 décembre 2026
 
 Arbre Git : 1 675 entrées, 172 fichiers Markdown. Le code Core contient 28 PHP ; Finance 21 PHP après suppression du listener redondant ; les comptes complets par domaine sont dans DOMAIN_ROADMAP_CURRENT_2026-12-07.md.
+
+
+## Rectification Statistics — 7 décembre 2026
+
+Le rapport propriétaire `docs/domains/statistics/STATISTICS_V1_IMPLEMENTATION_AUDIT.md` détaille l'absence de code métier, de routes, provider, migration et tests, ainsi que les frontières cibles. Les agrégations Dashboard ne constituent pas une implémentation Statistics.
