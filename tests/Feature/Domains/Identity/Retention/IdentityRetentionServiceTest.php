@@ -97,8 +97,6 @@ final class IdentityRetentionServiceTest extends TestCase
         self::assertDatabaseHas('known_devices', ['id' => $referencedDeviceId]);
     }
 
-
-
     public function test_purge_rolls_back_when_the_audit_record_cannot_be_written(): void
     {
         $user = User::factory()->create();
@@ -108,14 +106,14 @@ final class IdentityRetentionServiceTest extends TestCase
         $audit = Mockery::mock(AuditWriter::class);
         $audit->shouldReceive('record')
             ->once()
-            ->andThrow(new \\RuntimeException('Audit storage unavailable.'));
+            ->andThrow(new \RuntimeException('Audit storage unavailable.'));
 
         $retention = new IdentityRetentionService($audit);
 
         try {
             $retention->prune();
             $this->fail('A failed audit write must roll back the purge.');
-        } catch (\\RuntimeException $exception) {
+        } catch (\RuntimeException $exception) {
             self::assertSame('Audit storage unavailable.', $exception->getMessage());
         }
 
