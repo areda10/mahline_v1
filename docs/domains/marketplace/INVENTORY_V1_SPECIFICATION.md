@@ -31,6 +31,15 @@ Inventory ne possède pas :
 
 La disponibilité ne peut jamais être négative. La quantité physique ne doit pas être confondue avec la quantité disponible.
 
+### États de disponibilité dans le back-office
+
+Les états sont calculés sur la disponibilité nette en pièces :
+- `Rupture de stock` si disponible = 0 ; affichage de `0 pièces en stock`.
+- `Stock faible` si 0 < disponible <= seuil configuré ; affichage du nombre de pièces disponibles.
+- `En stock` si disponible > seuil configuré ; affichage du nombre de pièces disponibles.
+
+Le seuil est inclus dans `Stock faible`. La rupture à zéro est prioritaire et exclusive. Le rôle `user` voit la quantité disponible dans sa coopérative ; les seuils de gestion restent masqués. Ces quantités détaillées ne sont pas transmises au catalogue public.
+
 ## 2. Règles métier validées
 
 ### 2.1 Périmètre du stock
