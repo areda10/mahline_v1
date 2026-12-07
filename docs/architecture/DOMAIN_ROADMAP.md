@@ -1316,3 +1316,8 @@ Le domaine PHP livre le référentiel Country, les adresses personnelles et coop
 - Categories : catégories globales Root et catégories locales par coopérative, hiérarchie, translations JSON, association produits et désactivation des produits sans catégorie active. Référence : docs/domains/categories/CATEGORIES_V1_IMPLEMENTATION_AUDIT.md.
 
 Les deux domaines sont distincts de Products. Les contrôleurs Root sont situés dans Identity/SuperAdminRoot ; la cartographie des vues et des routes publiques reste à compléter.
+
+
+### Domaine Products — 7 décembre 2026
+
+Le domaine gère produits simples/à variantes, unités commerciales, prix MAD, valeurs de référence entières, médias via Media, catégories via Categories, catalogues via Catalog et résolution checkout/Inventory. Un défaut de verrouillage du unit_id après initialisation du stock a été corrigé pour les produits et variantes ; les tests de non-régression ont été ajoutés et restent à exécuter localement. Voir docs/domains/products/PRODUCTS_V1_IMPLEMENTATION_AUDIT.md.
