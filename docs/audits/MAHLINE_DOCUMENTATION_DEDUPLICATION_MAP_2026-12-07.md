@@ -76,4 +76,4 @@ Aucun de ces candidats n'a été supprimé dans cette passe faute de scan exhaus
 
 ## 6. État de validation
 
-L'utilisateur a rapporté php artisan test complet vert le 7 décembre 2026 avant les correctifs Products, Media et Identity ajoutés ensuite. Les tests ciblés de ces correctifs, Pint, migration vierge/rollback MySQL et QA navigateur restent à exécuter. Les comptes de fichiers Markdown sont des instantanés ; le dernier arbre compté contient 169 fichiers Markdown.
+L'utilisateur a rapporté php artisan test complet vert le 7 décembre 2026 avant les correctifs Products, Media et Identity ajoutés ensuite. Les tests ciblés de ces correctifs, Pint, migration vierge/rollback MySQL et QA navigateur restent à exécuter. Les comptes de fichiers Markdown sont des instantanés ; le dernier arbre compté contient 170 fichiers Markdown.
