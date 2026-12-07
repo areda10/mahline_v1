@@ -66,7 +66,7 @@ Toutes les tables métier Inventory utilisent ULID, timestamps, acteurs logiques
 
 ### 3.1 Colonnes de solde
 
-`inventory_stocks` conserve les colonnes historiques de compteurs en `DECIMAL(15,3)` pour compatibilité de schéma, mais les valeurs enregistrées représentent des nombres entiers de pièces. Le registre canonique du stock, des mouvements et des lignes de réservation utilise `unit_code = u`. L'unité commerciale et la valeur de référence par pièce restent dans Products/les snapshots de commande ; `reference_value` peut être décimale pour `g` et `ml`, entière pour `kg`, `L` et `u`. Toute quantité de pièce fractionnaire est rejetée ; aucun arrondi silencieux n'est autorisé :
+`inventory_stocks` conserve les colonnes historiques de compteurs en `DECIMAL(15,3)` pour compatibilité de schéma, mais les valeurs enregistrées représentent des nombres entiers de pièces. Le registre canonique du stock, des mouvements et des lignes de réservation utilise `unit_code = u`. L'unité commerciale et la valeur de référence par pièce restent dans Products/les snapshots de commande ; `reference_value` est un entier strictement positif pour toutes les unités V1 (`kg`, `g`, `L`, `ml`, `u`). Les décimales sont rejetées pour `g` et `ml` également. Toute quantité de pièce fractionnaire est rejetée ; aucun arrondi silencieux n'est autorisé :
 
 - `quantity_on_hand` : quantité physique totale.
 - `quantity_reserved` : réservations totales.
@@ -218,4 +218,8 @@ Les contrats doivent utiliser des DTO immuables et des identifiants logiques, ja
 - Architecture : absence d'import Eloquent inter-domaines et interdiction d'écrire directement dans les tables Inventory.
 - Pint et suite complète `php artisan test`.
 
-Aucun test ne sera déclaré vert sans exécution réelle. Le domaine ne sera pas marqué terminé avant l'exécution locale/CI de la suite complète et la correction des régressions.\n\n## Addendum — valeur de référence entière — 7 décembre 2026\n\nLa valeur de référence est un entier strictement positif pour toutes les unités commerciales V1, y compris g et ml. Toute formulation qui autoriserait des décimales pour ces deux unités est annulée. Le code Products rejette toute entrée décimale et persiste la représentation normalisée en .000. Les colonnes DECIMAL de stock conservent leur compatibilité historique mais ne permettent que des quantités entières de pièces.\n
+Aucun test ne sera déclaré vert sans exécution réelle. Le domaine ne sera pas marqué terminé avant l'exécution locale/CI de la suite complète et la correction des régressions.
+
+## Addendum — valeur de référence entière — 7 décembre 2026
+
+La valeur de référence est un entier strictement positif pour toutes les unités commerciales V1, y compris g et ml. Toute formulation qui autoriserait des décimales pour ces deux unités est annulée. Le code Products rejette toute entrée décimale et persiste la représentation normalisée en .000. Les colonnes DECIMAL de stock conservent leur compatibilité historique mais ne permettent que des quantités entières de pièces.
