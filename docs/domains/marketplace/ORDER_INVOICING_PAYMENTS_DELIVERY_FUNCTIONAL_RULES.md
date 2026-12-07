@@ -144,3 +144,8 @@ Ce document consigne les décisions fonctionnelles validées et l'état d'implé
 ## 7. Spécification Delivery consolidée (20 novembre 2026)
 
 Les règles Delivery déjà validées dans ce document et dans le registre fonctionnel sont consolidées dans `DELIVERY_V1_SPECIFICATION.md`. Les chantiers non encore implémentés comprennent notamment les preuves photographiques, les retours et les litiges. L'émission des reçus COD partiels et finaux est désormais prise en charge par Finance ; leur rendu PDF et leur archivage restent à livrer. Ce document ne remplace pas le registre de décisions `FIRST_RELEASE_FUNCTIONAL_DISCOVERY.md`.
+
+
+## Rectification de l'état du code Delivery — 7 décembre 2026
+
+Le code courant n'expose qu'une société de livraison globale unique. Les règles antérieures de sélection multi-transporteurs, première acceptation ou choix du tarif le moins cher sont remplacées pour V1. Les missions sont créées automatiquement par sous-commande prête, puis affectées au carrier global. La prise en charge consomme la réservation Inventory ; la livraison exige COD exact ; le fait est transmis à Finance après commit. Les preuves photo/signature, retours, refus à livraison et rapprochements avancés restent à spécifier/livrer. Référence technique : DELIVERY_V1_IMPLEMENTATION_AUDIT.md.
