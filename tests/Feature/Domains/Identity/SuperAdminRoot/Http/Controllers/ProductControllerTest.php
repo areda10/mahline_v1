@@ -10,6 +10,7 @@ use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticati
 use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
 use App\Domains\Products\Models\ProductVariant;
@@ -52,6 +53,39 @@ final class ProductControllerTest extends TestCase
             ->assertSee('Unité / pièce (u)')
             ->assertDontSee('Millilitre (ml)')
             ->assertSee('name="unit_id"', false);
+    }
+
+    public function test_root_product_index_displays_available_stock_as_integer_pieces(): void
+    {
+        $root = $this->actor(['cooperatives.view', 'products.view']);
+        $cooperative = Cooperative::factory()->active()->create();
+        $unitId = (string) ProductUnit::query()->where('code', 'kg')->value('id');
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unitId,
+            'reference_value' => '1.000',
+            'is_active' => true,
+        ]);
+
+        InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => 'product',
+            'stockable_id' => (string) $product->getKey(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '200.000',
+            'quantity_reserved_normal' => '5.000',
+            'quantity_quarantined' => '2.000',
+            'quantity_quarantine_authorized' => '1.000',
+            'quantity_reserved_quarantine' => '1.000',
+        ]);
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.cooperatives.products.index', [
+                'cooperative' => $cooperative->getKey(),
+            ]))
+            ->assertOk()
+            ->assertViewHas('stockQuantities', fn (array $quantities): bool =>
+                ($quantities[(string) $product->getKey()] ?? null) === '193'
+            );
     }
 
     public function test_root_product_creation_rejects_a_missing_unit(): void
