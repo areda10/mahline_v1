@@ -52,7 +52,7 @@ final class InventoryQuarantineServiceTest extends TestCase
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::PRODUCT->value,
             'stockable_id' => $stockableId,
-            'unit_code' => 'kg',
+            'unit_code' => 'u',
             'quantity_on_hand' => '10.000',
         ]);
 
@@ -161,7 +161,7 @@ final class InventoryQuarantineServiceTest extends TestCase
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::PRODUCT->value,
             'stockable_id' => $stockableId,
-            'unit_code' => 'kg',
+            'unit_code' => 'u',
             'quantity_on_hand' => '10.000',
         ]);
 
@@ -242,7 +242,7 @@ final class InventoryQuarantineServiceTest extends TestCase
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::PRODUCT->value,
             'stockable_id' => (string) $product->getKey(),
-            'unit_code' => 'kg',
+            'unit_code' => 'u',
             'quantity_on_hand' => '3.000',
         ]);
         $product->update(['is_active' => false]);
@@ -273,7 +273,7 @@ final class InventoryQuarantineServiceTest extends TestCase
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::PRODUCT->value,
             'stockable_id' => $stockableId,
-            'unit_code' => 'kg',
+            'unit_code' => 'u',
             'quantity_on_hand' => '3.000',
         ]);
 
@@ -300,7 +300,7 @@ final class InventoryQuarantineServiceTest extends TestCase
         $this->assertSame($stockableId, $rows[0]['stockable_id']);
     }
 
-    public function test_quarantine_operations_on_legacy_stock_write_canonical_piece_unit(): void
+    public function test_quarantine_operations_on_canonical_stock_write_canonical_piece_unit(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
         $admin = $this->userWithRole('cooperative_admin', [
@@ -311,7 +311,7 @@ final class InventoryQuarantineServiceTest extends TestCase
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::PRODUCT->value,
             'stockable_id' => (string) $product->getKey(),
-            'unit_code' => 'kg',
+            'unit_code' => 'u',
             'quantity_on_hand' => '5.000',
         ]);
 
@@ -336,7 +336,7 @@ final class InventoryQuarantineServiceTest extends TestCase
             (string) $admin->getKey(),
         );
 
-        $this->assertSame('kg', $stock->fresh()->unit_code);
+        $this->assertSame('u', $stock->fresh()->unit_code);
         $this->assertSame('u', $movement->unit_code);
         $this->assertSame('u', $rows[0]['unit_code']);
         $this->assertSame('1.000', $rows[0]['quantity_remaining']);
