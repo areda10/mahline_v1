@@ -119,3 +119,10 @@ La spécification KPI de ce document reste une cible fonctionnelle. À la date d
 ## Addendum — état au 7 décembre 2026
 
 Statistics demeure un domaine de spécification : aucun catalogue KPI définitivement approuvé, projection analytique, consommateur d'événements, endpoint ou écran Statistics V1 n'est déclaré livré par cette mise à jour. La suite complète `php artisan test` rapportée verte ne modifie pas ce statut. Avant développement, faire valider les formules, dates de rattachement, retours/annulations, fiscalité, frais, confidentialité et périmètres d'accès par rôle.
+
+
+## Addendum de statut réel — 7 décembre 2026
+
+Cette spécification est une proposition de conception, pas une fonctionnalité V1 livrée. Le dépôt ne contient aucun PHP, migration, provider, endpoint, consommateur d'événements ni test Statistics. Les compteurs Root/super_admin/cooperative_admin sont calculés dans les contrôleurs Dashboard et restent des indicateurs de présentation, sans historisation, projections, fraîcheur ni mécanisme de reconstruction. Ne pas présenter ces compteurs comme un moteur d'analyse SaaS.
+
+La référence de statut est `app/Domains/Statistics/README.md` ; la feuille de route actuelle est `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md`.
