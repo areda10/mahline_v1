@@ -226,7 +226,7 @@ Les autorisations serveur, Policies, Gates, middleware et services métier reste
 | Media | Upload, validation, image processing, médias privés/publics, incidents, nettoyage | Présent / partiel | Antivirus, stockage objet, quotas, archivage et restauration |
 | Sales | Cart, lignes, fusion, checkout, snapshots et devis | Présent / à valider | Promotions, coupons, devis, limites commerciales, paiement en ligne V2 |
 | Orders | Commandes parent, sous-commandes, décisions, historique, propositions | Présent / partiel | Réduction/remplacement accepté par client, retours et litiges |
-| Inventory | Stock, mouvements, réservations, comptage, quarantaine, alertes, rapports, sécurité | Présent / refonte en cours | Terminer unité canonique `u`, migration historique, multi-entrepôts, lots |
+| Inventory | Stock physique en pièces, disponibilité centralisée, mouvements, réservations, comptage, quarantaine, alertes, rapports, sécurité | Présent V1 / à valider en environnement MySQL | Migration vierge/rollback, concurrence et QA ; multi-entrepôts, lots/traçabilité en V2 |
 | Delivery | Transporteurs, missions, picking, événements, COD | Présent V1 / partiel | Multi-transporteurs, preuves, retours, incidents, API |
 | Finance | Factures, lignes, reçus COD, PDF facture, email | Présent V1 / partiel | Ledger, contrats, commissions, transferts, reversements, remboursements, rapprochements, fiscalité |
 | Notifications | Centre, cloche, lecture par compte, événements métier | Présent / à valider | Matrice de couverture, préférences, canaux, suivi d'envoi et relances |
