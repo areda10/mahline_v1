@@ -110,3 +110,21 @@ Sans scheduler actif en production, les expirations de réservations, outbox, pr
 - Suppression de DomainServiceProvider (non enregistré et auto-discovery incompatible avec l'arborescence).
 - Suppression des appels/imports commentés en doublon dans DatabaseMacroServiceProvider.
 - Aucun changement de migration, de donnée métier ou de provider actif.
+
+
+## 10. Audit de configuration — 7 décembre 2026
+
+- `config/database.php` prend SQLite par défaut si DB_CONNECTION n'est pas défini ; phpunit.xml cible MySQL mahline_test mais ses variables DB ne sont pas forcées. L'environnement Laragon/production doit définir explicitement la connexion.
+- `config/auth.php` configure reset password Laravel à 60 minutes et throttle 60 secondes ; les workflows Identity ajoutent leurs propres règles de token/compte. Ne pas confondre invitation email (60 min) et reset password.
+- `config/session.php` garde un lifetime Laravel de 120 min ; Identity applique en plus ses expirations métier par rôle de 15/30/60 min.
+- `config/sanctum.php` expiration globale null ; ApiTokenService fixe l'expiration métier à 90 jours et le nettoyage planifié.
+- `config/mail.php` utilise log par défaut ; production doit configurer SMTP ou provider et superviser les échecs.
+- `config/queue.php` utilise database par défaut avec after_commit=false ; les flux critiques doivent appeler afterCommit explicitement. Le worker doit être supervisé.
+- `config/filesystems.php` utilise local/private par défaut, local/public et S3 optionnel ; config/media.php fixe rétention 90 jours, orphelins 24 h, galerie produit 10, documents 20, vidéo 20 Mo/60 s/1080p.
+- `config/delivery.php` définit 40 MAD par coopérative et TTL 30 minutes.
+- `config/mahline.php` conserve une ancienne liste de modules avec plusieurs entrées true (Reviews, Favorites, Coupons, Messaging, Reports, CMS, Search, Logs, etc.) qui ne correspondent pas à des domaines métier implémentés. Aucune fonction de feature flag ne doit être supposée à partir de cette liste. Elle doit être rationalisée après scan complet de ses consommateurs ; ne pas annoncer ces modules comme livrés.
+- `config/authorization.php` est la matrice de permission, mais les Policies/services sont la source d'autorisation ressource. Le conflit cooperative_admin/users est consigné dans l'audit Identity.
+
+## 11. Exploitation de production
+
+Le code ne prouve pas que cron/scheduler, queue worker, SMTP, S3, FFmpeg/FFprobe, backups et monitoring sont activés. Ces composants doivent faire l'objet d'une recette VPS indépendante.
