@@ -170,3 +170,8 @@ Categories possède Category et category_product ; les scopes global/local et le
 ## Addendum Catalog — 7 décembre 2026
 
 Catalog possède les regroupements commerciaux par coopérative, sans propriété des produits. Le pivot catalog_product est conservé lors du soft delete du catalogue ; cascadeOnDelete ne s'applique qu'à la suppression physique du catalogue et ne supprime pas Product. Les méthodes CatalogPolicy restore/forceDelete n'ont pas de workflow service/route identifié. Le PDF est téléchargeable par Root/super_admin autorisés ; les images distantes sont désactivées, WebP dépend de GD. Catalog ne supporte pas translations au niveau du modèle/table.
+
+
+## Addendum Media — contrôle opérationnel
+
+Les routes publiques sont limitées aux images produit et médias coopératifs publiés. Les documents, profils et pièces d'incident sont servis via accès authentifié et Cache-Control private, no-store. Les tâches Media de purge 90 jours, nettoyage orphelins (sécurité minimum 24 h) et vérification Audit sont planifiées quotidiennement ; l'activation du scheduler et les disques VPS restent à vérifier.
