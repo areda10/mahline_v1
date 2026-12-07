@@ -21,7 +21,12 @@ final class InvoiceIssuedMail extends Mailable
     {
         $this->invoice->loadMissing('lines');
 
-        return $this->subject('Votre facture '.$this->invoice->number.' — MAHLINE')
+        $locale = in_array($this->invoice->snapshot['customer_locale'] ?? 'fr', ['fr', 'ar', 'en'], true)
+            ? $this->invoice->snapshot['customer_locale']
+            : 'fr';
+        $this->locale($locale);
+
+        return $this->subject(__('finance.invoice_email_subject', ['number' => $this->invoice->number]))
             ->view('finance.emails.invoice-issued')
             ->with(['invoice' => $this->invoice])
             ->attachData(
