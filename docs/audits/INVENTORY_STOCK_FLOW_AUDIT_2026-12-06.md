@@ -28,7 +28,7 @@ Cet audit est une lecture statique du dépôt GitHub. Aucun test n'a été exéc
 - L'écran exclut déjà les éléments possédant un enregistrement de stock, en utilisant la clé composite coopérative/type/identifiant. Correctif présent dans les commits `69560b9` et `a6f56ed`.
 - Le schéma impose une unicité sur `(cooperative_id, stockable_type, stockable_id)` via `inventory_stockable_unique`. C'est une bonne protection contre deux soldes pour le même élément et la même coopérative.
 - Le service initialise le solde et crée le mouvement d'ouverture, l'idempotence, l'audit et le message Outbox dans une transaction.
-- Le service autorise une initialisation à zéro. Cette possibilité peut être conservée pour enregistrer un stock suivi mais momentanément nul.
+- L'ancien comportement autorisait une initialisation à zéro, en contradiction avec la spécification. Décision confirmée le 7 décembre : l'initialisation doit être strictement positive ; le service et le test de non-régression ont été corrigés en conséquence.
 - Le verrou `lockForUpdate` ne verrouille pas une ligne qui n'existe pas encore. L'index unique protège l'intégrité, mais le comportement applicatif d'une double initialisation simultanée doit être couvert par un test concurrent et, si nécessaire, convertir proprement la violation d'unicité en conflit métier.
 - Le formulaire et le contrôleur demandent encore un `unit_code` commercial et acceptent les codes `kg/g/l/ml/u`.
 
@@ -335,4 +335,4 @@ Ce document reste un audit ciblé historique du flux stock. Pour l'état courant
 
 La migration de normalisation canonique est désormais présente sous le domaine Inventory : elle vérifie les fractions dans toutes les colonnes quantitatives concernées, conserve les anciens codes dans `legacy_unit_code`, normalise uniquement les codes de stock vers `u` et ne convertit aucune quantité. Le changement d'unité commerciale Products ne modifie pas le nombre de pièces ; la valeur de référence demeure protégée après initialisation du stock.
 
-La revue du 7 décembre a également corrigé l'exposition des quantités dans les endpoints JSON pour le rôle `user), aligné les descriptions des permissions sur le flux confirmation/consommation réel et documenté la confidentialité Root-only des pièces jointes de signalement.
+La revue du 7 décembre confirme que le rôle `user` peut consulter les quantités disponibles dans son périmètre coopératif ; seuls les seuils de gestion restent masqués. Les descriptions des permissions sont alignées sur le flux confirmation/consommation réel et la confidentialité Root-only des pièces jointes de signalement est documentée.
