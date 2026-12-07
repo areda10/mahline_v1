@@ -689,3 +689,12 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Affichage facture : quantité en pièces (unité u), référence commerciale séparée (ex. 2 pièces, référence 500 ml).
 - Test email idempotent et test locale ajoutés dans FinanceIssuanceTest ; exécution locale en attente.
 - Dette ouverte : marker email enregistré avant queue, pas d'outbox de retry ; TVA tax_rate=0/tax_amount=0 ; pas de PDF COD, avoirs, remboursement, comptabilité ou paiement en ligne.
+
+
+### Lot 19 — Dashboard — 7 décembre 2026
+
+- Relecture des 2 contrôleurs Dashboard, contrôleurs Root/Customer dans Identity, vues Root/super_admin/cooperative_admin/user/customer, workspace carrier, routes et 16 méthodes du test Feature.
+- Cartographie des raccourcis et métriques par rôle ; confirmation du périmètre super_admin affecté, cooperative_admin local, user et customer séparés.
+- Nettoyage code : suppression d'un bouton Root dupliqué vers la même liste/filtre super_admin ; libellé restant explicite et assertion ajoutée au test.
+- Vue backoffice/dashboard.blade.php conservée comme legacy potentiel jusqu'au scan de références complet.
+- Statistics reste non implémenté en PHP métier.
