@@ -102,4 +102,4 @@ Les champs DECIMAL(15,3) et les casts decimal:3 sont conservés pour compatibili
 
 ## Synchronisation Products/Inventory — 7 décembre 2026
 
-Le changement de l'unité commerciale (contenu par pièce) peut être autorisé après initialisation du stock ; il ne convertit jamais le nombre de pièces, réservations ou mouvements. Le ledger Inventory reste `u`. La valeur de référence demeure verrouillée après stock par Products via StockUnitChangeGuard. Cette distinction est décrite dans INVENTORY_V1_IMPLEMENTATION_AUDIT.md ; ne pas présenter StockUnitChangeGuard comme un verrouillage global de unit_id.
+Le changement de l'unité commerciale (contenu par pièce) est autorisé après initialisation du stock ; il ne convertit jamais le nombre de pièces, réservations ou mouvements. Le ledger Inventory reste `u`. La valeur de référence demeure verrouillée après stock par Products via StockUnitChangeGuard. Cette distinction est décrite dans INVENTORY_V1_IMPLEMENTATION_AUDIT.md ; ne pas présenter StockUnitChangeGuard comme un verrouillage global de unit_id.
