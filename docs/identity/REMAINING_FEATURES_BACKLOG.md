@@ -3,12 +3,14 @@
 
 - **Version :** 5.7
 - **Date de création :** 8 novembre 2026
-- **Dernière mise à jour :** 11 novembre 2026
-- **Branche de référence :** `feature/Identity`
+- **Dernière mise à jour :** 7 décembre 2026
+- **Branche de référence :** `feature/Marketplace`
 - **Document de décisions associé :** [USER_MANAGEMENT_DECISIONS_AND_TRACKING.md](./USER_MANAGEMENT_DECISIONS_AND_TRACKING.md)
 - **Statut :** backlog initial établi à partir des décisions validées et des constats d'audit ; tâches à revalider au fur et à mesure des tests et des nouveaux audits.
 
 ---
+
+> **Statut documentaire au 7 décembre 2026 :** ce backlog conserve l'historique détaillé des travaux Identity principalement rédigés en novembre. Il n'est pas la liste opérationnelle des tâches courantes et ses cases historiques ne décrivent pas nécessairement l'état du code actuel. Avant toute reprise, confronter chaque item au code, aux tests et au registre de décisions `USER_MANAGEMENT_DECISIONS_AND_TRACKING.md`. Pour les droits actuels de `cooperative_admin`, utiliser l'addendum daté du 7 décembre dans le registre de décisions : consultation des utilisateurs `user` de sa coopérative, modification email/téléphone et déclenchement d'un lien de reset, sans création/invitation ni accès inter-coopératives.
 
 ## 0. Feuille de route globale des domaines
 
