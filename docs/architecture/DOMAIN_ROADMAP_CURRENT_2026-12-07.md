@@ -133,3 +133,8 @@ Les trois commandes Media sont enregistrées dans routes/console.php : purge exp
 ## Addendum Sales — 7 décembre 2026
 
 Sales : 15 fichiers PHP et 5 fichiers de tests dédiés. Correctif sécurité : le refresh des paniers directs est désormais précédé d'un contrôle de propriétaire sous verrou dans SalesCartService, utilisé par preview et confirm. Un test prouve qu'un autre customer obtient 404 sans modifier le prix/snapshot du panier. Les quantités sont des entiers 1–100. Pas de job de purge panier/checkout attempt identifié ; rétention à décider. Tests locaux en attente.
+
+
+## Addendum Orders — agrégation de sécurité
+
+Orders contient maintenant 6 fichiers de tests dédiés (dont OrderSafetyHoldServiceTest). L'agrégation parent est centralisée ; l'annulation sécurité d'une sous-commande ne peut plus écraser un état expédié/livré par PARTIALLY_CANCELLED à cause d'un algorithme incomplet. Les tests du correctif sont à exécuter localement.
