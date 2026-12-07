@@ -2,7 +2,7 @@
 
 - Branche auditée : feature/Marketplace
 - Date : 7 décembre 2026
-- Statut : cartographie du code et des liaisons ; recette navigateur et revue exhaustive des 18 fichiers PHP/36 tests non certifiées
+- Statut : cartographie du code et des liaisons ; recette navigateur et revue ciblée des 18 fichiers PHP et 13 fichiers de tests du dossier Cooperative ; les tests transversaux ne sont pas comptés ici
 - Domaine propriétaire : Cooperatives
 
 ## 1. Sources de vérité
@@ -121,12 +121,9 @@ Le provider Cooperatives lie CooperativeIdentityReference, CooperativeNameReader
 
 Le dépôt contient les vues back-office de coopérative, les vues Root de gestion coopérative, les espaces d'affectation des super_admin et le workspace Root de publication marketplace. Les contrôleurs de gestion sont répartis entre Cooperatives et Identity/SuperAdminRoot ; cette séparation de namespace est intentionnelle dans l'organisation actuelle.
 
-L'arbre Git contient 36 fichiers de tests dont le nom ou le chemin mentionne Cooperative, notamment :
+L'arbre Git contient 13 fichiers de tests sous tests/Feature/Domains/Cooperatives et tests/Framework/Domains/Cooperatives :
 - tests/Framework/Domains/Cooperatives : modèles, relations, factories, policy, services, statut ;
 - tests/Feature/Domains/Cooperatives : contrôleur et accès ;
-- tests/Framework/Database/Migrations : migrations Cooperative/settings/affectations ;
-- tests/Feature/Domains/Identity/UserManagement : affectations super_admin ;
-- tests transversaux Products, Orders et accès aux ressources.
 
 La suite complète php artisan test a été rapportée verte par l'utilisateur le 7 décembre 2026, avant les derniers changements Identity. Ce rapport ne certifie pas une nouvelle exécution des tests Cooperative après les commits de cette passe.
 
@@ -141,8 +138,16 @@ La suite complète php artisan test a été rapportée verte par l'utilisateur l
 7. Vérifier les règles de visibilité du modèle scopeVisibleTo contre chaque route qui l'utilise ; ne pas supposer que ce scope protège les parcours publics.
 8. Réexaminer les imports Eloquent croisés Cooperative → Products, Media, Localization, Identity ; documenter leur justification et l'API de lecture préférée.
 
-## 10. Nettoyage documentaire
+## 10. Liaisons complémentaires et écarts de structure
 
-Le domaine Cooperatives n'avait pas de dossier documentaire dédié dans docs/domains au HEAD audité. Le présent rapport devient la référence d'implémentation ; docs/marketplace/COOPERATIVE_MARKETPLACE_PUBLICATION.md reste la spécification ciblée de publication. Les règles de permissions Identity et d'adresses Localization restent dans leurs documents propriétaires : ne pas les recopier intégralement ici.
+- CooperativeCreatedV1 est dispatché directement dans la transaction de création. Identity écoute cet événement et affecte le super_admin créateur via AssignCreatorToNewCooperative. L'événement n'implémente pas ShouldDispatchAfterCommit et n'est pas placé dans une outbox ; son traitement est synchrone dans le flux de création. Le rollback de l'affectation doit donc annuler la création, ce que CooperativeServiceTest couvre.
+- CooperativeMemberAccessRevoker est déclaré par Cooperatives et implémenté/bindé par IdentityServiceProvider. Il révoque les sessions et tokens des comptes cooperative_admin/user sans changer leur UserStatus.
+- CooperativeSettings possède un modèle, une migration, une factory et des tests, mais aucun service/controller/route CRUD de paramètres n'a été identifié dans les fichiers audités. Les champs de paramètres ne doivent pas être présentés comme une interface SaaS déjà disponible.
+- Deux contrôleurs présentent des interfaces de gestion distinctes : Cooperatives\\Http\\Controllers\\CooperativeController pour back-office super_admin/cooperative_admin, et Identity\\SuperAdminRoot\\Http\\Controllers\\CooperativeController pour Root. Les validations d'adresse et l'extraction des champs sont proches et partiellement dupliquées ; ne pas fusionner ces contrôleurs sans préserver les routes, autorisations et vues Root.
+- Cooperative expose plusieurs relations Eloquent vers Identity, Localization, Products et Media. Elles sont pratiques en lecture ; les mutations d'adresses, affectations, sessions/tokens et médias doivent rester dans leurs domaines propriétaires.
+
+## 11. Nettoyage documentaire
+
+Ce rapport est la référence unique d'implémentation du domaine Cooperatives. docs/marketplace/COOPERATIVE_MARKETPLACE_PUBLICATION.md reste la spécification ciblée du workflow de publication ; les rôles/permissions restent dans Identity et les adresses dans Localization. Les anciens résumés de ces règles ne doivent pas être recopiés ici.
 
 Aucune classe, méthode, migration ou table n'a été supprimée dans cette passe.
