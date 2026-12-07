@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Identity\Password\Http\Controllers;
 
 use App\Domains\Identity\Password\Exceptions\InvalidPasswordResetTokenException;
+use App\Domains\Identity\Password\Exceptions\PasswordResetDeliveryException;
 use App\Domains\Identity\Password\Http\Requests\ForgotPasswordRequest;
 use App\Domains\Identity\Password\Http\Requests\ResetPasswordRequest;
 use App\Domains\Identity\Password\Services\PasswordResetService;
@@ -13,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 
 final class PasswordResetController
