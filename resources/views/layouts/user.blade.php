@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('layouts.partials.branding')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Mon espace de travail') — MAHLINE</title>
     <style>
@@ -32,8 +33,8 @@
             border-right: 1px solid var(--user-line);
         }
         .user-brand { display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 0 8px 18px; color: var(--user-ink); }
-        .user-brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; color: #fff; background: linear-gradient(145deg,#2c76b8,#17477f); font-size: 21px; font-weight: 850; letter-spacing: -.08em; }
-        .user-brand-name { display: block; font-size: 19px; line-height: 1.05; font-weight: 850; letter-spacing: .055em; }
+        .user-brand-logo { width: 190px; max-width: 100%; height: auto; }
+        .user-brand-name { display: none; }
         .user-brand-caption { display: block; margin-top: 4px; color: var(--user-muted); font-size: 10px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; }
         .user-sidebar-label { margin: 17px 10px 8px; color: #9aa5b4; font-size: 10px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
         .user-side-nav { display: grid; gap: 4px; }
@@ -149,8 +150,8 @@
     @php($profileImage = $currentUser?->profileImage)
     <aside class="user-sidebar" aria-label="{{ __('navigation.staff_space') }}">
         <a class="user-brand" href="{{ route('user.dashboard') }}" aria-label="MAHLINE — tableau de bord">
-            <span class="user-brand-mark" aria-hidden="true">M</span>
-            <span><span class="user-brand-name">MAHLINE</span><span class="user-brand-caption">Espace collaborateur</span></span>
+            <x-branding.logo height="50" class="user-brand-logo" />
+            <span class="user-brand-caption">Espace collaborateur</span>
         </a>
 
         <div class="user-sidebar-label">Espace de travail</div>
@@ -194,7 +195,7 @@
 
     <div class="user-main-shell">
         <header class="user-topbar">
-            <div class="user-topbar-left"><span>MAHLINE</span><span aria-hidden="true">/</span><strong>@yield('breadcrumb', __('navigation.dashboard'))</strong></div>
+            <div class="user-topbar-left"><x-branding.logo variant="symbol" height="28" /><span aria-hidden="true">/</span><strong>@yield('breadcrumb', __('navigation.dashboard'))</strong></div>
             <div class="user-topbar-actions">
                 @include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'preferenceAction' => route('preferences.locale.update')])
                 @include('notifications._bell')

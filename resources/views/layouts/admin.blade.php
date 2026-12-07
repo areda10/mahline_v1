@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('layouts.partials.branding')
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'MAHLINE') — MAHLINE</title>
@@ -233,7 +234,7 @@
       body.cooperative-admin-theme .role-logout:hover{background:#e3f4eb}
       body.cooperative-admin-theme .role-menu{margin:0}
       body.cooperative-admin-theme .cooperative-sidebar{position:fixed;z-index:130;left:0;top:0;bottom:0;width:224px;max-width:224px;display:flex;flex-direction:column;align-items:stretch;gap:5px;overflow-y:auto;overflow-x:visible;padding:18px 12px 24px;background:#fff;border-right:1px solid #e8edf0}
-      body.cooperative-admin-theme .cooperative-sidebar:before{content:'MAHLINE';display:block;padding:3px 12px 25px;color:#174638;font-size:23px;font-weight:800;letter-spacing:.3px}
+      body.cooperative-admin-theme .cooperative-sidebar:before{content:'';display:block;flex:0 0 64px;height:64px;margin:0 0 8px;background:#fff url('{{ asset('images/branding/mahline-logo.webp') }}') center / 190px auto no-repeat;border-radius:7px}
       body.cooperative-admin-theme .cooperative-sidebar .role-menu-home,
       body.cooperative-admin-theme .cooperative-sidebar .role-menu-group>summary{display:flex;width:100%;min-height:43px;align-items:center;padding:10px 12px;border-radius:9px;color:#36434d;font-size:14px;font-weight:600;white-space:normal}
       body.cooperative-admin-theme .cooperative-sidebar .role-menu-home:before{content:'▦';margin-right:11px;color:#64748b;font-size:17px}
@@ -303,7 +304,7 @@
       body.super-admin-theme .super-admin-account-menu form{margin:0}
       body.super-admin-theme .super-admin-account-menu .account-logout{color:#a12e3a}
       body.super-admin-theme .super-admin-sidebar{position:fixed;z-index:140;left:0;top:76px;bottom:12px;width:264px;max-width:264px;display:flex;flex-direction:column;align-items:stretch;gap:7px;overflow-y:auto;overflow-x:visible;margin:0;padding:18px 13px 24px;border-radius:0 20px 20px 0;background:linear-gradient(180deg,#17243a 0%,#1d3852 55%,#17645f 100%);box-shadow:8px 12px 28px rgba(18,34,58,.13)}
-      body.super-admin-theme .super-admin-sidebar:before{content:'MAHLINE  ·  ESPACE EXÉCUTIF';display:block;padding:4px 12px 17px;color:#f8fafc;font-size:15px;font-weight:800;letter-spacing:.7px}
+      body.super-admin-theme .super-admin-sidebar:before{content:'';display:block;flex:0 0 64px;height:64px;margin:0 0 8px;background:#fff url('{{ asset('images/branding/mahline-logo.webp') }}') center / 220px auto no-repeat;border-radius:8px}
       body.super-admin-theme .super-admin-sidebar .role-menu-home,body.super-admin-theme .super-admin-sidebar .role-menu-group>summary{display:flex;width:100%;min-height:44px;align-items:center;padding:10px 12px;border-radius:10px;color:#dce7f3;font-size:14px;font-weight:600;white-space:normal}
       body.super-admin-theme .super-admin-sidebar .role-menu-home:before{content:'⌂';margin-right:11px;font-size:18px}
       body.super-admin-theme .super-admin-sidebar .role-menu-home:hover,body.super-admin-theme .super-admin-sidebar .role-menu-group>summary:hover,body.super-admin-theme .super-admin-sidebar .role-menu-group[open]>summary{background:rgba(105,153,218,.28);color:#fff;text-decoration:none}
@@ -442,7 +443,7 @@
     @if(auth()->check())
         @php($currentUser = auth()->user())
         <div class="role-header">
-            <div class="brand"><a href="{{ $currentUser->hasRole('super_admin_root') ? route('root.backoffice.dashboard') : ($currentUser->hasRole('user') ? route('user.dashboard') : route('backoffice.dashboard')) }}">MAHLINE</a></div>
+            <div class="brand"><a class="mahline-brand-link" href="{{ $currentUser->hasRole('super_admin_root') ? route('root.backoffice.dashboard') : ($currentUser->hasRole('user') ? route('user.dashboard') : route('backoffice.dashboard')) }}" aria-label="MAHLINE — tableau de bord"><x-branding.logo height="40" /></a></div>
             <div class="role-header-actions">
                 @include('layouts.partials.language-select', [
                     'id' => 'internal-locale',

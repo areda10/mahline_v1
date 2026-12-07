@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('layouts.partials.branding')
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'MAHLINE Root') — MAHLINE</title>
@@ -25,7 +26,7 @@
             padding: 16px 24px;
         }
 
-        .topbar a { color: #fff; }
+        .topbar a { color: #fff; }.root-brand-context{margin-left:8px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#f2dfb0}
         .topbar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
         .logout-form { margin: 0; }
         .logout-button { border: 1px solid rgba(255,255,255,.55); border-radius: 6px; padding: 8px 12px; background: transparent; color: #fff; cursor: pointer; font: inherit; }
@@ -219,7 +220,7 @@
 <header class="topbar">
     <div class="topbar-inner">
         <div class="brand">
-            <a href="{{ route('root.backoffice.dashboard') }}">MAHLINE ROOT</a>
+            <a class="mahline-brand-link" href="{{ route('root.backoffice.dashboard') }}" aria-label="MAHLINE Root"><x-branding.logo height="42" /><span class="root-brand-context">ROOT</span></a>
         </div>
         @auth
             @include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'preferenceAction' => route('preferences.locale.update'), 'dark' => true])

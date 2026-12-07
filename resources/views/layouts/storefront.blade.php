@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('layouts.partials.branding')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php($seoTitle = trim($__env->yieldContent('title', __('storefront.shop'))))
     @php($seoDescription = trim($__env->yieldContent('meta_description', __('storefront.store_desc'))))
@@ -188,7 +189,7 @@
 <body class="shop-page">
 <header class="shop-topbar">
     <nav class="shop-nav" aria-label="{{ __('storefront.nav') }}">
-        <a class="shop-brand" href="{{ route('storefront.products.index') }}">MAHLINE<span>.</span></a>
+        <a class="shop-brand mahline-brand-link" href="{{ route('storefront.products.index') }}" aria-label="MAHLINE — accueil boutique"><x-branding.logo height="42" /></a>
         <div class="shop-links">
             @php($currentRoute = request()->route()->getName())
             @php($languageQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : [])

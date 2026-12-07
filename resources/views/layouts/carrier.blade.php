@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('layouts.partials.branding')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Espace livraison') — MAHLINE</title>
     <style>
@@ -14,7 +15,7 @@
         .carrier-shell{min-height:100vh;display:flex;flex-direction:column}
         .carrier-topbar{background:#153d34;color:#fff;padding:14px clamp(14px,3vw,32px);box-shadow:0 3px 14px rgba(13,45,36,.12)}
         .carrier-topbar-inner{width:min(100%,1320px);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
-        .carrier-brand{font-size:22px;font-weight:800;letter-spacing:.04em;color:#fff;white-space:nowrap}
+        .carrier-brand{display:inline-flex;align-items:center;gap:10px;color:#fff;white-space:nowrap}.carrier-brand-context{font-size:12px;font-weight:800;letter-spacing:.12em;color:#f2e2b9}
         .carrier-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
         .carrier-nav select{max-width:100px;min-height:38px;padding:6px 9px;background:#153d34;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:7px}
         html[dir=rtl] body{direction:rtl;text-align:start}
@@ -84,7 +85,7 @@
 <div class="carrier-shell">
     <header class="carrier-topbar">
         <div class="carrier-topbar-inner">
-            <a class="carrier-brand" href="{{ route('delivery.missions.index') }}">MAHLINE · LIVRAISON</a>
+            <a class="carrier-brand mahline-brand-link" href="{{ route('delivery.missions.index') }}" aria-label="MAHLINE — livraison"><x-branding.logo height="42" /><span class="carrier-brand-context">LIVRAISON</span></a>
             <nav class="carrier-nav" aria-label="{{ __('navigation.carrier_space') }}">
                 @include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'preferenceAction' => route('preferences.locale.update'), 'dark' => true])@include('notifications._bell')
                 <a href="{{ route('delivery.missions.index') }}" @if(request()->routeIs('delivery.missions.index')) aria-current="page" @endif>{{ __('navigation.missions') }}</a>
