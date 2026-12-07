@@ -177,3 +177,43 @@ Ce correctif ne change pas les droits de checkout ; il empêche une mutation de 
 - Les méthodes service acceptent des identifiants de panier et contrôlent la propriété dans les parcours checkout ; conserver ce contrôle avant toute mutation dans les futurs endpoints.
 - Sales ne réserve jamais Inventory ; la réservation appartient au workflow Orders à confirmation coopérative.
 
+
+
+## 14. Concordance approfondie des parcours et invariants — 7 décembre 2026
+
+### Panier
+
+- Panier invité : token aléatoire de 64 caractères, seul son SHA-256 est stocké ; cookie `mahline_sales_cart`, HttpOnly, SameSite=Lax, Secure selon la configuration de session, durée 30 jours.
+- Panier authentifié : un panier par customer, contrainte unique customer_id. À l'authentification, le panier invité non expiré est fusionné sous verrouillage ordonné ; les doublons sont agrégés par empreinte commerciale, puis le panier invité est marqué merged.
+- Panier direct : panier temporaire séparé, customer_id nul et direct_checkout_customer_id propriétaire ; il ne fusionne pas avec le panier customer. L'ULID n'est jamais une preuve d'autorisation ; la propriété et l'expiration sont vérifiées avant mutation/refresh.
+- Version optimiste : chaque mutation exige expected_version et verrouille le panier ; conflit retourne SalesCartVersionConflict avec version courante.
+- Quantité de ligne : entier strictement positif de 1 à 100 pour toutes les unités commerciales ; DECIMAL:3 et format x.000 ne sont qu'une représentation SQL.
+
+### Synchronisation des changements commerciaux
+
+- Le fingerprint commercial inclut product, variante, coopérative, unit_code/label, reference_value, libellé et attributs de variante.
+- Un changement commercial ou une hausse de prix bloque la ligne jusqu'à acceptation explicite du client ; une baisse de prix est automatiquement appliquée au prix accepté.
+- Une ligne supprimée/inactive, variante absente/inactive, produit passé en variantes ou coopérative inactive/non publiée est marquée indisponible ; la ligne n'est pas effacée silencieusement.
+- `acceptCurrentChanges` vérifie la version, revalide le snapshot et fusionne les lignes devenues identiques sans dépasser le maximum de 100.
+
+### Checkout
+
+- Les pages et endpoints d'achat sont customer-only. Les rôles coopératifs ne peuvent pas entrer dans le parcours.
+- Checkout standard : `resolveCart()` vérifie le rôle, fusionne le panier invité si nécessaire et rafraîchit les lignes avant la page, preview ou confirmation.
+- Checkout direct : panier isolé et propriétaire vérifié avant refresh ; le rendu de page ne rafraîchit pas les snapshots, le preview/confirm effectue ce refresh après contrôle d'appartenance.
+- Preview : revalide produit/coopérative et demande à Inventory une disponibilité consultative ; aucun stock n'est réservé. Les coopératives sans stock suffisant peuvent être exclues tandis que les autres continuent.
+- Confirm : transaction, verrouillage panier/lignes, clé d'idempotence (hash SHA-256), adresse snapshot via Localization, nouveau devis Delivery par coopérative, OrderCheckoutCreator, vérification des sous-commandes créées, marquage `ordered` des lignes incluses et conservation des lignes exclues dans le panier.
+- Même clé rejouée avec même panier/adresse retourne le snapshot de réponse ; réutilisation sur un autre panier ou une autre adresse est rejetée. Une confirmation ne réserve pas Inventory ; la réservation arrive à la confirmation coopérative dans Orders.
+
+### Répartition des responsabilités et limites
+
+- Sales possède le panier, les snapshots commerciaux, les versions et l'idempotence de checkout ; Orders possède la commande et les statuts ; Inventory possède le stock/réservation ; Localization possède l'adresse source ; Delivery fournit le devis.
+- Aucune tâche de purge des paniers expirés ou SalesCheckoutAttempt n'a été identifiée dans routes/console.php. Les données de panier et tentatives nécessitent une politique de rétention documentée et un job dédié si exigé.
+- Les casts DECIMAL et conversions fixed-point milli sont techniques ; les validations du panier, du checkout et des commandes exigent des pièces entières.
+
+### Dédoublonnage documentaire
+
+- SALES_V1_IMPLEMENTATION_AUDIT.md est la référence unique d'implémentation.
+- SALES_V1_SPECIFICATION.md reste la spécification fonctionnelle, sans recopier la liste des classes et routes.
+- SALES_DEPENDENCY_AUDIT.md est conservé comme photographie de dépendances historique ; la carte inter-domaines actuelle est `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`.
+- Les règles Inventory, Orders, Localization et Delivery restent dans leurs domaines propriétaires.
