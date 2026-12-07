@@ -281,3 +281,14 @@ L'audit a trouvé que Root UserManagementController affichait `delivery_carrier`
 Les références normatives actuelles sont ID-I-002 Authentication, ID-I-003 Session, ID-I-006 UserStatus, ID-I-007 Authorization, ID-I-008 API Token et ID-I-010 User migration. ID-I-001.1 et users/ID-001.4 sont archives de migration ; users/ID-001.2.1 est archive de statut. Les spécifications User/Model/Authentication historiques sont annotées ci-dessous. Ne pas recopier les règles détaillées dans plusieurs fichiers.
 
 À arbitrer : périmètre lecture/édition cooperative_admin (voir contradiction détaillée ci-dessus). Puis aligner Policy, routes, service, seeder et tests. Autres contrôles : tests MySQL migrations/uniqueness et concurrence des invitations/reset ; rétention sessions/login history/devices/security events ; reset link du transporteur ; recenser tous les domaines qui écrivent directement les champs User ; QA UI de chaque rôle. Aucun code utilisateur ni credential supprimé dans cette passe.
+
+
+## Addendum de réconciliation finale — droits cooperative_admin — 7 décembre 2026
+
+Les paragraphes 186, 228–229 et 265, ainsi que la liste des contrôles ouverts correspondante, sont des constats historiques qui ont été résolus après l'audit. Ils ne décrivent plus l'état de la branche active.
+
+Décision validée : `cooperative_admin` peut consulter les comptes `user` de sa propre coopérative, modifier uniquement leur email et leur téléphone et déclencher l'envoi d'un lien sécurisé de réinitialisation du mot de passe. Le titulaire du compte définit lui-même son nouveau mot de passe. L'accès aux autres coopératives est interdit. La création et l'invitation de comptes, l'édition des adresses personnelles de tiers, les changements de rôle/statut/affectation et la suppression restent interdits.
+
+La matrice attribue à `cooperative_admin` `users.view`, `users.update` et `users.password_reset`, mais ni `users.create` ni `users.invite`. La Policy limite la cible aux comptes `user` et contrôle la coopérative. Le contrôleur n'accepte que les champs de contact pour ce rôle ; le contrôleur d'adresse refuse explicitement l'édition d'une adresse de tiers par cooperative_admin. Le lien de reset est envoyé via PasswordResetService ; aucun mot de passe n'est exposé à l'administrateur.
+
+Les tests Feature couvrent la consultation intra-coopérative et le refus inter-coopératif, l'édition email/téléphone, le refus de modification d'adresse et l'envoi/refus du reset. L'utilisateur confirme les tests ciblés verts localement le 7 décembre 2026. Ce rapport distant n'a pas exécuté Artisan.
