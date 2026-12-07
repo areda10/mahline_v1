@@ -149,7 +149,7 @@ Les addenda mettent à jour les statuts sans supprimer les instantanés historiq
 
 ### Inventaire documentaire recalculé
 
-L'arbre Git récursif de `feature/Marketplace` retourne **152 fichiers Markdown** au 7 décembre 2026 (contre 145 lors du relevé précédent). Le total est un instantané de la branche, pas une preuve que les 152 contenus ont tous été relus. Les lots restants doivent poursuivre la revue fichier par fichier.
+L'arbre Git récursif de `feature/Marketplace` retournait 152 fichiers Markdown lors du premier relevé du 7 décembre. Après ajout des rapports d'implémentation et des index courants, le dernier arbre en compte 169. Ces nombres sont des instantanés successifs, pas une preuve que tous les contenus ont été relus. Les lots restants doivent poursuivre la revue fichier par fichier.
 
 ### Documents revus et synchronisés
 
@@ -183,7 +183,7 @@ Les règles historiques restent lisibles mais sont explicitement supersédées p
 
 ### Inventaire documentaire recalculé
 
-L'arbre Git récursif de feature/Marketplace a été relu le 7 décembre 2026 : **152 fichiers Markdown** sont présents (README inclus). Le total de 145 mentionné dans la passe précédente est remplacé par ce nouveau décompte. Il s'agit d'un inventaire de fichiers, pas de 152 documents dont le contenu aurait tous été audité.
+L'arbre Git récursif de feature/Marketplace a été relu le 7 décembre 2026 : **169 fichiers Markdown** sont présents au dernier arbre (README inclus). Les totaux 145 et 152 sont conservés comme snapshots historiques. Il s'agit d'un inventaire de fichiers, pas de 152 documents dont le contenu aurait tous été audité.
 
 ### Documents examinés dans ce lot
 
@@ -214,7 +214,7 @@ L'arbre Git récursif de feature/Marketplace a été relu le 7 décembre 2026 : 
 | docs/audits/MAHLINE_VIEWS_AUDIT_2026-12-05.md | Addendum : correction de la règle de valeur de référence ; distinction entre suite automatisée verte rapportée et recette navigateur encore ouverte. |
 | docs/audits/ALL_ROLES_VIEWS_UI_AUDIT.md | Addendum : règle actuelle de self-service du profil pour super_admin, cooperative_admin et user, compte courant uniquement. |
 | docs/architecture/DOMAIN_DEPENDENCY_AUDIT.md | Addendum : le rapport du 19 novembre est explicitement historique ; une cartographie statique complète du HEAD courant reste nécessaire. |
-| docs/audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md | Inventaire actualisé à 152 fichiers Markdown sur l'arbre Git courant. |
+| docs/audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md | Inventaire du 2 décembre conservé comme snapshot historique ; l'arbre courant du 7 décembre compte 169 fichiers Markdown. |
 
 Les modifications restent documentaires. Aucun fichier de code, aucune migration et aucun test n'ont été modifiés ou exécutés par ce lot.
 
@@ -446,4 +446,4 @@ Correctifs publiés sur feature/Marketplace : PasswordPolicy, UserManagementServ
 
 ### Synchronisation de l'inventaire documentaire — 7 décembre 2026
 
-Le décompte de 152 fichiers Markdown inscrit dans les lots précédents correspondait à un snapshot avant les nouveaux rapports d'implémentation par domaine. Le nouvel arbre Git récursif contient 1 665 entrées et 167 fichiers Markdown. La feuille de route courante est désormais docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md ; la cartographie de dépendances courante est docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md. Les anciens fichiers volumineux sont conservés comme archives et ne doivent plus recevoir de nouveaux addenda d'état.
+Le décompte de 152 fichiers Markdown inscrit dans les lots précédents correspondait à un snapshot avant les nouveaux rapports d'implémentation par domaine. Le nouvel arbre Git récursif contient 1 665 entrées et 169 fichiers Markdown. La feuille de route courante est désormais docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md ; la cartographie de dépendances courante est docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md. Les anciens fichiers volumineux sont conservés comme archives et ne doivent plus recevoir de nouveaux addenda d'état.
