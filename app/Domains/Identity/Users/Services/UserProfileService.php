@@ -34,10 +34,10 @@ final class UserProfileService extends BaseService
 
             if (
                 ! $lockedUser->isAuthorized()
-                || ! $lockedUser->hasAnyRole(['cooperative_admin', 'user'])
+                || ! $lockedUser->hasAnyRole(['super_admin', 'cooperative_admin', 'user'])
             ) {
                 throw new AuthorizationException(
-                    'Only an active, authorized cooperative administrator or user can update this profile.',
+                    'Only an active, authorized super administrator, cooperative administrator or user can update this profile.',
                 );
             }
 
