@@ -2,7 +2,7 @@
 
 - **Date de consolidation :** 21 novembre 2026
 - **Branche :** `feature/Marketplace`
-- **Statut :** décisions métier V1 consolidées ; conception et implémentation à réaliser.
+- **Statut :** décisions métier V1 consolidées le 21 novembre ; addendum technique/métier du 7 décembre applicable pour la sémantique des quantités physiques et l'unité canonique du registre.
 - **Portée :** ce document complète et prévaut sur les règles contradictoires du cadrage initial de `INVENTORY_V1_SPECIFICATION.md` pour les décisions explicitement validées ci-dessous.
 - **Important :** aucune décision non exprimée par l'utilisateur n'est considérée comme validée.
 
@@ -112,3 +112,17 @@ La question du rôle autorisé à effectuer/valider une mise au rebut définitiv
 - Outbox/événements fiables pour les notifications et intégrations asynchrones ; les événements ne remplacent pas les invariants transactionnels.
 - Les migrations déjà exécutées ne sont jamais modifiées ; les nouvelles migrations sont ajoutées dans le domaine propriétaire et explicitement chargées par son provider.
 - Aucun statut de test n'est déclaré réussi sans exécution réelle.
+
+
+## 10. Addendum validé — quantités physiques et unité canonique (7 décembre 2026)
+
+Cet addendum précise et remplace la règle 1.5 ci-dessus pour la représentation du stock physique. Les autres décisions métier du présent document restent inchangées.
+
+1. La quantité de stock représente toujours un nombre entier de pièces physiques, quelle que soit l'unité commerciale du produit. Exemple : 200 bouteilles d'huile de 500 ml correspondent à une quantité de stock de 200 pièces, et non à 200 ml.
+2. Le registre Inventory utilise exclusivement l'unité canonique `u` pour les soldes, mouvements, réservations et lignes de réservation.
+3. Les unités commerciales `kg`, `g`, `l`, `ml`, `u` ainsi que `reference_value` décrivent le contenu d'une pièce et restent des métadonnées produit/commande. Elles ne sont pas utilisées pour convertir le nombre de pièces en stock.
+4. La valeur de référence peut être décimale pour `g` et `ml` ; elle est entière pour `kg`, `l` et `u`.
+5. Les quantités de stock, de réservation, de comptage, de quarantaine, de panier et de commande restent des nombres entiers de pièces. Aucun calcul de quantité de stock ne multiplie ou ne divise une quantité par `reference_value`.
+6. La migration de normalisation exécutée le 7 décembre utilise `legacy_unit_code` pour conserver le code antérieur et ne convertit aucune quantité historique.
+
+Cette règle est désormais la référence courante avec `docs/FONCTIONNALITES_V1.md`, `docs/IMPLEMENTATION_STATUS_2026-12-02.md` et le tracker d'implémentation. La section 1.5 historique ci-dessus doit être lue avec cet addendum.
