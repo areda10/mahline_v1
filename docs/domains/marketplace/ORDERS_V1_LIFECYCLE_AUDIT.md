@@ -146,3 +146,8 @@ La cartographie actuelle est publiée dans docs/domains/marketplace/ORDERS_V1_IM
 ## Addendum lifecycle — agrégation canonique
 
 L'annulation de sécurité réutilise désormais OrderStatusAggregationService ; le deuxième calcul partiel de statut parent a été supprimé. Le service d'agrégation accepte un acteur null pour les transitions système et écrit actor_role=system. Voir le test OrderSafetyHoldServiceTest.
+
+
+## Addendum cancellation — effets cohérents
+
+Les annulations Customer, Root et Safety utilisent maintenant OrderItemCancellationService et OrderTotalsAggregationService. Les lignes actives sont annulées avec motif et acteur ; les totaux parent sont recalculés sur les sous-commandes restantes. Root et Safety émettent CooperativeOrderCancelled après commit pour Finance et notifient le customer.
