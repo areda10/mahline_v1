@@ -101,3 +101,8 @@ Le statut initial mentionnant deux écarts P0 du profil/carnet d'adresses est hi
 ## Synchronisation V1 — 7 décembre 2026
 
 Les tests `tests/Feature/Domains/Sales` et `tests/Feature/Domains/Orders`, ainsi que la suite complète `php artisan test`, sont rapportés verts par l'utilisateur le 7 décembre 2026. Le checkout crée la commande après validation de disponibilité sans réserver le stock ; la réservation est effectuée à la confirmation coopérative par Orders/Inventory. Les promotions, coupons et devis restent reportés à V2 conformément au périmètre validé. Les parcours navigateur et la recette multi-coopératives restent à effectuer.
+
+
+## Référence d'implémentation — 7 décembre 2026
+
+Voir docs/domains/marketplace/SALES_V1_IMPLEMENTATION_AUDIT.md pour le code actuel du panier, des snapshots commerciaux, de la fusion guest/customer, de la concurrence optimiste, des tentatives de checkout et des contrats. Ce README conserve les instructions locales du domaine.
