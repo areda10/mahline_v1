@@ -337,7 +337,7 @@
                                                     @csrf
                                                     <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
                                                     <label>Quantité à autoriser</label>
-                                                    <input name="quantity" type="number" min="0" step="1" inputmode="numeric" required>
+                                                    <input name="quantity" type="number" min="1" step="1" inputmode="numeric" required>
                                                     <label>Motif et responsabilité</label>
                                                     <input name="reason" type="text" maxlength="500" required>
                                                     <button class="button button-small" type="submit">Autoriser la vente</button>
