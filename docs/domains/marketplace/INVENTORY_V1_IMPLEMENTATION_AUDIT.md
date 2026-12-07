@@ -192,9 +192,9 @@ Le contrat partagé `StockUnitChangeGuard` expose `hasStockRecord()` ; il n'inte
 
 ### Quantités visibles par le rôle user
 
-La revue des routes JSON `backoffice.inventory.stocks.index.all` et `backoffice.inventory.stocks.show` a révélé que le service de lecture renvoyait les quantités disponibles et les seuils à tous les rôles autorisés, alors que la décision métier limite le rôle `user` au statut de disponibilité. Le workspace HTML masquait déjà la quantité dans certains parcours, mais l'API restait plus permissive.
+Décision métier confirmée : le rôle `user` d'une coopérative peut consulter les quantités réellement disponibles de son propre périmètre, notamment `available_quantity` et `available_pieces`, dans le workspace HTML et les endpoints JSON index/show. La visibilité reste strictement limitée à sa coopérative. Les seuils de gestion (`low_stock_threshold`) restent réservés aux rôles autorisés à gérer les seuils ; le rôle `user` ne reçoit pas cette donnée. Les quantités publiques du catalogue restent distinctes et ne doivent pas être exposées.
 
-Correctif : `InventoryStockQueryService` conserve les mêmes calculs de statut et le même périmètre coopératif, mais retourne des chaînes vides pour `available_quantity`, `available_pieces` et `low_stock_threshold` lorsque l'acteur est `user`. La colonne Quantité est également masquée dans le workspace de ce rôle. Les rôles Root, super_admin et cooperative_admin conservent les données de gestion. Un test Feature couvre les endpoints JSON index/show et l'absence de quantité dans le workspace user.
+Le masquage précédent des quantités pour `user` est annulé. Un test Feature vérifie la lecture des deux champs de disponibilité, le masquage du seuil de gestion et l'affichage de la quantité en pièces dans le workspace.
 
 ### Pièces jointes des signalements de sécurité
 
@@ -219,9 +219,11 @@ La présence des commandes et de leurs entrées Scheduler est vérifiée ; elle 
 Le code actuel de InventoryStockQueryService et les tests affichent trois états lorsque le seuil est configuré : « En stock », « Stock faible » et « Rupture de stock ». La décision consolidée Inventory V1, section 3, décrit toutefois uniquement « En stock » / « Rupture de stock ». Les alertes de seuil bas sont bien prévues séparément. Cet écart de libellé est conservé comme arbitrage métier ouvert ; aucun état n'est supprimé ni ajouté sans validation explicite. La phrase d'aide du workspace doit être harmonisée après décision.
 
 
-### Arbitrage métier à confirmer — initialisation à zéro
+### Initialisation strictement positive — décision confirmée
 
-Le service actuel autorise explicitement une initialisation à zéro (`quantity(..., allowZero: true)`) et le test `test_stock_can_be_tracked_from_zero_then_receive_a_positive_entry` confirme ce comportement. La spécification fonctionnelle dit pourtant que l'initialisation exige une quantité strictement positive. Le flux permet donc de créer un registre à zéro puis d'enregistrer une première réception, mais la documentation métier n'est pas alignée. Aucun changement n'est effectué sans confirmation : faut-il autoriser une initialisation à zéro ou imposer une première quantité positive ?
+Décision métier confirmée : toute création d'un registre de stock exige une quantité initiale strictement positive. Une initialisation à zéro est refusée et ne crée ni registre, ni mouvement, ni reçu d'idempotence. Si le produit n'a pas encore de stock physique, il ne doit pas être initialisé ; la première initialisation intervient lorsque la quantité réelle est connue. Les réceptions ultérieures restent réservées aux stocks déjà initialisés.
+
+Le service n'autorise plus `allowZero` et un test Feature vérifie le refus à zéro puis la création avec une quantité positive.
 
 ### Autorisation des réservations — correctif de frontière
 
