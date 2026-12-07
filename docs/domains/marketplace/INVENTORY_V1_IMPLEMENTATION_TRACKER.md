@@ -95,7 +95,7 @@ Toutes les valeurs de référence sont des entiers strictement positifs pour kg,
 
 ## Lot d'audit d'implémentation — 7 décembre 2026
 
-Rapport ajouté : docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Il cartographie les 78 fichiers PHP Inventory, les 8 migrations, les contrats et 14 fichiers de tests. Il confirme l'unité canonique u, l'initialisation unique, les réceptions/ajustements séparés, les réservations à la confirmation coopérative, la consommation à la livraison, la quarantaine, les comptages, les seuils, les rapports de sécurité, l'outbox et les contrats inter-domaines. Les tests de concurrence PCNTL/MySQL, le double test d'initialisation, les migrations MySQL vierges/rollback et la QA navigateur restent à confirmer.
+Rapport ajouté : docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Il cartographie les 78 fichiers PHP Inventory, les 8 migrations, les contrats et 15 fichiers de tests. Il confirme l'unité canonique u, l'initialisation unique, les réceptions/ajustements séparés, les réservations à la confirmation coopérative, la consommation à la livraison, la quarantaine, les comptages, les seuils, les rapports de sécurité, l'outbox et les contrats inter-domaines. Les tests de concurrence PCNTL/MySQL, le double test d'initialisation, les migrations MySQL vierges/rollback et la QA navigateur restent à confirmer.
 
 
 ## Synchronisation calcul des pièces — 7 décembre 2026
@@ -106,3 +106,8 @@ InventoryStock::availablePieces() est désormais la source commune du calcul de 
 ## Addendum — état des conversions internes
 
 Les validations des services d'écriture continuent d'imposer des multiples exacts de 1000 dans leur représentation fixed-point interne. Cela n'autorise aucune quantité fractionnaire : l'unité métier demeure la pièce entière u. Les sorties de lecture, alertes et PDF utilisent désormais le calcul commun InventoryStock::availablePieces() et sont formatées en entiers. Le nettoyage des helpers milli restants est différé jusqu'à la validation des workflows sensibles.
+
+
+## Synchronisation Products — 7 décembre 2026
+
+Le changement d'unité commerciale après stock est permis par ProductService et ProductVariantService sans conversion du stock physique. Le contrat StockUnitChangeGuard protège désormais la valeur de référence, pas unit_id. Les tests d'unité utilisent le ledger canonique `u`. La référence d'implémentation actualisée est INVENTORY_V1_IMPLEMENTATION_AUDIT.md.
