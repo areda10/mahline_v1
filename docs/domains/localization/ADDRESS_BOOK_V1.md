@@ -139,3 +139,17 @@ Les services d'écriture V1 fixent le pays MA et refusent si le pays Maroc n'est
 Attention : la migration corrective 2026_11_17_000001_replace_address_owner_check_with_triggers.php est volontairement irréversible (down() lève LogicException). Ne pas annoncer de rollback standard de cette migration.
 
 La policy n'accorde pas au super_admin le droit de modifier l'adresse personnelle d'un membre même si celui-ci appartient à une coopérative affectée. Le test contradictoirement nommé a été renommé pour exprimer le refus réellement attendu ; aucun droit n'a été élargi.
+
+
+## 10. Rectification d'intégrité SQL — 7 décembre 2026
+
+Cette section remplace la description simplifiée de la contrainte de propriété dans la section 5.
+
+L'intégrité courante ne repose pas sur un CHECK seul :
+
+- La migration `2026_10_04_224228_add_cooperative_owner_to_addresses` ajoute le propriétaire coopératif, les FK restrict, deux triggers MySQL BEFORE INSERT/UPDATE imposant exactement un propriétaire, et des colonnes générées/index uniques.
+- Les index uniques garantissent une seule adresse principale active par utilisateur, une seule adresse principale active par coopérative et une seule adresse active par coopérative.
+- La migration `2026_11_17_000001_replace_address_owner_check_with_triggers` retire l'ancien CHECK s'il existe et garantit les triggers. Son `down()` lève volontairement LogicException : elle n'est pas réversible.
+- L'unicité conditionnelle et les triggers sont spécifiques à MySQL. Les tests SQLite ne suffisent pas à certifier ces contraintes ; un test MySQL réel sur base jetable est requis.
+
+Ne pas tenter un rollback de cette migration sur la base métier. Toute stratégie de rollback doit tenir compte du fait que la migration est volontairement irréversible.
