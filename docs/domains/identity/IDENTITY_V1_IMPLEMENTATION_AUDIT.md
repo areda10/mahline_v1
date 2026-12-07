@@ -2,7 +2,7 @@
 
 - Branche : feature/Marketplace
 - Date : 7 décembre 2026
-- Statut : première cartographie de 123 fichiers PHP Identity et 75 fichiers de tests ; revue exhaustive de chaque route, Form Request, notification et migration à poursuivre
+- Statut : audit fonctionnel et technique des 123 fichiers PHP Identity et 75 fichiers de tests ; les points non vérifiés ligne par ligne restent listés comme contrôles ouverts
 
 ## 1. Responsabilité
 
@@ -174,3 +174,59 @@ L'utilisateur a rapporté la suite complète php artisan test verte le 7 décemb
 - Les adresses, médias, coopératives, commandes, notifications et audits restent dans leurs domaines propriétaires.
 
 Les règles détaillées ne doivent plus être recopiées intégralement dans chaque spécification. Aucune identité, session, invitation, affectation ou donnée utilisateur n'a été supprimée.
+
+
+## 12. Concordance approfondie des rôles, comptes et sécurité — 7 décembre 2026
+
+### Rôles et frontières
+
+- Rôles actifs du produit : super_admin_root, super_admin, cooperative_admin, user, customer, delivery_carrier.
+- `super_admin_root` gère globalement les comptes internes et customers, les statuts, l'affectation des super_admin, les sessions/tokens et le verrouillage d'urgence.
+- `super_admin` est limité aux coopératives affectées ; peut créer/inviter cooperative_admin et user dans son périmètre, modifier les users de son périmètre et gérer leur accès selon Policy. Il ne peut pas créer un autre super_admin ni affecter un super_admin.
+- `cooperative_admin` ne crée/invite pas de comptes. Le tableau de bord indique que la gestion des comptes n'est pas disponible. Les routes UserManagement génériques sont dans un groupe `role:super_admin,cooperative_admin`, mais UserPolicy::viewAny/update refuse cooperative_admin. Le service contient encore une branche de mise à jour cooperative_admin : elle n'est pas accessible via la Policy/route actuelle et doit être réconciliée explicitement avant suppression.
+- `user` n'a aucun accès à la gestion d'autres comptes ; self-service uniquement.
+- `customer` possède son propre profil, carnet d'adresses, email, sessions, appareils, tokens si autorisés, commandes et achats ; les rôles internes ne passent pas par le checkout.
+- `delivery_carrier` est créé via DeliveryCarrierManagementController, qui crée ensemble le User et l'enregistrement DeliveryCarrier global. Le chemin générique Root UserManagement ne doit pas créer un rôle carrier orphelin.
+
+### Correctif de cohérence transporteur
+
+L'audit a trouvé que Root UserManagementController affichait `delivery_carrier` et UserManagementService acceptait ce rôle, mais cette voie ne créait pas le modèle DeliveryCarrier. Le compte résultant ne pouvait donc pas accéder aux missions (DeliveryMissionController exige un DeliveryCarrier actif rattaché au user). Correctif publié : suppression de `delivery_carrier` de la liste générique et du service générique ; le test Root est remplacé par un test de refus et d'absence de compte. La création opérationnelle passe exclusivement par DeliveryCarrierManagementController/DeliveryCarrierAccountProvisioner, qui crée le User et DeliveryCarrier dans la même transaction. Test local à exécuter.
+
+### Cycle de vie User
+
+- Enum UserStatus : active, pending, inactive, suspended, archived ; aucun statut `blocked`. Les lockouts et emergency_locked_at sont des états de sécurité distincts.
+- Les comptes créés par UserManagement commencent pending et reçoivent une invitation à token hashé, durée 60 minutes, usage unique et révocation des anciennes invitations.
+- Root activateAndVerify génère un mot de passe aléatoire, marque l'email vérifié/must_change_password et le contrôleur envoie un lien de reset individuel ; aucun mot de passe partagé n'est utilisé.
+- Password reset : token aléatoire hashé, expiration 30 minutes, invalidation des précédents, contrôle du statut/role et révocation des sessions/tokens selon le workflow.
+- Politique mot de passe : 12–128 caractères, complexité et données personnelles exclues ; les cinq anciens mots de passe sont contrôlés et archivés sous forme de hash.
+- Deactivation/suspension/archivage et suppression logique sont distincts ; la restauration d'un User ne réactive jamais une ancienne session ou un ancien token.
+
+### Authentification, sessions et appareils
+
+- Plusieurs sessions Web actives sont autorisées ; une nouvelle connexion ne révoque pas les précédentes. Logout courant, révocation individuelle, logout everywhere et révocation des tokens API sont des actions distinctes.
+- Inactivité : Root 15 min ; super_admin/cooperative_admin 30 min ; user/customer 60 min ; delivery_carrier retombe à 60 min. L'avertissement UI s'affiche 120 secondes avant expiration et propose extension.
+- Échecs login : 5 par email, 30 par IP, 5 par couple IP/email sur 15 minutes. Emergency lock Root révoque sessions et tokens et nécessite une libération explicite.
+- Device trust : maximum 5 appareils trusted, période pending 24 h, révocation d'un appareil révoque ses sessions et notifie l'utilisateur.
+- API tokens Sanctum ont un cycle distinct des sessions Web ; expiration/limite/révocation sont contrôlées par ApiTokenService. Les secrets bruts ne sont pas stockés dans l'audit.
+
+### Self-service et adresses
+
+- UserProfileController/Policy : super_admin, cooperative_admin, user peuvent éditer leur propre profil seulement ; Root est exclu de cette route. Le service refuse les champs role/status/email/cooperative_id/password.
+- Root a un écran séparé pour sa propre adresse et peut modifier l'adresse d'un compte cible via la route Root ; les adresses restent la propriété de Localization.
+- CustomerProfileController gère profil, locale, photo, adresses et demande de changement email. Le changement d'email exige le mot de passe actuel, token 30 min, conserve l'ancienne adresse jusqu'à vérification et révoque les sessions après validation.
+- Les notifications d'email changée utilisent un attribut de langue propre, sans collision avec Notification::$locale.
+
+### Audit documentaire et doublons
+
+- 123 fichiers PHP Identity et 75 fichiers de tests dans l'arbre courant ; les migrations Identity sont principalement sous database/migrations, et les contrôleurs Root sont sous Identity/SuperAdminRoot même lorsqu'ils administrent d'autres domaines.
+- `ID-I-010-USER_MIGRATION_SPECIFICATION.md` est la référence actuelle de la migration users. Les anciennes spécifications ID-I-001.1 et users/ID-001.4 sont marquées historiques, car elles répètent le contrat et/ou contiennent des champs/normes obsolètes.
+- ID-I-006 reste la source normative UserStatus ; users/ID-001.2.1 est déjà historique. ID-I-002/003 restent standards Authentication/Session distincts ; ne pas fusionner les règles API Token dans les sessions Web.
+- Les deux UserManagementControllers (Root et back-office super_admin) restent séparés pour leurs périmètres et vues, mais partagent une logique de validation proche. Candidate : extraire des FormRequests/DTO communs, pas fusionner les contrôleurs.
+
+### Contrôles ouverts
+
+1. Réconcilier la branche cooperative_admin de UserManagementService avec UserPolicy et la politique produit (aucune interface user management pour cooperative_admin).
+2. Réduire le middleware `role:super_admin,cooperative_admin` des routes user management ou déplacer les routes dans un groupe super_admin-only, sans modifier la route dashboard.
+3. Tester MySQL migrations/rollback Identity, contraintes des appareils et sessions, password history et reset invitation concurrency.
+4. Tester la remise de mot de passe transporteur hors bande et imposer le changement au premier login.
+5. Revoir la rétention des LoginHistory, AuthenticationSession, KnownDevice, invitations, reset tokens et security events.
