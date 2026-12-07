@@ -123,3 +123,8 @@ Le listener non enregistré IssueInvoiceForConfirmedSuborder a été supprimé a
 ## Arbitrage ouvert Identity — 7 décembre 2026
 
 La permission matrix et UserManagementService autorisent cooperative_admin à consulter/éditer les champs de contact des users de sa coopérative ; UserPolicy et les tests Feature refusent l'annuaire et les fiches. Le rôle ne peut pas créer/inviter dans les deux cas. Ne pas déclarer le comportement final avant décision.
+
+
+## Addendum Core/Shared et Application — 7 décembre 2026
+
+Les providers CoreServiceProvider et DomainServiceProvider ont été supprimés ; les macros DB sont désormais enregistrées sans imports/appels commentés doublons. Le détail Core/Shared/routes/scheduler est dans `docs/architecture/CORE_SHARED_AND_APPLICATION_AUDIT_2026-12-07.md`. Le nombre de PHP Core passe à 28 ; Shared reste 11.
