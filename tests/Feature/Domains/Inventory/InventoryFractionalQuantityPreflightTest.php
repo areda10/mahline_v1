@@ -9,6 +9,7 @@ use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Models\InventoryStock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -42,8 +43,8 @@ final class InventoryFractionalQuantityPreflightTest extends TestCase
         $this->assertSame(1, $exitCode);
         $this->assertStringContainsString('inventory_stocks.quantity_on_hand', $output);
         $this->assertStringContainsString('12.500', $output);
-        $this->assertSame('12.500', $stock->fresh()->quantity_on_hand);
-        $this->assertSame('ml', $stock->fresh()->unit_code);
+        $this->assertSame('12.500', DB::table('inventory_stocks')->where('stockable_id', $stockableId)->value('quantity_on_hand'));
+        $this->assertSame('ml', DB::table('inventory_stocks')->where('stockable_id', $stockableId)->value('unit_code'));
     }
 
     public function test_preflight_succeeds_when_persisted_inventory_quantities_are_whole_pieces(): void
