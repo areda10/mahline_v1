@@ -181,7 +181,7 @@ Les événements de sécurité sont append-only. Les détails de reprise de comm
 - `InventoryCheckoutAvailabilityReader` : évaluer les groupes coopératifs et lignes au checkout.
 - `InventoryReservationManager` : réserver, consommer et libérer les réservations ; la commande planifiée gère les expirations.
 - `InventoryStockManager` : initialiser, recevoir et ajuster les soldes.
-- `InventoryStockUnitChangeGuard` : indiquer à Products si un stock existe déjà pour un produit/une variante, afin d'empêcher la modification de l'unité canonique.
+- `InventoryStockUnitChangeGuard` : indiquer à Products si un stock existe déjà pour un produit/une variante, afin d'empêcher la modification de la valeur de référence canonique.
 - `InventoryQuarantineManager` : réceptionner les retours en quarantaine, inspecter, autoriser et révoquer une vente conditionnelle.
 - `InventoryCountManager` : gérer les sessions, comptages, validations partielles et annulations logiques.
 - `InventoryThresholdManager` : gérer les seuils et épisodes d'alerte.
