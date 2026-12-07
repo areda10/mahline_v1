@@ -13,6 +13,7 @@ use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Events\CooperativeOrderCancelled;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
+use App\Domains\Orders\Services\OrderItemCancellationService;
 use App\Domains\Orders\Models\OrderStatusHistory;
 use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,10 @@ use Illuminate\Validation\ValidationException;
 
 final class RootOrderStatusOverrideService
 {
-    public function __construct(private readonly InventoryReservationManager $inventoryReservations) {}
+    public function __construct(
+        private readonly InventoryReservationManager $inventoryReservations,
+        private readonly OrderItemCancellationService $orderItems,
+    ) {}
 
     public function updateOrder(Order $order, User $root, OrderStatus $status, string $reason): Order
     {
@@ -125,6 +129,7 @@ final class RootOrderStatusOverrideService
             }
             if ($status === CooperativeOrderStatus::CANCELLED) {
                 $locked->safety_cancelled_at = now();
+                $this->orderItems->cancelActiveItems($locked, (string) $root->getKey(), $reason);
                 $locked->safety_cancellation_reason = $reason;
             }
 
