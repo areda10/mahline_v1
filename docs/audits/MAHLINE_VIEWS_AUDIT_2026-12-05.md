@@ -97,3 +97,14 @@ Ces commandes sont des étapes de validation, pas des résultats de tests revend
 La règle précédente de trois décimales pour les unités de masse et de volume est remplacée. Pour toutes les unités V1 (`kg`, `g`, `l`, `ml`, `u`), les valeurs de référence, les quantités de stock, de panier et de commande sont des entiers. Les vues, factures, reçus et rapports PDF doivent afficher les valeurs sans décimales. La validation doit rejeter les fractions ; le formatage ne doit pas arrondir silencieusement une donnée fractionnaire historique.
 
 Après mise à jour du code sur `feature/Marketplace`, `ProductReferenceValue`, les contrôleurs produits/variantes, les formulaires, le helper `mahline_quantity()` et les scripts panier/checkout appliquent l'affichage et la validation entiers. Les PDF de facture et Inventory réutilisent le helper commun. Les tests concernés ont été adaptés ; leur exécution locale dans Laragon reste à effectuer.
+
+## Addendum — correction de la règle de valeur de référence et statut des tests — 7 décembre 2026
+
+La section 1 de cet audit contient une ancienne formulation indiquant que les valeurs de référence seraient entières pour toutes les unités. Cette règle est remplacée par la décision produit désormais appliquée :
+
+- Les quantités physiques de stock, réservation, panier et commande sont toujours des entiers exprimés en pièces.
+- La valeur de référence décrit le contenu d'une pièce : décimales autorisées pour g et ml ; valeurs entières pour kg, L et u.
+- Le code unité commercial reste porté par le produit/la variante et les lignes de commande ; le registre de stock canonique utilise u.
+- Il ne faut jamais convertir le nombre de pièces en grammes, millilitres ou litres pour calculer le stock disponible.
+
+L'utilisateur a rapporté la suite complète php artisan test verte le 7 décembre 2026. Les tests ciblés Dashboard et profil Identity ont également été rapportés verts. Cela ne certifie pas les 122 vues par recette navigateur : view:cache, affichage réel par rôle, responsive, PDF et e-mails restent à vérifier manuellement.
