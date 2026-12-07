@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domains\Identity\SuperAdminRoot\Http\Controllers;
 
 use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Delivery\Services\DeliveryMissionService;
+use Illuminate\Http\RedirectResponse;
 use App\Domains\Finance\Models\CodReceipt;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Http\Request;
@@ -39,6 +41,28 @@ final class RootOperationsController
             'counts' => $counts,
             'filters' => $filters,
         ]);
+    }
+
+    public function confirmDelivery(
+        Request $request,
+        DeliveryMission $mission,
+        DeliveryMissionService $delivery,
+    ): RedirectResponse {
+        $data = $request->validate([
+            'collected_amount' => ['required', 'numeric', 'min:0', 'decimal:0,2'],
+            'reason' => ['required', 'string', 'min:3', 'max:500'],
+        ]);
+
+        $delivery->markDeliveredByRoot(
+            $mission,
+            $request->user(),
+            (string) $data['collected_amount'],
+            $data['reason'],
+        );
+
+        return redirect()
+            ->route('root.backoffice.delivery-missions.index')
+            ->with('success', 'Livraison confirmée par Root et encaissement COD transmis à Finance.');
     }
 
     public function codReceipts(Request $request): View
