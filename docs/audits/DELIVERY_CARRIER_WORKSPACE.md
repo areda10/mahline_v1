@@ -45,3 +45,8 @@ Le code et les vues ont été mis à jour sur `feature/Marketplace`. Les tests a
 ## Synchronisation du workflow — 2 décembre 2026
 
 Les trois files « à traiter », « en cours de livraison » et « livrées » correspondent à l'organisation V1 attendue de l'espace transporteur. Le picking reste requis avant la livraison et l'encaissement COD doit correspondre exactement au montant attendu. Le flux est maintenant raccordé aux sous-commandes Orders, aux réservations/consommations Inventory et aux reçus Finance partiels/final. L'audit reste à compléter par les tests d'isolation par société, d'idempotence, de concurrence et par une recette navigateur ; aucun test n'est réputé exécuté par cette mise à jour documentaire.
+
+
+## Addendum de concordance — 7 décembre 2026
+
+Ce rapport décrit le workspace transporteur ; la référence d'implémentation complète est docs/domains/marketplace/DELIVERY_V1_IMPLEMENTATION_AUDIT.md. Précisions : le transporteur global reçoit automatiquement toutes les missions éligibles ; les missions prêtes avant sa configuration sont récupérées par réconciliation ; la prise en charge consomme la réservation Inventory ; la livraison exige le COD exact. La sélection multi-transporteurs, géolocalisation et optimisation de tournée restent hors V1.
