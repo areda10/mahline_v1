@@ -143,7 +143,6 @@ final class InventoryWorkspaceTest extends TestCase
             ->assertSee('200 pièces');
     }
 
-
     public function test_zero_available_stock_displays_out_of_stock_and_zero_pieces(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
