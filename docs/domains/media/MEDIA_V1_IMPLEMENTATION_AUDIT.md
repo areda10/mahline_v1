@@ -235,3 +235,13 @@ MediaOwnerObserver intervient sur la restauration de Product, Cooperative ou Use
 ## 17. Rectification du contrat de pièces jointes privées — 7 décembre 2026
 
 Le contrôle croisé du dépôt complet confirme qu'aucune classe concrète n'implémente actuellement `PrivateMediaAttachmentOwner`. Le service d'upload est donc un point d'extension non consommé. La politique de lecture actuelle autorise Root uniquement pour ce type d'entité ; le reporter n'obtient pas automatiquement le droit de consulter les pièces jointes. L'ancien libellé « Root ou reporter propriétaire » était trop large et est remplacé par l'état réellement implémenté. Toute future intégration devra ajouter un propriétaire concret, vérifier `privateMediaReporterId()` et `privateMediaCooperativeId()` dans la politique, puis couvrir lecture, upload, clôture et isolation inter-coopératives par tests.
+
+## Addendum — interprétation des avertissements de rétention et vérification Scheduler — 7 décembre 2026
+
+Le journal fourni montre les avertissements `MEDIA purge skipped because retention configuration is invalid` sur le canal `testing`. Ils correspondent aux deux cas négatifs explicites de `MediaCleanupServiceTest` : rétention `null` et valeur non entière `30.5`. Le service refuse alors la purge et retourne zéro ; ces avertissements ne prouvent pas que la configuration de l'environnement local ou de production est invalide.
+
+Configuration attendue : `MEDIA_RETENTION_DAYS=90` (entier strictement positif). La valeur effective doit être vérifiée dans l'environnement réellement utilisé, après prise en compte du cache de configuration. Ne jamais lancer la purge de production uniquement pour tester une configuration.
+
+Le test d'orphelins couvre la détection, le délai de sécurité minimum de 24 heures, la revalidation des références et la suppression. Les journaux de détection/suppression consultés proviennent également du canal `testing`.
+
+Le Scheduler contient les commandes Media quotidiennes à 02:00, 02:30 et 03:00. La sortie `schedule:run -v` du 7 décembre à 06:56 confirme l'exécution de quatre autres tâches minute, mais ne constitue pas une preuve d'exécution des tâches Media quotidiennes ni des deux tâches Inventory planifiées toutes les cinq minutes. Le contrôle des tâches à cinq minutes doit être effectué à une échéance multiple de cinq ; les tâches quotidiennes doivent être vérifiées dans leur fenêtre d'exécution. La présence d'une tâche dans `schedule:list` ne prouve pas que le déclencheur Windows Task Scheduler ou cron tourne en continu.
