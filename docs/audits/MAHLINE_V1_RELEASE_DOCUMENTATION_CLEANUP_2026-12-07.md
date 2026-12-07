@@ -536,3 +536,12 @@ Deux tests Feature ont été ajoutés aux contrôleurs Product : le tableau de p
 ### Lot 10 — addendum de périmètre fixed-point
 
 La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans les services de stock, comptage, quarantaine, réservation, disponibilité checkout/commande et seuils. Les entrées vérifient les multiples de 1000 : ce n'est pas une prise en charge des fractions, mais une représentation fixed-point héritée. Les lectures de disponibilité, alertes et PDF sont maintenant centralisées en int par InventoryStock::availablePieces(). Le refactoring des opérations d'écriture reste à faire séparément, avec tests idempotence/concurrence et comparaison des snapshots avant/après.
+
+
+### Lot 11 — Media — 7 décembre 2026
+
+- Audit de 25 fichiers PHP, 12 tests dédiés, trois migrations, provider, policy, observer, contrôleurs, services de validation/stockage/purge, middleware sécurité et notifications.
+- Visibilité publique confirmée : product/cooperative active + publication Root ; catalogue actif non requis. Médias privés en private,no-store.
+- Purge 90 jours, nettoyage orphelins après minimum 24 h et vérification Audit sont planifiés dans routes/console.php ; scheduler VPS non confirmé.
+- GD/WebP obligatoire pour images ; vidéo MP4/MOV/WebM est seulement un validateur isolé, pas un workflow d'upload/streaming.
+- Aucun correctif code supplémentaire requis dans ce lot ; tests Media modifiés après visibilité doivent être exécutés localement.
