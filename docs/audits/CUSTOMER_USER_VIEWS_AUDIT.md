@@ -162,9 +162,14 @@ Cette section complète les constats du 2 décembre ; elle ne remplace pas les p
 
 ### Contrôles qui restent nécessaires
 
-- Les corrections de présentation ne remplacent pas les vérifications d'autorisation serveur. Les observations antérieures relatives à `UserPolicy::create` et `UserPolicy::resendInvitation` restent ouvertes tant qu'elles n'ont pas été rapprochées du code et des tests actuels.
+- Les corrections de présentation ne remplacent pas les vérifications d'autorisation serveur. Le périmètre de gestion des users par cooperative_admin reste à arbitrer : la matrice/service/tests Framework autorisent la consultation et l'édition contact dans la coopérative, mais UserPolicy/tests Feature refusent l'annuaire et les fiches. La création/invitation reste interdite. Voir l'audit Identity courant.
 - Exécuter les tests d'authentification/session, profil client, commandes, factures et notifications dans Laragon.
 - Vérifier dans le navigateur les états vides, erreurs de validation, navigation clavier, affichage RTL et largeurs mobiles/tablettes.
 - Ne pas déclarer tous les écrans Customer/User/Admin/Super Admin validés avant ces contrôles.
 
 Référence consolidée : [`MAHLINE_VIEWS_AUDIT_2026-12-05.md`](MAHLINE_VIEWS_AUDIT_2026-12-05.md). Révision GitHub de cette passe : `9a129b2e7710f1227de0056bc8bb449a5b4b7652`.
+
+
+## Synchronisation du site public — 7 décembre 2026
+
+Le site public, le formulaire de contact et le storefront sont décrits dans `PUBLIC_STOREFRONT_V1_IMPLEMENTATION_AUDIT_2026-12-07.md`. Le formulaire contact est limité à 3 posts/10 minutes, avec honeypot et contrôle de durée ; l'email est envoyé au destinataire privé configuré. Les pages publiques FR/AR/EN, SEO canonical/hreflang et le RTL sont testés par StorefrontLocaleRoutingTest.
