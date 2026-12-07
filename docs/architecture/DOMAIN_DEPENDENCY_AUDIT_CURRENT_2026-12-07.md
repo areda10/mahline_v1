@@ -136,3 +136,8 @@ Ne pas déplacer des migrations déjà exécutées sans stratégie de compatibil
 - Statistics : `app/Domains/Statistics/README.md`
 
 Cette cartographie remplace les anciens snapshots volumineux `DOMAIN_DEPENDENCY_AUDIT.md` et `DOMAIN_ROADMAP.md). Ceux-ci sont conservés pour l'historique ; ne pas y ajouter de nouveaux états.
+
+
+## Addendum Audit — 7 décembre 2026
+
+Audit fournit AuditWriter aux domaines. AuditService nettoie les clés sensibles et AuditEventRepository ajoute chaque événement à une chaîne SHA-256 sérialisée par audit_chain_heads. AuditEvent est append-only Eloquent et des triggers MySQL protègent événements/tête. CorrelationIdMiddleware couvre web/API. Lecture Root-only ; aucun archivage/purge ni alerte externe de corruption. Voir AUDIT_V1_IMPLEMENTATION_AUDIT.md.
