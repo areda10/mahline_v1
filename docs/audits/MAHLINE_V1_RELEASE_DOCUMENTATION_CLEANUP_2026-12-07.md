@@ -168,3 +168,13 @@ Les décisions et historiques sont conservés ; les errata datés indiquent expl
 ### Validations
 
 La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026. L'audit GitHub n'a pas exécuté PHPUnit dans Laragon. Pint, migration sur base MySQL vierge, rollback et recette navigateur restent ouverts.
+
+
+### Complément Identity — 7 décembre 2026
+
+| Document | Constat | Action |
+|---|---|---|
+| `docs/identity/USER_MANAGEMENT_DECISIONS_AND_TRACKING.md` | Décision initiale Root-only et branche historique ne reflétaient plus la matrice courante de UserPolicy | Errata : super_admin crée/invite dans son périmètre avec permissions ; cooperative_admin sans annuaire/création/invitation |
+| `docs/domains/identity/users/USR_PROFILE_SELF_SERVICE_NOTIFICATIONS_V1.md` | En-tête et middleware limitaient le profil à cooperative_admin/user | Ajout super_admin au périmètre self-service, root exclu, propriété de compte conservée |
+
+Les règles historiques restent lisibles mais sont explicitement supersédées pour l'état courant par les addenda et le code de `UserPolicy`. Les tests complets sont rapportés verts par l'utilisateur ; la recette navigateur demeure ouverte.
