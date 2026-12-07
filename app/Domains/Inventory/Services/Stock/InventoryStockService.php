@@ -297,8 +297,8 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if (! in_array((string) $stock->unit_code, self::UNITS, true)) {
-                throw new InventoryReservationConflict('The stored stock unit is not supported.');
+            if ((string) $stock->unit_code !== self::STOCK_UNIT) {
+                throw new InventoryReservationConflict('The inventory ledger must use the canonical piece unit.');
             }
 
             $existing = $this->existingOperation($stock->getKey(), $operation, $idempotencyKey, $requestHash);
