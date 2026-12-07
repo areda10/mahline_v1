@@ -104,3 +104,8 @@ Ne pas utiliser migrate:fresh. Si une commande échoue, transmettre la sortie co
 L0/L1 sont prêts pour validation locale. L2/L3/L4/L5/L6 sont des implémentations partielles à auditer par parcours métier. L7 n’est pas clôturé tant que les tests locaux, Pint, la migration et le contrôle visuel RTL ne sont pas verts.
 
 Aucun test n’a été exécuté sur Laragon. Aucun merge vers main.
+
+
+## Addendum — validation locale — 7 décembre 2026
+
+L'utilisateur confirme que la suite complète `php artisan test` est verte sur son environnement Laragon. Les tests présents dans cette suite valident les assertions automatisées actuelles, mais ne remplacent pas la relecture linguistique native FR/AR/EN, la QA RTL sur appareils, la vérification de tous les emails/PDF ni le contrôle des URLs canonical/hreflang et sitemap. La conclusion « non prête pour production » de cet audit reste donc applicable tant que ces contrôles ne sont pas terminés.
