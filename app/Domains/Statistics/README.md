@@ -22,3 +22,8 @@ Aucun tableau de bord, modèle analytique, migration ou endpoint n'est créé av
 ## Synchronisation — 7 décembre 2026
 
 L'existence du dossier domaine et de sa spécification ne constitue pas une implémentation analytique. Aucun tableau de bord KPI, projection, consommateur d'événements ou endpoint Statistics V1 n'est certifié par le présent audit. Le catalogue KPI reste à valider (définitions, période, annulations, retours, fiscalité, frais, confidentialité et droits par rôle) avant tout développement. Les tests globaux verts rapportés par l'utilisateur ne changent pas ce statut : ils ne prouvent pas une fonctionnalité non implémentée.
+
+
+## Addendum de concordance Dashboard / Statistics — 7 décembre 2026
+
+L'audit de l'arbre confirme qu'app/Domains/Statistics ne contient qu'un README et aucun fichier PHP métier. Les indicateurs actuellement affichés sont calculés dans les contrôleurs Dashboard (Identity/SuperAdminRoot et Dashboard) et ne constituent pas un domaine Statistics livré. Voir docs/domains/dashboard/DASHBOARD_V1_IMPLEMENTATION_AUDIT.md. Ne pas compter les compteurs des dashboards comme une implémentation de KPI analytiques, exports, historiques ou projections statistiques.
