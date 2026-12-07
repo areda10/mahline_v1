@@ -95,7 +95,7 @@ Toutes les valeurs de référence sont des entiers strictement positifs pour kg,
 
 ## Lot d'audit d'implémentation — 7 décembre 2026
 
-Rapport ajouté : docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Il cartographie les 78 fichiers PHP Inventory, les 8 migrations, les contrats et 16 fichiers de tests. Il confirme l'unité canonique u, l'initialisation unique, les réceptions/ajustements séparés, les réservations à la confirmation coopérative, la consommation à la livraison, la quarantaine, les comptages, les seuils, les rapports de sécurité, l'outbox et les contrats inter-domaines. Les tests de concurrence PCNTL/MySQL, le double test d'initialisation, les migrations MySQL vierges/rollback et la QA navigateur restent à confirmer.
+Rapport ajouté : docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Il cartographie les 78 fichiers PHP Inventory, les 8 migrations, les contrats et 16 fichiers de tests. Il confirme l'unité canonique u, l'initialisation strictement positive, les réceptions/ajustements séparés, les réservations à la confirmation coopérative, la consommation à la livraison, la quarantaine, les comptages, les seuils, les rapports de sécurité, l'outbox et les contrats inter-domaines. Les tests de concurrence PCNTL/MySQL, le double test d'initialisation, les migrations MySQL vierges/rollback et la QA navigateur restent à confirmer.
 
 
 ## Synchronisation calcul des pièces — 7 décembre 2026
