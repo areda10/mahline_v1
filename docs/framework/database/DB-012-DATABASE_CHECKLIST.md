@@ -226,4 +226,13 @@ Elle garantit que chaque domaine métier est développé selon les mêmes exigen
 * Intégration de l'ensemble des standards de la phase **F-03**.
 * Définition des critères de validation technique, fonctionnelle et documentaire.
 * Publication de la première version officielle.
-undefined
+
+## Addendum — exceptions réelles de migration — 7 décembre 2026
+
+La case « migration réversible » s'applique par défaut, mais certaines migrations d'intégrité peuvent être volontairement irréversibles lorsque la suppression des triggers/colonnes générées ferait perdre une garantie de sécurité ou ne peut pas être reconstruite sans risque. Dans ce cas :
+- `down()` doit échouer explicitement avec une exception documentée plutôt que simuler un rollback incomplet ;
+- la migration doit préciser le prérequis MySQL, la stratégie de sauvegarde et la procédure de restauration ;
+- le déploiement doit être testé sur une base jetable et la migration ne doit pas être utilisée comme rollback applicatif standard ;
+- toute validation doit distinguer SQLite des garanties MySQL (triggers, colonnes générées et index spécifiques).
+
+La localisation des migrations est actuellement hybride : 49 migrations globales dans `database/migrations` et des migrations de domaine pour Inventory (8), Sales (5), Orders (6), Delivery (1) et Finance (4). Ne pas déplacer des migrations déjà exécutées. Voir `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`.
