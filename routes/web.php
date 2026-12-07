@@ -695,70 +695,68 @@ Route::prefix('back-office')
         Route::get('dashboard', [BackOfficeDashboardController::class, '__invoke'])
             ->name('dashboard');
 
-        Route::middleware('role:super_admin')->group(function (): void {
-            Route::get('users', [UserManagementController::class, 'index'])
-                ->name('users.index');
+        Route::get('users', [UserManagementController::class, 'index'])
+            ->name('users.index');
 
-            Route::get('users/create', [UserManagementController::class, 'create'])
-                ->name('users.create');
+        Route::get('users/create', [UserManagementController::class, 'create'])
+            ->name('users.create');
 
-            Route::post('users', [UserManagementController::class, 'store'])
-                ->name('users.store');
+        Route::post('users', [UserManagementController::class, 'store'])
+            ->name('users.store');
 
-            Route::get('users/{user}/edit', [UserManagementController::class, 'edit'])
-                ->name('users.edit');
+        Route::get('users/{user}/edit', [UserManagementController::class, 'edit'])
+            ->name('users.edit');
 
-            Route::put('users/{user}', [UserManagementController::class, 'update'])
-                ->name('users.update');
+        Route::put('users/{user}', [UserManagementController::class, 'update'])
+            ->name('users.update');
 
-            Route::get('users/{user}', [UserManagementController::class, 'show'])
-                ->name('users.show');
+        Route::get('users/{user}', [UserManagementController::class, 'show'])
+            ->name('users.show');
 
-            Route::patch('users/{user}/activate', [UserManagementController::class, 'activate'])
-                ->name('users.activate');
+        Route::patch('users/{user}/activate', [UserManagementController::class, 'activate'])
+            ->name('users.activate');
 
-            Route::patch('users/{user}/deactivate', [UserManagementController::class, 'deactivate'])
-                ->name('users.deactivate');
+        Route::patch('users/{user}/deactivate', [UserManagementController::class, 'deactivate'])
+            ->name('users.deactivate');
 
-            Route::patch('users/{user}/suspend', [UserManagementController::class, 'suspend'])
-                ->name('users.suspend');
+        Route::patch('users/{user}/suspend', [UserManagementController::class, 'suspend'])
+            ->name('users.suspend');
 
-            Route::patch('users/{user}/archive', [UserManagementController::class, 'archive'])
-                ->name('users.archive');
+        Route::patch('users/{user}/archive', [UserManagementController::class, 'archive'])
+            ->name('users.archive');
 
-            Route::patch('users/{user}/restore', [UserManagementController::class, 'restore'])
-                ->name('users.restore');
+        Route::patch('users/{user}/restore', [UserManagementController::class, 'restore'])
+            ->name('users.restore');
 
-            Route::delete('users/{user}', [UserManagementController::class, 'destroy'])
-                ->name('users.destroy');
+        Route::delete('users/{user}', [UserManagementController::class, 'destroy'])
+            ->name('users.destroy');
 
-            Route::patch('users/{user}/restore-deleted', [UserManagementController::class, 'restoreDeleted'])
-                ->name('users.restore-deleted');
+        Route::patch('users/{user}/restore-deleted', [UserManagementController::class, 'restoreDeleted'])
+            ->name('users.restore-deleted');
 
-            Route::post('users/{user}/resend-invitation', [UserManagementController::class, 'resendInvitation'])
-                ->name('users.resend-invitation');
-            Route::post('users/{user}/send-password-reset', [UserManagementController::class, 'sendPasswordReset'])
-                ->name('users.send-password-reset');
+        Route::post('users/{user}/resend-invitation', [UserManagementController::class, 'resendInvitation'])
+            ->name('users.resend-invitation');
+        Route::post('users/{user}/send-password-reset', [UserManagementController::class, 'sendPasswordReset'])
+            ->name('users.send-password-reset');
 
-            Route::prefix('super-admins/{superAdmin}')
-                ->name('super-admins.')
-                ->group(function (): void {
-                    Route::get(
-                        'cooperatives',
-                        [SuperAdminCooperativeAssignmentController::class, 'index'],
-                    )->name('cooperatives.index');
+        Route::prefix('super-admins/{superAdmin}')
+            ->name('super-admins.')
+            ->group(function (): void {
+                Route::get(
+                    'cooperatives',
+                    [SuperAdminCooperativeAssignmentController::class, 'index'],
+                )->name('cooperatives.index');
 
-                    Route::post(
-                        'cooperatives/{cooperative}',
-                        [SuperAdminCooperativeAssignmentController::class, 'store'],
-                    )->name('cooperatives.store');
+                Route::post(
+                    'cooperatives/{cooperative}',
+                    [SuperAdminCooperativeAssignmentController::class, 'store'],
+                )->name('cooperatives.store');
 
-                    Route::delete(
-                        'cooperatives/{cooperative}',
-                        [SuperAdminCooperativeAssignmentController::class, 'destroy'],
-                    )->name('cooperatives.destroy');
-                });
-        });
+                Route::delete(
+                    'cooperatives/{cooperative}',
+                    [SuperAdminCooperativeAssignmentController::class, 'destroy'],
+                )->name('cooperatives.destroy');
+            });
 
         Route::resource('cooperatives', CooperativeController::class)
             ->except(['destroy'])
