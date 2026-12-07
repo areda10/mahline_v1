@@ -96,3 +96,8 @@ Les tests ciblés et scénarios navigateur restent à exécuter localement. Voir
 ## Rectification du statut Customer — 2 décembre 2026
 
 Le statut initial mentionnant deux écarts P0 du profil/carnet d'adresses est historique. Le découplage des données personnelles et du carnet d'adresses, la modification individuelle des adresses secondaires et la sélection automatique d'une adresse ajoutée au checkout sont maintenant documentés comme corrigés dans le code. Les parcours achat direct et panier → checkout sont présents. Les tests ciblés doivent être rejoués localement ; leur présence ne vaut pas résultat vert.
+
+
+## Synchronisation V1 — 7 décembre 2026
+
+Les tests `tests/Feature/Domains/Sales` et `tests/Feature/Domains/Orders`, ainsi que la suite complète `php artisan test`, sont rapportés verts par l'utilisateur le 7 décembre 2026. Le checkout crée la commande après validation de disponibilité sans réserver le stock ; la réservation est effectuée à la confirmation coopérative par Orders/Inventory. Les promotions, coupons et devis restent reportés à V2 conformément au périmètre validé. Les parcours navigateur et la recette multi-coopératives restent à effectuer.
