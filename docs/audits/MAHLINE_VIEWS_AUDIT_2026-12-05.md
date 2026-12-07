@@ -113,3 +113,8 @@ L'utilisateur a rapporté la suite complète php artisan test verte le 7 décemb
 ## Addendum — correctifs UI et cohérence d'accès — 7 décembre 2026
 
 L'audit de code a aligné le self-service profil super_admin entre UserPolicy et UserProfileService ; le test UserProfileControllerTest a été étendu. L'accès public aux images produit/coopérative a été aligné sur la publication marketplace : statut active et approbation Root requises, catalogue non requis. Les tests MediaControllerTest ont été adaptés. Ces changements doivent être validés en navigateur et par les tests ciblés après pull.
+
+
+## Addendum — disponibilité en pièces centralisée — 7 décembre 2026
+
+InventoryStock::availablePieces() est maintenant la source commune de calcul de disponibilité. InventoryStockQueryService et les deux tableaux Produits (cooperative_admin et super_admin_root) affichent des nombres entiers de pièces ; les conversions millièmes et l'affichage décimal ont été retirés de ces vues. Les tests Feature vérifient que les deux dashboards affichent le nombre de pièces attendu, et le test de modèle couvre les réservations, la quarantaine, le comptage actif et le rejet des fractions. Les nouveaux tests doivent être exécutés localement après pull.
