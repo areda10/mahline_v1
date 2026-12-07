@@ -214,6 +214,16 @@ final class MediaPolicyTest extends TestCase
 
         $report->status = 'open';
         $report->save();
+
+        self::assertFalse(Gate::forUser($reporter)->allows('upload', [new Media, $report, 'incident_attachment']));
+
+        $otherReporter = $this->userWithPermission(
+            'user',
+            'inventory.security_reports.create',
+            (string) $cooperative->getKey(),
+        );
+        self::assertFalse(Gate::forUser($otherReporter)->allows('upload', [new Media, $report, 'incident_attachment']));
+
         $media = $report->media()->create(array_replace(
             $this->documentAttributes('inventory/security-reports/'.$report->getKey().'/proof.pdf'),
             ['category' => 'incident_attachment', 'collection' => 'incident_attachments'],
