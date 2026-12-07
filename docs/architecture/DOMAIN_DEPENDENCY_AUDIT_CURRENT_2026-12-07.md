@@ -295,3 +295,8 @@ Identity possède User, rôles/permissions, authentification, sessions, devices,
 ## Addendum Orders — 7 décembre 2026
 
 Orders possède Order, CooperativeOrder, OrderItem, OrderStatusHistory, OrderSafetyHold et le cycle de vie commercial. Sales délègue par OrderCheckoutCreator ; Inventory par InventoryReservationManager/OrderSafetyHoldManager/InventoryDomainEvent ; Delivery par ReadyForShipmentSuborderReader et OrderDeliveryStatusUpdater ; Finance par CooperativeOrderConfirmedForInvoicing, CooperativeOrderCancelled et snapshot reader. Les événements de prêt à expédier et notifications de fulfillment partent après commit. OrderChangeProposal et RETURNED sont des structures non livrées comme workflow. TVA reste à 0 côté OrderItem. Voir docs/domains/marketplace/ORDERS_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Addendum Delivery — 7 décembre 2026
+
+Delivery possède le devis, le carrier global, les missions, événements shipment et flux COD. Orders émet CooperativeOrderReadyForShipment après commit ; Delivery crée une mission par sous-commande et affecte automatiquement le carrier global. À picking, Inventory consomme la réservation et Orders passe shipped. À livraison COD exacte, Orders passe delivered et DeliveryCodCollected est émis après commit vers Finance. Orders fournit les sous-commandes prêtes et l'updater de statuts ; Identity provisionne le compte carrier. Voir DELIVERY_V1_IMPLEMENTATION_AUDIT.md.
