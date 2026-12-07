@@ -293,3 +293,12 @@ Un test dédié a été ajouté sur `feature/Marketplace` :
 Le test est explicitement ignoré lorsque `pcntl_fork` ou le pilote MySQL ne sont pas disponibles. Un statut « skipped » sous Windows/Laragon ne constitue pas une validation de concurrence. Il doit être exécuté sous Linux/WSL ou CI Linux avec une base MySQL dédiée, isolée de la base locale de développement et de toute base de production. La validation reste en attente du résultat réel de cette exécution.
 
 Commit du test : `37906542085292476a870cf5ed5c01222d0cb5c6`. Correctif de nettoyage du fixture : `af96d28ad5dc85e910cdb030145fe315539d8270`.
+
+
+### Durcissement identifié pendant la préparation du test concurrent
+
+L'analyse du scénario « même clé simultanée » a mis en évidence un risque sous MySQL/InnoDB en isolation `REPEATABLE READ` : la résolution du produit peut établir l'instantané de lecture avant l'attente sur le verrou du stock. Une lecture ordinaire ultérieure du reçu d'idempotence pourrait alors ne pas voir le reçu validé par le premier worker.
+
+Correctif publié : les lectures de `existingOperation()` et `existingInitializationOperation()` utilisent maintenant `lockForUpdate()`, donc une lecture courante InnoDB, après le verrou du registre. Cela garantit que le second worker examine l'état d'idempotence validé par le premier avant de muter le solde. Le test multi-processus ajouté couvre explicitement ce cas. La correction reste à valider par exécution réelle sur MySQL ; le test ignoré sous Windows ne suffit pas.
+
+Commit du correctif : `c4bd7339dc9fcad1f0705f138336a384d9c9ff63`.
