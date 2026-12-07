@@ -2,7 +2,7 @@
 
 - Domaine propriétaire : Identity / Users
 - Domaines associés : Localization, Media, Notifications, Audit
-- Rôles concernés : cooperative_admin, user
+- Rôles concernés : super_admin, cooperative_admin, user
 - Branche d'implémentation : feature/Marketplace
 - État : implémentation ajoutée ; validation locale requise
 - Date : 26 novembre 2026
@@ -109,7 +109,7 @@ Les tests n'ont pas été exécutés par ce changement distant. La fonctionnalit
 Audit du 5 décembre 2026 sur `feature/Marketplace` :
 - `UserProfileController` est relié à `UserPolicy`, enregistrée par `AuthorizationServiceProvider` dans `bootstrap/providers.php`. Les abilities `viewOwnProfile` et `updateOwnProfile` exigent que l'acteur soit exactement le propriétaire, actif/autorisé, et de rôle `cooperative_admin` ou `user`.
 - `PersonalAddressController` délègue la modification à `AddressService`. Le gateway Identity appelle `AddressPolicy::updateUserAddress` ; le service ne fait donc pas confiance au seul middleware de route pour choisir le propriétaire.
-- Les routes de profil personnel sont limitées à `cooperative_admin,user`. Les routes d'adresse sont également utilisées dans les espaces back-office/root ; l'autorisation métier reste appliquée par le gateway.
+- Les routes de profil personnel sont limitées à `super_admin,cooperative_admin,user`. Les routes d'adresse sont également utilisées dans les espaces back-office/root ; l'autorisation métier reste appliquée par le gateway.
 - La cloche charge uniquement les notifications liées à `auth()->user()`. Le contrôleur liste, ouvre et marque comme lues via les relations `notifications()` et `unreadNotifications()`, ce qui maintient l'isolation par propriétaire.
 - Défaut d'interface corrigé : l'écran autonome `backoffice.profile.address.edit` utilisait le layout admin même pour le rôle `user`. Il sélectionne désormais `layouts.user` pour ce rôle. Un test de régression vérifie ce layout.
 
@@ -122,3 +122,12 @@ Commit(s) :
 - `bd602f6c14655820469f64981d625039866966b3`
 
 Cette correction distante n'a pas été exécutée dans l'environnement Laragon. Exécuter le test de régression et les tests ciblés de profil/adresse/notifications avant de considérer ce lot validé.
+
+
+## Addendum de périmètre — super_admin — 7 décembre 2026
+
+Le périmètre de profil self-service comprend également `super_admin`. La Policy `UserPolicy::canManageOwnProfile()` autorise exactement les rôles `super_admin`, `cooperative_admin` et `user`, à condition que l'acteur et la cible soient le même compte et que le compte soit autorisé/non supprimé. `super_admin_root` est exclu de cet espace interne.
+
+Cette règle concerne uniquement le profil personnel : elle ne donne aucun droit de consulter ou modifier les fiches d'autres utilisateurs. Les routes doivent conserver le middleware de rôle correspondant et la vérification de propriété dans la Policy.
+
+La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026 ; le contrôle navigateur du profil/photo/adresse par rôle reste à effectuer.
