@@ -70,7 +70,7 @@
                         <div class="muted">Référence : {{ mahline_quantity($line->snapshot['product']['reference_value'], $line->unit) }} {{ $line->unit }}</div>
                     @endif
                 </td>
-                <td>{{ mahline_quantity($line->quantity, $line->unit) }} {{ $line->unit }}</td>
+                <td>{{ mahline_quantity($line->quantity, 'u') }} {{ __('finance.pieces') }}</td>
                 <td class="num">{{ mahline_money($line->unit_price, $invoice->currency) }}</td>
                 <td class="num">{{ mahline_money($line->line_total, $invoice->currency) }}</td>
             </tr>
