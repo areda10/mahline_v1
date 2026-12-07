@@ -1276,3 +1276,25 @@ Cette section prévaut sur les statuts historiques des tableaux précédents lor
 ### État des tests
 
 La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026. Cette preuve est une déclaration d'exécution locale, pas une exécution réalisée par cet audit GitHub. `vendor/bin/pint --test`, migration sur base MySQL vierge, rollback et QA navigateur restent à confirmer.
+
+## Revue de l'état réel — 7 décembre 2026 (addendum)
+
+Cet addendum prévaut sur les lignes de suivi qui indiquent encore « domaine créé », « à concevoir » ou « migrations non créées » pour les domaines Marketplace. Le tableau initial reste une photographie de cadrage ; il ne décrit plus l'état du code actuel.
+
+| Domaine | État observé dans le code | Statut de suivi actualisé |
+|---|---|---|
+| Identity | Utilisateurs, rôles/permissions, authentification Web, sessions multiples, suivi appareils, historique de connexion, tokens API, sécurité des comptes et self-service profil | Fonctionnalités présentes ; règles d'accès au profil mises à jour : super_admin, cooperative_admin et user pour leur propre compte ; super_admin_root exclu de cette route self-service. Suite complète rapportée verte par l'utilisateur le 7 décembre. |
+| Orders | Commandes, sous-commandes coopératives, snapshots et cycle de vie | Implémenté ; le checkout ne réserve pas le stock. La confirmation coopérative réserve atomiquement la sous-commande ; la livraison effective consomme la réservation. |
+| Sales | Panier, checkout direct et standard, orchestration de création de commande | Implémenté pour le périmètre V1 documenté ; les règles de quantité restent des nombres entiers de pièces. |
+| Inventory | Registre de stock, mouvements, réservations, quarantaine, comptage, ajustements, seuils/alertes et rapports | Implémenté et migré localement selon les validations rapportées ; unité canonique du ledger u, quantité physique entière en pièces. |
+| Delivery | Missions de livraison et parcours opérationnel V1, intégration des commandes et paiement à la livraison | Socle et parcours V1 présents ; sélection avancée de transporteur, retours et scénarios V2 restent hors périmètre tant qu'ils ne sont pas explicitement livrés. |
+| Finance | Factures, documents PDF et éléments de paiement / COD documentés | Socle V1 présent ; comptabilité complète, rapprochements, reversements et remboursements avancés restent à développer/valider. |
+| Statistics | README et spécification uniquement ; pas de provider ni de socle PHP métier enregistré | Non implémenté côté métier. Ne pas le présenter comme un domaine fonctionnel livré. |
+| Notifications | Centre interne, notifications Laravel par utilisateur, cloche et producteurs métier | Présent ; vérifications SMTP, rendu réel des e-mails et recette navigateur restent distinctes des tests automatisés. |
+
+### Validation et réserves
+
+- L'utilisateur a rapporté le succès de php artisan test sur l'environnement local le 7 décembre 2026. Cette preuve est une déclaration d'exécution locale, pas un résultat CI indépendant.
+- vendor/bin/pint --test, installation/migration sur base MySQL vierge, rollback contrôlé et recette navigateur multi-rôles restent à confirmer.
+- La présence d'un contrôleur, d'une route ou d'un test ne suffit pas à déclarer un parcours opérationnel validé.
+- Le présent tableau décrit le code connu et les validations rapportées ; les audits fonctionnels détaillés par rôle restent les références pour les permissions et les écrans.
