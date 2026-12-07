@@ -10,7 +10,7 @@
 
 | Domaine | PHP | Fichiers de tests | État observé dans le code | Principaux écarts / suites |
 |---|---:|---:|---|---|
-| Identity | 123 | 75 | Comptes, rôles, auth, sessions multiples, devices, tokens, invitations, reset, profils, customer | Réconcilier service/Policy cooperative_admin ; QA MySQL et par rôle |
+| Identity | 123 | 75 | Comptes, rôles, auth, sessions multiples, devices, tokens, invitations, reset, profils, customer | Resserrer middleware des routes backoffice.users ; QA MySQL et par rôle |
 | Cooperatives | 18 | 13 | CRUD, statuts, adresses, publication Root, affectations et révocation accès membres | Settings CRUD absent ; factorisation prudente des contrôleurs |
 | Localization | 16 | 10 | Countries MA, Address Book, quotas, ownership gateways, snapshots checkout | QA triggers MySQL, concurrence, internationalisation |
 | Catalog | 8 | 10 | Catalogues par coopérative, pivot produits, slugs uniques, PDF | Catalogues mono-langue ; restore non exposé ; QA deux espaces |
@@ -108,3 +108,8 @@ Notifications est un centre transversal sans provider ni dispatcher universel. D
 ## Addendum Identity — 7 décembre 2026
 
 123 fichiers PHP et 75 tests dédiés. Auth/session/device/token/customer/user management sont implémentés selon les règles de l'audit Identity. L'écart middleware des routes users (cooperative_admin admis par middleware mais refusé par Policy/service) reste à corriger. Deux contrôleurs UserManagement sont conservés pour les surfaces Root et super_admin ; validation commune candidate à factorisation.
+
+
+## Rectification des comptes — snapshot courant 7 décembre 2026
+
+L'arbre récursif contient 1 677 entrées et 170 fichiers Markdown. Orders contient 56 fichiers PHP (dont OrderAvailabilityController et OrderAvailabilityQueryService), 6 migrations de domaine et 8 tests Feature. Inventory contient 78 fichiers PHP, 8 migrations et 15 fichiers de tests. Identity : 123 fichiers PHP et 75 tests. Ces comptes sont des fichiers présents, pas un résultat d'exécution des tests.
