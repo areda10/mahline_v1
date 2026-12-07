@@ -1308,3 +1308,11 @@ Le domaine possède son modèle, statut, paramètres, policy, services de cycle 
 ### Domaine Localization — 7 décembre 2026
 
 Le domaine PHP livre le référentiel Country, les adresses personnelles et coopératives, les règles de propriété, la validation Maroc V1, la gestion des adresses principales, la suppression/restauration par lot et les snapshots d'adresse checkout. La localisation d'interface fr/ar/en est distribuée dans les couches Laravel et les domaines consommateurs. Voir docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md. Les triggers MySQL et la migration irréversible nécessitent une validation dédiée sur base jetable.
+
+
+### Domaines Catalog et Categories — 7 décembre 2026
+
+- Catalog : gestion de catalogues appartenant à une coopérative, association many-to-many de produits, PDF, Audit et Policy par périmètre. Référence : docs/domains/catalog/CATALOG_V1_IMPLEMENTATION_AUDIT.md.
+- Categories : catégories globales Root et catégories locales par coopérative, hiérarchie, translations JSON, association produits et désactivation des produits sans catégorie active. Référence : docs/domains/categories/CATEGORIES_V1_IMPLEMENTATION_AUDIT.md.
+
+Les deux domaines sont distincts de Products. Les contrôleurs Root sont situés dans Identity/SuperAdminRoot ; la cartographie des vues et des routes publiques reste à compléter.
