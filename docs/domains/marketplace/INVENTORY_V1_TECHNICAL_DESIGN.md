@@ -83,7 +83,7 @@ Invariants :
 - `quantity_reserved_normal <= quantity_on_hand - quantity_quarantined`.
 - `quantity_reserved_quarantine <= quantity_quarantine_authorized`.
 - `quantity_reserved <= quantity_on_hand - quantity_quarantined + quantity_quarantine_authorized`.
-- L’unité d’un produit simple ou d’une variante devient immuable dès qu’un enregistrement de stock existe. Products consulte le contrat `StockUnitChangeGuard` (Shared) avant toute modification d’unité ; les opérations concurrentes verrouillent d’abord le produit parent, puis la variante, puis le solde Inventory.
+- L’unité commerciale de contenu d’un produit simple ou d’une variante peut être modifiée même après initialisation du stock ; aucune conversion des quantités physiques n'est effectuée. Products consulte `StockUnitChangeGuard` (Shared) pour empêcher la modification de `reference_value` après stock ; les opérations concurrentes verrouillent d’abord le produit parent, puis la variante, puis le solde Inventory.
 
 ### 3.2 Disponibilité et priorité
 
@@ -190,7 +190,7 @@ Les événements de sécurité sont append-only. Les détails de reprise de comm
 
 ### Inventory consomme
 
-- `CheckoutCatalog` (Products), via `resolveForCheckout()` et `resolveForInventory()`, pour identité, variante, coopérative et unité canonique. La résolution stockable est exécutée sous transaction et verrouille le produit parent avant la variante.
+- `CheckoutCatalog` (Products), via `resolveForCheckout()` et `resolveForInventory()`, pour identité, variante, coopérative et unité commerciale déclarée. Inventory conserve séparément son ledger physique canonique `u`. La résolution stockable est exécutée sous transaction et verrouille le produit parent avant la variante.
 - `ActorContextProvider`, `ActorAuthorizer`, `SuperAdminCooperativeAssignmentReader` (Shared/Identity) pour acteur, permissions et périmètre.
 - `AuditWriter` pour l'audit transversal.
 - Un contrat public Media pour attacher des fichiers privés sans importer les modèles Media.
@@ -233,3 +233,8 @@ La cartographie des services, contrats, providers, événements, migrations et t
 ## Addendum de synchronisation — unité commerciale modifiable — 7 décembre 2026
 
 Le verrou partagé ne bloque plus `unit_id`. Le changement d'unité est autorisé après stock pour un produit simple ou une variante ; les quantités, réservations, mouvements et ledger `u` restent inchangés. `reference_value` reste immuable après stock. Le service `InventoryStockUnitChangeGuardService` ne fait qu'indiquer l'existence d'un enregistrement de stock ; la décision métier est portée par Products.
+
+
+## Rectification de la règle d'unité — 7 décembre 2026
+
+Le verrouillage après initialisation porte uniquement sur `reference_value`, pas sur `unit_id`. Le changement d'unité commerciale est autorisé sans conversion du stock en pièces, des réservations ou des mouvements. Le ledger Inventory reste `u`. Toute ancienne phrase qui présentait l'unité commerciale comme immuable est annulée.
