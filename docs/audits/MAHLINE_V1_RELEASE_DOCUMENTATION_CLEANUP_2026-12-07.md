@@ -66,11 +66,11 @@ Pour le code, le nettoyage des redondances sera un chantier distinct : recherche
 ## État des validations au démarrage
 
 - InventoryStockServiceTest : vert selon l'utilisateur.
-- InventoryStockConcurrencyTest : vert selon l'utilisateur.
+- InventoryStockConcurrencyTest : vert selon l'utilisateur.\n- Dashboard (`BackOfficeDashboardControllerTest`) et profil (`UserProfileControllerTest`) : verts selon l'utilisateur.
 - Suite `tests/Feature/Domains/Inventory` : verte selon l'utilisateur.
-- Suites Orders et Sales après les derniers correctifs : à rejouer.
-- Suite complète `php artisan test` : à exécuter.
-- `vendor/bin/pint --test` : à exécuter.
+- Suites Orders et Sales : vertes selon l'utilisateur.
+- Suite complète `php artisan test` : verte selon l'utilisateur le 7 décembre 2026.
+- `vendor/bin/pint --test` : à exécuter (résultat non encore communiqué).
 - Migration sur base MySQL vierge et contrôle rollback : à vérifier.
 - QA navigateur pour Root, super_admin, cooperative_admin, user, customer et delivery_carrier : à réaliser.
 
