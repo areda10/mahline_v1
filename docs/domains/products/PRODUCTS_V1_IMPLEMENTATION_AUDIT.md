@@ -134,3 +134,8 @@ Le stock est une quantité physique de pièces, indépendamment du contenu comme
 
 Les deux écrans de produits (back-office coopératif et Root) utilisent désormais InventoryStock::availablePieces() et affichent des entiers. InventoryStockQueryService utilise la même méthode pour available_quantity/available_pieces et compare les seuils comme des nombres de pièces entiers. La méthode refuse les valeurs fractionnaires au lieu de les arrondir/tronquer. Test ajouté : tests/Framework/Domains/Inventory/Models/InventoryStockAvailabilityTest.php.
 
+
+
+### Vérification des tableaux de stock — 7 décembre 2026
+
+Deux tests Feature supplémentaires vérifient les deux interfaces Produits : back-office coopératif et Root. Avec une quantité en main de 200 pièces, réservations/quarantaine prises en compte, les deux contrôleurs doivent transmettre la chaîne entière 193 au tableau ; aucune décimale ni conversion millième ne doit apparaître. Ces tests doivent être exécutés localement après pull.
