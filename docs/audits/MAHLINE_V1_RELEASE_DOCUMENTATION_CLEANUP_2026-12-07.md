@@ -531,3 +531,8 @@ Les candidats de code redondant (listener Finance non enregistré, branches non-
 ### Lot 10 — extension de tests UI — 7 décembre 2026
 
 Deux tests Feature ont été ajoutés aux contrôleurs Product : le tableau de produits cooperative_admin et celui de super_admin_root doivent afficher 193 pièces entières dans le scénario de calcul avec réservations/quarantaine. Ils complètent le test de modèle InventoryStockAvailabilityTest. Les trois fichiers de tests modifiés/ajoutés restent à exécuter localement.
+
+
+### Lot 10 — addendum de périmètre fixed-point
+
+La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans les services de stock, comptage, quarantaine, réservation, disponibilité checkout/commande et seuils. Les entrées vérifient les multiples de 1000 : ce n'est pas une prise en charge des fractions, mais une représentation fixed-point héritée. Les lectures de disponibilité, alertes et PDF sont maintenant centralisées en int par InventoryStock::availablePieces(). Le refactoring des opérations d'écriture reste à faire séparément, avec tests idempotence/concurrence et comparaison des snapshots avant/après.
