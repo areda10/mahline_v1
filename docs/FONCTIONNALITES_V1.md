@@ -1,7 +1,7 @@
 # MAHLINE — Registre des fonctionnalités V1
 
 - Branche de référence : feature/Marketplace
-- Date de synchronisation : 2 décembre 2026
+- Date de synchronisation : 7 décembre 2026
 - Référence détaillée : docs/IMPLEMENTATION_STATUS_2026-12-02.md
 - Portée : état documenté du code, et non promesse de recette ou de validation de production.
 
@@ -22,7 +22,7 @@
 | Localization | Pays/régions du Maroc, adresses Customer et coopératives, carnet Customer et snapshots | Tests de non-régression après les derniers changements |
 | Sales | Achat direct, panier, aperçu checkout, adresse ajoutée/sélectionnée, confirmation et frais de livraison par coopérative | Rejouer tests de parcours et cohérence des montants |
 | Orders | Commande globale, sous-commandes par coopérative, décisions, motifs, historique, agrégation, annulation ciblée, préparation | Propositions de réduction/remplacement et réponse client reportées |
-| Inventory | Registre de stock par produit simple ou variante, quantités physiques en pièces (u), initialisation, réception, ajustement motivé, comptage physique, quarantaine, réservations, consommation/libération, seuils, alertes et rapports raccordés aux commandes | Pas de multi-entrepôts/transferts/fournisseurs ; historique détaillé des épisodes d'alerte à exposer dans une UI dédiée si retenu pour V1 ; recette navigateur et tests globaux à terminer |
+| Inventory | Registre de stock par produit simple ou variante, quantités physiques en pièces (u), initialisation, réception, ajustement motivé, comptage physique, quarantaine, réservations, consommation/libération, seuils, alertes et rapports raccordés aux commandes | Pas de multi-entrepôts/transferts/fournisseurs ; historique détaillé des épisodes d'alerte à exposer dans une UI dédiée si retenu pour V1 ; recette navigateur à terminer |
 | Delivery | Espace transporteur, missions, suivi des états opérationnels et événements COD | API transporteurs, retours, litiges et preuve avancée non livrés |
 | Finance | Factures par sous-commande, PDF facture, reçus COD partiels/final, contrôle montant exact et accès autorisés | Commissions, transferts, reversements, remboursements, ledger et rapprochements non livrés |
 | Notifications | Centre, cloche, compteur, lecture et isolation des notifications par compte ; événements métier raccordés | Matrice exhaustive par domaine/rôle et tests d'idempotence à terminer |
@@ -175,3 +175,10 @@ Le routage et les traductions des vues existantes ont été étendus à l'accuei
 - L'utilisateur confirme verts : InventoryStockServiceTest.php, InventoryStockConcurrencyTest.php et l'ensemble tests/Feature/Domains/Inventory.
 - La concurrence multi-processus testée couvre deux réceptions distinctes, deux réceptions concurrentes avec même clé d'idempotence et une réception concurrente avec un ajustement. La portée de cette validation reste limitée à ces scénarios et à l'environnement d'exécution utilisé.
 - Restent à valider pour la release : suites Orders/Sales après les derniers changements, suite PHPUnit complète, Pint, migrations sur base vierge, QA navigateur/rôles et recette de déploiement.
+
+
+## Mise à jour de validation — 7 décembre 2026
+
+L'utilisateur confirme que la suite complète `php artisan test` est verte sur son environnement Laragon. Les tests ciblés Inventory, Orders, Sales, Dashboard et profil Identity ont également été rapportés verts. Cette validation automatisée ne certifie pas la recette visuelle de tous les rôles, la migration sur une base vierge, le rollback, Pint ou le déploiement de production.
+
+Règle Inventory à jour : les quantités physiques de stock, mouvements, réservations, comptages, quarantaines, panier et commandes sont des nombres entiers de pièces (`u`). L'unité commerciale et la valeur de référence décrivent le contenu par pièce ; `reference_value` peut être décimale pour `g` et `ml`, entière pour `kg`, `L` et `u`. Voir les décisions et le tracker Inventory actualisés.
