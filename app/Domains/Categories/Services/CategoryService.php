@@ -185,14 +185,6 @@ final class CategoryService
             ]);
         }
 
-        // $parent = Category::query()->find($parentId);
-
-        // if ($parent === null || ! $parent->is_active) {
-        //     throw ValidationException::withMessages([
-        //         'parent_id' => ['La catégorie parente est inexistante ou inactive.'],
-        //     ]);
-        // }
-
         $parent = Category::query()->findOrFail($parentId);
 
         if (! $parent->is_active) {
