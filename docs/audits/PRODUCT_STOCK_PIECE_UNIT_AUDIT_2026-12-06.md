@@ -114,3 +114,8 @@ Cet audit décrit le code observé et la correction nécessaire. Il ne déclare 
 La règle du code actuel est confirmée par ProductReferenceValue::normalize() : toutes les valeurs de référence sont des entiers strictement positifs, y compris pour g et ml. Les décimales sont rejetées par validation ; le type SQL DECIMAL(12,3) est conservé pour compatibilité et la normalisation stocke une représentation avec .000. Les quantités de stock restent des entiers de pièces avec unité canonique u.
 
 Les anciennes phrases de cet audit qui disent « valeur de référence validée comme entier » sont correctes ; toute documentation contradictoire autorisant les fractions g/ml doit être corrigée.
+
+
+## Addendum — verrouillage du changement d'unité — 7 décembre 2026
+
+Un défaut a été trouvé dans ProductService et ProductVariantService : l'ancien garde bloquait la modification de reference_value après stock, mais ne bloquait pas systématiquement le changement de unit_id lorsque la valeur numérique restait identique. Le code a été corrigé : toute modification de unit_id après existence d'un enregistrement InventoryStock est refusée, séparément de la règle de modification de reference_value. Des tests de service ont été ajoutés pour les produits simples et les variantes. Résultats locaux en attente après récupération de la branche.
