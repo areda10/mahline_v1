@@ -116,3 +116,8 @@ L'édition individuelle des adresses Customer est désormais exposée dans l'int
 - Une adresse secondaire peut être modifiée sans devenir principale. Une adresse d'un autre client est introuvable dans le périmètre du propriétaire et ne peut pas être modifiée.
 
 Les tests Feature ajoutés sont à exécuter localement ; leur présence dans le dépôt ne vaut pas résultat vert.
+
+
+## Addendum — validation — 7 décembre 2026
+
+L'utilisateur rapporte que la suite complète `php artisan test` est verte sur Laragon. Cette validation couvre les tests automatisés présents, mais ne remplace pas la recette du carnet d'adresses Customer et des adresses coopératives dans les trois langues, les règles d'adresse par défaut, les snapshots de commande et le rendu RTL dans le navigateur.
