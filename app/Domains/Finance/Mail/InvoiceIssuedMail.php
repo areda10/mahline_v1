@@ -22,8 +22,10 @@ final class InvoiceIssuedMail extends Mailable
     {
         $this->invoice->loadMissing('lines');
 
-        $locale = in_array($this->invoice->snapshot['customer_locale'] ?? 'fr', ['fr', 'ar', 'en'], true)
-            ? $this->invoice->snapshot['customer_locale']
+        $snapshot = is_array($this->invoice->snapshot) ? $this->invoice->snapshot : [];
+        $customerLocale = $snapshot['customer_locale'] ?? 'fr';
+        $locale = is_string($customerLocale) && in_array($customerLocale, ['fr', 'ar', 'en'], true)
+            ? $customerLocale
             : 'fr';
         $this->locale($locale);
 
