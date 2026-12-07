@@ -82,7 +82,7 @@ final class UserManagementControllerTest extends TestCase
 
         $this->actingAs($root)
             ->post(route('root.backoffice.users.store'), $payload)
-            ->assertSessionHas('error');
+            ->assertSessionHasErrors('role_slug');
 
         $this->assertDatabaseMissing('users', ['email' => $payload['email']]);
         $this->assertDatabaseMissing('delivery_carriers', ['contact_email' => $payload['email']]);
