@@ -249,3 +249,8 @@ Le 25 novembre 2026, l'utilisateur a déclaré verts localement les tests SalesC
 ## Rectification des constats Customer — 2 décembre 2026
 
 Les constats de la section 10.4 sur la sélection de l'adresse principale après ajout au checkout et sur le formulaire profil imposant une adresse sont historiques. Ils ont été corrigés : l'adresse nouvellement créée est sélectionnée pour le checkout sans modifier l'adresse principale du carnet, et les données personnelles sont découplées du formulaire d'adresse. Les tests ciblés associés doivent être rejoués localement. Les autres constats de cet audit restent à traiter uniquement s'ils ne sont pas explicitement clos dans le registre courant. Voir docs/IMPLEMENTATION_STATUS_2026-12-02.md et CUSTOMER_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Addendum de synchronisation — 7 décembre 2026
+
+Ce rapport dépendant reste ciblé sur les contrats et interactions Sales. La cartographie complète des modèles, méthodes, stockage et parcours est désormais dans docs/domains/marketplace/SALES_V1_IMPLEMENTATION_AUDIT.md. La référence des règles fonctionnelles est SALES_V1_SPECIFICATION.md ; le cycle de commande et la réservation sont documentés dans ORDERS_V1_IMPLEMENTATION_AUDIT.md et INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Éviter de dupliquer leurs règles de propriété et de cycle de vie ici.
