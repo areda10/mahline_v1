@@ -94,32 +94,8 @@ final class DeliveryRootCodEventTest extends TestCase
             ->once()
             ->with((string) $suborder->getKey(), $root, 'Confirmation transporteur vérifiée.');
 
-        $details = new DeliveryOrderDetails(
-            cooperativeOrderId: (string) $suborder->getKey(),
-            cooperativeOrderReference: (string) $suborder->reference,
-            orderReference: (string) $order->reference,
-            customerName: 'Client test',
-            customerTelephone: null,
-            cooperativeName: (string) $cooperative->name,
-            address: [],
-            items: [],
-            itemsSubtotal: '60.00',
-            deliveryFee: '0.00',
-            grandTotal: '60.00',
-            orderId: (string) $order->getKey(),
-            customerId: (string) $customer->getKey(),
-            cooperativeId: (string) $cooperative->getKey(),
-            cooperativeOrderCount: 1,
-        );
-        $detailsReader = \\Mockery::mock(OrderDeliveryDetailsReader::class);
-        $detailsReader->shouldReceive('forSuborders')
-            ->once()
-            ->with([(string) $suborder->getKey()])
-            ->andReturn([(string) $suborder->getKey() => $details]);
-
         $this->app->instance(InventoryReservationManager::class, $inventory);
         $this->app->instance(OrderDeliveryStatusUpdater::class, $statusUpdater);
-        $this->app->instance(OrderDeliveryDetailsReader::class, $detailsReader);
 
         $this->actingAs($root)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
@@ -137,7 +113,7 @@ final class DeliveryRootCodEventTest extends TestCase
             'event_type' => 'delivered',
             'actor_user_id' => (string) $root->getKey(),
         ]);
-        Event::assertDispatched(DeliveryCodCollected::class);
+        Event::assertDispatchedTimes(DeliveryCodCollected::class, 1);
     }
 
     public function test_root_delivery_confirmation_publishes_cod_event_after_commit(): void
