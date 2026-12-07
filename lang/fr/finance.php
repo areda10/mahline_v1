@@ -64,4 +64,11 @@ return [
     'total' => 'Total',
     'no_invoice_items' => 'Aucun article n’est enregistré sur cette facture.',
     'pieces' => 'pièces',
+    'invoice_email_subject' => 'Votre facture :number — MAHLINE',
+    'invoice_email_greeting' => 'Bonjour :name,',
+    'invoice_email_body' => 'Votre facture :number relative à la commande :order est disponible en pièce jointe au format PDF.',
+    'invoice_email_amount' => 'Montant : :amount',
+    'invoice_email_access' => 'Vous pouvez également retrouver vos factures dans votre espace client MAHLINE.',
+    'invoice_email_thanks' => 'Merci pour votre confiance,',
+    'invoice_email_signature' => 'L’équipe MAHLINE',
 ];
