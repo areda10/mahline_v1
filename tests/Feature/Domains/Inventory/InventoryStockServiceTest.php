@@ -12,6 +12,7 @@ use App\Domains\Inventory\Contracts\InventoryStockManager;
 use App\Domains\Inventory\DTOs\InventoryCheckoutLineData;
 use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
+use App\Domains\Inventory\Models\InventoryIdempotencyRecord;
 use App\Domains\Inventory\Models\InventoryMovement;
 use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Inventory\Services\Reservations\InventoryCheckoutAvailabilityService;
@@ -591,6 +592,84 @@ final class InventoryStockServiceTest extends TestCase
         $this->assertSame('5.000', $stock->fresh()->quantity_on_hand);
         $this->assertSame('kg', $stock->fresh()->unit_code);
         $this->assertSame(0, InventoryMovement::query()->where('stock_id', $stock->getKey())->count());
+    }
+
+    public function test_receipt_idempotency_replay_does_not_duplicate_stock_and_rejects_key_reuse_with_new_payload(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unit->getKey(),
+        ]);
+        $manager = app(InventoryStockManager::class);
+        $cooperativeId = (string) $cooperative->getKey();
+        $productId = (string) $product->getKey();
+        $actorId = (string) $admin->getKey();
+        $stockId = $manager->initialize(
+            $cooperativeId,
+            InventoryStockableType::PRODUCT,
+            $productId,
+            'u',
+            '5',
+            'Initialisation.',
+            $actorId,
+            'receipt-idempotency-init',
+        );
+
+        $firstResult = $manager->receive(
+            $cooperativeId,
+            InventoryStockableType::PRODUCT,
+            $productId,
+            '3',
+            'Réception fournisseur.',
+            $actorId,
+            'receipt-idempotency-key',
+            'purchase_receipt',
+        );
+        $replayResult = $manager->receive(
+            $cooperativeId,
+            InventoryStockableType::PRODUCT,
+            $productId,
+            '3',
+            'Réception fournisseur.',
+            $actorId,
+            'receipt-idempotency-key',
+            'purchase_receipt',
+        );
+
+        $this->assertSame($stockId, $firstResult);
+        $this->assertSame($firstResult, $replayResult);
+        $this->assertSame('8.000', InventoryStock::query()->findOrFail($stockId)->quantity_on_hand);
+        $this->assertSame(2, InventoryMovement::query()->where('stock_id', $stockId)->count());
+        $this->assertSame(1, InventoryIdempotencyRecord::query()
+            ->where('subject_type', 'inventory_stock')
+            ->where('subject_id', $stockId)
+            ->where('operation', 'receive')
+            ->where('idempotency_key', 'receipt-idempotency-key')
+            ->count());
+
+        try {
+            $manager->receive(
+                $cooperativeId,
+                InventoryStockableType::PRODUCT,
+                $productId,
+                '4',
+                'Réception différente avec la même clé.',
+                $actorId,
+                'receipt-idempotency-key',
+                'purchase_receipt',
+            );
+            $this->fail('Une clé d’idempotence ne peut pas être réutilisée avec une autre demande.');
+        } catch (InventoryReservationConflict) {
+            $this->assertSame('8.000', InventoryStock::query()->findOrFail($stockId)->quantity_on_hand);
+            $this->assertSame(2, InventoryMovement::query()->where('stock_id', $stockId)->count());
+        }
     }
 
     private function userWithRole(string $roleSlug, array $attributes = []): User
