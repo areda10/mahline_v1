@@ -179,7 +179,7 @@ final class UserPolicy extends BasePolicy
     {
         $isRoot = $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT);
 
-        if (! $this->hasPermission($actor, 'users.invite')
+        if (! $this->hasPermission($actor, 'users.password_reset')
             || $target->trashed()
             || $target->email_verified_at !== null
             || ! $this->isInternalManagedTarget($target)
