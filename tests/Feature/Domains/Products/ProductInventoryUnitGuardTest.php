@@ -41,10 +41,11 @@ final class ProductInventoryUnitGuardTest extends TestCase
         app(ProductService::class)->update(
             $product,
             (string) $cooperative->getKey(),
-            ['unit_id' => (string) $unitG->getKey(), 'reference_value' => '1'],
+            ['unit_id' => (string) $unitG->getKey()],
         );
 
         $this->assertSame((string) $unitG->getKey(), (string) $product->fresh()->unit_id);
+        $this->assertSame('1.000', $product->fresh()->reference_value);
         $this->assertSame('200.000', $stock->fresh()->quantity_on_hand);
         $this->assertSame('u', $stock->fresh()->unit_code);
     }
@@ -73,10 +74,10 @@ final class ProductInventoryUnitGuardTest extends TestCase
 
         app(ProductVariantService::class)->update($variant, [
             'unit_id' => (string) $unitG->getKey(),
-            'reference_value' => '1',
         ]);
 
         $this->assertSame((string) $unitG->getKey(), (string) $variant->fresh()->unit_id);
+        $this->assertSame('1.000', $variant->fresh()->reference_value);
         $this->assertSame('75.000', $stock->fresh()->quantity_on_hand);
         $this->assertSame('u', $stock->fresh()->unit_code);
     }
