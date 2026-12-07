@@ -945,3 +945,18 @@ Le dernier arbre Git contient 1 677 entrées et 170 fichiers Markdown. Les nombr
 ### Arbitrage sécurité Identity — 7 décembre 2026
 
 Le nettoyage du middleware des routes users a été suspendu après découverte d'une contradiction entre config/authorization.php + UserManagementService/tests Framework (lecture/édition limitée pour cooperative_admin) et UserPolicy/tests Feature (aucun accès à l'annuaire/fiches). La règle création/invitation reste interdite pour cooperative_admin. Aucun changement de permission ou de route maintenu avant arbitrage.
+
+
+### Lot 20 — Core / Shared / Application — 7 décembre 2026
+
+| Zone | État / action |
+|---|---|
+| Core | 28 PHP ; Foundation, macros DB, helpers ; BaseModel guarded=[] et BaseRequest authorize()=true documentés |
+| Shared | 9 contrats + 2 DTO ; ports transversaux minces et owners listés |
+| Providers | CoreServiceProvider vide et DomainServiceProvider non enregistré/schéma discovery incorrect supprimés ; providers métier explicites conservés |
+| Database | appels commentés redondants retirés de DatabaseMacroServiceProvider ; BlueprintMacros seul point d'entrée |
+| Routes | web/API centralisées ; pas d'API métier générale ; Policies restent autorité d'accès |
+| Scheduler | Identity, Media, Inventory, Orders planifiés ; Sales/Finance/Delivery ont des trous opérationnels documentés |
+| Candidats | BaseAuthenticatable, Core PasswordService, BaseEnum, SchemaHelper, vue dashboard legacy : scan références avant retrait |
+
+Aucune migration ni donnée métier supprimée. Le scheduler VPS, les commandes, les queues et les candidats de code restent à valider.
