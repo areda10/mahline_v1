@@ -3,7 +3,7 @@
 - Branche : `feature/Marketplace`
 - Dernier commit de code avant les mises à jour documentaires finales : `03669cb3ebb4029210bb0731a37ae80cc8f77302`
 - Date : 7 décembre 2026
-- Arbre Git : **1 677 entrées**, **170 fichiers Markdown**
+- Arbre Git : **1 675 entrées**, **172 fichiers Markdown**
 - Portée : inventaire des fichiers PHP et tests dédiés par domaine. Les rapports propriétaires contiennent les détails ; ce document est l'index unique des statuts.
 
 ## 1. Inventaire consolidé
@@ -112,7 +112,7 @@ Notifications est un centre transversal sans provider ni dispatcher universel. D
 
 ## Rectification des comptes — snapshot courant 7 décembre 2026
 
-L'arbre récursif contient 1 677 entrées et 170 fichiers Markdown. Orders contient 56 fichiers PHP (dont OrderAvailabilityController et OrderAvailabilityQueryService), 6 migrations de domaine et 8 tests Feature. Inventory contient 78 fichiers PHP, 8 migrations et 15 fichiers de tests. Identity : 123 fichiers PHP et 75 tests. Ces comptes sont des fichiers présents, pas un résultat d'exécution des tests.
+L'arbre récursif contient 1 675 entrées et 172 fichiers Markdown. Orders contient 56 fichiers PHP (dont OrderAvailabilityController et OrderAvailabilityQueryService), 6 migrations de domaine et 8 tests Feature. Inventory contient 78 fichiers PHP, 8 migrations et 15 fichiers de tests. Identity : 123 fichiers PHP et 75 tests. Ces comptes sont des fichiers présents, pas un résultat d'exécution des tests.
 
 
 ## Addendum nettoyage Finance — 7 décembre 2026
@@ -138,3 +138,8 @@ Le statut runtime dépend de l'environnement : mail log par défaut, queue datab
 ## Addendum site public — 7 décembre 2026
 
 Le site public et le storefront disposent désormais d'un rapport dédié `docs/audits/PUBLIC_STOREFRONT_V1_IMPLEMENTATION_AUDIT_2026-12-07.md`. Contact throttle 3/10 min + honeypot, locales FR/AR/EN, SEO canonical/hreflang et visibilité storefront sont implémentés ; CMS, CRM, reviews, favorites, coupons et analytics ne sont pas livrés.
+
+
+## Snapshot final de cette passe — 7 décembre 2026
+
+Arbre Git : 1 675 entrées, 172 fichiers Markdown. Domaines PHP/tests : Identity 123/75, Cooperatives 18/13, Localization 16/10, Catalog 8/10, Categories 6/10, Products 16/27, Media 25/12, Inventory 78/15, Sales 15/5, Orders 56/8, Delivery 17/4, Finance 21/2, Audit 11/2, Notifications 1/2, Dashboard 2/1, Statistics 0/0. Comptages de fichiers, pas nombre de tests exécutés.
