@@ -13,8 +13,6 @@ use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderSafetyHold;
 use App\Domains\Orders\Events\CooperativeOrderCancelled;
-use App\Domains\Orders\Models\OrderItem;
-use App\Domains\Orders\Enums\OrderItemStatus;
 use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use App\Domains\Orders\Models\OrderStatusHistory;
 use App\Shared\Contracts\ActorContextProvider;
@@ -35,6 +33,7 @@ final class OrderSafetyHoldService extends BaseService implements OrderSafetyHol
         private readonly SuperAdminCooperativeAssignmentReader $assignments,
         private readonly OrderStatusAggregationService $statusAggregation,
         private readonly OrderItemCancellationService $orderItems,
+        private readonly OrderTotalsAggregationService $orderTotals,
     ) {}
 
     public function assertSecurityReportCanReopen(?string $cooperativeOrderId): void
@@ -232,12 +231,14 @@ final class OrderSafetyHoldService extends BaseService implements OrderSafetyHol
                     'occurred_at' => now(),
                 ]);
 
-                $order = Order::query()->whereKey($cooperativeOrder->order_id)->firstOrFail();
-                $this->statusAggregation->refresh(
+                $order = Order::query()->whereKey($cooperativeOrder->order_id)->lockForUpdate()->firstOrFail();
+                $order = $this->orderTotals->refresh((string) $order->getKey(), $actor->id);
+                $order = $this->statusAggregation->refresh(
                     $order,
                     null,
                     'Agrégation après annulation de sécurité d’une sous-commande.',
                 );
+                $order->loadMissing('customer');
 
                 $customer = $order->customer;
                 DB::afterCommit(static function () use ($cooperativeOrder, $actor, $reason, $customer, $order): void {
