@@ -366,7 +366,7 @@ Pour l'état exact du code, les liaisons inter-domaines et les limites de valida
 
 Le rapport d'implémentation `INVENTORY_V1_IMPLEMENTATION_AUDIT.md` est la source technique actuelle pour les services, routes, migrations, tests et dépendances. Les sections historiques 7/8 restent un état de cadrage initial et ne décrivent pas l'état du code actuel.
 
-Contrôle d'accès : le rôle `user` consulte le statut de disponibilité dans son périmètre, sans quantité disponible ni seuil. Cette restriction s'applique aux vues HTML et aux endpoints JSON index/show du stock. Les managers autorisés conservent les données détaillées de gestion.
+Contrôle d'accès : le rôle `user` consulte les quantités réellement disponibles (`available_quantity`, `available_pieces`) dans le périmètre de sa coopérative, en HTML et via les endpoints JSON index/show. Les seuils de gestion (`low_stock_threshold`) restent réservés aux rôles autorisés à les gérer. Les quantités internes ne sont pas exposées dans le catalogue public.
 
 Le flux réel confirmé est : pré-évaluation checkout sans réservation ; réservation atomique à la confirmation coopérative ; consommation lors du passage de la mission Delivery vers picking ; libération/expiration ou retour de sécurité selon les workflows autorisés. Les descriptions de permissions ont été alignées sur ces étapes.
 
