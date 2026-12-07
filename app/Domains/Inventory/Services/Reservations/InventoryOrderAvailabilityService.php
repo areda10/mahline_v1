@@ -116,7 +116,7 @@ final class InventoryOrderAvailabilityService extends BaseService implements Inv
                 quantity: $line['quantity'],
                 unitCode: $line['unit_code'],
                 available: ($availabilityByStock[$line['stock_key']] ?? false)
-                    && in_array($stocks->get($line['stock_key'])?->unit_code, ['u', $line['unit_code']], true),
+                    && (string) $stocks->get($line['stock_key'])?->unit_code === 'u',
             ),
             $lines,
         );
