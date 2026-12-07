@@ -747,6 +747,75 @@ final class InventoryStockServiceTest extends TestCase
         }
     }
 
+    public function test_stock_mutations_are_rejected_outside_the_actor_cooperative_scope(): void
+    {
+        $ownerCooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $ownerCooperative->getKey(),
+        ]);
+        $product = Product::factory()->forCooperative($otherCooperative)->create([
+            'unit_id' => ProductUnit::query()->where('code', 'kg')->value('id'),
+        ]);
+        $stock = InventoryStock::query()->create([
+            'cooperative_id' => (string) $otherCooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) $product->getKey(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '6.000',
+        ]);
+
+        try {
+            app(InventoryStockManager::class)->receive(
+                (string) $otherCooperative->getKey(),
+                InventoryStockableType::PRODUCT,
+                (string) $product->getKey(),
+                '2',
+                'Tentative hors périmètre.',
+                (string) $admin->getKey(),
+                'cross-cooperative-stock-receipt',
+            );
+            $this->fail('Un administrateur coopératif ne doit pas modifier le stock d’une autre coopérative.');
+        } catch (AuthorizationException) {
+            $this->assertSame('6.000', $stock->fresh()->quantity_on_hand);
+            $this->assertSame(0, InventoryMovement::query()->where('stock_id', $stock->getKey())->count());
+        }
+    }
+
+    public function test_stock_mutations_require_the_specific_inventory_permission(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $user = $this->userWithRole('user', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => ProductUnit::query()->where('code', 'kg')->value('id'),
+        ]);
+        $stock = InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) $product->getKey(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '6.000',
+        ]);
+
+        try {
+            app(InventoryStockManager::class)->receive(
+                (string) $cooperative->getKey(),
+                InventoryStockableType::PRODUCT,
+                (string) $product->getKey(),
+                '2',
+                'Tentative sans permission.',
+                (string) $user->getKey(),
+                'missing-inventory-permission-receipt',
+            );
+            $this->fail('Un utilisateur sans permission de réception ne doit pas modifier le stock.');
+        } catch (AuthorizationException) {
+            $this->assertSame('6.000', $stock->fresh()->quantity_on_hand);
+            $this->assertSame(0, InventoryMovement::query()->where('stock_id', $stock->getKey())->count());
+        }
+    }
+
     private function userWithRole(string $roleSlug, array $attributes = []): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
