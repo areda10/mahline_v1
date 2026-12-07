@@ -9,7 +9,6 @@ use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Enums\OrderItemStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
-use App\Domains\Orders\Models\OrderItem;
 use App\Domains\Orders\Models\OrderStatusHistory;
 use App\Domains\Orders\Notifications\CooperativeOrderWorkflowNotification;
 use App\Domains\Orders\Notifications\CustomerOrderCancelledNotification;
@@ -20,6 +19,7 @@ final class CustomerOrderCancellationService
 {
     public function __construct(
         private readonly OrderStatusAggregationService $statusAggregation,
+        private readonly OrderItemCancellationService $orderItems,
     ) {}
 
     public function cancel(CooperativeOrder $cooperativeOrder, User $customer, string $reason): CooperativeOrder
@@ -59,16 +59,7 @@ final class CustomerOrderCancellationService
             $locked->status = CooperativeOrderStatus::CANCELLED;
             $locked->forceFill(['updated_by' => (string) $customer->getKey()])->save();
 
-            OrderItem::query()
-                ->where('cooperative_order_id', (string) $locked->getKey())
-                ->where('status', OrderItemStatus::ACTIVE->value)
-                ->update([
-                    'status' => OrderItemStatus::CANCELLED->value,
-                    'cancelled_at' => now(),
-                    'cancellation_reason' => $reason,
-                    'updated_at' => now(),
-                    'updated_by' => (string) $customer->getKey(),
-                ]);
+            $this->orderItems->cancelActiveItems($locked, (string) $customer->getKey(), $reason);
 
             OrderStatusHistory::query()->create([
                 'subject_type' => 'cooperative_order',
