@@ -20,6 +20,7 @@ use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Mockery;
 use Tests\TestCase;
 
@@ -85,7 +86,7 @@ final class OrderSafetyHoldServiceTest extends TestCase
             'cooperative_order_id' => (string) $preparingSuborder->getKey(),
             'cooperative_id' => (string) $preparingCooperative->getKey(),
             'source_type' => 'inventory_quarantine_authorization',
-            'source_id' => (string) str()->ulid(),
+            'source_id' => (string) Str::ulid(),
             'reason' => 'Autorisation de quarantaine révoquée',
             'status' => 'active',
             'raised_at' => now(),
