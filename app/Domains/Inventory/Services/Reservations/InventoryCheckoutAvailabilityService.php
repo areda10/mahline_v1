@@ -101,11 +101,9 @@ final class InventoryCheckoutAvailabilityService extends BaseService implements 
                 $stock = $stocks->get($stockKey);
                 $available = 0;
 
-                $unitCodes = array_values(array_unique(array_column($stockLines, 'unit_code')));
                 if ($stock instanceof InventoryStock
-                    && $stock->active_count_session_id === null
-                    && count($unitCodes) === 1
-                    && ($stock->unit_code === 'u' || $stock->unit_code === $unitCodes[0])) {
+                    && (string) $stock->unit_code === 'u'
+                    && $stock->active_count_session_id === null) {
                     $normalAvailable = $this->milli($stock->quantity_on_hand)
                         - $this->milli($stock->quantity_quarantined)
                         - $this->milli($stock->quantity_reserved_normal);
