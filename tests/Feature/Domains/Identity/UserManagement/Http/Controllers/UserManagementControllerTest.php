@@ -1594,13 +1594,21 @@ final class UserManagementControllerTest extends TestCase
 
     private function ensureRole(string $slug): Role
     {
-        return Role::query()->firstOrCreate(
+        $role = Role::query()->firstOrCreate(
             ['slug' => $slug],
             [
                 'name' => str($slug)->replace('_', ' ')->title()->toString(),
                 'is_active' => true,
             ],
         );
+
+        // The policy checks active operational roles; make the fixture explicit
+        // even when a seeded role already exists in the test database.
+        if (! $role->is_active) {
+            $role->forceFill(['is_active' => true])->save();
+        }
+
+        return $role;
     }
 
     /** @param array<string, mixed> $attributes */
