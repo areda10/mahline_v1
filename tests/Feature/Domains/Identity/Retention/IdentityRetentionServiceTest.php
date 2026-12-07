@@ -94,6 +94,21 @@ final class IdentityRetentionServiceTest extends TestCase
         self::assertDatabaseHas('known_devices', ['id' => $referencedDeviceId]);
     }
 
+
+    public function test_identity_retention_command_is_scheduled_daily_without_overlapping(): void
+    {
+        $event = collect(app(Schedule::class)->events())->first(
+            static fn ($scheduled): bool => str_contains(
+                (string) $scheduled->command,
+                'identity:retention:prune',
+            ),
+        );
+
+        self::assertNotNull($event);
+        self::assertSame('0 1 * * *', $event->expression);
+        self::assertTrue($event->withoutOverlapping);
+    }
+
     private function resetToken(string $userId, $date): array
     {
         return [
