@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Domains\Orders\Http\Controllers;
 
 use App\Domains\Cooperatives\Models\Cooperative;
-use App\Domains\Delivery\Events\DeliveryCodCollected;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Services\DeliveryMissionService;
 use App\Domains\Identity\Users\Models\User;
-use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
@@ -19,7 +17,6 @@ use App\Domains\Orders\Services\RootOrderStatusOverrideService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -273,24 +270,6 @@ final class CooperativeOrderController
             $delivered = app(DeliveryMissionService::class)->markDeliveredByRoot(
                 $mission, $request->user(), (string) $data['collected_amount'], $data['reason'],
             );
-            $details = app(OrderDeliveryDetailsReader::class)
-                ->forSuborders([(string) $delivered->cooperative_order_id])[(string) $delivered->cooperative_order_id] ?? abort(404);
-
-            Event::dispatch(new DeliveryCodCollected([
-                'order_id' => $details->orderId,
-                'cooperative_order_id' => $details->cooperativeOrderId,
-                'cooperative_id' => $details->cooperativeId,
-                'customer_id' => $details->customerId,
-                'order_reference' => $details->orderReference,
-                'cooperative_order_reference' => $details->cooperativeOrderReference,
-                'expected_amount' => (string) $delivered->cod_expected_amount,
-                'collected_amount' => (string) $delivered->cod_collected_amount,
-                'expected_suborder_count' => $details->cooperativeOrderCount,
-                'items_subtotal' => $details->itemsSubtotal,
-                'delivery_fee' => $details->deliveryFee,
-                'grand_total' => $details->grandTotal,
-                'items' => $details->items,
-            ]));
 
             return back()->with('success', 'Livraison confirmée après vérification auprès du transporteur ; encaissement COD transmis à Finance.');
         }
