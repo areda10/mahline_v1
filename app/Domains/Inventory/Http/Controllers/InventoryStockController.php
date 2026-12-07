@@ -32,7 +32,7 @@ final class InventoryStockController
             'stockable_type' => ['required', 'in:product,variant'],
             'stockable_id' => ['required', 'ulid'],
             'unit_code' => ['required', 'in:kg,g,l,ml,u'],
-            'quantity' => ['required', 'string', 'regex:/^[1-9]\d{0,11}$/'],
+            'quantity' => ['required', 'string', 'regex:/^\d{1,12}$/'],
             'reason' => ['required', 'string', 'max:500'],
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
