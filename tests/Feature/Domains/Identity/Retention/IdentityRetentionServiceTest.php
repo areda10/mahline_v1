@@ -6,7 +6,7 @@ namespace Tests\Feature\Domains\Identity\Retention;
 
 use App\Domains\Audit\Contracts\AuditWriter;
 use App\Domains\Identity\Retention\Services\IdentityRetentionService;
-use App\Domains\Users\Models\User;
+use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
