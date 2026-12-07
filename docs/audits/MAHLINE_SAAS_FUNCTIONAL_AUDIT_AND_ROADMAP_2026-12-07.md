@@ -560,7 +560,7 @@ Les tableaux de bord actuels sont des vues de synthèse par rôle, calculées da
 
 ## Addendum de synchronisation du dépôt — 7 décembre 2026
 
-Le snapshot de code audité après le lot Inventory/Products est 89666ac669a319c7d5026981f436bc1917438c02. Les commits suivants ont consolidé la documentation uniquement. L'arbre Git courant compte 1 671 entrées et 170 fichiers Markdown (contre 150 dans le relevé initial du rapport). Les audits d'implémentation par domaine sont indexés dans docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md. Les correctifs Products (verrou unit_id), Media (visibilité publique alignée storefront) et Identity (profil super_admin et reset Root sécurisé) sont postérieurs à la suite complète rapportée verte ; tests ciblés et Pint restent à exécuter localement.
+Le snapshot de code audité après le lot Inventory/Products est 89666ac669a319c7d5026981f436bc1917438c02. Les commits suivants ont consolidé la documentation uniquement. L'arbre Git courant compte 1 671 entrées et 170 fichiers Markdown (contre 150 dans le relevé initial du rapport). Les audits d'implémentation par domaine sont indexés dans docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md. Les correctifs postérieurs à la suite complète rapportée verte couvrent Products (verrou unit_id), Inventory (disponibilité entière centralisée dans InventoryStock::availablePieces et tableaux Root/back-office), Media (visibilité publique alignée storefront) et Identity (profil super_admin et reset Root sécurisé). Les tests ciblés de ces changements et Pint restent à exécuter localement.
 
 
 ## Index des audits d'implémentation par domaine — 7 décembre 2026
