@@ -277,4 +277,17 @@ Les relations Eloquent et clés étrangères Identity/Localization/Cooperatives/
 
 ### Statut du lot Identity
 
-La première passe de concordance et le correctif du self-service sont publiés. L'audit exhaustif des 123 fichiers PHP Identity, des migrations, routes, listeners, Form Requests, notifications et références entrantes n'est pas terminé. Les tests du correctif doivent être exécutés par l'utilisateur dans Laragon. Prochain domaine : Cooperatives, en gardant Identity comme consommateur de ses contrats publics.
+La première passe de concordance et le correctif du self-service sont publiés. L'audit exhaustif des 123 fichiers PHP Identity, des migrations, routes, listeners, Form Requests, notifications et références entrantes n'est pas terminé. Les tests du correctif doivent être exécutés par l'utilisateur dans Laragon. Domaine suivant : Cooperatives. Première cartographie publiée ; revue exhaustive des contrôleurs, vues, routes, liaisons et cas limites à poursuivre.
+
+
+### Lot 2 — Cooperatives : première cartographie code et liaisons — 7 décembre 2026
+
+| Document | Action | Résultat |
+|---|---|---|
+| docs/domains/cooperatives/COOPERATIVES_V1_IMPLEMENTATION_AUDIT.md | Nouveau rapport créé à partir des modèles, Enum, Policy, services, providers, contrats, événements, migrations et tests présents | Référence d'implémentation initiale ; revue UI et liaisons aval à poursuivre |
+| docs/marketplace/COOPERATIVE_MARKETPLACE_PUBLICATION.md | Addendum reliant le workflow de publication au cycle de vie Cooperative | Clarification : active et publication Root sont deux conditions distinctes ; désactivation/suppression révoque la publication |
+| docs/architecture/DOMAIN_ROADMAP.md | Ligne Cooperative ajoutée | Socle CRUD, statuts, affectations, adresses et publication présent ; validations de parcours et paramètres à vérifier |
+
+Constats structurants : les migrations Cooperative sont dans database/migrations (et non dans app/Domains/Cooperatives), CooperativeSettings possède modèle/table/factory, les adresses appartiennent à Localization, les affectations super_admin appartiennent à Identity, les médias appartiennent à Media, et la publication marketplace est Root-only. Aucune migration ni donnée n'a été supprimée.
+
+Le dossier Cooperative contient 18 fichiers PHP de domaine et 36 fichiers de tests dont le nom/chemin mentionne Cooperative dans l'arbre courant. La revue complète de chaque route/vue/test et des flux Products/Sales/Orders/Delivery reste nécessaire avant de clôturer le domaine.
