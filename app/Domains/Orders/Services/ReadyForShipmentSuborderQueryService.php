@@ -14,6 +14,7 @@ final class ReadyForShipmentSuborderQueryService implements ReadyForShipmentSubo
     {
         return CooperativeOrder::query()
             ->where('status', CooperativeOrderStatus::READY_FOR_SHIPMENT)
+            ->whereDoesntHave('safetyHolds', static fn ($holds) => $holds->where('status', 'active'))
             ->orderBy('id')
             ->lazyById(100)
             ->map(static fn (CooperativeOrder $suborder): array => [
