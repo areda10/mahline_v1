@@ -198,7 +198,7 @@ Correctif : `InventoryStockQueryService` conserve les mêmes calculs de statut e
 
 ### Pièces jointes des signalements de sécurité
 
-`InventorySecurityReport` implémente concrètement `PrivateMediaAttachmentOwner`. Le reporter peut uploader une pièce jointe `incident_attachment` pendant l'état technique draft ; le service passe le rapport à open dans la même transaction. La politique Media autorise actuellement la lecture de ces pièces uniquement au Root. Le reporter peut consulter son signalement, mais pas télécharger ses pièces jointes ; les managers de la coopérative consultent les métadonnées du rapport, sans accès aux fichiers. Cette restriction est confirmée par un test MediaPolicy dédié et doit être traitée comme une décision de confidentialité, pas comme un accès reporter livré.
+`InventorySecurityReport` implémente concrètement `PrivateMediaAttachmentOwner`. Le reporter peut uploader une pièce jointe `incident_attachment` pendant l'état technique draft ; MediaPolicy exige que l'identifiant du reporter et la coopérative courante correspondent au propriétaire. Le service passe le rapport à open dans la même transaction. La politique Media autorise actuellement la lecture de ces pièces uniquement au Root. Le reporter peut consulter son signalement, mais pas télécharger ses pièces jointes ; les managers de la coopérative consultent les métadonnées du rapport, sans accès aux fichiers. Cette restriction est confirmée par un test MediaPolicy dédié et doit être traitée comme une décision de confidentialité, pas comme un accès reporter livré.
 
 
 ### Matrice de tests — lacunes restantes après cette passe
