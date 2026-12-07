@@ -154,3 +154,8 @@ La fonctionnalité doit être validée localement avec les tests Media, Products
 ## Synchronisation du périmètre — 2 décembre 2026
 
 Le statut d'ouverture « EN COURS » reste valable pour la clôture globale du domaine, mais ne signifie pas que toutes les fonctions Media V1 sont absentes. Les parcours d'images produits (galerie, image principale, accès brouillon privé), logos/couvertures et photos de profil Customer sont intégrés. Le périmètre vidéo doit être suivi séparément à partir de MEDIA_VIDEO_IMPLEMENTATION_STATUS.md : ne pas annoncer la chaîne complète de transcodage/diffusion comme livrée sans audit du code, tests FFmpeg et recette VPS. Antivirus/quarantaine antivirus restent différés V2. Les validations PHP/GD/WebP, suite complète et Pint restent à exécuter localement.
+
+
+## Synchronisation de validation — 7 décembre 2026
+
+La suite complète `php artisan test` est rapportée verte par l'utilisateur sur Laragon. Les vagues 1 à 3 précédemment déclarées vertes restent un résultat communiqué par l'utilisateur, et non une exécution indépendante dans cet audit. La conformité Media V1 n'est pas déclarée complète : restent à vérifier les flux de stockage privé sur le VPS, les en-têtes cache, les permissions par propriétaire, la purge/rétention, les échecs de stockage, la sécurité des fichiers, les limites réelles d'upload et la recette navigateur sur les différents rôles.
