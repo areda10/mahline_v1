@@ -91,3 +91,8 @@ Les résultats de tests ci-dessus sont rapportés par l'utilisateur depuis son e
 ## Rectification — validation des valeurs de référence — 7 décembre 2026
 
 Toutes les valeurs de référence sont des entiers strictement positifs pour kg, g, L, ml et u. Les décimales sont rejetées pour g et ml. Cette règle est confirmée par ProductReferenceValue::normalize() ; le type SQL DECIMAL est conservé pour compatibilité uniquement.
+
+
+## Lot d'audit d'implémentation — 7 décembre 2026
+
+Rapport ajouté : docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Il cartographie les 78 fichiers PHP Inventory, les 8 migrations, les contrats et 17 fichiers de tests. Il confirme l'unité canonique u, l'initialisation unique, les réceptions/ajustements séparés, les réservations à la confirmation coopérative, la consommation à la livraison, la quarantaine, les comptages, les seuils, les rapports de sécurité, l'outbox et les contrats inter-domaines. Les tests de concurrence PCNTL/MySQL, le double test d'initialisation, les migrations MySQL vierges/rollback et la QA navigateur restent à confirmer.
