@@ -39,7 +39,7 @@ final class InventoryStockServiceTest extends TestCase
         $this->seed([RoleSeeder::class, PermissionSeeder::class, RolePermissionSeeder::class]);
     }
 
-    public function test_stock_initialization_rejects_zero_quantity(): void
+    public function test_stock_initialization_accepts_zero_then_first_positive_receipt(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
         $admin = $this->userWithRole('cooperative_admin', [
@@ -54,39 +54,35 @@ final class InventoryStockServiceTest extends TestCase
             'price' => '10.00',
             'currency' => 'MAD',
         ]);
+        $manager = app(InventoryStockManager::class);
 
-        try {
-            app(InventoryStockManager::class)->initialize(
-                (string) $cooperative->getKey(),
-                InventoryStockableType::PRODUCT,
-                (string) $product->getKey(),
-                'u',
-                '0.000',
-                'Une initialisation doit commencer avec un stock positif.',
-                (string) $admin->getKey(),
-                'stock-init-zero-rejected-001',
-            );
-            $this->fail('Une initialisation à zéro doit être refusée.');
-        } catch (\InvalidArgumentException) {
-            $this->assertDatabaseMissing('inventory_stocks', [
-                'cooperative_id' => (string) $cooperative->getKey(),
-                'stockable_id' => (string) $product->getKey(),
-            ]);
-        }
-
-        $stockId = app(InventoryStockManager::class)->initialize(
+        $stockId = $manager->initialize(
             (string) $cooperative->getKey(),
             InventoryStockableType::PRODUCT,
             (string) $product->getKey(),
             'u',
-            '4.000',
-            'Stock initial positif.',
+            '0.000',
+            'Création du suivi avant la première réception.',
             (string) $admin->getKey(),
-            'stock-init-positive-001',
+            'stock-init-zero-allowed-001',
+        );
+
+        $this->assertSame('0.000', InventoryStock::query()->findOrFail($stockId)->quantity_on_hand);
+        $this->assertSame(1, InventoryMovement::query()->where('stock_id', $stockId)->count());
+
+        $manager->receive(
+            (string) $cooperative->getKey(),
+            InventoryStockableType::PRODUCT,
+            (string) $product->getKey(),
+            '4.000',
+            'Première réception de stock.',
+            (string) $admin->getKey(),
+            'stock-receive-first-positive-001',
+            'production_entry',
         );
 
         $this->assertSame('4.000', InventoryStock::query()->findOrFail($stockId)->quantity_on_hand);
-        $this->assertSame(1, InventoryMovement::query()->where('stock_id', $stockId)->count());
+        $this->assertSame(2, InventoryMovement::query()->where('stock_id', $stockId)->count());
     }
 
     public function test_new_stock_initialization_is_blocked_for_an_inactive_product(): void
