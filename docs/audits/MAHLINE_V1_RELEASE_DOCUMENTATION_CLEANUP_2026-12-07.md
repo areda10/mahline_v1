@@ -562,3 +562,12 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - OrderStatusAggregationService devient la source unique ; acteur nullable pour les mutations système, actor_role=system et actor_id null.
 - Nouveau test vérifiant SHIPPED + PREPARING → annulation sécurité du PREPARING → parent SHIPPED, réservation libérée et historique système.
 - Orders compte 6 fichiers de tests dédiés ; tests non exécutés localement.
+
+
+### Lot 7 — Localization / Address Book — 7 décembre 2026
+
+- Relecture des 16 fichiers PHP du domaine, des 13 tests couvrant Localization/Address, des migrations addresses/countries, du contrôleur Identity, des gateways Identity/Cooperatives, des consommateurs Sales/Orders et des contrats.
+- Correction du compte de tests erroné (19 → 13 couvrant Localization/Address ; 10 sous-arbre dédié Localization).
+- Confirmation des quotas (customer 5, autres User 1, coopérative 1), de la allowlist des champs, de l'ownership exclusif, de la restauration batch, des autorisations par rôle et du snapshot checkout.
+- Documentation de la migration MySQL irréversible et de la nécessité de tester les triggers/colonnes générées sur MySQL jetable.
+- Consolidation sans suppression : ADDRESS_BOOK_V1.md reste spécification fonctionnelle ; LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md devient référence technique ; audits 2026-12-04 restent historiques.
