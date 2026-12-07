@@ -1,6 +1,6 @@
 # MAHLINE V1 — Domaine Delivery
 
-- **Statut :** V1 en cours d’implémentation — devis checkout, compte transporteur global, missions par sous-commande, espace transporteur, picking/delivered, événements historisés et mise à jour du suivi Orders implémentés dans le code ; reçu COD global et rapprochement Finance restent à réaliser dans l’étape Finance.
+- **Statut :** workflow opérationnel V1 implémenté — devis checkout, transporteur global unique, missions par sous-commande, réconciliation, espace transporteur, picking/livraison, suivi Orders, consommation Inventory, événements COD vers Finance et bon de livraison PDF. Les rapprochements financiers avancés, preuves logistiques, retours/litiges et recette de bout en bout restent à certifier ou développer selon le périmètre.
 - **Spécification :** [DELIVERY_V1_SPECIFICATION.md](../../../docs/domains/marketplace/DELIVERY_V1_SPECIFICATION.md)
 - **Architecture :** ADR-009, ADR-011, ADR-012, ADR-017 et ADR-021.
 
