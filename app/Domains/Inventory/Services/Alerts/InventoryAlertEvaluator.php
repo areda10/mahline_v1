@@ -29,7 +29,7 @@ final class InventoryAlertEvaluator
         $this->syncEpisode(
             $stock,
             'low_stock',
-            $thresholdPieces !== null && $thresholdPieces > 0 && $availablePieces <= $thresholdPieces,
+            $availablePieces > 0 && $thresholdPieces !== null && $thresholdPieces > 0 && $availablePieces <= $thresholdPieces,
             $availablePieces,
             $thresholdPieces,
         );
