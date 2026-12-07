@@ -177,6 +177,7 @@ final class PasswordResetService extends BaseService
             $this->passwordHistory->archiveCurrentPassword($user);
 
             $user->password = $newPassword;
+            $user->must_change_password = false;
             $user->save();
 
             DB::table('password_reset_tokens')
