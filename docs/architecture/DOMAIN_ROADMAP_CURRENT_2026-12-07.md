@@ -93,3 +93,8 @@ Foundation : audit des 15 classes PHP sous app/Core/Foundation ; plusieurs class
 Cooperatives : 18 fichiers PHP et 13 fichiers de tests dédiés ; statut pending/active/suspended/inactive/archived ; création super_admin auto-affectée via CooperativeCreatedV1 synchrone dans la transaction ; toute transition hors active dépublie et révoque les sessions/tokens des cooperative_admin/user ; UserStatus reste inchangé ; restauration Root ne restaure pas les accès ni la publication. CooperativeSettings CRUD et test MySQL de triggers restent à confirmer.
 
 Le SHA de HEAD sera actualisé à la fin de cette passe documentaire. Le compte courant est de 169 fichiers Markdown et 1 667 entrées dans l'arbre Git.
+
+
+## Addendum Localization — 7 décembre 2026
+
+Le rapport Localization couvre 16 fichiers PHP et 10 fichiers de tests dédiés. Les quotas sont customer 5, comptes internes 1, coopérative 1. Le schéma impose un propriétaire unique User/Cooperative et l'intégrité MySQL repose sur triggers, colonnes générées et index uniques. Le pays MA est le seul pays actif fourni par le seeder et accepté par les services d'écriture V1. La migration corrective de triggers est irréversible ; recette MySQL réelle et QA des snapshots checkout restent ouvertes.
