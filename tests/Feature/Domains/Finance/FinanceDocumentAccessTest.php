@@ -199,7 +199,7 @@ final class FinanceDocumentAccessTest extends TestCase
         InvoiceLine::query()->create([
             'invoice_id' => $invoice->getKey(),
             'snapshot' => ['product' => ['product_name' => 'Produit de test']],
-            'quantity' => '2.000',
+            'quantity' => 2,
             'unit' => 'u',
             'unit_price' => '50.00',
             'line_total' => '100.00',
