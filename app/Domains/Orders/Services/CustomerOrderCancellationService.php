@@ -6,7 +6,6 @@ namespace App\Domains\Orders\Services;
 
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
-use App\Domains\Orders\Enums\OrderItemStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderStatusHistory;
@@ -20,6 +19,7 @@ final class CustomerOrderCancellationService
     public function __construct(
         private readonly OrderStatusAggregationService $statusAggregation,
         private readonly OrderItemCancellationService $orderItems,
+        private readonly OrderTotalsAggregationService $orderTotals,
     ) {}
 
     public function cancel(CooperativeOrder $cooperativeOrder, User $customer, string $reason): CooperativeOrder
@@ -73,22 +73,10 @@ final class CustomerOrderCancellationService
                 'occurred_at' => now(),
             ]);
 
-            $remaining = $order->cooperativeOrders()
-                ->whereNotIn('status', [
-                    CooperativeOrderStatus::CANCELLED->value,
-                    CooperativeOrderStatus::REFUSED->value,
-                    CooperativeOrderStatus::EXPIRED->value,
-                ])
-                ->get(['items_subtotal', 'delivery_fee']);
-
-            $itemsSubtotalCents = $remaining->sum(fn (CooperativeOrder $item): int => $this->moneyToCents((string) $item->items_subtotal));
-            $deliveryTotalCents = $remaining->sum(fn (CooperativeOrder $item): int => $this->moneyToCents((string) $item->delivery_fee));
-
-            $order->items_subtotal = $this->formatMoney($itemsSubtotalCents);
-            $order->delivery_total = $this->formatMoney($deliveryTotalCents);
-            $order->grand_total = $this->formatMoney($itemsSubtotalCents + $deliveryTotalCents);
-
-            $order->forceFill(['updated_by' => (string) $customer->getKey()])->save();
+            $order = $this->orderTotals->refresh(
+                (string) $order->getKey(),
+                (string) $customer->getKey(),
+            );
 
             $this->statusAggregation->refresh(
                 $order,
@@ -116,15 +104,4 @@ final class CustomerOrderCancellationService
         return $cancelledSuborder;
     }
 
-    private function moneyToCents(string $amount): int
-    {
-        [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '0');
-
-        return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0');
-    }
-
-    private function formatMoney(int $cents): string
-    {
-        return intdiv($cents, 100).'.'.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
-    }
 }
