@@ -244,7 +244,7 @@ Le verrouillage après initialisation porte uniquement sur `reference_value`, pa
 
 Le rapport canonique `INVENTORY_V1_IMPLEMENTATION_AUDIT.md` complète ce design avec l'inventaire courant des 78 fichiers PHP, 8 migrations, 15 fichiers de tests et les frontières d'intégration.
 
-Le presenter `InventoryStockQueryService` doit appliquer la confidentialité selon l'acteur : Root, super_admin et cooperative_admin reçoivent les quantités de gestion ; user reçoit le statut mais les champs de quantité/seuil sont vides. Les endpoints JSON index et show appliquent la même règle que le workspace Blade. Aucun détail chiffré ne doit être exposé au rôle user.
+Le presenter `InventoryStockQueryService` expose `available_quantity` et `available_pieces` à Root, super_admin, cooperative_admin et user, sous réserve du périmètre coopératif de chaque acteur. Le rôle `user` ne reçoit pas `low_stock_threshold`, qui reste une donnée de gestion. Les endpoints JSON index/show et le workspace Blade appliquent la même règle. Cette visibilité interne n'autorise aucune exposition des quantités dans le catalogue public.
 
 La réservation est engagée par `CooperativeOrderResponseService` au moment de la confirmation de la sous-commande, avec conservation jusqu'à fulfillment. `DeliveryMissionService` consomme la réservation au passage en picking. `OrderSafetyHoldService` libère les réservations uniquement dans le workflow de safety cancellation. Orders reste propriétaire des statuts et holds.
 
