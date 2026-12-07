@@ -7,8 +7,8 @@ namespace App\Domains\Finance\Services;
 use App\Domains\Finance\Models\CodReceipt;
 use App\Domains\Finance\Models\CodReceiptAllocation;
 use App\Domains\Finance\Notifications\CodReceiptIssuedNotification;
-use App\Domains\Orders\Models\Order;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Orders\Models\Order;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
