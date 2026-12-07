@@ -372,3 +372,15 @@ Aucune table, ligne de stock, réservation ou mouvement n'a été supprimé. La 
 | docs/domains/marketplace/SALES_V1_SPECIFICATION.md | Addendum quantités et responsabilités | Quantités entières et séparation Sales/Orders/Inventory précisées |
 
 Constats : Sales ne réserve pas le stock au checkout ; Orders réserve à confirmation coopérative. Orders garde les statuts commerciaux ; Inventory garde les soldes et réservations. L'annulation client V1 est limitée à awaiting_cooperative ; les propositions de remplacement et retours ne sont pas livrés comme parcours complet. Les QA navigateur, délais planifiés, concurrence MySQL et flux Delivery/Finance restent à confirmer.
+
+
+### Lot 2 — Delivery : audit des missions, affectation et COD — 7 décembre 2026
+
+| Document | Action | Résultat |
+|---|---|---|
+| docs/domains/marketplace/DELIVERY_V1_IMPLEMENTATION_AUDIT.md | Nouveau rapport basé sur 17 fichiers PHP, 1 migration, provider, événements, modèles, services, contrôleurs, vues et 3 tests Feature | Affectation globale, réconciliation, workflow mission, COD et liaisons Orders/Inventory/Finance documentés |
+| app/Domains/Delivery/README.md | Lien vers le rapport consolidé | Le README reste le point d'entrée du domaine |
+| docs/domains/marketplace/DELIVERY_V1_SPECIFICATION.md | Addendum sur affectation automatique et COD exact | La règle V1 du transporteur global est explicite |
+| docs/audits/DELIVERY_CARRIER_WORKSPACE.md | Addendum de concordance | Le workspace est relié au code et aux limites V1 |
+
+Le transporteur reçoit toutes les missions éligibles ; aucune sélection manuelle n'existe en V1. Le workflow de livraison est awaiting_pickup → picking → delivered, avec annulation avant prise en charge. Le COD doit être exact ; la collecte alimente Finance après commit. Les cas de mission déjà prise en charge puis annulation, supervision de réconciliation et QA navigateur restent ouverts.
