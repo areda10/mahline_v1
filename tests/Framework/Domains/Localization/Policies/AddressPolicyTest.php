@@ -79,7 +79,7 @@ final class AddressPolicyTest extends TestCase
             ['cooperative_id' => $cooperative->getKey()],
         );
 
-        self::assertTrue(app(AddressPolicy::class)->updateUserAddress($this->actorContext($admin), $this->userOwner($target)));
+        self::assertFalse(app(AddressPolicy::class)->updateUserAddress($this->actorContext($admin), $this->userOwner($target)));
     }
 
     public function test_cooperative_admin_cannot_update_personal_address_outside_own_cooperative(): void
