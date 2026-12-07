@@ -52,8 +52,7 @@ final class DeliveryRootCodEventTest extends TestCase
         $service = \Mockery::mock(DeliveryMissionService::class);
         $service->shouldReceive('markDeliveredByRoot')
             ->once()
-            ->withArgs(static fn ($actualMission, $actualRoot, string $amount, string $reason): bool =>
-                $actualMission instanceof DeliveryMission
+            ->withArgs(static fn ($actualMission, $actualRoot, string $amount, string $reason): bool => $actualMission instanceof DeliveryMission
                 && $actualMission->is($mission)
                 && $actualRoot->is($root)
                 && $amount === '60.00'

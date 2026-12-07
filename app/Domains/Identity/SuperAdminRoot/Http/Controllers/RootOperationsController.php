@@ -6,9 +6,9 @@ namespace App\Domains\Identity\SuperAdminRoot\Http\Controllers;
 
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Services\DeliveryMissionService;
-use Illuminate\Http\RedirectResponse;
 use App\Domains\Finance\Models\CodReceipt;
 use App\Domains\Identity\Users\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 

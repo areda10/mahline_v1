@@ -6,13 +6,13 @@ namespace App\Domains\Delivery\Services;
 
 use App\Domains\Delivery\Events\DeliveryCodCollected;
 use App\Domains\Delivery\Models\DeliveryCarrier;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Models\DeliveryShipmentEvent;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryReservationManager;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

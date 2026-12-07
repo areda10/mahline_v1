@@ -6,12 +6,12 @@ namespace App\Domains\Orders\Services;
 
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
-use App\Shared\Contracts\OrderSafetyHoldManager;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderStatusHistory;
 use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
+use App\Shared\Contracts\OrderSafetyHoldManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
