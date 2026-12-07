@@ -71,3 +71,10 @@ Le rapport de contrôle statique après L0 à L6 est disponible dans docs/audits
 - Dans les espaces privés, la préférence reste enregistrée sur le compte et le retour s'effectue sur la page courante via un chemin local validé ; aucune règle d'accès n'est modifiée.
 - Le stockage local du sélecteur de la page de connexion professionnelle ne peut plus écraser la langue serveur des autres pages.
 - Tests ajoutés dans StorefrontLocaleRoutingTest. Exécution PHPUnit/Pint locale requise avant clôture ; aucun test Laragon n'est exécuté à distance.
+
+
+## Addendum de synchronisation — état au 7 décembre 2026
+
+Le dossier app/Domains/Localization contient actuellement Country, Address, MoroccanRegion, AddressPolicy, AddressService, CheckoutAddressSnapshotService et les contrats/DTO associés. Il ne contient pas de modèles Language, Currency ou Timezone. La couche d'internationalisation fr/ar/en (middleware, dictionnaires, layouts, URLs et RTL) est distribuée dans les couches Laravel et les domaines consommateurs ; elle ne doit pas être assimilée au périmètre des deux modèles Localization.
+
+Le carnet d'adresses V1 est documenté dans docs/domains/localization/ADDRESS_BOOK_V1.md et la cartographie du code/liaisons dans docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md. La migration MySQL 2026_11_17_000001 remplace l'ancien CHECK par des triggers et est irréversible via down(). Validation MySQL vierge et contrôle des triggers restent nécessaires même après la suite PHPUnit rapportée verte.
