@@ -190,3 +190,8 @@ Le flux Inventory.quarantine.authorization.revoked déclenche un OrderSafetyHold
 ## Addendum de précision — Localization — 7 décembre 2026
 
 Localization possède 16 fichiers PHP et 10 tests dans son sous-arbre dédié ; 13 fichiers de tests en incluant les tests transversaux Address. AddressService applique un quota de 5 adresses actives pour customer, 1 pour les autres comptes et 1 pour une coopérative ; les propriétaires sont verrouillés par gateways Identity/Cooperatives. Les champs propriétaires/pays sont définis par le service, non fournis par le formulaire. Sales consomme un snapshot via CheckoutAddressReader, transmis par OrderCheckoutService à Orders. Les migrations MySQL 2026_10_04 et 2026_11_17 posent triggers/colonnes générées ; la seconde est irréversible.
+
+
+## Addendum Orders — ownership et effets de cancellation
+
+Orders centralise maintenant les effets de cancellation dans OrderItemCancellationService et OrderTotalsAggregationService. Root et Safety envoient l'événement CooperativeOrderCancelled après commit, consommé par Finance pour finaliser le reçu COD ; les notifications client sont également après commit. OrderStatusAggregationService reste la source unique du statut global.
