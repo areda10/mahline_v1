@@ -70,6 +70,7 @@ final class AuditServiceTest extends TestCase
                     'accessToken' => 'must-not-persist',
                     'plainTextToken' => 'must-not-persist',
                     'apiTokenHash' => 'must-not-persist',
+                    'token_hash' => 'must-not-persist',
                     'otp' => '123456',
                     'otpCode' => '654321',
                     'reset-token' => 'must-not-persist',
