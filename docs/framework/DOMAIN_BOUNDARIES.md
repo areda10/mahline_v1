@@ -1221,3 +1221,8 @@ Pour chaque flux inter-domaines, cartographier : propriétaire de la donnée, ta
 Le projet a évolué vers un monolithe modulaire hybride avec base partagée et ownership par domaine. Les dépendances se font par contrats, événements, relations Eloquent et clés étrangères ; elles ne sont pas toutes abstraites derrière des ports. Les migrations ne sont pas toutes dans `app/Domains` : plusieurs domaines métier chargent leurs migrations via leurs ServiceProviders, tandis que d'autres utilisent `database/migrations`. Cette situation est documentée dans `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`.
 
 Le contrôle d'une frontière doit suivre une mutation réelle (route/controller → policy/gate → service → contrat/événement → transaction → table propriétaire → tests). Une simple présence de contrat ou de dossier n'établit pas que toutes les écritures l'utilisent. Les rapports actuels distinguent les flux confirmés des points à vérifier.
+
+
+## Liaisons Shared — état réel — 7 décembre 2026
+
+Les contrats transversaux sont listés dans `docs/architecture/CORE_SHARED_AND_APPLICATION_AUDIT_2026-12-07.md`. Ils servent d'interfaces entre Identity, Inventory, Orders, Products, Media et Audit ; ils ne remplacent pas les propriétaires de données. Les providers Core/Domain génériques ont été retirés ; aucun chargement automatique de routes/providers de domaine n'est actif.
