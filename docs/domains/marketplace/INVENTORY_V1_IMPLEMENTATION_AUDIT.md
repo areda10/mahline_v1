@@ -217,3 +217,12 @@ La présence des commandes et de leurs entrées Scheduler est vérifiée ; elle 
 ### Arbitrage métier à confirmer — libellés de disponibilité
 
 Le code actuel de InventoryStockQueryService et les tests affichent trois états lorsque le seuil est configuré : « En stock », « Stock faible » et « Rupture de stock ». La décision consolidée Inventory V1, section 3, décrit toutefois uniquement « En stock » / « Rupture de stock ». Les alertes de seuil bas sont bien prévues séparément. Cet écart de libellé est conservé comme arbitrage métier ouvert ; aucun état n'est supprimé ni ajouté sans validation explicite. La phrase d'aide du workspace doit être harmonisée après décision.
+
+
+### Arbitrage métier à confirmer — initialisation à zéro
+
+Le service actuel autorise explicitement une initialisation à zéro (`quantity(..., allowZero: true)`) et le test `test_stock_can_be_tracked_from_zero_then_receive_a_positive_entry` confirme ce comportement. La spécification fonctionnelle dit pourtant que l'initialisation exige une quantité strictement positive. Le flux permet donc de créer un registre à zéro puis d'enregistrer une première réception, mais la documentation métier n'est pas alignée. Aucun changement n'est effectué sans confirmation : faut-il autoriser une initialisation à zéro ou imposer une première quantité positive ?
+
+### Autorisation des réservations — correctif de frontière
+
+Le contrôle de service ne laisse plus passer le rôle `customer` sans permission pour `reserveForSuborder` ou `releaseForSuborder`. Les seules réservations V1 sont déclenchées par Orders à la confirmation coopérative ; la consommation reste réservée au workflow Delivery validant le carrier. Un test Feature vérifie les refus customer sur création et libération. Les chemins système d'expiration (`actorId = null`) restent autorisés par le service interne planifié.
