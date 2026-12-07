@@ -220,7 +220,12 @@ Les modifications restent documentaires. Aucun fichier de code, aucune migration
 
 ### Rectification importante — valeurs de référence — 7 décembre 2026
 
-Une formulation erronée publiée lors de la passe précédente autorisait des valeurs décimales pour g et ml. Elle est annulée. Le code actuel app/Domains/Products/Services/ProductReferenceValue.php exige un entier strictement positif pour les cinq unités (kg, g, L, ml, u). Les documents Products, Inventory et les audits doivent tous refléter cette règle. Le type SQL DECIMAL est un choix de persistance historique et n'autorise aucune fraction métier.\n\n### Rectification de la règle Products — valeurs de référence\n\nToutes les valeurs de référence sont des entiers strictement positifs pour kg, g, L, ml et u. Les mentions précédentes autorisant les décimales pour g et ml sont annulées. Le code ProductReferenceValue::normalize() rejette les décimales. Le type SQL DECIMAL est conservé pour compatibilité et ne change pas la validation métier.\n
+Une formulation erronée publiée lors de la passe précédente autorisait des valeurs décimales pour g et ml. Elle est annulée. Le code actuel app/Domains/Products/Services/ProductReferenceValue.php exige un entier strictement positif pour les cinq unités (kg, g, L, ml, u). Les documents Products, Inventory et les audits doivent tous refléter cette règle. Le type SQL DECIMAL est un choix de persistance historique et n'autorise aucune fraction métier.
+
+### Rectification de la règle Products — valeurs de référence
+
+Toutes les valeurs de référence sont des entiers strictement positifs pour kg, g, L, ml et u. Les mentions précédentes autorisant les décimales pour g et ml sont annulées. Le code ProductReferenceValue::normalize() rejette les décimales. Le type SQL DECIMAL est conservé pour compatibilité et ne change pas la validation métier.
+
 
 ### Lot 4 — rectification Identity et valeurs de référence — 7 décembre 2026
 
