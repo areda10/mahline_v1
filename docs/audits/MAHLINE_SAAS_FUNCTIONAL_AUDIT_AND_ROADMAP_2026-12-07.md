@@ -27,7 +27,7 @@ MAHLINE dispose déjà d'un socle conséquent de plateforme coopérative et de m
 | Fichiers sous `tests/` | 381 |
 | Fichiers de tests PHP | 234 |
 | Vues Blade | 122 |
-| Documents Markdown au relevé courant | 167 |
+| Documents Markdown au relevé courant | 169 |
 | Domaines sous `app/Domains/` | 16 |
 
 Domaines présents : Audit, Catalog, Categories, Cooperatives, Dashboard, Delivery, Finance, Identity, Inventory, Localization, Media, Notifications, Orders, Products, Sales et Statistics.
@@ -388,8 +388,8 @@ La feuille de route est organisée par lots livrables. Les durées sont des esti
 
 - Figer le HEAD et la branche de travail ; aucune fusion main.
 - Terminer l'audit détaillé des routes, Policies, contrôleurs, services, modèles, migrations, vues et tests par domaine.
-- Corriger les contradictions des 150 documents Markdown, en priorité les documents V1 et inventaire.
-- Finaliser l'unité Inventory canonique `u`, le précontrôle et la migration historique sans conversion de quantité.
+- La première passe de correction portait sur 150 documents Markdown ; l'arbre courant en compte 169. Le scan de cohérence et les rapports de domaines sont centralisés dans docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md.
+- La normalisation vers l'unité canonique `u` et le précontrôle ont été exécutés selon le retour utilisateur ; restent la validation MySQL vierge/rollback et la vérification des 32 colonnes de quantité.
 - Rejouer MySQL migrations, tests de concurrence, idempotence et isolation multi-coopératives.
 - Exécuter la suite complète PHPUnit, Pint, route:list, view:cache et tests navigateur.
 - Mettre en place une matrice de recette par rôle et un registre des défauts P0/P1/P2.
