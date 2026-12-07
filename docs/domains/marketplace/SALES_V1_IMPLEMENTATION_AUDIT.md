@@ -1,0 +1,151 @@
+# Sales V1 — audit d'implémentation et de liaisons
+
+- Branche : feature/Marketplace
+- Date : 7 décembre 2026
+- Statut : cartographie des 15 fichiers PHP du domaine, 5 migrations, services, contrats et 5 tests Feature ; QA complète de tous les parcours client à poursuivre
+
+## 1. Responsabilité
+
+Sales possède le panier invité/client, les lignes panier, les snapshots commerciaux, la synchronisation des changements de prix/produit, la fusion de panier, la version optimiste, les tentatives de checkout et l'orchestration du checkout client.
+
+Sales ne possède pas les produits (Products), l'état des coopératives (Cooperatives), les stocks (Inventory), les adresses (Localization), les devis/missions (Delivery) ni les commandes (Orders).
+
+## 2. Modèles et stockage
+
+### SalesCart
+
+- customer_id pour un panier client authentifié ;
+- direct_checkout_customer_id pour le panier temporaire du parcours Commander direct ;
+- guest_token_hash : hash du token invité, pas le token en clair ;
+- version : version de concurrence optimiste ;
+- last_activity_at, expires_at ;
+- merged_into_cart_id pour empêcher le réemploi d'un panier invité fusionné.
+
+Un seul panier client est créé par client via la contrainte unique customer_id. Un panier invité expire après 30 jours par défaut. Le panier direct est un panier invité lié à un customer et validé par son propriétaire.
+
+### SalesCartItem
+
+Chaque ligne contient product_id/variant_id, cooperative_id, unit_code, quantity, snapshots produit initial et courant, prix initial/courant/accepté, fingerprints commercial/prix/ligne, état, motif d'indisponibilité et removed_at.
+
+Les snapshots permettent d'identifier une modification de prix, d'unité, de variante ou de contenu sans réécrire silencieusement le choix du client.
+
+### SalesCheckoutAttempt
+
+Conserve customer_id, cart_id, delivery_address_id, hash de clé d'idempotence, order_id, coopératives commandées/exclues et response_snapshot. Le token d'idempotence brut n'est pas stocké.
+
+## 3. Parcours panier
+
+SalesCartService expose :
+- createGuestCart ;
+- createDirectCheckoutCart ;
+- getOrCreateCustomerCart ;
+- findGuestCart ;
+- refresh ;
+- acceptCurrentChanges ;
+- addItem ;
+- changeQuantity ;
+- removeItem ;
+- clear ;
+- mergeGuestCart.
+
+Le panier invité est identifié par token aléatoire dont seul le SHA-256 est conservé. La fusion vers le panier client verrouille les deux paniers dans un ordre stable, déduplique les lignes sur leur empreinte commerciale et marque le panier invité comme fusionné.
+
+Les mutations utilisent version attendue et lockForUpdate. Une version obsolète déclenche SalesCartVersionConflict ; le client doit rafraîchir l'état avant une nouvelle mutation.
+
+## 4. Quantités, prix et changements commerciaux
+
+Les quantités acceptées sont des entiers positifs, toutes unités confondues, de 1 à 100 par ligne. Le stockage DECIMAL:3 et les valeurs du type 1.000 sont une représentation technique ; 1.5 est refusé.
+
+Les unités commerciales V1 sont kg, g, l, ml et u, mais le panier commande des pièces commerciales. Une ligne de 500 ml quantité 2 signifie deux contenants de 500 ml, pas 1 000 ml de stock.
+
+Lors du refresh, Sales résout de nouveau le produit/variante, statut, unité, prix, devise et statut de publication de la coopérative :
+- produit/variante supprimé ou inactif : ligne indisponible ;
+- coopérative inactive, supprimée ou non approuvée : ligne indisponible ;
+- changement de prix ou d'empreinte commerciale : le client doit accepter explicitement les nouvelles données ;
+- la validation du panier n'autorise pas le checkout si la ligne n'est plus commandable.
+
+Le prix accepté et le fingerprint permettent de détecter les modifications de prix ou de contenu après ajout au panier. Les valeurs de référence Products restent des entiers positifs ; elles ne sont pas converties en quantité de panier.
+
+## 5. Checkout et commande
+
+SalesCheckoutService expose preview() et confirm().
+
+Preview :
+- vérifie l'appartenance du panier au customer ou au propriétaire du checkout direct ;
+- vérifie les quantités entières et les lignes actives ;
+- revalide les produits/variantes et coopératives ;
+- appelle InventoryCheckoutAvailabilityReader pour la disponibilité ;
+- groupe les lignes par coopérative et isole les coopératives indisponibles ;
+- obtient les devis de livraison par coopérative via DeliveryQuoteProvider ;
+- calcule sous-total, frais de livraison et total.
+
+Confirm :
+- exige une clé d'idempotence valide (100 caractères max) ;
+- verrouille le panier et ses lignes ;
+- rejoue la réponse sauvegardée si la clé a déjà été utilisée avec le même panier et la même adresse ;
+- refuse la réutilisation de la clé avec un autre panier/adresse ;
+- relit disponibilité, adresse et devis avant création ;
+- appelle OrderCheckoutCreator avec OrderCheckoutData ;
+- persiste la tentative et le snapshot de réponse.
+
+Sales ne crée pas de réservation Inventory au checkout. La confirmation coopérative dans Orders crée la réservation physique.
+
+## 6. Checkout standard et direct
+
+- Checkout standard : panier invité fusionné ou panier authentifié du customer ; adresse choisie dans le carnet personnel.
+- Commander direct : Sales crée un panier temporaire lié au customer, ajoute le produit/variante, puis utilise le même preview/confirm et les mêmes contrôles serveur.
+- Les rôles coopératifs ne doivent pas entrer dans le parcours d'achat ; les routes checkout sont customer-only.
+- Les coopératives sans stock suffisant peuvent être exclues du checkout, tandis que les autres coopératives disponibles peuvent poursuivre, selon le résultat de preview.
+
+## 7. Liaisons inter-domaines
+
+| Domaine | Contrat | Rôle |
+|---|---|---|
+| Products | CheckoutCatalog / CheckoutProductData | Résolution actuelle du produit, variante, prix, unité et statut |
+| Cooperatives | CooperativeStatusReader | Vérifier active, supprimée et publiée marketplace |
+| Inventory | InventoryCheckoutAvailabilityReader | Pré-évaluer disponibilité sans réserver |
+| Localization | CheckoutAddressReader | Vérifier propriété et charger l'adresse du customer |
+| Delivery | DeliveryQuoteProvider | Calculer/snapshoter le coût de livraison par coopérative |
+| Orders | OrderCheckoutCreator / OrderCheckoutData | Créer commande et sous-commandes à partir du checkout confirmé |
+| Identity | customer authentifié | propriétaire du panier, adresses et commandes |
+
+La séparation Sales/Orders est réelle : Sales orchestre le parcours panier/checkout, Orders crée et possède les commandes. Les montants et snapshots passent par DTO/contrats plutôt que par mutation directe des tables Orders.
+
+## 8. Routes et interface
+
+SalesCartController expose les mutations panier ; SalesCartPageController rend la page storefront/cart. Le parcours client utilise l'interface boutique et les actions de quantité/suppression/acceptation des changements. Les endpoints de checkout doivent rester protégés par le rôle customer et par la propriété de la ressource, y compris pour les paniers directs.
+
+## 9. Tests présents
+
+L'arbre contient 5 tests Feature Sales :
+- SalesCheckoutConcurrencyTest ;
+- SalesCustomerCheckoutFlowsTest ;
+- SalesCartServiceTest ;
+- SalesCheckoutServiceTest ;
+- StorefrontCartPageTest.
+
+La concurrence checkout utilise un test spécifique ; sa capacité d'exécution doit être vérifiée sur l'environnement cible. L'utilisateur a rapporté la suite complète php artisan test verte le 7 décembre 2026 ; aucun résultat nouveau n'est affirmé pour cette cartographie.
+
+## 10. Écarts et contrôles ouverts
+
+1. Recetter le parcours invité → authentification → fusion → panier client et vérifier les cas de doublons, expiration et token invalide.
+2. Recetter Commander direct depuis carte produit et fiche, y compris variante, token direct, route localisée et expiration.
+3. Vérifier toutes les routes Sales pour customer-only et la propriété du panier ; un ULID connu ne doit pas suffire.
+4. Vérifier les changements de prix/unité/variante et le blocage tant que le client n'a pas accepté les nouveaux termes.
+5. Vérifier l'idempotence après timeout/retry, même clé autre panier/adresse, deux clés concurrentes et deux confirmations du même panier.
+6. Vérifier les exclusions de coopératives sans stock, le comportement si toutes sont exclues et l'affichage des raisons au client.
+7. Vérifier le snapshot d'adresse et le devis de livraison restent stables après checkout.
+8. Vérifier les quantités entières dans tous les formulaires, endpoints, JSON, PDF et lignes de commande ; le cast DECIMAL:3 ne doit pas réintroduire de fractions.
+9. Confirmer que le checkout n'écrit jamais dans InventoryReservation et que seule la confirmation Orders réserve.
+10. Vérifier le nettoyage des paniers expirés et des tentatives de checkout selon les tâches planifiées ; leur présence en base ne prouve pas qu'une purge existe.
+
+## 11. Références et épuration
+
+- Ce rapport est la cartographie du code Sales et de ses contrats.
+- SALES_V1_SPECIFICATION.md reste la spécification fonctionnelle du panier et checkout.
+- SALES_DEPENDENCY_AUDIT.md reste le rapport ciblé sur les dépendances Sales.
+- ORDERS_V1_IMPLEMENTATION_AUDIT.md décrit le domaine propriétaire des commandes.
+- INVENTORY_V1_IMPLEMENTATION_AUDIT.md décrit la disponibilité et la réservation physique.
+- DELIVERY_V1_SPECIFICATION.md décrit les devis et la livraison.
+
+Les règles de stock, de commande, d'adresse et de livraison ne doivent pas être recopiées intégralement dans les documents Sales. Aucune ligne de panier, commande ou tentative n'a été supprimée.
