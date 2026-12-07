@@ -868,3 +868,19 @@ Aucun code, mission ou historique supprimé. La recette transporteur et la véri
 | Doublon potentiel | IssueInvoiceForConfirmedSuborder non enregistré ; EmailIssuedInvoiceToCustomer actif ; suppression reportée à une recherche exhaustive |
 
 Aucune facture, ligne, allocation ou migration supprimée. Le périmètre comptable/fiscal doit être défini avant production.
+
+
+### Lot 16 — Audit — 7 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Code | 11 fichiers PHP, 1 migration |
+| Tests | 2 tests Framework |
+| Chaîne | SHA-256 canonique, tête sérialisée par lockForUpdate, verifyIntegrity complet |
+| Immutabilité | hooks Eloquent + triggers MySQL UPDATE/DELETE et garde de tête |
+| Secrets | sanitation récursive des clés password/token/session/OTP/cookie/secret |
+| Corrélation | UUID serveur, middleware web/API, réponse X-Correlation-ID |
+| Accès | Root + audit.view uniquement ; branches non-Root inatteignables |
+| Exploitation | commande media:verify-audit à 03:00, log critical/FAILURE sans alerte externe ; pas de purge/rétention |
+
+Aucun événement d'audit supprimé. Test MySQL réel, sauvegarde externe, séparation DBA et supervision d'alerte restent ouverts.
