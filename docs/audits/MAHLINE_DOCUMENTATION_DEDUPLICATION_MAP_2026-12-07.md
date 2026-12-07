@@ -23,6 +23,7 @@
 | Identity — statuts | docs/domains/identity/ID-I-006-USER_STATUS_SPECIFICATION.md | ID-001.2.1 est archivé/supersédé |
 | Identity — rôles/permissions | docs/domains/identity/ID-I-007-ROLE_PERMISSION_STANDARD.md | IDENTITY_V1_IMPLEMENTATION_AUDIT.md pour l'état du code |
 | Identity — sessions | docs/domains/identity/ID-I-003-SESSION_STANDARD.md | IDENTITY_V1_IMPLEMENTATION_AUDIT.md pour les services actuels |
+| Identity — migration users | docs/domains/identity/ID-I-010-USER_MIGRATION_SPECIFICATION.md | ID-I-001.1 et users/ID-001.4 sont archivés ; IDENTITY_V1_IMPLEMENTATION_AUDIT.md décrit le code |
 | Identity — mot de passe | docs/domains/identity/ID-I-001.3-PASSWORD_STANDARD.md | IDENTITY_V1_IMPLEMENTATION_AUDIT.md pour l'activation Root et le reset |
 | Cooperatives | docs/domains/cooperatives/COOPERATIVES_V1_IMPLEMENTATION_AUDIT.md | docs/marketplace/COOPERATIVE_MARKETPLACE_PUBLICATION.md pour la règle de publication |
 | Localization — adresses | docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md | ADDRESS_BOOK_V1.md pour le comportement V1 |
@@ -36,7 +37,7 @@
 | Finance | docs/domains/marketplace/FINANCE_V1_IMPLEMENTATION_AUDIT.md | FINANCE_V1_SPECIFICATION.md |
 | Media | docs/domains/media/MEDIA_V1_IMPLEMENTATION_AUDIT.md | PRODUCT_IMAGES_V1.md et MEDIA_VIDEO_IMPLEMENTATION_STATUS.md |
 | Audit | docs/domains/audit/AUDIT_V1_IMPLEMENTATION_AUDIT.md | AUDIT_DOMAIN.md et DB-008-AUDIT_STANDARD.md |
-| Notifications | docs/domains/notifications/NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md | CUSTOMER_NOTIFICATION_EVENT_AUDIT.md et matrices de routage datées |
+| Notifications | docs/domains/notifications/NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md | CUSTOMER_NOTIFICATION_EVENT_AUDIT.md est archivé ; les matrices de routage datées restent historiques |
 | Dashboard | docs/domains/dashboard/DASHBOARD_V1_IMPLEMENTATION_AUDIT.md | les vues par rôle restent dans leurs domaines |
 | Statistics | app/Domains/Statistics/README.md | le domaine est un placeholder sans code métier PHP |
 
@@ -45,6 +46,9 @@
 - docs/architecture/DOMAIN_ROADMAP.md → archive ; utiliser DOMAIN_ROADMAP_CURRENT_2026-12-07.md.
 - docs/architecture/DOMAIN_DEPENDENCY_AUDIT.md → archive ; utiliser DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md.
 - docs/domains/identity/users/ID-001.2.1-USER_STATUS_SPECIFICATION.md → supersédé par ID-I-006-USER_STATUS_SPECIFICATION.md.
+- docs/domains/identity/ID-I-001.1-USER_MIGRATION_SPECIFICATION.md et docs/domains/identity/users/ID-001.4-USER_MIGRATION_SPECIFICATION.md → archives de migration users ; référence actuelle ID-I-010.
+- docs/domains/notifications/CUSTOMER_NOTIFICATION_EVENT_AUDIT.md → audit client historique du 26 novembre ; Delivery/Finance sont désormais implémentés et le rapport Notifications courant prévaut.
+- docs/domains/marketplace/SALES_DEPENDENCY_AUDIT.md → photographie de dépendances historique ; utiliser l'audit Sales propriétaire et la carte inter-domaines actuelle.
 - docs/framework/ARCHITECTURE_AUDIT.md → audit initial de Foundation V1 ; son addendum renvoie à l'état actuel des domaines.
 - docs/architecture/MEDIA_DOMAIN_BOUNDARY_AUDIT.md → photographie de novembre ; les recommandations non réalisées ne sont pas des refactors livrés.
 - docs/audits/NOTIFICATIONS_EVENT_ROUTING_AUDIT_2026-12-03.md et NOTIFICATIONS_ALL_ROLES_AUDIT_2026-12-03.md → snapshots de décembre, addenda et rapport Notifications actuel prévalent.
@@ -69,11 +73,19 @@ Chaque audit de domaine renvoie à ces références plutôt que de reproduire le
 | Finance IssueInvoiceForConfirmedSuborder | Classe présente, non enregistrée dans FinanceServiceProvider ; EmailIssuedInvoiceToCustomer appelle déjà InvoiceIssuanceService | Candidat ; scan des références et historique requis avant suppression |
 | AuditEventPolicy/Controller | Branches super_admin/cooperative_admin inaccessibles car viewAny est Root-only et audit.view n'est attribuée qu'à Root | Candidat de simplification sans changement d'autorisation |
 | resources/views/backoffice/dashboard.blade.php | BackOfficeDashboardController rend les vues super-admin/cooperative-admin, pas cette vue | Candidat legacy ; scan des routes/références requis |
-| Dashboard Root — actions d'entête | Deux actions semblent pointer vers la même route/filtre super_admin | Revue UX avant suppression |
+| Identity UserManagement — branche cooperative_admin | Le service autorise certaines mises à jour que UserPolicy refuse et l'interface n'expose pas la gestion des comptes cooperative_admin | Décision de rôle nécessaire ; ne pas ouvrir l'accès implicitement |
+| Routes backoffice.users.* | Groupe middleware inclut cooperative_admin, mais Policy viewAny/update refuse ce rôle | Réduire le groupe à super_admin dans un nested group après revue routes |
+| Root/back-office UserManagementControllers | Contrôleurs et validations proches, périmètres différents | Factoriser FormRequests/DTO communs sans fusionner les contrôleurs |
+| Catalog/Category controllers | Validations proches entre surfaces Root et back-office | Candidat de factorisation contextuelle avec tests |
+| Finance IssueInvoiceForConfirmedSuborder | Classe présente, non enregistrée dans FinanceServiceProvider ; EmailIssuedInvoiceToCustomer appelle déjà InvoiceIssuanceService | Candidat ; scan des références et historique requis avant suppression |
+| AuditEventPolicy/Controller | Branches super_admin/cooperative_admin inaccessibles car viewAny est Root-only | Candidat de simplification sans changement d'autorisation |
+| resources/views/backoffice/dashboard.blade.php | BackOfficeDashboardController rend les vues super-admin/cooperative-admin, pas cette vue | Candidat legacy ; scan des routes/références requis |
+| Finance dispatch markers | Marker unique inséré avant notification/queue ; un échec externe peut bloquer le retry | Prévoir pending/sent/failed ou reprise contrôlée |
+| Notifications | Pas de provider/service central ; dispatchers sont dans Identity et domaines émetteurs | Ne pas créer de deuxième moteur de notification |
 | Notifications | Pas de provider/service central ; dispatchers sont dans Identity et domaines émetteurs | Ne pas créer de deuxième moteur de notification |
 
-Aucun de ces candidats n'a été supprimé dans cette passe faute de scan exhaustif de toutes les références entrantes et de tests runtime.
+Aucune classe ou méthode candidate n'a été supprimée dans cette passe faute de scan exhaustif des références entrantes et de tests runtime. En revanche, deux défauts fonctionnels avérés ont été corrigés : l'action Root dupliquée du dashboard a été consolidée ; la création générique delivery_carrier qui produisait un User sans DeliveryCarrier a été retirée et remplacée par le workflow Delivery propriétaire.
 
 ## 6. État de validation
 
-L'utilisateur a rapporté php artisan test complet vert le 7 décembre 2026 avant les correctifs Products, Media et Identity ajoutés ensuite. Les tests ciblés des correctifs Products, Inventory, Media et Identity, Pint, migration vierge/rollback MySQL et QA navigateur restent à exécuter. Les comptes de fichiers Markdown sont des instantanés ; le dernier arbre compté contient 170 fichiers Markdown.
+L'utilisateur a rapporté php artisan test complet vert le 7 décembre 2026 avant les correctifs Products, Media et Identity ajoutés ensuite. Les tests ciblés des correctifs Products, Identity et Dashboard restent à exécuter ; Pint, migration vierge/rollback MySQL et QA navigateur restent à faire. Les comptes de fichiers Markdown sont des instantanés ; le dernier arbre compté contient 1 677 entrées et 170 fichiers Markdown.
