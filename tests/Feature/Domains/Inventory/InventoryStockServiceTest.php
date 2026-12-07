@@ -679,8 +679,8 @@ final class InventoryStockServiceTest extends TestCase
             'cooperative_id' => $cooperative->getKey(),
         ]);
         $unit = ProductUnit::query()->firstOrCreate(
-            ['code' => 'u'],
-            ['label' => 'Pièce', 'dimension' => 'unit', 'sort_order' => 50, 'is_active' => true],
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
         );
         $product = Product::factory()->forCooperative($cooperative)->create([
             'unit_id' => $unit->getKey(),
