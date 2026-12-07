@@ -13,8 +13,11 @@ use Illuminate\Support\Facades\DB;
 final class IdentityRetentionService extends BaseService
 {
     public const int TEMPORARY_CREDENTIAL_RETENTION_DAYS = 30;
+
     public const int SESSION_RETENTION_DAYS = 90;
+
     public const int REVOKED_DEVICE_RETENTION_DAYS = 90;
+
     private const int CHUNK_SIZE = 500;
 
     public function __construct(

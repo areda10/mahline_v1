@@ -10,6 +10,7 @@ use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Localization\Models\Address;
 use App\Domains\Localization\Models\Country;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -64,11 +65,10 @@ final class PersonalAddressControllerTest extends TestCase
         ]);
     }
 
-
     public function test_saving_primary_address_promotes_an_existing_non_primary_address(): void
     {
         $user = $this->userWithRole('user');
-        $address = \App\Domains\Localization\Models\Address::factory()
+        $address = Address::factory()
             ->forUser($user)
             ->state(['is_primary' => false])
             ->create();
