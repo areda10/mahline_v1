@@ -416,7 +416,7 @@ Le sous-ensemble dont la suppression ne détruit pas l'historique de sécurité 
 
 ### Tests et vérifications restantes
 
-IdentityRetentionServiceTest couvre la frontière des 30 jours pour les quatre catégories de jetons temporaires, la frontière des sessions soft-deleted, la dépendance FK des appareils, la conservation des lignes récentes et le rollback de la purge lorsque l'écriture Audit échoue. Les tests doivent être exécutés localement sur SQLite et MySQL ; les triggers append-only LoginHistory rendent particulièrement importante la recette MySQL.
+IdentityRetentionServiceTest couvre la frontière des 30 jours pour les quatre catégories de jetons temporaires, la frontière des sessions soft-deleted, la dépendance FK des appareils, la conservation de LoginHistory/SecurityEvent, la conservation des lignes récentes et le rollback de la purge lorsque l'écriture Audit échoue. Les tests doivent être exécutés localement sur SQLite et MySQL ; les triggers append-only LoginHistory rendent particulièrement importante la recette MySQL.
 
 La politique de conservation de LoginHistory et SecurityEvent reste une décision de gouvernance distincte. En attendant, le comportement est conservateur : conservation sans purge automatique. La purge des API tokens reste indépendante.
 
