@@ -83,6 +83,27 @@ final class IdentityRetentionServiceTest extends TestCase
             $this->session($recentSessionId, $user->getKey(), $referencedDeviceId, now()->subDays(30)),
         ]);
 
+        $loginHistoryId = (string) Str::ulid();
+        DB::table('login_histories')->insert([
+            'id' => $loginHistoryId,
+            'user_id' => $user->getKey(),
+            'email' => $user->email,
+            'event' => 'success',
+            'authentication_session_id' => $oldSessionId,
+            'occurred_at' => now()->subDays(91),
+            'created_at' => now()->subDays(91),
+            'updated_at' => now()->subDays(91),
+        ]);
+        $securityEventId = (string) Str::ulid();
+        DB::table('security_events')->insert([
+            'id' => $securityEventId,
+            'user_id' => $user->getKey(),
+            'event' => 'device_revoked',
+            'occurred_at' => now()->subDays(91),
+            'created_at' => now()->subDays(91),
+            'updated_at' => now()->subDays(91),
+        ]);
+
         $audit = Mockery::mock(AuditWriter::class);
         $audit->shouldReceive('record')->once();
 
@@ -95,6 +116,11 @@ final class IdentityRetentionServiceTest extends TestCase
         self::assertDatabaseHas('authentication_sessions', ['id' => $recentSessionId]);
         self::assertDatabaseMissing('known_devices', ['id' => $oldDeviceId]);
         self::assertDatabaseHas('known_devices', ['id' => $referencedDeviceId]);
+        self::assertDatabaseHas('login_histories', [
+            'id' => $loginHistoryId,
+            'authentication_session_id' => null,
+        ]);
+        self::assertDatabaseHas('security_events', ['id' => $securityEventId]);
     }
 
     public function test_purge_rolls_back_when_the_audit_record_cannot_be_written(): void
