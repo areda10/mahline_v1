@@ -96,7 +96,7 @@
                                                 <input type="hidden" name="stockable_id" value="{{ $stock['stockable_id'] }}">
                                                 <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                                                 <label>Quantité reçue</label>
-                                                <input name="quantity" type="number" min="0" step="1" inputmode="numeric" required placeholder="Ex. 2">
+                                                <input name="quantity" type="number" min="1" step="1" inputmode="numeric" required placeholder="Ex. 2">
                                                 <label>Nature de l’entrée</label>
                                                 <select name="movement_type">
                                                     <option value="purchase_receipt">Réception</option>
@@ -275,7 +275,7 @@
                             </select>
                         @endif
                         <label>Quantité reçue</label>
-                        <input name="quantity" type="number" min="0" step="1" inputmode="numeric" required>
+                        <input name="quantity" type="number" min="1" step="1" inputmode="numeric" required>
                         <label>Type de source</label>
                         <input name="source_type" type="text" maxlength="60" value="customer_return" required>
                         <label>Identifiant ULID de la source</label>
