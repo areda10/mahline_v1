@@ -13,6 +13,7 @@ use App\Domains\Products\Models\ProductUnit;
 use App\Domains\Products\Models\ProductVariant;
 use App\Domains\Products\Repositories\ProductRepository;
 use App\Domains\Products\Services\ProductService;
+use App\Shared\Contracts\StockUnitChangeGuard;
 use App\Domains\Products\Services\ProductVariantService;
 use Database\Seeders\ProductUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
