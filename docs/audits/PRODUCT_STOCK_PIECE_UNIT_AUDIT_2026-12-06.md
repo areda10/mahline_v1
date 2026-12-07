@@ -95,7 +95,7 @@ Cet audit décrit le code observé et la correction nécessaire. Il ne déclare 
 - `inventory_reservation_items.unit_code` : passer à `u`, sans modifier les quantités réservées.
 - Les tables `inventory_quarantines`, `inventory_quarantine_authorizations`, `inventory_reservation_allocations`, `inventory_count_items`, `inventory_count_item_events`, `inventory_stock_thresholds`, `inventory_threshold_histories` et `inventory_alert_episodes` stockent des quantités rattachées à un `stock_id` sans unité autonome ; leur sémantique devient pièces via le stock parent.
 - Les colonnes `DECIMAL(15,3)` sont conservées pour compatibilité, mais un précontrôle doit bloquer la migration si une quantité, un delta ou un seuil contient une fraction. Ne jamais arrondir silencieusement.
-- **Aucune division par `reference_value` ne doit être effectuée** : le flux checkout transmet déjà `quantity` directement à Inventory et les réservations comptent les articles. Le calcul actuel `available_pieces = available / reference_value` dans `InventoryStockQueryService` est une erreur d'affichage à corriger.
+- **Aucune division par `reference_value` ne doit être effectuée** : le flux checkout transmet déjà `quantity` directement à Inventory et les réservations comptent les articles. Correction confirmée au HEAD du 7 décembre : InventoryStockQueryService ne divise plus par reference_value. Il convertit uniquement l'échelle technique milli en nombre de pièces (`available / 1000`) et affiche reference_value séparément dans le libellé produit. Aucune conversion contenu → stock n'est appliquée.
 - Les snapshots commerciaux Orders gardent `unit` et `reference_value` (ex. 500 ml) ; seuls les codes d'unité du ledger Inventory deviennent `u`.
  
 ### Sécurité et routes
@@ -119,3 +119,8 @@ Les anciennes phrases de cet audit qui disent « valeur de référence validée 
 ## Addendum — verrouillage du changement d'unité — 7 décembre 2026
 
 Un défaut a été trouvé dans ProductService et ProductVariantService : l'ancien garde bloquait la modification de reference_value après stock, mais ne bloquait pas systématiquement le changement de unit_id lorsque la valeur numérique restait identique. Le code a été corrigé : toute modification de unit_id après existence d'un enregistrement InventoryStock est refusée, séparément de la règle de modification de reference_value. Des tests de service ont été ajoutés pour les produits simples et les variantes. Résultats locaux en attente après récupération de la branche.
+
+
+## Addendum de vérification du calcul des pièces — 7 décembre 2026
+
+Le passage historique qui signalait une division de available par reference_value est obsolète au HEAD actuel. Le code app/Domains/Inventory/Services/Stock/InventoryStockQueryService.php calcule les pièces à partir de la quantité interne en millièmes (`available / 1000`) et affiche la valeur de référence comme contenu par pièce, sans division par reference_value. Le rapport d'audit actuel est docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md.
