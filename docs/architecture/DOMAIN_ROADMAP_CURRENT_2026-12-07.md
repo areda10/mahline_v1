@@ -13,7 +13,7 @@
 | Identity | 123 | 75 | Socle auth, comptes, rôles, sessions, sécurité et customer présent ; audit initial publié | Exécuter tests profil/reset Root ; compléter routes, migrations et QA par rôle |
 | Cooperatives | 18 | 13 | CRUD, statuts, affectations, adresses, publication Root ; révocation des sessions/tokens membres | Recette cycle de vie, Settings CRUD absent, dédoublonner validations des deux contrôleurs sans fusionner leurs périmètres |
 | Localization | 16 | 10 | Country/Address, quotas, ownership gateway, audit, snapshot checkout ; triggers et index MySQL | QA adresses multi-rôles, concurrence setPrimary/delete/restore, validation MySQL réelle, audit i18n séparé |
-| Catalog | 8 | 10 | Catalogue par coopérative, association produits, PDF | Recette UI et contraintes MySQL |
+| Catalog | 8 | 10 | Catalogue par coopérative, pivot produits, slug actif unique, audit, PDF | QA deux espaces, collisions MySQL, workflow restore absent, factorisation prudente des contrôleurs |
 | Categories | 6 | 10 | Taxonomie globale/localisée et locale, hiérarchie, pivots | Recette suppression de branche et traductions Root |
 | Products | 16 | 27 | Produits simples/variants, unités, prix, références, checkout | Exécuter tests du verrouillage unit_id ; QA storefront/stock |
 | Media | 25 | 12 | Fichiers, images, documents, stockage privé/public, incidents, purge | Exécuter tests visibilité publique ; vérifier VPS/GD/EXIF |
@@ -148,3 +148,8 @@ Le rapport propriétaire Localization est synchronisé avec AddressService et le
 ## Addendum Orders — cancellation
 
 Le domaine Orders compte désormais 7 fichiers de tests dédiés. Les annulations Customer, Root et Safety partagent le même service d'annulation des lignes et le même recalcul des totaux. Root et Safety publient l'événement Finance après commit et notifient le client. Tests ajoutés pour les workflows Root et Safety ; exécution locale en attente.
+
+
+### Addendum Catalog — 7 décembre 2026
+
+Catalog est couvert par 8 fichiers PHP et 10 tests dédiés. La gestion back-office et Root est livrée avec vues, CRUD logique, association/retrait de produits et export PDF. Les catalogues eux-mêmes ne sont pas traduits ; le workflow restore/forceDelete n'est pas exposé. Les contrôleurs de deux espaces ont des validations proches à factoriser prudemment.
