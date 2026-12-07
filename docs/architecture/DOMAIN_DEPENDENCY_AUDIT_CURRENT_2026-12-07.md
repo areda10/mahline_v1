@@ -285,3 +285,8 @@ Categories possède la taxonomie globale et locale, hiérarchie parent/enfant et
 ## Addendum Products — 7 décembre 2026
 
 Products possède Product, ProductVariant et ProductUnit ; Catalog/ Categories ne sont que des associations de regroupement. Le contrat CheckoutCatalog est fourni par ProductService. Inventory consomme InventoryStockableData et StockUnitChangeGuard : quantités de pièces en ledger u, unité commerciale/référence par pièce. Sales consomme CheckoutProductData et Order persiste les snapshots. Media fournit les images via relations polymorphiques. Storefront filtre produits actifs, coopératives actives et approuvées Root, unité/prix disponibles et variantes vendables. Voir docs/domains/products/PRODUCTS_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Addendum Identity — frontières et compte transporteur — 7 décembre 2026
+
+Identity possède User, rôles/permissions, authentification, sessions, devices, tokens, invitations, reset, profils et statut. Cooperatives fournit les statuts/affectations ; Localization possède les adresses ; Audit reçoit les traces ; Media fournit les images privées ; Delivery provisionne le compte carrier et son enregistrement métier dans la même transaction. Le chemin UserManagement générique ne doit pas créer de carrier sans DeliveryCarrier. Root et super_admin ont des périmètres différents ; cooperative_admin n'a pas de gestion de comptes exposée.
