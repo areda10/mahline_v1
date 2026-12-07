@@ -481,3 +481,8 @@ Toutes les nouvelles classes et tous les nouveaux composants du framework MAHLIN
 * Harmonisation des suffixes des composants.
 * Standardisation des noms de classes, méthodes, fichiers, dossiers et tables.
 * Publication de la première version officielle.
+
+
+## Addendum de compatibilité avec les contrats du code actuel — 7 décembre 2026
+
+Le suffixe `Interface` est une convention possible, mais il n'est pas obligatoire. Les contrats métier du dépôt utilisent des noms de responsabilité sans suffixe, par exemple `AuditWriter`, `CheckoutCatalog`, `InventoryStockManager`, `OrderCheckoutCreator` et `DeliveryQuoteProvider`. Pour les nouveaux contrats, choisir un nom métier explicite et éviter d'ajouter `Interface` mécaniquement. Pour les contrats déjà publiés, ne pas renommer uniquement pour satisfaire l'ancien exemple de suffixe.
