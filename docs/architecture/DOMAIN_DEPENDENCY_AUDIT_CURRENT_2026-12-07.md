@@ -141,3 +141,8 @@ Cette cartographie remplace les anciens snapshots volumineux `DOMAIN_DEPENDENCY_
 ## Addendum Audit — 7 décembre 2026
 
 Audit fournit AuditWriter aux domaines. AuditService nettoie les clés sensibles et AuditEventRepository ajoute chaque événement à une chaîne SHA-256 sérialisée par audit_chain_heads. AuditEvent est append-only Eloquent et des triggers MySQL protègent événements/tête. CorrelationIdMiddleware couvre web/API. Lecture Root-only ; aucun archivage/purge ni alerte externe de corruption. Voir AUDIT_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Addendum Notifications / Dashboard / Statistics — 7 décembre 2026
+
+Notifications est un centre de lecture transversal d'un seul contrôleur ; le stockage appartient au système Laravel database notifications du modèle Identity User. Les émetteurs et dispatchers restent dans leurs domaines. Dashboard contient seulement deux contrôleurs ; Root/Customer appartiennent à Identity et carrier à Delivery. Statistics n'a aucun code métier ni test au HEAD courant ; les agrégations sont calculées dans Dashboard. Voir les rapports propriétaires.
