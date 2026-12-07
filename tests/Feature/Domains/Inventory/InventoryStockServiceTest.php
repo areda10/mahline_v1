@@ -672,6 +672,81 @@ final class InventoryStockServiceTest extends TestCase
         }
     }
 
+    public function test_adjustment_idempotency_replay_does_not_apply_the_delta_twice(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'u'],
+            ['label' => 'Pièce', 'dimension' => 'unit', 'sort_order' => 50, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unit->getKey(),
+        ]);
+        $manager = app(InventoryStockManager::class);
+        $cooperativeId = (string) $cooperative->getKey();
+        $productId = (string) $product->getKey();
+        $actorId = (string) $admin->getKey();
+        $stockId = $manager->initialize(
+            $cooperativeId,
+            InventoryStockableType::PRODUCT,
+            $productId,
+            'u',
+            '10',
+            'Initialisation.',
+            $actorId,
+            'adjust-idempotency-init',
+        );
+
+        $firstResult = $manager->adjust(
+            $cooperativeId,
+            InventoryStockableType::PRODUCT,
+            $productId,
+            '-2',
+            'Écart de comptage.',
+            $actorId,
+            'adjust-idempotency-key',
+        );
+        $replayResult = $manager->adjust(
+            $cooperativeId,
+            InventoryStockableType::PRODUCT,
+            $productId,
+            '-2',
+            'Écart de comptage.',
+            $actorId,
+            'adjust-idempotency-key',
+        );
+
+        $this->assertSame($stockId, $firstResult);
+        $this->assertSame($firstResult, $replayResult);
+        $this->assertSame('8.000', InventoryStock::query()->findOrFail($stockId)->quantity_on_hand);
+        $this->assertSame(2, InventoryMovement::query()->where('stock_id', $stockId)->count());
+        $this->assertSame(1, InventoryIdempotencyRecord::query()
+            ->where('subject_type', 'inventory_stock')
+            ->where('subject_id', $stockId)
+            ->where('operation', 'adjust')
+            ->where('idempotency_key', 'adjust-idempotency-key')
+            ->count());
+
+        try {
+            $manager->adjust(
+                $cooperativeId,
+                InventoryStockableType::PRODUCT,
+                $productId,
+                '-1',
+                'Nouvel écart avec la même clé.',
+                $actorId,
+                'adjust-idempotency-key',
+            );
+            $this->fail('Une clé d’ajustement ne peut pas être réutilisée avec un delta différent.');
+        } catch (InventoryReservationConflict) {
+            $this->assertSame('8.000', InventoryStock::query()->findOrFail($stockId)->quantity_on_hand);
+            $this->assertSame(2, InventoryMovement::query()->where('stock_id', $stockId)->count());
+        }
+    }
+
     private function userWithRole(string $roleSlug, array $attributes = []): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
