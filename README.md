@@ -258,3 +258,8 @@ Tous les développements doivent respecter les conventions et l'architecture dé
 - Audit des écrans et navigation par rôle (super_admin, cooperative_admin, user, customer) : [ROLE_SCREENS_NAVIGATION_AUDIT_2026-12-02.md](docs/audits/ROLE_SCREENS_NAVIGATION_AUDIT_2026-12-02.md).
 - Audit transversal des vues et parcours du 5 décembre (122 vues inventoriées ; passe corrective statique, validation locale et revue individuelle restante) : [MAHLINE_VIEWS_AUDIT_2026-12-05.md](docs/audits/MAHLINE_VIEWS_AUDIT_2026-12-05.md).
 - Audit approfondi des espaces Customer, User, Cooperative Admin et Super Admin : [CUSTOMER_USER_VIEWS_AUDIT.md](docs/audits/CUSTOMER_USER_VIEWS_AUDIT.md).
+
+
+## État de stabilisation V1 — 7 décembre 2026
+
+La branche active de développement et de stabilisation reste `feature/Marketplace`. L'utilisateur rapporte que la suite complète `php artisan test` est verte sur Laragon. Cela valide l'exécution automatisée dans cet environnement à la date indiquée, mais ne remplace pas Pint, les migrations sur une base vierge, le rollback, la recette navigateur, les tests de charge ou la validation de déploiement. Le registre fonctionnel de référence est `docs/FONCTIONNALITES_V1.md` ; la feuille de route SaaS et les écarts V1/V2 sont détaillés dans `docs/audits/MAHLINE_SAAS_FUNCTIONAL_AUDIT_AND_ROADMAP_2026-12-07.md`.
