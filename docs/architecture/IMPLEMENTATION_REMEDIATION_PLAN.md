@@ -382,3 +382,20 @@ Les lots peuvent se chevaucher pour la documentation et les tests, mais aucun ch
 ## Rebaselining du plan — 2 décembre 2026
 
 Ce plan a été établi à partir d'un état initial du 19 novembre 2026. Les lots de frontières, Sales, Orders, Inventory, Delivery et Finance ont depuis reçu des implémentations et intégrations substantielles. Les tâches initiales ne doivent pas être reprises aveuglément comme non commencées. Rebaseliner chaque ligne contre le code courant, les tests présents et les décisions validées ; conserver les exigences de sécurité et d'intégrité. Le registre de statut courant est docs/IMPLEMENTATION_STATUS_2026-12-02.md. Restent notamment à prouver localement : tests MySQL/concurrence, suite complète, Pint, QA navigateur responsive et clôture des écarts Identity/Media/Notifications/Statistics explicitement ouverts.
+
+
+## Rebaselining complémentaire — 7 décembre 2026
+
+Le statut « exécution applicative non commencée » de l'en-tête et les lots initiaux décrivent l'audit du 19 novembre 2026 ; ils ne décrivent plus l'état courant de la branche.
+
+Depuis cette photographie, les domaines Sales, Orders, Inventory, Delivery et Finance ont reçu des services, contrats, événements/listeners, modèles, migrations et providers. Identity et Localization disposent également de parcours et contrats transversaux intégrés. Les corrections ne doivent donc pas repartir du plan initial sans vérifier le fichier source actuel.
+
+### État actuel des chantiers
+
+- **Réalisé dans le code :** contrats checkout Products, panier/checkout Sales, commandes/sous-commandes Orders, réservations et mouvements Inventory, missions et encaissement COD Delivery, factures et reçus COD Finance, authentification/sessions/autorisation Identity, carnet d'adresses et snapshots Localization.
+- **Suite applicative :** `php artisan test` complète rapportée verte par l'utilisateur le 7 décembre 2026. Cette mention ne signifie pas que l'audit a exécuté les tests.
+- **À confirmer :** `vendor/bin/pint --test`, migration sur base MySQL vierge, rollback contrôlé sur base jetable, vérification des triggers/FK, recette navigateur par rôle et responsive/RTL.
+- **À poursuivre en produit :** Statistics non implémenté ; fonctions Finance comptables avancées ; industrialisation Delivery ; sécurité/exploitation Media ; délivrabilité Notifications ; observabilité, sauvegardes et reprise après sinistre.
+- **À poursuivre en architecture :** génération exhaustive du graphe d'import PHP et des relations SQL, validation des exceptions inter-domaines, tests d'architecture automatisés et contrôle de la composition des providers.
+
+Ce plan reste un registre d'actions : les tâches ne sont clôturées qu'avec un fichier/commit de preuve, un test adapté et une validation opérationnelle lorsque celle-ci est nécessaire. Ne pas modifier les migrations déjà exécutées ; toute évolution de schéma passe par une migration additive.
