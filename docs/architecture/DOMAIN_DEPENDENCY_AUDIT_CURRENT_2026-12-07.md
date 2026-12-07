@@ -270,3 +270,8 @@ Dashboard fournit le back-office super_admin/cooperative_admin et l'espace user 
 ## Addendum Localization — 7 décembre 2026
 
 Localization possède Address/Country, AddressService et CheckoutAddressSnapshotService. Les adresses n'acceptent qu'un propriétaire User OU Cooperative ; les triggers MySQL et index uniques garantissent la contrainte physique. Les services écriture imposent MA actif, allowlist stricte des champs, policy, transactions, verrouillage du propriétaire et Audit. Checkout expose une liste et un snapshot client validé à Sales/Orders ; la commande conserve le snapshot, pas une relation vivante. Les migrations restent dans database/migrations ; la migration 2026_11_17_000001 est volontairement irréversible. Voir les deux documents propriétaires Localization pour quotas, suppression/restauration et limites V1.
+
+
+## Addendum Catalog — 7 décembre 2026
+
+Catalog possède les catalogues par coopérative et le pivot catalog_product ; les produits restent propriétaires de Products. Les interfaces Root et back-office partagent CatalogService mais conservent contrôleurs/vues/Policies d'accès distincts. Ajout de produit limité aux produits actifs de la même coopérative et aux catalogues actifs ; retrait ne supprime jamais Product. Suppression logique de Catalog conserve les pivots. Le PDF est un export réservé Root/super_admin. Catalog ne possède pas de champ de traduction. Voir docs/domains/catalog/CATALOG_V1_IMPLEMENTATION_AUDIT.md.
