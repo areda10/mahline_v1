@@ -123,3 +123,8 @@ Les tableaux de produits Root et back-office coopératif sont maintenant couvert
 ### Addendum Inventory — précision interne et affichage
 
 Les sorties utilisateur sont des entiers de pièces. Les modèles SQL DECIMAL(15,3) sont conservés pour compatibilité et certains services utilisent encore une arithmétique fixed-point millième, toujours validée comme multiple exact de 1000. Ce n'est pas une permission de fractionner les pièces. Le refactoring de ces helpers est un lot distinct après tests des workflows transactionnels.
+
+
+## Addendum Media — opérations planifiées
+
+Les trois commandes Media sont enregistrées dans routes/console.php : purge expirée à 02:00, nettoyage orphelins à 02:30, vérification intégrité Audit à 03:00. Leur présence dans le code ne prouve pas que le cron/scheduler de production tourne. 25 fichiers PHP et 12 fichiers de tests sont présents dans le domaine Media ; vidéo reste validation isolée.
