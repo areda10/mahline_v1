@@ -214,9 +214,9 @@ Il reste à ajouter ou à confirmer explicitement des tests de commandes Console
 La présence des commandes et de leurs entrées Scheduler est vérifiée ; elle ne remplace pas ces tests ni la preuve que cron/Windows Task Scheduler déclenche effectivement schedule:run en production.
 
 
-### Arbitrage métier à confirmer — libellés de disponibilité
+### États de disponibilité — décision métier confirmée
 
-Le code actuel de InventoryStockQueryService et les tests affichent trois états lorsque le seuil est configuré : « En stock », « Stock faible » et « Rupture de stock ». La décision consolidée Inventory V1, section 3, décrit toutefois uniquement « En stock » / « Rupture de stock ». Les alertes de seuil bas sont bien prévues séparément. Cet écart de libellé est conservé comme arbitrage métier ouvert ; aucun état n'est supprimé ni ajouté sans validation explicite. La phrase d'aide du workspace doit être harmonisée après décision.
+Les trois états sont désormais validés et implémentés sur la disponibilité nette : zéro = « Rupture de stock » avec « 0 pièces en stock » ; disponibilité strictement positive et inférieure ou égale au seuil = « Stock faible » avec le nombre de pièces ; disponibilité supérieure au seuil = « En stock » avec le nombre de pièces. Le seuil est inclus dans le niveau faible et la rupture est prioritaire. Le test workspace vérifie le cas exact disponibilité = seuil et le cas zéro. InventoryAlertEvaluator clôt l'épisode « low_stock » lorsque la disponibilité tombe à zéro, pour ne garder que l'épisode « out_of_stock » actif.
 
 
 ### Initialisation à zéro ou positive — décision métier confirmée
