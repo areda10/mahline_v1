@@ -66,3 +66,8 @@ La description d'en-tête est un instantané initial. Le workflow V1 documenté 
 ## Référence d'implémentation — 7 décembre 2026
 
 Voir docs/domains/marketplace/DELIVERY_V1_IMPLEMENTATION_AUDIT.md pour le modèle, l'affectation automatique, la réconciliation, les transitions, le COD et les contrats Orders/Inventory/Finance/Identity. Ce README reste le point d'entrée du code Delivery.
+
+
+## Bon de livraison transporteur — 7 décembre 2026
+
+Le transporteur peut télécharger un bon de livraison PDF pour une mission qui lui est affectée et dont le statut est `delivered`. Le document reprend les informations de la sous-commande uniquement : client/adresse, références des articles, quantités en pièces, prix unitaires et totaux, sous-total, frais de livraison, total et COD encaissé. Le PDF est distinct de la facture officielle Finance ; le rôle `delivery_carrier` ne reçoit aucun accès aux factures. L'accès est filtré par le transporteur global actif connecté et par le statut de mission terminée.
