@@ -1,3 +1,5 @@
+> **SNAPSHOT HISTORIQUE DU 6 DÉCEMBRE.** Les corrections décrites dans les addenda du 7 décembre prévalent. Pour l'état courant, voir docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md et docs/domains/products/PRODUCTS_V1_IMPLEMENTATION_AUDIT.md.
+
 # Audit Produits / Variantes / Stock en pièces — 6 décembre 2026
 
 ## Décision métier confirmée
