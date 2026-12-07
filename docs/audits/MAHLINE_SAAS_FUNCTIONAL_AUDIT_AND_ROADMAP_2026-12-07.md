@@ -573,3 +573,8 @@ La cartographie courante des dépendances est docs/architecture/DOMAIN_DEPENDENC
 Foundation et Database sont désormais synchronisées avec le code réel : BaseModel a guarded=[] ; BaseRequest autorise par défaut ; les abstractions vides ne fournissent pas de comportements automatiques ; le provider Database active les macros par BlueprintMacros ; migrations hybrides.
 
 Cooperatives : 18 fichiers PHP et 13 tests dédiés ; statut, affectation, publication, révocation, adresse et audit documentés. CooperativeSettings ne dispose pas d'un CRUD complet identifié. CooperativeCreatedV1 est synchrone dans la transaction. Deux contrôleurs de gestion distincts conservent des règles de validation proches ; une factorisation éventuelle doit préserver les surfaces Root/back-office.
+
+
+## Synchronisation Localization — 7 décembre 2026
+
+Le domaine Localization est désormais décrit par un rapport d'implémentation qui distingue l'Address Book livré de l'internationalisation encore à étendre. Le pays Maroc MA est l'unique pays provisionné et accepté en V1. Les adresses appartiennent à User ou Cooperative, avec quotas et contraintes MySQL. Le snapshot checkout doit être conservé par Sales/Orders. La migration corrective MySQL du 17 novembre est irréversible. Aucun CRUD pays/langue/devise/fuseau horaire n'a été identifié dans ce domaine.
