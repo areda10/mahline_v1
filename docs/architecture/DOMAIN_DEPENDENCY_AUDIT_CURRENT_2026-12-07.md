@@ -165,3 +165,8 @@ Localization est propriétaire de Country et Address. Une adresse appartient à 
 ## Addendum Categories — 7 décembre 2026
 
 Categories possède Category et category_product ; les scopes global/local et les hiérarchies sont contrôlés par CategoryService. Le parent global peut être utilisé par une catégorie locale ; une catégorie locale ne peut pas avoir de parent dans une autre coopérative. Les suppressions de branches détachent les pivots et désactivent les produits qui n'ont plus de catégorie active. Un défaut de traçabilité Root locale a été corrigé : les contrôleurs Root transmettent maintenant l'acteur aux mutations service. La validation translations AR/EN des écrans Root reste à compléter ; CategoryService garde une autorisation au niveau contrôleur et un acteur nullable.
+
+
+## Addendum Catalog — 7 décembre 2026
+
+Catalog possède les regroupements commerciaux par coopérative, sans propriété des produits. Le pivot catalog_product est conservé lors du soft delete du catalogue ; cascadeOnDelete ne s'applique qu'à la suppression physique du catalogue et ne supprime pas Product. Les méthodes CatalogPolicy restore/forceDelete n'ont pas de workflow service/route identifié. Le PDF est téléchargeable par Root/super_admin autorisés ; les images distantes sont désactivées, WebP dépend de GD. Catalog ne supporte pas translations au niveau du modèle/table.
