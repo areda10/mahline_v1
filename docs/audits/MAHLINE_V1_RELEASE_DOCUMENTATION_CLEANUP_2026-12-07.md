@@ -768,3 +768,18 @@ Aucun code ni pivot supprimé. Le workflow restore n'est pas exposé malgré les
 | Frontières | ProductService fournit CheckoutCatalog ; Inventory consomme InventoryStockableData ; Media reste propriétaire des fichiers |
 
 Les tests locaux et la QA navigateur sont à confirmer. La migration de normalisation des données variantes a un rollback volontairement non restaurateur. Aucun code ou enregistrement produit supprimé.
+
+
+### Lot 11 — Media — 7 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Code | 25 fichiers PHP audités : modèles, enums, services, policies, middleware, observers, notifications et contrôleurs |
+| Tests | 12 fichiers dédiés sous tests/Framework/Domains/Media |
+| Médias | 6 catégories ; images 5 Mo, documents/incidents 10 Mo ; validation MIME/signature/dimensions ; 4 dérivés GD/WebP |
+| Sécurité | accès public conditionné à publication ; privé no-store ; enumeration guard et audit Root |
+| Maintenance | purge 90 jours, nettoyage orphelins avec délai minimum 24 h, vérification Audit planifiés |
+| Incidents | workflow Root OPEN/IN_PROGRESS/RESOLVED/CLOSED, raisons de résolution/réouverture, export CSV ; affectation non exposée |
+| Vidéo | validateur MP4/MOV/WebM via FFprobe isolé ; aucun workflow upload/stockage/stream vidéo |
+
+Le rapport Media existant est déjà détaillé et reste l'unique référence d'implémentation. Les limites VPS (scheduler, GD/WebP/EXIF, FFprobe, disques et backups) restent à vérifier en production. Aucun code ou fichier média supprimé.
