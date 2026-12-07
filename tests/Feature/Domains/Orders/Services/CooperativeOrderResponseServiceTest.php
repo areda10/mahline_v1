@@ -26,7 +26,6 @@ use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -231,11 +230,10 @@ final class CooperativeOrderResponseServiceTest extends TestCase
             'items' => [['product_id' => (string) $product->getKey(), 'quantity' => '1']],
         ]));
         $suborder = $order->cooperativeOrders->firstOrFail();
-        // Simulate a legacy fractional row without passing through the current
-        // InventoryStock model, which correctly rejects non-integer piece counts.
-        DB::table('inventory_stocks')
-            ->where('id', $stock->getKey())
-            ->update(['quantity_on_hand' => '0.500']);
+        // Inventory stock is counted in whole physical pieces. Zero pieces
+        // is sufficient to exercise the insufficient-stock confirmation path.
+        $stock->quantity_on_hand = '0.000';
+        $stock->save();
 
         try {
             app(CooperativeOrderResponseService::class)->confirmByCooperative($suborder, $admin);
