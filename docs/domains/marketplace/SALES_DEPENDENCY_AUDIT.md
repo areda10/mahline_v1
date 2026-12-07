@@ -254,3 +254,8 @@ Les constats de la section 10.4 sur la sélection de l'adresse principale après
 ## Addendum de synchronisation — 7 décembre 2026
 
 Ce rapport dépendant reste ciblé sur les contrats et interactions Sales. La cartographie complète des modèles, méthodes, stockage et parcours est désormais dans docs/domains/marketplace/SALES_V1_IMPLEMENTATION_AUDIT.md. La référence des règles fonctionnelles est SALES_V1_SPECIFICATION.md ; le cycle de commande et la réservation sont documentés dans ORDERS_V1_IMPLEMENTATION_AUDIT.md et INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Éviter de dupliquer leurs règles de propriété et de cycle de vie ici.
+
+
+## Addendum de dépendances — direct checkout
+
+Le flux direct utilise un panier isolé lié à direct_checkout_customer_id ; la page, le preview et la confirmation contrôlent le propriétaire. Le refresh des lignes est maintenant protégé avant mutation par SalesCartManager::refreshDirectCheckoutCart. Sales dépend de Products pour les snapshots commerciaux, Cooperatives pour publication, Inventory pour la pré-évaluation, Localization pour les adresses, Delivery pour le devis et Orders pour la création de commande.
