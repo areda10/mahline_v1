@@ -95,7 +95,7 @@ Toutes les valeurs de référence sont des entiers strictement positifs pour kg,
 
 ## Lot d'audit d'implémentation — 7 décembre 2026
 
-Rapport ajouté : docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Il cartographie les 78 fichiers PHP Inventory, les 8 migrations, les contrats et 16 fichiers de tests. Il confirme l'unité canonique u, l'initialisation strictement positive, les réceptions/ajustements séparés, les réservations à la confirmation coopérative, la consommation à la livraison, la quarantaine, les comptages, les seuils, les rapports de sécurité, l'outbox et les contrats inter-domaines. Les tests de concurrence PCNTL/MySQL, le double test d'initialisation, les migrations MySQL vierges/rollback et la QA navigateur restent à confirmer.
+Rapport ajouté : docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Il cartographie les 78 fichiers PHP Inventory, les 8 migrations, les contrats et 16 fichiers de tests. Il confirme l'unité canonique u, l'initialisation à zéro ou positive, puis les réceptions strictement positives, les réceptions/ajustements séparés, les réservations à la confirmation coopérative, la consommation à la livraison, la quarantaine, les comptages, les seuils, les rapports de sécurité, l'outbox et les contrats inter-domaines. Les tests de concurrence PCNTL/MySQL, le double test d'initialisation, les migrations MySQL vierges/rollback et la QA navigateur restent à confirmer.
 
 
 ## Synchronisation calcul des pièces — 7 décembre 2026
@@ -124,12 +124,12 @@ La permission description a été corrigée : réservation à la confirmation co
 Pièces jointes de signalement : `InventorySecurityReport` implémente `PrivateMediaAttachmentOwner`. Le reporter peut uploader en état draft, mais `MediaPolicy.view()` réserve la lecture des pièces au Root. Le reporter et les managers voient le signalement selon leurs permissions, pas le contenu des fichiers. Cette limite est désormais explicitement documentée et couverte par un test de politique Media.
 
 
-Réservation : le service ne permet plus au rôle customer de créer ou libérer une réservation par exemption ; ces opérations sont réservées aux managers autorisés et aux workflows système d'expiration. Deux tests couvrent ces refus. Arbitrage fonctionnel toujours ouvert : le code permet une initialisation de stock à zéro alors que la spécification demande une quantité strictement positive. Voir le rapport d'audit canonique avant toute modification.
+Réservation : le service ne permet plus au rôle customer de créer ou libérer une réservation par exemption ; ces opérations sont réservées aux managers autorisés et aux workflows système d'expiration. Deux tests couvrent ces refus. Décision métier confirmée : l'initialisation à zéro ou positive est autorisée ; seule une réception ultérieure doit être strictement positive.
 
-## Rectification métier — visibilité des quantités et initialisation positive (7 décembre 2026)
+## Rectification métier — visibilité des quantités et règle d'initialisation (7 décembre 2026)
 
 - Le rôle `user` peut lire `available_quantity` et `available_pieces` dans son périmètre coopératif, dans les endpoints JSON index/show et le workspace HTML.
 - Le seuil interne `low_stock_threshold` reste masqué au rôle `user`. Cette règle ne modifie pas la présentation publique du catalogue.
-- L'initialisation du stock exige désormais une quantité entière strictement positive. Le service, la validation HTTP et le formulaire Blade rejettent zéro ; le test de service vérifie qu'aucun registre n'est créé en cas de refus.
+- L'initialisation accepte une quantité entière égale à zéro ou positive. Le scénario zéro puis première réception positive est couvert par un test Feature ; une réception reste strictement positive.
 - Le flux de commande reste inchangé : le `cooperative_admin` prend la décision de confirmation de la sous-commande dans Orders ; Inventory crée la réservation à cette confirmation, jamais au checkout.
 - **Validation locale à relancer après ce lot :** `tests/Feature/Domains/Inventory`, `tests/Framework/Domains/Inventory`, `tests/Feature/Domains/Orders`, `tests/Feature/Domains/Delivery` et `vendor/bin/pint --test`. Les résultats antérieurs ne couvrent pas ces derniers commits.
