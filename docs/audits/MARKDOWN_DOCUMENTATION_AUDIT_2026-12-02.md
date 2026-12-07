@@ -274,3 +274,9 @@ Le nettoyage des doublons reste suspendu jusqu'à la vérification des liens ent
 ## Correction de l'inventaire — 7 décembre 2026
 
 Le comptage récursif le plus récent de l'arbre Git `feature/Marketplace` retourne **152 fichiers Markdown** (README racine compris). Ce chiffre remplace le total provisoire de 145 indiqué dans l'addendum précédent. Le relevé initial de 129 fichiers au 2 décembre reste une photographie historique. Le comptage porte sur les fichiers suivis dans l'arbre Git, pas sur le nombre de documents dont le contenu a été intégralement audité.
+
+## Recalcul de l'inventaire — 7 décembre 2026
+
+Un nouvel inventaire récursif de l'arbre Git de la branche feature/Marketplace compte **152 fichiers Markdown**, README inclus. Ce nombre remplace le total de 145 annoncé dans la passe documentaire précédente. Le total de 129 mentionné dans le corps historique reste valable uniquement pour la photographie du 2 décembre 2026.
+
+Le décompte de fichiers ne signifie pas que les 152 contenus ont tous fait l'objet d'une revue détaillée. L'audit de contenu continue par lots ; chaque lot est consigné dans docs/audits/MAHLINE_V1_RELEASE_DOCUMENTATION_CLEANUP_2026-12-07.md.
