@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domains\Delivery\Http\Controllers;
 
-use App\Domains\Delivery\Events\DeliveryCodCollected;
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Services\DeliveryMissionReconciliationService;
 use App\Domains\Delivery\Services\DeliveryMissionService;
-use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -110,31 +108,14 @@ final class DeliveryMissionController
         return redirect()->route('delivery.missions.show', $mission)->with('success', 'Prise en charge enregistrée.');
     }
 
-    public function delivered(Request $request, string $missionId, DeliveryMissionService $service, OrderDeliveryDetailsReader $detailsReader): RedirectResponse
+    public function delivered(Request $request, string $missionId, DeliveryMissionService $service): RedirectResponse
     {
         $data = $request->validate([
             'collected_amount' => ['required', 'numeric', 'min:0', 'decimal:0,2'],
         ]);
 
         $mission = $this->missionFor($request, $missionId);
-        $delivered = $service->markDelivered($mission, (string) $request->user()->getKey(), (string) $data['collected_amount']);
-        $details = $detailsReader->forSuborders([(string) $delivered->cooperative_order_id])[(string) $delivered->cooperative_order_id] ?? abort(404);
-
-        event(new DeliveryCodCollected([
-            'order_id' => $details->orderId,
-            'cooperative_order_id' => $details->cooperativeOrderId,
-            'cooperative_id' => $details->cooperativeId,
-            'customer_id' => $details->customerId,
-            'order_reference' => $details->orderReference,
-            'cooperative_order_reference' => $details->cooperativeOrderReference,
-            'expected_amount' => (string) $delivered->cod_expected_amount,
-            'collected_amount' => (string) $delivered->cod_collected_amount,
-            'expected_suborder_count' => $details->cooperativeOrderCount,
-            'items_subtotal' => $details->itemsSubtotal,
-            'delivery_fee' => $details->deliveryFee,
-            'grand_total' => $details->grandTotal,
-            'items' => $details->items,
-        ]));
+        $service->markDelivered($mission, (string) $request->user()->getKey(), (string) $data['collected_amount']);
 
         return redirect()->route('delivery.missions.show', $mission)->with('success', 'Livraison et encaissement COD enregistrés.');
     }
