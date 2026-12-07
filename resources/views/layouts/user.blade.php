@@ -32,7 +32,7 @@
             width: 248px; padding: 20px 14px; overflow-y: auto; background: var(--user-sidebar);
             border-right: 1px solid var(--user-line);
         }
-        .user-brand { display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 0 8px 18px; color: var(--user-ink); }
+        .user-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-height: 48px; padding: 0 8px 18px; color: var(--user-ink); }
         .user-brand-logo { width: 190px; max-width: 100%; height: auto; }
         .user-brand-name { display: none; }
         .user-brand-caption { display: block; margin-top: 4px; color: var(--user-muted); font-size: 10px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; }
