@@ -125,3 +125,11 @@ Pièces jointes de signalement : `InventorySecurityReport` implémente `PrivateM
 
 
 Réservation : le service ne permet plus au rôle customer de créer ou libérer une réservation par exemption ; ces opérations sont réservées aux managers autorisés et aux workflows système d'expiration. Deux tests couvrent ces refus. Arbitrage fonctionnel toujours ouvert : le code permet une initialisation de stock à zéro alors que la spécification demande une quantité strictement positive. Voir le rapport d'audit canonique avant toute modification.
+
+## Rectification métier — visibilité des quantités et initialisation positive (7 décembre 2026)
+
+- Le rôle `user` peut lire `available_quantity` et `available_pieces` dans son périmètre coopératif, dans les endpoints JSON index/show et le workspace HTML.
+- Le seuil interne `low_stock_threshold` reste masqué au rôle `user`. Cette règle ne modifie pas la présentation publique du catalogue.
+- L'initialisation du stock exige désormais une quantité entière strictement positive. Le service, la validation HTTP et le formulaire Blade rejettent zéro ; le test de service vérifie qu'aucun registre n'est créé en cas de refus.
+- Le flux de commande reste inchangé : le `cooperative_admin` prend la décision de confirmation de la sous-commande dans Orders ; Inventory crée la réservation à cette confirmation, jamais au checkout.
+- **Validation locale à relancer après ce lot :** `tests/Feature/Domains/Inventory`, `tests/Framework/Domains/Inventory`, `tests/Feature/Domains/Orders`, `tests/Feature/Domains/Delivery` et `vendor/bin/pint --test`. Les résultats antérieurs ne couvrent pas ces derniers commits.
