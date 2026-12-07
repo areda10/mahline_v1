@@ -58,6 +58,15 @@ final class InventoryThresholdServiceTest extends TestCase
         $stock->quantity_on_hand = '5.000';
         $stock->save();
 
+        $lowStockOutbox = InventoryOutboxMessage::query()
+            ->where('event_key', 'inventory.stock_alert.triggered')
+            ->whereJsonContains('payload->alert_type', 'low_stock')
+            ->latest('created_at')
+            ->firstOrFail();
+
+        self::assertSame('5', $lowStockOutbox->payload['available_quantity']);
+        self::assertSame('5', $lowStockOutbox->payload['threshold']);
+
         $this->assertSame(1, InventoryAlertEpisode::query()
             ->where('stock_id', $stock->getKey())
             ->where('alert_type', 'low_stock')
