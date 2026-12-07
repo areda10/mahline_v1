@@ -430,3 +430,15 @@ Le domaine Notifications ne contient qu'un contrôleur de centre ; les classes d
 | docs/audits/MAHLINE_SAAS_FUNCTIONAL_AUDIT_AND_ROADMAP_2026-12-07.md | Synchronisation du statut | Les compteurs des dashboards ne sont pas assimilés à un moteur analytique |
 
 Écart : la vue resources/views/backoffice/dashboard.blade.php existe mais BackOfficeDashboardController ne la rend pas ; candidate legacy à conserver jusqu'au scan des références. Le dashboard Root présente deux actions d'en-tête vers la même route filtrée super_admin ; redondance UI à examiner. Aucun code de dashboard ni donnée n'a été supprimé.
+
+
+### Lot 2 — Identity : sécurité d'activation et cartographie — 7 décembre 2026
+
+| Élément | Constat | Action |
+|---|---|---|
+| Mot de passe Root temporaire | Un identifiant partagé était codé en dur dans PasswordPolicy et réutilisé par l'activation Root | Constante supprimée ; secret aléatoire par compte, hash seul en base, lien reset individuel envoyé par email |
+| Activation Root | L'ancien flux activait et vérifiait le compte sans lien de définition de mot de passe | Le contrôleur envoie maintenant un PasswordResetLinkNotification ; échec email affiché avec action de renvoi |
+| Password reset | Le reset ne remettait pas explicitement must_change_password à false | Correctif + test de service ajouté |
+| Couverture Identity | 123 fichiers PHP et 75 fichiers de tests dans l'arbre | Rapport docs/domains/identity/IDENTITY_V1_IMPLEMENTATION_AUDIT.md créé ; revue ligne par ligne des routes/vues/migrations restantes à poursuivre |
+
+Correctifs publiés sur feature/Marketplace : PasswordPolicy, UserManagementService, PasswordResetService, UserManagementController et tests Root/PasswordReset. Les tests doivent être exécutés localement après pull ; aucun résultat de test n'est revendiqué pour ces nouveaux cas.
