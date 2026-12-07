@@ -642,3 +642,12 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Sécurité : OrderDeliveryStatusUpdateService vérifie les holds actifs avant shipped/delivered ; les sous-commandes bloquées sont exclues de la réconciliation des missions.
 - Tests : DeliveryCarrierCodEventTest et route Root dans DeliveryRootCodEventTest ; OrderDeliveryStatusUpdateServiceTest couvre le blocage ; exécution locale à faire.
 - Points ouverts : secret transporteur transmis manuellement, réconciliation écrivant lors du GET, pas de réaffectation/multi-transporteurs.
+
+
+### Lot 14 — Orders — 7 décembre 2026
+
+- Relecture des 54 fichiers PHP, 6 migrations d'évolution, 8 tests Feature, modèles, enums, services, événements, listeners, contrats, provider, contrôleurs et routes.
+- Audit des statuts parent/sous-commande/lignes, H+12/H+24, réservation atomique, préparation, annulation client/Root, holds, expédition, livraison COD et snapshots Finance.
+- Correction du compte documentaire de tests (5 → 8) et ajout des limites réelles : OrderChangeProposal sans workflow, retours V2, ventilation TVA absente au niveau OrderCreationService.
+- ORDERS_V1_IMPLEMENTATION_AUDIT.md devient la référence technique globale ; ORDERS_V1_LIFECYCLE_AUDIT.md reste ciblé sur annulation et intégration.
+- Aucune commande, ligne, migration ou historique supprimé.
