@@ -499,3 +499,20 @@ Le décompte de 152 fichiers Markdown inscrit dans les lots précédents corresp
 ### Lot 2 — Carte de déduplication et références canoniques — 7 décembre 2026
 
 Le document docs/audits/MAHLINE_DOCUMENTATION_DEDUPLICATION_MAP_2026-12-07.md centralise les références canoniques par domaine, distingue spécification/implémentation/tracker, marque les archives/supersedes et liste les candidats de code redondant non supprimés faute de scan exhaustif. Les documents historiques sont conservés ; les nouvelles corrections doivent être faites dans la référence propriétaire et liées depuis les audits datés.
+
+
+### Lot 2 — déduplication, standards Foundation et scan documentaire — 7 décembre 2026
+
+| Sujet | Constat | Action |
+|---|---|---|
+| Références documentaires | Plusieurs feuilles de route et audits transversaux recopiaient des statuts de domaines | DOMAIN_ROADMAP.md et DOMAIN_DEPENDENCY_AUDIT.md marqués archives ; nouvelles références courantes publiées |
+| Statuts Identity | Ancienne spécification utilisateur redondante avec ID-I-006 | ID-001.2.1 marquée supersédée |
+| Documentation canonique | Spécifications, audits de code et trackers mélangeaient parfois leurs rôles | Carte docs/audits/MAHLINE_DOCUMENTATION_DEDUPLICATION_MAP_2026-12-07.md créée |
+| Règles unités | Deux audits UI contenaient encore l'ancienne règle de trois décimales pour g/ml | Rectification à l'entier strict pour les cinq unités ; calcul InventoryStockQueryService confirmé sans division par reference_value |
+| Mot de passe Root | L'ancien workflow et une note de décision mentionnaient un secret temporaire partagé | Code remplacé par un secret aléatoire individuel et un lien reset à usage unique ; documents corrigés |
+| Standards Foundation | Nommage des contrats, migrations irréversibles et migrations globales/domaines non conformes aux formulations historiques | Addenda dans NAMING_CONVENTIONS, DB-012 et références architecture existantes |
+| Inventaire documentaire | Arbre courant après consolidation | 1 668 entrées et 170 fichiers Markdown |
+
+Le scan ciblé des 170 fichiers Markdown a permis de corriger les contradictions connues sur les valeurs de référence, les sessions multiples, le workflow Delivery, le mot de passe Root et les snapshots de comptage. Il ne constitue pas une preuve que chaque paragraphe de chaque document a été relu ligne par ligne ; les rapports propriétaires et la carte de déduplication définissent maintenant le chemin de lecture.
+
+Les candidats de code redondant (listener Finance non enregistré, branches non-Root Audit inaccessibles, vue Dashboard legacy et action Root potentiellement dupliquée) ne sont pas supprimés sans scan exhaustif des références entrantes. Aucune ligne de base de données métier n'a été supprimée ou modifiée ; cette passe a porté sur le code et la documentation du dépôt GitHub.
