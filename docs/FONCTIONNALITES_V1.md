@@ -186,3 +186,13 @@ Règle Inventory à jour : les quantités physiques de stock, mouvements, réser
 ## Rectification — valeurs de référence des produits — 7 décembre 2026
 
 La ligne précédente qui autorisait des valeurs de référence décimales pour g et ml était incorrecte et est annulée. La règle appliquée par le code est un entier strictement positif pour les cinq unités commerciales kg, g, L, ml et u. Le service ProductReferenceValue::normalize() rejette toute décimale et normalise la représentation SQL en .000. Les quantités physiques de stock, de panier, de commande, de réservation, de mouvement et de comptage restent des entiers de pièces ; le ledger Inventory utilise u.
+
+
+## Synchronisation des correctifs et audits — 7 décembre 2026
+
+- Products : changement d'unité bloqué séparément de la valeur de référence après initialisation du stock, pour produit simple et variante.
+- Media : images produit et coopérative publiques uniquement si l'entité est active et la coopérative approuvée Root ; aucun catalogue actif n'est requis pour l'image, conformément au storefront.
+- Identity : profil personnel super_admin aligné entre Policy et service ; activation Root ne définit plus de mot de passe partagé, elle envoie un lien de reset individuel.
+- Sales/Orders/Inventory : checkout pré-évalue la disponibilité ; réservation seulement à confirmation coopérative ; annulation client V1 limitée à awaiting_cooperative.
+
+Références d'implémentation par domaine : docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md. Les tests ajoutés/modifiés dans cette passe restent à exécuter localement.
