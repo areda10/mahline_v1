@@ -280,3 +280,8 @@ Le comptage récursif le plus récent de l'arbre Git `feature/Marketplace` retou
 Un nouvel inventaire récursif de l'arbre Git de la branche feature/Marketplace compte **152 fichiers Markdown**, README inclus. Ce nombre remplace le total de 145 annoncé dans la passe documentaire précédente. Le total de 129 mentionné dans le corps historique reste valable uniquement pour la photographie du 2 décembre 2026.
 
 Le décompte de fichiers ne signifie pas que les 152 contenus ont tous fait l'objet d'une revue détaillée. L'audit de contenu continue par lots ; chaque lot est consigné dans docs/audits/MAHLINE_V1_RELEASE_DOCUMENTATION_CLEANUP_2026-12-07.md.
+
+
+## Addendum de comptage courant — 7 décembre 2026
+
+Le comptage récursif de l'arbre `feature/Marketplace` après création des nouveaux rapports d'implémentation est de 169 fichiers Markdown. Les valeurs 129 (2 décembre), 145, 152 et 167 sont des snapshots historiques successifs ; elles ne doivent plus être présentées comme le total courant.
