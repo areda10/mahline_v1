@@ -265,3 +265,8 @@ Points à surveiller :
 **L1 : socle commun implémenté, couverture à compléter au fil des formulaires et des écrans.** La résolution de langue des requêtes web, les valeurs par défaut, le format monétaire serveur et les dictionnaires de validation communs sont en place. Le catalogue de dates, les formats JavaScript, les attributs de validation spécifiques et le contexte de langue des tâches asynchrones restent à traiter dans les lots concernés.
 
 Aucun test PHPUnit, Pint, build frontend ou parcours navigateur n'a été exécuté par cette modification. Aucun merge vers main.
+
+
+## Addendum — tests automatisés — 7 décembre 2026
+
+La suite complète `php artisan test` est rapportée verte par l'utilisateur sur Laragon. Cette information met à jour le statut des tests automatisés, mais ne transforme pas les contrôles statiques en recette visuelle ou linguistique. Les parcours FR/AR/EN doivent encore être parcourus dans le navigateur, en particulier le RTL, les emails, les documents PDF et les liens publics.
