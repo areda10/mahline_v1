@@ -1298,3 +1298,8 @@ Cet addendum prévaut sur les lignes de suivi qui indiquent encore « domaine cr
 - vendor/bin/pint --test, installation/migration sur base MySQL vierge, rollback contrôlé et recette navigateur multi-rôles restent à confirmer.
 - La présence d'un contrôleur, d'une route ou d'un test ne suffit pas à déclarer un parcours opérationnel validé.
 - Le présent tableau décrit le code connu et les validations rapportées ; les audits fonctionnels détaillés par rôle restent les références pour les permissions et les écrans.
+
+
+### Domaine Cooperatives — 7 décembre 2026
+
+Le domaine possède son modèle, statut, paramètres, policy, services de cycle de vie, publication Root, contrats et événements. Voir docs/domains/cooperatives/COOPERATIVES_V1_IMPLEMENTATION_AUDIT.md. La revue fonctionnelle complète des routes, vues, liaisons Products/Sales et du paramétrage reste ouverte.
