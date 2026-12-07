@@ -206,3 +206,14 @@ L'arbre Git récursif de feature/Marketplace a été relu le 7 décembre 2026 : 
 - Les statuts de livraison ont été corrigés par addenda datés, sans effacer les constats historiques.
 - Les standards de codage et de tests n'ont pas été déclarés conformes globalement : les contrôles locaux complémentaires restent ouverts.
 - Le nettoyage des doublons documentaires n'est pas encore autorisé ; il nécessite l'analyse des liens entrants, des références croisées et de l'historique Git.
+
+### Complément du lot 3 — audits UI et dépendances
+
+| Document | Action |
+|---|---|
+| docs/audits/MAHLINE_VIEWS_AUDIT_2026-12-05.md | Addendum : correction de la règle de valeur de référence ; distinction entre suite automatisée verte rapportée et recette navigateur encore ouverte. |
+| docs/audits/ALL_ROLES_VIEWS_UI_AUDIT.md | Addendum : règle actuelle de self-service du profil pour super_admin, cooperative_admin et user, compte courant uniquement. |
+| docs/architecture/DOMAIN_DEPENDENCY_AUDIT.md | Addendum : le rapport du 19 novembre est explicitement historique ; une cartographie statique complète du HEAD courant reste nécessaire. |
+| docs/audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md | Inventaire actualisé à 152 fichiers Markdown sur l'arbre Git courant. |
+
+Les modifications restent documentaires. Aucun fichier de code, aucune migration et aucun test n'ont été modifiés ou exécutés par ce lot.
