@@ -153,3 +153,9 @@ Les mentions antérieures « cooperative_admin : utilisateurs consultables » ou
 ### État de validation
 
 L'utilisateur rapporte que la suite complète `php artisan test` est verte le 7 décembre 2026. Cela ne transforme pas cet audit statique en recette navigateur : le rendu réel, les liens, les états vides, les erreurs, la navigation clavier, les tailles mobiles, le RTL arabe et les documents PDF/e-mails restent à vérifier dans Laragon.
+
+## Addendum — périmètre du profil personnel — 7 décembre 2026
+
+La règle d'accès au profil personnel est actualisée : super_admin, cooperative_admin et user peuvent accéder au self-service de leur propre compte ; super_admin_root n'utilise pas cette route. Le contrôle d'accès est effectué côté serveur par la route et UserPolicy et ne permet pas à un rôle de modifier le profil d'un autre compte.
+
+La suite complète php artisan test a été rapportée verte par l'utilisateur le 7 décembre 2026. Cet état ne constitue pas une recette navigateur complète de toutes les vues, ni une validation des e-mails sortants ou du rendu PDF sur l'environnement cible.
