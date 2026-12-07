@@ -155,3 +155,8 @@ Ce rapport est une carte de dépendances de haut niveau. Les relations non véri
 - Cooperatives : statut et publication sont propriétaires de Cooperatives ; toute sortie du statut active dépublie, révoque les sessions/tokens des membres cooperative_admin/user et conserve leur UserStatus. La restauration Root ne réactive pas les accès révoqués et ne republie pas.
 - CooperativeCreatedV1 est un événement synchrone dans la transaction de création, consommé par Identity pour affecter le super_admin créateur ; ne pas le décrire comme un événement after-commit/outbox.
 - CooperativeSettings n'a pas de workflow CRUD complet identifié : modèle/migration/factory/tests seulement. Deux contrôleurs distincts (back-office et Root) ont des validations proches à garder synchronisées.
+
+
+## Addendum Localization — 7 décembre 2026
+
+Localization est propriétaire de Country et Address. Une adresse appartient à exactement un User ou une Cooperative. Les contrats sont CooperativeAddressManager, UserAddressLifecycleManager, CheckoutAddressReader et CustomerCheckoutAddressListReader ; les gateways propriétaires sont implémentés par Identity et Cooperatives. Les services d'écriture imposent le pays MA actif. La migration corrective 2026_11_17_000001_replace_address_owner_check_with_triggers.php utilise des triggers MySQL et est irréversible via down(). Le snapshot d'adresse doit être persisté par Sales/Orders. Voir docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md.
