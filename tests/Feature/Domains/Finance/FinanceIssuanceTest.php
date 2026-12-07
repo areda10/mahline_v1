@@ -7,6 +7,7 @@ namespace Tests\Feature\Domains\Finance;
 use App\Domains\Finance\Listeners\EmailIssuedInvoiceToCustomer;
 use App\Domains\Finance\Listeners\FinalizeCodReceiptAfterCooperativeOrderCancellation;
 use App\Domains\Finance\Models\CodReceipt;
+use App\Domains\Finance\Mail\InvoiceIssuedMail;
 use App\Domains\Finance\Notifications\CodReceiptIssuedNotification;
 use App\Domains\Finance\Notifications\InvoiceIssuedNotification;
 use App\Domains\Finance\Services\CodReceiptIssuanceService;
@@ -270,6 +271,8 @@ final class FinanceIssuanceTest extends TestCase
                 && str_starts_with($notification->toDatabase($customer)['url'], '/customer/finance/invoices/'),
         );
         $this->assertDatabaseCount('finance_invoice_notification_dispatches', 1);
+        $this->assertDatabaseCount('finance_invoice_email_dispatches', 1);
+        Mail::assertQueued(InvoiceIssuedMail::class, 1);
     }
 
     private function customerWithRole(): User
