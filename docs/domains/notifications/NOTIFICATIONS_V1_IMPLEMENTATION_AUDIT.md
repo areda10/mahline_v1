@@ -139,3 +139,16 @@ Aucune notification utilisateur n'a été supprimée.
 Le contrôleur Notifications ne fait que l'interface du centre : index paginé 20, open, markRead et markAllRead. Toutes les opérations sont scoppées à l'utilisateur authentifié. Six rôles sont admis par le middleware et leurs layouts portent la cloche. Les producteurs restent distribués dans Identity, Orders, Delivery, Finance et Inventory ; aucun provider/dispatcher universel n'existe ni ne doit être dupliqué.
 
 Le lien historique de sous-commande est reconstruit vers le fragment exact. Les liens nouveaux doivent rester relatifs ; l'exception aux IP privées/localhost ne concerne que les notifications historiques. Aucun préférentiel de canal, digest, SMS/push, désabonnement ou purge centrale n'est implémenté. Le centre ne versionne pas le schéma hétérogène des payloads.
+
+
+## Addendum — frontière entre notifications Mail Identity et centre Notifications — 7 décembre 2026
+
+Les e-mails de changement d'adresse Customer et de réinitialisation de mot de passe sont des notifications Laravel Mail détenues par Identity. Ils ne sont pas des entrées du centre database Notifications et ne doivent pas être décrits comme apparaissant dans la cloche.
+
+- `CustomerEmailChangeNotification` : lien de vérification envoyé à la nouvelle adresse.
+- `CustomerEmailChangedNotification` : avertissement envoyé à l'ancienne adresse après confirmation.
+- `PasswordResetLinkNotification` : lien individuel de réinitialisation envoyé au titulaire.
+
+Le centre Notifications reste fondé sur `User::notifications()` et les payloads database émis par les domaines. Les notifications Inventory routées par Identity utilisent Database via les dispatchers contractuels partagés ; ce flux est distinct des notifications Mail Identity.
+
+Le statut « envoyé » dépend du transport Mail configuré et ne peut être prouvé par la seule présence d'une classe Notification ou par les tests avec Notification::fake(). La recette du transport réel doit rester un contrôle de déploiement.
