@@ -408,6 +408,33 @@ final class ProductVariantServiceTest extends TestCase
         ]);
     }
 
+    public function test_it_blocks_changing_variant_unit_after_stock_initialization_even_when_reference_is_unchanged(): void
+    {
+        $product = $this->createProduct();
+        $variant = $this->service->create($product, [
+            'name' => 'Bouteille 500 ml',
+            'unit_id' => $this->unitId,
+            'reference_value' => '1',
+            'price' => '10.00',
+        ]);
+        $mlUnitId = (string) ProductUnit::query()->where('code', 'ml')->value('id');
+
+        app()->instance(StockUnitChangeGuard::class, new class implements StockUnitChangeGuard
+        {
+            public function hasStockRecord(string $stockableType, string $stockableId): bool
+            {
+                return $stockableType === 'variant';
+            }
+        });
+        $this->service = app(ProductVariantService::class);
+
+        $this->expectException(ValidationException::class);
+        $this->service->update($variant, [
+            'unit_id' => $mlUnitId,
+            'reference_value' => '1',
+        ]);
+    }
+
     public function test_it_preserves_a_disabled_unit_when_editing_variant_details(): void
     {
         $product = $this->createProduct();
