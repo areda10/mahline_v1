@@ -27,3 +27,8 @@ L'existence du dossier domaine et de sa spécification ne constitue pas une impl
 ## Addendum de concordance Dashboard / Statistics — 7 décembre 2026
 
 L'audit de l'arbre confirme qu'app/Domains/Statistics ne contient qu'un README et aucun fichier PHP métier. Les indicateurs actuellement affichés sont calculés dans les contrôleurs Dashboard (Identity/SuperAdminRoot et Dashboard) et ne constituent pas un domaine Statistics livré. Voir docs/domains/dashboard/DASHBOARD_V1_IMPLEMENTATION_AUDIT.md. Ne pas compter les compteurs des dashboards comme une implémentation de KPI analytiques, exports, historiques ou projections statistiques.
+
+
+## Audit de concordance — 7 décembre 2026
+
+Le scan de l'arbre confirme qu'il n'existe aucun fichier PHP, modèle, migration, provider, route ou test Statistics. Les indicateurs existants sont calculés directement par les contrôleurs Dashboard/Identity et ne sont pas des projections Statistics. Cette spécification demeure une proposition : KPI, périodes, annulations, retours, taxes, frais, droits d'accès, événements sources et rétention doivent être validés avant implémentation.
