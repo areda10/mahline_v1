@@ -193,3 +193,8 @@ Orders compte maintenant 8 fichiers de tests dédiés (agrégation safety, annul
 ### Addendum Orders — 7 décembre 2026
 
 Orders compte 54 fichiers PHP, 6 migrations d'évolution et 8 tests Feature. Les statuts sont agrégés, la réponse coopérative est H+12, Root est notifié à H+24, les réservations Inventory sont atomiques, et un hold actif bloque l'expédition. Les propositions de réduction/remplacement ont modèle/enums seulement, sans service/route ; la TVA n'est pas ventilée par OrderCreationService (tax_rate/tax_amount à zéro).
+
+
+### Addendum Delivery — 7 décembre 2026
+
+Delivery compte 17 fichiers PHP, 1 migration et 4 tests Feature. Le transporteur global unique reçoit automatiquement toutes les missions éligibles ; une réconciliation récupère les missions prêtes manquantes. Picking consomme Inventory et passe Orders à shipped ; COD exact marque delivered et émet l'événement Finance après commit. L'index déclenche actuellement la réconciliation en lecture ; à déplacer vers un job. Pas de workflow de réaffectation transporteur.
