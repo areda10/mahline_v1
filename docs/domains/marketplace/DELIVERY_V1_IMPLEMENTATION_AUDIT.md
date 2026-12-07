@@ -234,3 +234,29 @@ Le workspace transporteur expose un PDF opérationnel distinct de la facture Fin
 Le document est construit à partir du lecteur contractuel Orders `OrderDeliveryDetailsReader` et du snapshot immuable des lignes : références/SKU et valeur de référence, variante, quantité en pièces, prix unitaire, total de ligne, coordonnées client/adresse, sous-total articles, frais de livraison et total de la sous-commande. Il affiche aussi le COD encaissé et la date de livraison. Dompdf désactive le chargement distant ; la réponse est privée, non mise en cache et marquée `nosniff`.
 
 Ce bon n'est pas une facture, ne donne aucun accès Finance au rôle `delivery_carrier` et ne permet pas de télécharger le PDF d'une commande entière regroupant d'autres coopératives. Chaque mission correspond à une sous-commande ; son bon ne contient que les articles et le tarif de livraison de cette sous-commande.
+
+## Audit transversal Delivery ↔ Orders ↔ Inventory ↔ Finance — 7 décembre 2026
+
+### Vérifications de contrats et responsabilités
+
+- Orders publie `CooperativeOrderReadyForShipment` après commit de la transition `preparing → ready_for_shipment`. Delivery crée une mission idempotente par sous-commande ; le lecteur de réconciliation exclut les holds de sécurité actifs.
+- Delivery ne modifie pas directement les statuts commerciaux : `OrderDeliveryStatusUpdater` est lié dans `OrdersServiceProvider` à `OrderDeliveryStatusUpdateService`. Ce service vérifie le statut attendu, le hold de sécurité, écrit l'historique Orders, recalcule la commande parent et notifie le client après commit.
+- Inventory expose `InventoryReservationManager`. Le transporteur ne peut consommer que via Delivery après vérification de son affectation active ; Inventory conserve l'autorisation de consommation et l'écriture des mouvements.
+- Finance écoute le fait Delivery `DeliveryCodCollected` via `FinanceServiceProvider`. Delivery ne crée ni reçu ni facture ; Finance vérifie à nouveau l'égalité attendu/encaissé, crée le reçu partiel et ses allocations, puis verrouille la commande parent avant de tenter le reçu final.
+- L'annulation Root d'une sous-commande libère une réservation active ou restaure le stock d'une réservation consommée en annulation de sécurité, recalcule les totaux parent, puis publie `CooperativeOrderCancelled` après commit. Le listener Delivery n'annule que la mission encore `awaiting_pickup`. Le workflow Root interdit l'annulation globale si une sous-commande est déjà `shipped`, `delivered` ou `returned`.
+
+### Points de vigilance confirmés
+
+1. `DeliveryMissionController::index` appelle `DeliveryMissionReconciliationService::synchronize` : le GET de la page peut créer/affecter des missions et envoyer des notifications. Le rattrapage est idempotent, mais cette responsabilité devrait être déplacée vers une commande planifiée ou un job, en conservant un mécanisme manuel de récupération.
+2. `DeliveryCodCollected` est dispatché avec `DB::afterCommit`, puis Finance traite le listener de façon synchrone. Le replay du endpoint de livraison peut republier le fait après un échec Finance, et les reçus sont idempotents. Il n'existe toutefois pas de garantie de reprise automatique durable si aucun nouvel appel/replay n'est effectué : un outbox COD avec statut et retry supervisé reste recommandé.
+3. `DeliveryMissionService::markDeliveredByRoot` peut confirmer une mission depuis `awaiting_pickup` ou `picking`, consommer la réservation si nécessaire et tracer le motif. Le contrat Orders Root accepte les statuts commerciaux `ready_for_shipment` ou `shipped`, et contrôle les holds ; les opérations sont dans la transaction Delivery afin qu'un refus Orders annule également la consommation Inventory.
+4. Le parcours carrier exige `picking` avant `delivered` ; il n'existe pas de collecte partielle. Les missions déjà prises en charge ne sont pas annulées par le listener générique Orders ; les retours/annulations physiques restent un workflow dédié non livré.
+
+### Couverture des tests — inventaire exact
+
+Les cinq fichiers Feature Delivery présents dans l'arbre sont : `DeliveryCarrierCodEventTest`, `DeliveryMissionPdfTest`, `DeliveryNotificationRoutingTest`, `DeliveryRootCodEventTest` et `InitialFlatRateDeliveryQuoteProviderTest`. Les deux tests PDF et la suite Delivery ont été rapportés verts par l'utilisateur pour la correction Cache-Control ; les autres résultats ne sont pas présumés.
+
+### Conclusion d'audit
+
+Aucun défaut bloquant supplémentaire n'est confirmé par cette lecture statique des contrats. Les principaux travaux restants sont la reprise COD durable (outbox), la sortie des écritures du GET de réconciliation, l'activation transporteur sans mot de passe temporaire remis hors bande, et les workflows de retour/preuve/litige. Les tests d'intégration MySQL, les files et la recette navigateur réelle restent à exécuter.
+
