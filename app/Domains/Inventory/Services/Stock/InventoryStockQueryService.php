@@ -25,7 +25,7 @@ final class InventoryStockQueryService extends BaseService
         private readonly CooperativeIdentityReference $cooperatives,
     ) {}
 
-    /** @return list<array<string, string>> */
+    /** @return list<array<string, string>> Stock quantities are redacted for the cooperative user role. */
     public function index(string $actorId, ?string $cooperativeId = null): array
     {
         $actor = $this->actors->forUserId($actorId);
@@ -50,7 +50,7 @@ final class InventoryStockQueryService extends BaseService
         ))->all();
     }
 
-    /** @return array<string, string> */
+    /** @return array<string, string> Stock quantities are redacted for the cooperative user role. */
     public function show(string $stockId, string $actorId): array
     {
         $actor = $this->actors->forUserId($actorId);
