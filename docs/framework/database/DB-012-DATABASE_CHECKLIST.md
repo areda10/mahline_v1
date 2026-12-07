@@ -226,3 +226,4 @@ Elle garantit que chaque domaine métier est développé selon les mêmes exigen
 * Intégration de l'ensemble des standards de la phase **F-03**.
 * Définition des critères de validation technique, fonctionnelle et documentaire.
 * Publication de la première version officielle.
+undefined
