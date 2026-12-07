@@ -217,3 +217,7 @@ L'arbre Git récursif de feature/Marketplace a été relu le 7 décembre 2026 : 
 | docs/audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md | Inventaire actualisé à 152 fichiers Markdown sur l'arbre Git courant. |
 
 Les modifications restent documentaires. Aucun fichier de code, aucune migration et aucun test n'ont été modifiés ou exécutés par ce lot.
+
+### Rectification importante — valeurs de référence — 7 décembre 2026
+
+Une formulation erronée publiée lors de la passe précédente autorisait des valeurs décimales pour g et ml. Elle est annulée. Le code actuel app/Domains/Products/Services/ProductReferenceValue.php exige un entier strictement positif pour les cinq unités (kg, g, L, ml, u). Les documents Products, Inventory et les audits doivent tous refléter cette règle. Le type SQL DECIMAL est un choix de persistance historique et n'autorise aucune fraction métier.
