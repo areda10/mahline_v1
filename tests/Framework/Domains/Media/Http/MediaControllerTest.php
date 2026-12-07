@@ -37,7 +37,7 @@ final class MediaControllerTest extends TestCase
     {
         Storage::fake('public');
 
-        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE]);
+        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE, 'marketplace_published_at' => now()]);
         $product = Product::factory()->forCooperative($cooperative)->create(['is_active' => true]);
         $catalog = Catalog::factory()->create([
             'cooperative_id' => $cooperative->getKey(),
@@ -190,6 +190,40 @@ final class MediaControllerTest extends TestCase
         $this->actingAs($actor)
             ->get(route('media.private', $media))
             ->assertRedirect(route('authentication.login'));
+    }
+
+    public function test_public_product_image_is_hidden_when_cooperative_is_not_marketplace_approved(): void
+    {
+        Storage::fake('public');
+
+        $cooperative = Cooperative::factory()->create([
+            'status' => CooperativeStatus::ACTIVE,
+            'marketplace_published_at' => null,
+        ]);
+        $product = Product::factory()->forCooperative($cooperative)->create(['is_active' => true]);
+        $path = 'media/unapproved-cooperative/product.jpg';
+        Storage::disk('public')->put($path, 'image-content');
+        $media = $product->media()->create($this->attributes($path, 'product_image', 'public', 'public', 'image/jpeg', 'jpg'));
+
+        $this->get(route('media.show', $media))->assertNotFound();
+    }
+
+    public function test_public_cooperative_logo_is_hidden_when_cooperative_is_not_marketplace_approved(): void
+    {
+        Storage::fake('public');
+
+        $cooperative = Cooperative::factory()->create([
+            'status' => CooperativeStatus::ACTIVE,
+            'marketplace_published_at' => null,
+        ]);
+        $path = 'media/unapproved-cooperative/logo.jpg';
+        Storage::disk('public')->put($path, 'image-content');
+        $media = $cooperative->media()->create(array_replace(
+            $this->attributes($path, 'cooperative_logo', 'public', 'public', 'image/jpeg', 'jpg'),
+            ['collection' => 'logo'],
+        ));
+
+        $this->get(route('media.show', $media))->assertNotFound();
     }
 
     public function test_public_product_image_is_hidden_when_product_is_inactive(): void
@@ -428,7 +462,7 @@ final class MediaControllerTest extends TestCase
         self::assertSame([], Storage::disk('public')->allFiles('media'));
     }
 
-    public function test_public_product_image_is_hidden_when_product_has_no_catalog(): void
+    public function test_public_product_image_is_public_for_approved_cooperative_without_catalog(): void
     {
         Storage::fake('public');
 
@@ -438,10 +472,10 @@ final class MediaControllerTest extends TestCase
         Storage::disk('public')->put($path, 'image-content');
         $media = $product->media()->create($this->attributes($path, 'product_image', 'public', 'public', 'image/jpeg', 'jpg'));
 
-        $this->get(route('media.show', $media))->assertNotFound();
+        $this->get(route('media.show', $media))->assertOk();
     }
 
-    public function test_public_product_image_is_hidden_when_its_only_catalog_is_inactive(): void
+    public function test_public_product_image_remains_public_when_its_only_catalog_is_inactive(): void
     {
         Storage::fake('public');
 
@@ -456,10 +490,10 @@ final class MediaControllerTest extends TestCase
         Storage::disk('public')->put($path, 'image-content');
         $media = $product->media()->create($this->attributes($path, 'product_image', 'public', 'public', 'image/jpeg', 'jpg'));
 
-        $this->get(route('media.show', $media))->assertNotFound();
+        $this->get(route('media.show', $media))->assertOk();
     }
 
-    public function test_public_product_image_is_streamed_when_product_belongs_to_an_active_catalog_of_its_cooperative(): void
+    public function test_public_product_image_is_streamed_for_an_approved_cooperative_with_an_active_catalog(): void
     {
         Storage::fake('public');
 
@@ -480,7 +514,7 @@ final class MediaControllerTest extends TestCase
         self::assertSame('image-content', $response->streamedContent());
     }
 
-    public function test_public_product_image_is_hidden_when_its_catalog_is_soft_deleted(): void
+    public function test_public_product_image_remains_public_when_its_catalog_is_soft_deleted(): void
     {
         Storage::fake('public');
 
@@ -496,7 +530,7 @@ final class MediaControllerTest extends TestCase
         Storage::disk('public')->put($path, 'image-content');
         $media = $product->media()->create($this->attributes($path, 'product_image', 'public', 'public', 'image/jpeg', 'jpg'));
 
-        $this->get(route('media.show', $media))->assertNotFound();
+        $this->get(route('media.show', $media))->assertOk();
     }
 
     public function test_generic_upload_http_route_resolves_product_cooperative_and_own_user_owners(): void
