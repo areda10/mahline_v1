@@ -442,3 +442,8 @@ Le domaine Notifications ne contient qu'un contrôleur de centre ; les classes d
 | Couverture Identity | 123 fichiers PHP et 75 fichiers de tests dans l'arbre | Rapport docs/domains/identity/IDENTITY_V1_IMPLEMENTATION_AUDIT.md créé ; revue ligne par ligne des routes/vues/migrations restantes à poursuivre |
 
 Correctifs publiés sur feature/Marketplace : PasswordPolicy, UserManagementService, PasswordResetService, UserManagementController et tests Root/PasswordReset. Les tests doivent être exécutés localement après pull ; aucun résultat de test n'est revendiqué pour ces nouveaux cas.
+
+
+### Synchronisation de l'inventaire documentaire — 7 décembre 2026
+
+Le décompte de 152 fichiers Markdown inscrit dans les lots précédents correspondait à un snapshot avant les nouveaux rapports d'implémentation par domaine. Le nouvel arbre Git récursif contient 1 665 entrées et 167 fichiers Markdown. La feuille de route courante est désormais docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md ; la cartographie de dépendances courante est docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md. Les anciens fichiers volumineux sont conservés comme archives et ne doivent plus recevoir de nouveaux addenda d'état.
