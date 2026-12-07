@@ -104,3 +104,10 @@ php vendor/bin/pint --test
 ```
 
 La suite complète et le parcours navigateur par rôle restent à valider avant release. Aucun merge vers `main` n'a été effectué.
+
+
+## Addendum — accès au profil super_admin — 7 décembre 2026
+
+La matrice et le contrôle de routes ci-dessus décrivent l'état observé le 5 décembre. Depuis, l'accès au profil personnel interne a été aligné sur la règle suivante : `super_admin`, `cooperative_admin` et `user` peuvent modifier leur propre profil ; `super_admin_root` n'utilise pas cet espace. La Policy vérifie toujours que l'acteur est le propriétaire de la fiche. Cette correction ne donne pas à un super_admin un accès aux fiches personnelles hors de son périmètre.
+
+Validation communiquée par l'utilisateur le 7 décembre 2026 : `BackOfficeDashboardControllerTest`, `UserProfileControllerTest` et la suite complète `php artisan test` sont verts. La recette navigateur de tous les rôles reste distincte et n'est pas certifiée par ces tests.
