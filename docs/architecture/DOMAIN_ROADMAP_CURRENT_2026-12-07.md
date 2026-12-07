@@ -128,3 +128,8 @@ Les sorties utilisateur sont des entiers de pièces. Les modèles SQL DECIMAL(15
 ## Addendum Media — opérations planifiées
 
 Les trois commandes Media sont enregistrées dans routes/console.php : purge expirée à 02:00, nettoyage orphelins à 02:30, vérification intégrité Audit à 03:00. Leur présence dans le code ne prouve pas que le cron/scheduler de production tourne. 25 fichiers PHP et 12 fichiers de tests sont présents dans le domaine Media ; vidéo reste validation isolée.
+
+
+## Addendum Sales — 7 décembre 2026
+
+Sales : 15 fichiers PHP et 5 fichiers de tests dédiés. Correctif sécurité : le refresh des paniers directs est désormais précédé d'un contrôle de propriétaire sous verrou dans SalesCartService, utilisé par preview et confirm. Un test prouve qu'un autre customer obtient 404 sans modifier le prix/snapshot du panier. Les quantités sont des entiers 1–100. Pas de job de purge panier/checkout attempt identifié ; rétention à décider. Tests locaux en attente.
