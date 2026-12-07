@@ -65,6 +65,7 @@ final class ConfirmedCooperativeOrderInvoiceSnapshotQueryService implements Conf
             'customer_name' => (string) ($order->customer?->display_name ?? 'Client'),
             'customer_email' => (string) ($order->customer?->email ?? ''),
             'customer_telephone' => $order->customer?->telephone === null ? null : (string) $order->customer->telephone,
+            'customer_locale' => in_array($order->customer?->locale, ['fr', 'ar', 'en'], true) ? $order->customer->locale : 'fr',
             'delivery_address' => is_array($order->delivery_address_snapshot) ? $order->delivery_address_snapshot : [],
             'currency' => (string) $order->currency,
             'items_subtotal' => (string) $suborder->items_subtotal,
