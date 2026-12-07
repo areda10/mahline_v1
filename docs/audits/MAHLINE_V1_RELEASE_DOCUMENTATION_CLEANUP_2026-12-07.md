@@ -660,3 +660,12 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Correction du décompte de tests (3 → 4) ; signalement de la réconciliation exécutée dans l'index, du mot de passe transporteur remis hors bande, et des workflows non livrés.
 - DELIVERY_V1_IMPLEMENTATION_AUDIT.md reste la référence technique ; spécification V1 et règles transversales conservent leur rôle propre.
 - Aucun transporteur, mission, événement ou migration supprimé.
+
+
+### Lot 16 — Finance — 7 décembre 2026
+
+- Relecture des 22 fichiers PHP, 4 migrations, 2 tests Feature, modèles, services, listeners, notifications, mail, contrôleur, provider, routes et vues PDF/HTML.
+- Audit numérotation facture par coopérative/année, immutabilité, snapshots Orders, PDF privé, réconciliation customer, reçus COD partiels/finals, allocations, événements et permissions par rôle.
+- Écarts documentés : TVA transmise à zéro depuis Orders, absence de PDF reçu COD, listener IssueInvoiceForConfirmedSuborder non enregistré, markers dispatch pouvant bloquer un retry après panne, absence comptabilité double entrée/paiements/remboursements.
+- FINANCE_V1_IMPLEMENTATION_AUDIT.md devient référence technique ; spécification fonctionnelle et règles transversales conservent leurs rôles.
+- Aucun document financier, facture, reçu, allocation ou migration supprimé.
