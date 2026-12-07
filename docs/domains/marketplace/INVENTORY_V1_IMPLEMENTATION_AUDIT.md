@@ -203,7 +203,7 @@ Le masquage précédent des quantités pour `user` est annulé. Un test Feature 
 
 ### Matrice de tests — lacunes restantes après cette passe
 
-Les 16 fichiers de tests présents couvrent les services principaux, les permissions, les workflows de stock, les réservations, la quarantaine, les comptages, les alertes, les signalements, la normalisation et la concurrence PCNTL. Quatre tests ciblés supplémentaires ont été ajoutés dans cette passe : non-divulgation des quantités aux utilisateurs via JSON/HTML, et politique de lecture/upload des pièces jointes privées Inventory.
+Les 16 fichiers de tests présents couvrent les services principaux, les permissions, les workflows de stock, les réservations, la quarantaine, les comptages, les alertes, les signalements, la normalisation et la concurrence PCNTL. Les tests ciblés couvrent désormais la visibilité des quantités disponibles pour `user` dans son périmètre JSON/HTML, le masquage des seuils de gestion, et la politique de lecture/upload des pièces jointes privées Inventory.
 
 Il reste à ajouter ou à confirmer explicitement des tests de commandes Console pour :
 - expiration des seules réservations temporaires et conservation des réservations dont expires_at est null ;
