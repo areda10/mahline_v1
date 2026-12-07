@@ -173,3 +173,24 @@ Aucune facture, ligne, reçu ou allocation n'a été supprimé.
 - 22 fichiers PHP, 4 migrations, 2 tests Feature ; les tests couvrent numérotation, idempotence, reçus COD partiels/finals, notifications et accès/PDF.
 - FINANCE_V1_IMPLEMENTATION_AUDIT.md est la référence technique unique ; FINANCE_V1_SPECIFICATION.md reste la spécification fonctionnelle ; ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md reste la règle transversale métier.
 - Aucun service de paiement ou d'écriture comptable supplémentaire ne doit être décrit comme livré sur la seule base des modèles ou tables de reçus.
+
+
+## 13. Correctifs Finance — numérotation COD, notifications et documents — 7 décembre 2026
+
+### Finalisation COD concurrente
+
+CodReceiptIssuanceService::issueFinalIfCompleteWithinTransaction verrouille désormais la ligne Order avec lockForUpdate avant de compter les allocations et de créer le reçu final. Deux livraisons concurrentes peuvent créer leurs reçus partiels, mais le second finalizer attend le premier et voit l'allocation déjà commitée ; cela évite de terminer les deux transactions sans reçu final. Les tests Finance créent maintenant un Order réel pour les snapshots COD, plutôt que des ULID orphelins.
+
+### Notification facture atomique
+
+EmailIssuedInvoiceToCustomer insère maintenant le dispatch marker de notification et écrit InvoiceIssuedNotification dans la même transaction. Si l'écriture de notification database échoue, le marker est rollbacké et un retry peut réessayer. Le dispatch email reste une table unique avant mise en queue ; une panne de queue au moment de l'enqueue peut toujours laisser un marker sans job, à traiter avec un outbox/retry dédié.
+
+### Langue et unité de facture
+
+- ConfirmedCooperativeOrderInvoiceSnapshotQueryService inclut désormais customer_locale (fr/ar/en avec fallback fr).
+- InvoiceIssuedMail utilise la locale du snapshot pour le sujet et le corps ; textes ajoutés dans lang/fr|en|ar/finance.php.
+- Les quantités de ligne sur facture PDF et HTML sont affichées comme nombres de pièces (unité u) ; la référence commerciale est affichée séparément dans son unité (ex. 2 pièces, référence 500 ml). Cela évite d'afficher 2 ml lorsque la quantité est en réalité deux bouteilles de 500 ml.
+
+### Tests et limites
+
+FinanceIssuanceTest couvre désormais l'existence d'une commande pour le verrou COD, la mise en queue idempotente du mail et la locale de l'email. Les tests doivent être exécutés localement. La TVA reste à 0.000/0.00 dans les snapshots Orders ; aucune ventilation fiscale ni comptabilité générale n'est ajoutée.
