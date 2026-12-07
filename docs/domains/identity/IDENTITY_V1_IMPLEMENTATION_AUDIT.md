@@ -313,8 +313,17 @@ Le contrôleur de vérification est une route publique limitée par `throttle:10
 
 `PasswordResetService` sépare le flux customer du flux interne, stocke uniquement SHA-256 du token, révoque les précédents, applique 30 minutes et usage unique. Le reset consomme le token, applique PasswordPolicy/PasswordHistory, modifie le hash, révoque sessions et API tokens et écrit `identity.password.reset` dans la transaction. Le mail du lien est envoyé après la transaction de création du token.
 
-**Point de fiabilité à traiter :** si le transport Mail échoue pendant `createToken()`, le token créé reste actuellement non consommé jusqu'à son expiration (30 minutes). Le demandeur ne reçoit pas le lien, mais un lien non remis reste techniquement valide si son token a été divulgué par un autre canal. Ajouter l'invalidation du token en cas d'échec d'envoi et un test de régression avant de considérer ce parcours totalement robuste.
+**Correction de fiabilité — 7 décembre 2026 :** `createToken()` calcule le hash du token créé, tente l'envoi Mail après la transaction, puis marque uniquement ce token comme utilisé si l'envoi lève une exception. L'exception d'origine est relancée. Le token brut n'est jamais stocké ; l'invalidation cible conjointement l'utilisateur, le hash et un token encore inutilisé. Le test `PasswordResetServiceTest::test_it_invalidates_the_new_token_when_email_delivery_fails` couvre ce cas. L'exécution locale du nouveau test et Pint reste à confirmer.
 
 ### Limites de preuve
 
 Les tests CustomerEmailChange présents couvrent les comportements cités. Le test local ciblé de gestion des utilisateurs est rapporté vert par l'utilisateur ; ce rapport d'audit GitHub n'exécute pas Artisan. Les tests MySQL réels, la remise mail via le transport de production et la recette UI restent des vérifications séparées.
+
+
+### Audit complémentaire — parcours HTTP de réinitialisation
+
+- Les flux internes et Customer sont séparés par les noms de routes ; Customer utilise les routes localisées `{locale}/customer/password/*`, tandis que le flux interne utilise `/password/*`.
+- Les formulaires de demande sont limités à 5 requêtes/minute ; les soumissions de reset à 10 requêtes/minute. Les requêtes valident le format e-mail, le token, le mot de passe et sa confirmation.
+- Le contrôleur retourne un message générique lorsque l'adresse n'existe pas ou ne correspond pas au flux demandé. Les notifications internes restent en français ; les notifications Customer utilisent les traductions fr/ar/en.
+- Le transport Mail de production et les liens générés derrière le domaine public/configuration `app.password_reset_url` ne peuvent pas être validés par la lecture du code ; recette SMTP et vérification des URL déployées restent nécessaires.
+- Point à surveiller : une exception de transport Mail remonte actuellement du contrôleur de demande ; vérifier en recette que la réponse HTTP et les journaux ne révèlent pas l'existence du compte. Le service invalide bien le token avant de relancer l'exception.
