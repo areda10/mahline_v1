@@ -172,3 +172,8 @@ Restent à développer ou certifier selon le périmètre : contrats de commissio
 ## Addendum — périmètre V1 et immutabilité — 7 décembre 2026
 
 Finance V1 couvre les factures émises après confirmation coopérative et réservation Inventory, les PDF, notifications/email et reçus COD partiels/finals après livraison. Les factures/lignes et reçus/allocations sont immuables. Il n'existe pas de comptabilité générale, journal double entrée, paiement en ligne, reversement coopérative, remboursement ou avoir complet dans les services audités. Voir docs/domains/marketplace/FINANCE_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## État réel au 7 décembre 2026
+
+Finance V1 émet une facture par sous-commande confirmée, un reçu COD partiel par sous-commande livrée et un reçu final après toutes les sous-commandes attendues (hors refusées/annulées/expirées). Les factures PDF sont disponibles aux clients et rôles coopératifs autorisés ; les reçus COD sont actuellement en pages HTML client, sans PDF dédié. Les factures et reçus émis sont immuables. Aucun journal comptable, paiement en ligne, remboursement, avoir ou reversement coopérative n'est livré. La TVA n'est pas recalculée par Finance : Orders transmet actuellement tax_rate=0 et tax_amount=0. Voir `FINANCE_V1_IMPLEMENTATION_AUDIT.md` pour l'implémentation et les contrôles ouverts.
