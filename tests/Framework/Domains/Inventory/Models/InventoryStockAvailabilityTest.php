@@ -7,6 +7,7 @@ namespace Tests\Framework\Domains\Inventory\Models;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Inventory\Models\InventoryStock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use LogicException;
 use Tests\TestCase;
 
@@ -20,7 +21,7 @@ final class InventoryStockAvailabilityTest extends TestCase
         $stock = InventoryStock::query()->create([
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => 'product',
-            'stockable_id' => (string) str()->ulid(),
+            'stockable_id' => (string) Str::ulid(),
             'unit_code' => 'u',
             'quantity_on_hand' => '200.000',
             'quantity_reserved_normal' => '10.000',
