@@ -277,3 +277,19 @@ Commit test : `9ba0da4599d07755c964d35bc9c424c0cce6037d`.
 - La couverture d'idempotence porte désormais sur les deux opérations de mutation : réception et ajustement. Les scénarios de concurrence multi-processus MySQL restent à exécuter séparément ; ils ne sont pas réputés validés par les tests fonctionnels transactionnels.
 
 - Tests de sécurité ajoutés dans `InventoryStockServiceTest` : un `cooperative_admin` ne peut pas recevoir du stock dans une autre coopérative ; un rôle `user` sans permission Inventory ne peut pas effectuer une réception. Les deux scénarios vérifient que le solde et l'historique des mouvements restent inchangés après le refus.
+
+
+## Mise à jour — test multi-processus de concurrence MySQL (7 décembre 2026)
+
+Un test dédié a été ajouté sur `feature/Marketplace` :
+- Fichier : `tests/Feature/Domains/Inventory/Concurrency/InventoryStockConcurrencyTest.php`.
+- Il crée deux processus PHP indépendants, chacun avec une connexion MySQL distincte.
+- Le processus parent verrouille la ligne du stock avant de libérer les deux workers, afin de les faire se présenter simultanément sur le même registre.
+- Scénario 1 : deux réceptions distinctes de 3 pièces sur un solde initial de 5 ; le solde attendu est 11 et les deux mouvements doivent exister.
+- Scénario 2 : deux réceptions simultanées avec la même clé et le même payload ; une seule réception doit être appliquée et un seul reçu d'idempotence doit exister.
+- Scénario 3 : une réception de 3 et un ajustement de -2 simultanés ; le solde attendu après les deux opérations est 15.
+- Le test vérifie également que tous les mouvements utilisent l'unité canonique `u`.
+
+Le test est explicitement ignoré lorsque `pcntl_fork` ou le pilote MySQL ne sont pas disponibles. Un statut « skipped » sous Windows/Laragon ne constitue pas une validation de concurrence. Il doit être exécuté sous Linux/WSL ou CI Linux avec une base MySQL dédiée, isolée de la base locale de développement et de toute base de production. La validation reste en attente du résultat réel de cette exécution.
+
+Commit du test : `37906542085292476a870cf5ed5c01222d0cb5c6`. Correctif de nettoyage du fixture : `af96d28ad5dc85e910cdb030145fe315539d8270`.
