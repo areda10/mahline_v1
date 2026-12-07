@@ -108,3 +108,8 @@ Audit de 6 fichiers PHP et 10 fichiers de tests dédiés. Catégories globales R
 ## Addendum Catalog — 7 décembre 2026
 
 Audit de 8 fichiers PHP et 10 tests dédiés. Catalog CRUD et associations de produits par coopérative, slug unique, audit, PDF A4 des produits/variants actifs. Le soft delete conserve les pivots ; aucun restore/forceDelete complet n'est présent malgré les méthodes de Policy. PDF Root/super_admin seulement ; WebP converti si GD. Pas de champ translations sur Catalog. Tests MySQL/PDF avec et sans GD et QA des périmètres restent à confirmer.
+
+
+## Addendum — Products / Inventory, quantités physiques — 7 décembre 2026
+
+Le calcul de disponibilité des stocks est centralisé dans InventoryStock::availablePieces(). Les écrans Produits Root et back-office et InventoryStockQueryService utilisent désormais ce calcul entier. Les quantités physiques sont des pièces, pas des fractions de kg/g/ml ; la valeur de référence décrit le contenu commercial de la pièce et reste un entier positif pour toutes les unités V1.
