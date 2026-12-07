@@ -178,3 +178,31 @@ La suite complète `php artisan test` est rapportée verte par l'utilisateur le 
 | `docs/domains/identity/users/USR_PROFILE_SELF_SERVICE_NOTIFICATIONS_V1.md` | En-tête et middleware limitaient le profil à cooperative_admin/user | Ajout super_admin au périmètre self-service, root exclu, propriété de compte conservée |
 
 Les règles historiques restent lisibles mais sont explicitement supersédées pour l'état courant par les addenda et le code de `UserPolicy`. Les tests complets sont rapportés verts par l'utilisateur ; la recette navigateur demeure ouverte.
+
+## Lot 3 — Architecture, standards et Identity — 7 décembre 2026
+
+### Inventaire documentaire recalculé
+
+L'arbre Git récursif de feature/Marketplace a été relu le 7 décembre 2026 : **152 fichiers Markdown** sont présents (README inclus). Le total de 145 mentionné dans la passe précédente est remplacé par ce nouveau décompte. Il s'agit d'un inventaire de fichiers, pas de 152 documents dont le contenu aurait tous été audité.
+
+### Documents examinés dans ce lot
+
+| Document | Constat / action |
+|---|---|
+| docs/framework/ARCHITECTURE.md | Addendum existant cohérent avec ADR-021 : architecture hybride et dépendances inter-domaines à examiner au cas par cas. |
+| docs/framework/ARCHITECTURE_AUDIT.md | Addendum existant requalifie correctement le rapport comme photographie historique de la Foundation ; la suite complète est rapportée verte, mais Pint, migrations vierges, rollback et QA UI restent ouverts. |
+| docs/framework/CODING_STANDARD.md | Standard officiel conservé. Les principes restent normatifs ; la conformité fichier par fichier doit être prouvée par les contrôles de qualité, pas présumée. |
+| docs/framework/TESTING_STANDARD.md | Standard conservé. Le succès rapporté de la suite complète ne remplace pas les contrôles Pint, DB et navigateur. |
+| docs/architecture/DOMAIN_ROADMAP.md | Addendum ajouté pour corriger les statuts obsolètes d'Orders, Sales, Inventory, Delivery, Finance, Statistics et Notifications à partir de l'état du code et des validations communiquées. |
+| docs/domains/identity/users/USR_PROFILE_SELF_SERVICE_NOTIFICATIONS_V1.md | Addendum ajouté : le self-service concerne désormais aussi super_admin, uniquement sur son propre profil ; super_admin_root reste exclu. |
+| docs/domains/identity/ID-I-007-ROLE_PERMISSION_STANDARD.md | Addendum ajouté pour distinguer les permissions de gestion des comptes de l'ability de modifier son propre profil. |
+| docs/architecture/decisions/README.md et ADR-021 | Décisions acceptées conservées ; aucune réécriture du contenu décisionnel. Les sources ADR-001 à ADR-008 restent à retrouver, sans reconstruction spéculative. |
+| docs/architecture/DOMAIN_DEPENDENCY_AUDIT.md | Audit statique daté à revalider sur le HEAD courant avant de considérer son inventaire de dépendances exhaustif. |
+| docs/architecture/MAHLINE_V1_REPOSITORY_AUDIT.md | Photographie du 17 novembre 2026 ; les domaines Marketplace ajoutés depuis rendent ses inventaires et blocages historiques non applicables à l'état courant. |
+
+### État du lot
+
+- Les documents gelés et ADR restent préservés.
+- Les statuts de livraison ont été corrigés par addenda datés, sans effacer les constats historiques.
+- Les standards de codage et de tests n'ont pas été déclarés conformes globalement : les contrôles locaux complémentaires restent ouverts.
+- Le nettoyage des doublons documentaires n'est pas encore autorisé ; il nécessite l'analyse des liens entrants, des références croisées et de l'historique Git.
