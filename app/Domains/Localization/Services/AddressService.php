@@ -60,6 +60,23 @@ final class AddressService extends BaseService implements CooperativeAddressMana
             if ($address !== null) {
                 $this->updateAddress($actor, $address, $attributes);
 
+                if (! $address->is_primary) {
+                    $before = $this->snapshot($address);
+                    $address->forceFill([
+                        'is_primary' => true,
+                        'updated_by' => $actorId,
+                    ])->save();
+
+                    $this->record(
+                        $actor,
+                        $address,
+                        'updated',
+                        'localization.address.primary_changed',
+                        oldValues: $before,
+                        newValues: $this->snapshot($address),
+                    );
+                }
+
                 return;
             }
 
