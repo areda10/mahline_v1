@@ -2,7 +2,7 @@
 
 - Branche : feature/Marketplace
 - Date : 7 décembre 2026
-- Statut : audit fonctionnel et technique des 123 fichiers PHP Identity et 75 fichiers de tests ; les points non vérifiés ligne par ligne restent listés comme contrôles ouverts
+- Statut : audit fonctionnel et technique des 123 fichiers PHP Identity et 76 fichiers de tests ; les points non vérifiés ligne par ligne restent listés comme contrôles ouverts
 
 ## 1. Responsabilité
 
@@ -137,7 +137,7 @@ IdentityServiceProvider enregistre les bindings, policies, listeners et observer
 
 ## 11. Tests
 
-L'arbre contient 75 fichiers de tests Identity :
+L'arbre contient 76 fichiers de tests Identity :
 - Authentication : sessions, login, device trust, lockout, tokens et historique ;
 - Authorization : roles, permissions et policies ;
 - Customer : inscription, vérification, profil et changement email ;
@@ -218,7 +218,7 @@ L'audit a trouvé que Root UserManagementController affichait `delivery_carrier`
 
 ### Audit documentaire et doublons
 
-- 123 fichiers PHP Identity et 75 fichiers de tests dans l'arbre courant ; les migrations Identity sont principalement sous database/migrations, et les contrôleurs Root sont sous Identity/SuperAdminRoot même lorsqu'ils administrent d'autres domaines.
+- 123 fichiers PHP Identity et 76 fichiers de tests dans l'arbre courant ; les migrations Identity sont principalement sous database/migrations, et les contrôleurs Root sont sous Identity/SuperAdminRoot même lorsqu'ils administrent d'autres domaines.
 - `ID-I-010-USER_MIGRATION_SPECIFICATION.md` est la référence actuelle de la migration users. Les anciennes spécifications ID-I-001.1 et users/ID-001.4 sont marquées historiques, car elles répètent le contrat et/ou contiennent des champs/normes obsolètes.
 - ID-I-006 reste la source normative UserStatus ; users/ID-001.2.1 est déjà historique. ID-I-002/003 restent standards Authentication/Session distincts ; ne pas fusionner les règles API Token dans les sessions Web.
 - Les deux UserManagementControllers (Root et back-office super_admin) restent séparés pour leurs périmètres et vues, mais partagent une logique de validation proche. Candidate : extraire des FormRequests/DTO communs, pas fusionner les contrôleurs.
@@ -236,7 +236,7 @@ L'audit a trouvé que Root UserManagementController affichait `delivery_carrier`
 
 ### Inventaire et modèle User
 
-- 123 fichiers PHP dans app/Domains/Identity et 75 fichiers de tests sous tests/.../Domains/Identity.
+- 123 fichiers PHP dans app/Domains/Identity et 76 fichiers de tests sous tests/.../Domains/Identity.
 - User étend BaseModel et utilise Authenticatable, Authorizable, HasApiTokens, HasAuthorization, HasFactory, Notifiable et SoftDeletes. Il ne dérive pas de BaseAuthenticatable ; l'ULID est fourni par BaseModel.
 - Champs fillable : first_name, last_name, display_name, email, telephone, password, status, locale, timezone, cooperative_id. Password est cast hashed ; password/remember_token sont hidden.
 - UserStatus comporte exactement active, pending, inactive, suspended, archived. emergency_locked_at est un verrou de sécurité distinct. blocked n'est pas un statut.
