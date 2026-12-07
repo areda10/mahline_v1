@@ -56,7 +56,7 @@ final class InventoryStockController
         $data = $request->validate([
             'stockable_type' => ['required', 'in:product,variant'],
             'stockable_id' => ['required', 'ulid'],
-            'quantity' => ['required', 'string', 'regex:/^\d{1,12}$/'],
+            'quantity' => ['required', 'string', 'regex:/^[1-9]\d{0,11}$/'],
             'reason' => ['required', 'string', 'max:500'],
             'movement_type' => ['sometimes', 'in:purchase_receipt,production_entry'],
             'idempotency_key' => ['required', 'string', 'max:100'],
