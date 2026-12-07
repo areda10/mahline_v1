@@ -230,3 +230,54 @@ L'audit a trouvé que Root UserManagementController affichait `delivery_carrier`
 3. Tester MySQL migrations/rollback Identity, contraintes des appareils et sessions, password history et reset invitation concurrency.
 4. Tester la remise de mot de passe transporteur hors bande et imposer le changement au premier login.
 5. Revoir la rétention des LoginHistory, AuthenticationSession, KnownDevice, invitations, reset tokens et security events.
+
+
+## Addendum d'audit approfondi — 7 décembre 2026
+
+### Inventaire et modèle User
+
+- 123 fichiers PHP dans app/Domains/Identity et 75 fichiers de tests sous tests/.../Domains/Identity.
+- User étend BaseModel et utilise Authenticatable, Authorizable, HasApiTokens, HasAuthorization, HasFactory, Notifiable et SoftDeletes. Il ne dérive pas de BaseAuthenticatable ; l'ULID est fourni par BaseModel.
+- Champs fillable : first_name, last_name, display_name, email, telephone, password, status, locale, timezone, cooperative_id. Password est cast hashed ; password/remember_token sont hidden.
+- UserStatus comporte exactement active, pending, inactive, suspended, archived. emergency_locked_at est un verrou de sécurité distinct. blocked n'est pas un statut.
+- UserObserver interdit le changement de statut et la suppression du compte super_admin_root.
+
+### Authentification, sessions et appareils
+
+- AuthenticationService vérifie IP lock avant account lock, puis l'état du compte, email vérifié et emergency lock. Les limites de RateLimiter sont 5 échecs par email, 30 par IP et 5 par couple IP/email, avec fenêtre de 15 minutes.
+- Plusieurs sessions Web actives sont permises. Inactivité serveur : 15 minutes Root, 30 minutes super_admin/cooperative_admin, 60 minutes user/customer et autres rôles. Le cookie navigateur n'est pas la source de vérité de l'expiration.
+- SessionService crée une session sans révoquer les précédentes ; les révocations ciblent session, autres sessions, toutes les sessions ou sessions+tokens et écrivent LoginHistory/Audit.
+- DeviceTrustService limite à 5 appareils Trusted ; le premier appareil avec preuve est Trusted, les suivants Pending pendant 24 h. Les appareils Pending peuvent être promus à expiration si une place est libre ; le remplacement d'un appareil Trusted révoque ses sessions. Révoquer la confiance n'est pas la même action que supprimer une session manuellement.
+- Le verrou d'urgence Root révoque toutes les sessions et tous les tokens. Sa levée ne réactive aucun credential historique.
+- LoginHistory est append-only ; les SecurityEvent sont distincts de l'Audit général.
+
+### Passwords et tokens API
+
+- PasswordPolicy : 12 à 128 caractères, au moins une majuscule, une minuscule, un chiffre et un caractère spécial ; refuse les éléments personnels du User.
+- PasswordHistoryService interdit le mot de passe courant et les cinq derniers hashes.
+- Changement de mot de passe révoque sessions Web et API tokens.
+- API tokens Sanctum : quotas actifs Root 10, super_admin 5, cooperative_admin 5, user 3 ; customer et delivery_carrier ont un quota 0. Expiration 90 jours, conservation 90 jours après expiration avant purge auditée. Le secret brut n'est montré qu'à la création ; seules les permissions actives du compte peuvent être demandées.
+- La création d'un token pour un autre utilisateur est Root-only et cible un compte interne consultable ; les tokens restent la propriété du compte cible.
+
+### Cycle de vie et gestion des comptes
+
+- UserManagementService n'autorise la création qu'à Root et super_admin. Root peut créer super_admin/cooperative_admin/user ; super_admin ne peut créer que cooperative_admin/user dans une coopérative affectée. Toute création démarre pending, non vérifiée, avec un secret aléatoire non communiqué ; UserInvitationService envoie une invitation à usage unique (60 minutes).
+- cooperative_admin ne peut ni créer ni inviter, ni consulter l'annuaire interne. UserPolicy::viewAny et create sont Root/super_admin + permission. Le groupe routes/web.php qui englobe les pages back-office users admet néanmoins middleware role:super_admin,cooperative_admin ; la Policy/service refusent ensuite cooperative_admin. C'est une incohérence de middleware à resserrer dans un correctif de routes, sans toucher au groupe du dashboard.
+- Root dispose du workflow activate-and-verify client distinct. Les restaurations révoquent les anciens sessions/tokens et ne les réactivent jamais.
+- Deux UserManagementControllers (Root et back-office) gardent des vues/périmètres séparés mais dupliquent des validations ; extraction future de FormRequests/DTO communs possible après tests.
+- Customer s'inscrit lui-même : statut pending, token email hashé, validité 24 h, réponse publique générique pour éviter l'énumération. Le renvoi est limité à 5 requêtes/heure puis blocage d'une heure.
+- CustomerProfileService et CustomerEmailChangeService sont des workflows distincts ; changement d'email après confirmation du mot de passe, vérification de la nouvelle adresse, invalidation de l'ancien accès selon le service.
+- Le compte transporteur est provisionné via Identity par Root, actif/vérifié avec must_change_password=true ; le mot de passe temporaire est remis hors bande par le formulaire Root, sans reset-link automatique dans ce flux.
+
+### Autorisation, audit et liaisons
+
+- AuthorizationServiceProvider enregistre UserPolicy ; PermissionGateServiceProvider applique le fallback seulement aux abilities génériques sans arguments, jamais à une Policy ressource.
+- Identity lie ActorAuthorizer/ActorContextProvider, CooperativeMemberAccessRevoker, UserAddressOwnerGateway, DeliveryCarrierAccountProvisioner, affectation super_admin, dispatchers Inventory et listener CooperativeCreatedV1.
+- Le self-service de profil interne est limité à super_admin, cooperative_admin et user sur le compte courant ; Root est exclu. Customer a son propre service/contrôleur.
+- Les migrations Identity sont dans database/migrations ; le domaine Identity ne charge pas ses migrations par provider dédié, contrairement à certains domaines Marketplace.
+
+### Nettoyage documentaire et risques
+
+Les références normatives actuelles sont ID-I-002 Authentication, ID-I-003 Session, ID-I-006 UserStatus, ID-I-007 Authorization, ID-I-008 API Token et ID-I-010 User migration. ID-I-001.1 et users/ID-001.4 sont archives de migration ; users/ID-001.2.1 est archive de statut. Les spécifications User/Model/Authentication historiques sont annotées ci-dessous. Ne pas recopier les règles détaillées dans plusieurs fichiers.
+
+À contrôler : resserrer le middleware des routes users ; tests MySQL migrations/uniqueness et concurrence des invitations/reset ; rétention sessions/login history/devices/security events ; reset link du transporteur ; recenser tous les domaines qui écrivent directement les champs User ; QA UI de chaque rôle. Aucun code utilisateur ni credential supprimé dans cette passe.
