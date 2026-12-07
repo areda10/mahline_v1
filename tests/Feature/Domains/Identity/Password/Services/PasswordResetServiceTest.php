@@ -60,4 +60,40 @@ final class PasswordResetServiceTest extends TestCase
             'A reset token must not remain usable when its email could not be delivered.',
         );
     }
+
+    public function test_customer_request_keeps_a_generic_response_when_mail_delivery_fails(): void
+    {
+        $user = User::factory()->create([
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+        ]);
+
+        $role = Role::query()->firstOrCreate(
+            ['slug' => 'customer'],
+            ['name' => 'Customer', 'is_active' => true],
+        );
+        $user->roles()->syncWithoutDetaching([$role->getKey()]);
+
+        Notification::shouldReceive('route')
+            ->once()
+            ->with('mail', $user->email)
+            ->andThrow(new RuntimeException('Mail transport unavailable'));
+
+        $response = $this->postJson('/fr/customer/password/forgot', [
+            'email' => $user->email,
+        ]);
+
+        $response->assertOk()
+            ->assertJson([
+                'message' => __('customer.reset_sent'),
+            ]);
+
+        $this->assertSame(
+            0,
+            DB::table('password_reset_tokens')
+                ->where('user_id', $user->getKey())
+                ->whereNull('used_at')
+                ->count(),
+        );
+    }
 }
