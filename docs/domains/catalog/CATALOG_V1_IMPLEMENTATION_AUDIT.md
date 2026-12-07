@@ -129,3 +129,19 @@ La migration nommée `add_translations_to_catalog_entities` ne touche pas catalo
 3. Recetter les deux surfaces de gestion et tous les liens des vues en navigateur.
 4. Décider explicitement si un workflow restore est requis avant de retirer Policy::restore/forceDelete.
 5. Étudier une extraction commune de validation pour les deux contrôleurs uniquement après tests de non-régression.
+
+
+## Addendum de concordance routes / persistance — 7 décembre 2026
+
+- Le code dédié compte 8 fichiers PHP et 10 tests (5 Feature, 5 Framework). Les tests Root couvrent explicitement l'accès Root-only, la portée de la coopérative sélectionnée, la création/modification/suppression logique et l'ajout/retrait de produits.
+- Les routes back-office et Root utilisent deux contrôleurs distincts mais le même CatalogService. Les deux contrôleurs effectuent Gate avant les mutations. Le service prend un acteur nullable et n'est pas une frontière d'autorisation autonome : un appel interne direct sans acteur n'écrit pas d'événement Audit.
+- La table catalogs a une FK restrictive vers cooperatives, soft deletes, slug actif unique par coopérative via colonne générée `active_slug`, et index coopérative/état. La table catalog_product a une clé primaire composite et FK cascade vers catalog/product.
+- Les slugs sont uniques parmi les catalogues non supprimés logiquement. Le suffixage est fait par boucle applicative ; la contrainte unique MySQL reste l'arbitre en cas de concurrence. Le test de collision simultanée doit être exécuté sur MySQL réel.
+- L'ajout d'un produit exige que le catalogue soit actif et que le produit soit actif et appartienne à la coopérative. Le retrait exige seulement l'appartenance et ne supprime jamais le produit.
+- La suppression logique du catalogue ne détache pas les produits et ne supprime pas les pivots. La FK cascade n'intervient que lors d'une suppression physique ; aucun workflow restore/forceDelete n'est exposé par route/service.
+- Le PDF n'est autorisé qu'à Root/super_admin dans le périmètre avec catalogs.view. Il contient les produits et variantes actifs, utilise les médias stockés et désactive les ressources distantes. WebP dépend de GD ; sans GD, l'image n'est pas incluse.
+- La migration du 4 décembre ajoute translations à products/categories/cooperatives, pas à catalogs. Le nom de migration ne signifie donc pas que le catalogue est localisé.
+
+### Épuration de la documentation
+
+Ce rapport reste la référence d'implémentation Catalog. Les règles de rôles sont référencées dans Identity, l'état/publication coopérative dans Cooperatives, la disponibilité des produits dans Products et le cycle des médias dans Media. Ne pas dupliquer ces spécifications ici. Aucun code ni aucune migration supprimés.
