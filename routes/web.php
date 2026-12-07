@@ -1091,6 +1091,7 @@ Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:deliv
             ->name('security.sessions.extend');
         Route::get('/missions', [DeliveryMissionController::class, 'index'])->name('missions.index');
         Route::get('/missions/{missionId}', [DeliveryMissionController::class, 'show'])->whereUlid('missionId')->name('missions.show');
+        Route::get('/missions/{missionId}/delivery-note', [DeliveryMissionController::class, 'pdf'])->whereUlid('missionId')->name('missions.delivery-note');
         Route::post('/missions/{missionId}/picking', [DeliveryMissionController::class, 'picking'])
             ->whereUlid('missionId')->middleware('throttle:20,1')->name('missions.picking');
         Route::post('/missions/{missionId}/delivered', [DeliveryMissionController::class, 'delivered'])
