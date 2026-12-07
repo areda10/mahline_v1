@@ -178,3 +178,8 @@ L'unité commerciale de contenu est modifiable après stock sans conversion ; le
 ### Addendum Sales — 7 décembre 2026
 
 Sales est couvert par 15 fichiers PHP, 5 tests Feature et 5 migrations. Les parcours panier invité/customer/direct, snapshots, acceptation hausse prix/changement commercial, baisse de prix automatique, preview disponibilité, exclusions par coopérative et confirmation idempotente sont présents. Aucun job de purge des paniers/tentatives n'a été identifié.
+
+
+## Addendum Delivery — 7 décembre 2026
+
+Delivery : 17 fichiers PHP et 4 fichiers de tests dédiés. COD carrier et Root sont maintenant émis après commit par DeliveryMissionService, avec replay idempotent ; le contrôleur ne dispatch plus directement. Root peut confirmer livraison et COD via route/formulaire. Les transitions Delivery vérifient les holds actifs ; la réconciliation exclut les sous-commandes bloquées. Le mot de passe transporteur reste transmis manuellement ; réaffectation et multi-transporteurs non livrés.
