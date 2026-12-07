@@ -338,3 +338,12 @@ La règle vérifiable et obligatoire est la séparation des responsabilités : v
 La présence d'une classe Foundation ne rend pas automatiquement son héritage obligatoire. Hériter de `BaseModel`, `BaseService`, `BaseAction`, etc. lorsque le composant correspond à leur responsabilité et que cela apporte un comportement réel. Les classes Laravel spécialisées (notifications, événements, listeners, middleware, jobs, providers, enums, exceptions) conservent leur héritage/framework contract requis.
 
 `declare(strict_types=1);`, typage, PSR-4 et conventions restent des objectifs de qualité à vérifier fichier par fichier. Une règle documentaire ne prouve pas que 100 % des fichiers PHP la respectent ; les exceptions et écarts doivent être mesurés par les contrôles automatisés et les audits du dépôt.
+
+
+## Addendum de concordance du code — 7 décembre 2026
+
+La classe `BaseModel` utilise `HasUlids`, clé string non auto-incrémentée, timestamps et `protected $guarded = []`. Ce socle ne fournit donc aucune allowlist de mass assignment. La validation, l'autorisation et la sélection des champs doivent être faites dans chaque FormRequest/service/contrôleur avant toute écriture Eloquent.
+
+`BaseRequest::authorize()` retourne true et `rules()` retourne un tableau vide par défaut. Les FormRequests concrets doivent redéfinir les règles et l'autorisation ; l'héritage seul n'apporte aucune protection. `BaseService`, `BaseAction`, `BaseDTO`, `BasePolicy` et `BaseValueObject` sont des abstractions vides ou quasi vides : ne pas leur attribuer des mécanismes automatiques qui n'existent pas.
+
+Le code suit PHP 8.3 et Laravel 13 (Composer exige `laravel/framework ^13.8`, `php ^8.3`). `declare(strict_types=1)` est une règle de qualité du dépôt à contrôler, pas une preuve de conformité universelle.
