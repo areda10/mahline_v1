@@ -421,6 +421,10 @@ Route::prefix('root/back-office')
         Route::get('dashboard/orders', [SuperAdminRootDashboardController::class, 'orders'])
             ->name('dashboard.orders');
         Route::get('delivery-missions', [RootOperationsController::class, 'deliveryMissions'])->name('delivery-missions.index');
+        Route::post('delivery-missions/{mission}/delivered', [RootOperationsController::class, 'confirmDelivery'])
+            ->whereUlid('mission')
+            ->middleware('throttle:20,1')
+            ->name('delivery-missions.delivered');
 
         Route::get('cooperative-publications', [CooperativeMarketplacePublicationController::class, 'index'])
             ->name('cooperative-publications.index');
