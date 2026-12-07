@@ -273,3 +273,10 @@ La feuille de route de référence est désormais [DOMAIN_ROADMAP_CURRENT_2026-1
 ## Déduplication documentaire
 
 La carte des références canoniques et des documents historiques est [MAHLINE_DOCUMENTATION_DEDUPLICATION_MAP_2026-12-07.md](docs/audits/MAHLINE_DOCUMENTATION_DEDUPLICATION_MAP_2026-12-07.md). Utiliser cette carte pour éviter de recopier les règles métier dans plusieurs spécifications.
+
+
+## État du dépôt — audit du 7 décembre 2026
+
+Snapshot de code audité : `3423b7dc0e82e7716cf066309838a0da2b79825a`. L'arbre Git comprend 1 677 entrées et 170 fichiers Markdown. La feuille de route canonique des 16 domaines et la cartographie de leurs liaisons sont regroupées dans `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md` et `DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`. Les détails restent dans les rapports d'implémentation propriétaires.
+
+Des correctifs Products, Identity et Dashboard ont été publiés après la suite complète rapportée verte par l'utilisateur ; leurs tests ciblés doivent être relancés localement après pull. Aucun résultat de test local n'est revendiqué par cet audit distant.
