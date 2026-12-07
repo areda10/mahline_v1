@@ -705,3 +705,18 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Vérification de l'arbre complet app/Domains/Statistics, routes, providers, migrations et tests : README seul dans app, spécification de conception, aucun code métier ni test.
 - Clarification du statut : KPI, projections, historique, exports, consommateur d'événements et reconstruction restent à développer ; les compteurs Dashboard ne sont pas une implémentation Statistics.
 - README et spécification synchronisés ; aucune donnée analytique ou code n'a été supprimé.
+
+
+### Lot 7 — Localization / carnet d'adresses — 7 décembre 2026
+
+| Élément | Audit / correction documentaire |
+|---|---|
+| app/Domains/Localization (16 fichiers PHP) | Modèles Address/Country, services, policy, DTO, contrats et provider vérifiés |
+| AddressService | Allowlist, Maroc MA actif, limites, locks, transactions, audit, suppressions volontaires et lots de suppression propriétaire documentés |
+| CheckoutAddressSnapshotService | Liste et snapshot vérifiant propriétaire, pays actif et champs minimaux ; copie persistée dans Orders |
+| AddressPolicy | Auto-gestion adresse pour cinq rôles ; gestion adresse coopérative selon permissions et périmètre |
+| Migrations | CHECK historique rectifié ; triggers et index générés MySQL ; migration 2026_11_17_000001 irréversible |
+| Tests | 10 fichiers dans le dossier dédié ; 13 au total si trois tests transversaux sont inclus |
+| Documentation | ADDRESS_BOOK_V1.md garde la spécification ; LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md garde l'audit code |
+
+Aucune suppression de code ou de migration dans ce lot. Aucun rollback destructif tenté. La validation MySQL réelle, la concurrence et la recette navigateur restent ouvertes.
