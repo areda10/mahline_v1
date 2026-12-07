@@ -42,7 +42,7 @@ final class UserProfileControllerTest extends TestCase
 
     public function test_cooperative_admin_and_user_can_view_their_own_profile_and_address_form(): void
     {
-        foreach (['cooperative_admin', 'user'] as $role) {
+        foreach (['super_admin', 'cooperative_admin', 'user'] as $role) {
             $user = $this->userWithRole($role);
 
             $this->actingAs($user)
@@ -124,6 +124,27 @@ final class UserProfileControllerTest extends TestCase
         $this->assertSame('El Idrissi', $user->last_name);
         $this->assertSame('Amina El Idrissi', $user->display_name);
         $this->assertSame('+212 612345680', $user->telephone);
+    }
+
+    public function test_super_admin_can_update_their_own_personal_information(): void
+    {
+        $user = $this->userWithRole('super_admin');
+
+        $this->actingAs($user)
+            ->put(route('backoffice.profile.update'), [
+                'first_name' => 'Yassine',
+                'last_name' => 'Bennani',
+                'telephone' => '+212 612345681',
+            ])
+            ->assertRedirect(route('backoffice.profile.edit'))
+            ->assertSessionHas('success');
+
+        $user->refresh();
+
+        $this->assertSame('Yassine', $user->first_name);
+        $this->assertSame('Bennani', $user->last_name);
+        $this->assertSame('Yassine Bennani', $user->display_name);
+        $this->assertSame('+212 612345681', $user->telephone);
     }
 
     public function test_cooperative_admin_can_upload_their_own_private_profile_photo(): void
