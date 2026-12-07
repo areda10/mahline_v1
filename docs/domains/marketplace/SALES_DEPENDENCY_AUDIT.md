@@ -1,4 +1,4 @@
-# ARCHIVE — # MAHLINE V1 — Audit des dépendances du domaine Sales 
+# ARCHIVE — Audit des dépendances du domaine Sales 
 
 > Instantané historique de dépendances Sales. La référence actuelle est `docs/domains/marketplace/SALES_V1_IMPLEMENTATION_AUDIT.md` pour l'implémentation et `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md` pour les liaisons transversales.
 
