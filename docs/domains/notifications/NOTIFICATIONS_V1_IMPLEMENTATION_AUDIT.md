@@ -97,3 +97,38 @@ Les tests de routage métier supplémentaires se trouvent dans DeliveryNotificat
 - Les notifications individuelles et leurs contenus restent documentés dans leurs domaines propriétaires.
 
 Aucune notification utilisateur n'a été supprimée.
+
+
+## 9. Concordance du centre et sécurité de redirection — 7 décembre 2026
+
+### Routes et propriété des données
+
+- Le groupe `notifications.*` exige auth, session d'authentification active et l'un des six rôles : super_admin_root, super_admin, cooperative_admin, user, customer, delivery_carrier.
+- Les routes sont index, open, markRead et markAllRead. Toutes les requêtes sont scoppées par `Auth::user()->notifications()` ou `unreadNotifications()` ; aucun ID de notification n'est consulté globalement.
+- Le stockage est Laravel database notifications dans la relation User d'Identity. Le domaine Notifications n'a ni modèle, ni migration, ni provider, ni moteur d'envoi propre.
+- Les layouts Root, admin, user, customer et carrier incluent `notifications._bell`. La cloche exécute deux requêtes (unread count + cinq notifications récentes) à chaque rendu authentifié.
+
+### Sécurité du lien
+
+- `open()` marque la notification comme lue, puis parse la destination. Il accepte un chemin relatif, l'hôte courant, localhost/loopback et les IP privées historiques ; il refuse les hôtes publics externes, chemins vides, schémas non locaux et chemins `//`, puis redirige vers le centre.
+- Les anciens événements de sous-commande Orders sont reconstruits en lien profond `customer.orders.show#cooperative-order-{ULID}` à partir de order_id + cooperative_order_id, afin d'éviter une destination ambiguë.
+- Cette compatibilité IP privée est une exception historique, pas une politique générale pour de nouveaux émetteurs. Les nouvelles notifications doivent utiliser des routes internes relatives.
+
+### Routage par émetteur
+
+- Orders : notifications client créées/confirmées (Database + Mail), transitions de sous-commande préparation/prête/expédiée/livrée/annulée, escalades et décisions ; notifications opérationnelles cooperative_admin/user distinctes.
+- Delivery : delivery.mission.assigned au compte transporteur global, Database uniquement.
+- Finance : facture émise Database + Mail, reçu COD partiel/final Database.
+- Inventory : alertes de stock et rapports de sécurité Database via contrats dispatcher fournis par Identity.
+- Identity : invitations, sécurité, vérification/changement email, reset password et appareils ; les liens de vérification/reset restent en Mail, non dans la cloche.
+
+### Limites
+
+- 1 contrôleur PHP dans app/Domains/Notifications, 2 tests Feature dédiés ; les tests émetteurs sont comptés dans Orders, Delivery, Finance et Identity.
+- Aucun filtre utilisateur, préférence de canal, désabonnement, digest, SMS, push mobile ou politique de purge/rétention centralisée.
+- Le payload de notification reste hétérogène (title/message/body/url/domain/event) car chaque domaine l'émet ; le centre a des fallbacks mais aucune version de schéma centralisée.
+- L'absence de provider est volontaire au HEAD ; ne pas créer un second dispatcher central sans besoin fonctionnel et contrat partagé.
+
+### Références et dédoublonnage
+
+`NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md` est la référence actuelle du centre et du routage transversal. `CUSTOMER_NOTIFICATION_EVENT_AUDIT.md` est conservé comme audit historique des notifications client du 26 novembre ; ses sections Delivery/Finance « non implémenté » ne sont plus valides. Les événements individuels restent dans les audits de leurs domaines propriétaires.
