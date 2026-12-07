@@ -28,7 +28,7 @@ Cet audit est une lecture statique du dépôt GitHub. Aucun test n'a été exéc
 - L'écran exclut déjà les éléments possédant un enregistrement de stock, en utilisant la clé composite coopérative/type/identifiant. Correctif présent dans les commits `69560b9` et `a6f56ed`.
 - Le schéma impose une unicité sur `(cooperative_id, stockable_type, stockable_id)` via `inventory_stockable_unique`. C'est une bonne protection contre deux soldes pour le même élément et la même coopérative.
 - Le service initialise le solde et crée le mouvement d'ouverture, l'idempotence, l'audit et le message Outbox dans une transaction.
-- L'ancien comportement autorisait une initialisation à zéro, en contradiction avec la spécification. Décision confirmée le 7 décembre : l'initialisation doit être strictement positive ; le service et le test de non-régression ont été corrigés en conséquence.
+- Décision métier confirmée le 7 décembre : l'initialisation accepte zéro ou une quantité positive. Le parcours zéro puis première réception positive est autorisé ; une réception ultérieure reste strictement positive. Service, validation HTTP, formulaire et test Feature sont alignés.
 - Le verrou `lockForUpdate` ne verrouille pas une ligne qui n'existe pas encore. L'index unique protège l'intégrité, mais le comportement applicatif d'une double initialisation simultanée doit être couvert par un test concurrent et, si nécessaire, convertir proprement la violation d'unicité en conflit métier.
 - Le formulaire et le contrôleur demandent encore un `unit_code` commercial et acceptent les codes `kg/g/l/ml/u`.
 
