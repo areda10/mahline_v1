@@ -57,3 +57,8 @@ L'implémentation comprend notamment des événements d'audit pour les changemen
 - la capture du contexte HTTP et de l'identifiant de corrélation.
 
 Les tests existent dans le dépôt, mais leur exécution sur MySQL 8.4 et la suite complète MAHLINE restent à effectuer localement. Aucun statut « tests verts » n'est déclaré ici.
+
+
+## Addendum — validation transversale — 7 décembre 2026
+
+La suite complète `php artisan test` est rapportée verte par l'utilisateur sur Laragon. Cette validation ne remplace pas la vérification opérationnelle de l'append-only, de la chaîne d'intégrité, des permissions de consultation, des rétentions, des exports ni de la supervision des incidents en environnement de production. Ne pas confondre présence du domaine Audit et certification de la conformité opérationnelle.
