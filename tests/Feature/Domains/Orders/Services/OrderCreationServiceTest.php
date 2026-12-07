@@ -61,7 +61,7 @@ final class OrderCreationServiceTest extends TestCase
         $productA->update(['unit_id' => ProductUnit::query()->where('code', 'u')->value('id')]);
         $productB->update(['unit_id' => ProductUnit::query()->where('code', 'kg')->value('id')]);
         $this->stock($cooperativeA, 'product', (string) $productA->getKey(), 'u', '10.000');
-        $this->stock($cooperativeB, 'product', (string) $productB->getKey(), 'kg', '10.000');
+        $this->stock($cooperativeB, 'product', (string) $productB->getKey(), 'u', '10.000');
 
         $checkout = $this->withDeliveryQuotes([
             'idempotency_key' => 'test-order-creation-01',
@@ -285,7 +285,7 @@ final class OrderCreationServiceTest extends TestCase
             'price' => '92.50',
             'unit_id' => ProductUnit::query()->where('code', 'ml')->value('id'),
         ]);
-        $this->stock($cooperative, 'variant', (string) $variant->getKey(), 'ml', '10.000');
+        $this->stock($cooperative, 'variant', (string) $variant->getKey(), 'u', '10.000');
 
         $order = app(OrderCreationService::class)->createFromCheckout($customer, $this->withDeliveryQuotes([
             'idempotency_key' => 'test-order-creation-02',
