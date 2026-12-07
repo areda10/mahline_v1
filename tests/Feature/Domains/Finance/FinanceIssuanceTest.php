@@ -14,6 +14,8 @@ use App\Domains\Finance\Services\InvoiceIssuanceService;
 use App\Domains\Finance\Services\InvoicePdfService;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Orders\Enums\OrderStatus;
+use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\DTOs\DeliveryOrderDetails;
 use App\Domains\Orders\Events\CooperativeOrderCancelled;
@@ -220,6 +222,9 @@ final class FinanceIssuanceTest extends TestCase
         $customer = $this->customerWithRole();
         $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
         $delivery['customer_id'] = (string) $customer->getKey();
+        Order::query()->whereKey($delivery['order_id'])->update([
+            'customer_id' => (string) $customer->getKey(),
+        ]);
         $delivery['expected_suborder_count'] = 1;
 
         $service = app(CodReceiptIssuanceService::class);
@@ -311,11 +316,31 @@ final class FinanceIssuanceTest extends TestCase
     /** @return array<string, mixed> */
     private function deliverySnapshot(string $orderId, string $amount): array
     {
+        $order = Order::query()->whereKey($orderId)->first();
+
+        if ($order === null) {
+            $customer = User::factory()->create([
+                'email_verified_at' => now(),
+            ]);
+            $order = Order::query()->forceCreate([
+                'id' => $orderId,
+                'customer_id' => (string) $customer->getKey(),
+                'reference' => 'COD-'.$orderId,
+                'status' => OrderStatus::SHIPPED,
+                'currency' => 'MAD',
+                'items_subtotal' => $amount,
+                'delivery_total' => '0.00',
+                'grand_total' => $amount,
+                'delivery_address_snapshot' => ['city' => 'Casablanca'],
+                'placed_at' => now(),
+            ]);
+        }
+
         return [
-            'order_id' => $orderId,
+            'order_id' => (string) $order->getKey(),
             'cooperative_order_id' => (string) Str::ulid(),
             'cooperative_id' => (string) Str::ulid(),
-            'customer_id' => (string) Str::ulid(),
+            'customer_id' => (string) $order->customer_id,
             'order_reference' => 'CMD-COD-TEST',
             'cooperative_order_reference' => 'SOUS-CMD-COD-TEST',
             'expected_amount' => $amount,
