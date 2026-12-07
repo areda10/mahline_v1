@@ -258,3 +258,8 @@ Identity a 123 fichiers PHP et 75 tests dédiés. Les règles de sessions multip
 ## Addendum Orders — 7 décembre 2026
 
 54 fichiers PHP et 8 tests Feature dédiés. OrderChangeProposal/RETURNED ne constituent pas des parcours V1. La TVA est initialisée à zéro et n'est pas calculée dans Orders. Les transitions ready_for_shipment et notifications de fulfillment sont émises après commit ; Delivery pilote shipped/delivered et COD, Finance consomme snapshots/événements.
+
+
+## Addendum Delivery — 7 décembre 2026
+
+La V1 est un workflow interne à transporteur global unique : création/affectation automatique mission, picking avec consommation Inventory, livraison COD exacte, fait après commit vers Finance. La réconciliation s'exécute à l'ouverture de l'index transporteur ; déplacement vers scheduler recommandé. Les preuves photo, retours, multi-transporteurs et intégrations externes sont non livrés.
