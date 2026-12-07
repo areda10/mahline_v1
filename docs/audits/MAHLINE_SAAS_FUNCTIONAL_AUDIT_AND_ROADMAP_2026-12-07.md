@@ -3,7 +3,7 @@
 - **Date de référence :** 7 décembre 2026
 - **Dépôt :** `areda10/mahline_v1`
 - **Branche auditée :** `feature/Marketplace`
-- **HEAD du snapshot de code audité :** `89666ac669a319c7d5026981f436bc1917438c02` (commits suivants documentaires uniquement)
+- **HEAD du snapshot de code audité :** `3423b7dc0e82e7716cf066309838a0da2b79825a` (commits suivants documentaires uniquement)
 - **Périmètre :** inventaire Git complet, documentation fonctionnelle et d'architecture, domaines applicatifs, rôles, vues, tests et parcours métier.
 - **Nature de la passe :** audit statique à distance du dépôt GitHub. Aucun accès à Laragon, à la base MySQL locale, au navigateur local ou à l'exécution PHPUnit/Pint n'est disponible dans cette passe.
 - **Règle :** aucune fusion ni écriture sur `main`.
@@ -560,7 +560,7 @@ Les tableaux de bord actuels sont des vues de synthèse par rôle, calculées da
 
 ## Addendum de synchronisation du dépôt — 7 décembre 2026
 
-Le snapshot de code audité après le lot Inventory/Products est 89666ac669a319c7d5026981f436bc1917438c02. Les commits suivants ont consolidé la documentation uniquement. L'arbre Git courant compte 1 671 entrées et 170 fichiers Markdown (contre 150 dans le relevé initial du rapport). Les audits d'implémentation par domaine sont indexés dans docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md. Les correctifs postérieurs à la suite complète rapportée verte couvrent Products (verrou unit_id), Inventory (disponibilité entière centralisée dans InventoryStock::availablePieces et tableaux Root/back-office), Media (visibilité publique alignée storefront) et Identity (profil super_admin et reset Root sécurisé). Les tests ciblés de ces changements et Pint restent à exécuter localement.
+Le snapshot de code audité après le lot Inventory/Products est 89666ac669a319c7d5026981f436bc1917438c02. Les commits suivants ont consolidé la documentation uniquement. L'arbre Git courant compte 1 677 entrées et 170 fichiers Markdown (contre 150 dans le relevé initial du rapport). Les audits d'implémentation par domaine sont indexés dans docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md. Les correctifs postérieurs à la suite complète rapportée verte couvrent Products (verrou unit_id), Inventory (disponibilité entière centralisée dans InventoryStock::availablePieces et tableaux Root/back-office), Media (visibilité publique alignée storefront) et Identity (profil super_admin et reset Root sécurisé). Les tests ciblés de ces changements et Pint restent à exécuter localement.
 
 
 ## Index des audits d'implémentation par domaine — 7 décembre 2026
@@ -583,3 +583,10 @@ Le domaine Localization est désormais décrit par un rapport d'implémentation 
 ## Carte de déduplication documentaire
 
 La carte des documents canoniques, des archives et des candidats redondants est désormais docs/audits/MAHLINE_DOCUMENTATION_DEDUPLICATION_MAP_2026-12-07.md. Les documents historiques ne doivent plus recevoir de nouveaux addenda de statut ; mettre à jour la référence propriétaire et l'index courant.
+
+
+## Synchronisation finale des domaines — 7 décembre 2026
+
+Le snapshot de code audité avant consolidation documentaire est `3423b7dc0e82e7716cf066309838a0da2b79825a`. Le dépôt compte 1 677 entrées et 170 fichiers Markdown. Les 16 domaines ont désormais un statut consolidé dans `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md` ; les liaisons sont dans `DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`. Les rapports techniques propriétaires sont les références détaillées, les anciens audits de dépendances sont archivés.
+
+Les correctifs récents de Products (unité commerciale modifiable sans conversion), Identity (carrier provisionné avec Delivery) et Dashboard (action Root dupliquée supprimée) sont postérieurs à la suite complète rapportée verte ; tests ciblés à relancer. Les lacunes TVA, Settings CRUD, Statistics, retours, remplacements, préférences notifications et vidéo restent ouvertes.
