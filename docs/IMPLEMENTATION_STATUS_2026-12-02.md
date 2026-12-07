@@ -233,3 +233,8 @@ Les valeurs de référence des produits et variantes sont des entiers strictemen
 ## Addendum de statut courant — 7 décembre 2026
 
 Ce rapport du 2 décembre est une photographie historique. Les correctifs récents et l'état par domaine sont désormais centralisés dans docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md et docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md. Correctifs postérieurs à la suite complète rapportée verte : verrou unit_id Products, visibilité Media, self-service profil super_admin et activation Root par reset link sécurisé. Exécution des tests ciblés et Pint en attente.
+
+
+## Addendum postérieur — 7 décembre 2026
+
+Ce rapport daté du 2 décembre reste un snapshot historique. L'état actuel est dans `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md`, qui tient compte des audits par domaine, de l'intégration Finance/Delivery, de la règle de référence produit entière et du retrait de code redondant. Le dépôt compte 1 675 entrées et 172 fichiers Markdown au dernier snapshot.
