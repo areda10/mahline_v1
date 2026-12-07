@@ -92,3 +92,46 @@ Le contrôleur Root global transmettait déjà l'acteur ; le contrôleur local b
 
 Le dépôt contient 6 fichiers PHP sous app/Domains/Categories et 10 fichiers de tests dédiés. Le test Root local d'audit a été ajouté ; le test n'a pas encore été exécuté localement après le correctif. La suite complète rapportée verte par l'utilisateur est antérieure à ce changement.
 
+
+
+## 11. Concordance approfondie — 7 décembre 2026
+
+### Périmètre réel
+
+- 6 fichiers PHP dans app/Domains/Categories et 10 fichiers de tests dédiés : 4 Feature (contrôleurs local, Root global, Root local, vues) et 6 Framework (factory, modèle, Policy, Repository, Seeder, Service).
+- Trois surfaces de gestion : back-office local, Root global sans contexte coopératif, Root local dans une coopérative sélectionnée. Les trois contrôleurs résident dans Identity/Categories ou Categories selon le périmètre ; les routes et vues sont distinctes.
+- Le provider CategoriesServiceProvider enregistre CategoryPolicy ; Repository et Service sont résolus par autowiring.
+
+### Hiérarchie et portée
+
+- `cooperative_id = NULL` identifie une catégorie globale MAHLINE ; `parent_id = NULL` identifie une racine.
+- Une catégorie globale peut être parente d'une catégorie globale ou locale. Une catégorie locale ne peut être parente que d'une catégorie de la même coopérative. Le service refuse un parent inactif, inexistant, la catégorie elle-même, un descendant et les cycles existants.
+- Le périmètre ne peut pas être changé par update ; le service retire cooperative_id des attributs de mise à jour.
+- `availableFor(cooperativeId)` inclut les catégories globales et celles de la coopérative ; `global()` et `active()` sont des scopes séparés.
+- Le slug est unique par périmètre (global ou coopérative), parmi les catégories non supprimées. La migration utilise `scope_key` et `active_slug` générés et un index unique.
+
+### Suppression de branche et effets sur Products
+
+- Suppression d'une branche locale : le service collecte récursivement les descendants du même périmètre, détache les pivots category_product, supprime logiquement les catégories de la branche, puis désactive uniquement les produits qui n'ont plus aucune catégorie active. Les produits ne sont pas supprimés.
+- Suppression d'une branche globale : les descendants globaux sont supprimés récursivement ; les enfants locaux directs sont conservés et deviennent racines (`parent_id = NULL`), leurs sous-arbres locaux restent intacts ; les pivots des catégories globales supprimées sont détachés ; les produits sans catégorie active sont désactivés.
+- Les mutations sont transactionnelles et auditables si un acteur est transmis. Le correctif Root local transmet désormais l'acteur sur create/update/delete ; les appels internes avec acteur null ne produisent pas d'audit et doivent rester réservés à des cas contrôlés.
+
+### Autorisations et traduction
+
+- Consultation : les catégories globales sont visibles aux comptes autorisés avec `categories.view`; les locales nécessitent en plus l'accès au périmètre.
+- Gestion des catégories globales : Root uniquement avec permission correspondante. Gestion locale : Root, super_admin affecté, cooperative_admin et user de sa coopérative, sous permission et statut autorisé.
+- Le modèle utilise HasLocalizedContent et translations JSON. Le formulaire local back-office permet translations.ar/en ; les contrôleurs Root global et Root local n'acceptent pas encore ces champs dans leurs validateurs. Ne pas présenter la traduction comme complète sur les interfaces Root.
+
+### Persistance et test
+
+- Tables categories et category_product, migrations dans database/migrations ; FK category_product cascade supprime les pivots lors d'une suppression physique, pas les produits.
+- 10 tests dédiés couvrent les services, politiques, vues, routes locales/Root et les cas de branche. Le test de global routes utilise Gate::before(true) pour isoler le contrôleur : la Policy est couverte séparément par CategoryPolicyTest.
+- Les colonnes calculées et index uniques doivent être validés sur MySQL réel ; tests SQLite ne prouvent pas leur comportement.
+
+### Épuration et points à traiter
+
+1. Les trois contrôleurs ont des validations proches mais non identiques ; une FormRequest commune avec règles contextuelles est candidate, sans fusionner les périmètres Root/global/local.
+2. Les champs translations.ar/en doivent être exposés dans les deux interfaces Root, avec tests.
+3. Les pivots produit-catégorie sont gérés indirectement par le service de suppression de branche ; aucun écran dédié d'association produit-catégorie n'a été trouvé dans le domaine Categories au HEAD audité.
+4. Les tests MySQL de slug généré, parent et contraintes FK restent à exécuter.
+5. Le service accepte actor nullable et ne fait pas de Policy lui-même ; conserver les Gate dans chaque contrôleur et auditer tout futur appel direct.
