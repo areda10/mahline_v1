@@ -329,3 +329,8 @@ Le projet utilise donc une architecture modulaire hybride, et non une structure 
 L'arborescence réellement utilisée est `app/Core`, `app/Shared` et `app/Domains`, mais l'application est un monolithe modulaire hybride : les migrations de plusieurs domaines (Inventory, Orders, Sales, Delivery, Finance) sont chargées depuis `app/Domains/<Domain>/Database`, tandis que les migrations Identity, Cooperatives, Localization, Catalog, Categories, Products et Media sont majoritairement dans `database/migrations`. Ne pas déplacer des migrations déjà exécutées pour uniformiser artificiellement l'arborescence.
 
 La liste des domaines observés comprend Audit, Catalog, Categories, Cooperatives, Dashboard, Delivery, Finance, Identity, Inventory, Localization, Media, Notifications, Orders, Products, Sales et Statistics. Leur niveau de code et de provider n'est pas uniforme. Voir `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md` et `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md` pour l'état courant.
+
+
+## Référence Core/Shared courante — 7 décembre 2026
+
+La cartographie détaillée des 28 classes Core, 11 composants Shared, providers, routes et scheduler est désormais dans `docs/architecture/CORE_SHARED_AND_APPLICATION_AUDIT_2026-12-07.md`. Les providers Core/Domain non enregistrés ont été supprimés ; les providers métier sont explicitement listés dans bootstrap/providers.php. Les macros DB sont enregistrées par BlueprintMacros uniquement.
