@@ -1303,3 +1303,8 @@ Cet addendum prévaut sur les lignes de suivi qui indiquent encore « domaine cr
 ### Domaine Cooperatives — 7 décembre 2026
 
 Le domaine possède son modèle, statut, paramètres, policy, services de cycle de vie, publication Root, contrats et événements. Voir docs/domains/cooperatives/COOPERATIVES_V1_IMPLEMENTATION_AUDIT.md. La revue fonctionnelle complète des routes, vues, liaisons Products/Sales et du paramétrage reste ouverte.
+
+
+### Domaine Localization — 7 décembre 2026
+
+Le domaine PHP livre le référentiel Country, les adresses personnelles et coopératives, les règles de propriété, la validation Maroc V1, la gestion des adresses principales, la suppression/restauration par lot et les snapshots d'adresse checkout. La localisation d'interface fr/ar/en est distribuée dans les couches Laravel et les domaines consommateurs. Voir docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md. Les triggers MySQL et la migration irréversible nécessitent une validation dédiée sur base jetable.
