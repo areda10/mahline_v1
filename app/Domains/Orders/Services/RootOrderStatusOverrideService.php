@@ -24,6 +24,7 @@ final class RootOrderStatusOverrideService
         private readonly InventoryReservationManager $inventoryReservations,
         private readonly OrderItemCancellationService $orderItems,
         private readonly OrderTotalsAggregationService $orderTotals,
+        private readonly OrderStatusAggregationService $statusAggregation,
     ) {}
 
     public function updateOrder(Order $order, User $root, OrderStatus $status, string $reason): Order
@@ -187,7 +188,7 @@ final class RootOrderStatusOverrideService
             if ($status === CooperativeOrderStatus::CANCELLED) {
                 $order = $this->orderTotals->refresh((string) $order->getKey(), (string) $root->getKey());
             }
-            app(OrderStatusAggregationService::class)->refresh($order, $root, 'Mise à jour Root du statut de sous-commande : '.$reason);
+            $this->statusAggregation->refresh($order, $root, 'Mise à jour Root du statut de sous-commande : '.$reason);
 
             if ($status === CooperativeOrderStatus::CANCELLED) {
                 $order->loadMissing('customer');
