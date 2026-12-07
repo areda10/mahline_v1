@@ -103,7 +103,7 @@ Poursuivre l'inventaire des spécifications de Cooperatives, Products/Catalog, S
 | Domaine / document | Synchronisation effectuée | Limites conservées |
 |---|---|---|
 | Registre fonctionnel `docs/FONCTIONNALITES_V1.md` | Date et état des tests mis à jour ; règle de comptage en pièces rappelée | QA navigateur et release technique ouvertes |
-| Products — `PRODUCT_REFERENCE_VALUES_V1.md` | Ancienne règle entière-only corrigée par addendum : décimales autorisées pour les références `g` et `ml` | Les quantités restent des pièces entières |
+| Products — `PRODUCT_REFERENCE_VALUES_V1.md` | Règle actuelle : valeurs de référence strictement entières et positives pour `kg`, `g`, `L`, `ml`, `u` | Les fractions sont rejetées pour toutes les unités ; DECIMAL SQL est historique |
 | Products — `PRODUCT_IMAGES_V1.md` | Statut de validation actualisé | QA upload/galerie et stockage VPS ouverts |
 | Sales / Orders / Delivery | README et spécifications synchronisés sur le cycle checkout sans réservation, confirmation avec réservation, livraison avec consommation | Recette bout en bout multi-coopérative ouverte |
 | Finance | README et spécification précisent le socle factures/PDF/email initial/reçus COD et les absences comptables | Ledger, rapprochements, commissions, reversements, remboursements, fiscalité et suivi SMTP à poursuivre |
@@ -446,7 +446,7 @@ Correctifs publiés sur feature/Marketplace : PasswordPolicy, UserManagementServ
 
 ### Synchronisation de l'inventaire documentaire — 7 décembre 2026
 
-Le décompte de 152 fichiers Markdown inscrit dans les lots précédents correspondait à un snapshot avant les nouveaux rapports d'implémentation par domaine. Le nouvel arbre Git récursif contient 1 665 entrées et 169 fichiers Markdown. La feuille de route courante est désormais docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md ; la cartographie de dépendances courante est docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md. Les anciens fichiers volumineux sont conservés comme archives et ne doivent plus recevoir de nouveaux addenda d'état.
+Le décompte de 152 fichiers Markdown inscrit dans les lots précédents correspondait à un snapshot avant les nouveaux rapports d'implémentation par domaine. Le nouvel arbre Git récursif contient 1 667 entrées et 169 fichiers Markdown. La feuille de route courante est désormais docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md ; la cartographie de dépendances courante est docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md. Les anciens fichiers volumineux sont conservés comme archives et ne doivent plus recevoir de nouveaux addenda d'état.
 
 
 ### Lot 5 — Foundation / base de données — 7 décembre 2026
