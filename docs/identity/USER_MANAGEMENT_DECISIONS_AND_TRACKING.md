@@ -2606,3 +2606,18 @@ Le code et les tests ont été ajoutés sur `feature/Marketplace`. Les tests PHP
 Le principe de la section 3 (« tous les utilisateurs peuvent modifier leur propre profil ») s'applique au rôle `super_admin` également. La Policy et les routes de profil de la branche active `feature/Marketplace` autorisent `super_admin`, `cooperative_admin` et `user` uniquement sur leur propre fiche ; `super_admin_root` reste exclu de cet espace. Les droits de gestion des fiches d'autres comptes restent ceux définis dans les sections précédentes et ne sont pas élargis.
 
 Les tests `UserProfileControllerTest` et `BackOfficeDashboardControllerTest`, puis la suite complète `php artisan test`, sont rapportés verts par l'utilisateur le 7 décembre 2026. La branche `feature/Identity` mentionnée dans les anciens en-têtes/consignes est historique ; la branche active de livraison V1 est `feature/Marketplace`.
+
+
+## Errata d'implémentation — gestion des comptes sur feature/Marketplace — 7 décembre 2026
+
+Les consignes d'en-tête mentionnant la branche `feature/Identity` et la règle initiale « CRUD Root-only » sont des décisions/états historiques. Elles ne décrivent pas la matrice d'autorisation effectivement implémentée sur la branche active `feature/Marketplace`. Pour l'état courant, la Policy `app/Domains/Identity/Authorization/Policies/UserPolicy.php` et les tests associés prévalent :
+
+- `super_admin_root` : gestion globale selon permissions.
+- `super_admin` : peut consulter l'annuaire dans son périmètre affecté et créer/inviter les comptes autorisés dans ce même périmètre, si les permissions `users.view`, `users.create` et/ou `users.invite` sont présentes. Le contrôle du scope est répété dans le service transactionnel.
+- `cooperative_admin` : ne peut pas consulter les fiches d'autres utilisateurs, ni créer/inviter des comptes.
+- `user` : aucun droit de gestion de comptes.
+- Self-service : `super_admin`, `cooperative_admin` et `user` peuvent consulter/modifier leur propre profil uniquement ; `super_admin_root` est exclu de cet espace.
+
+Cet errata ne réécrit pas l'historique des décisions. Il distingue la règle initiale de la règle courante retenue par le code et les tests. Toute modification ultérieure de cette matrice doit synchroniser UserPolicy, middleware/routes, Form Requests, services, tests et cette documentation.
+
+La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026. `vendor/bin/pint --test` et la recette navigateur restent à confirmer.
