@@ -238,3 +238,8 @@ La suppression d'une branche locale supprime logiquement la sous-branche, détac
 ## Addendum Products — 7 décembre 2026
 
 Le type simple/variant est immuable. Les produits variant ont au moins une variante, et le parent ne porte pas de prix/unité/référence. Les valeurs de référence sont entières strictement positives pour les cinq unités ; le stock reste en pièces. Le changement d'unité n'effectue aucune conversion ; la référence reste verrouillée après stock. La publication storefront exige coopérative active et approuvée Root, produit actif et conditionnement vendable.
+
+
+## Addendum Media — 7 décembre 2026
+
+Media est documenté dans docs/domains/media/MEDIA_V1_IMPLEMENTATION_AUDIT.md. Le validateur vidéo n'est pas un workflow vidéo complet. L'interface incidents ne permet pas encore d'affecter un incident malgré les colonnes/relation d'assignee. Scheduler et capacités GD/EXIF/FFprobe sont à valider sur VPS.
