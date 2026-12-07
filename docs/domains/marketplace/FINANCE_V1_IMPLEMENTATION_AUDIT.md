@@ -194,3 +194,35 @@ EmailIssuedInvoiceToCustomer insère maintenant le dispatch marker de notificati
 ### Tests et limites
 
 FinanceIssuanceTest couvre désormais l'existence d'une commande pour le verrou COD, la mise en queue idempotente du mail et la locale de l'email. Les tests doivent être exécutés localement. La TVA reste à 0.000/0.00 dans les snapshots Orders ; aucune ventilation fiscale ni comptabilité générale n'est ajoutée.
+
+
+## Addendum de concordance des événements et documents — 7 décembre 2026
+
+### Factures
+
+- 22 fichiers PHP Finance, 4 migrations de domaine et 2 tests Feature dédiés.
+- La confirmation de sous-commande déclenche CooperativeOrderConfirmedForInvoicing ; le listener enregistré EmailIssuedInvoiceToCustomer appelle InvoiceIssuanceService, notifie le client et met le PDF en email en file.
+- Le numéro est séquentiel par coopérative et année, avec verrou sur finance_invoice_sequences et relecture idempotente de la facture par sous-commande.
+- InvoiceReconciliationService peut recréer les factures manquantes à l'ouverture de la liste client ; ce rattrapage est un effet d'écriture sur une page GET et aucun job dédié n'a été identifié.
+- Factures et lignes sont immuables via hooks Eloquent. PDF A4, rendu local, ressources distantes désactivées ; accès privé et scope par rôle.
+
+### Reçus COD
+
+- DeliveryCodCollected est émis par Delivery après commit d'une livraison COD exacte.
+- Finance crée un reçu partial unique par sous-commande livrée, avec allocation détaillée.
+- Le reçu final est émis lorsque le nombre d'allocations partielles atteint le nombre de sous-commandes attendues après exclusion des sous-commandes refusées/annulées/expirées. La ligne Order est verrouillée avant finalisation concurrente.
+- Reçus et allocations sont immuables. Notifications client sont émises à la création.
+- Le contrôleur expose liste/détail HTML des reçus ; aucun PDF ou téléchargement de reçu COD n'est livré. Le PDF facture ne doit pas être confondu avec un PDF de reçu.
+
+### Accès
+
+Customer voit uniquement ses documents ; Root toutes les factures/reçus ; super_admin les coopératives affectées ; cooperative_admin sa coopérative. user et delivery_carrier n'ont pas d'accès Finance.
+
+### Écarts et candidats de nettoyage
+
+- `IssueInvoiceForConfirmedSuborder` existe mais n'est pas enregistré dans FinanceServiceProvider ; `EmailIssuedInvoiceToCustomer` est le listener enregistré qui émet déjà la facture et l'email. Candidat redondant, à supprimer uniquement après recherche exhaustive des références dans la branche et vérification des tests/historique.
+- Les tables dispatch email/notification protègent les doublons, mais le marker email peut rester créé si l'enqueue échoue après insertion ; une stratégie retry/outbox est requise.
+- Orders fournit tax_rate=0.000 et tax_amount=0.00 ; Finance ne recalcule pas la TVA. La facture reflète les snapshots et n'est pas un moteur fiscal.
+- Pas de ledger double entrée, rapprochement bancaire/COD, commissions, reversements, paiement en ligne, remboursement, avoir, PDF reçu COD ni archivage Media des documents Finance.
+
+Le présent rapport est la référence technique Finance ; FINANCE_V1_SPECIFICATION.md reste le cadrage fonctionnel. Les règles Delivery et Orders ne sont pas recopiées ici.
