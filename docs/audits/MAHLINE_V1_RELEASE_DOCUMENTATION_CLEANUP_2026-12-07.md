@@ -827,3 +827,19 @@ Aucune donnée de panier ni commande supprimée. La politique de rétention et l
 | Limites V1 | OrderChangeProposal/RETURNED sans workflow ; réductions/remplacements/retours/remboursements V2 ; TVA non calculée (taux/valeur zéro) |
 
 Aucune commande, ligne ou migration supprimée. La validation TVA et la recette complète du workflow restent ouvertes.
+
+
+### Lot 14 — Delivery — 7 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Code | 17 fichiers PHP, 1 migration de domaine |
+| Tests | 4 fichiers Feature dédiés |
+| Transporteur | un seul carrier global actif, compte créé via Identity |
+| Missions | une mission par sous-commande ready_for_shipment ; auto-affectation et réconciliation sans doublon |
+| Picking | consommation Inventory atomique, Orders passe shipped |
+| Livraison | COD exact au centime, Orders passe delivered, DeliveryCodCollected après commit et replay idempotent |
+| Devis | 40,00 MAD par coopérative par défaut, snapshot et TTL 30 min |
+| Risques | GET index fait une réconciliation avec écritures ; mot de passe carrier remis hors bande ; pas d'intégration externe, preuves, retours ou multi-carriers |
+
+Aucun code, mission ou historique supprimé. La recette transporteur et la vérification opérationnelle VPS restent ouvertes.
