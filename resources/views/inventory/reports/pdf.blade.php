@@ -5,7 +5,9 @@
     <title>Rapport Inventory MAHLINE</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 9px; color: #202124; }
-        h1 { font-size: 18px; margin-bottom: 4px; }
+        .mahline-pdf-logo { width: 170px; height: auto; display: block; margin: 0 0 8px; }
+.pdf-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+h1 { font-size: 18px; margin-bottom: 4px; }
         h2 { font-size: 13px; margin-top: 20px; }
         .meta { color: #5f6368; margin-bottom: 18px; }
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
@@ -15,7 +17,8 @@
     </style>
 </head>
 <body>
-    <h1>Rapport de stock — MAHLINE</h1>
+    <div class="pdf-brand"><img class="mahline-pdf-logo" src="{{ public_path('images/branding/mahline-logo.jpg') }}" alt="MAHLINE"></div>
+    <h1>Rapport de stock</h1>
     <div class="meta">
         Coopérative : {{ $cooperativeName }} · Généré le {{ $generatedAt->format('d/m/Y H:i') }}
         @if($simplified) · Rapport simplifié @endif

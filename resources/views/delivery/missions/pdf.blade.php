@@ -9,7 +9,9 @@
         h1 { font-size: 22px; margin: 0 0 6px; }
         h2 { font-size: 13px; margin: 18px 0 8px; }
         .muted { color: #667085; }
-        .header { border-bottom: 2px solid #26364a; padding-bottom: 14px; margin-bottom: 16px; }
+        .mahline-pdf-logo { width: 170px; height: auto; display: block; margin: 0 0 8px; }
+.pdf-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.header { border-bottom: 2px solid #26364a; padding-bottom: 14px; margin-bottom: 16px; }
         .meta { width: 100%; margin: 12px 0; }
         .meta td { vertical-align: top; width: 50%; padding: 4px 0; }
         table.items { width: 100%; border-collapse: collapse; margin-top: 12px; }
@@ -28,7 +30,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="muted">MAHLINE · LOGISTIQUE</div>
+        <div class="pdf-brand"><img class="mahline-pdf-logo" src="{{ public_path('images/branding/mahline-logo.jpg') }}" alt="MAHLINE"><span class="muted">LOGISTIQUE</span></div>
         <h1>BON DE LIVRAISON</h1>
         <div>Mission {{ $mission->getKey() }} — généré le {{ now()->format('d/m/Y H:i') }}</div>
         <div class="muted">Livraison effectuée le {{ $mission->delivered_at?->format('d/m/Y H:i') ?? '—' }}</div>

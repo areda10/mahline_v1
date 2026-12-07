@@ -8,6 +8,8 @@ body { font-family: "DejaVu Sans", sans-serif; font-size: 10px; color: #222; }
 h1 { font-size: 23px; margin: 0 0 5px; }
 h2 { font-size: 14px; margin: 0 0 5px; }
 p { line-height: 1.45; }
+.mahline-pdf-logo { width: 170px; height: auto; display: block; margin: 0 0 8px; }
+.pdf-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
 .header { border-bottom: 2px solid #333; padding-bottom: 12px; margin-bottom: 18px; }
 .generated { color: #666; font-size: 8px; }
 .product { width: 100%; border-bottom: 1px solid #ccc; padding: 12px 0; page-break-inside: avoid; }
@@ -19,6 +21,7 @@ p { line-height: 1.45; }
 </head>
 <body>
 <div class="header">
+    <img class="mahline-pdf-logo" src="{{ public_path('images/branding/mahline-logo.jpg') }}" alt="MAHLINE">
     <h1>{{ $catalog->name }}</h1>
     @if($catalog->description)<p>{{ $catalog->description }}</p>@endif
     <div class="generated">Catalogue généré le {{ $generatedAt->format('d/m/Y H:i') }}</div>

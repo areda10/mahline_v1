@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @include('layouts.partials.branding')
     <meta name="theme-color" content="#173f35">
 
     <title>{{ __('Connexion') }} — MAHLINE</title>
@@ -24,23 +25,7 @@
     <main class="auth-shell">
 
         <section class="auth-brand-panel" aria-label="MAHLINE">
-            <a class="brand brand-light" href="{{ url('/') }}"
-               aria-label="MAHLINE, accueil">
-                <span class="brand-symbol" aria-hidden="true">
-                    <svg viewBox="0 0 44 44" fill="none">
-                        <path d="M7 33V11L22 24L37 11V33"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"/>
-                        <path d="M15 33V25M29 33V25"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"/>
-                    </svg>
-                </span>
-                <span class="brand-name">MAHLINE<span>.</span></span>
-            </a>
+            <a class="brand brand-light mahline-brand-link" href="{{ url('/') }}" aria-label="MAHLINE, accueil"><x-branding.logo height="58" /></a>
 
             <div class="brand-message">
                 <span class="eyebrow" data-i18n="brandEyebrow">

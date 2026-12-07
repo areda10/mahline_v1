@@ -1,3 +1,4 @@
+<p style="margin:0 0 20px"><img src="{{ asset('images/branding/mahline-logo.webp') }}" alt="MAHLINE" width="190" style="display:block;width:190px;height:auto"></p>
 <p>{{ __('finance.invoice_email_greeting', ['name' => $invoice->snapshot['customer_name'] ?? __('finance.customer')]) }}</p>
 <p>{{ __('finance.invoice_email_body', [
     'number' => $invoice->number,

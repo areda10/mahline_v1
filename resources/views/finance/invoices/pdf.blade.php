@@ -8,7 +8,9 @@
         body { font-family: DejaVu Sans, sans-serif; color: #202938; font-size: 10px; }
         h1 { font-size: 23px; margin: 0 0 6px; }
         .muted { color: #667085; }
-        .header { border-bottom: 2px solid #26364a; padding-bottom: 16px; margin-bottom: 20px; }
+        .mahline-pdf-logo { width: 170px; height: auto; display: block; margin: 0 0 8px; }
+.pdf-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.header { border-bottom: 2px solid #26364a; padding-bottom: 16px; margin-bottom: 20px; }
         .meta { width: 100%; margin: 18px 0; }
         .meta td { vertical-align: top; width: 50%; padding: 4px 0; }
         table.items { width: 100%; border-collapse: collapse; margin-top: 18px; }
@@ -26,7 +28,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="muted">MAHLINE · FACTURATION</div>
+        <div class="pdf-brand"><img class="mahline-pdf-logo" src="{{ public_path('images/branding/mahline-logo.jpg') }}" alt="MAHLINE"><span class="muted">FACTURATION</span></div>
         <h1>FACTURE {{ $invoice->number }}</h1>
         <div class="muted">Émise le {{ $invoice->issued_at?->format('d/m/Y') }}</div>
     </div>

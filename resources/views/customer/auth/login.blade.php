@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('layouts.partials.branding')
     <meta name="robots" content="noindex,nofollow">
     <meta name="theme-color" content="#173f35">
     <title>{{ __('customer.login_title') }} — MAHLINE</title>
@@ -23,7 +24,7 @@
 <body>
 <main>
     <div class="brand">
-        <a href="{{ route('storefront.home', ['locale' => app()->getLocale()]) }}">MAHLINE.</a>
+        <a class="mahline-brand-link" href="{{ route('storefront.home', ['locale' => app()->getLocale()]) }}" aria-label="MAHLINE — accueil"><x-branding.logo height="52" /></a>
         @include('layouts.partials.language-select', ['id' => 'customer-auth-language', 'labelKey' => 'customer.language', 'options' => [
             'fr' => route('customer.login', ['locale' => 'fr']),
             'ar' => route('customer.login', ['locale' => 'ar']),

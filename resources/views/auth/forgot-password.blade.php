@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{{ __('customer.forgot_title') }} — MAHLINE</title>@vite(['resources/css/app.css','resources/js/app.js'])@include('layouts.partials.responsive-ui')</head>
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('layouts.partials.branding')<meta name="robots" content="noindex,nofollow"><title>{{ __('customer.forgot_title') }} — MAHLINE</title>@vite(['resources/css/app.css','resources/js/app.js'])@include('layouts.partials.responsive-ui')</head>
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#f3f7f3;font-family:Arial,sans-serif;color:#20332d"><main style="width:100%;max-width:500px;padding:32px;background:#fff;border:1px solid #dfe9e3;border-radius:18px">
+<div style="margin-bottom:20px"><a class="mahline-brand-link" href="{{ url('/') }}" aria-label="MAHLINE — accueil"><x-branding.logo height="52" /></a></div>
 <h1>{{ __('customer.forgot_title') }}</h1>
     @if (request()->routeIs('customer.password.*'))
         @include('layouts.partials.language-select', ['id' => 'password-language', 'labelKey' => 'customer.language', 'options' => [
