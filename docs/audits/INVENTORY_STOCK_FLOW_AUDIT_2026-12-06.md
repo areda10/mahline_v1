@@ -302,3 +302,28 @@ L'analyse du scénario « même clé simultanée » a mis en évidence un risque
 Correctif publié : les lectures de `existingOperation()` et `existingInitializationOperation()` utilisent maintenant `lockForUpdate()`, donc une lecture courante InnoDB, après le verrou du registre. Cela garantit que le second worker examine l'état d'idempotence validé par le premier avant de muter le solde. Le test multi-processus ajouté couvre explicitement ce cas. La correction reste à valider par exécution réelle sur MySQL ; le test ignoré sous Windows ne suffit pas.
 
 Commit du correctif : `c4bd7339dc9fcad1f0705f138336a384d9c9ff63`.
+
+
+## Errata et statut consolidé — 7 décembre 2026
+
+Cette section prévaut sur les mentions historiques « à migrer », « tests à relancer » ou « concurrence en attente » figurant dans les comptes rendus intermédiaires ci-dessus.
+
+### État confirmé après les derniers correctifs
+
+- La migration `2026_12_06_000001_normalize_inventory_unit_codes_to_pieces` est exécutée sur la base locale et enregistrée dans la table `migrations`.
+- Les colonnes `unit_code` de `inventory_stocks`, `inventory_movements` et `inventory_reservation_items` sont normalisées à `u`. Les anciens codes sont conservés par ligne dans `legacy_unit_code`. Aucune quantité, aucun delta et aucun snapshot commercial n'a été converti.
+- Le précontrôle a examiné 32 colonnes quantitatives et n'a détecté aucune quantité fractionnaire.
+- Les contrôles de disponibilité checkout, de disponibilité de commande, de réservation, de réception et d'ajustement exigent désormais le registre canonique en pièces ; les unités commerciales restent distinctes dans les produits et snapshots de commande.
+- Les réceptions et ajustements sont protégés par idempotence, verrouillage transactionnel, contrôle de permission et périmètre coopératif. Les lectures de reçus d'idempotence sont des lectures courantes verrouillées sous MySQL.
+- L'utilisateur confirme verts : `InventoryStockServiceTest.php`, `Concurrency/InventoryStockConcurrencyTest.php` et l'ensemble `tests/Feature/Domains/Inventory`.
+- Le test concurrent couvre les scénarios de deux réceptions distinctes, même clé/payload simultanés, et réception concurrente avec ajustement. Cette validation ne certifie pas d'autres scénarios de concurrence, notamment la double initialisation simultanée, qui reste à couvrir séparément.
+
+### Points encore ouverts avant release
+
+- Exécuter les suites Orders et Sales après les derniers correctifs Inventory, puis la suite complète `php artisan test`.
+- Exécuter `vendor/bin/pint --test`.
+- Vérifier la migration et son rollback sur une base MySQL de test jetable, ainsi qu'une installation vierge complète.
+- Ajouter/valider un scénario multi-processus de double initialisation si cette garantie doit être incluse dans le périmètre de certification V1.
+- Vérifier les écrans, permissions, exports et rapports dans le navigateur ; l'exécution des tests de service ne vaut pas recette UI.
+
+La validation des tests ci-dessus est rapportée par l'utilisateur depuis son environnement local. L'assistant n'a pas exécuté PHPUnit dans Laragon.
