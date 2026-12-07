@@ -633,3 +633,12 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - SALES_V1_IMPLEMENTATION_AUDIT.md devient référence technique unique ; SALES_DEPENDENCY_AUDIT.md conservé comme instantané historique et relié à la cartographie actuelle.
 - Absence de purge planifiée des paniers expirés et tentatives de checkout signalée comme dette de rétention.
 - Aucun panier/commande/tentative supprimé ; tests locaux après les derniers changements restent à confirmer.
+
+
+### Lot 15 — Delivery COD et Root — 7 décembre 2026
+
+- COD carrier : DeliveryMissionService émet maintenant DeliveryCodCollected après commit et rejoue l'événement sur retry idempotent ; suppression du dispatch direct dans le contrôleur.
+- Root : route/formulaire ajoutés pour confirmer une livraison et le montant COD avec motif obligatoire.
+- Sécurité : OrderDeliveryStatusUpdateService vérifie les holds actifs avant shipped/delivered ; les sous-commandes bloquées sont exclues de la réconciliation des missions.
+- Tests : DeliveryCarrierCodEventTest et route Root dans DeliveryRootCodEventTest ; OrderDeliveryStatusUpdateServiceTest couvre le blocage ; exécution locale à faire.
+- Points ouverts : secret transporteur transmis manuellement, réconciliation écrivant lors du GET, pas de réaffectation/multi-transporteurs.
