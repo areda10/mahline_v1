@@ -273,3 +273,5 @@ Limite de validation :
 
 Commit test : `9ba0da4599d07755c964d35bc9c424c0cce6037d`.
 
+- Test complémentaire : `InventoryStockServiceTest::test_adjustment_idempotency_replay_does_not_apply_the_delta_twice`. Il vérifie le rejeu d'un ajustement négatif, l'absence de double décrément, l'unicité de l'enregistrement et le refus d'une réutilisation de clé avec un delta/motif différents.
+- La couverture d'idempotence porte désormais sur les deux opérations de mutation : réception et ajustement. Les scénarios de concurrence multi-processus MySQL restent à exécuter séparément ; ils ne sont pas réputés validés par les tests fonctionnels transactionnels.
