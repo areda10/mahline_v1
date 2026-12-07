@@ -194,3 +194,31 @@ Country est un référentiel Eloquent avec code ISO2/ISO3, nom, nom natif, indic
 - LOCALIZATION_IMPLEMENTATION_AUDIT_2026-12-04.md et LOCALIZATION_INTERNATIONALIZATION_AUDIT_2026-12-04.md sont conservés comme instantanés historiques, non normatifs.
 - LOCALIZATION_IMPLEMENTATION_ROADMAP.md reste la feuille de route i18n ; ne pas recopier ses listes de langues, RTL ou devise ici.
 - Aucun document historique n'est supprimé : les décisions et constats datés restent utiles pour retracer les changements.
+
+
+## Addendum de vérification du code — 7 décembre 2026
+
+### Concordance des migrations et de l'intégrité
+
+- `2026_10_03_150543_create_addresses_table` crée la table initiale, avec `user_id` nullable, FK user, FK country, soft delete et champs d'audit.
+- `2026_10_04_224228_add_cooperative_owner_to_addresses` ajoute `cooperative_id`, FK restrict, index, triggers MySQL BEFORE INSERT/UPDATE imposant exactement un propriétaire, colonnes générées et index uniques pour l'adresse principale active et l'adresse coopérative active.
+- `2026_11_17_000001_replace_address_owner_check_with_triggers` est une migration de correction qui retire l'ancien CHECK incompatible s'il existe, garantit les triggers et refuse explicitement le rollback avec LogicException.
+- Il ne faut donc pas décrire l'état courant comme une simple contrainte CHECK. Les tests SQLite ne vérifient pas l'exécution réelle des triggers et index générés MySQL.
+
+### Contrat d'écriture et droits réels
+
+- AddressService implémente CooperativeAddressManager et UserAddressLifecycleManager ; les deux interfaces sont liées au même service.
+- CheckoutAddressSnapshotService implémente CheckoutAddressReader et CustomerCheckoutAddressListReader.
+- Les attributs modifiables sont limités à number, street, floor, postal_code, city, region, latitude, longitude. Les identifiants du propriétaire et du pays ne sont pas acceptés dans les attributs.
+- Le service force le pays MA actif, street/city obligatoires, régions via MoroccanRegion, latitude entre -90 et 90 et longitude entre -180 et 180.
+- La Policy permet à Root, super_admin, cooperative_admin, user et customer de gérer leur propre adresse. Les droits de gestion d'une adresse de coopérative sont Root, super_admin affecté ou cooperative_admin de la coopérative selon permissions.
+- La restauration de l'adresse coopérative est limitée au dernier lot de suppression propriétaire et à une adresse active ; elle ne réactive pas les comptes ni la publication de la coopérative.
+- Le snapshot Checkout vérifie l'appartenance au client, l'absence de propriétaire coopérative, le pays actif et les champs de livraison minimum ; il est passé à Orders pour persistance dans le snapshot de commande.
+
+### Comptage des tests
+
+Le sous-arbre tests/.../Domains/Localization contient 10 fichiers dédiés. Le rapport précédent citait 13 en incluant trois fichiers transversaux hors de ce sous-arbre (Identity/PersonalAddress, Cooperative/Address et Database/Migrations/Addresses) ; ce sont deux périmètres de comptage différents, pas 13 tests localisés dans le domaine.
+
+### Consolidation
+
+ADDRESS_BOOK_V1.md reste la spécification fonctionnelle du carnet. Le présent rapport reste la référence d'implémentation. Les instantanés historiques d'internationalisation ne doivent pas répéter les règles de propriété, quota et suppression du carnet.
