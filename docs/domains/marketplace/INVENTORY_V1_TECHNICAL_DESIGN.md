@@ -181,7 +181,7 @@ Les événements de sécurité sont append-only. Les détails de reprise de comm
 - `InventoryCheckoutAvailabilityReader` : évaluer les groupes coopératifs et lignes au checkout.
 - `InventoryReservationManager` : réserver, consommer et libérer les réservations ; la commande planifiée gère les expirations.
 - `InventoryStockManager` : initialiser, recevoir et ajuster les soldes.
-- `InventoryStockUnitChangeGuard` : indiquer à Products si un stock existe déjà pour un produit/une variante, afin d'empêcher la modification de la valeur de référence canonique.
+- `InventoryStockUnitChangeGuard` : indiquer à Products si un stock existe déjà pour un produit/une variante, afin d'empêcher la modification de la valeur de référenceique.
 - `InventoryQuarantineManager` : réceptionner les retours en quarantaine, inspecter, autoriser et révoquer une vente conditionnelle.
 - `InventoryCountManager` : gérer les sessions, comptages, validations partielles et annulations logiques.
 - `InventoryThresholdManager` : gérer les seuils et épisodes d'alerte.
@@ -228,3 +228,8 @@ La valeur de référence est un entier strictement positif pour toutes les unit�
 ## Référence d'implémentation
 
 La cartographie des services, contrats, providers, événements, migrations et tests réellement présents est centralisée dans docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md. Le présent document reste le design technique de référence et conserve les décisions de transaction/idempotence ; éviter d'y recopier la liste complète des classes.
+
+
+## Addendum de synchronisation — unité commerciale modifiable — 7 décembre 2026
+
+Le verrou partagé ne bloque plus `unit_id`. Le changement d'unité est autorisé après stock pour un produit simple ou une variante ; les quantités, réservations, mouvements et ledger `u` restent inchangés. `reference_value` reste immuable après stock. Le service `InventoryStockUnitChangeGuardService` ne fait qu'indiquer l'existence d'un enregistrement de stock ; la décision métier est portée par Products.
