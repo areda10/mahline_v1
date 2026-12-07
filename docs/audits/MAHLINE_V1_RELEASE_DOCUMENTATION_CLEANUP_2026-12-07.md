@@ -970,3 +970,14 @@ Aucune migration ni donnée métier supprimée. Le scheduler VPS, les commandes,
 - Recette VPS requise : cron scheduler, worker, SMTP, S3, GD/EXIF/FFprobe, sauvegardes, monitoring.
 
 Aucune configuration modifiée dans ce lot ; audit seulement, la rationalisation des flags mahline attend le scan de tous leurs consommateurs.
+
+
+### Lot 22 — site public / storefront — 7 décembre 2026
+
+- Rapport dédié ajouté pour les pages FR/AR/EN, institutionnelles, tarifs, contact, boutique, panier et séparation Customer.
+- Contact : throttle 3/10 minutes, honeypot, durée 3 s–24 h, validation et destinataire privé ; pas de persistance CRM.
+- Boutique : produit actif, coopérative active/approuvée Root, unité/prix et variante vendable ; catalogue actif non requis.
+- SEO canonical/hreflang, RTL arabe et redirections legacy couverts par StorefrontLocaleRoutingTest.
+- Les anciennes mentions Reviews/Favorites/Coupons/CMS dans config/mahline.php sont des flags historiques non probants.
+
+Aucun code ni lead/contact supprimé.
