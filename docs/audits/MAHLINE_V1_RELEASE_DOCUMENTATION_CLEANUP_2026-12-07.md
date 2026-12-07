@@ -554,3 +554,11 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Test Feature étendu : client tiers reçoit 404 et ne modifie pas current_unit_price du panier direct.
 - Règles confirmées : guest token hashé, cookie HttpOnly/SameSite Lax, panier séparé, quantités entières 1–100, version optimiste, fingerprint commercial et idempotence checkout.
 - Aucun job de purge des paniers/checkout attempts identifié ; rétention à spécifier. Tests du correctif non exécutés localement.
+
+
+### Lot 13 — Orders : agrégation de statut sécurité — 7 décembre 2026
+
+- Défaut corrigé : OrderSafetyHoldService dupliquait une agrégation parent incomplète qui ignorait les statuts de préparation, expédition et livraison.
+- OrderStatusAggregationService devient la source unique ; acteur nullable pour les mutations système, actor_role=system et actor_id null.
+- Nouveau test vérifiant SHIPPED + PREPARING → annulation sécurité du PREPARING → parent SHIPPED, réservation libérée et historique système.
+- Orders compte 6 fichiers de tests dédiés ; tests non exécutés localement.
