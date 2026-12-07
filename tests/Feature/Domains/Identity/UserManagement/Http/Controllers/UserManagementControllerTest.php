@@ -173,7 +173,7 @@ final class UserManagementControllerTest extends TestCase
         $cooperative = Cooperative::factory()->create();
         $otherCooperative = Cooperative::factory()->create();
 
-        $actor = $this->actor('cooperative_admin', ['users.view', 'users.password_reset'], [
+        $actor = $this->actor('cooperative_admin', ['users.view', 'users.update', 'users.password_reset'], [
             'cooperative_id' => $cooperative->getKey(),
         ]);
 
