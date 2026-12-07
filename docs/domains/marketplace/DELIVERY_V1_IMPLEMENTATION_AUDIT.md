@@ -114,3 +114,38 @@ Les tests doivent couvrir l'affectation, la réconciliation, l'isolation carrier
 - FINANCE_V1_IMPLEMENTATION_AUDIT.md décrira la réception du fait COD et le reçu.
 
 Aucune mission, affectation ou donnée COD n'a été supprimée.
+
+
+## 11. Correctifs livraison et COD — 7 décembre 2026
+
+### COD carrier — événement manquant corrigé
+
+Le contrôleur carrier dispatchait DeliveryCodCollected directement après DeliveryMissionService, alors que le service Root dispatchait lui-même après commit. La responsabilité de l'événement était donc différente selon le rôle et un appel direct au service carrier ne produisait aucun reçu Finance.
+
+Correctif :
+- DeliveryMissionService::markDelivered publie désormais DeliveryCodCollected via DB::afterCommit, comme le flux Root.
+- Une répétition idempotente d'une mission déjà livrée republie le même événement si le montant exact correspond, sans dupliquer l'historique ni la transition.
+- DeliveryMissionController ne construit plus le payload Finance et ne dispatch plus l'événement lui-même.
+- Si le snapshot OrderDeliveryDetails est absent, la transaction de livraison échoue au lieu de marquer delivered sans déclencher Finance.
+- Nouveau test DeliveryCarrierCodEventTest vérifie émission et replay ; DeliveryRootCodEventTest couvre le flux Root et le nouveau contrôleur Root.
+
+### Action Root de confirmation livraison
+
+Le service markDeliveredByRoot existait mais n'était pas exposé dans l'interface Root. Ajout :
+- POST root/back-office/delivery-missions/{mission}/delivered ;
+- validation du montant COD exact à 2 décimales et motif obligatoire ;
+- formulaire Root dans le tableau global des missions pour awaiting_pickup/picking ;
+- la confirmation Root consomme la réservation, met la sous-commande delivered, trace l'acteur/motif et déclenche COD après commit.
+
+### Blocage sécurité
+
+OrderDeliveryStatusUpdateService appelle maintenant OrderSafetyHoldManager::assertCanShip avant les transitions shipped/delivered. Comme le consommateur Delivery exécute ces transitions dans la même transaction que la consommation de réservation, un hold provoque le rollback de la consommation. ReadyForShipmentSuborderQueryService exclut les sous-commandes ayant un hold actif afin de ne pas créer/assigner de nouvelles missions pendant le blocage.
+
+### Points ouverts
+
+1. Le formulaire de création transporteur demande un mot de passe temporaire Root ; Identity marque must_change_password=true mais n'envoie pas de lien reset. La remise du secret est manuelle/hors bande ; envisager le flux ResetLink comme pour activation Root.
+2. DeliveryMissionController::index exécute la réconciliation en lecture ; cela écrit/assigne des missions à chaque accès. À terme, déplacer le rattrapage dans une commande planifiée tout en conservant le mode recovery.
+3. Aucun écran de remplacement/réaffectation transporteur n'est livré ; V1 reste un transporteur global unique.
+4. Refus de livraison, retour, encaissement partiel, preuve photo/signature, géolocalisation et multi-transporteurs restent hors V1/V2.
+5. Scheduler/queue et notifications transporteur doivent être testés en production.
+
