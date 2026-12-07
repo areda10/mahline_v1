@@ -92,7 +92,7 @@ Foundation : audit des 15 classes PHP sous app/Core/Foundation ; plusieurs class
 
 Cooperatives : 18 fichiers PHP et 13 fichiers de tests dédiés ; statut pending/active/suspended/inactive/archived ; création super_admin auto-affectée via CooperativeCreatedV1 synchrone dans la transaction ; toute transition hors active dépublie et révoque les sessions/tokens des cooperative_admin/user ; UserStatus reste inchangé ; restauration Root ne restaure pas les accès ni la publication. CooperativeSettings CRUD et test MySQL de triggers restent à confirmer.
 
-HEAD courant au dernier relevé : 0deb18e78cddd8688ffe504f3a507b57c44a229b. Le compte courant est de 170 fichiers Markdown et 1 668 entrées dans l'arbre Git.
+Le snapshot de code audité est 0deb18e78cddd8688ffe504f3a507b57c44a229b ; les commits suivants ont consolidé la documentation uniquement. Le compte courant du snapshot est de 170 fichiers Markdown et 1 668 entrées.
 
 
 ## Addendum Localization — 7 décembre 2026
