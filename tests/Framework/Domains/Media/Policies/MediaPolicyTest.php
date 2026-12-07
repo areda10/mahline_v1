@@ -212,6 +212,11 @@ final class MediaPolicyTest extends TestCase
 
         self::assertTrue(Gate::forUser($reporter)->allows('upload', [new Media, $report, 'incident_attachment']));
 
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $reporter->forceFill(['cooperative_id' => (string) $otherCooperative->getKey()])->save();
+        self::assertFalse(Gate::forUser($reporter->refresh())->allows('upload', [new Media, $report, 'incident_attachment']));
+        $reporter->forceFill(['cooperative_id' => (string) $cooperative->getKey()])->save();
+
         $report->status = 'open';
         $report->save();
 
