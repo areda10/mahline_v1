@@ -134,3 +134,16 @@ Aucune donnée de dashboard ni donnée métier n'a été supprimée.
 - Les agrégations sont écrites directement dans les contrôleurs et effectuent plusieurs requêtes ; pas de read model/cache Statistics.
 - CustomerDashboardController et le workspace carrier n'ont pas de tests dédiés dans le sous-arbre Dashboard.
 - Aucun service Statistics, KPI historique, graphique temporel, export ni projection analytique n'existe au HEAD audité.
+
+
+## Addendum de revue des contrôleurs et responsabilités — 7 décembre 2026
+
+- 2 fichiers PHP sous Dashboard, 1 test Feature dédié contenant 16 méthodes de test.
+- Le dashboard Root et le dashboard Customer sont possédés par Identity ; le workspace carrier est possédé par Delivery. Ne pas déplacer ces contrôleurs dans Dashboard uniquement pour uniformiser les dossiers.
+- BackOfficeDashboardController calcule directement les compteurs de super_admin et cooperative_admin ; les IDs de coopératives affectées sont explicitement fournis à Cooperative::visibleTo. Le user a un écran distinct sans agrégations statistiques.
+- Root distingue orders parent et cooperative_orders ; une commande parent reste comptée une fois malgré plusieurs sous-commandes. Les huit dernières activités proviennent d'Audit.
+- Le dashboard n'écrit aucun statut métier. Les cartes de synthèse ne sont pas toutes des liens ; seuls les raccourcis d'action doivent naviguer vers des routes réellement autorisées.
+- `resources/views/backoffice/dashboard.blade.php` reste un template legacy non rendu par le contrôleur actuel. Il ne doit pas être supprimé avant une recherche de références Blade/routes/tests et une comparaison visuelle.
+- Les deux boutons Root redondants vers le même filtre super_admin ont été consolidés en une seule action ; ne pas réintroduire un second raccourci identique.
+- Statistics ne possède aucun PHP, test, provider ni read model. Les métriques actuelles sont des requêtes synchrones dans les contrôleurs ; les KPI historiques, graphiques, exports et projections sont à développer.
+
