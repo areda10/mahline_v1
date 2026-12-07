@@ -162,3 +162,8 @@ Lorsqu'une coopérative sort de l'état actif ou est supprimée, Cooperatives d�
 La restauration de la coopérative ne restaure pas les anciens accès : les membres doivent se réauthentifier. Les statuts des comptes ne sont pas modifiés par cette révocation.
 
 La relation est volontairement inversée par contrat : Cooperatives décide du moment métier, Identity possède les mécanismes de sécurité. Ne pas importer AuthenticationSession ou PersonalAccessToken directement dans CooperativeService.
+
+
+## Addendum de frontière des adresses — 7 décembre 2026
+
+Le droit de cooperative_admin de mettre à jour l'adresse de sa propre coopérative via CooperativeAddressManager est distinct de l'accès aux adresses personnelles des membres. La policy propriétaire Localization refuse désormais à cooperative_admin et super_admin l'administration d'une adresse personnelle tierce ; seule l'adresse personnelle du compte lui-même reste modifiable par self-service. L'administration Root d'une adresse personnelle tierce reste soumise à users.update. Cette séparation évite qu'une permission de gestion de coopérative soit interprétée comme un droit sur les données privées des membres.
