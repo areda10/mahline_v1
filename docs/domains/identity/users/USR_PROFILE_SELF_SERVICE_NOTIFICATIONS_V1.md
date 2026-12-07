@@ -131,3 +131,15 @@ Le périmètre de profil self-service comprend également `super_admin`. La Poli
 Cette règle concerne uniquement le profil personnel : elle ne donne aucun droit de consulter ou modifier les fiches d'autres utilisateurs. Les routes doivent conserver le middleware de rôle correspondant et la vérification de propriété dans la Policy.
 
 La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026 ; le contrôle navigateur du profil/photo/adresse par rôle reste à effectuer.
+
+## Addendum — alignement du périmètre self-service — 7 décembre 2026
+
+Le tableau des rôles de la première version de ce document est historique et doit être lu avec la règle d'accès actuelle suivante :
+
+- super_admin, cooperative_admin et user peuvent consulter et modifier leur propre profil via le self-service.
+- super_admin_root n'utilise pas cette route de profil interne.
+- L'autorisation est limitée à l'identifiant du compte authentifié ; elle ne donne aucun droit de consulter ou modifier le profil d'un autre utilisateur, même dans une coopérative affectée.
+- Les permissions de gestion des comptes (users.view, users.update, users.create, users.invite, etc.) restent distinctes du droit de self-service. Cette capacité personnelle ne donne aucun droit de création, d'invitation, de changement de rôle, de statut ou d'affectation.
+- Le contrôle de route actuel autorise les rôles super_admin, cooperative_admin et user. La Policy vérifie que la cible est bien le compte courant.
+
+Le test UserProfileControllerTest a été exécuté avec succès selon le résultat communiqué par l'utilisateur le 7 décembre 2026. La suite complète php artisan test a également été rapportée verte à cette date. La recette navigateur des trois rôles et la vérification du parcours photo/adresse restent à effectuer séparément.
