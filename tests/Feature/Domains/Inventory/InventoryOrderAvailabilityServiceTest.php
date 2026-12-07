@@ -112,10 +112,7 @@ final class InventoryOrderAvailabilityServiceTest extends TestCase
         $product = Product::factory()->forCooperative($cooperative)->create([
             'price' => '20.00',
             'currency' => 'MAD',
-            'unit_id' => ProductUnit::query()->where('code', 'kg')->value('id')
-                ?? ProductUnit::query()->create([
-                    'code' => 'kg', 'label' => 'Kilogramme', 'dimension' => 'mass', 'sort_order' => 10, 'is_active' => true,
-                ])->getKey(),
+            'unit_id' => ProductUnit::query()->where('code', 'kg')->value('id'),
         ]);
         $stock = InventoryStock::query()->create([
             'cooperative_id' => (string) $cooperative->getKey(),
