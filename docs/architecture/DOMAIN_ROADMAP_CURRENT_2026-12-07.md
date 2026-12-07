@@ -19,7 +19,7 @@
 | Media | 25 | 12 | Fichiers polymorphiques, streaming public/privé, dérivés GD, incidents Root, rétention/purge | QA VPS/disques, scheduler, GD/EXIF, reprise purge, workflow assignation incident absent, antivirus et vidéo V2 |
 | Inventory | 78 | 15 | Stocks en pièces, disponibilité centralisée availablePieces(), mouvements, réservations, quarantaine, comptages, seuils, outbox | MySQL vierge/rollback, concurrence PCNTL, QA UI/Delivery |
 | Sales | 15 | 5 | Paniers invité/customer/direct, fusion, version optimiste, snapshots, acceptation des changements, checkout idempotent | QA parcours client, retries concurrence MySQL, politique de purge paniers/tentatives absente |
-| Orders | 54 | 5 | Commandes/sous-commandes, statuts, confirmation, holds, escalades | QA des délais et transactions Inventory/Delivery/Finance |
+| Orders | 54 | 8 | Commandes/sous-commandes, agrégation statuts, réservation à confirmation, holds, escalades, annulation Root/client | QA délais H+12/H+24, holds, COD, TVA et transactions Inventory/Delivery/Finance ; proposals V2 |
 | Delivery | 17 | 4 | Transporteur global, missions, prise en charge, livraison COD | Recette terrain, réconciliation et panne événement |
 | Finance | 22 | 2 | Factures, PDF, reçus COD partiels/finals, dispatches | Reprise email/notification, scénarios COD et QA accès |
 | Audit | 11 | 2 | Événements append-only, chaîne SHA-256, triggers MySQL | Valider triggers MySQL, backup externe et alerte intégrité |
@@ -188,3 +188,8 @@ Delivery : 17 fichiers PHP et 4 fichiers de tests dédiés. COD carrier et Root 
 ## Addendum tests — Orders / Delivery — 7 décembre 2026
 
 Orders compte maintenant 8 fichiers de tests dédiés (agrégation safety, annulation Root, blocage hold avant expédition) ; Delivery compte 4 fichiers (COD Root, COD carrier, notification routing, flat rate). Les tests ajoutés après la dernière suite complète rapportée verte restent à exécuter localement.
+
+
+### Addendum Orders — 7 décembre 2026
+
+Orders compte 54 fichiers PHP, 6 migrations d'évolution et 8 tests Feature. Les statuts sont agrégés, la réponse coopérative est H+12, Root est notifié à H+24, les réservations Inventory sont atomiques, et un hold actif bloque l'expédition. Les propositions de réduction/remplacement ont modèle/enums seulement, sans service/route ; la TVA n'est pas ventilée par OrderCreationService (tax_rate/tax_amount à zéro).
