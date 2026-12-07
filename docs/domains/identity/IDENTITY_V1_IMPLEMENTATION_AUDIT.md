@@ -414,14 +414,14 @@ Le sous-ensemble dont la suppression ne détruit pas l'historique de sécurité 
 - IdentityRetentionService applique les seuils ci-dessus, traite les lignes par lots keyset (chunkById) et peut être relancé sans effet sur les lignes déjà supprimées.
 - PruneIdentityRetentionRecords expose identity:retention:prune.
 - Le scheduler lance cette commande chaque jour à 01:00 avec withoutOverlapping.
-- Un événement agrégé identity.retention.records_purged enregistre les volumes par table et les seuils appliqués. Aucun token, hash, adresse email ou contenu de session n'est placé dans cet événement.
+- Un événement agrégé identity.retention.records_purged enregistre les volumes par table et les seuils appliqués. Aucun token, hash, adresse email ou contenu de session n'est placé dans cet événement. Les suppressions et l'écriture de cet événement sont exécutées dans la même transaction ; un échec Audit annule la purge.
 - Les appareils ne sont supprimés qu'après disparition de toutes leurs sessions référentes ; la FK restrictive reste en place.
 - Les sessions révoquées mais non soft-deleted ne sont pas purgées par cette commande.
 - Les tables LoginHistory et SecurityEvent ne sont jamais ciblées par la commande.
 
 ### Tests et vérifications restantes
 
-IdentityRetentionServiceTest couvre la frontière des 30 jours pour les quatre catégories de jetons temporaires, la frontière des sessions soft-deleted, la dépendance FK des appareils et la conservation des lignes récentes. Les tests doivent être exécutés localement sur SQLite et MySQL ; les triggers append-only LoginHistory rendent particulièrement importante la recette MySQL.
+IdentityRetentionServiceTest couvre la frontière des 30 jours pour les quatre catégories de jetons temporaires, la frontière des sessions soft-deleted, la dépendance FK des appareils, la conservation des lignes récentes et le rollback de la purge lorsque l'écriture Audit échoue. Les tests doivent être exécutés localement sur SQLite et MySQL ; les triggers append-only LoginHistory rendent particulièrement importante la recette MySQL.
 
 La politique de conservation de LoginHistory et SecurityEvent reste une décision de gouvernance distincte. En attendant, le comportement est conservateur : conservation sans purge automatique. La purge des API tokens reste indépendante.
 
