@@ -24,7 +24,7 @@
 | Identity — rôles/permissions | docs/domains/identity/ID-I-007-ROLE_PERMISSION_STANDARD.md | IDENTITY_V1_IMPLEMENTATION_AUDIT.md pour l'état du code |
 | Identity — sessions | docs/domains/identity/ID-I-003-SESSION_STANDARD.md | IDENTITY_V1_IMPLEMENTATION_AUDIT.md pour les services actuels |
 | Identity — mot de passe | docs/domains/identity/ID-I-001.3-PASSWORD_STANDARD.md | IDENTITY_V1_IMPLEMENTATION_AUDIT.md pour l'activation Root et le reset |
-| Cooperatives | docs/domains/cooperatives/COOPERATIVES_V1_IMPLEMENTATION_AUDIT.md | COOPERATIVE_LIFECYCLE_V1.md et spécification settings si nécessaire |
+| Cooperatives | docs/domains/cooperatives/COOPERATIVES_V1_IMPLEMENTATION_AUDIT.md | docs/marketplace/COOPERATIVE_MARKETPLACE_PUBLICATION.md pour la règle de publication |
 | Localization — adresses | docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md | ADDRESS_BOOK_V1.md pour le comportement V1 |
 | Catalog | docs/domains/catalog/CATALOG_V1_IMPLEMENTATION_AUDIT.md | spécification fonctionnelle Catalog |
 | Categories | docs/domains/categories/CATEGORIES_V1_IMPLEMENTATION_AUDIT.md | spécification hiérarchie/taxonomie |
