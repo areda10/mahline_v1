@@ -669,3 +669,12 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Écarts documentés : TVA transmise à zéro depuis Orders, absence de PDF reçu COD, listener IssueInvoiceForConfirmedSuborder non enregistré, markers dispatch pouvant bloquer un retry après panne, absence comptabilité double entrée/paiements/remboursements.
 - FINANCE_V1_IMPLEMENTATION_AUDIT.md devient référence technique ; spécification fonctionnelle et règles transversales conservent leurs rôles.
 - Aucun document financier, facture, reçu, allocation ou migration supprimé.
+
+
+### Lot 17 — Audit — 7 décembre 2026
+
+- Relecture des 11 fichiers PHP Audit, 1 migration, 2 tests Framework, commande de vérification, middleware, routes API, bootstrap, Policy, repository, services et ressources.
+- Confirmation chaîne SHA-256, verrou global, append-only Eloquent + triggers MySQL, sanitation récursive, correlation ID web/API et vérification quotidienne.
+- Correction documentaire : middleware effectivement enregistré ; commande `media:verify-audit` est dans app/Console, vérifie Audit global et n'émet pas d'alerte externe.
+- Branches super_admin/cooperative_admin de Policy/Controller inaccessibles sous viewAny Root-only ; candidate de simplification, sans changement d'autorisation.
+- AuditService et AuditWriterService conservés comme service métier + adaptateur de contrat, non considérés comme doublon.
