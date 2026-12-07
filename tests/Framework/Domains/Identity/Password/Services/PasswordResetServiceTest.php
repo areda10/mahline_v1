@@ -16,6 +16,7 @@ use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 final class PasswordResetServiceTest extends TestCase
@@ -27,6 +28,9 @@ final class PasswordResetServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // These service tests verify token/password behavior, not SMTP delivery.
+        Notification::fake();
 
         $this->passwordResetService = app(
             PasswordResetService::class
