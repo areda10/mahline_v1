@@ -136,8 +136,3 @@ Ne pas déplacer des migrations déjà exécutées sans stratégie de compatibil
 - Statistics : `app/Domains/Statistics/README.md`
 
 Cette cartographie remplace les anciens snapshots volumineux `DOMAIN_DEPENDENCY_AUDIT.md` et `DOMAIN_ROADMAP.md). Ceux-ci sont conservés pour l'historique ; ne pas y ajouter de nouveaux états.
-
-
-## Addendum Finance — 7 décembre 2026
-
-Finance possède Invoice/InvoiceLine et CodReceipt/CodReceiptAllocation, documents immuables. Orders fournit le snapshot confirmé et les événements de décision/annulation ; Delivery fournit DeliveryCodCollected après commit. Finance émet facture par sous-commande, PDF et email initial, reçu COD partiel puis final consolidé. Les reçus COD n'ont pas de PDF. TVA transmise à zéro ; pas de ledger, rapprochement, commission, reversement, remboursement ou paiement en ligne. Voir FINANCE_V1_IMPLEMENTATION_AUDIT.md.
