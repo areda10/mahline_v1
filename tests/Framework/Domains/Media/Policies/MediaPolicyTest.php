@@ -9,6 +9,7 @@ use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Inventory\Models\InventorySecurityReport;
 use App\Domains\Media\Models\Media;
 use App\Domains\Products\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -189,6 +190,41 @@ final class MediaPolicyTest extends TestCase
         $root = $this->userWithRole('super_admin_root', (string) $cooperative->getKey());
 
         self::assertFalse(Gate::forUser($root)->allows('view', $document));
+    }
+
+    public function test_inventory_security_report_attachments_are_uploadable_only_by_reporter_while_draft_and_viewable_only_by_root(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $reporter = $this->userWithPermission(
+            'user',
+            'inventory.security_reports.create',
+            (string) $cooperative->getKey(),
+        );
+        $report = InventorySecurityReport::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'reporter_id' => (string) $reporter->getKey(),
+            'reporter_role' => 'user',
+            'category' => 'product_quality',
+            'description' => 'Signalement de test',
+            'urgency' => 'normal',
+            'status' => 'draft',
+        ]);
+
+        self::assertTrue(Gate::forUser($reporter)->allows('upload', [new Media, $report, 'incident_attachment']));
+
+        $report->status = 'open';
+        $report->save();
+        $media = $report->media()->create(array_replace(
+            $this->documentAttributes('inventory/security-reports/'.$report->getKey().'/proof.pdf'),
+            ['category' => 'incident_attachment', 'collection' => 'incident_attachments'],
+        ));
+
+        self::assertFalse(Gate::forUser($reporter)->allows('view', $media));
+
+        $root = User::factory()->create(['cooperative_id' => null]);
+        $root->roles()->syncWithoutDetaching([$this->role('super_admin_root')->getKey()]);
+
+        self::assertTrue(Gate::forUser($root)->allows('view', $media));
     }
 
     public function test_pending_archived_or_emergency_locked_users_cannot_view_private_media(): void
