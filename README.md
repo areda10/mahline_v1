@@ -73,7 +73,6 @@ Domains/
 ├── Finance
 ├── Orders
 ├── Delivery
-├── Finance
 ├── Media
 ├── Notifications
 └── Audit
@@ -199,7 +198,7 @@ Aucun composant n'est considéré comme terminé tant que ces six étapes ne son
 **Registre détaillé :** [`docs/IMPLEMENTATION_STATUS_2026-12-02.md`](docs/IMPLEMENTATION_STATUS_2026-12-02.md). Il distingue le code présent, les écarts V1/V2 et les validations locales qui restent à exécuter.
 
 
-Le développement fonctionnel est en cours sur `feature/Marketplace`. Les domaines sont à des niveaux de maturité différents ; aucun statut global « terminé » n'est déduit de la seule présence d'un dossier ou d'une spécification.
+Le développement fonctionnel et la préparation de la première release se poursuivent sur `feature/Marketplace`. Les domaines sont à des niveaux de maturité différents ; aucun statut global « terminé » n'est déduit de la seule présence d'un dossier ou d'une spécification. La suite Inventory et les tests de concurrence de stock viennent d'être confirmés verts localement ; les suites transversales et la recette complète restent à valider.
 
 ### Fonctionnalités Marketplace déjà présentes
 
@@ -251,7 +250,7 @@ Tous les développements doivent respecter les conventions et l'architecture dé
 
 ## Audit documentaire exhaustif
 
-- [Audit des 129 fichiers Markdown — classement, contradictions et actions](docs/audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md).
+- [Audit des fichiers Markdown — classement, contradictions et actions (inventaire initial à revalider)](docs/audits/MARKDOWN_DOCUMENTATION_AUDIT_2026-12-02.md).
 
 
 ## Audits récents
