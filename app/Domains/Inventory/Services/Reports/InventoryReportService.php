@@ -41,14 +41,7 @@ final class InventoryReportService extends BaseService
             ->orderBy('stockable_id')
             ->get()
             ->map(function (InventoryStock $stock) use ($simplified): array {
-                $available = $stock->active_count_session_id !== null ? 0 : max(
-                    0,
-                    $this->milli($stock->quantity_on_hand)
-                    - $this->milli($stock->quantity_reserved_normal)
-                    - $this->milli($stock->quantity_quarantined)
-                    + $this->milli($stock->quantity_quarantine_authorized)
-                    - $this->milli($stock->quantity_reserved_quarantine),
-                );
+                $available = $stock->availablePieces();
                 $threshold = InventoryStockThreshold::query()->where('stock_id', $stock->getKey())->value('low_stock_threshold');
 
                 $row = [
@@ -65,7 +58,7 @@ final class InventoryReportService extends BaseService
                         'quantity_reserved' => (string) $stock->quantity_reserved,
                         'quantity_quarantined' => (string) $stock->quantity_quarantined,
                         'quantity_quarantine_authorized' => (string) $stock->quantity_quarantine_authorized,
-                        'available_quantity' => $this->format($available),
+                        'available_quantity' => (string) $available,
                         'low_stock_threshold' => $threshold === null ? '—' : (string) $threshold,
                     ];
                 }
@@ -181,16 +174,4 @@ final class InventoryReportService extends BaseService
         throw new AuthorizationException('The actor is outside the cooperative scope.');
     }
 
-    private function milli(string|int|float $value): int
-    {
-        $formatted = (string) $value;
-        [$whole, $fraction] = array_pad(explode('.', $formatted, 2), 2, '0');
-
-        return ((int) $whole * 1000) + (int) str_pad($fraction, 3, '0', STR_PAD_LEFT);
-    }
-
-    private function format(int $value): string
-    {
-        return intdiv($value, 1000).'.'.str_pad((string) ($value % 1000), 3, '0', STR_PAD_LEFT);
-    }
 }
