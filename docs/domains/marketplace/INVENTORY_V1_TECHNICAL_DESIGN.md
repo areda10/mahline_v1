@@ -218,4 +218,4 @@ Les contrats doivent utiliser des DTO immuables et des identifiants logiques, ja
 - Architecture : absence d'import Eloquent inter-domaines et interdiction d'écrire directement dans les tables Inventory.
 - Pint et suite complète `php artisan test`.
 
-Aucun test ne sera déclaré vert sans exécution réelle. Le domaine ne sera pas marqué terminé avant l'exécution locale/CI de la suite complète et la correction des régressions.
+Aucun test ne sera déclaré vert sans exécution réelle. Le domaine ne sera pas marqué terminé avant l'exécution locale/CI de la suite complète et la correction des régressions.\n\n## Addendum — valeur de référence entière — 7 décembre 2026\n\nLa valeur de référence est un entier strictement positif pour toutes les unités commerciales V1, y compris g et ml. Toute formulation qui autoriserait des décimales pour ces deux unités est annulée. Le code Products rejette toute entrée décimale et persiste la représentation normalisée en .000. Les colonnes DECIMAL de stock conservent leur compatibilité historique mais ne permettent que des quantités entières de pièces.\n
