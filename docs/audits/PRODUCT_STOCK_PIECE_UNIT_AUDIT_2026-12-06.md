@@ -108,3 +108,9 @@ Cet audit décrit le code observé et la correction nécessaire. Il ne déclare 
 - Test ajouté dans `InventoryWorkspaceTest` : 200 articles d'un conditionnement 500 ml doivent être présentés comme 200 pièces, sans division par 500.
 - Test ajouté dans `ProductAuthorizationTest` : user autorisé à voir un produit de sa propre coopérative.
 - Ces tests sont ajoutés au dépôt, mais n'ont pas été exécutés dans l'environnement Laragon de l'utilisateur.
+
+## Rectification documentaire — précision de reference_value — 7 décembre 2026
+
+La règle du code actuel est confirmée par ProductReferenceValue::normalize() : toutes les valeurs de référence sont des entiers strictement positifs, y compris pour g et ml. Les décimales sont rejetées par validation ; le type SQL DECIMAL(12,3) est conservé pour compatibilité et la normalisation stocke une représentation avec .000. Les quantités de stock restent des entiers de pièces avec unité canonique u.
+
+Les anciennes phrases de cet audit qui disent « valeur de référence validée comme entier » sont correctes ; toute documentation contradictoire autorisant les fractions g/ml doit être corrigée.
