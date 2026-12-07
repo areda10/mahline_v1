@@ -290,3 +290,8 @@ Products possède Product, ProductVariant et ProductUnit ; Catalog/ Categories n
 ## Addendum Identity — frontières et compte transporteur — 7 décembre 2026
 
 Identity possède User, rôles/permissions, authentification, sessions, devices, tokens, invitations, reset, profils et statut. Cooperatives fournit les statuts/affectations ; Localization possède les adresses ; Audit reçoit les traces ; Media fournit les images privées ; Delivery provisionne le compte carrier et son enregistrement métier dans la même transaction. Le chemin UserManagement générique ne doit pas créer de carrier sans DeliveryCarrier. Root et super_admin ont des périmètres différents ; cooperative_admin n'a pas de gestion de comptes exposée.
+
+
+## Addendum Orders — 7 décembre 2026
+
+Orders possède Order, CooperativeOrder, OrderItem, OrderStatusHistory, OrderSafetyHold et le cycle de vie commercial. Sales délègue par OrderCheckoutCreator ; Inventory par InventoryReservationManager/OrderSafetyHoldManager/InventoryDomainEvent ; Delivery par ReadyForShipmentSuborderReader et OrderDeliveryStatusUpdater ; Finance par CooperativeOrderConfirmedForInvoicing, CooperativeOrderCancelled et snapshot reader. Les événements de prêt à expédier et notifications de fulfillment partent après commit. OrderChangeProposal et RETURNED sont des structures non livrées comme workflow. TVA reste à 0 côté OrderItem. Voir docs/domains/marketplace/ORDERS_V1_IMPLEMENTATION_AUDIT.md.
