@@ -446,7 +446,7 @@ Correctifs publiés sur feature/Marketplace : PasswordPolicy, UserManagementServ
 
 ### Synchronisation de l'inventaire documentaire — 7 décembre 2026
 
-Le décompte de 152 fichiers Markdown inscrit dans les lots précédents correspondait à un snapshot avant les nouveaux rapports d'implémentation par domaine. Le nouvel arbre Git récursif contient 1 668 entrées et 170 fichiers Markdown. La feuille de route courante est désormais docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md ; la cartographie de dépendances courante est docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md. Les anciens fichiers volumineux sont conservés comme archives et ne doivent plus recevoir de nouveaux addenda d'état.
+Le décompte de 152 fichiers Markdown inscrit dans les lots précédents correspondait à un snapshot avant les nouveaux rapports d'implémentation par domaine. Le nouvel arbre Git récursif contient 1 671 entrées et 170 fichiers Markdown. La feuille de route courante est désormais docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md ; la cartographie de dépendances courante est docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md. Les anciens fichiers volumineux sont conservés comme archives et ne doivent plus recevoir de nouveaux addenda d'état.
 
 
 ### Lot 5 — Foundation / base de données — 7 décembre 2026
@@ -511,7 +511,7 @@ Le document docs/audits/MAHLINE_DOCUMENTATION_DEDUPLICATION_MAP_2026-12-07.md ce
 | Règles unités | Deux audits UI contenaient encore l'ancienne règle de trois décimales pour g/ml | Rectification à l'entier strict pour les cinq unités ; calcul InventoryStockQueryService confirmé sans division par reference_value |
 | Mot de passe Root | L'ancien workflow et une note de décision mentionnaient un secret temporaire partagé | Code remplacé par un secret aléatoire individuel et un lien reset à usage unique ; documents corrigés |
 | Standards Foundation | Nommage des contrats, migrations irréversibles et migrations globales/domaines non conformes aux formulations historiques | Addenda dans NAMING_CONVENTIONS, DB-012 et références architecture existantes |
-| Inventaire documentaire | Arbre courant après consolidation | 1 668 entrées et 170 fichiers Markdown |
+| Inventaire documentaire | Arbre courant après consolidation | 1 671 entrées et 170 fichiers Markdown |
 
 Le scan ciblé des 170 fichiers Markdown a permis de corriger les contradictions connues sur les valeurs de référence, les sessions multiples, le workflow Delivery, le mot de passe Root et les snapshots de comptage. Il ne constitue pas une preuve que chaque paragraphe de chaque document a été relu ligne par ligne ; les rapports propriétaires et la carte de déduplication définissent maintenant le chemin de lecture.
 
