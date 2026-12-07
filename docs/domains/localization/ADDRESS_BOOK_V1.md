@@ -121,3 +121,10 @@ Les tests Feature ajoutés sont à exécuter localement ; leur présence dans le
 ## Addendum — validation — 7 décembre 2026
 
 L'utilisateur rapporte que la suite complète `php artisan test` est verte sur Laragon. Cette validation couvre les tests automatisés présents, mais ne remplace pas la recette du carnet d'adresses Customer et des adresses coopératives dans les trois langues, les règles d'adresse par défaut, les snapshots de commande et le rendu RTL dans le navigateur.
+
+
+## Addendum d'implémentation et d'intégrité SQL — 7 décembre 2026
+
+La référence de code détaillée est désormais docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md. Rectification du mécanisme d'intégrité : la migration 2026_11_17_000001_replace_address_owner_check_with_triggers.php remplace l'ancien CHECK par des triggers MySQL BEFORE INSERT/UPDATE et des colonnes générées/index uniques. Le down() de cette migration est volontairement irréversible et lève LogicException. Ne pas présenter le CHECK historique comme la contrainte actuellement utilisée sur MySQL, ni promettre un rollback standard de cette migration.
+
+Le domaine PHP Localization contient actuellement Country et Address, mais pas de modèles dédiés Language, Currency ou Timezone. Les mécanismes d'interface fr/ar/en et RTL relèvent d'autres couches applicatives ; l'Address Book demeure centré sur les adresses V1 Maroc.
