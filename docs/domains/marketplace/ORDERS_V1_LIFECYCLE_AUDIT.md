@@ -3,7 +3,7 @@
 - **Branche :** `feature/Marketplace`
 - **Révision auditée :** `6914b140c8a402c350d24f2e7e6d139c32660cc2` (base de l'audit statique initial ; complété depuis)
 - **Périmètre :** Sales → Orders → Inventory → Delivery → Finance
-- **Statut :** audit statique et première implémentation de l'annulation client ; tests locaux de cette nouvelle implémentation à exécuter.
+- **Statut :** audit ciblé historique du cycle d'annulation client et des transitions Sales→Orders→Inventory→Delivery→Finance ; référence technique globale actuelle : `ORDERS_V1_IMPLEMENTATION_AUDIT.md`.
 
 ## 1. Décisions fonctionnelles appliquées
 
@@ -151,3 +151,8 @@ L'annulation de sécurité réutilise désormais OrderStatusAggregationService ;
 ## Addendum cancellation — effets cohérents
 
 Les annulations Customer, Root et Safety utilisent maintenant OrderItemCancellationService et OrderTotalsAggregationService. Les lignes actives sont annulées avec motif et acteur ; les totaux parent sont recalculés sur les sous-commandes restantes. Root et Safety émettent CooperativeOrderCancelled après commit pour Finance et notifient le customer.
+
+
+## Synchronisation avec l'audit Orders courant — 7 décembre 2026
+
+Ce document conserve le détail de l'annulation client et des correctifs de totaux/holds. Pour l'inventaire complet des 54 fichiers PHP, des 8 tests Feature, des statuts, permissions Root/H+12/H+24, de la livraison et des propositions de changement non implémentées, consulter `ORDERS_V1_IMPLEMENTATION_AUDIT.md`. Les propositions de réduction/remplacement restent non livrées malgré le modèle et les enums.
