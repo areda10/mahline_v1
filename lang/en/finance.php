@@ -63,4 +63,5 @@ return [
     'unit_price' => 'Unit price',
     'total' => 'Total',
     'no_invoice_items' => 'No items are recorded on this invoice.',
+    'pieces' => 'pieces',
 ];
