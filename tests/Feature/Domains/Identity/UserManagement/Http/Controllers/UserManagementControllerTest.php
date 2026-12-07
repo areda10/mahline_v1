@@ -244,6 +244,14 @@ final class UserManagementControllerTest extends TestCase
             'telephone' => '+212600000099',
             'cooperative_id' => $cooperative->getKey(),
         ]);
+
+        $this->actingAs($actor)
+            ->put(route('backoffice.users.address.update', $target), [
+                'street' => 'Rue interdite',
+                'city' => 'Rabat',
+                'region' => 'Rabat-Salé-Kénitra',
+            ])
+            ->assertForbidden();
     }
 
     public function test_cooperative_admin_can_send_password_reset_email_to_own_user(): void
