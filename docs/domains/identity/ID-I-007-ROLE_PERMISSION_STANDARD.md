@@ -229,3 +229,13 @@ Le test UserProfileControllerTest a été étendu pour couvrir l'affichage du pr
 Le code courant n'accorde pas à cooperative_admin l'accès à l'annuaire ni à la gestion d'autres comptes. UserPolicy::viewAny et create limitent ces actions à super_admin_root et super_admin avec les permissions users.* ; UserManagementService::createUser applique la même restriction. super_admin crée uniquement cooperative_admin/user dans son périmètre affecté ; Root peut également créer super_admin.
 
 Le groupe routes/web.php protégeant les routes backoffice.users admet encore role:super_admin,cooperative_admin. Ce middleware est plus large que la Policy et le service, qui refusent cooperative_admin. Cette incohérence doit être corrigée dans le groupe des routes users sans restreindre les autres routes du dashboard/profil. Le rôle cooperative_admin conserve le self-service de son propre profil, pas la gestion d'autres utilisateurs.
+
+
+## Point d'arbitrage obligatoire — cooperative_admin / users — 7 décembre 2026
+
+Le dépôt présente deux règles incompatibles :
+
+- config/authorization.php décrit explicitement que cooperative_admin peut consulter les users et modifier les champs de contact dans sa coopérative ; users.view/users.update sont attribuées dans la matrice ; UserManagementService et les tests Framework permettent cette édition limitée.
+- UserPolicy::viewAny/view/update et les tests Feature refusent actuellement l'annuaire et les fiches, même dans la coopérative propre ; les contrôleurs ont toutefois du code d'édition contact pour cooperative_admin et le groupe de routes l'admet.
+
+La règle commune non contestée : cooperative_admin ne peut ni créer, ni inviter, ni changer rôle/statut/affectation. L'accès lecture/édition des comptes user de sa propre coopérative nécessite une décision métier avant nettoyage. Ne pas appliquer la matrice de permission seule ni la Policy seule comme source normative tant que ce conflit n'est pas tranché.
