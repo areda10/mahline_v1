@@ -103,7 +103,7 @@ Après mise à jour du code sur `feature/Marketplace`, `ProductReferenceValue`, 
 La section 1 de cet audit contient une ancienne formulation indiquant que les valeurs de référence seraient entières pour toutes les unités. Cette règle est remplacée par la décision produit désormais appliquée :
 
 - Les quantités physiques de stock, réservation, panier et commande sont toujours des entiers exprimés en pièces.
-- La valeur de référence décrit le contenu d'une pièce : décimales autorisées pour g et ml ; valeurs entières pour kg, L et u.
+- La valeur de référence décrit le contenu d'une pièce et reste un entier strictement positif pour toutes les unités, y compris g et ml.
 - Le code unité commercial reste porté par le produit/la variante et les lignes de commande ; le registre de stock canonique utilise u.
 - Il ne faut jamais convertir le nombre de pièces en grammes, millilitres ou litres pour calculer le stock disponible.
 
