@@ -388,6 +388,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
             ->where('subject_id', $stockId)
             ->where('operation', 'initialize')
             ->where('idempotency_key', $idempotencyKey)
+            ->lockForUpdate()
             ->first();
 
         if ($record !== null
@@ -499,6 +500,7 @@ final class InventoryStockService extends BaseService implements InventoryStockM
             ->where('subject_id', $subjectId)
             ->where('operation', $operation)
             ->where('idempotency_key', $key)
+            ->lockForUpdate()
             ->first();
 
         if ($record !== null && ! hash_equals((string) $record->request_hash, $hash)) {
