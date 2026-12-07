@@ -200,3 +200,8 @@ Orders centralise maintenant les effets de cancellation dans OrderItemCancellati
 ## Addendum de liaison — Catalog — 7 décembre 2026
 
 Catalog dépend de Cooperatives pour le périmètre propriétaire, de Products pour les produits actifs et leurs variantes, de Media pour les images, et d'AuditWriter pour la traçabilité. Le pivot catalog_product est la seule association ; le catalogue ne possède pas les fiches produit. Les contrôleurs Root sont dans Identity/SuperAdminRoot et utilisent la Policy/service Catalog. Les catalogues n'ont pas encore de champ translations, contrairement aux produits, catégories et coopératives.
+
+
+## Addendum de liaison — Categories — 7 décembre 2026
+
+Categories possède les catégories globales et locales, la hiérarchie, translations JSON et le pivot category_product. Il lit Cooperatives pour le périmètre, référence Products via pivot et peut désactiver un Product lorsqu'il n'a plus de catégorie active ; AuditWriter reçoit les changements de catégories et produits. Les catégories globales peuvent être parents de catégories locales ; la suppression d'une branche globale détache et conserve les enfants locaux, tandis que la suppression locale supprime la branche du même périmètre. Les contrôleurs Root sont composés dans Identity/SuperAdminRoot.
