@@ -175,20 +175,21 @@ final class ProductController
             ->get()
             ->keyBy(fn (InventoryStock $stock): string => $stock->stockable_type.'|'.$stock->stockable_id)
             ->map(function (InventoryStock $stock): array {
-                $available = $stock->active_count_session_id !== null ? 0 : (
-                    (float) $stock->quantity_on_hand
-                    - (float) $stock->quantity_reserved_normal
-                    - (float) $stock->quantity_quarantined
-                    + (float) $stock->quantity_quarantine_authorized
-                    - (float) $stock->quantity_reserved_quarantine
-                );
-                $isWhole = abs($available - round($available)) < 0.000001;
+                try {
+                    $availablePieces = (string) $stock->availablePieces();
+                    $hasFractionalLegacyValue = false;
+                } catch (\\LogicException) {
+                    // Keep legacy fractional rows visible for remediation without
+                    // duplicating Inventory's availability formula in Products.
+                    $availablePieces = null;
+                    $hasFractionalLegacyValue = true;
+                }
 
                 return [
                     'unit_code' => (string) $stock->unit_code,
-                    'available_pieces' => $isWhole ? (string) max(0, (int) round($available)) : null,
+                    'available_pieces' => $availablePieces,
                     'requires_normalization' => $stock->unit_code !== 'u',
-                    'has_fractional_legacy_value' => ! $isWhole,
+                    'has_fractional_legacy_value' => $hasFractionalLegacyValue,
                 ];
             });
 
