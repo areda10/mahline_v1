@@ -116,3 +116,60 @@ L'utilisateur a rapporté la suite complète php artisan test verte le 7 décemb
 - Les règles d'internationalisation générale restent dans docs/localization/LOCALIZATION_IMPLEMENTATION_ROADMAP.md et les documents d'audit i18n ; ne pas les recopier intégralement dans l'Address Book.
 
 Aucune table, migration, classe ou méthode n'a été supprimée dans cette passe.
+
+
+## 12. Concordance détaillée — 7 décembre 2026
+
+### Règles de propriété et quotas
+
+- Une adresse possède exactement un propriétaire (user OU cooperative). La contrainte est portée par les triggers MySQL BEFORE INSERT/UPDATE.
+- Un client customer peut avoir jusqu'à cinq adresses actives ; les comptes internes supportés (user, cooperative_admin, super_admin, super_admin_root) sont limités à une adresse active.
+- Une coopérative ne peut avoir qu'une adresse active. Les colonnes générées MySQL et index uniques matérialisent la contrainte d'une adresse active par coopérative et d'une seule adresse principale active par propriétaire.
+- La première adresse créée est principale ; le changement principal est transactionnel. La suppression volontaire d'une adresse principale promeut la plus ancienne adresse restante.
+- La suppression du propriétaire archive les adresses en batch (deletion_source=owner, owner_deletion_batch_id) ; restauration du propriétaire restaure le batch le plus récent, sans restaurer les suppressions volontaires. Les limites de quota sont revalidées avant restauration.
+- L'adresse coopérative est unique active et est restaurée avec la coopérative par le workflow Root. Les accès coopératifs ne sont pas restaurés par Localization.
+
+### Autorisation réellement observée
+
+| Opération | Règle |
+|---|---|
+| Modifier sa propre adresse | tout compte actif avec rôle supporté : Root, super_admin, cooperative_admin, user, customer |
+| Modifier l'adresse personnelle d'un autre compte | nécessite users.update ; Root peut viser les comptes internes hors Root/customer ; cooperative_admin peut viser uniquement un compte user de sa coopérative |
+| super_admin sur adresse personnelle d'un membre affecté | refusé dans le code et le test ; l'affectation coopérative n'ouvre pas ce droit sur l'adresse personnelle |
+| Adresse d'une coopérative | Root global ; super_admin affecté ; cooperative_admin de sa propre coopérative ; chaque action exige les permissions de coopérative correspondantes |
+| user/customer sur adresse de coopérative | refusé |
+
+Le test test_super_admin_can_update_personal_address_of_user_in_assigned_cooperative avait un nom contradictoire avec son assertion (assertFalse). Il a été renommé test_super_admin_cannot_update_personal_address_of_user_even_in_assigned_cooperative sans changer le comportement testé.
+
+### Checkout
+
+CheckoutAddressSnapshotService expose la liste des adresses du customer et un snapshot pour une adresse donnée. Il vérifie l'identifiant propriétaire, l'absence de cooperative_id, l'existence du pays actif et la présence de street/city. Le snapshot comprend les champs d'adresse, pays et coordonnées ; le consommateur Sales/Orders doit conserver ces valeurs dans sa propre commande et ne pas relire le carnet après checkout.
+
+### Pays et périmètre international
+
+Country est un référentiel Eloquent avec code ISO2/ISO3, nom, nom natif, indicatif, devise, locale et is_active. CountrySeeder ne peuple actuellement que MA (Maroc), actif, MAD, locale fr. Les services d'écriture V1 sélectionnent MA et refusent si MA est absent/inactif. MoroccanRegion contient les 12 régions marocaines. Il n'existe pas de CRUD pays ni de modèles Language/Currency/Timezone dans le domaine Localization.
+
+### Persistance et migrations
+
+- 2026_10_03_144845_create_countries_table.php crée countries.
+- 2026_10_03_150543_create_addresses_table.php crée addresses, propriétaires utilisateur, FK pays, coordonnées, soft delete et audit.
+- 2026_10_04_224228_add_cooperative_owner_to_addresses.php ajoute le propriétaire coopératif, les contraintes d'unicité et les triggers exact-owner pour MySQL, plus les index/colonnes générées.
+- 2026_11_17_000001_replace_address_owner_check_with_triggers.php est une migration de correction MySQL et son down() lève LogicException : elle est volontairement irréversible. Ne pas exécuter un rollback générique sur une base contenant cette migration.
+
+### Liaisons et tests
+
+- Localization fournit CooperativeAddressManager et UserAddressLifecycleManager via AddressService ; Identity fournit UserAddressOwnerGateway ; Cooperatives fournit CooperativeAddressOwnerGateway.
+- Localization fournit CheckoutAddressReader et CustomerCheckoutAddressListReader via CheckoutAddressSnapshotService ; Sales consomme le snapshot.
+- Audit reçoit les événements de création, modification, changement principal, suppression, restauration et suppression/restauration du propriétaire.
+- Le dépôt contient 16 fichiers PHP Localization et 10 fichiers de tests dédiés. Les tests couvrent modèles, relations, policy, factories, gateways, services et contraintes d'intégrité. Les tests MySQL (triggers, colonnes générées, index) doivent être exécutés sur MySQL réel ; SQLite ne prouve pas leur fonctionnement.
+
+## 13. Points ouverts
+
+1. Recetter dans le navigateur les parcours customer, user, cooperative_admin, super_admin et Root.
+2. Confirmer que toutes les commandes Sales/Orders conservent le snapshot complet de livraison et que les modifications ultérieures du carnet n'altèrent pas l'adresse historique.
+3. Exécuter les tests MySQL d'ownership, index générés et triggers, y compris rollback/upgrade sur une base jetable.
+4. Vérifier les scénarios de concurrence entre setPrimary, delete, restore batch et changement du propriétaire.
+5. Confirmer la gestion des pays inactifs et l'absence de pays non-MA dans les flux d'écriture V1.
+6. Vérifier les adresses de transporteur et d'autres acteurs si de nouveaux types d'owner sont envisagés ; le schéma actuel n'accepte que User ou Cooperative.
+7. L'internationalisation fr/ar/en/RTL reste un audit séparé ; ce domaine ne contient pas un moteur de localisation complet.
+
