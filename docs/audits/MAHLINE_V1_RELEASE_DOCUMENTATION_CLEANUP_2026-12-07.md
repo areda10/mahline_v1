@@ -347,3 +347,16 @@ Aucun produit, variante, stock ou migration n'a été supprimé.
 | Vidéo | Validateur FFprobe isolé, sans catégorie ni upload Media | Statut documentaire clarifié : non intégré au flux Media V1 |
 
 Le correctif évite qu'un produit public sans catalogue actif soit privé de son image et empêche l'accès anonyme aux images d'une coopérative active mais non approuvée. Aucun fichier média ni donnée n'a été supprimé.
+
+
+### Lot 2 — Inventory : cartographie du domaine et de ses liaisons — 7 décembre 2026
+
+| Document | Action | Résultat |
+|---|---|---|
+| docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md | Nouveau rapport basé sur 78 fichiers PHP, 8 migrations, providers, contrats, modèles et tests | Cartographie des stocks, réservations, quarantaines, comptages, alertes, rapports sécurité, outbox et liaisons publiée |
+| app/Domains/Inventory/README.md | Lien vers le rapport consolidé | Le README conserve les règles principales ; la cartographie technique est centralisée |
+| INVENTORY_V1_SPECIFICATION.md | Lien vers le rapport | Séparation entre spécification fonctionnelle et inventaire code |
+| INVENTORY_V1_TECHNICAL_DESIGN.md | Lien vers le rapport | Séparation entre design technique et cartographie réelle |
+| INVENTORY_V1_IMPLEMENTATION_TRACKER.md | Lot d'audit ajouté | Contrôles MySQL, concurrence, UI et intégration Delivery restent ouverts |
+
+Aucune table, ligne de stock, réservation ou mouvement n'a été supprimé. La prochaine passe doit vérifier le flux Delivery réel et le cycle complet Orders/Sales/Inventory, puis auditer les domaines Orders, Sales et Delivery de façon croisée.
