@@ -3,7 +3,7 @@
 - Branche : feature/Marketplace
 - HEAD de référence : f5b92eeb47591af6514dfe93fced556022d507d2
 - Date : 7 décembre 2026
-- Arbre Git : 1 665 entrées, 167 fichiers Markdown
+- Arbre Git : 1 665 entrées, 169 fichiers Markdown
 - Portée : synthèse d'état et index ; les rapports par domaine restent les références détaillées.
 
 ## 1. Statut des domaines
