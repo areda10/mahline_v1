@@ -114,3 +114,8 @@ La spécification KPI de ce document reste une cible fonctionnelle. À la date d
 - Les tests d'exactitude, d'idempotence, de reconstruction, d'isolation et de confidentialité listés à la section 7 restent des critères de clôture.
 
 **Statut : spécification disponible ; implémentation Statistics V1 non certifiée comme terminée.** Voir docs/IMPLEMENTATION_STATUS_2026-12-02.md pour le registre transversal.
+
+
+## Addendum — état au 7 décembre 2026
+
+Statistics demeure un domaine de spécification : aucun catalogue KPI définitivement approuvé, projection analytique, consommateur d'événements, endpoint ou écran Statistics V1 n'est déclaré livré par cette mise à jour. La suite complète `php artisan test` rapportée verte ne modifie pas ce statut. Avant développement, faire valider les formules, dates de rattachement, retours/annulations, fiscalité, frais, confidentialité et périmètres d'accès par rôle.
