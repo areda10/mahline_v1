@@ -50,3 +50,10 @@ Les trois files « à traiter », « en cours de livraison » et « livrées » 
 ## Addendum de concordance — 7 décembre 2026
 
 Ce rapport décrit le workspace transporteur ; la référence d'implémentation complète est docs/domains/marketplace/DELIVERY_V1_IMPLEMENTATION_AUDIT.md. Précisions : le transporteur global reçoit automatiquement toutes les missions éligibles ; les missions prêtes avant sa configuration sont récupérées par réconciliation ; la prise en charge consomme la réservation Inventory ; la livraison exige le COD exact. La sélection multi-transporteurs, géolocalisation et optimisation de tournée restent hors V1.
+
+
+## Bon de livraison PDF — 7 décembre 2026
+
+Une action « Télécharger le bon de livraison » apparaît uniquement lorsque la mission est au statut `delivered`. Le PDF concerne la sous-commande de cette mission et présente les références des articles, les quantités en pièces, les prix, l'adresse client, le sous-total, le prix de livraison, le total et le COD encaissé. Il s'agit d'un bon logistique, pas de la facture officielle.
+
+L'accès est isolé par le transporteur actif connecté et limité à ses propres missions terminées. Les missions en attente/en cours et celles d'un autre transporteur répondent comme introuvables. La réponse PDF utilise `private, no-store`.
