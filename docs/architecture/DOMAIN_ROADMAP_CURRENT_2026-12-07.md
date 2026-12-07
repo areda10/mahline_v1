@@ -98,3 +98,8 @@ Le SHA de HEAD sera actualisé à la fin de cette passe documentaire. Le compte 
 ## Addendum Localization — 7 décembre 2026
 
 Le rapport Localization couvre 16 fichiers PHP et 10 fichiers de tests dédiés. Les quotas sont customer 5, comptes internes 1, coopérative 1. Le schéma impose un propriétaire unique User/Cooperative et l'intégrité MySQL repose sur triggers, colonnes générées et index uniques. Le pays MA est le seul pays actif fourni par le seeder et accepté par les services d'écriture V1. La migration corrective de triggers est irréversible ; recette MySQL réelle et QA des snapshots checkout restent ouvertes.
+
+
+## Addendum Categories — 7 décembre 2026
+
+Audit de 6 fichiers PHP et 10 fichiers de tests dédiés. Catégories globales Root et locales par coopérative, hiérarchie, slug unique par périmètre, suppression de branches, détachement pivot et désactivation produit sans catégorie active. Correctif : Root local category controller transmet désormais l'acteur pour audit create/update/delete ; test ajouté. Tests locaux en attente. Traductions AR/EN des écrans Root et enforcement d'autorisation dans le service restent des points ouverts.
