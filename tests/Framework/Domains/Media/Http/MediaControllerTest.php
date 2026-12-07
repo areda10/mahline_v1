@@ -64,7 +64,7 @@ final class MediaControllerTest extends TestCase
     {
         Storage::fake('public');
 
-        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE]);
+        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE, 'marketplace_published_at' => now()]);
         $product = Product::factory()->forCooperative($cooperative)->create(['is_active' => true]);
         $path = 'media/category-mismatch/original.jpg';
         Storage::disk('public')->put($path, 'image-content');
@@ -80,7 +80,7 @@ final class MediaControllerTest extends TestCase
     {
         Storage::fake('public');
 
-        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE]);
+        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE, 'marketplace_published_at' => now()]);
 
         foreach ([
             ['cooperative_logo', 'media/cooperative/logo.jpg'],
@@ -229,7 +229,7 @@ final class MediaControllerTest extends TestCase
     public function test_public_product_image_is_hidden_when_product_is_inactive(): void
     {
         Storage::fake('public');
-        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE]);
+        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE, 'marketplace_published_at' => now()]);
         $product = Product::factory()->forCooperative($cooperative)->create(['is_active' => false]);
         Storage::disk('public')->put('media/inactive/original.jpg', 'image-content');
         $media = $product->media()->create($this->attributes('media/inactive/original.jpg', 'product_image', 'public', 'public', 'image/jpeg', 'jpg'));
@@ -334,7 +334,7 @@ final class MediaControllerTest extends TestCase
     {
         Storage::fake('public');
 
-        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE]);
+        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE, 'marketplace_published_at' => now()]);
         $product = Product::factory()->forCooperative($cooperative)->create(['is_active' => true]);
         $catalog = Catalog::factory()->create([
             'cooperative_id' => $cooperative->getKey(),
@@ -466,7 +466,7 @@ final class MediaControllerTest extends TestCase
     {
         Storage::fake('public');
 
-        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE]);
+        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE, 'marketplace_published_at' => now()]);
         $product = Product::factory()->forCooperative($cooperative)->create(['is_active' => true]);
         $path = 'media/no-catalog/original.jpg';
         Storage::disk('public')->put($path, 'image-content');
@@ -479,7 +479,7 @@ final class MediaControllerTest extends TestCase
     {
         Storage::fake('public');
 
-        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE]);
+        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE, 'marketplace_published_at' => now()]);
         $product = Product::factory()->forCooperative($cooperative)->create(['is_active' => true]);
         $catalog = Catalog::factory()->create([
             'cooperative_id' => $cooperative->getKey(),
@@ -497,7 +497,7 @@ final class MediaControllerTest extends TestCase
     {
         Storage::fake('public');
 
-        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE]);
+        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE, 'marketplace_published_at' => now()]);
         $product = Product::factory()->forCooperative($cooperative)->create(['is_active' => true]);
         $catalog = Catalog::factory()->create([
             'cooperative_id' => $cooperative->getKey(),
@@ -518,7 +518,7 @@ final class MediaControllerTest extends TestCase
     {
         Storage::fake('public');
 
-        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE]);
+        $cooperative = Cooperative::factory()->create(['status' => CooperativeStatus::ACTIVE, 'marketplace_published_at' => now()]);
         $product = Product::factory()->forCooperative($cooperative)->create(['is_active' => true]);
         $catalog = Catalog::factory()->create([
             'cooperative_id' => $cooperative->getKey(),
