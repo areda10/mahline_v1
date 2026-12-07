@@ -154,6 +154,10 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
             ->assertViewHas('directCartId', $directCartId);
 
         $otherCustomer = $this->checkoutCustomer();
+        $directItem = $directCart->activeItems()->firstOrFail();
+        $originalPrice = (string) $directItem->current_unit_price;
+        $directProduct->forceFill(['price' => '19.00'])->save();
+
         $this->actingAs($otherCustomer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
             ->get(route('sales.cart.checkout.direct', ['locale' => 'fr', 'cartId' => $directCartId]))
@@ -167,6 +171,8 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
             ]))
             ->assertNotFound();
 
+        self::assertSame($originalPrice, (string) $directItem->fresh()->current_unit_price);
+
         $this->actingAs($otherCustomer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
             ->postJson(route('sales.cart.checkout.confirm', ['locale' => 'fr']), [
@@ -175,6 +181,9 @@ final class SalesCustomerCheckoutFlowsTest extends TestCase
                 'idempotency_key' => 'foreign-direct-checkout-attempt-0001',
             ])
             ->assertNotFound();
+
+        self::assertSame($originalPrice, (string) $directItem->fresh()->current_unit_price);
+        $directProduct->forceFill(['price' => $originalPrice])->save();
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
