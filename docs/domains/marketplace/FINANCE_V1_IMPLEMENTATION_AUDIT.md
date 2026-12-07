@@ -258,3 +258,8 @@ Suppression de `app/Domains/Finance/Listeners/IssueInvoiceForConfirmedSuborder.p
 ### Tests ajoutés
 
 `FinanceDocumentAccessTest` couvre désormais explicitement l'accès global Root et le périmètre des coopératives affectées au super_admin. Ces tests ont été ajoutés sur `feature/Marketplace` ; leur exécution locale reste à confirmer.
+
+
+## Frontière documentaire transporteur — 7 décembre 2026
+
+Le rôle `delivery_carrier` ne reçoit pas de permission de téléchargement de facture Finance. Pour ses seules missions terminées, le domaine Delivery fournit un bon de livraison PDF distinct, limité à la sous-commande affectée. Ce bon logistique contient les articles, quantités, références, prix et frais de livraison nécessaires à la remise ; il ne constitue ni facture ni reçu COD Finance.
