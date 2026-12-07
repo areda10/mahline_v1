@@ -225,3 +225,12 @@ InitialFlatRateDeliveryQuoteProvider crée un devis par coopérative distincte, 
 ## Correctif de publication COD Root — 7 décembre 2026
 
 Le parcours Root appelle DeliveryMissionService::markDeliveredByRoot, qui publie déjà DeliveryCodCollected via DB::afterCommit. Le contrôleur Orders ne republie plus cet événement après le retour du service. Une confirmation Root normale produit donc une seule publication COD ; le rejeu volontaire d'une mission déjà livrée conserve la republication idempotente du service pour permettre à Finance de reprendre un traitement échoué. Le test DeliveryRootCodEventTest vérifie exactement une publication sur le parcours HTTP Root.
+
+
+## Bon de livraison PDF — 7 décembre 2026
+
+Le workspace transporteur expose un PDF opérationnel distinct de la facture Finance. Le téléchargement est disponible uniquement pour une mission au statut `delivered`, affectée au `DeliveryCarrier` actif lié à l'utilisateur connecté. La requête filtre simultanément par `carrier_id`, identifiant de mission et statut ; un ULID d'une autre mission ou une mission non effectuée ne suffit pas.
+
+Le document est construit à partir du lecteur contractuel Orders `OrderDeliveryDetailsReader` et du snapshot immuable des lignes : références/SKU et valeur de référence, variante, quantité en pièces, prix unitaire, total de ligne, coordonnées client/adresse, sous-total articles, frais de livraison et total de la sous-commande. Il affiche aussi le COD encaissé et la date de livraison. Dompdf désactive le chargement distant ; la réponse est privée, non mise en cache et marquée `nosniff`.
+
+Ce bon n'est pas une facture, ne donne aucun accès Finance au rôle `delivery_carrier` et ne permet pas de télécharger le PDF d'une commande entière regroupant d'autres coopératives. Chaque mission correspond à une sous-commande ; son bon ne contient que les articles et le tarif de livraison de cette sous-commande.
