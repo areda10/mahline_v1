@@ -179,9 +179,9 @@ final class InventoryStockConcurrencyTest extends TestCase
             }
 
             DB::table('products')->where('id', $productId)->delete();
-            DB::table('cooperatives')->where('id', $cooperativeId)->delete();
             DB::table('user_role')->where('user_id', $actorId)->delete();
             DB::table('users')->where('id', $actorId)->delete();
+            DB::table('cooperatives')->where('id', $cooperativeId)->delete();
 
             // RefreshDatabase expects an open transaction for its teardown.
             if (DB::connection()->transactionLevel() === 0) {
