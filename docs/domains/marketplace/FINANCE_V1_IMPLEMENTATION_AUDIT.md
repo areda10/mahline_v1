@@ -231,3 +231,30 @@ Le présent rapport est la référence technique Finance ; FINANCE_V1_SPECIFICAT
 ## Nettoyage code — 7 décembre 2026
 
 Suppression de `app/Domains/Finance/Listeners/IssueInvoiceForConfirmedSuborder.php` : classe non enregistrée, sans référence dans FinanceServiceProvider, les tests Finance, bootstrap/providers.php ou bootstrap/app.php. `EmailIssuedInvoiceToCustomer` est l'unique listener enregistré pour CooperativeOrderConfirmedForInvoicing et émet déjà la facture avant notification/email. Le domaine Finance compte désormais 21 fichiers PHP et 2 fichiers de tests dédiés. Suppression limitée à cette classe morte ; aucune facture ou donnée métier touchée.
+## Règle métier confirmée — recalcul commande et accès aux factures — 7 décembre 2026
+
+### Recalcul après annulation d'une sous-commande
+
+- Le total de la commande parent est recalculé à partir des seules sous-commandes non annulées, non refusées et non expirées.
+- `OrderTotalsAggregationService::refresh()` recalcule en centimes entiers le sous-total articles, les frais de livraison et le total général, sous verrou transactionnel sur la commande parent.
+- Le service est appelé par l'annulation client et par l'annulation de sécurité. Les lignes de la sous-commande annulée sont conservées et marquées annulées ; aucun snapshot historique de sous-commande n'est réécrit.
+- Les factures émises restent immuables et sont établies par sous-commande. Une sous-commande annulée avant confirmation n'a pas de facture émise. Une annulation après confirmation/facturation (notamment annulation de sécurité) ne modifie pas la facture existante : un avoir ou document de régularisation est nécessaire pour matérialiser cette annulation financière. Ce mécanisme n'est pas livré en Finance V1 et doit rester explicitement dans la roadmap.
+
+### Matrice d'accès au téléchargement PDF
+
+| Rôle | Périmètre de téléchargement |
+|---|---|
+| `super_admin_root` | Toutes les factures, toutes coopératives |
+| `super_admin` | Factures des coopératives associées via `User::cooperatives()` |
+| `cooperative_admin` | Factures de sa coopérative (`cooperative_id`) |
+| `customer` | Ses propres factures (`customer_id`) |
+| `user` | Aucun accès |
+
+- Les routes back-office imposent le rôle administratif et la permission `finance.invoices.view`; les routes customer imposent `customer` et `EnsureCustomerAccount`.
+- Le contrôleur applique en plus le scope à la requête de facture avant le rendu PDF. Une facture hors périmètre retourne 404, y compris par URL directe.
+- Le test `FinanceDocumentAccessTest` couvre client propriétaire/non-propriétaire, cooperative_admin même/autre coopérative, super_admin affecté/non affecté, root global et refus du rôle `user`.
+- Le rôle `delivery_carrier` n'est pas inclus dans cette matrice métier : aucune consultation de factures ne lui est accordée par Finance V1. Toute extension devra définir précisément les documents et données nécessaires à ses missions.
+
+### Tests ajoutés
+
+`FinanceDocumentAccessTest` couvre désormais explicitement l'accès global Root et le périmètre des coopératives affectées au super_admin. Ces tests ont été ajoutés sur `feature/Marketplace` ; leur exécution locale reste à confirmer.
