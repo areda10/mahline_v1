@@ -13,7 +13,6 @@ use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Events\CooperativeOrderCancelled;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
-use App\Domains\Orders\Services\OrderItemCancellationService;
 use App\Domains\Orders\Models\OrderStatusHistory;
 use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +23,7 @@ final class RootOrderStatusOverrideService
     public function __construct(
         private readonly InventoryReservationManager $inventoryReservations,
         private readonly OrderItemCancellationService $orderItems,
+        private readonly OrderTotalsAggregationService $orderTotals,
     ) {}
 
     public function updateOrder(Order $order, User $root, OrderStatus $status, string $reason): Order
@@ -184,6 +184,9 @@ final class RootOrderStatusOverrideService
             // Parent order state is recalculated from the suborders so the
             // aggregate does not remain stale after a Root correction.
             $order = Order::query()->whereKey($locked->order_id)->lockForUpdate()->firstOrFail();
+            if ($status === CooperativeOrderStatus::CANCELLED) {
+                $order = $this->orderTotals->refresh((string) $order->getKey(), (string) $root->getKey());
+            }
             app(OrderStatusAggregationService::class)->refresh($order, $root, 'Mise à jour Root du statut de sous-commande : '.$reason);
 
             if ($status === CooperativeOrderStatus::CANCELLED) {
