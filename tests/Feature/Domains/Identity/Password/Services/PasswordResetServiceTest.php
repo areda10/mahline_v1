@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Identity\Password\Services;
 
 use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Password\Exceptions\PasswordResetDeliveryException;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Password\Services\PasswordResetService;
 use App\Domains\Identity\Users\Models\User;
@@ -40,8 +41,10 @@ final class PasswordResetServiceTest extends TestCase
             app(PasswordResetService::class)
                 ->createToken($user);
             $this->fail('Expected the mail delivery exception to be rethrown.');
-        } catch (RuntimeException $exception) {
-            $this->assertSame('Mail transport unavailable', $exception->getMessage());
+        } catch (PasswordResetDeliveryException $exception) {
+            $this->assertSame('The password reset email could not be delivered.', $exception->getMessage());
+            $this->assertInstanceOf(RuntimeException::class, $exception->getPrevious());
+            $this->assertSame('Mail transport unavailable', $exception->getPrevious()->getMessage());
         }
 
         $this->assertDatabaseHas('password_reset_tokens', [
