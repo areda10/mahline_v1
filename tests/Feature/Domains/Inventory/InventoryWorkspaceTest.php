@@ -92,6 +92,57 @@ final class InventoryWorkspaceTest extends TestCase
             ->assertDontSee('>Huile déjà initialisée · ml</option>', false);
     }
 
+    public function test_user_cannot_read_stock_quantities_or_thresholds_from_inventory_json_endpoints(): void
+    {
+        $this->seed([RoleSeeder::class, PermissionSeeder::class, RolePermissionSeeder::class]);
+
+        $cooperative = Cooperative::factory()->active()->create();
+        $user = User::factory()->create(['cooperative_id' => (string) $cooperative->getKey()]);
+        $user->roles()->attach(Role::query()->where('slug', 'user')->value('id'));
+        $this->actingAs($user);
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'ml'],
+            ['label' => 'Millilitre (ml)', 'dimension' => 'volume', 'sort_order' => 4, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'name' => 'Huile confidentielle',
+            'unit_id' => $unit->getKey(),
+            'reference_value' => '500',
+        ]);
+        $stock = InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) $product->getKey(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '200.000',
+        ]);
+        InventoryStockThreshold::query()->create([
+            'stock_id' => (string) $stock->getKey(),
+            'low_stock_threshold' => '25.000',
+            'updated_by' => (string) $user->getKey(),
+        ]);
+
+        $this->getJson(route('backoffice.inventory.stocks.index.all'))
+            ->assertOk()
+            ->assertJsonPath('data.0.status', 'Stock faible')
+            ->assertJsonPath('data.0.available_quantity', '')
+            ->assertJsonPath('data.0.available_pieces', '')
+            ->assertJsonPath('data.0.low_stock_threshold', '');
+
+        $this->getJson(route('backoffice.inventory.stocks.show', ['stockId' => $stock->getKey()]))
+            ->assertOk()
+            ->assertJsonPath('data.available_quantity', '')
+            ->assertJsonPath('data.available_pieces', '')
+            ->assertJsonPath('data.low_stock_threshold', '');
+
+        $this->get(route('backoffice.inventory.index'))
+            ->assertOk()
+            ->assertDontSee('<th>Quantité</th>', false)
+            ->assertDontSee('200 pièces');
+    }
+
     public function test_inventory_workspace_shows_status_without_exposing_stock_quantities(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
