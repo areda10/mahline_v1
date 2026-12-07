@@ -116,3 +116,20 @@ Aucun événement d'audit ni historique n'a été supprimé.
 ### Nettoyage documentaire
 
 `AUDIT_V1_IMPLEMENTATION_AUDIT.md` est la référence technique ; `AUDIT_DOMAIN.md` conserve les principes fonctionnels et d'immutabilité. Les deux ne doivent plus recopier la cartographie des 11 fichiers et les détails de chaque domaine.
+
+
+## Addendum de concordance technique — 7 décembre 2026
+
+- 11 fichiers PHP dans app/Domains/Audit, 1 migration et 2 tests Framework dédiés.
+- AuditWriter est le contrat public injecté par les domaines ; AuditWriterService est l'adaptateur ; AuditService applique validation/sanitization ; AuditEventRepository sérialise la chaîne et calcule/vérifie SHA-256. Ce sont des responsabilités distinctes, pas trois implémentations concurrentes.
+- AuditEvent refuse update/delete Eloquent. Les triggers MySQL empêchent aussi UPDATE/DELETE SQL directs sur audit_events, la suppression de audit_chain_heads et les mises à jour de tête qui ne pointent pas vers l'événement suivant. SQLite ne prouve pas ces garanties.
+- Le hash canonique comprend event/action, acteur, coopérative, sujet, old/new, metadata, IP, user-agent, correlation_id et occurred_at ; les tableaux associatifs sont triés récursivement avant JSON.
+- AuditService filtre récursivement les clés de secrets/tokens/passwords/cookies/sessions/OTP ; ce filtre ne dispense pas les domaines de minimiser les valeurs métier envoyées.
+- CorrelationIdMiddleware génère un UUID serveur, le place dans la requête et le renvoie en X-Correlation-ID ; il est ajouté aux groupes web et API. Les jobs/commands doivent fournir une correlation_id explicitement si nécessaire.
+- L'API de lecture est réellement Root-only : permission audit.view + rôle super_admin_root. Les branches super_admin/cooperative_admin de Policy/Controller ne sont pas atteignables ; ne pas documenter une consultation par ces rôles.
+- VerifyMediaAuditIntegrity est une commande hors du domaine Audit, planifiée via routes/console.php à 03:00 sous le nom historique media:verify-audit. Elle vérifie la chaîne entière, logue critical et retourne FAILURE, sans alerte externe.
+- Aucune rétention/purge n'est implémentée. L'intégrité dépend aussi de sauvegardes externes et de la séparation des privilèges DBA ; les triggers ne protègent pas contre un administrateur qui peut supprimer les tables et les triggers.
+
+### Dédoublonnage
+
+AUDIT_V1_IMPLEMENTATION_AUDIT.md est la seule cartographie technique. AUDIT_DOMAIN.md conserve les principes, l'immutabilité, la politique de consultation et les consignes d'utilisation ; il ne doit pas répéter l'inventaire de classes ou de tous les événements consommateurs.
