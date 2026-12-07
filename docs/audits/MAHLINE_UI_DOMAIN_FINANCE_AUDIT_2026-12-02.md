@@ -177,3 +177,8 @@ php artisan test
 ```
 
 La suite complète est à lancer après les deux fichiers Finance ciblés. Toute erreur devra être corrigée sans désactiver les protections d'accès ni réduire les tests de sécurité.
+
+
+## Addendum de concordance avec le code — 7 décembre 2026
+
+Ce rapport UI du 2 décembre est une photographie historique. L'état actuel est décrit dans docs/domains/marketplace/FINANCE_V1_IMPLEMENTATION_AUDIT.md. Les factures sont créées par InvoiceIssuanceService depuis le snapshot Orders ; la réconciliation client peut créer une facture manquante sans envoyer l'email/notification d'émission. Les reçus COD partiels/finals sont créés depuis DeliveryCodCollected et les événements de décision/annulation Orders. Les périmètres d'accès sont customer propriétaire, super_admin_root global, super_admin affecté et cooperative_admin de sa coopérative pour les factures ; reçus visibles au customer propriétaire.
