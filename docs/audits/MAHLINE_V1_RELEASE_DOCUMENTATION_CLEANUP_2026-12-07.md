@@ -334,3 +334,16 @@ Les arbres contiennent 8 fichiers PHP Catalog et 6 fichiers PHP Categories. Les 
 Le stock reste une quantité physique entière de pièces ; les unités commerciales décrivent le contenu par pièce. Aucune conversion de stock, réservation ou mouvement n'est effectuée lors de l'édition de l'unité. La conversion d'un produit simple en produit à variantes reste un flux Inventory dédié.
 
 Aucun produit, variante, stock ou migration n'a été supprimé.
+
+
+### Lot 2 — Media : audit sécurité, cycle de vie et visibilité publique — 7 décembre 2026
+
+| Élément | Constat | Action |
+|---|---|---|
+| Media domain | 25 fichiers PHP, 19 fichiers de tests, tables media/media_orphan_candidates/media_incidents | Rapport docs/domains/media/MEDIA_V1_IMPLEMENTATION_AUDIT.md créé |
+| Catégories | produit, coopérative, profil, documents, incidents ; public/private logique | Matrice d'ownership, formats, tailles, policy et stockage documentée |
+| Images publiques | Contrôleur Media exigeait un catalogue actif, contrairement au storefront ; approbation marketplace non vérifiée pour certains médias coopératifs | MediaController aligné sur le storefront : produit/coop active + approbation Root ; catalogue non requis |
+| Tests | MediaControllerTest | Tests actualisés : sans catalogue, catalogue inactif/supprimé, coopérative non approuvée ; exécution locale en attente |
+| Vidéo | Validateur FFprobe isolé, sans catégorie ni upload Media | Statut documentaire clarifié : non intégré au flux Media V1 |
+
+Le correctif évite qu'un produit public sans catalogue actif soit privé de son image et empêche l'accès anonyme aux images d'une coopérative active mais non approuvée. Aucun fichier média ni donnée n'a été supprimé.
