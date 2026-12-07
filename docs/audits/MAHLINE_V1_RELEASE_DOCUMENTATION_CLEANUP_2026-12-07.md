@@ -910,3 +910,23 @@ Aucun événement d'audit supprimé. Test MySQL réel, sauvegarde externe, sépa
 | Statistics | aucun PHP, provider, test, read model ou export ; fonctionnalités analytiques à développer |
 
 Aucun payload de notification ni donnée métier supprimé. La suppression de la vue legacy est différée à la phase de scan complet des références.
+
+
+### Lot 19 — Identity — 7 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Code | 123 fichiers PHP ; 75 fichiers de tests dédiés |
+| User | BaseModel + traits Auth/Authorization/Sanctum/Notifications/SoftDeletes ; ULID via Foundation |
+| Statuts | active, pending, inactive, suspended, archived ; emergency lock distinct |
+| Auth | 5 tentatives compte, 30 IP, 5 IP/email ; fenêtre 15 min ; multi-sessions |
+| Sessions | inactivity 15 min Root, 30 min super_admin/cooperative_admin, 60 min user/customer/autres |
+| Appareils | 5 Trusted max ; premier appareil Trusted ; suivants Pending 24 h ; révocation confiance révoque sessions device |
+| Password | 12–128, complexité, pas d'info personnelle, 5 anciens mots de passe interdits |
+| API tokens | quotas 10/5/5/3 selon rôle, 90 jours expiration, 90 jours rétention après expiration |
+| Comptes | Root/super_admin créent ; super_admin limité aux coops affectées ; cooperative_admin ne crée/invite pas |
+| Customer | inscription pending, vérification 24 h, 5 renvois/h puis blocage 1 h |
+| Incohérence | middleware backoffice.users admet cooperative_admin, Policy/service refusent ; correction route à planifier |
+| Archives | ID-I-001.1, ID-001.4, ID-001.2.1 historiques ; ID-001.2/1.3/1.6 annotés comme conception historique |
+
+Aucun compte, session, token ou historique supprimé. Les contrôles MySQL, rétention, QA et correction du middleware users restent ouverts.
