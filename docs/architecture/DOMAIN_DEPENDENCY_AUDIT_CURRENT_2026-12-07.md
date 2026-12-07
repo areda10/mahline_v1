@@ -235,3 +235,8 @@ DeliveryMissionService est la source unique de DeliveryCodCollected pour carrier
 ## Addendum Orders — cycle de vie commercial — 7 décembre 2026
 
 Orders possède les commandes et statuts commerciaux ; Sales délègue la création via OrderCheckoutCreator ; Inventory réserve à confirmation coopérative et consomme/libère selon Delivery/annulation ; Delivery met à jour shipped/delivered et émet COD ; Finance consomme les événements de décision/annulation/livraison et les snapshots de facture. Le délai coopérative est H+12, le super_admin affecté intervient après l'échéance et Root peut intervenir immédiatement ; notification Root H+24. Les holds de sécurité bloquent la livraison. Les propositions OrderChangeProposal ne sont pas un workflow exposé.
+
+
+## Addendum Delivery — flux — 7 décembre 2026
+
+Orders émet CooperativeOrderReadyForShipment ; Delivery crée/réconcilie une mission unique par sous-commande et l'affecte au transporteur global. À picking, Delivery consomme Inventory et met Orders à shipped. À delivered COD exact, Orders passe delivered et Delivery émet DeliveryCodCollected après commit vers Finance. Les holds Orders bloquent la consommation/transition. Les devis Delivery sont fournis à Sales/Orders par DeliveryQuoteProvider.
