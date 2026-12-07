@@ -793,3 +793,8 @@ Cette section prévaut sur les constats antérieurs de la section 17 qui indiqua
 - Les statuts et opérations après checkout appartiennent à Orders, Inventory, Delivery et Finance ; Sales ne doit pas modifier directement leurs tables ni leurs statuts.
 
 Les tests ciblés CustomerProfile, AddressService/Policy et SalesCustomerCheckoutFlows doivent être rejoués localement après synchronisation. Les résultats verts historiques ne certifient pas la suite complète actuelle. Voir docs/IMPLEMENTATION_STATUS_2026-12-02.md.
+
+
+## Addendum de synchronisation — 7 décembre 2026
+
+L'utilisateur rapporte verts les tests `tests/Feature/Domains/Sales`, `tests/Feature/Domains/Orders` et la suite complète `php artisan test` sur Laragon. Le checkout effectue une pré-évaluation de disponibilité et crée les commandes sans réservation Inventory. La réservation est réalisée atomiquement à la confirmation coopérative par le flux Orders/Inventory. Les promotions, coupons et devis restent V2. Les tests verts ne remplacent pas la recette navigateur multi-coopératives, le contrôle des frais de livraison ni la vérification des notifications et PDFs en situation réelle.
