@@ -607,3 +607,12 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Valeur de référence toujours verrouillée après stock ; toutes les valeurs restent des entiers positifs pour kg/g/L/ml/u.
 - Test ProductInventoryUnitGuardTest aligné sur l'unité de ledger canonique u.
 - Documentation de Products, référence de valeur, registre V1, design Inventory, dépendances et roadmap synchronisés. Tests locaux ciblés en attente.
+
+
+### Lot 11 — Media — 7 décembre 2026
+
+- Relecture des 25 fichiers PHP Media, 12 tests dédiés, trois migrations, config, routes, contrôleurs, policies, services, middleware, observer, enums et notifications.
+- Confirmation des catégories publiques/privées, limites fichiers, validation MIME/signature, dérivés GD, checksums, streaming, cycle de vie propriétaire, incidents Root, export CSV, purge et détection d'énumération.
+- Correction/confirmation visibilité publique alignée storefront ; catalogue actif non requis ; coopérative active + marketplace_published_at obligatoire.
+- Écarts consignés : assignation incident non exposée, vidéo validateur isolé, antivirus absent, risque de cohérence purge fichiers/transaction DB, scheduler VPS à confirmer.
+- Pas de code ni migration supprimés ; références fonctionnelles image/vidéo restent ciblées, audit Media unique pour l'implémentation.
