@@ -798,3 +798,10 @@ Les tests ciblés CustomerProfile, AddressService/Policy et SalesCustomerCheckou
 ## Addendum de synchronisation — 7 décembre 2026
 
 L'utilisateur rapporte verts les tests `tests/Feature/Domains/Sales`, `tests/Feature/Domains/Orders` et la suite complète `php artisan test` sur Laragon. Le checkout effectue une pré-évaluation de disponibilité et crée les commandes sans réservation Inventory. La réservation est réalisée atomiquement à la confirmation coopérative par le flux Orders/Inventory. Les promotions, coupons et devis restent V2. Les tests verts ne remplacent pas la recette navigateur multi-coopératives, le contrôle des frais de livraison ni la vérification des notifications et PDFs en situation réelle.
+
+
+## Addendum — quantités et séparation checkout/commande — 7 décembre 2026
+
+Les quantités de panier sont des entiers positifs de 1 à 100 par ligne, quelle que soit l'unité commerciale. Le stockage DECIMAL(3) et les valeurs sérialisées comme 1.000 sont techniques ; les fractions comme 1.5 sont rejetées. Les valeurs de référence Products sont aussi des entiers positifs pour kg, g, l, ml et u, mais ne sont jamais converties en quantités de panier.
+
+Sales orchestre le panier et le checkout ; Orders crée et possède la commande. Le checkout pré-évalue la disponibilité Inventory sans réserver. La réservation physique est déclenchée par la confirmation de la sous-commande dans Orders. Voir docs/domains/marketplace/SALES_V1_IMPLEMENTATION_AUDIT.md.
