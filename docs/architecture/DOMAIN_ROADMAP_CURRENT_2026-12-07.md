@@ -253,3 +253,8 @@ Sales possède les paniers guest/customer/direct, les lignes, snapshots/fingerpr
 ### Addendum Identity — 7 décembre 2026
 
 Identity a 123 fichiers PHP et 75 tests dédiés. Les règles de sessions multiples, timeout par rôle, avertissement 120 s, device trust, password history, invitations/reset hashés et self-service sont alignées avec le code. Le chemin générique Root de création delivery_carrier a été retiré pour éviter un User sans DeliveryCarrier ; la création carrier passe par le domaine Delivery.
+
+
+## Addendum Orders — 7 décembre 2026
+
+54 fichiers PHP et 8 tests Feature dédiés. OrderChangeProposal/RETURNED ne constituent pas des parcours V1. La TVA est initialisée à zéro et n'est pas calculée dans Orders. Les transitions ready_for_shipment et notifications de fulfillment sont émises après commit ; Delivery pilote shipped/delivered et COD, Finance consomme snapshots/événements.
