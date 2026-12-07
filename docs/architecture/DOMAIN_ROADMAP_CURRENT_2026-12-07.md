@@ -1,9 +1,9 @@
 # MAHLINE V7.0 — feuille de route actuelle des domaines
 
 - Branche : feature/Marketplace
-- HEAD de référence avant le lot Foundation/Cooperatives : f5b92eeb47591af6514dfe93fced556022d507d2
+- HEAD du snapshot de code audité après le lot Inventory/Products : 89666ac669a319c7d5026981f436bc1917438c02 (commits suivants documentaires uniquement)
 - Date : 7 décembre 2026
-- Arbre Git : 1 668 entrées, 170 fichiers Markdown
+- Arbre Git : 1 671 entrées, 170 fichiers Markdown
 - Portée : synthèse d'état et index ; les rapports par domaine restent les références détaillées.
 
 ## 1. Statut des domaines
@@ -17,7 +17,7 @@
 | Categories | 6 | 10 | Taxonomie globale/localisée et locale, hiérarchie, pivots | Recette suppression de branche et traductions Root |
 | Products | 16 | 27 | Produits simples/variants, unités, prix, références, checkout | Exécuter tests du verrouillage unit_id ; QA storefront/stock |
 | Media | 25 | 12 | Fichiers, images, documents, stockage privé/public, incidents, purge | Exécuter tests visibilité publique ; vérifier VPS/GD/EXIF |
-| Inventory | 78 | 14 | Stocks en pièces, mouvements, réservations, quarantaine, comptages, seuils, outbox | MySQL vierge/rollback, concurrence PCNTL, QA UI/Delivery |
+| Inventory | 78 | 15 | Stocks en pièces, disponibilité centralisée availablePieces(), mouvements, réservations, quarantaine, comptages, seuils, outbox | MySQL vierge/rollback, concurrence PCNTL, QA UI/Delivery |
 | Sales | 15 | 5 | Paniers, fusion, version optimiste, snapshots, idempotence checkout | Recette guest/direct, conflits et retries |
 | Orders | 54 | 5 | Commandes/sous-commandes, statuts, confirmation, holds, escalades | QA des délais et transactions Inventory/Delivery/Finance |
 | Delivery | 17 | 3 | Transporteur global, missions, prise en charge, livraison COD | Recette terrain, réconciliation et panne événement |
