@@ -238,3 +238,16 @@ Le verrou partagé ne bloque plus `unit_id`. Le changement d'unité est autoris�
 ## Rectification de la règle d'unité — 7 décembre 2026
 
 Le verrouillage après initialisation porte uniquement sur `reference_value`, pas sur `unit_id`. Le changement d'unité commerciale est autorisé sans conversion du stock en pièces, des réservations ou des mouvements. Le ledger Inventory reste `u`. Toute ancienne phrase qui présentait l'unité commerciale comme immuable est annulée.
+
+
+## Addendum audit des endpoints, liaisons et preuves privées — 7 décembre 2026
+
+Le rapport canonique `INVENTORY_V1_IMPLEMENTATION_AUDIT.md` complète ce design avec l'inventaire courant des 78 fichiers PHP, 8 migrations, 15 fichiers de tests et les frontières d'intégration.
+
+Le presenter `InventoryStockQueryService` doit appliquer la confidentialité selon l'acteur : Root, super_admin et cooperative_admin reçoivent les quantités de gestion ; user reçoit le statut mais les champs de quantité/seuil sont vides. Les endpoints JSON index et show appliquent la même règle que le workspace Blade. Aucun détail chiffré ne doit être exposé au rôle user.
+
+La réservation est engagée par `CooperativeOrderResponseService` au moment de la confirmation de la sous-commande, avec conservation jusqu'à fulfillment. `DeliveryMissionService` consomme la réservation au passage en picking. `OrderSafetyHoldService` libère les réservations uniquement dans le workflow de safety cancellation. Orders reste propriétaire des statuts et holds.
+
+Les alertes et rapports sécurité sont publiés via outbox Inventory, puis routés par les listeners Identity vers les notifications Laravel database. La révocation d'autorisation de vente en quarantaine est consommée par Orders pour lever les safety holds concernés.
+
+`InventorySecurityReport` implémente `PrivateMediaAttachmentOwner`. Upload reporter en draft ; lecture des pièces jointe Root-only dans MediaPolicy. Le droit de lire un signalement ne donne pas le droit de télécharger les preuves.
