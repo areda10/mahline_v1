@@ -34,7 +34,7 @@ final class ProductInventoryUnitGuardTest extends TestCase
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::PRODUCT->value,
             'stockable_id' => (string) $product->getKey(),
-            'unit_code' => 'kg',
+            'unit_code' => 'u',
             'quantity_on_hand' => '200.000',
         ]);
 
@@ -46,7 +46,7 @@ final class ProductInventoryUnitGuardTest extends TestCase
 
         $this->assertSame((string) $unitG->getKey(), (string) $product->fresh()->unit_id);
         $this->assertSame('200.000', $stock->fresh()->quantity_on_hand);
-        $this->assertSame('kg', $stock->fresh()->unit_code);
+        $this->assertSame('u', $stock->fresh()->unit_code);
     }
 
     public function test_variant_unit_can_change_after_inventory_stock_is_initialized_without_converting_stock(): void
@@ -67,7 +67,7 @@ final class ProductInventoryUnitGuardTest extends TestCase
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::VARIANT->value,
             'stockable_id' => (string) $variant->getKey(),
-            'unit_code' => 'kg',
+            'unit_code' => 'u',
             'quantity_on_hand' => '75.000',
         ]);
 
@@ -78,7 +78,7 @@ final class ProductInventoryUnitGuardTest extends TestCase
 
         $this->assertSame((string) $unitG->getKey(), (string) $variant->fresh()->unit_id);
         $this->assertSame('75.000', $stock->fresh()->quantity_on_hand);
-        $this->assertSame('kg', $stock->fresh()->unit_code);
+        $this->assertSame('u', $stock->fresh()->unit_code);
     }
 
     public function test_product_reference_value_cannot_change_after_inventory_stock_is_initialized(): void
@@ -94,7 +94,7 @@ final class ProductInventoryUnitGuardTest extends TestCase
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::PRODUCT->value,
             'stockable_id' => (string) $product->getKey(),
-            'unit_code' => 'kg',
+            'unit_code' => 'u',
             'quantity_on_hand' => '0.000',
         ]);
 
@@ -127,7 +127,7 @@ final class ProductInventoryUnitGuardTest extends TestCase
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => InventoryStockableType::VARIANT->value,
             'stockable_id' => (string) $variant->getKey(),
-            'unit_code' => 'kg',
+            'unit_code' => 'u',
             'quantity_on_hand' => '0.000',
         ]);
 
