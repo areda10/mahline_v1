@@ -66,6 +66,67 @@ final class RootCooperativeCategoryControllerTest extends TestCase
         ]);
     }
 
+    public function test_root_local_category_mutations_are_audited_with_the_root_actor(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $actor = $this->actor('super_admin_root', [
+            'cooperatives.view',
+            'categories.view',
+            'categories.create',
+            'categories.update',
+            'categories.delete',
+        ]);
+
+        $this->actingAs($actor)
+            ->post(route('root.backoffice.cooperatives.categories.store', $cooperative), [
+                'name' => 'Catégorie Root auditée',
+                'is_active' => 1,
+                'sort_order' => 1,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $category = Category::query()
+            ->where('cooperative_id', $cooperative->getKey())
+            ->where('name', 'Catégorie Root auditée')
+            ->firstOrFail();
+
+        $this->assertSame((string) $actor->getKey(), $category->created_by);
+        $this->assertDatabaseHas('audit_events', [
+            'event_key' => 'category.created',
+            'actor_id' => $actor->getKey(),
+            'subject_id' => $category->getKey(),
+        ]);
+
+        $this->actingAs($actor)
+            ->put(route('root.backoffice.cooperatives.categories.update', [
+                'cooperative' => $cooperative->getKey(),
+                'category' => $category->getKey(),
+            ]), ['name' => 'Catégorie Root modifiée'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame((string) $actor->getKey(), $category->fresh()->updated_by);
+        $this->assertDatabaseHas('audit_events', [
+            'event_key' => 'category.updated',
+            'actor_id' => $actor->getKey(),
+            'subject_id' => $category->getKey(),
+        ]);
+
+        $this->actingAs($actor)
+            ->delete(route('root.backoffice.cooperatives.categories.destroy', [
+                'cooperative' => $cooperative->getKey(),
+                'category' => $category->getKey(),
+            ]))
+            ->assertRedirect(route('root.backoffice.cooperatives.categories.index', $cooperative));
+
+        $deleted = Category::withTrashed()->findOrFail($category->getKey());
+        $this->assertSame((string) $actor->getKey(), $deleted->deleted_by);
+        $this->assertDatabaseHas('audit_events', [
+            'event_key' => 'category.deleted',
+            'actor_id' => $actor->getKey(),
+            'subject_id' => $category->getKey(),
+        ]);
+    }
+
     public function test_super_admin_cannot_access_root_cooperative_category_routes(): void
     {
         $cooperative = Cooperative::factory()->create();
