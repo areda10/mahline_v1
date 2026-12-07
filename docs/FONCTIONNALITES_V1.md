@@ -196,3 +196,8 @@ La ligne précédente qui autorisait des valeurs de référence décimales pour 
 - Sales/Orders/Inventory : checkout pré-évalue la disponibilité ; réservation seulement à confirmation coopérative ; annulation client V1 limitée à awaiting_cooperative.
 
 Références d'implémentation par domaine : docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md. Les tests ajoutés/modifiés dans cette passe restent à exécuter localement.
+
+
+## Références consolidées — 7 décembre 2026
+
+Les états par domaine et leurs dépendances sont centralisés dans `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md` et `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`. Les audits Core/Shared et site public sont respectivement `docs/architecture/CORE_SHARED_AND_APPLICATION_AUDIT_2026-12-07.md` et `docs/audits/PUBLIC_STOREFRONT_V1_IMPLEMENTATION_AUDIT_2026-12-07.md`. Les spécifications détaillées restent dans les dossiers propriétaires ; ce registre V1 ne doit pas recopier leurs règles internes.
