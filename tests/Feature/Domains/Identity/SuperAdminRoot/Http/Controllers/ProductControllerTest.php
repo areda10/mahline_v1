@@ -52,7 +52,9 @@ final class ProductControllerTest extends TestCase
             ->assertSee('Litre (L)')
             ->assertSee('Unité / pièce (u)')
             ->assertDontSee('Millilitre (ml)')
-            ->assertSee('name="unit_id"', false);
+            ->assertSee('name="unit_id"', false)
+            ->assertSee('name="translations[ar][name]"', false)
+            ->assertSee('name="translations[en][name]"', false);
     }
 
     public function test_root_product_index_displays_available_stock_as_integer_pieces(): void
@@ -151,6 +153,38 @@ final class ProductControllerTest extends TestCase
             'sku' => 'MIEL-500',
         ]);
         $this->assertSame(2, ProductVariant::query()->where('product_id', $product->getKey())->count());
+    }
+
+    public function test_root_can_create_a_product_with_arabic_and_english_content_translations(): void
+    {
+        $root = $this->actor(['cooperatives.view', 'products.create']);
+        $cooperative = Cooperative::factory()->active()->create();
+        $unitId = (string) ProductUnit::query()->where('code', 'ml')->value('id');
+
+        $this->actingAs($root)
+            ->post(route('root.backoffice.cooperatives.products.store', [
+                'cooperative' => $cooperative->getKey(),
+            ]), [
+                'product_type' => 'simple',
+                'name' => 'Huile d’argan',
+                'description' => 'Huile naturelle',
+                'price' => '120.00',
+                'unit_id' => $unitId,
+                'reference_value' => '500',
+                'translations' => [
+                    'ar' => ['name' => 'زيت الأركان', 'description' => 'زيت طبيعي'],
+                    'en' => ['name' => 'Argan oil', 'description' => 'Natural oil'],
+                ],
+            ])
+            ->assertRedirect();
+
+        $product = Product::query()
+            ->where('cooperative_id', $cooperative->getKey())
+            ->where('name', 'Huile d’argan')
+            ->firstOrFail();
+
+        $this->assertSame('زيت الأركان', data_get($product->translations, 'ar.name'));
+        $this->assertSame('Argan oil', data_get($product->translations, 'en.name'));
     }
 
     public function test_root_variant_product_requires_at_least_one_variant(): void
