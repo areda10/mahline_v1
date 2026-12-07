@@ -44,17 +44,19 @@ final class IdentityRetentionServiceTest extends TestCase
             $this->invitation($user->getKey(), $recent),
         ]);
 
-        $retention = new IdentityRetentionService(
-            Mockery::mock(AuditWriter::class),
-        );
+        $audit = Mockery::mock(AuditWriter::class);
+        $audit->shouldReceive('record')->once();
 
-        $deleted = $retention->pruneTemporaryCredentials();
+        $retention = new IdentityRetentionService($audit);
+        $deleted = $retention->prune();
 
         self::assertSame([
             'password_reset_tokens' => 1,
             'customer_email_verifications' => 1,
             'customer_email_change_requests' => 1,
             'user_invitations' => 1,
+            'authentication_sessions' => 0,
+            'known_devices' => 0,
         ], $deleted);
 
         self::assertDatabaseCount('password_reset_tokens', 1);
@@ -95,6 +97,30 @@ final class IdentityRetentionServiceTest extends TestCase
         self::assertDatabaseHas('known_devices', ['id' => $referencedDeviceId]);
     }
 
+
+
+    public function test_purge_rolls_back_when_the_audit_record_cannot_be_written(): void
+    {
+        $user = User::factory()->create();
+        $token = $this->resetToken($user->getKey(), now()->subDays(31));
+        DB::table('password_reset_tokens')->insert($token);
+
+        $audit = Mockery::mock(AuditWriter::class);
+        $audit->shouldReceive('record')
+            ->once()
+            ->andThrow(new \\RuntimeException('Audit storage unavailable.'));
+
+        $retention = new IdentityRetentionService($audit);
+
+        try {
+            $retention->prune();
+            $this->fail('A failed audit write must roll back the purge.');
+        } catch (\\RuntimeException $exception) {
+            self::assertSame('Audit storage unavailable.', $exception->getMessage());
+        }
+
+        $this->assertDatabaseHas('password_reset_tokens', ['id' => $token['id']]);
+    }
 
     public function test_identity_retention_command_is_scheduled_daily_without_overlapping(): void
     {
