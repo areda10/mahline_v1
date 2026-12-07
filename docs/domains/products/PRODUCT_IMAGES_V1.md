@@ -61,3 +61,8 @@ php artisan test
 ```
 
 Ne pas déclarer cette fonctionnalité clôturée avant le passage des tests ciblés, de Pint et de la suite complète sur `feature/Marketplace`.
+
+
+## Addendum — validation — 7 décembre 2026
+
+La suite complète `php artisan test` est rapportée verte par l'utilisateur. Cette validation automatisée ne remplace pas la recette navigateur de l'upload, du remplacement de l'image principale, de la suppression logique, de l'ordre de galerie et de l'affichage public. Les contrôles de stockage privé, d'accès aux brouillons et de cache doivent également être vérifiés sur la configuration VPS cible avant clôture Media/Products V1.
