@@ -6,6 +6,7 @@ namespace App\Domains\Delivery\Services;
 
 use App\Domains\Delivery\Events\DeliveryCodCollected;
 use App\Domains\Delivery\Models\DeliveryCarrier;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Models\DeliveryShipmentEvent;
 use App\Domains\Identity\Users\Models\User;
@@ -50,6 +51,8 @@ final class DeliveryMissionService
                     ]);
                 }
 
+                $this->scheduleCodReceiptEvent($locked, $expected, $collected);
+
                 return $locked->refresh();
             }
 
@@ -87,6 +90,7 @@ final class DeliveryMissionService
             ]);
 
             $this->orderStatusUpdater->markDelivered((string) $locked->cooperative_order_id, $actorUserId);
+            $this->scheduleCodReceiptEvent($locked, $expected, $collected);
 
             return $locked->refresh();
         }, 3);
@@ -205,7 +209,7 @@ final class DeliveryMissionService
     {
         $details = $this->deliveryDetails->forSuborders([(string) $mission->cooperative_order_id])[(string) $mission->cooperative_order_id] ?? null;
         if ($details === null) {
-            return;
+            throw (new ModelNotFoundException)->setModel(DeliveryMission::class, [(string) $mission->getKey()]);
         }
 
         $delivery = [
