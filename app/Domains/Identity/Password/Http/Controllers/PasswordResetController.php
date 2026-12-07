@@ -47,10 +47,18 @@ final class PasswordResetController
             $user !== null
             && $this->passwordResetService->canRequestReset($user, $customerOnly)
         ) {
-            $this->passwordResetService->createToken(
-                user: $user,
-                customerOnly: $customerOnly,
-            );
+            try {
+                $this->passwordResetService->createToken(
+                    user: $user,
+                    customerOnly: $customerOnly,
+                );
+            } catch (PasswordResetDeliveryException $exception) {
+                // Keep the public response identical for existing and unknown accounts.
+                Log::warning('Password reset email delivery failed.', [
+                    'exception' => $exception::class,
+                    'previous_exception' => $exception->getPrevious() ? $exception->getPrevious()::class : null,
+                ]);
+            }
         }
 
         $message = $customerOnly ? __('customer.reset_sent') : 'If the email address exists, a password reset link has been sent.';
