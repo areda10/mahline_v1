@@ -384,3 +384,15 @@ Constats : Sales ne réserve pas le stock au checkout ; Orders réserve à confi
 | docs/audits/DELIVERY_CARRIER_WORKSPACE.md | Addendum de concordance | Le workspace est relié au code et aux limites V1 |
 
 Le transporteur reçoit toutes les missions éligibles ; aucune sélection manuelle n'existe en V1. Le workflow de livraison est awaiting_pickup → picking → delivered, avec annulation avant prise en charge. Le COD doit être exact ; la collecte alimente Finance après commit. Les cas de mission déjà prise en charge puis annulation, supervision de réconciliation et QA navigateur restent ouverts.
+
+
+### Lot 2 — Finance : audit factures, COD et liaisons — 7 décembre 2026
+
+| Document | Action | Résultat |
+|---|---|---|
+| docs/domains/marketplace/FINANCE_V1_IMPLEMENTATION_AUDIT.md | Nouveau rapport basé sur 22 fichiers PHP, 4 migrations, modèles, services, listeners, provider, contrôleur, vues et 2 tests Feature | Facturation par sous-commande, séquences annuelles, snapshots, PDF, dispatches et reçus COD documentés |
+| app/Domains/Finance/README.md | Lien vers rapport | README conservé comme point d'entrée |
+| docs/domains/marketplace/FINANCE_V1_SPECIFICATION.md | Addendum de périmètre | Limites comptabilité/paiement V1 explicitées |
+| docs/audits/MAHLINE_UI_DOMAIN_FINANCE_AUDIT_2026-12-02.md | Addendum de synchronisation | Audit UI historique relié à l'état de code courant |
+
+Constats : une facture est émise par sous-commande confirmée ; le numéro est séquencé par coopérative/année. Le COD produit un reçu partiel par sous-commande livrée puis un reçu final quand toutes les sous-commandes attendues ont été livrées ou annulées, s'il existe des allocations. Les dispatches email/notification sont uniques, mais une panne après insertion du dispatch peut empêcher une reprise automatique ; le traitement de reprise doit être décidé. La classe IssueInvoiceForConfirmedSuborder n'est pas enregistrée dans le provider alors que EmailIssuedInvoiceToCustomer appelle déjà InvoiceIssuanceService ; elle reste candidate à la suppression après scan complet des références. Aucun document financier n'a été supprimé.
