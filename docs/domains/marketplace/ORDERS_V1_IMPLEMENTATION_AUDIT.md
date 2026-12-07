@@ -2,7 +2,7 @@
 
 - Branche : feature/Marketplace
 - Date : 7 décembre 2026
-- Statut : cartographie des modèles, enums, services, événements, contrats, provider, migrations et 5 tests Feature ; QA complète des écrans et du flux Delivery à poursuivre
+- Statut : cartographie des modèles, enums, services, événements, contrats, provider, migrations et 8 tests Feature ; QA complète des écrans et du flux Delivery à poursuivre
 
 ## 1. Responsabilité
 
@@ -202,3 +202,49 @@ Ne pas recopier ces calculs dans les contrôleurs ou d'autres services.
 ## Addendum Orders / Delivery — 7 décembre 2026
 
 Les transitions shipped/delivered appellent OrderSafetyHoldManager::assertCanShip dans la transaction de livraison ; un hold actif bloque la transition et fait annuler la consommation de réservation. ReadyForShipmentSuborderQueryService exclut les sous-commandes avec hold actif lors de la réconciliation Delivery. Le test OrderDeliveryStatusUpdateServiceTest couvre le refus de transition.
+
+
+## 14. Audit détaillé des workflows, permissions et liaisons — 7 décembre 2026
+
+### Statuts métier réellement définis
+
+- Order : awaiting_cooperatives, partially_confirmed, confirmed, partially_refused, refused, preparing, partially_shipped, shipped, completed, partially_cancelled, cancelled.
+- CooperativeOrder : awaiting_cooperative, confirmed, refused, expired, preparing, ready_for_shipment, shipped, delivered, returned, cancelled.
+- OrderItem : active, cancelled, replaced.
+- OrderChangeProposal : pending_customer, accepted, refused, expired, cancelled ; types quantity_reduction et product_replacement.
+
+La présence d'Enums et du modèle OrderChangeProposal ne signifie pas que les propositions de réduction/remplacement sont livrées : aucun service, contrôleur ou route de proposition/acceptation client n'a été identifié au HEAD audité. Les retours et le statut returned sont également des capacités candidates/V2, non un workflow V1 opérationnel.
+
+### Décision coopérative et réservation
+
+- À la création, chaque CooperativeOrder reçoit response_deadline_at = created_at + 12 h.
+- cooperative_admin de la coopérative propriétaire peut confirmer/refuser avant échéance ; refus avec motif obligatoire. Le rôle user est en lecture seulement.
+- super_admin affecté peut décider au nom de la coopérative seulement après H+12, avec motif. super_admin_root peut intervenir immédiatement, avec motif.
+- L'escalade planifiée `orders:escalate-overdue-cooperative-orders` tourne chaque minute : notification au super_admin affecté à H+12 puis Root à H+24 ; elle ne change pas le statut.
+- Confirmation : Orders réserve atomiquement toutes les lignes via InventoryReservationManager, avec `retainUntilFulfillment: true`. Une réservation partielle n'est pas conservée ; en cas d'insuffisance, la sous-commande reste awaiting_cooperative.
+- Préparation : confirmed → preparing → ready_for_shipment. Les contrôles de périmètre autorisent Root, super_admin affecté et cooperative_admin selon la méthode ; user ne réalise pas ces mutations.
+- Les états parent sont agrégés depuis les sous-commandes par OrderStatusAggregationService, pas définis librement par le client ou les contrôleurs.
+
+### Annulation, hold de sécurité et Root
+
+- Le client annule uniquement une sous-commande awaiting_cooperative, avec motif ; après décision coopérative, annulation client refusée.
+- Root ne peut pas imposer arbitrairement un statut parent : seule l'annulation globale est propagée aux sous-commandes encore annulables ; les sous-commandes shipped/delivered/returned ne sont pas réécrites.
+- Root peut annuler une sous-commande via le workflow Root ; confirmer/refuser en attente ; lancer préparation ; déclarer prête à expédier ; marquer livrée seulement via DeliveryMissionService avec montant COD collecté et motif. Les autres transitions ne sont pas disponibles.
+- Un hold actif empêche l'expédition dans la même transaction Delivery. Résolution autorisée pour Root, super_admin affecté et cooperative_admin propriétaire, sous permission `orders.safety_holds.resolve`, décision resume/cancel et motif. Après shipped/delivered/returned, la résolution est refusée.
+- La révocation d'une autorisation de vente en quarantaine émet InventoryDomainEvent ; HandleInventoryDomainEvent demande à Orders de lever un hold sur les sous-commandes confirmées/en préparation/prêtes.
+- L'annulation de sécurité libère la réservation, annule les lignes actives, recalcule les totaux, agrège le statut parent, journalise et notifie ; Finance reçoit CooperativeOrderCancelled après commit.
+
+### Livraison, Finance et snapshots
+
+- Orders expose ReadyForShipmentSuborderReader qui ne retourne que ready_for_shipment sans hold actif ; Delivery crée les missions et met à jour shipped/delivered via contrats.
+- Root marque livré par la mission Delivery, après saisie du montant collecté ; Delivery émet DeliveryCodCollected, relayé à Finance.
+- ConfirmedCooperativeOrderInvoiceSnapshotReader donne à Finance un snapshot de la sous-commande confirmée, des lignes, prix, adresse et livraison ; Finance ne lit pas directement le panier.
+- Le snapshot adresse et le snapshot devis restent figés dans Order/CooperativeOrder. Les changements ultérieurs du carnet client ou du tarif Delivery ne réécrivent pas les commandes historiques.
+- `OrderCreationService` initialise actuellement `tax_rate = 0.000` et `tax_amount = 0.00` sur chaque OrderItem. Aucun calcul ou ventilation TVA n'est effectué par Orders au HEAD audité ; vérifier le traitement TTC/TVA avec Finance avant la facturation de production.
+
+### Tests, migrations et dette documentaire
+
+- 54 fichiers PHP Orders, 6 migrations chargées depuis le provider et 8 tests Feature dédiés (controllers customer/cooperative, checkout, creation, response, delivery status, safety holds et Root override).
+- Les migrations de base Order/CooperativeOrder/OrderItem et leurs relations sont sous database/migrations ; les six migrations d'évolution sont sous app/Domains/Orders/Database/Migrations.
+- `ORDERS_V1_LIFECYCLE_AUDIT.md` reste un rapport ciblé sur annulation et flux Sales→Finance ; ce document est la référence technique globale Orders. Ne pas dupliquer les détails du lifecycle ici.
+- Le code de commande, les contrôleurs et les vues ne fournissent pas de CRUD pour OrderChangeProposal ; garder ce workflow dans la roadmap V2.
