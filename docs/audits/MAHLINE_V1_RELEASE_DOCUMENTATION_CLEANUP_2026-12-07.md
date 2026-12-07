@@ -467,3 +467,12 @@ Le décompte de 152 fichiers Markdown inscrit dans les lots précédents corresp
 - Rapport Cooperatives corrigé : test count, event CooperativeCreatedV1 synchrone dans la transaction, Settings CRUD absent, révocation des sessions/tokens sans changement de UserStatus, restoration Root sans réactivation des accès ni republication.
 - Cartographie inter-domaines et feuille de route synchronisées.
 - Aucun code métier supprimé dans ces lots ; aucun historique de migration supprimé.
+
+
+### Lot 7 — Localization — 7 décembre 2026
+
+- Audit de 16 fichiers PHP, 10 fichiers de tests dédiés, 4 contrats, 3 DTO, 2 modèles, policy, services, provider, 4 migrations et CountrySeeder.
+- Rapport LOCALIZATION_V1_IMPLEMENTATION_AUDIT synchronisé : quotas customer/internal/cooperative, propriétaire exclusif, triggers MySQL, colonnes générées/index uniques, batch de suppression/restauration, règles de Policy, snapshot checkout, pays MA uniquement.
+- Correction du nom d'un test dont le nom disait « can » alors que l'assertion attendait false ; aucune règle d'accès modifiée.
+- Migration MySQL corrective du 17 novembre documentée comme irréversible ; tests d'intégrité MySQL et QA navigateur restent ouverts.
+- Aucun modèle, table, migration ou comportement métier supprimé.
