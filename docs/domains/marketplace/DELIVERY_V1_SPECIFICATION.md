@@ -335,3 +335,8 @@ L'utilisateur rapporte verts les tests Orders/Sales et la suite complète `php a
 Le code V1 n'offre qu'un transporteur global actif. Toutes les missions prêtes lui sont affectées automatiquement, y compris par réconciliation lorsque le transporteur est créé après les commandes. Le transporteur ne sélectionne pas les missions et ne peut agir que sur celles dont carrier_id lui appartient.
 
 La prise en charge consomme la réservation Inventory et marque la sous-commande shipped. La livraison exige que le montant COD encaissé soit exactement égal au total attendu de la sous-commande ; le reçu Finance est déclenché après commit. Le Root peut confirmer une livraison par téléphone avec motif obligatoire. Voir docs/domains/marketplace/DELIVERY_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Addendum COD / Root
+
+Le flux carrier et Root publie désormais le même événement DeliveryCodCollected depuis DeliveryMissionService après commit ; le contrôleur ne déclenche plus Finance directement. La mission déjà livrée peut rejouer l'événement avec le même montant exact pour réparer un échec downstream. Root dispose maintenant d'un formulaire et d'une route pour confirmer une livraison COD avec motif.
