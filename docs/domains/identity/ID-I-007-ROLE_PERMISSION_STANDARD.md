@@ -203,3 +203,15 @@ Les versions historiques 1.1 à 1.3 ci-dessus consignent des décisions successi
 Cette matrice est alignée sur `app/Domains/Identity/Authorization/Policies/UserPolicy.php` (notamment `viewAny`, `view`, `create`, `updateOwnProfile`) et sur les routes protégées. Ne pas réutiliser les phrases historiques « cooperative_admin may view users » ou « users.create is root-only » sans revalidation du code.
 
 La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026 ; les contrôles navigateur et le test Pint restent à confirmer.
+
+## Addendum — distinction entre gestion de comptes et profil personnel — 7 décembre 2026
+
+La matrice ci-dessus décrit les permissions de gestion d'autres comptes et les transitions de cycle de vie. Elle ne doit pas être interprétée comme interdisant le self-service du compte courant.
+
+Règle d'implémentation actuelle :
+- super_admin, cooperative_admin et user peuvent modifier leur propre profil via les abilities viewOwnProfile et updateOwnProfile.
+- super_admin_root est exclu de cette route de self-service.
+- Cette capacité ne confère aucun droit sur les autres utilisateurs et ne modifie pas la matrice users.*.
+- UserProfileControllerTest et la suite complète php artisan test ont été rapportés verts par l'utilisateur le 7 décembre 2026 ; cela ne remplace pas une recette UI navigateur.
+
+La matrice de gestion des comptes, les permissions users.* et les restrictions de périmètre restent inchangées.
