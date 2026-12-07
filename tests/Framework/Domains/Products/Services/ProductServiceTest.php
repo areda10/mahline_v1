@@ -109,7 +109,7 @@ final class ProductServiceTest extends TestCase
         $this->assertSame('15.00', $product->variants->first()->price);
     }
 
-    public function test_it_blocks_changing_product_unit_after_stock_initialization_even_when_reference_is_unchanged(): void
+    public function test_it_allows_changing_product_unit_after_stock_initialization_without_changing_reference_value(): void
     {
         $cooperative = Cooperative::factory()->create();
         $product = $this->service->create((string) $cooperative->getKey(), [
@@ -129,11 +129,12 @@ final class ProductServiceTest extends TestCase
         });
         $this->service = app(ProductService::class);
 
-        $this->expectException(ValidationException::class);
-        $this->service->update($product, (string) $cooperative->getKey(), [
+        $updated = $this->service->update($product, (string) $cooperative->getKey(), [
             'unit_id' => $mlUnitId,
-            'reference_value' => '1',
         ]);
+
+        $this->assertSame($mlUnitId, (string) $updated->unit_id);
+        $this->assertSame('1.000', $updated->reference_value);
     }
 
     public function test_it_preserves_an_inactive_current_unit_when_updating_a_product(): void
