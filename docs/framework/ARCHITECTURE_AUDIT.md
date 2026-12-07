@@ -348,3 +348,8 @@ Le statut « VALIDÉ » ci-dessus se rapporte à la phase Foundation V1.0 histor
 BaseModel utilise ULID et `guarded = []` : l'assignation massive n'est donc pas automatiquement restreinte par la classe de base. Chaque contrôleur/service doit valider et filtrer explicitement les données avant `create`, `fill` ou `update`. BaseRequest retourne `authorize() = true` par défaut : chaque FormRequest métier doit définir son autorisation réelle ou déléguer explicitement à une Policy/Gate. Ne pas traiter le défaut de BaseRequest comme une autorisation métier.
 
 Le provider DatabaseMacroServiceProvider enregistre BlueprintMacros, qui appelle les sept familles de macros ; les appels individuels sont commentés mais les macros restent enregistrées via BlueprintMacros. L'audit actuel des domaines est dans `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md`.
+
+
+## Rectification Foundation / Providers — 7 décembre 2026
+
+CoreServiceProvider et DomainServiceProvider n'étaient pas enregistrés ; le premier était vide et le second utilisait une auto-découverte incompatible avec l'arborescence réelle. Ils ont été supprimés. Les providers actifs sont déclarés explicitement dans bootstrap/providers.php. Voir `CORE_SHARED_AND_APPLICATION_AUDIT_2026-12-07.md`.
