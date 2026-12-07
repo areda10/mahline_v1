@@ -70,3 +70,28 @@ L'arbre contient des tests Framework pour Catalog, Policy, Repository, Service e
 ## 9. Référence et épuration
 
 Ce rapport devient la référence d'implémentation Catalog. Les règles Products, catégories et visibilité marketplace restent dans les documents propriétaires correspondants ; ne pas recopier les mêmes règles de stock, variantes, catégories ou publication ici. Aucun code, migration ou table n'a été supprimé.
+
+
+## 10. Revue des suppressions, droits et routes — 7 décembre 2026
+
+### Suppression logique et pivot
+
+CatalogService::delete marque le catalogue supprimé logiquement et ne supprime pas les produits. Le pivot catalog_product n'est pas détaché lors de cette suppression logique : il reste en base, ce qui pourrait permettre une restauration future sans reconstruire les associations. En cas de suppression physique, la FK catalog_product_catalog_id_foreign cascadeOnDelete supprime les liens pivot, jamais les produits. Aucun endpoint/service restore ou forceDelete n'a été identifié malgré les méthodes CatalogPolicy::restore et forceDelete ; ces capacités de Policy ne correspondent donc pas à un workflow livré complet.
+
+### PDF
+
+Les deux contrôleurs de téléchargement appellent Gate::authorize('downloadPdf'). La Policy limite ce droit à super_admin_root et super_admin dans leur périmètre et avec catalogs.view. Le PDF contient les produits actifs et leurs variantes actives, avec images principales si lisibles ; il ne télécharge pas les images distantes. WebP est converti en PNG seulement si GD est disponible ; sinon l'image est omise. La réponse utilise application/pdf, attachment et nosniff.
+
+### Audit et autorisations
+
+Les contrôleurs back-office et Root transmettent l'acteur à CatalogService pour create/update/delete/addProduct/removeProduct. Les services gardent toutefois actor nullable et n'appliquent pas eux-mêmes CatalogPolicy ; les routes/controllers doivent donc continuer à effectuer les Gate avant chaque mutation. Le service contrôle l'appartenance du catalogue/produit à la coopérative, mais l'autorisation fonctionnelle est portée par les contrôleurs.
+
+### Limites identifiées
+
+- Catalog n'a pas de champ translations, cast array ou HasLocalizedContent. La migration translations du 4 décembre n'ajoute que products/categories/cooperatives.
+- Les méthodes Policy restore/forceDelete n'ont pas de service/route associé.
+- La suppression logique conserve les pivots ; le workflow de restauration est absent.
+- Les slugs sont générés au service et protégés par un index unique MySQL sur cooperative_id/active_slug ; collisions concurrentes doivent être testées sur MySQL.
+- Le rapport existant disait que le service « détache/supprime » les associations à la suppression du catalogue ; précision : seule la suppression physique SQL cascade supprime les pivots. La suppression logique laisse le pivot intact.
+
+Aucun changement de code Catalog n'a été nécessaire dans cette passe ; ces points sont consignés comme limites et décisions à prendre.
