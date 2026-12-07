@@ -77,7 +77,8 @@ MediaPolicy vérifie le compte autorisé, l'adéquation category/owner, le statu
 - Product : Root, super_admin affecté, cooperative_admin de la coopérative ; user peut lire si products.view mais ne gère pas ;
 - Cooperative : Root, super_admin affecté, cooperative_admin de la coopérative ; user peut lire si cooperatives.view mais ne gère pas ;
 - User : l'utilisateur accède à ses propres médias ; Root/super_admin peuvent consulter certains médias selon users.view et périmètre ;
-- MediaIncident et PrivateMediaAttachmentOwner : accès réservé au Root ou au reporter propriétaire selon le contrat privé.
+- MediaIncident : accès Root uniquement.
+- `PrivateMediaAttachmentOwner` : le contrat et le flux d'upload existent, mais aucun modèle concret du dépôt ne l'implémente actuellement ; `MediaPolicy.view()` n'accorde donc pas de lecture au reporter pour ce contrat. Ne pas présenter l'accès reporter comme livré tant qu'un propriétaire concret, ses règles de visibilité et ses tests ne sont pas ajoutés.
 
 La restauration d'un média supprimé est Root-only. Les documents privés de coopérative conservés après suppression ne sont restaurés que par super_admin_root autorisé, après vérification d'intégrité et dans la période de rétention.
 
@@ -229,3 +230,8 @@ MediaOwnerObserver intervient sur la restauration de Product, Cooperative ou Use
 - `PRODUCT_IMAGES_V1.md` décrit le parcours fonctionnel des images produit ; ne pas y recopier les règles techniques génériques de sécurité Media.
 - `MEDIA_VIDEO_IMPLEMENTATION_STATUS.md` décrit seulement le validateur vidéo isolé ; la feuille de route d'intégration vidéo reste dans le présent rapport.
 - `MEDIA_DOMAIN_BOUNDARY_AUDIT.md` est un instantané d'architecture historique, pas une seconde spécification vivante.
+
+
+## 17. Rectification du contrat de pièces jointes privées — 7 décembre 2026
+
+Le contrôle croisé du dépôt complet confirme qu'aucune classe concrète n'implémente actuellement `PrivateMediaAttachmentOwner`. Le service d'upload est donc un point d'extension non consommé. La politique de lecture actuelle autorise Root uniquement pour ce type d'entité ; le reporter n'obtient pas automatiquement le droit de consulter les pièces jointes. L'ancien libellé « Root ou reporter propriétaire » était trop large et est remplacé par l'état réellement implémenté. Toute future intégration devra ajouter un propriétaire concret, vérifier `privateMediaReporterId()` et `privateMediaCooperativeId()` dans la politique, puis couvrir lecture, upload, clôture et isolation inter-coopératives par tests.
