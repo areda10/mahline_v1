@@ -11,7 +11,7 @@
 </div>
 
 <div class="field">
-    <label for="unit_id">Unité de stock *</label>
+    <label for="unit_id">Unité de contenu / conditionnement *</label>
     <select id="unit_id" name="unit_id" required>
         <option value="">— Sélectionner une unité —</option>
         @foreach($productUnits as $unit)
