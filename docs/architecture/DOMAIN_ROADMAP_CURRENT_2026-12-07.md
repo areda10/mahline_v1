@@ -88,3 +88,8 @@ Ne jamais exécuter de rollback destructif sur la base métier `mahline`. Aucun 
 - Architecture et dépendances : `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`
 
 Chaque domaine garde une seule référence technique d'implémentation. Les spécifications métier, standards et décisions historiques restent distincts lorsqu'ils répondent à des besoins différents.
+
+
+## Addendum Finance — 7 décembre 2026
+
+Les documents émis sont immuables. Le listener actif émet facture, email et notification ; un listener d'émission alternatif n'est pas enregistré et reste candidat à suppression après recherche de références. Les dispatch markers email nécessitent reprise/outbox. Les reçus COD sont HTML seulement, sans PDF. TVA à zéro, pas de comptabilité générale.
