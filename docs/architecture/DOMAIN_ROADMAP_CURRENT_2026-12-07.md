@@ -12,7 +12,7 @@
 |---|---:|---:|---|---|
 | Identity | 123 | 75 | Socle auth, comptes, rôles, sessions, sécurité et customer présent ; audit initial publié | Exécuter tests profil/reset Root ; compléter routes, migrations et QA par rôle |
 | Cooperatives | 18 | 13 | CRUD, statuts, affectations, adresses, publication Root ; révocation des sessions/tokens membres | Recette cycle de vie, Settings CRUD absent, dédoublonner validations des deux contrôleurs sans fusionner leurs périmètres |
-| Localization | 16 | 10 | Country, Address, AddressService, snapshots checkout ; intégrité MySQL par triggers | Validation MySQL et audit i18n complet |
+| Localization | 16 | 10 | Country/Address, quotas, ownership gateway, audit, snapshot checkout ; triggers et index MySQL | QA adresses multi-rôles, concurrence setPrimary/delete/restore, validation MySQL réelle, audit i18n séparé |
 | Catalog | 8 | 10 | Catalogue par coopérative, association produits, PDF | Recette UI et contraintes MySQL |
 | Categories | 6 | 10 | Taxonomie globale/localisée et locale, hiérarchie, pivots | Recette suppression de branche et traductions Root |
 | Products | 16 | 27 | Produits simples/variants, unités, prix, références, checkout | Exécuter tests du verrouillage unit_id ; QA storefront/stock |
@@ -138,3 +138,8 @@ Sales : 15 fichiers PHP et 5 fichiers de tests dédiés. Correctif sécurité : 
 ## Addendum Orders — agrégation de sécurité
 
 Orders contient maintenant 6 fichiers de tests dédiés (dont OrderSafetyHoldServiceTest). L'agrégation parent est centralisée ; l'annulation sécurité d'une sous-commande ne peut plus écraser un état expédié/livré par PARTIALLY_CANCELLED à cause d'un algorithme incomplet. Les tests du correctif sont à exécuter localement.
+
+
+### Addendum Localization — 7 décembre 2026
+
+Le rapport propriétaire Localization est synchronisé avec AddressService et les consommateurs Sales/Orders : 5 adresses actives customer, 1 autres comptes, 1 coopérative ; adresse marocaine MA ; ownership exclusif ; snapshot checkout copié dans la commande ; migrations MySQL à triggers irréversibles. Les tests MySQL et la QA navigateur restent ouverts.
