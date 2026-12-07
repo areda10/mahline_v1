@@ -209,7 +209,7 @@ final class InventoryWorkspaceTest extends TestCase
                 ->where('cooperative_id', (string) $cooperative->getKey())
                 ->where('stockable_id', (string) $product->getKey())
                 ->value('id'),
-            'low_stock_threshold' => '250.000',
+            'low_stock_threshold' => '200.000',
             'updated_by' => (string) $admin->getKey(),
         ]);
 
