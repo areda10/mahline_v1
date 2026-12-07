@@ -146,3 +146,46 @@ L'arbre contient 12 fichiers de tests Media (migrations, modèles, policy, servi
 - Les règles d'accès utilisateur/coopérative restent dans Identity/Cooperatives ; ne pas les recopier intégralement.
 
 Aucune table, migration ou classe Media n'a été supprimée.
+
+
+## 15. Audit des contrôles opérationnels et du cycle de vie — 7 décembre 2026
+
+### Contrôle public/privé
+
+- Le point d'accès public ne sert que product_image, cooperative_logo et cooperative_photo avec visibility=public. Le propriétaire doit exister, ne pas être soft-deleted et respecter le type autorisé.
+- Image produit publique : Product actif + Cooperative active + marketplace_published_at non nul. L'association à un catalogue actif n'est pas une condition.
+- Image/logo/photo coopérative publique : Cooperative active + marketplace_published_at non nul.
+- Si le propriétaire n'est pas publié, seul un utilisateur authentifié autorisé par MediaPolicy peut voir le média ; le cache reste private, no-store.
+- Les documents, images de profil et pièces d'incident passent par showPrivate, Gate MediaPolicy et Cache-Control private, no-store. Les accès autorisés et refusés sont tracés.
+- Les réponses utilisent X-Content-Type-Options nosniff ; les documents peuvent être téléchargés, les images sont inline.
+
+### Commandes planifiées
+
+routes/console.php planifie :
+- media:purge-expired quotidien à 02:00 ;
+- media:cleanup-orphans quotidien à 02:30 ;
+- media:verify-audit quotidien à 03:00 ;
+avec withoutOverlapping. Le code de planification existe ; l'exécution réelle dépend du cron/scheduler Laravel en production et reste à vérifier sur VPS.
+
+### Cycle de vie du propriétaire
+
+MediaOwnerObserver intervient sur la restauration de Product, Cooperative ou User. Il vérifie l'intégrité de la chaîne Audit ; les fichiers absents/corrompus ne sont pas réactivés et un événement d'audit est émis. Le cycle de vie conserve les médias valides et garde les propriétaires dans leur domaine d'origine.
+
+### Sécurité des fichiers
+
+- MediaValidationService vérifie fichier valide, extension autorisée par catégorie, MIME réel, signature, taille et dimensions ; les images sont décodées puis dérivées via GD/WebP.
+- MediaImageProcessor exige GD avec WebP ; l'upload échoue explicitement si ces fonctions manquent.
+- Les chemins sont générés côté serveur et bornés à media/ ; le navigateur ne fournit pas de chemin de stockage.
+- MediaEnumerationGuard détecte une série de 404 par hash IP et identifiant, journalise et notifie Root selon le seuil ; il ne remplace pas un WAF/rate limiter global.
+- MediaRootAccessAuditMiddleware interdit et trace les opérations Root non autorisées.
+- Aucun antivirus ni scanner externe n'est intégré.
+
+### Points ouverts
+
+1. Vérifier que le scheduler Laravel tourne effectivement chaque minute sur VPS et que les tâches Media sont supervisées.
+2. Tester les disques public/private distincts, les sauvegardes, les droits d'accès, les erreurs readStream et la restauration depuis backup.
+3. Vérifier la rétention effective 90 jours et l'absence de purge avant délai ; la configuration doit rester positive.
+4. Confirmer la configuration GD/WebP/EXIF et FFmpeg/FFprobe sur les environnements.
+5. Vérifier que les notifications sécurité Root sont envoyées et que l'intégrité Audit reste valide.
+6. Vidéo reste un validateur isolé ; aucune route upload/stream vidéo n'est livrée.
+
