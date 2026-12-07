@@ -182,3 +182,12 @@ Finance V1 émet une facture par sous-commande confirmée, un reçu COD partiel 
 ## Addendum — cohérence des quantités facture et localisation email
 
 Les lignes de facture affichent maintenant une quantité physique en pièces, et la référence commerciale séparément (ex. 2 pièces, référence 500 ml). L'email facture utilise customer_locale du snapshot et les traductions fr/ar/en. La TVA reste à zéro dans Orders/Finance.
+
+
+## Synchronisation avec le code Finance — 7 décembre 2026
+
+État courant : facture immuable par sous-commande confirmée, séquence annuelle par coopérative, PDF facture, email initial avec PDF et notifications ; reçu COD partiel par sous-commande livrée, reçu final consolidé après résolution de toutes les sous-commandes attendues, allocations immuables et notification. Les reçus COD n'ont pas de PDF/téléchargement dédié.
+
+Orders transmet tax_rate=0 et tax_amount=0 ; Finance ne calcule pas la TVA. Finance n'est pas un logiciel comptable complet : aucun ledger double entrée, rapprochement bancaire/COD, commission, reversement, remboursement, avoir ou paiement en ligne. L'archivage privé via Media et le suivi des rebonds/renvois email restent absents.
+
+Le listener IssueInvoiceForConfirmedSuborder n'est pas enregistré ; EmailIssuedInvoiceToCustomer est le listener actif et couvre l'émission facture/email. La suppression du premier reste conditionnée à une recherche de références sur la branche.
