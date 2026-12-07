@@ -278,22 +278,11 @@ final class ProductController
                 ? $product->variants->map(fn ($variant): string => 'variant|'.$variant->getKey())
                 : collect(['product|'.$product->getKey()]);
 
-            $availableMilli = $stockables->sum(function (string $key) use ($stocks): int {
-                $stock = $stocks->get($key);
-                if ($stock === null || $stock->active_count_session_id !== null) {
-                    return 0;
-                }
+            $availablePieces = $stockables->sum(
+                fn (string $key): int => $stocks->get($key)?->availablePieces() ?? 0,
+            );
 
-                return max(0,
-                    (int) round((float) $stock->quantity_on_hand * 1000)
-                    - (int) round((float) $stock->quantity_reserved_normal * 1000)
-                    - (int) round((float) $stock->quantity_quarantined * 1000)
-                    + (int) round((float) $stock->quantity_quarantine_authorized * 1000)
-                    - (int) round((float) $stock->quantity_reserved_quarantine * 1000)
-                );
-            });
-
-            return [(string) $product->getKey() => rtrim(rtrim(number_format($availableMilli / 1000, 3, '.', ''), '0'), '.')];
+            return [(string) $product->getKey() => (string) $availablePieces];
         })->all();
     }
 
