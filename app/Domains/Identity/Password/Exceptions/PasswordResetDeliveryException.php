@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Identity\\Password\\Exceptions;
+namespace App\Domains\Identity\Password\Exceptions;
 
 use RuntimeException;
 use Throwable;
