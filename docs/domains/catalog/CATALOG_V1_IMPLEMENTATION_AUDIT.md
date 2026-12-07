@@ -95,3 +95,37 @@ Les contrôleurs back-office et Root transmettent l'acteur à CatalogService pou
 - Le rapport existant disait que le service « détache/supprime » les associations à la suppression du catalogue ; précision : seule la suppression physique SQL cascade supprime les pivots. La suppression logique laisse le pivot intact.
 
 Aucun changement de code Catalog n'a été nécessaire dans cette passe ; ces points sont consignés comme limites et décisions à prendre.
+
+
+## 11. Concordance du code et épuration — 7 décembre 2026
+
+### Couverture vérifiée
+
+- 8 fichiers PHP sous app/Domains/Catalog et 10 tests dédiés : 5 Feature (contrôleurs back-office/Root et vues) et 5 Framework (modèle, Policy, Repository, Service, PDF).
+- Les routes back-office sont sous le groupe coopérative `backoffice.catalogs.*` ; les routes Root sont sous `root.backoffice.cooperatives.catalogs.*`. Les deux surfaces ont leurs contrôleurs et vues propres.
+- Le domaine possède Catalog, CatalogRepository, CatalogService, CatalogPdfService, CatalogPolicy et CatalogServiceProvider. Le provider enregistre la Policy.
+- La Policy accepte Root global, super_admin affecté et comptes cooperative_admin/user dans leur propre cooperative_id, sous réserve d'autorisation active et de la permission `catalogs.*`. Les rôles non prévus, dont customer, sont refusés. Le PDF est limité à Root et super_admin dans leur périmètre, avec `catalogs.view`.
+- Le service vérifie que le catalogue et le produit appartiennent à la coopérative attendue. L'ajout exige un catalogue actif et un produit actif ; le retrait vérifie l'appartenance du produit mais permet de le retirer même s'il est inactif.
+- Les opérations create/update/add/remove/delete sont transactionnelles et journalisées lorsque l'acteur est fourni. Le paramètre actor reste nullable ; l'autorisation HTTP doit donc rester obligatoire dans les contrôleurs.
+- Pagination limitée à 1–100 éléments. Slug généré depuis le slug fourni ou le nom, suffixé en cas de collision par coopérative. L'index unique sur `cooperative_id/active_slug` protège les slugs actifs.
+- La suppression logique conserve les lignes pivot ; la suppression physique cascade sur `catalog_product`, sans supprimer Product. Aucune route/service restore ou forceDelete n'est exposée malgré les méthodes correspondantes de Policy.
+- CatalogPdfService exporte les produits actifs et leurs variantes actives, les images principales disponibles depuis le stockage local/applicatif ; accès distant désactivé. WebP est converti si GD existe, sinon l'image est omise. PDF A4, téléchargement attachment et nosniff.
+
+### Traductions et frontière métier
+
+La migration nommée `add_translations_to_catalog_entities` ne touche pas catalogs : elle ajoute `translations` à products, categories et cooperatives. Catalog n'a pas de champ translations/cast/trait ; nom, description et slug de catalogue restent mono-langue au HEAD audité. Ne pas affirmer que les catalogues sont déjà traduits.
+
+### Doublons et nettoyage
+
+- Les deux contrôleurs Catalog (back-office et Root) répètent les validations name/slug/description/is_active et des opérations proches. C'est une duplication de code à évaluer séparément ; ne pas supprimer/fusionner les contrôleurs sans préserver les namespaces de routes, autorisations Root-only, vues et tests.
+- CatalogPolicy::restore/forceDelete n'a pas de parcours associé : conserver les méthodes tant que l'impact de leur retrait sur les appels Gate et contrats n'a pas été recherché ; elles ne représentent pas des fonctionnalités utilisateur livrées.
+- La règle produit actif/inactif appartient à Products ; les règles d'accès coopérative à Cooperatives/Identity ; les médias à Media. Ce rapport ne recopie que les contrôles nécessaires à Catalog.
+- `CATALOG_V1_IMPLEMENTATION_AUDIT.md` est l'unique référence technique. Les règles fonctionnelles sont décrites ici à un niveau bref ; la documentation de Products, Cooperatives, Media et Identity reste propriétaire des détails.
+
+### Contrôles ouverts
+
+1. Exécuter tests Catalog ciblés après le dernier pull et vérifier le PDF avec GD absent/présent.
+2. Tester index unique slug et collisions concurrentes sur MySQL réel.
+3. Recetter les deux surfaces de gestion et tous les liens des vues en navigateur.
+4. Décider explicitement si un workflow restore est requis avant de retirer Policy::restore/forceDelete.
+5. Étudier une extraction commune de validation pour les deux contrôleurs uniquement après tests de non-régression.
