@@ -211,3 +211,16 @@ Cette mise à jour complète les statuts initiaux ci-dessus ; elle ne certifie p
 - **À exécuter après ces derniers changements :** suites Orders et Sales, suite complète `php artisan test`, `vendor/bin/pint --test`, migration sur base vierge, contrôle rollback et QA navigateur multi-rôles.
 
 Les résultats de test ci-dessus sont rapportés par l'utilisateur. L'assistant n'a pas exécuté les commandes dans Laragon.
+
+
+## Validation transversale — 7 décembre 2026
+
+Mise à jour après le dernier retour de l'utilisateur sur son environnement Laragon :
+
+- `php artisan test tests/Feature/Domains/Orders` : vert.
+- `php artisan test tests/Feature/Domains/Sales` : vert.
+- `php artisan test tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDashboardControllerTest.php` : vert.
+- `php artisan test tests/Feature/Domains/Identity/Users/UserProfileControllerTest.php` : vert.
+- Suite complète `php artisan test` : verte selon l'utilisateur.
+
+Ces résultats remplacent les mentions antérieures « à exécuter » pour ces commandes uniquement. Ils ne remplacent pas la validation Pint, la migration sur une base MySQL vierge, le contrôle de rollback ni la recette navigateur. L'assistant n'a pas exécuté ces commandes dans l'environnement Laragon.
