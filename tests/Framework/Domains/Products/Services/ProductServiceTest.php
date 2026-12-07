@@ -108,6 +108,33 @@ final class ProductServiceTest extends TestCase
         $this->assertSame('15.00', $product->variants->first()->price);
     }
 
+    public function test_it_blocks_changing_product_unit_after_stock_initialization_even_when_reference_is_unchanged(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $product = $this->service->create((string) $cooperative->getKey(), [
+            'name' => 'Huile 500 ml',
+            'unit_id' => $this->unitId,
+            'reference_value' => '1',
+            'category_ids' => [],
+        ]);
+        $mlUnitId = (string) ProductUnit::query()->where('code', 'ml')->value('id');
+
+        app()->instance(StockUnitChangeGuard::class, new class implements StockUnitChangeGuard
+        {
+            public function hasStockRecord(string $stockableType, string $stockableId): bool
+            {
+                return $stockableType === 'product';
+            }
+        });
+        $this->service = app(ProductService::class);
+
+        $this->expectException(ValidationException::class);
+        $this->service->update($product, (string) $cooperative->getKey(), [
+            'unit_id' => $mlUnitId,
+            'reference_value' => '1',
+        ]);
+    }
+
     public function test_it_preserves_an_inactive_current_unit_when_updating_a_product(): void
     {
         $cooperative = Cooperative::factory()->create();
