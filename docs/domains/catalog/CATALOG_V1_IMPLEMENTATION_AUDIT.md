@@ -145,3 +145,8 @@ La migration nommée `add_translations_to_catalog_entities` ne touche pas catalo
 ### Épuration de la documentation
 
 Ce rapport reste la référence d'implémentation Catalog. Les règles de rôles sont référencées dans Identity, l'état/publication coopérative dans Cooperatives, la disponibilité des produits dans Products et le cycle des médias dans Media. Ne pas dupliquer ces spécifications ici. Aucun code ni aucune migration supprimés.
+
+
+## Addendum de liaison Products — 7 décembre 2026
+
+Le contrôle transversal du domaine Products confirme que ProductService valide les catalogues actifs de la coopérative puis synchronise directement la relation Eloquent `catalog_product` lors de la création/mise à jour d'un produit. CatalogService possède également addProduct/removeProduct pour les opérations depuis l'écran Catalogue. Le pivot reste la responsabilité de Catalog, mais ces deux surfaces d'écriture n'utilisent pas encore un contrat public commun. Le comportement est fonctionnel et contrôlé par tests de périmètre ; la contractisation de la synchronisation depuis Products est une dette d'architecture identifiée, à traiter en conservant les règles de catalogue actif, propriété coopérative et audit.
