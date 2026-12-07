@@ -244,7 +244,7 @@ La présence d'Enums et du modèle OrderChangeProposal ne signifie pas que les p
 
 ### Tests, migrations et dette documentaire
 
-- 54 fichiers PHP Orders, 6 migrations chargées depuis le provider et 8 tests Feature dédiés (controllers customer/cooperative, checkout, creation, response, delivery status, safety holds et Root override).
+- 56 fichiers PHP Orders, 6 migrations chargées depuis le provider et 8 tests Feature dédiés (controllers customer/cooperative, checkout, creation, response, delivery status, safety holds et Root override).
 - Les migrations de base Order/CooperativeOrder/OrderItem et leurs relations sont sous database/migrations ; les six migrations d'évolution sont sous app/Domains/Orders/Database/Migrations.
 - `ORDERS_V1_LIFECYCLE_AUDIT.md` reste un rapport ciblé sur annulation et flux Sales→Finance ; ce document est la référence technique globale Orders. Ne pas dupliquer les détails du lifecycle ici.
 - Le code de commande, les contrôleurs et les vues ne fournissent pas de CRUD pour OrderChangeProposal ; garder ce workflow dans la roadmap V2.
@@ -273,3 +273,8 @@ La présence d'Enums et du modèle OrderChangeProposal ne signifie pas que les p
 - Les six migrations évolutives sont chargées depuis app/Domains/Orders/Database/Migrations ; les migrations de base Order/CooperativeOrder/OrderItem restent sous database/migrations.
 
 Le présent audit reste la référence technique Orders. ORDERS_V1_LIFECYCLE_AUDIT.md conserve les détails historiques de l'annulation et des ajustements de totaux ; les statuts, liaisons et workflow complet ne doivent pas être dupliqués dans ce document ciblé.
+
+
+## Rectification du comptage — snapshot courant 7 décembre 2026
+
+L'arbre Git récursif courant contient 56 fichiers PHP sous app/Domains/Orders (et non 54 comme indiqué dans le snapshot précédent), 6 migrations de domaine et 8 fichiers de tests Feature. Les deux fichiers supplémentaires sont OrderAvailabilityController et OrderAvailabilityQueryService ; ils servent le contrôle de disponibilité et ne changent pas la propriété du cycle de vie commercial.
