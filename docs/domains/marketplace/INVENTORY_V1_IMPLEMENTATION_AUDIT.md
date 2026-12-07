@@ -186,3 +186,16 @@ Le refactoring des services d'écriture internes (remplacer leurs conversions mi
 ## Addendum — évolution du contrat Products/Inventory — 7 décembre 2026
 
 Le contrat partagé `StockUnitChangeGuard` expose `hasStockRecord()` ; il n'interdit pas en lui-même le changement d'unité. Products l'utilise désormais pour maintenir l'immutabilité de `reference_value` après stock. Le changement de `unit_id` est autorisé pour produit simple et variante, sans convertir les soldes : Inventory reste en pièces canoniques `u`. L'initialisation accepte encore `u` ou l'ancienne unité commerciale correspondante pour compatibilité d'appel, mais écrit toujours `unit_code = u`.
+
+
+## Addendum — contrôle de divulgation des quantités et pièces jointes privées — 7 décembre 2026
+
+### Quantités visibles par le rôle user
+
+La revue des routes JSON `backoffice.inventory.stocks.index.all` et `backoffice.inventory.stocks.show` a révélé que le service de lecture renvoyait les quantités disponibles et les seuils à tous les rôles autorisés, alors que la décision métier limite le rôle `user` au statut de disponibilité. Le workspace HTML masquait déjà la quantité dans certains parcours, mais l'API restait plus permissive.
+
+Correctif : `InventoryStockQueryService` conserve les mêmes calculs de statut et le même périmètre coopératif, mais retourne des chaînes vides pour `available_quantity`, `available_pieces` et `low_stock_threshold` lorsque l'acteur est `user`. La colonne Quantité est également masquée dans le workspace de ce rôle. Les rôles Root, super_admin et cooperative_admin conservent les données de gestion. Un test Feature couvre les endpoints JSON index/show et l'absence de quantité dans le workspace user.
+
+### Pièces jointes des signalements de sécurité
+
+`InventorySecurityReport` implémente concrètement `PrivateMediaAttachmentOwner`. Le reporter peut uploader une pièce jointe `incident_attachment` pendant l'état technique draft ; le service passe le rapport à open dans la même transaction. La politique Media autorise actuellement la lecture de ces pièces uniquement au Root. Le reporter peut consulter son signalement, mais pas télécharger ses pièces jointes ; les managers de la coopérative consultent les métadonnées du rapport, sans accès aux fichiers. Cette restriction est confirmée par un test MediaPolicy dédié et doit être traitée comme une décision de confidentialité, pas comme un accès reporter livré.
