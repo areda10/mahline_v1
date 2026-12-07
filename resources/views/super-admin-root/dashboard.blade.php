@@ -6,8 +6,7 @@
     <div class="page-header">
         <div><h1>Tableau de bord</h1><p class="muted">Vue globale de la plateforme MAHLINE</p></div>
         <div class="actions">
-            <a class="button" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}">Choisir un super administrateur à affecter</a>
-            <a class="button button-secondary" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}">Gérer les super administrateurs</a>
+            <a class="button" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}">Gérer les super administrateurs et leurs affectations</a>
         </div>
     </div>
     <section class="dashboard-grid root-overview-grid" aria-label="Indicateurs globaux">
