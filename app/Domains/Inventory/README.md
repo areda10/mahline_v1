@@ -82,3 +82,8 @@ La migration de normalisation est exécutée sur la base locale : les tables de 
 ## Rectification — valeurs de référence — 7 décembre 2026
 
 Toutes les valeurs de référence sont des entiers strictement positifs pour kg, g, l, ml et u. Les décimales sont rejetées pour g et ml également. Le service Products ProductReferenceValue::normalize() applique une validation entière stricte. Les colonnes DECIMAL historiques ne changent pas la règle métier. Le stock, lui, reste compté en pièces entières avec unité canonique u.
+
+
+## Référence d'implémentation consolidée — 7 décembre 2026
+
+Voir docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md pour la cartographie des services, contrats, providers, migrations, transactions, liaisons Orders/Sales/Delivery/Products/Identity/Media, tests et contrôles restants. Le présent README conserve les règles essentielles et les instructions du domaine ; éviter de recopier la cartographie complète ici.
