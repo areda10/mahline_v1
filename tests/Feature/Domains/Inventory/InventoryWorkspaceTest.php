@@ -120,7 +120,7 @@ final class InventoryWorkspaceTest extends TestCase
         ]);
         InventoryStockThreshold::query()->create([
             'stock_id' => (string) $stock->getKey(),
-            'low_stock_threshold' => '250.000',
+            'low_stock_threshold' => '200.000',
             'updated_by' => (string) $user->getKey(),
         ]);
 
@@ -141,6 +141,42 @@ final class InventoryWorkspaceTest extends TestCase
             ->assertOk()
             ->assertSee('<th>Quantité disponible</th>', false)
             ->assertSee('200 pièces');
+    }
+
+
+    public function test_zero_available_stock_displays_out_of_stock_and_zero_pieces(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->createCooperativeAdminFor($cooperative);
+        $this->actingAs($admin);
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 1, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'name' => 'Produit épuisé',
+            'unit_id' => $unit->getKey(),
+        ]);
+        $stock = InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) $product->getKey(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '0.000',
+        ]);
+
+        $this->getJson(route('backoffice.inventory.stocks.show', ['stockId' => $stock->getKey()]))
+            ->assertOk()
+            ->assertJsonPath('data.status', 'Rupture de stock')
+            ->assertJsonPath('data.available_quantity', '0')
+            ->assertJsonPath('data.available_pieces', '0');
+
+        $this->get(route('backoffice.inventory.index'))
+            ->assertOk()
+            ->assertSee('Rupture de stock')
+            ->assertSee('0 pièces');
     }
 
     public function test_inventory_workspace_shows_status_and_available_quantities(): void
