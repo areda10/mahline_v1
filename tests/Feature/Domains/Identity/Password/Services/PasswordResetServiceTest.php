@@ -26,16 +26,21 @@ final class PasswordResetServiceTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        $role = Role::query()->firstOrCreate(
+        $role = Role::query()->updateOrCreate(
             ['slug' => 'user'],
             ['name' => 'User', 'is_active' => true],
         );
         $user->roles()->syncWithoutDetaching([$role->getKey()]);
 
-        Notification::shouldReceive('route')
-            ->once()
-            ->with('mail', $user->email)
-            ->andThrow(new RuntimeException('Mail transport unavailable'));
+        Notification::extend('mail', function () {
+            return new class
+            {
+                public function send(object $notifiable, object $notification): void
+                {
+                    throw new RuntimeException('Mail transport unavailable');
+                }
+            };
+        });
 
         try {
             app(PasswordResetService::class)
@@ -68,16 +73,21 @@ final class PasswordResetServiceTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        $role = Role::query()->firstOrCreate(
+        $role = Role::query()->updateOrCreate(
             ['slug' => 'customer'],
             ['name' => 'Customer', 'is_active' => true],
         );
         $user->roles()->syncWithoutDetaching([$role->getKey()]);
 
-        Notification::shouldReceive('route')
-            ->once()
-            ->with('mail', $user->email)
-            ->andThrow(new RuntimeException('Mail transport unavailable'));
+        Notification::extend('mail', function () {
+            return new class
+            {
+                public function send(object $notifiable, object $notification): void
+                {
+                    throw new RuntimeException('Mail transport unavailable');
+                }
+            };
+        });
 
         $response = $this->postJson('/fr/customer/password/forgot', [
             'email' => $user->email,
