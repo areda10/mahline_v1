@@ -54,7 +54,9 @@
                             <th>Produit / variante</th>
                             <th>Unité</th>
                             <th>Disponibilité</th>
-                            <th>Quantité</th>
+                            @unless(auth()->user()?->hasRole('user'))
+                                <th>Quantité</th>
+                            @endunless
                             @if($canManageStock)
                                 <th>Opération</th>
                             @endif
@@ -80,13 +82,15 @@
                                         {{ $stock['status'] }}
                                     </span>
                                 </td>
-                                <td class="inventory-quantity">
-                                    @if($stock['available_pieces'] !== '')
-                                        {{ mahline_quantity($stock['available_pieces'], 'u') }} pièces
-                                    @else
-                                        {{ mahline_quantity($stock['available_quantity'], $stock['unit_code']) }} {{ $stock['unit_code'] }}
-                                    @endif
-                                </td>
+                                @unless(auth()->user()?->hasRole('user'))
+                                    <td class="inventory-quantity">
+                                        @if($stock['available_pieces'] !== '')
+                                            {{ mahline_quantity($stock['available_pieces'], 'u') }} pièces
+                                        @else
+                                            {{ mahline_quantity($stock['available_quantity'], $stock['unit_code']) }} {{ $stock['unit_code'] }}
+                                        @endif
+                                    </td>
+                                @endunless
                                 @if($canManageStock || $canManageThreshold)
                                     <td>
                                         @if($canManageStock)
