@@ -153,3 +153,10 @@ Le filtrage Audit des secrets s'applique récursivement aux clés sensibles des 
 La revue des clés imbriquées a relevé que les clés composées telles que api_token_hash étaient filtrées par le suffixe _token_hash, mais que la clé nue token_hash n'était pas couverte. AuditService inclut maintenant explicitement token_hash dans SENSITIVE_KEYS. Le test AuditServiceTest ajoute cette clé au scénario de sanitation récursive et vérifie qu'elle n'est pas persistée.
 
 La sanitation reste une défense en profondeur : les domaines ne doivent jamais transmettre les valeurs de secrets ou les hashes de credentials dans leurs DTO Audit.
+
+
+## Addendum — simplification de l'API Root-only — 7 décembre 2026
+
+La lecture de l'API Audit est strictement réservée à super_admin_root avec la permission audit.view et une capacité Sanctum audit.view. Les branches de filtrage par super_admin et cooperative_admin du contrôleur étaient inaccessibles puisque AuditEventPolicy::viewAny les refusait déjà. Elles ont été supprimées ; la policy view reflète désormais directement la même frontière Root-only.
+
+Le test Feature AuditEventControllerTest vérifie l'accès Root avec permission + capacité Sanctum et le refus d'un cooperative_admin même s'il possède la permission et la capacité du token. L'autorisation reste donc appliquée côté Policy en plus du middleware Sanctum.
