@@ -299,12 +299,6 @@ final class ProductService implements CheckoutCatalog
                         (string) $product->getKey(),
                     );
 
-                    if ($unitId !== $before['unit_id'] && $hasStockRecord) {
-                        throw ValidationException::withMessages([
-                            'unit_id' => ['L’unité ne peut plus être modifiée après l’initialisation du stock.'],
-                        ]);
-                    }
-
                     if ($product->reference_value !== null
                         && $newReferenceValue !== (string) $product->reference_value
                         && $hasStockRecord) {
