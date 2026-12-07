@@ -103,3 +103,8 @@ Les documents émis sont immuables. Le listener actif émet facture, email et no
 ## Addendum Notifications / Dashboard / Statistics — 7 décembre 2026
 
 Notifications est un centre transversal sans provider ni dispatcher universel. Dashboard n'a que deux contrôleurs et une suite de tests Feature ; les espaces Root/Customer/carrier sont propriétaires dans leurs domaines. Statistics reste non implémenté (aucun PHP/test/read model).
+
+
+## Addendum Identity — 7 décembre 2026
+
+123 fichiers PHP et 75 tests dédiés. Auth/session/device/token/customer/user management sont implémentés selon les règles de l'audit Identity. L'écart middleware des routes users (cooperative_admin admis par middleware mais refusé par Policy/service) reste à corriger. Deux contrôleurs UserManagement sont conservés pour les surfaces Root et super_admin ; validation commune candidate à factorisation.
