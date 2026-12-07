@@ -899,8 +899,10 @@ final class UserManagementControllerTest extends TestCase
         return $actor;
     }
 
-    public function test_root_can_activate_customer_verify_email_and_force_temporary_password_change(): void
+    public function test_root_can_activate_customer_verify_email_and_send_secure_password_reset_link(): void
     {
+        Notification::fake();
+
         $root = $this->actor('super_admin_root', ['users.view', 'users.activate']);
         $customerRole = $this->ensureRole('customer');
         $target = User::factory()->create([
@@ -922,6 +924,7 @@ final class UserManagementControllerTest extends TestCase
             'expires_at' => now()->addHour(),
             'created_at' => now(),
         ]);
+        $originalPasswordHash = (string) $target->password;
 
         $this->actingAs($root)
             ->get(route('root.backoffice.users.index'))
@@ -939,33 +942,25 @@ final class UserManagementControllerTest extends TestCase
         $this->assertSame(UserStatus::Active, $activated->status);
         $this->assertNotNull($activated->email_verified_at);
         $this->assertTrue($activated->must_change_password);
+        $this->assertNotSame($originalPasswordHash, $activated->password);
         $this->assertDatabaseHas('user_password_histories', ['user_id' => $target->getKey()]);
-        $this->assertTrue(Hash::check(
-            PasswordPolicy::INITIAL_TEMPORARY_PASSWORD,
-            $activated->password,
-        ));
+        $this->assertDatabaseHas('password_reset_tokens', [
+            'user_id' => $target->getKey(),
+            'used_at' => null,
+        ]);
+        Notification::assertSentOnDemand(PasswordResetLinkNotification::class);
+
         $this->assertNotNull($session->fresh()->revoked_at);
         $this->assertSame('root_activation_reset_temporary_password', $session->fresh()->revocation_reason);
         $this->assertNotNull($token->fresh()->revoked_at);
         $this->assertNotNull($invitation->fresh()->revoked_at);
+        $this->assertNotNull($customerVerification->fresh()->revoked_at);
 
         $this->assertDatabaseHas('audit_events', [
             'event_key' => 'identity.user.activated_and_email_verified_by_root',
             'actor_id' => $root->getKey(),
             'subject_id' => $target->getKey(),
         ]);
-
-        $newPassword = 'NouveauMotDePasse#2026';
-
-        $this->actingAs($activated)
-            ->put(route('customer.password.force-change.update'), [
-                'password' => $newPassword,
-                'password_confirmation' => $newPassword,
-            ])
-            ->assertRedirect(route('customer.dashboard'));
-
-        $this->assertFalse($target->fresh()->must_change_password);
-        $this->assertTrue(Hash::check($newPassword, (string) $target->fresh()->password));
     }
 
     public function test_root_can_deactivate_every_supported_account_role_without_cooperative_scope(): void
