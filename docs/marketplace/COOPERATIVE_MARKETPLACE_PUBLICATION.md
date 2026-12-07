@@ -82,3 +82,10 @@ Puis vérifier manuellement avec un compte `super_admin_root` : publication d'un
 ## Addendum — statut de validation — 7 décembre 2026
 
 La suite complète `php artisan test` est rapportée verte par l'utilisateur. Cela ne certifie pas à lui seul la recette du cycle de publication complet : coopérative active, catalogue actif, produits publiés, visibilité des médias et disponibilité publique. Vérifier les transitions, l'isolation par coopérative et les états inactifs/suspendus dans le navigateur avant la release.
+
+
+## Addendum — responsabilité et cycle de vie Cooperative — 7 décembre 2026
+
+La spécification de publication doit être lue avec la cartographie complète du domaine dans docs/domains/cooperatives/COOPERATIVES_V1_IMPLEMENTATION_AUDIT.md. Le code propriétaire du cycle de vie est CooperativeService ; CooperativeMarketplacePublicationService ne fait que gérer l'approbation Root explicite. La transition d'une coopérative vers un statut autre que active retire automatiquement l'approbation, révoque les sessions/tokens des membres concernés et audite les opérations. La restauration d'une coopérative supprimée ne restaure ni les sessions/tokens ni la publication marketplace.
+
+La règle est donc : statut active ET approbation Root explicite sont deux conditions séparées. La réactivation seule ne republie jamais la coopérative. Les contrôles d'accès aux pages publiques, fiches produit, panier et checkout doivent rester vérifiés dans les domaines propriétaires ; cette spécification ne remplace pas leurs contrats/services.
