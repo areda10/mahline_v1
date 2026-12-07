@@ -148,3 +148,36 @@ L'audit a trouvé une contradiction entre les tests ProductInventoryUnitGuardTes
 Correctif publié sur feature/Marketplace : suppression du blocage unit_id dans ProductService et ProductVariantService. Le contrôle de StockUnitChangeGuard reste actif pour empêcher la modification de reference_value après initialisation du stock. Les tests ont été alignés sur unit_code = u pour respecter le ledger Inventory canonique. Aucun calcul de conversion n'est effectué.
 
 État des tests : les tests ciblés existent mais doivent être exécutés localement après pull ; aucun résultat d'exécution n'est revendiqué pour ces commits.
+
+
+## Addendum de revue des services et du storefront — 7 décembre 2026
+
+### Structure réelle des produits
+
+- 16 fichiers PHP dans app/Domains/Products et 27 fichiers de tests dédiés (12 Feature, 14 Framework, 1 Unit).
+- Un produit est créé soit `simple`, soit `variant`. Le type est définitif. Un produit simple porte prix, unité commerciale et valeur de référence ; un parent de type variant ne porte ni prix ni unité ni référence. Chaque variante porte son propre prix, unité et valeur de référence.
+- Un produit variant doit être créé avec au moins une variante. La conversion ultérieure d'un produit simple en produit variant n'est pas un simple changement de type : si le produit simple porte un stock, le transfert doit être traité par Inventory avant toute création de variantes.
+- Les unités V1 sont kg, g, l (affiché L), ml et u. ProductReferenceValue valide strictement un entier positif (1 à 9 chiffres) pour les cinq unités ; le cast DECIMAL(12,3) ne change pas cette règle.
+- Le changement de unit_id est permis sans convertir le stock en pièces, les réservations ou les mouvements. La valeur de référence est protégée après initialisation du stock par StockUnitChangeGuard. Pour un produit variant, l'unité se trouve sur la variante, jamais sur le parent.
+- Les variantes actives d'un même produit ont des libellés normalisés uniques. L'index unique sur active_normalized_label protège les écritures concurrentes. Les variantes inactives ou supprimées logiquement ne réservent pas le libellé.
+
+### Lifecycle, autorisations et publication
+
+- ProductPolicy autorise Root, super_admin affecté et cooperative_admin dans son périmètre pour les opérations autorisées. Le rôle user peut consulter les produits de sa coopérative mais ne peut pas les modifier ; customer n'accède pas au back-office produits.
+- La réactivation d'un produit exige au moins une catégorie active globale ou de sa coopérative. La restauration d'un produit supprimé ne restaure pas automatiquement ses variantes ; elle laisse le produit inactif si aucune catégorie active n'est associée.
+- Le storefront ne montre que les produits actifs d'une coopérative active et approuvée Root (`marketplace_published_at` non nul), avec unité et prix valides, et soit un produit simple sans variantes, soit au moins une variante active vendable. Les catégories affichées doivent être actives.
+- Le service ProductService est aussi le port CheckoutCatalog. Il résout les produits/variantes y compris supprimés/inactifs pour que Sales puisse invalider proprement un ancien panier ; cette lecture historique n'est pas une autorisation de vendre le produit.
+- Les relations Catalog, Categories, Media et Inventory sont utilisées en lecture/association ; Product reste propriétaire du produit et de ses variantes.
+
+### Données et migrations
+
+- Les tables produits/variantes ont ULID, soft delete, colonnes audit et slug actif unique par coopérative ; product_variants possède active_normalized_label unique par produit.
+- ProductUnit est un référentiel de cinq unités, attaché au produit simple ou à chaque variante.
+- La migration 2026_11_25_000001 déplace les anciens prix/unités parents vers les variantes avant de remettre price/unit_id du parent à NULL. Son down() ne restaure volontairement pas les anciennes données : les prix et unités variantes peuvent désormais différer.
+- La migration 2026_12_05_000001 ajoute reference_value en DECIMAL(12,3) ; ProductReferenceValue impose les entiers et normalise la représentation en .000.
+
+### Nettoyage et contrôles ouverts
+
+Le présent audit est la référence unique de l'implémentation Products. PRODUCT_REFERENCE_VALUES_V1.md conserve la règle entière et le modèle de stock en pièces ; PRODUCT_IMAGES_V1.md conserve uniquement la galerie et la visibilité des médias. Les détails Inventory, Catalog, Categories, Sales et Orders ne sont pas recopiés ici.
+
+Points restant à valider : tests Products après les derniers correctifs, tests MySQL des index calculés et unicités concurrentes, transfert Inventory lors de conversion simple→variantes, QA des vues Root/back-office/storefront et cohérence complète des snapshots checkout.
