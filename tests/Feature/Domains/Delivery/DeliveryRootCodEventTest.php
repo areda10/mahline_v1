@@ -74,7 +74,7 @@ final class DeliveryRootCodEventTest extends TestCase
             'cod_expected_amount' => '60.00',
         ]);
 
-        $inventory = \\Mockery::mock(InventoryReservationManager::class);
+        $inventory = \Mockery::mock(InventoryReservationManager::class);
         $inventory->shouldReceive('consumeForSuborder')
             ->once()
             ->with(
@@ -89,7 +89,7 @@ final class DeliveryRootCodEventTest extends TestCase
                 null,
             ));
 
-        $statusUpdater = \\Mockery::mock(OrderDeliveryStatusUpdater::class);
+        $statusUpdater = \Mockery::mock(OrderDeliveryStatusUpdater::class);
         $statusUpdater->shouldReceive('markDeliveredByRoot')
             ->once()
             ->with((string) $suborder->getKey(), $root, 'Confirmation transporteur vérifiée.');
