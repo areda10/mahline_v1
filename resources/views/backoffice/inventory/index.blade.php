@@ -36,7 +36,7 @@
         <div class="page-header">
             <div>
                 <h2>État des stocks</h2>
-                <p class="muted">Seuls les états « En stock » et « Rupture de stock » sont affichés. La quantité affichée correspond au stock disponible après réservations et quarantaine.</p>
+                <p class="muted">Les états « En stock », « Stock faible » et « Rupture de stock » sont calculés sur la disponibilité réelle. La quantité affichée correspond au stock disponible après réservations et quarantaine.</p>
             </div>
         </div>
 
@@ -54,9 +54,7 @@
                             <th>Produit / variante</th>
                             <th>Unité</th>
                             <th>Disponibilité</th>
-                            @unless(auth()->user()?->hasRole('user'))
-                                <th>Quantité</th>
-                            @endunless
+                            <th>Quantité disponible</th>
                             @if($canManageStock)
                                 <th>Opération</th>
                             @endif
@@ -82,15 +80,9 @@
                                         {{ $stock['status'] }}
                                     </span>
                                 </td>
-                                @unless(auth()->user()?->hasRole('user'))
-                                    <td class="inventory-quantity">
-                                        @if($stock['available_pieces'] !== '')
-                                            {{ mahline_quantity($stock['available_pieces'], 'u') }} pièces
-                                        @else
-                                            {{ mahline_quantity($stock['available_quantity'], $stock['unit_code']) }} {{ $stock['unit_code'] }}
-                                        @endif
-                                    </td>
-                                @endunless
+                                <td class="inventory-quantity">
+                                    {{ mahline_quantity($stock['available_pieces'], 'u') }} pièces
+                                </td>
                                 @if($canManageStock || $canManageThreshold)
                                     <td>
                                         @if($canManageStock)
