@@ -935,3 +935,8 @@ Aucun compte, session, token ou historique supprimé. Les contrôles MySQL, rét
 ### Rectification des comptages de domaines — snapshot courant 7 décembre 2026
 
 Le dernier arbre Git contient 1 677 entrées et 170 fichiers Markdown. Les nombres à utiliser dans l'index courant sont : Inventory 78 PHP / 15 tests (le précédent tracker indiquait 14) ; Orders 56 PHP / 8 tests (le précédent audit indiquait 54). Les deux fichiers Orders supplémentaires sont OrderAvailabilityController et OrderAvailabilityQueryService. Les valeurs plus anciennes restent conservées dans les lots datés comme photographies successives, mais ne sont plus les comptes courants.
+
+
+### Nettoyage code Finance — 7 décembre 2026
+
+`IssueInvoiceForConfirmedSuborder.php` supprimé : listener non enregistré, non référencé dans FinanceServiceProvider/tests/bootstrap. `EmailIssuedInvoiceToCustomer` est le listener actif et assure déjà l'émission de facture et les dispatches. Le compte Finance passe de 22 à 21 fichiers PHP. Aucun document métier, facture ou enregistrement SQL supprimé.
