@@ -186,9 +186,20 @@ final class ProductVariantService
                     $attributes['reference_value'] ?? null,
                     $unitCode,
                 );
+                $hasStockRecord = $this->stockUnitGuard->hasStockRecord(
+                    'variant',
+                    (string) $variant->getKey(),
+                );
+
+                if ($unitId !== $before['unit_id'] && $hasStockRecord) {
+                    throw ValidationException::withMessages([
+                        'unit_id' => ['L’unité ne peut plus être modifiée après l’initialisation du stock de cette variante.'],
+                    ]);
+                }
+
                 if ($variant->reference_value !== null
                     && $newReferenceValue !== (string) $variant->reference_value
-                    && $this->stockUnitGuard->hasStockRecord('variant', (string) $variant->getKey())) {
+                    && $hasStockRecord) {
                     throw ValidationException::withMessages([
                         'reference_value' => ['La valeur de référence ne peut plus être modifiée après l’initialisation du stock de cette variante.'],
                     ]);
