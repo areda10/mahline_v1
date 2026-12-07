@@ -210,3 +210,8 @@ Categories possède les catégories globales et locales, la hiérarchie, transla
 ## Addendum Products — règle d'unité révisée — 7 décembre 2026
 
 Products autorise maintenant le changement de l'unité commerciale de contenu après initialisation du stock sans conversion de la quantité physique ; Inventory garde son ledger en pièces (u). Le garde-fou partagé protège la valeur de référence contre une modification après stock. Les services Products ont été corrigés et ProductInventoryUnitGuardTest a été aligné sur le code canonique u.
+
+
+## Addendum de liaison — Media — 7 décembre 2026
+
+Media stocke les fichiers polymorphiques des propriétaires Product, Cooperative, User et MediaIncident sans posséder ces entités. Products/Cooperatives/Identity gèrent l'autorisation et le cycle de vie des propriétaires ; Media fournit les URLs de streaming, le traitement d'image, les pièces jointes privées, les incidents et la purge. Les images publiques respectent statut actif et approbation marketplace, sans dépendance à un catalogue actif. AuditWriter protège les accès sensibles, la restauration et la purge. Les incidents sont Root-only ; le champ assignee existe mais aucun workflow d'affectation n'est exposé. La vidéo est limitée à un validateur isolé.
