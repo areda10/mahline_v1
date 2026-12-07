@@ -581,3 +581,11 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Customer cancellation refactoré vers les deux services communs.
 - Deux tests Feature ajoutés : RootOrderStatusOverrideServiceTest et extension OrderSafetyHoldServiceTest.
 - Orders compte 7 fichiers de tests dédiés ; tests locaux non exécutés.
+
+
+### Lot 8 — Catalog — 7 décembre 2026
+
+- Relecture des 8 fichiers PHP du domaine, des 10 tests dédiés, des deux contrôleurs Root/back-office, des routes, vues, migrations, Policy, Repository, Service, PDF et provider.
+- Audit synchronisé : permissions par rôle/périmètre, règles d'ajout/retrait, slug unique actif, suppression logique et pivot, PDF et limitations GD, traduction absente sur catalogs.
+- Doublons repérés entre contrôleurs Root et back-office ; aucun code supprimé car les surfaces ont des routes, vues et autorisations distinctes. La factorisation est un chantier code séparé.
+- Pas de suppression de documents historiques ni de migrations.
