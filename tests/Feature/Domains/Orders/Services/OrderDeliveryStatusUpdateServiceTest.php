@@ -15,6 +15,7 @@ use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderSafetyHold;
 use App\Domains\Orders\Services\OrderDeliveryStatusUpdateService;
+use App\Domains\Orders\Services\ReadyForShipmentSuborderQueryService;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -73,6 +74,11 @@ final class OrderDeliveryStatusUpdateServiceTest extends TestCase
             'status' => 'active',
             'raised_at' => now(),
         ]);
+
+        $eligibleSuborders = collect(app(ReadyForShipmentSuborderQueryService::class)->forDeliveryReconciliation());
+        self::assertFalse($eligibleSuborders->contains(
+            static fn (array $suborderData): bool => $suborderData['cooperative_order_id'] === (string) $suborder->getKey(),
+        ));
 
         try {
             app(OrderDeliveryStatusUpdateService::class)->markShipped(
