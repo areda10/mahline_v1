@@ -167,3 +167,8 @@ La présence des factures et reçus COD ne signifie donc pas que le domaine Fina
 Le socle implémenté et décrit comprend les factures par sous-commande, le rendu/téléchargement PDF, la mise en file de l'email initial et les reçus COD partiels/final. Le contrôle du montant COD exact est partagé avec Delivery. Cela ne constitue pas une comptabilité générale complète ni un système de rapprochement et reversement industrialisé.
 
 Restent à développer ou certifier selon le périmètre : contrats de commission versionnés, rapprochement des sommes collectées/transférées, reversements aux coopératives, remboursements et écritures compensatoires, ledger comptable, archivage documentaire Media, suivi SMTP/rebonds/renvois et conformité fiscale. La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre ; ce résultat ne prouve pas que les fonctionnalités absentes de ce périmètre sont implémentées.
+
+
+## Addendum — périmètre V1 et immutabilité — 7 décembre 2026
+
+Finance V1 couvre les factures émises après confirmation coopérative et réservation Inventory, les PDF, notifications/email et reçus COD partiels/finals après livraison. Les factures/lignes et reçus/allocations sont immuables. Il n'existe pas de comptabilité générale, journal double entrée, paiement en ligne, reversement coopérative, remboursement ou avoir complet dans les services audités. Voir docs/domains/marketplace/FINANCE_V1_IMPLEMENTATION_AUDIT.md.
