@@ -63,4 +63,5 @@ return [
     'unit_price' => 'Prix unitaire',
     'total' => 'Total',
     'no_invoice_items' => 'Aucun article n’est enregistré sur cette facture.',
+    'pieces' => 'pièces',
 ];
