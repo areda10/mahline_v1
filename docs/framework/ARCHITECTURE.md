@@ -322,3 +322,10 @@ Le présent document reste le standard de principes ; l'état de conformité cou
 L'arbre Git de `feature/Marketplace` confirme les racines `app/Core`, `app/Shared`, `app/Domains`, ainsi que `app/Http`, `app/Providers`, `app/Mail` et `app/Support`. Les domaines présents sous `app/Domains` sont : Audit, Catalog, Categories, Cooperatives, Dashboard, Delivery, Finance, Identity, Inventory, Localization, Media, Notifications, Orders, Products, Sales et Statistics. Cette liste décrit les répertoires observés, pas un niveau uniforme de complétude ou d'enregistrement.
 
 Le projet utilise donc une architecture modulaire hybride, et non une structure purement théorique où chaque domaine aurait exactement les mêmes dossiers/couches. Les frontières doivent être vérifiées sur les modèles, migrations, contrats, événements, providers et appels réels. Le présent document décrit les principes ; `DOMAIN_DEPENDENCY_AUDIT.md` reste le rapport de cartographie et doit être révisé sur le HEAD après les audits de domaines.
+
+
+## Synchronisation avec le dépôt — 7 décembre 2026
+
+L'arborescence réellement utilisée est `app/Core`, `app/Shared` et `app/Domains`, mais l'application est un monolithe modulaire hybride : les migrations de plusieurs domaines (Inventory, Orders, Sales, Delivery, Finance) sont chargées depuis `app/Domains/<Domain>/Database`, tandis que les migrations Identity, Cooperatives, Localization, Catalog, Categories, Products et Media sont majoritairement dans `database/migrations`. Ne pas déplacer des migrations déjà exécutées pour uniformiser artificiellement l'arborescence.
+
+La liste des domaines observés comprend Audit, Catalog, Categories, Cooperatives, Dashboard, Delivery, Finance, Identity, Inventory, Localization, Media, Notifications, Orders, Products, Sales et Statistics. Leur niveau de code et de provider n'est pas uniforme. Voir `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md` et `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md` pour l'état courant.
