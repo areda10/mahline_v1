@@ -8,6 +8,7 @@ use App\Domains\Finance\Models\Invoice;
 use App\Domains\Finance\Services\InvoicePdfService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Queue\SerializesModels;
 
 final class InvoiceIssuedMail extends Mailable
@@ -26,7 +27,7 @@ final class InvoiceIssuedMail extends Mailable
             : 'fr';
         $this->locale($locale);
 
-        return $this->subject(__('finance.invoice_email_subject', ['number' => $this->invoice->number]))
+        return $this->subject(Lang::get('finance.invoice_email_subject', ['number' => $this->invoice->number], $locale))
             ->view('finance.emails.invoice-issued')
             ->with(['invoice' => $this->invoice])
             ->attachData(
