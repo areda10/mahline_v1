@@ -248,3 +248,28 @@ La présence d'Enums et du modèle OrderChangeProposal ne signifie pas que les p
 - Les migrations de base Order/CooperativeOrder/OrderItem et leurs relations sont sous database/migrations ; les six migrations d'évolution sont sous app/Domains/Orders/Database/Migrations.
 - `ORDERS_V1_LIFECYCLE_AUDIT.md` reste un rapport ciblé sur annulation et flux Sales→Finance ; ce document est la référence technique globale Orders. Ne pas dupliquer les détails du lifecycle ici.
 - Le code de commande, les contrôleurs et les vues ne fournissent pas de CRUD pour OrderChangeProposal ; garder ce workflow dans la roadmap V2.
+
+
+## Addendum de vérification transactionnelle et événementielle — 7 décembre 2026
+
+### Création et idempotence
+
+- OrderCheckoutService implémente OrderCheckoutCreator et délègue à OrderCreationService.
+- OrderCreationService recharge chaque produit/variante via CheckoutCatalog, contrôle coopérative et disponibilité Inventory, exige une adresse snapshot et un devis par coopérative, puis crée Order, CooperativeOrder et OrderItem dans une transaction.
+- La clé d'idempotence est conservée sur Order avec un hash du contenu de requête. Même clé et même payload renvoient la commande existante ; même clé et payload différent sont rejetés.
+- Les notifications client et membres opérationnels sont envoyées après la fin de la transaction de création.
+
+### Transitions et notifications
+
+- CooperativeOrderFulfillmentService verrouille la sous-commande, écrit l'historique et agrège le statut parent. L'événement CooperativeOrderReadyForShipment et les notifications de préparation/prêt à expédier sont déclenchés via DB::afterCommit.
+- CooperativeOrderConfirmedForInvoicing est émis après confirmation et réservation réussie ; Finance consomme un snapshot, pas les modèles de panier.
+- CooperativeOrderCancelled est utilisé pour propager l'annulation vers Finance après commit.
+- OrdersServiceProvider lie les six contrats publics Orders et écoute InventoryDomainEvent pour traiter la révocation d'autorisation de vente en quarantaine.
+
+### Points métier non livrés malgré les structures
+
+- OrderChangeProposal, ses enums et son statut RETURNED existent, mais aucune route/service de proposition/acceptation de réduction ou remplacement, ni workflow de retour n'a été identifié.
+- Les taux/valeurs TVA sur OrderItem sont initialisés à zéro ; Orders n'effectue pas de calcul TVA. Le traitement TVA TTC et la facturation doivent être confirmés avec Finance avant production.
+- Les six migrations évolutives sont chargées depuis app/Domains/Orders/Database/Migrations ; les migrations de base Order/CooperativeOrder/OrderItem restent sous database/migrations.
+
+Le présent audit reste la référence technique Orders. ORDERS_V1_LIFECYCLE_AUDIT.md conserve les détails historiques de l'annulation et des ajustements de totaux ; les statuts, liaisons et workflow complet ne doivent pas être dupliqués dans ce document ciblé.
