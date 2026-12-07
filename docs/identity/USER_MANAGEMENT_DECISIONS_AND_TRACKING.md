@@ -2614,7 +2614,7 @@ Les consignes d'en-tête mentionnant la branche `feature/Identity` et la règle 
 
 - `super_admin_root` : gestion globale selon permissions.
 - `super_admin` : peut consulter l'annuaire dans son périmètre affecté et créer/inviter les comptes autorisés dans ce même périmètre, si les permissions `users.view`, `users.create` et/ou `users.invite` sont présentes. Le contrôle du scope est répété dans le service transactionnel.
-- `cooperative_admin` : ne peut pas consulter les fiches d'autres utilisateurs, ni créer/inviter des comptes.
+- `cooperative_admin` : peut consulter les fiches des comptes `user` de sa propre coopérative, modifier uniquement email/téléphone et déclencher un reset par lien sécurisé ; ne peut pas accéder aux autres coopératives ni créer/inviter des comptes.
 - `user` : aucun droit de gestion de comptes.
 - Self-service : `super_admin`, `cooperative_admin` et `user` peuvent consulter/modifier leur propre profil uniquement ; `super_admin_root` est exclu de cet espace.
 
