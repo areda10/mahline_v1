@@ -210,3 +210,8 @@ Le parcours Products a été relu sur les 16 fichiers PHP du domaine, les 27 fic
 - Les tests Products et Pint doivent être exécutés localement après pull ; aucun résultat d'exécution locale n'est affirmé dans cet addendum.
 
 Le présent rapport demeure la référence technique Products. Les règles de référence restent dans `PRODUCT_REFERENCE_VALUES_V1.md`, la galerie dans `PRODUCT_IMAGES_V1.md`, et les règles de stock dans l'audit Inventory.
+
+
+### Point de frontière — pivots Categories et Catalog
+
+ProductService valide puis synchronise directement les relations `category_product` et `catalog_product` pendant la création/mise à jour d'un produit. Categories::CategoryService modifie également `category_product` lors de la suppression de branches ; Catalog::CatalogService gère `catalog_product` via addProduct/removeProduct. Les données des pivots sont documentées comme appartenant à Categories et Catalog, mais aucun contrat public dédié ne porte actuellement les synchronisations déclenchées depuis le formulaire Product. Le fonctionnement et les contrôles d'appartenance sont testés ; la contractisation de ces mutations réciproques reste une dette d'architecture à traiter sans casser les formulaires existants ni les événements Audit.
