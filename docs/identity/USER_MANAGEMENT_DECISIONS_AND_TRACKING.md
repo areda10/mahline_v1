@@ -1,14 +1,14 @@
 # MAHLINE V7.0 — Cahier de décisions et plan de suivi
 ## Domaine Identity — User Management, Authentication, Security, API & Privacy
 
-- **Version :** 3.9
-- **Dernière mise à jour :** 18 novembre 2026
+- **Version :** 4.0
+- **Dernière mise à jour :** 7 décembre 2026
 - **Branche de travail auditée :** `feature/Marketplace`
 - **Dépôt :** `areda10/mahline_v1`
 - **Statut :** décisions fonctionnelles validées ; implémentation à auditer
 - **Méthode :** clarification question par question avant toute modification du code
 
-> Ce document est le registre vivant des décisions prises pendant l'audit. Il distingue les règles validées des tâches restant à réaliser. Toute nouvelle décision validée doit être ajoutée ici et commitée sur la branche `feature/Identity`.
+> Ce document est le registre vivant des décisions prises pendant l'audit. Il distingue les règles validées des tâches restant à réaliser. Toute nouvelle décision validée doit être ajoutée ici et commitée sur la branche active `feature/Marketplace`.
 
 ---
 
@@ -2626,3 +2626,28 @@ La suite complète `php artisan test` est rapportée verte par l'utilisateur le 
 ## Rectification du workflow d'activation Root — 7 décembre 2026
 
 La section historique qui mentionne PasswordPolicy::INITIAL_TEMPORARY_PASSWORD ne décrit plus le code courant. La constante et le mot de passe partagé ont été supprimés. L'activation Root remplace le credential par un hash aléatoire individuel, envoie un lien de réinitialisation à usage unique par email, puis le reset efface must_change_password. Voir docs/domains/identity/IDENTITY_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Addendum de droits — consultation et gestion limitée des utilisateurs par cooperative_admin — 7 décembre 2026
+
+Cet addendum précise et remplace toute formulation antérieure incompatible, notamment l'errata du 7 décembre qui indiquait que `cooperative_admin` ne pouvait pas consulter les fiches d'autres utilisateurs. La règle courante est :
+
+- Le `cooperative_admin` peut consulter la liste et la fiche des comptes ayant le rôle opérationnel `user` dans sa propre coopérative.
+- Il ne peut ni consulter ni modifier les comptes d'une autre coopérative. Le périmètre est vérifié par `UserPolicy::canAccessUser()`, puis les règles de rôle cible sont appliquées.
+- Il peut modifier uniquement l'adresse e-mail et le téléphone d'un compte `user` de sa coopérative. Les champs prénom/nom et les champs d'affectation/role/statut ne sont pas modifiables par ce parcours.
+- Un changement d'e-mail déclenche le parcours de vérification de la nouvelle adresse et la révocation des accès selon le service de gestion de compte ; ce n'est pas une simple modification silencieuse.
+- Il peut déclencher l'envoi d'un lien sécurisé de réinitialisation à un compte `user` actif de sa coopérative. Le bénéficiaire reçoit le lien par e-mail et choisit lui-même son nouveau mot de passe. L'administrateur ne reçoit, ne définit et ne consulte jamais le mot de passe.
+- Il ne peut pas créer/inviter un compte, modifier une adresse personnelle, changer un rôle ou un statut, supprimer un compte ni gérer les utilisateurs d'une autre coopérative.
+- Les droits Root et Super Admin restent régis par leurs permissions et leur périmètre respectifs ; cet addendum ne les élargit ni ne les réduit.
+
+### Implémentation vérifiée sur feature/Marketplace
+
+- Policy : `app/Domains/Identity/Authorization/Policies/UserPolicy.php` — `viewAny`, `view`, `update` et `sendPasswordReset`.
+- Matrice : `config/authorization.php` — `cooperative_admin` reçoit `users.view`, `users.update` et `users.password_reset`, mais pas `users.create` ni `users.invite`.
+- Seeder : `database/seeders/PermissionSeeder.php` — permission distincte `users.password_reset`.
+- Contrôleur : `app/Domains/Identity/UserManagement/Http/Controllers/UserManagementController.php` — validation limitée aux champs autorisés et émission du lien via `PasswordResetService`.
+- Adresse : `app/Domains/Identity/Users/Http/Controllers/PersonalAddressController.php` — refus explicite de la modification de l'adresse d'un tiers par `cooperative_admin`.
+- Interface : `resources/views/backoffice/users/edit.blade.php` et `show.blade.php` — champs et actions adaptés aux droits.
+- Régression : `tests/Feature/Domains/Identity/UserManagement/Http/Controllers/UserManagementControllerTest.php` — consultation dans/hors périmètre, modification des coordonnées, refus de l'adresse et envoi/refus du reset.
+
+L'utilisateur confirme que les tests ciblés correspondants sont verts localement le 7 décembre 2026. Cette confirmation concerne ces tests exécutés par l'utilisateur ; elle ne constitue pas une exécution indépendante depuis cet audit documentaire.
