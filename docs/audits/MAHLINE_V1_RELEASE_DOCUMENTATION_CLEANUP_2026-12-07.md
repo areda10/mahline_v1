@@ -720,3 +720,19 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 | Documentation | ADDRESS_BOOK_V1.md garde la spécification ; LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md garde l'audit code |
 
 Aucune suppression de code ou de migration dans ce lot. Aucun rollback destructif tenté. La validation MySQL réelle, la concurrence et la recette navigateur restent ouvertes.
+
+
+### Lot 8 — Catalog — 7 décembre 2026
+
+| Contrôle | Résultat documentaire |
+|---|---|
+| Modèle / persistance | Catalog + pivot catalog_product, FK restrictive cooperative, FK cascade pivot, soft delete, slug actif unique |
+| Services / repository | pagination 1–100, slugification, verrouillage transactionnel, validation de propriété, audit si acteur fourni |
+| Autorisations | CatalogPolicy, Gate côté deux surfaces Root/back-office ; périmètre Root, super_admin affecté, cooperative_admin/user propre coopérative |
+| Produits | ajout actif uniquement dans catalogue actif ; retrait dissocie le pivot sans supprimer le produit |
+| PDF | Root/super_admin, produits et variantes actifs, médias locaux, accès distant désactivé, conversion WebP conditionnée par GD |
+| Traductions | Catalog n'a pas de champ translations ; migration 2026_12_04 touche products/categories/cooperatives uniquement |
+| Tests | 10 fichiers dédiés (5 Feature, 5 Framework) |
+| Doublons | validations répétées dans les contrôleurs Root/back-office ; refactor potentiel différé, aucun contrôleur supprimé |
+
+Aucun code ni migration supprimés. Les tests locaux, collisions MySQL concurrentes, et QA navigateur sont à confirmer.
