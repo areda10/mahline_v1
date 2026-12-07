@@ -10,7 +10,7 @@
 
 | Domaine | Code PHP | Tests sous tests/.../Domains | État observé | Priorité restante |
 |---|---:|---:|---|---|
-| Identity | 123 | 75 | Socle auth, comptes, rôles, sessions, sécurité et customer présent ; audit initial publié | Exécuter tests profil/reset Root ; compléter routes, migrations et QA par rôle |
+| Identity | 123 | 75 | Auth, comptes, rôles, sessions, devices, tokens, invitations, profil/customer et sécurité ; création carrier liée à Delivery | Réconcilier service/policy cooperative_admin, routes user management, migrations MySQL et QA rôle par rôle |
 | Cooperatives | 18 | 13 | CRUD, statuts, affectations, adresses, publication Root ; révocation des sessions/tokens membres | Recette cycle de vie, Settings CRUD absent, dédoublonner validations des deux contrôleurs sans fusionner leurs périmètres |
 | Localization | 16 | 10 | Country/Address, quotas, ownership gateway, audit, snapshot checkout ; triggers et index MySQL | QA adresses multi-rôles, concurrence setPrimary/delete/restore, validation MySQL réelle, audit i18n séparé |
 | Catalog | 8 | 10 | Catalogue par coopérative, pivot produits, slug actif unique, audit, PDF | QA deux espaces, collisions MySQL, workflow restore absent, factorisation prudente des contrôleurs |
@@ -248,3 +248,8 @@ Media est documenté dans docs/domains/media/MEDIA_V1_IMPLEMENTATION_AUDIT.md. L
 ## Addendum Sales — 7 décembre 2026
 
 Sales possède les paniers guest/customer/direct, les lignes, snapshots/fingerprints et tentatives d'idempotence. Checkout standard/direct est réservé au rôle customer. Les quantités sont entières 1–100 malgré DECIMAL(15,3) technique. Preview ne réserve pas ; la confirmation transmet à Orders et seule la confirmation coopérative déclenche Inventory. Aucun job de purge des paniers/tentatives n'est présent.
+
+
+### Addendum Identity — 7 décembre 2026
+
+Identity a 123 fichiers PHP et 75 tests dédiés. Les règles de sessions multiples, timeout par rôle, avertissement 120 s, device trust, password history, invitations/reset hashés et self-service sont alignées avec le code. Le chemin générique Root de création delivery_carrier a été retiré pour éviter un User sans DeliveryCarrier ; la création carrier passe par le domaine Delivery.
