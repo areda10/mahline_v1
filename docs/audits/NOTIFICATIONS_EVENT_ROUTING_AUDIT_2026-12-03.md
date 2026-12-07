@@ -159,3 +159,8 @@ Aucun merge dans `main`.
 ## Addendum — statut de validation — 7 décembre 2026
 
 La suite complète `php artisan test` est rapportée verte par l'utilisateur sur Laragon. Cette validation automatise les assertions présentes dans le dépôt ; elle ne prouve pas la délivrabilité SMTP réelle, l'absence de rebonds, la délivrance en production, ni la recette visuelle de tous les liens de notification. Ces contrôles restent dans la checklist de release.
+
+
+## Addendum de synchronisation — 7 décembre 2026
+
+La matrice du 3 décembre reste un instantané événementiel. Les événements Delivery, Finance et Inventory actuels sont décrits dans docs/domains/notifications/NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md : mission transporteur assignée, facture émise, reçus COD partiel/final, alertes stock et rapports de sécurité. La classe NotificationCenterController est un centre Laravel database notifications ; les dispatchers Inventory sont enregistrés par IdentityServiceProvider, pas par un NotificationsServiceProvider.
