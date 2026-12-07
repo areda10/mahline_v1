@@ -810,3 +810,20 @@ Aucune donnée de panier ni commande supprimée. La politique de rétention et l
 - Deux spécifications de migration users obsolètes marquées historiques et reliées à ID-I-010 ; ID-I-006 reste normative pour UserStatus.
 - Branches cooperative_admin de service/Policy et groupe routes user management à réconcilier ; aucun accès n'a été élargi.
 - Tests ciblés du correctif carrier à exécuter localement après pull.
+
+
+### Lot 13 — Orders — 7 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Code | 54 fichiers PHP, 6 migrations évolutives dans le domaine |
+| Tests | 8 fichiers Feature dédiés |
+| Modèles / statuts | Order, CooperativeOrder, OrderItem, histories, holds ; enums parent/sous-commande/lignes |
+| Checkout | OrderCheckoutCreator, snapshot adresse/devis, idempotence payload |
+| Coopérative | H+12 super_admin affecté, H+24 Root, motifs obligatoires ; réservation Inventory atomique à confirmation |
+| Fulfillment | confirmed → preparing → ready_for_shipment ; événement Delivery après commit |
+| Delivery / Finance | shipped/delivered et COD via Delivery ; événements/snapshots Finance |
+| Sécurité | holds bloquent expédition ; révocation autorisation quarantaine déclenche hold ; annulation libère réservation |
+| Limites V1 | OrderChangeProposal/RETURNED sans workflow ; réductions/remplacements/retours/remboursements V2 ; TVA non calculée (taux/valeur zéro) |
+
+Aucune commande, ligne ou migration supprimée. La validation TVA et la recette complète du workflow restent ouvertes.
