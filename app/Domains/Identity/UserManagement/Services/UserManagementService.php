@@ -114,7 +114,7 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
 
                 $cooperativeId = $lockedTarget->cooperative_id;
             } else {
-                $cooperativeId = in_array($roleSlug, [self::ROLE_SUPER_ADMIN, self::ROLE_DELIVERY_CARRIER], true)
+                $cooperativeId = $roleSlug === self::ROLE_SUPER_ADMIN
                     ? null
                     : ($attributes['cooperative_id'] ?? null);
 
@@ -277,7 +277,7 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             $initialStatus,
             $isSuperAdmin,
         ): User {
-            if (! in_array($roleSlug, [self::ROLE_SUPER_ADMIN, self::ROLE_DELIVERY_CARRIER], true)) {
+            if ($roleSlug !== self::ROLE_SUPER_ADMIN) {
                 $cooperativeId = (string) $attributes['cooperative_id'];
 
                 if (! $this->cooperatives->lockNotDeleted($cooperativeId)) {
