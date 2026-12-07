@@ -328,3 +328,10 @@ Les tests d'intégration inter-domaines, MySQL/concurrence, suite complète et P
 Le workflow de base V1 couvre le compte transporteur, l'affectation des missions éligibles, les étapes opérationnelles de préparation/livraison et le contrôle du montant COD exact avec les domaines Orders et Finance. Le socle Finance de reçus COD partiels/final et de PDFs est documenté dans la spécification Finance ; l'archivage Media, la preuve photo avancée, les retours/litiges et les rapprochements des transferts ne doivent pas être considérés comme livrés sans preuve dédiée.
 
 L'utilisateur rapporte verts les tests Orders/Sales et la suite complète `php artisan test` le 7 décembre 2026. La recette réelle du transporteur, la cohérence d'une livraison partielle/multi-coopérative et les transitions Inventory/Orders/Delivery en navigateur restent à effectuer.
+
+
+## Addendum — affectation et COD — 7 décembre 2026
+
+Le code V1 n'offre qu'un transporteur global actif. Toutes les missions prêtes lui sont affectées automatiquement, y compris par réconciliation lorsque le transporteur est créé après les commandes. Le transporteur ne sélectionne pas les missions et ne peut agir que sur celles dont carrier_id lui appartient.
+
+La prise en charge consomme la réservation Inventory et marque la sous-commande shipped. La livraison exige que le montant COD encaissé soit exactement égal au total attendu de la sous-commande ; le reçu Finance est déclenché après commit. Le Root peut confirmer une livraison par téléphone avec motif obligatoire. Voir docs/domains/marketplace/DELIVERY_V1_IMPLEMENTATION_AUDIT.md.
