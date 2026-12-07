@@ -171,3 +171,13 @@ Un test Framework couvre le calcul entier, le verrou de comptage et le rejet des
 ### Couverture UI du calcul en pièces — 7 décembre 2026
 
 Les tests Feature Products vérifient désormais l'affichage entier des disponibilités dans le tableau de produits pour cooperative_admin et super_admin_root. Le calcul est centralisé dans InventoryStock::availablePieces ; les tests Framework Inventory couvrent la formule, le verrou de comptage et le rejet d'une valeur fractionnaire.
+
+
+## Addendum — calculs internes et sorties entières — 7 décembre 2026
+
+Les colonnes Inventory restent DECIMAL(15,3) et les modèles utilisent des casts decimal:3 pour compatibilité. Les services Stock, Counts, Quarantine, Reservations, CheckoutAvailability, OrderAvailability et Threshold utilisent encore un calcul interne fixed-point en millièmes pour éviter les flottants ; leurs validations imposent que la quantité multipliée par 1000 soit divisible par 1000. Cela signifie que les valeurs métier acceptées sont des pièces entières uniquement ; aucun 0,5 pièce n'est accepté. Ce millième est une représentation interne héritée, pas une unité métier.
+
+Le calcul de lecture commun est désormais InventoryStock::availablePieces(), qui vérifie explicitement les quantités entières, applique la formule de disponibilité et renvoie un int. Il est utilisé par InventoryStockQueryService, InventoryAlertEvaluator, InventoryReportService et les tableaux Produits Root/back-office. Le PDF Inventory utilise mahline_quantity avec unité u, qui affiche les valeurs DECIMAL x.000 comme des entiers.
+
+Le refactoring des services d'écriture internes (remplacer leurs conversions milli par des opérations int et supprimer les helpers dupliqués) reste une étape séparée, après validation des flux de réservation, quarantaine, comptage, idempotence et concurrency. Ne pas modifier la précision SQL ni les hashes d'idempotence sans tests de compatibilité.
+
