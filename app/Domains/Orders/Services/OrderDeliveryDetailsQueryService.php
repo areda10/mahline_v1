@@ -30,6 +30,9 @@ final class OrderDeliveryDetailsQueryService implements OrderDeliveryDetailsRead
                     return [
                         'name' => (string) ($snapshot['product_name'] ?? $snapshot['name'] ?? 'Article'),
                         'variant' => isset($snapshot['variant_label']) ? (string) $snapshot['variant_label'] : null,
+                        'reference' => isset($snapshot['sku']) ? (string) $snapshot['sku'] : null,
+                        'reference_value' => isset($snapshot['reference_value']) ? (string) $snapshot['reference_value'] : null,
+                        'unit_price' => (string) $item->unit_price,
                         'quantity' => (string) $item->quantity,
                         'unit' => (string) ($snapshot['unit_label'] ?? $item->unit ?? ''),
                         'line_total' => (string) $item->line_total,
