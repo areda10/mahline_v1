@@ -185,3 +185,8 @@ Le checkout direct ne peut pas se contenter d'un ULID. SalesCartService vérifie
 ## Addendum Orders — sécurité et agrégation
 
 Le flux Inventory.quarantine.authorization.revoked déclenche un OrderSafetyHold. La résolution cancel libère la réservation, annule la sous-commande puis utilise OrderStatusAggregationService commun. Le service n'a plus de deuxième algorithme de statut parent ; le contexte système est actor_id null / actor_role system.
+
+
+## Addendum de précision — Localization — 7 décembre 2026
+
+Localization possède 16 fichiers PHP et 10 tests dans son sous-arbre dédié ; 13 fichiers de tests en incluant les tests transversaux Address. AddressService applique un quota de 5 adresses actives pour customer, 1 pour les autres comptes et 1 pour une coopérative ; les propriétaires sont verrouillés par gateways Identity/Cooperatives. Les champs propriétaires/pays sont définis par le service, non fournis par le formulaire. Sales consomme un snapshot via CheckoutAddressReader, transmis par OrderCheckoutService à Orders. Les migrations MySQL 2026_10_04 et 2026_11_17 posent triggers/colonnes générées ; la seconde est irréversible.
