@@ -177,3 +177,8 @@ Finance V1 couvre les factures émises après confirmation coopérative et rése
 ## État réel au 7 décembre 2026
 
 Finance V1 émet une facture par sous-commande confirmée, un reçu COD partiel par sous-commande livrée et un reçu final après toutes les sous-commandes attendues (hors refusées/annulées/expirées). Les factures PDF sont disponibles aux clients et rôles coopératifs autorisés ; les reçus COD sont actuellement en pages HTML client, sans PDF dédié. Les factures et reçus émis sont immuables. Aucun journal comptable, paiement en ligne, remboursement, avoir ou reversement coopérative n'est livré. La TVA n'est pas recalculée par Finance : Orders transmet actuellement tax_rate=0 et tax_amount=0. Voir `FINANCE_V1_IMPLEMENTATION_AUDIT.md` pour l'implémentation et les contrôles ouverts.
+
+
+## Addendum — cohérence des quantités facture et localisation email
+
+Les lignes de facture affichent maintenant une quantité physique en pièces, et la référence commerciale séparément (ex. 2 pièces, référence 500 ml). L'email facture utilise customer_locale du snapshot et les traductions fr/ar/en. La TVA reste à zéro dans Orders/Finance.
