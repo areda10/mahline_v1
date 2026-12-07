@@ -160,3 +160,8 @@ Ce rapport est une carte de dépendances de haut niveau. Les relations non véri
 ## Addendum Localization — 7 décembre 2026
 
 Localization est propriétaire de Country et Address. Une adresse appartient à exactement un User ou une Cooperative. Les contrats sont CooperativeAddressManager, UserAddressLifecycleManager, CheckoutAddressReader et CustomerCheckoutAddressListReader ; les gateways propriétaires sont implémentés par Identity et Cooperatives. Les services d'écriture imposent le pays MA actif. La migration corrective 2026_11_17_000001_replace_address_owner_check_with_triggers.php utilise des triggers MySQL et est irréversible via down(). Le snapshot d'adresse doit être persisté par Sales/Orders. Voir docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Addendum Categories — 7 décembre 2026
+
+Categories possède Category et category_product ; les scopes global/local et les hiérarchies sont contrôlés par CategoryService. Le parent global peut être utilisé par une catégorie locale ; une catégorie locale ne peut pas avoir de parent dans une autre coopérative. Les suppressions de branches détachent les pivots et désactivent les produits qui n'ont plus de catégorie active. Un défaut de traçabilité Root locale a été corrigé : les contrôleurs Root transmettent maintenant l'acteur aux mutations service. La validation translations AR/EN des écrans Root reste à compléter ; CategoryService garde une autorisation au niveau contrôleur et un acteur nullable.
