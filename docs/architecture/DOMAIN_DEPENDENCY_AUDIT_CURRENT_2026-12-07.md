@@ -184,4 +184,4 @@ Inventory consomme `CheckoutCatalog` et `StockUnitChangeGuard` depuis Products, 
 
 Orders appelle `reserveForSuborder` lors de la confirmation coopérative, `OrderSafetyHoldService` libère lors d'une annulation de sécurité, et Delivery appelle `consumeForSuborder` au pickup (transition picking). Orders écoute `InventoryDomainEvent` pour créer les safety holds après révocation d'une autorisation de vente en quarantaine. Identity écoute les événements outbox stock/rapport et distribue les notifications database.
 
-`InventorySecurityReport` implémente `PrivateMediaAttachmentOwner`; upload reporter en draft, lecture Media Root-only. Les managers et le reporter peuvent consulter les métadonnées du rapport selon les permissions, sans que cela leur accorde l'accès aux pièces jointes.
+`InventorySecurityReport` implémente `PrivateMediaAttachmentOwner`; upload reporter en draft, avec vérification reporter + coopérative courants, lecture Media Root-only. Les managers et le reporter peuvent consulter les métadonnées du rapport selon les permissions, sans que cela leur accorde l'accès aux pièces jointes.
