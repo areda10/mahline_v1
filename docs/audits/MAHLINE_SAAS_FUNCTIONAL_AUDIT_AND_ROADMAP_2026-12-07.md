@@ -274,7 +274,7 @@ La règle confirmée la plus récente :
 **Attention documentaire :** certains documents V1 anciens déclarent encore que les quantités ou références doivent être entières pour toutes les unités, ou utilisent l'unité commerciale comme unité de stock. Ils doivent être corrigés pour distinguer clairement :
 1. quantité physique en pièces : entier ;
 2. unité commerciale de contenu : kg/g/L/ml/u ;
-3. valeur de référence du conditionnement : règle de précision à appliquer selon l'unité commerciale, conformément à la décision produit la plus récente validée par le propriétaire.
+3. valeur de référence du conditionnement : entier strictement positif pour toutes les unités V1 (kg, g, L, ml, u), conformément au service ProductReferenceValue::normalize().
 
 ### 3.4 Finance
 
@@ -547,3 +547,7 @@ Les documents de domaine ont été synchronisés sur la branche active : registr
 ## Addendum rectificatif — précision des valeurs de référence — 7 décembre 2026
 
 La valeur de référence du conditionnement est un entier strictement positif pour toutes les unités V1 (kg, g, L, ml, u). Les décimales sont interdites y compris pour g et ml. Le service Products ProductReferenceValue::normalize() valide strictement un entier et rejette les fractions ; la représentation SQL décimale historique ne change pas cette règle métier. La quantité de stock, panier et commande reste un nombre entier de pièces.
+
+## Rectification — valeur de référence Products — 7 décembre 2026
+
+Toutes les valeurs de référence sont des entiers strictement positifs pour kg, g, L, ml et u. Les décimales sont rejetées pour g et ml. Cette règle est confirmée par ProductReferenceValue::normalize() ; la représentation SQL DECIMAL est historique et ne change pas la validation métier.
