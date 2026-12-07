@@ -24,7 +24,7 @@
 | Finance | 22 | 2 | Factures immuables par sous-commande, PDF, reçus COD partiels/finals et allocations, dispatch email/notification | QA TVA, retry dispatch markers, PDF reçus absent, intégrité MySQL et accès rôles |
 | Audit | 11 | 2 | Événements append-only, chaîne SHA-256, triggers MySQL | Valider triggers MySQL, backup externe et alerte intégrité |
 | Notifications | 1 | 2 | Centre des six rôles ; émission distribuée par domaines | Préférences, rétention, push/SMS non livrés |
-| Dashboard | 2 | 1 | Tableaux de lecture par rôle ; workspace carrier dans Delivery | QA liens, métriques et nettoyage des vues legacy |
+| Dashboard | 2 | 1 | Back-office super_admin/cooperative_admin, espace user ; Root/Customer dans Identity ; Carrier dans Delivery | QA exhaustive liens/middleware, vues legacy, coûts requêtes ; customer/carrier tests Dashboard absents |
 | Statistics | 0 | 0 | Aucun PHP métier ; README seulement | Développer KPI, agrégations, exports et historiques si requis |
 
 Les nombres de tests comptent les fichiers PHP sous tests/ qui contiennent le chemin /Domains/<domaine>/ ; les tests transversaux portant un nom de domaine ne sont pas inclus.
@@ -208,3 +208,8 @@ Finance compte 22 fichiers PHP, 4 migrations et 2 tests Feature. Facture par sou
 ## Addendum Finance — 7 décembre 2026
 
 Finance : 22 fichiers PHP, 4 migrations et 2 fichiers de tests Feature. Finalisation COD verrouillée par Order ; notification facture atomique avec son marker ; email facture localisé fr/ar/en ; factures affichent les quantités physiques en pièces et la référence commerciale séparément. Les dispatch markers email restent à renforcer par un outbox/retry. TVA toujours 0 ; comptabilité/avoirs/paiements non livrés.
+
+
+### Addendum Dashboard — 7 décembre 2026
+
+Dashboard a 2 contrôleurs PHP et 1 fichier de tests (16 méthodes). Les espaces Root, Customer et Carrier appartiennent respectivement à Identity, Identity et Delivery. Une action Root d'entête en double a été consolidée ; le template `backoffice/dashboard.blade.php` reste candidat legacy à conserver jusqu'au scan de références.
