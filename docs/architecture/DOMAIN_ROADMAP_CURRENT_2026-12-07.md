@@ -213,3 +213,8 @@ Finance : 22 fichiers PHP, 4 migrations et 2 fichiers de tests Feature. Finalisa
 ### Addendum Dashboard — 7 décembre 2026
 
 Dashboard a 2 contrôleurs PHP et 1 fichier de tests (16 méthodes). Les espaces Root, Customer et Carrier appartiennent respectivement à Identity, Identity et Delivery. Une action Root d'entête en double a été consolidée ; le template `backoffice/dashboard.blade.php` reste candidat legacy à conserver jusqu'au scan de références.
+
+
+### Addendum Statistics — 7 décembre 2026
+
+Le domaine Statistics contient uniquement un README et une spécification de proposition. Aucun PHP métier, migration, provider, route, test, projection ou consommateur d'événements. Les compteurs affichés par Dashboard sont calculés directement par les contrôleurs Root/back-office et ne constituent pas une implémentation analytique.
