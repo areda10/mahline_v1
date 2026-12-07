@@ -222,3 +222,16 @@ Le sous-arbre tests/.../Domains/Localization contient 10 fichiers dédiés. Le r
 ### Consolidation
 
 ADDRESS_BOOK_V1.md reste la spécification fonctionnelle du carnet. Le présent rapport reste la référence d'implémentation. Les instantanés historiques d'internationalisation ne doivent pas répéter les règles de propriété, quota et suppression du carnet.
+
+
+## Addendum de frontière Identity — 7 décembre 2026
+
+Le contrat `Localization\Contracts\UserAddressOwnerGateway` est fourni par Identity (`IdentityUserAddressOwnerGateway`, binding dans `IdentityServiceProvider`). La gateway :
+- verrouille le propriétaire User dans la transaction ouverte par AddressService ;
+- retourne un DTO `UserAddressOwnerData` construit à partir des rôles actifs, du statut d'autorisation et de la coopérative ;
+- vérifie l'ability supportée `updateUserAddress` et délègue à `AddressPolicy` ;
+- fournit l'identifiant de coopérative depuis User sans transférer la propriété du modèle User à Localization.
+
+Localization reste propriétaire de Address, AddressService, des règles de quota, des mutations et de l'audit d'adresse. Identity reste propriétaire de User et de son autorisation d'accès. Le contrôleur Identity refuse explicitement à cooperative_admin l'édition de l'adresse personnelle d'un autre compte ; la capacité de modifier email/téléphone via UserManagement ne doit jamais être interprétée comme un droit d'édition de l'adresse.
+
+Le contrat est lié dans IdentityServiceProvider et non dans LocalizationServiceProvider, car l'implémentation lit le modèle User et applique les rôles Identity. Aucun cycle de dépendance vers un domaine Countries n'est introduit.
