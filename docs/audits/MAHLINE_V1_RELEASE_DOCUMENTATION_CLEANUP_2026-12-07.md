@@ -407,3 +407,15 @@ Constats : une facture est émise par sous-commande confirmée ; le numéro est 
 | docs/framework/database/DB-008-AUDIT_STANDARD.md | Addendum sur contrat et intégrité | Le standard renvoie à l'implémentation courante |
 
 Écart de code à nettoyer : les branches super_admin/cooperative_admin de AuditEventPolicy::view() et les scopes non-Root du contrôleur sont inaccessibles puisque viewAny() n'autorise que super_admin_root, conformément à la spécification. Ne pas ouvrir l'accès sans décision ; supprimer le code mort après contrôle des routes/tests. Les triggers MySQL et la chaîne doivent être validés sur MySQL réel.
+
+
+### Lot 2 — Notifications : audit du centre et du routage — 7 décembre 2026
+
+| Document | Action | Résultat |
+|---|---|---|
+| docs/domains/notifications/NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md | Nouveau rapport basé sur le contrôleur, IdentityServiceProvider, dispatchers, notifications, vues et 2 tests Feature | Centre des six rôles, isolation par compte, redirections et routage distribué documentés |
+| docs/domains/notifications/CUSTOMER_NOTIFICATION_EVENT_AUDIT.md | Addendum | Ancienne conclusion « Delivery non implémenté » explicitement déclarée obsolète |
+| docs/audits/NOTIFICATIONS_EVENT_ROUTING_AUDIT_2026-12-03.md | Addendum | Événements Delivery/Finance/Inventory et ownership des dispatchers synchronisés |
+| docs/audits/NOTIFICATIONS_ALL_ROLES_AUDIT_2026-12-03.md | Lien vers cartographie courante | Matrice six rôles conservée sans dupliquer le routage métier |
+
+Le domaine Notifications ne contient qu'un contrôleur de centre ; les classes d'émission sont dans les domaines propriétaires et Identity. Aucun système de préférences, SMS, push ou purge de notifications n'est constaté. Aucune notification n'a été supprimée.
