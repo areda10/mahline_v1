@@ -172,5 +172,4 @@ final class InventoryStockQueryService extends BaseService
             ? ''
             : route('media.variant', ['media' => $image, 'variant' => 'medium']);
     }
-
 }

@@ -87,8 +87,7 @@ final class ProductControllerTest extends TestCase
             'cooperative' => $this->cooperative->getKey(),
         ]))
             ->assertOk()
-            ->assertViewHas('stockQuantities', fn (array $quantities): bool =>
-                ($quantities[(string) $product->getKey()] ?? null) === '193'
+            ->assertViewHas('stockQuantities', fn (array $quantities): bool => ($quantities[(string) $product->getKey()] ?? null) === '193'
             );
     }
 

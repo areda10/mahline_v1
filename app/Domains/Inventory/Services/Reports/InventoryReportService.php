@@ -173,5 +173,4 @@ final class InventoryReportService extends BaseService
 
         throw new AuthorizationException('The actor is outside the cooperative scope.');
     }
-
 }
