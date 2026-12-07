@@ -616,7 +616,7 @@ Route::prefix('root/back-office')
 
 Route::prefix('back-office/profile')
     ->name('backoffice.profile.')
-    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:cooperative_admin,user'])
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super_admin,cooperative_admin,user'])
     ->group(function (): void {
         Route::get('/', [UserProfileController::class, 'edit'])->name('edit');
         Route::put('/', [UserProfileController::class, 'update'])->name('update');
