@@ -327,3 +327,12 @@ Cette section prévaut sur les mentions historiques « à migrer », « tests à
 - Vérifier les écrans, permissions, exports et rapports dans le navigateur ; l'exécution des tests de service ne vaut pas recette UI.
 
 La validation des tests ci-dessus est rapportée par l'utilisateur depuis son environnement local. L'assistant n'a pas exécuté PHPUnit dans Laragon.
+
+
+## Addendum de clôture croisée — 7 décembre 2026
+
+Ce document reste un audit ciblé historique du flux stock. Pour l'état courant du domaine, utiliser `docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md`.
+
+La migration de normalisation canonique est désormais présente sous le domaine Inventory : elle vérifie les fractions dans toutes les colonnes quantitatives concernées, conserve les anciens codes dans `legacy_unit_code`, normalise uniquement les codes de stock vers `u` et ne convertit aucune quantité. Le changement d'unité commerciale Products ne modifie pas le nombre de pièces ; la valeur de référence demeure protégée après initialisation du stock.
+
+La revue du 7 décembre a également corrigé l'exposition des quantités dans les endpoints JSON pour le rôle `user), aligné les descriptions des permissions sur le flux confirmation/consommation réel et documenté la confidentialité Root-only des pièces jointes de signalement.
