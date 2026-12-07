@@ -17,7 +17,7 @@
 | Categories | 6 | 10 | Taxonomie globale/locale, hiérarchie, translations JSON, pivots et suppression de branches | Traductions Root absentes ; QA MySQL |
 | Products | 16 | 27 | Produits/variantes, prix, unités, référence, checkout | Tests changement unit_id/reference_value ; QA storefront/stock |
 | Media | 25 | 12 | Médias polymorphiques, streaming, dérivés GD, incidents Root, rétention/purge | Antivirus absent, assignation incident absente, vidéo non intégrée |
-| Inventory | 78 | 15 | Stock physique en pièces, mouvements, réservations, quarantaine, comptages, alertes, outbox | MySQL vierge/rollback, concurrence PCNTL, QA Delivery/UI |
+| Inventory | 78 | 16 | Stock physique en pièces, mouvements, réservations, quarantaine, comptages, alertes, outbox | MySQL vierge/rollback, concurrence PCNTL, QA Delivery/UI |
 | Sales | 15 | 5 | Paniers guest/customer/direct, fusion, version, snapshots, acceptation changements, checkout idempotent | Purge paniers/tentatives absente ; QA retries et guest/direct |
 | Orders | 56 | 8 | Commandes/sous-commandes, statuts, décision H+12/H+24, réservation, holds, annulation | Propositions réduction/remplacement non implémentées ; TVA à zéro |
 | Delivery | 17 | 4 | Transporteur global unique, missions automatiques, picking, COD exact, événements Finance | Réconciliation dans index, reset carrier hors bande, retours/multi-carrier V2 |
@@ -142,7 +142,7 @@ Le site public et le storefront disposent désormais d'un rapport dédié `docs/
 
 ## Snapshot final de cette passe — 7 décembre 2026
 
-Arbre Git : 1 675 entrées, 172 fichiers Markdown. Domaines PHP/tests : Identity 123/75, Cooperatives 18/13, Localization 16/10, Catalog 8/10, Categories 6/10, Products 16/27, Media 25/12, Inventory 78/15, Sales 15/5, Orders 56/8, Delivery 17/4, Finance 21/2, Audit 11/2, Notifications 1/2, Dashboard 2/1, Statistics 0/0. Comptages de fichiers, pas nombre de tests exécutés.
+Arbre Git : 1 675 entrées, 172 fichiers Markdown. Domaines PHP/tests : Identity 123/75, Cooperatives 18/13, Localization 16/10, Catalog 8/10, Categories 6/10, Products 16/27, Media 25/12, Inventory 78/16, Sales 15/5, Orders 56/8, Delivery 17/4, Finance 21/2, Audit 11/2, Notifications 1/2, Dashboard 2/1, Statistics 0/0. Comptages de fichiers, pas nombre de tests exécutés.
 
 
 ## Addendum audit Products — 7 décembre 2026
