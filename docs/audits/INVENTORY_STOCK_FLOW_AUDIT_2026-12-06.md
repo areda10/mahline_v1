@@ -156,6 +156,8 @@ Une première tranche du Lot D est publiée sur `feature/Marketplace`.
 - Le seuil de stock bas reste un nombre entier de pièces ; son message d'erreur explicite désormais cette règle. Un test couvre le rejet d'un seuil fractionnaire.
 - L'évaluateur d'alertes calcule déjà la disponibilité, le seuil et les épisodes sur les quantités numériques sans conversion par unité commerciale. Les épisodes et messages Outbox restent inchangés et ne portent pas de conversion d'unité.
 - Le workspace stock calcule maintenant l'état `Stock faible` à partir du seuil enregistré et de la disponibilité réelle, sans dépendre de l'ancien `unit_code`. Les seuils sont chargés en lot pour éviter une requête supplémentaire par ligne.
+
+- Décision métier confirmée le 7 décembre : états exclusifs sur la disponibilité nette — zéro = `Rupture de stock` et `0 pièces en stock` ; de 1 au seuil inclus = `Stock faible` avec le nombre de pièces ; au-dessus du seuil = `En stock` avec le nombre de pièces. Le seuil est inclus dans `Stock faible`, la rupture est prioritaire, et l'épisode d'alerte faible est clôturé lorsque le disponible atteint zéro.
 - Le formulaire de seuil est désormais indépendant des droits de réception/ajustement : un rôle autorisé à gérer les seuils voit son formulaire même s'il ne peut pas effectuer les autres opérations. Le libellé indique explicitement « pièces ».
 - Le routage du workspace reste limité aux rôles back-office authentifiés ; l'autorisation réelle des actions reste contrôlée par les services avec permissions et périmètre coopératif.
 
