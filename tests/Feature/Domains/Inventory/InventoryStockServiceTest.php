@@ -754,8 +754,12 @@ final class InventoryStockServiceTest extends TestCase
         $admin = $this->userWithRole('cooperative_admin', [
             'cooperative_id' => $ownerCooperative->getKey(),
         ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
         $product = Product::factory()->forCooperative($otherCooperative)->create([
-            'unit_id' => ProductUnit::query()->where('code', 'kg')->value('id'),
+            'unit_id' => $unit->getKey(),
         ]);
         $stock = InventoryStock::query()->create([
             'cooperative_id' => (string) $otherCooperative->getKey(),
@@ -788,8 +792,12 @@ final class InventoryStockServiceTest extends TestCase
         $user = $this->userWithRole('user', [
             'cooperative_id' => $cooperative->getKey(),
         ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
         $product = Product::factory()->forCooperative($cooperative)->create([
-            'unit_id' => ProductUnit::query()->where('code', 'kg')->value('id'),
+            'unit_id' => $unit->getKey(),
         ]);
         $stock = InventoryStock::query()->create([
             'cooperative_id' => (string) $cooperative->getKey(),
