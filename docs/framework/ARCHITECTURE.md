@@ -302,3 +302,16 @@ L'architecture de MAHLINE vise à :
 * Validation de la séparation `Core / Shared / Domains`.
 * Adoption d'une architecture modulaire orientée domaines.
 * Publication de la première version officielle.
+
+
+---
+
+# Addendum — architecture cible et architecture observée — 7 décembre 2026
+
+Les principes ci-dessus décrivent les règles de conception, pas une affirmation que le code ne contient aucune dépendance Eloquent inter-domaines. L'architecture de MAHLINE V1 est précisée par ADR-021 comme un **monolithe modulaire hybride** : base SQL partagée, domaines propriétaires de leurs données et règles, contrats publics/DTO et événements pour les intégrations, composition explicite des providers.
+
+Dans le code courant, certaines relations Eloquent, clés étrangères et intégrations de composition traversent encore des frontières de domaines. Elles ne sont pas automatiquement non conformes, mais doivent être inventoriées et justifiées individuellement. La règle « un domaine ne dépend jamais directement d'un autre » doit donc être comprise comme objectif de dépendance aux API privées : les consommateurs doivent privilégier les contrats publics, et toute exception doit être documentée.
+
+Les providers actuellement assemblés dans `bootstrap/providers.php` incluent notamment Audit, Catalog, Categories, Cooperatives, Delivery, Finance, Identity, Inventory, Localization, Media, Orders, Products et Sales. Statistics n'y est pas enregistré et reste non implémenté côté PHP métier.
+
+Le présent document reste le standard de principes ; l'état de conformité courant est suivi par `docs/architecture/DOMAIN_DEPENDENCY_AUDIT.md` et `docs/architecture/DOMAIN_ROADMAP.md`. Aucun statut de conformité globale n'est déduit de la seule présence de ces providers.
