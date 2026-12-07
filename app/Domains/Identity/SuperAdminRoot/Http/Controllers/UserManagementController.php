@@ -277,21 +277,35 @@ final class UserManagementController
         Request $request,
         User $user,
         UserManagementService $userManagementService,
+        PasswordResetService $passwordResetService,
     ): RedirectResponse {
         $this->authorizeRoot($request);
         Gate::authorize('activateAndVerify', $user);
 
         try {
-            $userManagementService->activateAndVerifyUser($request->user(), $user);
+            $activatedUser = $userManagementService->activateAndVerifyUser($request->user(), $user);
         } catch (\DomainException $exception) {
             return redirect()
                 ->route('root.backoffice.users.index')
                 ->with('error', $exception->getMessage());
         }
 
+        $customerOnly = $activatedUser->roles()
+            ->where('roles.is_active', true)
+            ->where('roles.slug', 'customer')
+            ->exists();
+
+        try {
+            $passwordResetService->createToken($activatedUser, customerOnly: $customerOnly);
+        } catch (\Throwable) {
+            return redirect()
+                ->route('root.backoffice.users.show', $activatedUser)
+                ->with('error', 'Compte activé et adresse email validée, mais le lien sécurisé n’a pas pu être envoyé. Renvoyez un lien de réinitialisation depuis la fiche du compte.');
+        }
+
         return redirect()
             ->route('root.backoffice.users.index')
-            ->with('success', 'Compte activé, adresse email validée et mot de passe temporaire configuré. Le changement du mot de passe sera obligatoire à la première connexion.');
+            ->with('success', 'Compte activé, adresse email validée et lien sécurisé de définition du mot de passe envoyé.');
     }
 
     public function activate(
