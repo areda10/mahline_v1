@@ -51,6 +51,7 @@ return [
     'exact_cod_note' => 'The exact full amount must be collected. No difference is accepted to confirm COD delivery.',
     'exact_amount' => 'Exact amount to collect (MAD)',
     'confirm_cod_delivery' => 'Confirm exact collection and delivery',
+    'download_delivery_note' => 'Download delivery note',
     'delivery_registered' => 'Delivery already recorded',
     'cod_collected_amount' => 'COD amount collected',
     'receipt_relaunch_note' => 'If issuing the financial receipt failed during confirmation, you can retry finalization. This does not change the delivery or its history.',
