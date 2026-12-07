@@ -143,3 +143,28 @@ Poursuivre l'inventaire des spécifications de Cooperatives, Products/Catalog, S
 - `app/Domains/Statistics/README.md`
 
 Les addenda mettent à jour les statuts sans supprimer les instantanés historiques. Aucun fichier ni code n'a été supprimé. Les documents restants (architecture, standards, ADR, identité détaillée et audits UI spécialisés) doivent être traités dans une passe séparée avec vérification de leur pertinence actuelle ; les ADR et standards gelés ne seront pas réécrits pour suivre chaque changement d'implémentation.
+
+
+## Quatrième passe — architecture, frontières et Identity — 7 décembre 2026
+
+### Inventaire documentaire recalculé
+
+L'arbre Git récursif de `feature/Marketplace` retourne **152 fichiers Markdown** au 7 décembre 2026 (contre 145 lors du relevé précédent). Le total est un instantané de la branche, pas une preuve que les 152 contenus ont tous été relus. Les lots restants doivent poursuivre la revue fichier par fichier.
+
+### Documents revus et synchronisés
+
+| Document | Constat code/document | Action |
+|---|---|---|
+| `docs/architecture/DOMAIN_ROADMAP.md` | Table de novembre indiquait encore Inventory/Delivery/Finance/Sales comme simples scaffolds README | Mise à jour de l'en-tête et ajout d'une matrice d'état appuyée sur les services, contrats, migrations et providers présents ; Statistics reste non implémenté |
+| `docs/architecture/DOMAIN_DEPENDENCY_AUDIT.md` | L'inventaire de novembre était devenu obsolète après les intégrations Marketplace | Ajout d'une revue des contrats/services/providers présents et des frontières checkout/stock/livraison ; audit exhaustif des imports/FK encore à faire |
+| `docs/framework/ARCHITECTURE_AUDIT.md` | Le statut « VALIDÉ » pouvait être lu comme certification du produit complet | Clarification : photographie historique de la Foundation, pas validation globale V1 |
+| `docs/audits/ALL_ROLES_VIEWS_UI_AUDIT.md` | Matrice UI contenait des mentions de consultation d'utilisateurs pour cooperative_admin incompatibles avec UserPolicy actuelle | Addendum de correction et séparation entre tests Laravel rapportés verts et recette navigateur ouverte |
+| `docs/domains/identity/ID-I-007-ROLE_PERMISSION_STANDARD.md` | Des phrases historiques disaient création Root-only et annuaire coop_admin, contradictoires avec la Policy actuelle | Errata aligné sur `UserPolicy` et ses scopes |
+
+### Règle de lecture
+
+Les décisions et historiques sont conservés ; les errata datés indiquent explicitement quelle règle reflète le code courant. Aucun ADR gelé n'a été modifié. Aucun fichier ni code n'a été supprimé.
+
+### Validations
+
+La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026. L'audit GitHub n'a pas exécuté PHPUnit dans Laragon. Pint, migration sur base MySQL vierge, rollback et recette navigateur restent ouverts.
