@@ -22,7 +22,7 @@
 | Localization | Pays/régions du Maroc, adresses Customer et coopératives, carnet Customer et snapshots | Tests de non-régression après les derniers changements |
 | Sales | Achat direct, panier, aperçu checkout, adresse ajoutée/sélectionnée, confirmation et frais de livraison par coopérative | Rejouer tests de parcours et cohérence des montants |
 | Orders | Commande globale, sous-commandes par coopérative, décisions, motifs, historique, agrégation, annulation ciblée, préparation | Propositions de réduction/remplacement et réponse client reportées |
-| Inventory | Stock par produit simple ou variante, unités, mouvements, réservations, consommation et libération raccordées aux commandes | Pas de multi-entrepôts/transferts/fournisseurs ; tests concurrence/MySQL à relancer |
+| Inventory | Registre de stock par produit simple ou variante, quantités physiques en pièces (u), initialisation, réception, ajustement motivé, comptage physique, quarantaine, réservations, consommation/libération, seuils, alertes et rapports raccordés aux commandes | Pas de multi-entrepôts/transferts/fournisseurs ; historique détaillé des épisodes d'alerte à exposer dans une UI dédiée si retenu pour V1 ; recette navigateur et tests globaux à terminer |
 | Delivery | Espace transporteur, missions, suivi des états opérationnels et événements COD | API transporteurs, retours, litiges et preuve avancée non livrés |
 | Finance | Factures par sous-commande, PDF facture, reçus COD partiels/final, contrôle montant exact et accès autorisés | Commissions, transferts, reversements, remboursements, ledger et rapprochements non livrés |
 | Notifications | Centre, cloche, compteur, lecture et isolation des notifications par compte ; événements métier raccordés | Matrice exhaustive par domaine/rôle et tests d'idempotence à terminer |
@@ -55,8 +55,11 @@
 
 ## 4. Règles de quantité et de livraison
 
-- Toutes les valeurs de référence et toutes les quantités sont des entiers pour les cinq unités V1 : kg, g, L/l, ml et u.
-- Les quantités de stock, panier et commande restent entières quelle que soit l'unité ; aucune fraction ni conversion automatique n'est acceptée.
+- Les quantités de stock, réservation, comptage, quarantaine, panier et commande sont des nombres entiers de pièces physiques, quelle que soit l'unité commerciale du produit.
+- Le registre Inventory, ses mouvements et ses lignes de réservation utilisent exclusivement l'unité canonique u.
+- L'unité commerciale (kg, g, L, ml, u) et reference_value décrivent le contenu d'une pièce ; elles ne changent jamais le nombre de pièces en stock.
+- La valeur de référence peut être décimale pour g et ml ; elle est entière pour kg, L et u. Les quantités de stock et de commande restent toujours entières.
+- Aucun calcul de stock ne doit multiplier ou diviser une quantité par reference_value.
 - Le tarif initial de livraison validé est de 40 MAD par expédition coopérative ; deux coopératives donnent 80 MAD, trois donnent 120 MAD.
 - Le montant COD doit correspondre exactement au montant attendu ; aucun écart silencieux n'est accepté.
 
@@ -161,3 +164,14 @@ Le routage et les traductions des vues existantes ont été étendus à l'accuei
 
 
 - Les e-mails de vérification et de réinitialisation du mot de passe client sont traduits selon la langue enregistrée du compte ; les autres flux de réinitialisation conservent leur contenu actuel.
+
+
+## Mise à jour Inventory — 7 décembre 2026
+
+- La migration de normalisation des unités Inventory a été exécutée et vérifiée sur la base locale : les stocks, mouvements et lignes de réservation utilisent désormais u, avec conservation des anciens codes dans legacy_unit_code.
+- Les quantités historiques n'ont pas été converties ; le précontrôle avait contrôlé 32 colonnes et n'avait détecté aucune quantité fractionnaire.
+- Les services de réception, ajustement, disponibilité checkout et disponibilité de commande utilisent le registre canonique en pièces. Les unités commerciales restent des métadonnées de produit/commande.
+- Réception et ajustement sont idempotents ; les tests dédiés couvrent le rejeu et le conflit de payload. Les tests de sécurité couvrent le périmètre coopératif et la permission de réception.
+- L'utilisateur confirme verts : InventoryStockServiceTest.php, InventoryStockConcurrencyTest.php et l'ensemble tests/Feature/Domains/Inventory.
+- La concurrence multi-processus testée couvre deux réceptions distinctes, deux réceptions concurrentes avec même clé d'idempotence et une réception concurrente avec un ajustement. La portée de cette validation reste limitée à ces scénarios et à l'environnement d'exécution utilisé.
+- Restent à valider pour la release : suites Orders/Sales après les derniers changements, suite PHPUnit complète, Pint, migrations sur base vierge, QA navigateur/rôles et recette de déploiement.
