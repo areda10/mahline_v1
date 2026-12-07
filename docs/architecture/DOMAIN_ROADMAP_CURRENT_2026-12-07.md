@@ -168,3 +168,8 @@ Le code permet désormais de modifier l'unité commerciale d'un produit simple o
 ### Addendum Media — 7 décembre 2026
 
 Media possède 25 fichiers PHP et 12 tests dédiés. Routes publiques/privées, uploads, dérivés, incidents Root, export CSV, purge et protection énumération sont documentés. Le workflow d'affectation incident n'est pas exposé malgré assigned_to ; le validateur vidéo ne constitue pas un upload vidéo ; antivirus absent. Vérification VPS/scheduler/GD/EXIF reste ouverte.
+
+
+### Addendum Inventory/Products — unité — 7 décembre 2026
+
+L'unité commerciale de contenu est modifiable après stock sans conversion ; le registre physique demeure en pièces `u`. La valeur de référence reste verrouillée. Le contrat StockUnitChangeGuard ne doit plus être décrit comme un verrouillage de unit_id.
