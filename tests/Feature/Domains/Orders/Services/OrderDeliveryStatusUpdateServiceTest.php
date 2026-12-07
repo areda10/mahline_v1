@@ -74,13 +74,15 @@ final class OrderDeliveryStatusUpdateServiceTest extends TestCase
             'raised_at' => now(),
         ]);
 
-        $this->expectException(OrderFulfillmentBlocked::class);
+        try {
+            app(OrderDeliveryStatusUpdateService::class)->markShipped(
+                (string) $suborder->getKey(),
+                (string) $carrier->getKey(),
+            );
 
-        app(OrderDeliveryStatusUpdateService::class)->markShipped(
-            (string) $suborder->getKey(),
-            (string) $carrier->getKey(),
-        );
-
-        self::assertSame(CooperativeOrderStatus::READY_FOR_SHIPMENT, $suborder->fresh()->status);
+            self::fail('A safety hold must block the shipment transition.');
+        } catch (OrderFulfillmentBlocked) {
+            self::assertSame(CooperativeOrderStatus::READY_FOR_SHIPMENT, $suborder->fresh()->status);
+        }
     }
 }
