@@ -21,7 +21,7 @@
 | Sales | 15 | 5 | Paniers invité/customer/direct, fusion, version optimiste, snapshots, acceptation des changements, checkout idempotent | QA parcours client, retries concurrence MySQL, politique de purge paniers/tentatives absente |
 | Orders | 54 | 8 | Commandes/sous-commandes, agrégation statuts, réservation à confirmation, holds, escalades, annulation Root/client | QA délais H+12/H+24, holds, COD, TVA et transactions Inventory/Delivery/Finance ; proposals V2 |
 | Delivery | 17 | 4 | Transporteur global, missions, prise en charge, livraison COD | Recette terrain, réconciliation et panne événement |
-| Finance | 22 | 2 | Factures, PDF, reçus COD partiels/finals, dispatches | Reprise email/notification, scénarios COD et QA accès |
+| Finance | 22 | 2 | Factures immuables par sous-commande, PDF, reçus COD partiels/finals et allocations, dispatch email/notification | QA TVA, retry dispatch markers, PDF reçus absent, intégrité MySQL et accès rôles |
 | Audit | 11 | 2 | Événements append-only, chaîne SHA-256, triggers MySQL | Valider triggers MySQL, backup externe et alerte intégrité |
 | Notifications | 1 | 2 | Centre des six rôles ; émission distribuée par domaines | Préférences, rétention, push/SMS non livrés |
 | Dashboard | 2 | 1 | Tableaux de lecture par rôle ; workspace carrier dans Delivery | QA liens, métriques et nettoyage des vues legacy |
@@ -198,3 +198,8 @@ Orders compte 54 fichiers PHP, 6 migrations d'évolution et 8 tests Feature. Les
 ### Addendum Delivery — 7 décembre 2026
 
 Delivery compte 17 fichiers PHP, 1 migration et 4 tests Feature. Le transporteur global unique reçoit automatiquement toutes les missions éligibles ; une réconciliation récupère les missions prêtes manquantes. Picking consomme Inventory et passe Orders à shipped ; COD exact marque delivered et émet l'événement Finance après commit. L'index déclenche actuellement la réconciliation en lecture ; à déplacer vers un job. Pas de workflow de réaffectation transporteur.
+
+
+### Addendum Finance — 7 décembre 2026
+
+Finance compte 22 fichiers PHP, 4 migrations et 2 tests Feature. Facture par sous-commande confirmée, numérotation annuelle coopérative, reçu COD partiel par livraison, final après décisions/annulations et notifications/email. Les reçus COD n'ont pas de PDF ; la TVA est à zéro dans les snapshots Orders ; le listener IssueInvoiceForConfirmedSuborder n'est pas enregistré ; la reprise dispatch email/notification mérite un état de dispatch plus robuste.
