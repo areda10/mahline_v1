@@ -365,7 +365,7 @@ final class UserManagementControllerTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_cooperative_admin_cannot_view_user_detail_even_in_own_cooperative(): void
+    public function test_cooperative_admin_can_view_user_detail_in_own_cooperative(): void
     {
         $cooperative = Cooperative::factory()->create();
         $actor = $this->actor('cooperative_admin', ['users.view'], [
@@ -378,7 +378,8 @@ final class UserManagementControllerTest extends TestCase
 
         $this->actingAs($actor)
             ->get(route('backoffice.users.show', $target))
-            ->assertForbidden();
+            ->assertOk()
+            ->assertSee('Utilisateur de ma coopérative');
     }
 
     public function test_cooperative_admin_cannot_view_user_detail_from_another_cooperative(): void
@@ -785,14 +786,14 @@ final class UserManagementControllerTest extends TestCase
             ->assertSee(route('backoffice.users.create'));
     }
 
-    public function test_cooperative_admin_cannot_list_other_users_personal_data(): void
+    public function test_cooperative_admin_can_list_only_users_from_own_cooperative(): void
     {
         $own = Cooperative::factory()->create();
         $other = Cooperative::factory()->create();
         $actor = $this->actor('cooperative_admin', ['users.view'], [
             'cooperative_id' => $own->getKey(),
         ]);
-        $ownUser = $this->managedUser([
+        $this->managedUser([
             'display_name' => 'Utilisateur de ma coopérative',
             'cooperative_id' => $own->getKey(),
         ]);
@@ -803,7 +804,9 @@ final class UserManagementControllerTest extends TestCase
 
         $this->actingAs($actor)
             ->get(route('backoffice.users.index'))
-            ->assertForbidden();
+            ->assertOk()
+            ->assertSee('Utilisateur de ma coopérative')
+            ->assertDontSee('Utilisateur autre coopérative');
     }
 
     public function test_non_root_user_cannot_request_deleted_users(): void
