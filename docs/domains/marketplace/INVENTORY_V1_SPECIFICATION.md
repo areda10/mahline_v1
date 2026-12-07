@@ -10,7 +10,7 @@
 - **Conception technique :** [INVENTORY_V1_TECHNICAL_DESIGN.md](INVENTORY_V1_TECHNICAL_DESIGN.md).
 - **Suivi réel :** [INVENTORY_V1_IMPLEMENTATION_TRACKER.md](INVENTORY_V1_IMPLEMENTATION_TRACKER.md).
 
-> **AVERTISSEMENT — HISTORIQUE :** plusieurs règles de ce cadrage initial ont été remplacées par les décisions consolidées du 21 novembre 2026 et la rectification métier du 5 décembre 2026. La règle actuelle distingue les quantités physiques et la valeur de référence : le stock, les réservations, les comptages, les quarantaines, le panier et les commandes sont comptabilisés en nombres entiers de pièces (`u`). La valeur de référence du contenu par pièce peut être décimale pour `g` et `ml`, et entière pour `kg`, `L` et `u`. Le registre Inventory canonique utilise `u`. Le flux de réservation/consommation est décrit par les décisions métier et le tracker à jour ; les passages historiques ci-dessous ne font pas foi. Les mentions `DECIMAL(15,3)` et « trois décimales » ci-dessous décrivent le cadrage historique et ne constituent plus une règle métier. Ne pas utiliser ce document seul pour coder.
+> **AVERTISSEMENT — HISTORIQUE :** plusieurs règles de ce cadrage initial ont été remplacées par les décisions consolidées du 21 novembre 2026 et la rectification métier du 5 décembre 2026. La règle actuelle distingue les quantités physiques et la valeur de référence : le stock, les réservations, les comptages, les quarantaines, le panier et les commandes sont comptabilisés en nombres entiers de pièces (`u`). La valeur de référence du contenu par pièce est un entier strictement positif pour toutes les unités V1, y compris `g` et `ml`. Le registre Inventory canonique utilise `u`. Le flux de réservation/consommation est décrit par les décisions métier et le tracker à jour ; les passages historiques ci-dessous ne font pas foi. Les mentions `DECIMAL(15,3)` et « trois décimales » ci-dessous décrivent le cadrage historique et ne constituent plus une règle métier. Ne pas utiliser ce document seul pour coder.
 
 > Ce document est le registre opérationnel du domaine Inventory. Il distingue les règles métier validées, les contrats inter-domaines, les fonctions à implémenter, les contrôles d'audit et les éléments restant à décider. Une fonction ne sera déclarée réalisée qu'après vérification du code et exécution des tests requis.
 
@@ -39,7 +39,7 @@ La disponibilité ne peut jamais être négative. La quantité physique ne doit 
 - Pour un produit simple, le stock est porté par le produit parent.
 - Pour un produit à variantes, le stock est porté individuellement par chaque variante.
 - Le produit parent ne peut pas porter simultanément un stock actif avec des stocks de variantes.
-- **Règle actuelle (addendum du 7 décembre 2026) :** le stock physique et toutes les quantités de mouvement/réservation sont des nombres entiers de pièces, avec `unit_code = u` dans le grand livre Inventory. L'unité commerciale (`kg`, `g`, `l`, `ml`, `u`) et la valeur de référence décrivent le contenu par pièce ; `reference_value` accepte des décimales pour `g` et `ml`, et des entiers pour `kg`, `L` et `u`. Le type SQL historique décimal ne permet pas de saisir des fractions de pièces.
+- **Règle actuelle (addendum du 7 décembre 2026) :** le stock physique et toutes les quantités de mouvement/réservation sont des nombres entiers de pièces, avec `unit_code = u` dans le grand livre Inventory. L'unité commerciale (`kg`, `g`, `l`, `ml`, `u`) et la valeur de référence décrivent le contenu par pièce ; `reference_value` est un entier strictement positif pour `kg`, `g`, `L`, `ml` et `u`. Le type SQL historique décimal ne permet pas de saisir des fractions de pièces.
 - Unités admises : `kg`, `g`, `l`, `ml`, `u`. Les codes canoniques doivent être alignés sur Products.
 - Aucune unité libre et aucune conversion automatique entre unités.
 - Aucun stock négatif.
@@ -351,3 +351,7 @@ Référence : `DELIVERY_V1_SPECIFICATION.md`.
 
 
 > **AVERTISSEMENT — document de cadrage initial, état historique.** Les décisions métier validées du 21 novembre 2026 dans INVENTORY_V1_DECISIONS_2026-11-21.md prévalent sur toute règle contradictoire de ce document. Le tracker INVENTORY_V1_IMPLEMENTATION_TRACKER.md et le registre docs/IMPLEMENTATION_STATUS_2026-12-02.md décrivent l'état d'implémentation courant. Les passages « absent/non intégré » des sections 7, 8 et 11 se rapportent à la photographie initiale et ne doivent pas être lus comme l'état du code actuel. En particulier, Orders/Inventory/Delivery sont maintenant raccordés pour réservation, consommation et libération selon les transitions V1. Les retours restent hors V1 et ne doivent pas être réactivés à partir des modèles candidats de ce document.
+
+## Addendum rectificatif — valeur de référence — 7 décembre 2026
+
+La valeur de référence est un entier strictement positif pour toutes les unités V1 (kg, g, L, ml, u). Les décimales sont rejetées également pour g et ml. Le service Products ProductReferenceValue::normalize() confirme cette règle par une validation entière stricte et une normalisation SQL en .000. Toute formulation antérieure de ce document autorisant les décimales pour g ou ml est annulée.
