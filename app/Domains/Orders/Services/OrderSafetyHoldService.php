@@ -12,6 +12,10 @@ use App\Domains\Orders\Exceptions\OrderFulfillmentBlocked;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderSafetyHold;
+use App\Domains\Orders\Events\CooperativeOrderCancelled;
+use App\Domains\Orders\Models\OrderItem;
+use App\Domains\Orders\Enums\OrderItemStatus;
+use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use App\Domains\Orders\Models\OrderStatusHistory;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\Contracts\OrderSafetyHoldManager;
@@ -30,6 +34,7 @@ final class OrderSafetyHoldService extends BaseService implements OrderSafetyHol
         private readonly ActorContextProvider $actors,
         private readonly SuperAdminCooperativeAssignmentReader $assignments,
         private readonly OrderStatusAggregationService $statusAggregation,
+        private readonly OrderItemCancellationService $orderItems,
     ) {}
 
     public function assertSecurityReportCanReopen(?string $cooperativeOrderId): void
@@ -210,6 +215,7 @@ final class OrderSafetyHoldService extends BaseService implements OrderSafetyHol
                 $cooperativeOrder->safety_cancellation_reason = trim($reason);
                 $cooperativeOrder->responded_at = now();
                 $cooperativeOrder->save();
+                $this->orderItems->cancelActiveItems($cooperativeOrder, $actor->id, trim($reason));
 
                 OrderStatusHistory::query()->create([
                     'subject_type' => 'cooperative_order',
@@ -232,6 +238,25 @@ final class OrderSafetyHoldService extends BaseService implements OrderSafetyHol
                     null,
                     'Agrégation après annulation de sécurité d’une sous-commande.',
                 );
+
+                $customer = $order->customer;
+                DB::afterCommit(static function () use ($cooperativeOrder, $actor, $reason, $customer, $order): void {
+                    event(new CooperativeOrderCancelled(
+                        (string) $cooperativeOrder->getKey(),
+                        $actor->id,
+                        trim($reason),
+                    ));
+
+                    if ($customer !== null) {
+                        $customer->notify(new CustomerOrderLifecycleNotification(
+                            $order,
+                            'order.suborder_cancelled',
+                            'Une partie de votre commande a été annulée',
+                            'Une sous-commande a été annulée après examen de sécurité.',
+                            $cooperativeOrder,
+                        ));
+                    }
+                });
             }
 
             $hold->status = 'resolved';
