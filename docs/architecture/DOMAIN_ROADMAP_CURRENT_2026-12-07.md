@@ -15,7 +15,7 @@
 | Localization | 16 | 10 | Country/Address, quotas, ownership gateway, audit, snapshot checkout ; triggers et index MySQL | QA adresses multi-rôles, concurrence setPrimary/delete/restore, validation MySQL réelle, audit i18n séparé |
 | Catalog | 8 | 10 | Catalogue par coopérative, pivot produits, slug actif unique, audit, PDF | QA deux espaces, collisions MySQL, workflow restore absent, factorisation prudente des contrôleurs |
 | Categories | 6 | 10 | Taxonomie globale/locale, hiérarchie mixte, traductions JSON, pivots et suppression de branches | Exposer translations sur Root global/local, tests MySQL, factorisation prudente des validateurs |
-| Products | 16 | 27 | Produits simples/variants, unités, prix, références, checkout | Exécuter tests du verrouillage unit_id ; QA storefront/stock |
+| Products | 16 | 27 | Produits simples/variants, unités, prix, références, checkout ; unité de contenu modifiable après stock sans conversion | Exécuter tests changement unit_id/reference_value ; QA storefront/stock |
 | Media | 25 | 12 | Fichiers, images, documents, stockage privé/public, incidents, purge | Exécuter tests visibilité publique ; vérifier VPS/GD/EXIF |
 | Inventory | 78 | 15 | Stocks en pièces, disponibilité centralisée availablePieces(), mouvements, réservations, quarantaine, comptages, seuils, outbox | MySQL vierge/rollback, concurrence PCNTL, QA UI/Delivery |
 | Sales | 15 | 5 | Paniers, fusion, version optimiste, snapshots, idempotence checkout | Recette guest/direct, conflits et retries |
@@ -158,3 +158,8 @@ Catalog est couvert par 8 fichiers PHP et 10 tests dédiés. La gestion back-off
 ### Addendum Categories — 7 décembre 2026
 
 Categories compte 6 fichiers PHP et 10 tests dédiés. Le service gère les catégories globales/locales, la hiérarchie, les slugs uniques par périmètre et les suppressions de branches avec préservation des sous-arbres locaux. Il détache les pivots et désactive les produits sans catégorie active. Le formulaire local accepte translations.ar/en ; les formulaires Root ne les exposent pas encore. Les contrôleurs restent séparés par périmètre.
+
+
+### Addendum Products — changement d'unité — 7 décembre 2026
+
+Le code permet désormais de modifier l'unité commerciale d'un produit simple ou d'une variante même si le stock existe ; aucune conversion de pièces n'est faite. La valeur de référence reste verrouillée après stock. Les tests ProductInventoryUnitGuardTest ont été alignés sur le ledger u ; exécution locale en attente.
