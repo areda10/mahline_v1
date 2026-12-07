@@ -290,3 +290,8 @@ Le comptage récursif de l'arbre `feature/Marketplace` avant consolidation final
 ## Dernier inventaire — 7 décembre 2026
 
 Le snapshot avant consolidation des index compte 1 677 entrées Git et 170 fichiers Markdown (README inclus). Le décompte de 170 est le total courant à ce snapshot ; le contenu des 170 fichiers n'a pas tous été relu ligne par ligne. Les rapports détaillés des domaines sont recensés dans la roadmap et le tracker de nettoyage.
+
+
+## Addendum final de comptage — 7 décembre 2026
+
+Après les suppressions contrôlées de deux providers non enregistrés et du listener Finance non enregistré, et l'ajout des rapports Core/Shared et storefront, l'arbre courant compte 1 675 entrées et 172 fichiers Markdown. Les 170 fichiers précédemment scannés restent le snapshot de l'audit précédent ; les deux rapports ajoutés sont des documents d'index et n'introduisent pas de règles métier nouvelles.
