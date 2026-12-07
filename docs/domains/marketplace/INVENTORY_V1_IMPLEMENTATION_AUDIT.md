@@ -2,7 +2,7 @@
 
 - Branche : feature/Marketplace
 - Date : 7 décembre 2026
-- Statut : cartographie des 78 fichiers PHP du domaine, des 8 migrations, des providers, contrats et 15 fichiers de tests ; audit UI approfondi et QA MySQL à poursuivre
+- Statut : cartographie des 78 fichiers PHP du domaine, des 8 migrations, des providers, contrats et 16 fichiers de tests ; audit UI approfondi et QA MySQL à poursuivre
 
 ## 1. Propriété du domaine
 
@@ -131,7 +131,7 @@ Les tâches planifiées, workers, fréquence et supervision doivent être config
 
 ## 13. Tests et concurrence
 
-L'arbre contient 15 fichiers de tests Inventory, dont services stock, réservation, quarantaine, comptage, seuils, sécurité, disponibilité checkout/order, migrations, notifications, workspace, préflight et concurrency.
+L'arbre contient 16 fichiers de tests Inventory, dont services stock, réservation, quarantaine, comptage, seuils, sécurité, disponibilité checkout/order, migrations, notifications, workspace, préflight et concurrency.
 
 InventoryStockConcurrencyTest couvre plusieurs opérations concurrentes (réceptions distinctes, replay de clé, réception et ajustement). Il nécessite PCNTL et MySQL ; sur Windows/Laragon sans PCNTL, le test peut être conditionnellement ignoré. Un skip n'est pas un test exécuté. L'utilisateur a rapporté les tests Inventory et la suite complète verts le 7 décembre 2026 ; les derniers changements Products/Media exigent une nouvelle exécution ciblée.
 
@@ -164,7 +164,7 @@ Les mêmes règles ne doivent plus être recopiées intégralement dans chaque d
 
 Les quantités en base restent DECIMAL(15,3) pour compatibilité, mais la règle métier et les contrôles imposent des nombres entiers de pièces. InventoryStock::availablePieces() calcule on_hand - reserved_normal - quarantined + quarantine_authorized - reserved_quarantine, retourne zéro pendant un comptage actif, et rejette une donnée fractionnaire. InventoryStockQueryService et les tableaux Produits Root/back-office réutilisent maintenant cette méthode ; les anciennes conversions milli et les formats à trois décimales ont été supprimés de ces vues.
 
-Un test Framework couvre le calcul entier, le verrou de comptage et le rejet des fractions. Le dépôt contient maintenant 15 fichiers de tests Inventory dédiés. Exécution locale des nouveaux tests en attente.
+Un test Framework couvre le calcul entier, le verrou de comptage et le rejet des fractions. Le dépôt contient maintenant 16 fichiers de tests Inventory dédiés. Exécution locale des nouveaux tests en attente.
 
 
 
@@ -203,7 +203,7 @@ Correctif : `InventoryStockQueryService` conserve les mêmes calculs de statut e
 
 ### Matrice de tests — lacunes restantes après cette passe
 
-Les 15 fichiers de tests présents couvrent les services principaux, les permissions, les workflows de stock, les réservations, la quarantaine, les comptages, les alertes, les signalements, la normalisation et la concurrence PCNTL. Deux tests ciblés supplémentaires ont été ajoutés dans cette passe : non-divulgation des quantités aux utilisateurs via JSON/HTML, et politique de lecture/upload des pièces jointes privées Inventory.
+Les 16 fichiers de tests présents couvrent les services principaux, les permissions, les workflows de stock, les réservations, la quarantaine, les comptages, les alertes, les signalements, la normalisation et la concurrence PCNTL. Quatre tests ciblés supplémentaires ont été ajoutés dans cette passe : non-divulgation des quantités aux utilisateurs via JSON/HTML, et politique de lecture/upload des pièces jointes privées Inventory.
 
 Il reste à ajouter ou à confirmer explicitement des tests de commandes Console pour :
 - expiration des seules réservations temporaires et conservation des réservations dont expires_at est null ;
