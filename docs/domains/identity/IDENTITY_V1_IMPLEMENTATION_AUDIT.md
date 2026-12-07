@@ -366,25 +366,20 @@ Les tests CustomerEmailChange présents couvrent les comportements cités. Le te
 
 ### Décisions métier encore nécessaires
 
-Avant de coder la rétention, définir et faire valider les durées distinctes pour :
-1. sessions révoquées et sessions soft-deleted ;
+Les catégories suivantes restent à arbitrer avant toute purge supplémentaire :
+1. sessions révoquées mais non soft-deleted ;
 2. login histories (y compris les tentatives échouées liées à une adresse email inconnue) ;
-3. appareils non trusted/révoqués ;
-4. security events ;
-5. reset tokens consommés/expirés ;
-6. email verification et email change requests consommés/expirés ;
-7. invitations révoquées/consommées/expirées.
+3. appareils non trusted sans revoked_at ;
+4. security events.
+Les reset tokens, vérifications/changements d'email, invitations, sessions déjà soft-deleted et appareils explicitement révoqués sont désormais couverts par la politique technique de la section 15.
 
 La durée des API tokens est déjà fixée à 90 jours après expiration et ne doit pas être modifiée implicitement par cette décision.
 
 ### Ordre d'implémentation recommandé
 
-1. Décider les durées de conservation et les obligations d'archivage/export.
-2. Définir les frontières transactionnelles et l'ordre de suppression des données dépendantes.
-3. Créer des services de purge par responsabilité Identity, avec traitement par lots, idempotence, verrouillage et métriques de lignes supprimées.
-4. Pour LoginHistory, décider explicitement si la conservation append-only est permanente ou si une archive froide/partitionnée est autorisée ; ne pas retirer les triggers sans décision et tests MySQL dédiés.
-5. Ajouter des tests de non-suppression avant échéance, de suppression après échéance, de sécurité FK et d'absence de suppression des événements Audit.
-6. Planifier les commandes uniquement après validation de ces tests et vérifier le scheduler en production.
+1. Décider les durées de conservation et les obligations d'archivage/export pour les quatre catégories encore ouvertes ci-dessus.
+2. Pour LoginHistory, décider explicitement si la conservation append-only est permanente ou si une archive froide/partitionnée est autorisée ; ne pas retirer les triggers sans décision et tests MySQL dédiés.
+3. Toute extension de purge doit préserver les transactions, les dépendances FK, la chaîne Audit et les garanties d'idempotence.
 
 ### Conclusion de cette passe
 
