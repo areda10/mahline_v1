@@ -1024,3 +1024,14 @@ Les sections 2 à 5 ci-dessus sont une photographie statique datée du 19 novemb
 ### Limites de cette revue
 
 Cette mise à jour est une revue ciblée des fichiers source, contrats, providers et migrations cités ; elle ne remplace pas un graphe complet généré automatiquement des imports PHP, des appels, des FK, des triggers et des transactions. La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026. Les tests d'architecture, Pint, MySQL vierge/rollback et la QA navigateur restent à confirmer. Aucun code n'a été modifié pendant cette passe documentaire.
+
+## Addendum — portée et actualisation — 7 décembre 2026
+
+Cet audit conserve sa valeur de photographie statique au 19 novembre 2026 et ne doit pas être utilisé comme inventaire exhaustif du HEAD courant. Depuis son HEAD de référence, le dépôt a reçu les domaines Marketplace (Sales, Inventory, Delivery et Finance), des contrats et services supplémentaires, des ajustements de providers et des changements de cycle de vie.
+
+Points de lecture à retenir :
+- Le remplacement de l'accès direct Products par le contrat CheckoutCatalog dans Orders est un progrès déjà décrit dans la version initiale ; il ne permet pas de conclure que toutes les dépendances inter-domaines ont été supprimées.
+- L'architecture reste celle du monolithe modulaire hybride ADR-021. Les relations Eloquent, les pivots SQL, les FK et les points de composition doivent être recensés séparément des imports de services privés.
+- Les domaines Inventory, Sales, Delivery et Finance doivent être ajoutés à la prochaine cartographie statique complète. Statistics est présent comme dossier documentaire, mais ne dispose pas du provider PHP métier enregistré.
+- La suite complète php artisan test a été rapportée verte par l'utilisateur le 7 décembre 2026 ; elle ne constitue pas à elle seule un test de conformité des frontières de domaines.
+- Aucun statut « conforme globalement » n'est attribué ici. Une nouvelle passe devra partir du HEAD exact, inventorier les imports/contrats/providers/migrations/FK/pivots et vérifier les cycles, puis mettre à jour les tableaux de ce rapport.
