@@ -800,3 +800,13 @@ Le rapport Media existant est déjà détaillé et reste l'unique référence d'
 | Documentation | SALES_V1_IMPLEMENTATION_AUDIT.md référence code ; SALES_V1_SPECIFICATION.md registre fonctionnel ; audit de dépendances historique archivé |
 
 Aucune donnée de panier ni commande supprimée. La politique de rétention et les tâches de purge restent à concevoir ; les tests locaux et la QA navigateur doivent être confirmés.
+
+
+### Lot 21 — Identity — 7 décembre 2026
+
+- Audit approfondi des 123 fichiers PHP et 75 tests Identity, routes, providers, policies, services, modèles, migrations, sessions, appareils, tokens, invitations, password reset, profil et customer.
+- Confirmation des six rôles, UserStatus (active/pending/inactive/suspended/archived), sessions multiples, timeout 15/30/60 min, avertissement 120 s, device trust 5/24h, lockout 5/30/5 sur 15 min, reset 30 min, invitations 60 min, password history 5.
+- Correctif code : suppression de la création générique du rôle delivery_carrier qui ne créait pas DeliveryCarrier ; création opérationnelle conservée dans Delivery avec compte et entité en transaction ; test Root mis à jour.
+- Deux spécifications de migration users obsolètes marquées historiques et reliées à ID-I-010 ; ID-I-006 reste normative pour UserStatus.
+- Branches cooperative_admin de service/Policy et groupe routes user management à réconcilier ; aucun accès n'a été élargi.
+- Tests ciblés du correctif carrier à exécuter localement après pull.
