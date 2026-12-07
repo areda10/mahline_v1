@@ -651,3 +651,12 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Correction du compte documentaire de tests (5 → 8) et ajout des limites réelles : OrderChangeProposal sans workflow, retours V2, ventilation TVA absente au niveau OrderCreationService.
 - ORDERS_V1_IMPLEMENTATION_AUDIT.md devient la référence technique globale ; ORDERS_V1_LIFECYCLE_AUDIT.md reste ciblé sur annulation et intégration.
 - Aucune commande, ligne, migration ou historique supprimé.
+
+
+### Lot 15 — Delivery — 7 décembre 2026
+
+- Relecture des 17 fichiers PHP, 1 migration, 4 tests Feature, modèles, services, contrats, DTO, événements, listeners, contrôleurs, provider, routes et vues.
+- Audit du transporteur global unique, provision Identity, mission par sous-commande, affectation automatique/récupération, prise en charge, consommation Inventory, transition Orders, COD exact et événement Finance after-commit.
+- Correction du décompte de tests (3 → 4) ; signalement de la réconciliation exécutée dans l'index, du mot de passe transporteur remis hors bande, et des workflows non livrés.
+- DELIVERY_V1_IMPLEMENTATION_AUDIT.md reste la référence technique ; spécification V1 et règles transversales conservent leur rôle propre.
+- Aucun transporteur, mission, événement ou migration supprimé.
