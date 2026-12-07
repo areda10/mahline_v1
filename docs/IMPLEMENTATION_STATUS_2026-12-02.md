@@ -196,3 +196,18 @@ La résolution des paramètres locale/produit est corrigée. Ces résultats ne v
 
 
 - Les e-mails de vérification et de réinitialisation du mot de passe client sont traduits selon la langue enregistrée du compte ; les autres flux de réinitialisation conservent leur contenu actuel.
+
+
+## Mise à jour Inventory et fiabilité — 7 décembre 2026
+
+Cette mise à jour complète les statuts initiaux ci-dessus ; elle ne certifie pas les domaines non exécutés.
+
+- **Inventory :** migration de normalisation exécutée sur la base locale ; `inventory_stocks`, `inventory_movements` et `inventory_reservation_items` utilisent `unit_code = u`. Les codes antérieurs sont conservés dans `legacy_unit_code`. Aucune quantité, aucun delta ni snapshot commercial n'a été converti.
+- **Précontrôle :** 32 colonnes quantitatives examinées ; aucune quantité fractionnaire détectée.
+- **Règle métier :** toutes les quantités de stock et de flux Inventory représentent des pièces physiques entières. L'unité commerciale et `reference_value` décrivent le contenu d'une pièce et restent dans les snapshots Products/Orders/Sales.
+- **Mutations :** réception et ajustement sont distincts, idempotents, protégés par verrouillage transactionnel, permission et périmètre coopératif. Le registre doit être strictement en `u`.
+- **Concurrence :** le test multi-processus MySQL couvre les réceptions distinctes, le rejeu concurrent d'une même clé d'idempotence et la concurrence réception/ajustement. Une double initialisation simultanée n'est pas encore explicitement couverte.
+- **Validation locale rapportée par l'utilisateur le 7 décembre :** `InventoryStockServiceTest.php`, `InventoryStockConcurrencyTest.php` et `tests/Feature/Domains/Inventory` sont verts.
+- **À exécuter après ces derniers changements :** suites Orders et Sales, suite complète `php artisan test`, `vendor/bin/pint --test`, migration sur base vierge, contrôle rollback et QA navigateur multi-rôles.
+
+Les résultats de test ci-dessus sont rapportés par l'utilisateur. L'assistant n'a pas exécuté les commandes dans Laragon.
