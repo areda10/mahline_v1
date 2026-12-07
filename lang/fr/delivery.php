@@ -51,6 +51,7 @@ return [
     'exact_cod_note' => 'Le montant doit être encaissé intégralement et exactement. Aucun écart n\'est accepté pour valider la livraison COD.',
     'exact_amount' => 'Montant exact à encaisser (MAD)',
     'confirm_cod_delivery' => 'Confirmer l\'encaissement exact et la livraison',
+    'download_delivery_note' => 'Télécharger le bon de livraison',
     'delivery_registered' => 'Livraison déjà enregistrée',
     'cod_collected_amount' => 'Montant COD encaissé',
     'receipt_relaunch_note' => 'Si l\'émission du reçu financier a échoué lors de la validation, vous pouvez relancer sa finalisation. Cette opération ne modifie pas la livraison ni son historique.',
