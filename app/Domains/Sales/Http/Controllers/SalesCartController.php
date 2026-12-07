@@ -226,7 +226,8 @@ final class SalesCartController
         }
 
         if ($directCustomerId !== null) {
-            $this->carts->refresh($cartId);
+            // Verify ownership before refreshing: refresh mutates catalog snapshots.
+            $this->carts->refreshDirectCheckoutCart($cartId, $directCustomerId);
         }
 
         $preview = $this->checkout->preview((string) $user->getKey(), $cartId, $directCustomerId);
@@ -274,7 +275,8 @@ final class SalesCartController
         }
 
         if ($directCustomerId !== null) {
-            $this->carts->refresh($cartId);
+            // Verify ownership before refreshing: refresh mutates catalog snapshots.
+            $this->carts->refreshDirectCheckoutCart($cartId, $directCustomerId);
         }
 
         try {
