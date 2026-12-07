@@ -14,29 +14,24 @@ final class InventoryAlertEvaluator
     public function evaluate(InventoryStock $stock): void
     {
         $stock = InventoryStock::query()->whereKey($stock->getKey())->lockForUpdate()->firstOrFail();
-        $availableMilli = $this->milli($stock->quantity_on_hand)
-            - $this->milli($stock->quantity_reserved_normal)
-            - $this->milli($stock->quantity_quarantined)
-            + $this->milli($stock->quantity_quarantine_authorized)
-            - $this->milli($stock->quantity_reserved_quarantine);
-        $availableMilli = max(0, $availableMilli);
+        $availablePieces = $stock->availablePieces();
         $threshold = InventoryStockThreshold::query()->where('stock_id', $stock->getKey())->first();
-        $thresholdMilli = $threshold === null ? null : $this->milli($threshold->low_stock_threshold);
+        $thresholdPieces = $threshold === null ? null : (int) $threshold->low_stock_threshold;
 
         $this->syncEpisode(
             $stock,
             'out_of_stock',
-            $availableMilli === 0,
-            $availableMilli,
-            $thresholdMilli,
+            $availablePieces === 0,
+            $availablePieces,
+            $thresholdPieces,
         );
 
         $this->syncEpisode(
             $stock,
             'low_stock',
-            $thresholdMilli !== null && $thresholdMilli > 0 && $availableMilli <= $thresholdMilli,
-            $availableMilli,
-            $thresholdMilli,
+            $thresholdPieces !== null && $thresholdPieces > 0 && $availablePieces <= $thresholdPieces,
+            $availablePieces,
+            $thresholdPieces,
         );
     }
 
@@ -44,8 +39,8 @@ final class InventoryAlertEvaluator
         InventoryStock $stock,
         string $type,
         bool $shouldBeActive,
-        int $availableMilli,
-        ?int $thresholdMilli,
+        int $availablePieces,
+        ?int $thresholdPieces,
     ): void {
         $active = InventoryAlertEpisode::query()
             ->where('stock_id', $stock->getKey())
@@ -58,8 +53,8 @@ final class InventoryAlertEvaluator
             $episode = InventoryAlertEpisode::query()->create([
                 'stock_id' => (string) $stock->getKey(),
                 'alert_type' => $type,
-                'available_quantity_at_trigger' => $this->format($availableMilli),
-                'threshold_at_trigger' => $thresholdMilli === null ? null : $this->format($thresholdMilli),
+                'available_quantity_at_trigger' => (string) $availablePieces,
+                'threshold_at_trigger' => $thresholdPieces === null ? null : (string) $thresholdPieces,
                 'triggered_at' => now(),
             ]);
 
@@ -70,8 +65,8 @@ final class InventoryAlertEvaluator
                     'stock_id' => (string) $stock->getKey(),
                     'cooperative_id' => (string) $stock->cooperative_id,
                     'alert_type' => $type,
-                    'available_quantity' => $this->format($availableMilli),
-                    'threshold' => $thresholdMilli === null ? null : $this->format($thresholdMilli),
+                    'available_quantity' => $this->format($availablePieces),
+                    'threshold' => $thresholdPieces === null ? null : $this->format($thresholdPieces),
                 ],
                 'available_at' => now(),
             ]);
@@ -86,23 +81,11 @@ final class InventoryAlertEvaluator
                     'stock_id' => (string) $stock->getKey(),
                     'cooperative_id' => (string) $stock->cooperative_id,
                     'alert_type' => $type,
-                    'available_quantity' => $this->format($availableMilli),
+                    'available_quantity' => $this->format($availablePieces),
                 ],
                 'available_at' => now(),
             ]);
         }
     }
 
-    private function milli(string|int|float $value): int
-    {
-        $formatted = (string) $value;
-        [$whole, $fraction] = array_pad(explode('.', $formatted, 2), 2, '0');
-
-        return ((int) $whole * 1000) + (int) str_pad($fraction, 3, '0');
-    }
-
-    private function format(int $value): string
-    {
-        return intdiv($value, 1000).'.'.str_pad((string) ($value % 1000), 3, '0', STR_PAD_LEFT);
-    }
 }
