@@ -19,13 +19,15 @@
         @method('PUT')
 
         <div class="form-grid">
-            <label for="first_name">Prénom
-                <input id="first_name" name="first_name" required maxlength="255" value="{{ old('first_name', $user->first_name) }}">
-            </label>
+            @unless(auth()->user()?->hasRole('cooperative_admin'))
+                <label for="first_name">Prénom
+                    <input id="first_name" name="first_name" required maxlength="255" value="{{ old('first_name', $user->first_name) }}">
+                </label>
 
-            <label for="last_name">Nom
-                <input id="last_name" name="last_name" required maxlength="255" value="{{ old('last_name', $user->last_name) }}">
-            </label>
+                <label for="last_name">Nom
+                    <input id="last_name" name="last_name" required maxlength="255" value="{{ old('last_name', $user->last_name) }}">
+                </label>
+            @endunless
 
             <label for="email">Adresse email
                 <input id="email" type="email" name="email" required maxlength="255" value="{{ old('email', $user->email) }}">
