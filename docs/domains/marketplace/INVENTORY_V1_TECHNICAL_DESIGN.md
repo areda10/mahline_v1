@@ -121,26 +121,24 @@ Le parcours checkout doit afficher les groupes exclus et obtenir l'acceptation d
 
 ### 5.2 Frontière atomique
 
-La création Orders et la réservation Inventory doivent utiliser la même connexion MySQL et la même transaction appelante. L'adaptateur Inventory appelé par Orders ne démarre pas de transaction distribuée indépendante ; il participe à la transaction active. Les deux domaines ne partagent aucun modèle Eloquent.
+La création Orders et les mutations Inventory qui appartiennent à une même transition métier utilisent la même connexion MySQL et la même transaction appelante. L'adaptateur Inventory ne démarre pas de transaction distribuée indépendante ; il participe à la transaction active. Les deux domaines ne partagent aucun modèle Eloquent.
 
-Ordre d'opérations :
+Ordre du checkout :
 1. résoudre les données produits via `CheckoutCatalog` ;
-2. revalider le preview accepté ;
+2. revalider le preview de disponibilité accepté ;
 3. créer Order, CooperativeOrders éligibles et OrderItems ;
-4. réserver chaque sous-commande par le contrat Inventory ;
-5. écrire les historiques/outbox requis ;
-6. commit commun.
+4. écrire les historiques/outbox requis ;
+5. commit commun, sans réservation de stock.
 
-Toute erreur de réservation annule la création entière. Une indisponibilité détectée au preview est présentée avant finalisation ; aucun sous-ensemble de réservation ne subsiste.
+La réservation intervient ensuite à la confirmation de chaque sous-commande par la coopérative. Cette réservation complète est atomique avec la transition Orders correspondante ; si une ligne est insuffisante, aucune réservation partielle ni confirmation ne subsiste. La consommation intervient à l'exécution effective de la livraison, dans la transaction coordonnée avec la transition Delivery/Orders.
 
 ### 5.3 Cycle
 
-- Checkout : réservation active, échéance `reserved_at + 24h`.
-- Confirmation coopérative : consommer intégralement la réservation et décrémenter `quantity_on_hand` dans la transaction Orders existante, avant commit du statut confirmé.
-- Refus/annulation autorisée avant confirmation : libérer la réservation, écrire les mouvements de libération et clôturer définitivement la sous-commande selon le statut Orders approprié.
-- Expiration : commande idempotente qui verrouille la réservation et la sous-commande, libère le stock et demande à Orders de clôturer la sous-commande ; une réservation déjà consommée/libérée n'est pas rejouée.
-- Chaque sous-commande expire indépendamment.
-- Une sous-commande expirée/refusée/annulée ne peut jamais être réouverte ni réservée une seconde fois.
+- Checkout : pré-évaluation de disponibilité, sans réservation ni mutation de stock.
+- Confirmation coopérative : créer la réservation complète de la sous-commande dans la transaction Orders existante ; aucune confirmation partielle n'est permise.
+- Exécution effective de la livraison : consommer la réservation et décrémenter `quantity_on_hand` dans la transaction coordonnée avec la transition Delivery/Orders.
+- Refus/annulation éligible avant exécution : libérer la réservation et écrire les mouvements correspondants dans la transaction de clôture Orders.
+- Les opérations sont idempotentes ; une réservation consommée ou libérée ne peut pas être rejouée.
 
 Orders reste propriétaire des statuts commerciaux. Inventory ne met jamais directement à jour les statuts Orders.
 
