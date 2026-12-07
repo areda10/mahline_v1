@@ -16,7 +16,7 @@
 | Catalog | 8 | 10 | Catalogue par coopérative, pivot produits, slug actif unique, audit, PDF | QA deux espaces, collisions MySQL, workflow restore absent, factorisation prudente des contrôleurs |
 | Categories | 6 | 10 | Taxonomie globale/locale, hiérarchie mixte, traductions JSON, pivots et suppression de branches | Exposer translations sur Root global/local, tests MySQL, factorisation prudente des validateurs |
 | Products | 16 | 27 | Produits simples/variants, unités, prix, références, checkout ; unité de contenu modifiable après stock sans conversion | Exécuter tests changement unit_id/reference_value ; QA storefront/stock |
-| Media | 25 | 12 | Fichiers, images, documents, stockage privé/public, incidents, purge | Exécuter tests visibilité publique ; vérifier VPS/GD/EXIF |
+| Media | 25 | 12 | Fichiers polymorphiques, streaming public/privé, dérivés GD, incidents Root, rétention/purge | QA VPS/disques, scheduler, GD/EXIF, reprise purge, workflow assignation incident absent, antivirus et vidéo V2 |
 | Inventory | 78 | 15 | Stocks en pièces, disponibilité centralisée availablePieces(), mouvements, réservations, quarantaine, comptages, seuils, outbox | MySQL vierge/rollback, concurrence PCNTL, QA UI/Delivery |
 | Sales | 15 | 5 | Paniers, fusion, version optimiste, snapshots, idempotence checkout | Recette guest/direct, conflits et retries |
 | Orders | 54 | 5 | Commandes/sous-commandes, statuts, confirmation, holds, escalades | QA des délais et transactions Inventory/Delivery/Finance |
@@ -163,3 +163,8 @@ Categories compte 6 fichiers PHP et 10 tests dédiés. Le service gère les cat�
 ### Addendum Products — changement d'unité — 7 décembre 2026
 
 Le code permet désormais de modifier l'unité commerciale d'un produit simple ou d'une variante même si le stock existe ; aucune conversion de pièces n'est faite. La valeur de référence reste verrouillée après stock. Les tests ProductInventoryUnitGuardTest ont été alignés sur le ledger u ; exécution locale en attente.
+
+
+### Addendum Media — 7 décembre 2026
+
+Media possède 25 fichiers PHP et 12 tests dédiés. Routes publiques/privées, uploads, dérivés, incidents Root, export CSV, purge et protection énumération sont documentés. Le workflow d'affectation incident n'est pas exposé malgré assigned_to ; le validateur vidéo ne constitue pas un upload vidéo ; antivirus absent. Vérification VPS/scheduler/GD/EXIF reste ouverte.
