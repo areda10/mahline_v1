@@ -571,3 +571,13 @@ La revue des 78 fichiers PHP Inventory identifie encore des helpers milli dans l
 - Confirmation des quotas (customer 5, autres User 1, coopérative 1), de la allowlist des champs, de l'ownership exclusif, de la restauration batch, des autorisations par rôle et du snapshot checkout.
 - Documentation de la migration MySQL irréversible et de la nécessité de tester les triggers/colonnes générées sur MySQL jetable.
 - Consolidation sans suppression : ADDRESS_BOOK_V1.md reste spécification fonctionnelle ; LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md devient référence technique ; audits 2026-12-04 restent historiques.
+
+
+### Lot 14 — Orders : effets cohérents d'annulation — 7 décembre 2026
+
+- Création de OrderItemCancellationService et OrderTotalsAggregationService pour supprimer les calculs dupliqués entre Customer/Root/Safety.
+- Correctif Root : lignes actives annulées, totaux parent recalculés, événement CooperativeOrderCancelled après commit, notification customer.
+- Correctif Safety : mêmes effets, plus libération réservation et agrégation parent canonique ; événement Finance et notification customer manquants ajoutés.
+- Customer cancellation refactoré vers les deux services communs.
+- Deux tests Feature ajoutés : RootOrderStatusOverrideServiceTest et extension OrderSafetyHoldServiceTest.
+- Orders compte 7 fichiers de tests dédiés ; tests locaux non exécutés.
