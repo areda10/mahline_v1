@@ -114,13 +114,7 @@ final class InventoryStockQueryService extends BaseService
     /** @return array<string, string> */
     private function present(InventoryStock $stock, ?string $lowStockThreshold = null): array
     {
-        $available = $stock->active_count_session_id !== null ? 0 : max(0,
-            $this->milli($stock->quantity_on_hand)
-            - $this->milli($stock->quantity_reserved_normal)
-            - $this->milli($stock->quantity_quarantined)
-            + $this->milli($stock->quantity_quarantine_authorized)
-            - $this->milli($stock->quantity_reserved_quarantine)
-        );
+        $available = $stock->availablePieces();
 
         $reference = $this->catalog->resolveForInventory((string) $stock->stockable_type, (string) $stock->stockable_id);
         $stockableName = $reference === null
@@ -128,10 +122,10 @@ final class InventoryStockQueryService extends BaseService
             : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '')
                 .($reference->referenceValue !== null ? ' · '.rtrim(rtrim((string) $reference->referenceValue, '0'), '.').' '.$reference->unitCode : '');
 
-        $thresholdMilli = $lowStockThreshold === null ? null : $this->milli($lowStockThreshold);
+        $thresholdPieces = $lowStockThreshold === null ? null : (int) $lowStockThreshold;
         $status = $available <= 0
             ? 'Rupture de stock'
-            : ($thresholdMilli !== null && $thresholdMilli > 0 && $available <= $thresholdMilli
+            : ($thresholdPieces !== null && $thresholdPieces > 0 && $available <= $thresholdPieces
                 ? 'Stock faible'
                 : 'En stock');
 
@@ -145,9 +139,9 @@ final class InventoryStockQueryService extends BaseService
             'primary_image_url' => $this->primaryImageUrl($stock),
             // Inventory quantities are physical article counts; the content unit remains in the product reference above.
             'unit_code' => 'u',
-            'available_quantity' => rtrim(rtrim(number_format($available / 1000, 3, '.', ''), '0'), '.'),
-            'available_pieces' => rtrim(rtrim(number_format($available / 1000, 3, '.', ''), '0'), '.'),
-            'low_stock_threshold' => $lowStockThreshold === null ? '' : rtrim(rtrim((string) $lowStockThreshold, '0'), '.'),
+            'available_quantity' => (string) $available,
+            'available_pieces' => (string) $available,
+            'low_stock_threshold' => $lowStockThreshold === null ? '' : (string) $thresholdPieces,
             'status' => $status,
         ];
     }
@@ -179,11 +173,4 @@ final class InventoryStockQueryService extends BaseService
             : route('media.variant', ['media' => $image, 'variant' => 'medium']);
     }
 
-    private function milli(string|int|float $value): int
-    {
-        $formatted = (string) $value;
-        [$whole, $fraction] = array_pad(explode('.', $formatted, 2), 2, '0');
-
-        return ((int) $whole * 1000) + (int) str_pad($fraction, 3, '0');
-    }
 }
