@@ -1,0 +1,148 @@
+# Cartographie actuelle des dépendances inter-domaines — MAHLINE
+
+- Branche : feature/Marketplace
+- HEAD de référence : f5b92eeb47591af6514dfe93fced556022d507d2
+- Date : 7 décembre 2026
+- Nature : cartographie statique fondée sur l'arbre, les providers, contrats, services, modèles et migrations audités ; non substitutive à une revue ligne par ligne de chaque import
+
+## 1. Architecture et ownership
+
+MAHLINE est un monolithe modulaire hybride : base SQL partagée, domaines propriétaires des données et services, contrats publics, événements après commit et quelques relations Eloquent inter-domaines documentées. Les domaines n'ont pas tous la même organisation de migrations ou les mêmes couches.
+
+| Domaine | Donnée / responsabilité propriétaire |
+|---|---|
+| Identity | Users, roles/permissions, sessions, appareils, tokens, invitations, profils, statuts |
+| Cooperatives | Cooperatives, statuts, settings, approbation marketplace |
+| Localization | Countries et Addresses |
+| Catalog | Catalogues et liens catalog_product |
+| Categories | Taxonomie globale/localisée et liens category_product |
+| Products | Products, variants, ProductUnit, prix, référence commerciale |
+| Media | fichiers, dérivés, métadonnées, incidents et stockage |
+| Inventory | stocks physiques, mouvements, réservations, quarantaines, comptages, seuils, alertes, outbox |
+| Sales | paniers, lignes panier, snapshots et tentatives de checkout |
+| Orders | commandes, sous-commandes, lignes, statuts, historique, holds de sécurité |
+| Delivery | transporteurs, missions, événements de livraison, collecte COD |
+| Finance | factures, lignes, reçus COD et allocations |
+| Audit | événements append-only et chaîne d'intégrité |
+| Notifications | centre HTTP des notifications Laravel ; émission distribuée dans les domaines propriétaires |
+| Dashboard | agrégations de lecture par rôle et vues de synthèse |
+| Statistics | aucun PHP métier identifié au HEAD de référence |
+
+## 2. Liaisons principales
+
+| Domaine appelant | Domaine appelé | Contrat / mécanisme | Type |
+|---|---|---|---|
+| Identity | Cooperatives | CooperativeIdentityReference, CooperativeStatusReader, CooperativeNameReader, CooperativeMemberAccessRevoker | Contrats de lecture et révocation d'accès |
+| Identity | Localization | UserAddressOwnerGateway, UserAddressLifecycleManager | Propriété et cycle de vie adresse User |
+| Identity | Audit | AuditWriter | Trace append-only |
+| Identity | Media | relation profile_image et MediaPolicy | Média privé de profil |
+| Identity | Inventory | InventoryStockAlertNotificationDispatcher, InventorySecurityReportNotificationDispatcher | Routage notifications par contrats |
+| Identity | Delivery | DeliveryCarrierAccountProvisioner | Provision compte transporteur |
+| Cooperatives | Localization | CooperativeAddressManager | Adresse coopérative |
+| Cooperatives | Identity | CooperativeMemberAccessRevoker, CooperativeCreatedV1 | Révocation membres et affectation créateur |
+| Cooperatives | Audit | AuditWriter | Cycle de vie et publication |
+| Cooperatives | Products / Media | FK et relations | Propriété coopérative, produits et médias |
+| Catalog | Cooperatives | cooperative_id | Portée propriétaire |
+| Catalog | Products | catalog_product | Association many-to-many |
+| Categories | Cooperatives | cooperative_id / NULL global | Portée locale ou globale |
+| Categories | Products | category_product | Classification |
+| Products | Cooperatives | cooperative_id / CooperativeStatusReader | Propriété et statut |
+| Products | Categories / Catalog | pivots | Classification et regroupement |
+| Products | Media | relation polymorphique | Images/documents |
+| Products | Inventory | StockUnitChangeGuard, InventoryStockableData | Immutabilité unité/référence et résolution stockable |
+| Products | Sales / Orders | CheckoutCatalog, CheckoutProductData | Résolution checkout |
+| Localization | Identity / Cooperatives | gateways propriétaires | Adresse personnelle et coopérative |
+| Localization | Sales | CheckoutAddressReader, CustomerCheckoutAddressListReader | Adresse et snapshot checkout |
+| Sales | Products | CheckoutCatalog | Validation prix/unité/état |
+| Sales | Cooperatives | CooperativeStatusReader | Disponibilité coopérative |
+| Sales | Inventory | InventoryCheckoutAvailabilityReader | Pré-évaluation sans réservation |
+| Sales | Localization | CheckoutAddressReader | Adresse client |
+| Sales | Delivery | DeliveryQuoteProvider | Devis par coopérative |
+| Sales | Orders | OrderCheckoutCreator / OrderCheckoutData | Création de commande |
+| Orders | Inventory | InventoryReservationManager | Réserver, consommer, libérer |
+| Orders | Inventory | InventoryCheckoutAvailabilityReader | Disponibilité au checkout |
+| Inventory | Orders | InventoryDomainEvent | Hold sécurité après révocation quarantaine |
+| Orders | Delivery | ReadyForShipmentSuborderReader, OrderDeliveryDetailsReader, OrderDeliveryStatusUpdater | Missions, snapshots et statuts livraison |
+| Orders | Finance | CooperativeOrderConfirmedForInvoicing, CooperativeOrderDecisionRecorded, CooperativeOrderCancelled | Factures et reçus COD |
+| Delivery | Orders | OrderDeliveryStatusUpdater | shipped/delivered |
+| Delivery | Inventory | InventoryReservationManager | Consommation à la prise en charge |
+| Delivery | Finance | DeliveryCodCollected | Fait d'encaissement |
+| Delivery | Identity | DeliveryCarrierAccountProvisioner | Compte transporteur |
+| Finance | Orders | ConfirmedCooperativeOrderInvoiceSnapshotReader | Réconciliation facture |
+| Finance | Identity | User/customer | Destinataire et périmètre |
+| Media | Products / Cooperatives / Identity | relations polymorphiques | Fichiers métier sans transfert d'ownership |
+| Dashboard | Cooperatives, Identity, Catalog, Categories, Products, Orders, Audit | lectures directes Eloquent | Agrégations de lecture |
+| Notifications | Identity / Orders / Delivery / Finance | database notifications Laravel | Centre commun ; émission distribuée |
+| Tous domaines métier | Audit | AuditWriter | Trace des mutations sensibles |
+
+## 3. Règles de flux critiques
+
+### Checkout → commande → stock → livraison → finance
+
+1. Sales rafraîchit les lignes, accepte les changements de prix, vérifie adresse et disponibilité ; aucune réservation n'est créée.
+2. Sales transmet OrderCheckoutData à Orders.
+3. Orders crée Order + une CooperativeOrder par coopérative, avec snapshots et idempotence.
+4. À confirmation coopérative, Orders appelle InventoryReservationManager ; confirmation et réservation sont atomiques.
+5. À ready_for_shipment, Orders émet l'événement consommé par Delivery ; une mission unique est créée et affectée au transporteur global.
+6. À prise en charge, Delivery consomme la réservation Inventory et met Orders à shipped.
+7. À livraison COD exacte, Delivery met Orders à delivered et émet DeliveryCodCollected ; Finance crée le reçu partiel.
+8. Finance émet le reçu final lorsque toutes les sous-commandes attendues ont été livrées ou annulées et qu'il existe des allocations.
+
+Les statuts commerciaux restent dans Orders, les soldes dans Inventory, les missions dans Delivery et les documents financiers dans Finance.
+
+### Cycle de vie coopérative
+
+Cooperatives possède status et marketplace_published_at. La visibilité publique exige status active ET approbation Root explicite. Une transition hors active retire l'approbation et demande à Identity de révoquer les sessions/tokens membres. Products, Catalog, Categories et Media doivent vérifier la même condition de publication sur leurs surfaces publiques.
+
+### Profil et adresse
+
+Identity possède User et délègue l'adresse à Localization via gateways/managers. Media possède profile_image et documents privés. Les suppressions/restaurations doivent préserver l'ordre de verrouillage et les transactions entre propriétaires.
+
+## 4. Providers réellement enregistrés
+
+Au HEAD de référence, bootstrap/providers.php enregistre AppServiceProvider, DatabaseMacroServiceProvider et les providers Audit, Catalog, Categories, Cooperatives, Delivery, Finance, Identity (Identity, Authorization, PermissionGate), Inventory, Localization, Media, Orders, Products et Sales.
+
+Notifications, Dashboard et Statistics ne possèdent pas de provider dédié enregistré dans cette liste. Le centre Notifications est un contrôleur et les dispatchers sont dans Identity/les domaines émetteurs. Dashboard contient deux contrôleurs de lecture. Statistics n'a pas de PHP métier.
+
+## 5. Migrations et persistance
+
+La localisation des migrations est mixte :
+- sous app/Domains : Audit? non ; Inventory, Orders, Sales, Delivery et Finance chargent des migrations depuis leurs providers ;
+- sous database/migrations : Identity, Cooperatives, Localization, Catalog, Categories, Products, Media et certaines migrations transversales.
+
+Ne pas déplacer des migrations déjà exécutées uniquement pour rendre l'arborescence uniforme. Toute réorganisation nécessite un plan de migration/rollback sur une base jetable.
+
+Les FK, pivots, relations Eloquent et contrats doivent être cartographiés séparément. Une relation Eloquent directe n'implique pas un transfert de propriété ; le domaine propriétaire doit rester seul à écrire sa donnée.
+
+## 6. Risques et contrôles
+
+1. Les relations Eloquent croisées restent nombreuses ; inventorier les écritures directes et les remplacements par contrats de lecture.
+2. Les événements après commit et l'outbox doivent être vérifiés pour chaque transition critique ; ne pas supposer que tout événement est outboxé.
+3. Les transactions inter-domaines doivent être testées en cas d'échec d'un listener ou d'un contrat ; vérifier que les événements ne partent pas avant commit.
+4. Les providers et bindings doivent être contrôlés par test de résolution ; la présence d'une classe n'assure pas son enregistrement.
+5. Les contrôleurs Root sont parfois hébergés dans Identity/SuperAdminRoot même quand ils administrent Cooperatives, Catalog, Categories, Products ou Delivery ; c'est une composition UI, pas une propriété des données.
+6. Les migrations MySQL spécifiques (triggers d'adresse, triggers Audit, colonnes générées) exigent une validation MySQL réelle ; SQLite ne suffit pas.
+7. La classe Finance IssueInvoiceForConfirmedSuborder est un candidat non enregistré/redondant ; suppression seulement après scan complet des références.
+8. Les branches non-Root de AuditEventPolicy/Controller semblent inaccessibles car viewAny est Root-only ; clarifier et simplifier sans ouvrir l'accès par accident.
+9. La visibilité Media des images doit rester alignée sur le storefront : coopérative active et approuvée, sans dépendance à un catalogue actif.
+10. Les tests locaux rapportés verts le 7 décembre précèdent certains correctifs ajoutés ensuite ; exécution ciblée requise.
+
+## 7. Références propriétaires
+
+- Identity : docs/domains/identity/IDENTITY_V1_IMPLEMENTATION_AUDIT.md
+- Cooperatives : docs/domains/cooperatives/COOPERATIVES_V1_IMPLEMENTATION_AUDIT.md
+- Localization : docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md
+- Catalog : docs/domains/catalog/CATALOG_V1_IMPLEMENTATION_AUDIT.md
+- Categories : docs/domains/categories/CATEGORIES_V1_IMPLEMENTATION_AUDIT.md
+- Products : docs/domains/products/PRODUCTS_V1_IMPLEMENTATION_AUDIT.md
+- Media : docs/domains/media/MEDIA_V1_IMPLEMENTATION_AUDIT.md
+- Inventory : docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md
+- Sales : docs/domains/marketplace/SALES_V1_IMPLEMENTATION_AUDIT.md
+- Orders : docs/domains/marketplace/ORDERS_V1_IMPLEMENTATION_AUDIT.md
+- Delivery : docs/domains/marketplace/DELIVERY_V1_IMPLEMENTATION_AUDIT.md
+- Finance : docs/domains/marketplace/FINANCE_V1_IMPLEMENTATION_AUDIT.md
+- Audit : docs/domains/audit/AUDIT_V1_IMPLEMENTATION_AUDIT.md
+- Notifications : docs/domains/notifications/NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md
+- Dashboard : docs/domains/dashboard/DASHBOARD_V1_IMPLEMENTATION_AUDIT.md
+
+Ce rapport est une carte de dépendances de haut niveau. Les relations non vérifiées ligne par ligne restent marquées comme contrôle ouvert ; aucune conformité globale n'est déclarée.
