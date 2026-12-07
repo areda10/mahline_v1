@@ -155,7 +155,7 @@ Cette section complète les constats du 2 décembre ; elle ne remplace pas les p
 
 - **Customer — profil :** les libellés du formulaire d'adresse utilisent les traductions disponibles et les champs saisis sont conservés après une erreur de validation.
 - **Customer — commandes et facturation :** le nom du client est présenté dans les détails de commande et de facture à partir des données disponibles ; les tableaux Root et les missions Root ont également été harmonisés.
-- **Customer — panier/checkout :** l'affichage des valeurs de référence suit l'unité commerciale et conserve les trois décimales requises pour les unités de masse et de volume.
+- **Customer — panier/checkout :** l'affichage des valeurs de référence suit l'unité commerciale et affiche des entiers positifs pour toutes les unités commerciales ; aucune décimale n'est autorisée pour g ou ml.
 - **Notifications :** le centre et la cloche utilisent désormais les clés FR/EN/AR pour les libellés corrigés.
 - **Sessions :** le composant commun d'avertissement sélectionne une route de prolongation selon le rôle. Customer et transporteur disposent d'endpoints dédiés, protégés par authentification, session active et rôle ; le endpoint Customer ajoute le contrôle du compte client.
 - **Cooperative Admin / Super Admin :** les vues de commandes affichent le nom du client avec une solution de repli sur le prénom et le nom lorsque le nom d'affichage n'est pas renseigné.
