@@ -249,3 +249,32 @@ La passe a aussi révélé et corrigé dans ce registre une ancienne phrase qui 
 ### État du lot 3
 
 Les documents de principes sont maintenant alignés sur l'architecture hybride observée, mais la cartographie complète des dépendances n'est pas terminée. La prochaine passe doit auditer chaque domaine à partir de ses modèles, migrations, routes, policies, services, événements, vues et tests, puis synchroniser ses spécifications et backlinks. Aucun code métier n'a été supprimé dans ce lot.
+
+
+### Lot 2 — Identity : vérification du code, des liaisons et des doublons — 7 décembre 2026
+
+| Élément | Code vérifié | Constat / action |
+|---|---|---|
+| UserStatus | app/Domains/Identity/Enums/UserStatus.php | Valeurs confirmées : active, pending, inactive, suspended, archived ; blocked absent. |
+| Modèle User | app/Domains/Identity/Users/Models/User.php | Le modèle hérite de BaseModel et combine les traits Laravel d'authentification, autorisation, Sanctum, notifications et SoftDeletes ; les spécifications qui indiquent BaseAuthenticatable sont historiques. |
+| Sessions | AuthenticationSession, SessionService, SessionServiceTest | Plusieurs sessions Web actives par compte ; nouvelle connexion ne révoque pas les précédentes ; logout courant et révocation globale sont distincts. |
+| Autorisation | UserPolicy, Role, Permission, HasAuthorization | La Policy borne l'annuaire et les transitions par rôle/périmètre/permission ; le self-service est distinct des permissions de gestion de comptes. |
+| Profil personnel | UserProfileController, UserProfileService, UserProfileControllerTest | Écart corrigé : le service refusait super_admin malgré l'autorisation de la Policy. Le service et le test ont été étendus pour ce rôle ; test local à relancer. |
+| Architecture Identity | IdentityServiceProvider, bootstrap/providers.php | Provider Identity enregistre contrats/gateways, listeners et observer ; Identity dépend explicitement de contrats Cooperatives, Localization, Audit et Shared. Cartographie détaillée à poursuivre sur chaque flux. |
+| Spécifications User Status | ID-I-006 et users/ID-001.2.1 | Redondance identifiée : ID-I-006 est la référence active ; ID-001.2.1 est marqué historique/supersédé, conservé pour traçabilité. |
+| Profil et notifications | USR_PROFILE_SELF_SERVICE_NOTIFICATIONS_V1.md | Plusieurs addenda répétitifs consolidés en un état courant unique ; la confidentialité des notifications et la séparation Media/Localization sont conservées. |
+
+### Liens inter-domaines Identity à auditer en détail
+
+- Identity → Cooperatives : CooperativeIdentityReference, SuperAdminCooperativeAssignmentReader, CooperativeMemberAccessRevoker, événements de création de coopérative.
+- Identity → Localization : UserAddressOwnerGateway / IdentityUserAddressOwnerGateway pour l'adresse personnelle.
+- Identity → Audit : AuditWriter pour tracer les changements de profil, sessions, tokens et cycle de vie.
+- Identity → Media : propriétaire des médias privés de profil, catégorie profile_image et politiques de lecture.
+- Identity → Inventory/Notifications : dispatchers de notifications de sécurité/stock enregistrés par Identity ; vérifier séparément le propriétaire des événements et le routage effectif.
+- Identity → Shared : contrats d'acteur, contexte, autorisation et affectations ; vérifier que les contrats restent neutres vis-à-vis des domaines.
+
+Les relations Eloquent et clés étrangères Identity/Localization/Cooperatives/Media doivent être examinées avec leurs migrations et leurs policies avant toute suppression ou déplacement. Aucune classe ni table Identity n'a été supprimée dans cette passe.
+
+### Statut du lot Identity
+
+La première passe de concordance et le correctif du self-service sont publiés. L'audit exhaustif des 123 fichiers PHP Identity, des migrations, routes, listeners, Form Requests, notifications et références entrantes n'est pas terminé. Les tests du correctif doivent être exécutés par l'utilisateur dans Laragon. Prochain domaine : Cooperatives, en gardant Identity comme consommateur de ses contrats publics.
