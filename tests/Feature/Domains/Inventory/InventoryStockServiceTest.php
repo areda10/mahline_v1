@@ -538,6 +538,61 @@ final class InventoryStockServiceTest extends TestCase
         $this->assertSame('8.000', $movements[1]->balance_after['quantity_on_hand']);
     }
 
+    public function test_receipts_and_adjustments_reject_non_canonical_legacy_stock_units(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unit->getKey(),
+        ]);
+        $stock = InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) $product->getKey(),
+            'unit_code' => 'kg',
+            'quantity_on_hand' => '5.000',
+        ]);
+        $manager = app(InventoryStockManager::class);
+
+        foreach ([
+            fn () => $manager->receive(
+                (string) $cooperative->getKey(),
+                InventoryStockableType::PRODUCT,
+                (string) $product->getKey(),
+                '2',
+                'Réception sur un ancien registre non normalisé.',
+                (string) $admin->getKey(),
+                'legacy-stock-receive-rejected',
+            ),
+            fn () => $manager->adjust(
+                (string) $cooperative->getKey(),
+                InventoryStockableType::PRODUCT,
+                (string) $product->getKey(),
+                '1',
+                'Ajustement sur un ancien registre non normalisé.',
+                (string) $admin->getKey(),
+                'legacy-stock-adjust-rejected',
+            ),
+        ] as $operation) {
+            try {
+                $operation();
+                $this->fail('Une opération ne doit pas écrire dans un registre qui n’utilise pas l’unité canonique u.');
+            } catch (InventoryReservationConflict $exception) {
+                $this->assertSame('The inventory ledger must use the canonical piece unit.', $exception->getMessage());
+            }
+        }
+
+        $this->assertSame('5.000', $stock->fresh()->quantity_on_hand);
+        $this->assertSame('kg', $stock->fresh()->unit_code);
+        $this->assertSame(0, InventoryMovement::query()->where('stock_id', $stock->getKey())->count());
+    }
+
     private function userWithRole(string $roleSlug, array $attributes = []): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
