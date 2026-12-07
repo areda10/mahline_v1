@@ -98,3 +98,8 @@ Les documents émis sont immuables. Le listener actif émet facture, email et no
 ## Addendum Audit — 7 décembre 2026
 
 11 fichiers PHP et 2 tests Framework. Chaîne SHA-256 append-only, sanitation des secrets, corrélation web/API et consultation Root-only. Triggers spécifiques MySQL ; pas de purge/rétention ni alerte externe. Le nom media:verify-audit est historique et vérifie toute la chaîne.
+
+
+## Addendum Notifications / Dashboard / Statistics — 7 décembre 2026
+
+Notifications est un centre transversal sans provider ni dispatcher universel. Dashboard n'a que deux contrôleurs et une suite de tests Feature ; les espaces Root/Customer/carrier sont propriétaires dans leurs domaines. Statistics reste non implémenté (aucun PHP/test/read model).
