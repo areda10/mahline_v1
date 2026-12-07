@@ -409,7 +409,7 @@ final class ProductVariantServiceTest extends TestCase
         ]);
     }
 
-    public function test_it_blocks_changing_variant_unit_after_stock_initialization_even_when_reference_is_unchanged(): void
+    public function test_it_allows_changing_variant_unit_after_stock_initialization_without_changing_reference_value(): void
     {
         $product = $this->createProduct();
         $variant = $this->service->create($product, [
@@ -429,11 +429,12 @@ final class ProductVariantServiceTest extends TestCase
         });
         $this->service = app(ProductVariantService::class);
 
-        $this->expectException(ValidationException::class);
-        $this->service->update($variant, [
+        $updated = $this->service->update($variant, [
             'unit_id' => $mlUnitId,
-            'reference_value' => '1',
         ]);
+
+        $this->assertSame($mlUnitId, (string) $updated->unit_id);
+        $this->assertSame('1.000', $updated->reference_value);
     }
 
     public function test_it_preserves_a_disabled_unit_when_editing_variant_details(): void
