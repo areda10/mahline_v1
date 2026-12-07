@@ -396,3 +396,14 @@ Le transporteur reçoit toutes les missions éligibles ; aucune sélection manue
 | docs/audits/MAHLINE_UI_DOMAIN_FINANCE_AUDIT_2026-12-02.md | Addendum de synchronisation | Audit UI historique relié à l'état de code courant |
 
 Constats : une facture est émise par sous-commande confirmée ; le numéro est séquencé par coopérative/année. Le COD produit un reçu partiel par sous-commande livrée puis un reçu final quand toutes les sous-commandes attendues ont été livrées ou annulées, s'il existe des allocations. Les dispatches email/notification sont uniques, mais une panne après insertion du dispatch peut empêcher une reprise automatique ; le traitement de reprise doit être décidé. La classe IssueInvoiceForConfirmedSuborder n'est pas enregistrée dans le provider alors que EmailIssuedInvoiceToCustomer appelle déjà InvoiceIssuanceService ; elle reste candidate à la suppression après scan complet des références. Aucun document financier n'a été supprimé.
+
+
+### Lot 2 — Audit : chaîne d'intégrité et contrats transversaux — 7 décembre 2026
+
+| Document | Action | Résultat |
+|---|---|---|
+| docs/domains/audit/AUDIT_V1_IMPLEMENTATION_AUDIT.md | Nouveau rapport basé sur 11 fichiers PHP, migration, repository, service, Policy, API et 2 tests | Chaîne SHA-256, immutabilité, redaction, corrélation et liaisons documentées |
+| docs/domains/audit/AUDIT_DOMAIN.md | Lien vers la cartographie technique | La règle Root-only et les responsabilités fonctionnelles sont conservées |
+| docs/framework/database/DB-008-AUDIT_STANDARD.md | Addendum sur contrat et intégrité | Le standard renvoie à l'implémentation courante |
+
+Écart de code à nettoyer : les branches super_admin/cooperative_admin de AuditEventPolicy::view() et les scopes non-Root du contrôleur sont inaccessibles puisque viewAny() n'autorise que super_admin_root, conformément à la spécification. Ne pas ouvrir l'accès sans décision ; supprimer le code mort après contrôle des routes/tests. Les triggers MySQL et la chaîne doivent être validés sur MySQL réel.
