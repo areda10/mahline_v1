@@ -736,3 +736,19 @@ Aucune suppression de code ou de migration dans ce lot. Aucun rollback destructi
 | Doublons | validations répétées dans les contrôleurs Root/back-office ; refactor potentiel différé, aucun contrôleur supprimé |
 
 Aucun code ni migration supprimés. Les tests locaux, collisions MySQL concurrentes, et QA navigateur sont à confirmer.
+
+
+### Lot 9 — Categories — 7 décembre 2026
+
+| Contrôle | Résultat documentaire |
+|---|---|
+| Modèle | catégories globales et locales, parent/enfant, translations JSON, scopes disponibles/global/actif |
+| Hiérarchie | global parent global/local ; local parent global ou même coopérative ; cycles et parent inactif refusés |
+| Suppression locale | sous-branche soft-delete, pivots détachés, produits sans catégorie active désactivés |
+| Suppression globale | branche globale soft-delete, enfants locaux préservés et détachés, pivots détachés, produits orphelins désactivés |
+| Autorisations | gestion globale Root-only ; gestion locale selon rôle, permission et périmètre coopératif |
+| Traductions | Back-office local AR/EN accepté ; validateurs Root global et Root local ne les exposent pas |
+| Audit | contrôleurs Root transmettent l'acteur ; service accepte actor nullable, donc appels internes doivent fournir l'acteur |
+| Tests | 6 fichiers PHP et 10 tests dédiés sous le domaine |
+
+Aucun code ni pivot supprimé. Le workflow restore n'est pas exposé malgré les méthodes Policy ; aucune restauration de branche n'est annoncée comme fonctionnalité livrée.
