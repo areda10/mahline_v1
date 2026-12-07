@@ -127,3 +127,49 @@ L'arbre contient 2 tests Feature Finance : FinanceDocumentAccessTest et FinanceI
 - Les règles de commande, livraison et stock ne doivent pas être recopiées intégralement ici.
 
 Aucune facture, ligne, reçu ou allocation n'a été supprimé.
+
+
+## 12. Concordance détaillée des événements, documents et accès — 7 décembre 2026
+
+### Factures
+
+- Une facture est émise pour une sous-commande coopérative confirmée via CooperativeOrderConfirmedForInvoicing ; un numéro séquentiel est généré par coopérative et année (`FAC-AAAA-000001`).
+- InvoiceIssuanceService verrouille la séquence cooperative_id/year et re-vérifie l'existence d'une facture pour la sous-commande après verrou, ce qui rend l'émission idempotente et sérialise les numéros.
+- Une facture et ses lignes sont immuables : Eloquent interdit update/delete. Le snapshot provient de Orders (ConfirmedCooperativeOrderInvoiceSnapshotReader) et comprend commande, sous-commande, coopérative, customer, adresse, articles, prix, taxes et totaux.
+- Le PDF est A4, rendu local sans remote enabled, DejaVu Sans, attachment, `Cache-Control: private, no-store`, `nosniff`.
+- InvoiceReconciliationService peut reconstituer les factures manquantes pour un customer à partir des snapshots Orders ; il est déclenché à l'ouverture de la liste customer, pas par une tâche planifiée identifiée.
+
+### Reçus COD
+
+- À chaque livraison COD exacte, Finance crée un reçu `partial` unique par sous-commande et une allocation détaillée.
+- Le reçu `final` est émis lorsque le nombre d'allocations de sous-commandes livrées atteint expected_suborder_count ; il somme les allocations partielles et crée ses propres allocations miroir.
+- Refus, expiration ou annulation réduisent le nombre de sous-commandes attendues ; les événements Orders re-testent l'émission finale après commit. Le verrou de Order sérialise les finalisations concurrentes.
+- Les montants sont calculés en centimes entiers ; Finance refuse un reçu partiel si expected_amount != collected_amount.
+- Les reçus et allocations sont immuables et notifiés au customer. L'interface expose uniquement liste/détail HTML pour les reçus ; aucun PDF COD n'est routé au HEAD audité.
+
+### Accès aux documents
+
+- Customer : uniquement ses factures, PDF et reçus.
+- super_admin_root : toutes les factures.
+- super_admin : factures des coopératives affectées.
+- cooperative_admin : factures de sa coopérative.
+- user, delivery_carrier et autres rôles : refusés par le groupe Finance.
+- Le centre Root `cod-receipts` est une vue opérationnelle distincte ; les routes `customer.finance.receipts.*` sont customer-only.
+
+### Dispatch notifications et email
+
+- Le listener enregistré `EmailIssuedInvoiceToCustomer` fait à la fois issue invoice, notification database et queue email ; les deux dispatches sont protégés par des tables uniques par invoice_id.
+- Le listener `IssueInvoiceForConfirmedSuborder` appelle aussi InvoiceIssuanceService mais n'est pas enregistré dans FinanceServiceProvider ; il paraît redondant avec le listener enregistré. Ne pas supprimer sans scan complet des références dans la branche et des tests.
+- Les dispatch markers sont écrits avant notification/queue. Si le transport notification ou queue échoue après insertion du marker, le retry peut être considéré déjà traité : prévoir un statut pending/sent/failed ou une reprise contrôlée avant production.
+
+### TVA et portée comptable
+
+- Orders crée actuellement OrderItem avec tax_rate=0.000 et tax_amount=0.00 ; Finance recopie ces valeurs depuis le snapshot sans recalcul de TVA.
+- Le template PDF montre les lignes et totaux mais n'établit pas un mécanisme fiscal complet, ni taux par catégorie, ventilation TTC/HT, numéro ICE/RC/RIB émetteur, mentions fiscales ou avoirs.
+- Aucun journal double entrée, rapprochement bancaire, reversement coopérative, paiement en ligne, remboursement, avoir ou compte client complet n'est implémenté. Finance V1 est un sous-système de facturation simple et reçus COD, pas une comptabilité réglementaire complète.
+
+### Épuration et contrôles
+
+- 22 fichiers PHP, 4 migrations, 2 tests Feature ; les tests couvrent numérotation, idempotence, reçus COD partiels/finals, notifications et accès/PDF.
+- FINANCE_V1_IMPLEMENTATION_AUDIT.md est la référence technique unique ; FINANCE_V1_SPECIFICATION.md reste la spécification fonctionnelle ; ORDER_INVOICING_PAYMENTS_DELIVERY_FUNCTIONAL_RULES.md reste la règle transversale métier.
+- Aucun service de paiement ou d'écriture comptable supplémentaire ne doit être décrit comme livré sur la seule base des modèles ou tables de reçus.
