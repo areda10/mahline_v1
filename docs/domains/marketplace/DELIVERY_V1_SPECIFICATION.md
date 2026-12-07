@@ -340,3 +340,8 @@ La prise en charge consomme la réservation Inventory et marque la sous-commande
 ## Addendum COD / Root
 
 Le flux carrier et Root publie désormais le même événement DeliveryCodCollected depuis DeliveryMissionService après commit ; le contrôleur ne déclenche plus Finance directement. La mission déjà livrée peut rejouer l'événement avec le même montant exact pour réparer un échec downstream. Root dispose maintenant d'un formulaire et d'une route pour confirmer une livraison COD avec motif.
+
+
+## Synchronisation code — 7 décembre 2026
+
+Le workflow V1 livré est : un transporteur global unique, mission créée/affectée automatiquement pour chaque sous-commande prête, prise en charge qui consomme la réservation et passe Orders à shipped, livraison COD exacte qui passe Orders à delivered et émet DeliveryCodCollected après commit. Le tarif est 40 MAD par coopérative par défaut, configurable et snapshoté. Le détail d'implémentation et les limites (réconciliation déclenchée à l'ouverture de l'index, absence de multi-transporteurs/retours/preuves) sont dans `DELIVERY_V1_IMPLEMENTATION_AUDIT.md`.
