@@ -1,6 +1,6 @@
 # MAHLINE V1 — Domaine Inventory
 
-- **Statut :** cadrage métier consolidé ; socle Inventory et intégrations en cours de vérification.
+- **Statut au 7 décembre 2026 :** socle Inventory et intégrations principales présents ; tests ciblés et concurrence confirmés verts localement par l'utilisateur ; validation globale V1 encore ouverte.
 - **Suivi d'implémentation :** [INVENTORY_V1_IMPLEMENTATION_TRACKER.md](../../../docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_TRACKER.md).
 - **Spécification initiale :** [INVENTORY_V1_SPECIFICATION.md](../../../docs/domains/marketplace/INVENTORY_V1_SPECIFICATION.md).
 - **Décisions validées faisant foi :** [INVENTORY_V1_DECISIONS_2026-11-21.md](../../../docs/domains/marketplace/INVENTORY_V1_DECISIONS_2026-11-21.md).
@@ -32,7 +32,8 @@ Aucun autre domaine n'écrit directement dans les tables Inventory. Les intégra
 ## Règles V1 essentielles
 
 - Un stock logique par coopérative et par produit simple ou variante ; pas de transfert inter-coopératives ni de multi-emplacements en V1.
-- Quantités `DECIMAL(15,3)`, unités `kg`, `g`, `l`, `ml`, `u`, aucune conversion automatique.
+- Quantités physiques en pièces entières ; le registre Inventory (stocks, mouvements et réservations) utilise exclusivement l'unité canonique `u`.
+- L'unité commerciale (`kg`, `g`, `l`, `ml`, `u`) et `reference_value` décrivent le contenu d'une pièce, sans conversion du nombre de pièces en stock. `reference_value` peut être décimale pour `g` et `ml`, entière pour `kg`, `l` et `u`.
 - Aucun stock négatif ; transactions et verrous de ligne obligatoires.
 - Mouvements append-only ; correction par mouvement compensatoire.
 - Aucune réservation au checkout ni pendant l'attente de réponse coopérative.
@@ -53,7 +54,7 @@ Les intégrations présentes comprennent :
 - Orders : blocages de sécurité et résolution humaine ;
 - PDF : rapports complets ou simplifiés selon le rôle.
 
-Les routes JSON/PDF sont en place ; les écrans dédiés restent à construire. Les tests ciblés et la suite complète doivent encore être exécutés dans l'environnement MySQL du projet. Voir le [suivi d'implémentation](../../../docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_TRACKER.md).
+Les routes JSON/PDF et les espaces Blade Inventory sont présents. L'utilisateur confirme verts le 7 décembre : `InventoryStockServiceTest.php`, `InventoryStockConcurrencyTest.php` et l'ensemble `tests/Feature/Domains/Inventory`. Les suites Orders et Sales sont également confirmées vertes. La suite PHPUnit complète, Pint, les migrations sur base vierge et la recette navigateur restent à valider. Voir le [suivi d'implémentation](../../../docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_TRACKER.md).
 
 Une fonction ne sera déclarée terminée qu'après inspection du code, tests réellement exécutés, vérification des frontières inter-domaines et documentation synchronisée.
 
@@ -72,3 +73,8 @@ Une fonction ne sera déclarée terminée qu'après inspection du code, tests r�
 ## Rectification du statut — 2 décembre 2026
 
 Le statut initial « socle et intégrations en cours de vérification » doit être lu comme un constat antérieur. Le socle Inventory est maintenant raccordé au cycle Orders : réservation atomique à la confirmation, consommation lors de la livraison et libération sur annulation éligible. La clôture reste conditionnée aux tests locaux MySQL/concurrence, suite complète et Pint. Le tracker est la référence de détail ; ne pas reprendre les états d'absence des sections initiales comme état courant.
+
+
+## Statut consolidé — 7 décembre 2026
+
+La migration de normalisation est exécutée sur la base locale : les tables de registre utilisent `u` et les anciens codes sont conservés dans `legacy_unit_code`. Le précontrôle a examiné 32 colonnes quantitatives sans détecter de quantité fractionnaire. Les quantités historiques n'ont pas été converties. Les services de mutation exigent désormais le registre canonique. Les détails de validation et les limites restantes sont consignés dans le tracker et l'audit Inventory daté du 6 décembre, avec errata du 7 décembre.
