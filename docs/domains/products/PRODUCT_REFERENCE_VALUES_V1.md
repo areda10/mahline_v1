@@ -95,3 +95,10 @@ Exemples : 500 g, 250 ml, 1 kg, 1 L, 2 u. Exemples invalides : 500.5 g et 250.5 
 Cette règle est directement confirmée par app/Domains/Products/Services/ProductReferenceValue.php : la validation applique l'expression régulière entière ^[0-9]{1,9}$ et rejette toute décimale, quelle que soit l'unité. Le stockage SQL historique en DECIMAL ne change pas la règle métier ; la valeur normalisée est persistée avec une représentation .000.
 
 Les quantités physiques de stock, panier, commande, réservation, mouvement, comptage et quarantaine restent elles aussi des entiers de pièces. Le grand livre Inventory utilise l'unité canonique u. Il n'y a aucune conversion arithmétique entre quantité de pièces et valeur de référence.
+
+
+## Addendum de verrouillage de l'unité — 7 décembre 2026
+
+La règle d'immutabilité après initialisation du stock est vérifiée par StockUnitChangeGuard. L'audit a découvert que ProductService et ProductVariantService comparaient uniquement la nouvelle valeur de référence à l'ancienne ; un changement d'unité pouvait donc passer si la valeur numérique restait identique. Le correctif sur feature/Marketplace vérifie désormais séparément le changement de unit_id et refuse celui-ci dès qu'un enregistrement de stock existe, pour les produits simples comme pour les variantes. Deux tests de service couvrent le cas même référence / unité différente. Ces tests doivent être exécutés localement après pull.
+
+Rapport de code complet : docs/domains/products/PRODUCTS_V1_IMPLEMENTATION_AUDIT.md.
