@@ -33,6 +33,7 @@ final class PermissionSeeder extends Seeder
             'users.update' => 'Modifier les fiches et adresses des utilisateurs dans le périmètre autorisé',
             'users.create' => 'Créer les comptes internes dans le périmètre autorisé (Root et Super Admin)',
             'users.invite' => 'Envoyer et renvoyer les invitations de compte',
+            'users.password_reset' => 'Envoyer un lien sécurisé de réinitialisation du mot de passe',
             'users.activate' => 'Activer les utilisateurs',
             'users.deactivate' => 'Désactiver les utilisateurs',
             'users.suspend' => 'Suspendre les utilisateurs',
