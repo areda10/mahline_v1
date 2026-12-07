@@ -7,6 +7,7 @@ namespace Tests\Feature\Domains\Products\Http\Controllers;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
+use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
 use Database\Seeders\ProductUnitSeeder;
@@ -60,6 +61,35 @@ final class ProductControllerTest extends TestCase
 
         $response->assertOk()
             ->assertViewIs('backoffice.products.index');
+    }
+
+    public function test_product_index_displays_available_stock_as_integer_pieces(): void
+    {
+        $product = Product::factory()->forCooperative($this->cooperative)->create([
+            'unit_id' => $this->unitId,
+            'reference_value' => '1.000',
+            'is_active' => true,
+        ]);
+
+        InventoryStock::query()->create([
+            'cooperative_id' => (string) $this->cooperative->getKey(),
+            'stockable_type' => 'product',
+            'stockable_id' => (string) $product->getKey(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '200.000',
+            'quantity_reserved_normal' => '5.000',
+            'quantity_quarantined' => '2.000',
+            'quantity_quarantine_authorized' => '1.000',
+            'quantity_reserved_quarantine' => '1.000',
+        ]);
+
+        $this->get(route('backoffice.products.index', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]))
+            ->assertOk()
+            ->assertViewHas('stockQuantities', fn (array $quantities): bool =>
+                ($quantities[(string) $product->getKey()] ?? null) === '193'
+            );
     }
 
     public function test_product_can_be_created_with_a_category(): void
