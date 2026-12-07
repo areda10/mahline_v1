@@ -76,7 +76,7 @@
                     <strong>{{ $item['name'] }}</strong>
                     @if(!empty($item['variant']))<div class="muted">{{ $item['variant'] }}</div>@endif
                     @if(!empty($item['reference']))<div class="muted">Référence : {{ $item['reference'] }}</div>@endif
-                    @if(!empty($item['reference_value']))<div class="muted">Contenance / valeur : {{ mahline_quantity($item['reference_value'], $item['unit']) }} {{ $item['unit'] }}</div>@endif
+                    @if(!empty($item['reference_value']))<div class="muted">Contenance / valeur : {{ mahline_quantity($item['reference_value'], $item['unit_code'] ?? $item['unit']) }} {{ $item['unit'] }}</div>@endif
                 </td>
                 <td>{{ mahline_quantity($item['quantity'], 'u') }} pièce(s)</td>
                 <td class="num">{{ mahline_money($item['unit_price'], 'MAD') }}</td>
