@@ -53,10 +53,10 @@ Les prix sont positifs, avec au maximum deux décimales. Le produit simple porte
 ## 6. Règles d'immutabilité liées au stock
 
 ProductService et ProductVariantService utilisent StockUnitChangeGuard :
-- le changement d'unité est bloqué lorsque l'enregistrement de stock du stockable existe ;
+- le changement d'unité commerciale reste autorisé même après initialisation du stock ; il ne convertit ni la quantité de pièces, ni les réservations, ni les mouvements ;
 - la valeur de référence ne peut plus être modifiée après initialisation du stock correspondant ;
 - le stock est exprimé en pièces et aucune conversion n'est appliquée lors d'un changement de contenu/unité ;
-- l'unité d'un produit simple ne peut pas être modifiée si Inventory a déjà initialisé le stock ;
+- la valeur de référence, elle, reste verrouillée après initialisation du stock ;
 - les variantes sont des stockables indépendants.
 
 La conversion produit simple → produit variant doit être traitée par le workflow Inventory de transfert atomique, pas par le formulaire Product.
@@ -109,7 +109,7 @@ Les vues back-office couvrent liste, création, édition, détail, images et var
 1. Vérifier sur MySQL vierge les migrations produits, variantes, unités, prix, product_type et reference_value, y compris colonnes calculées et index uniques.
 2. Vérifier l'initialisation et le seed des cinq unités V1 et la cohérence de leurs labels/dimensions.
 3. Vérifier les formulaires Root/back-office et toutes les vues de variante pour la règle de référence entière ; aucune validation client ne doit remplacer ProductReferenceValue côté serveur.
-4. Vérifier l'interaction exacte ProductService ↔ Inventory StockUnitChangeGuard pour les produits/variantes avec stock initialisé, y compris concurrence.
+4. Vérifier que le changement d'unité conserve la quantité en pièces (ledger canonique u) et que seule la valeur de référence reste verrouillée après initialisation du stock.
 5. Vérifier le transfert Inventory lors de toute conversion d'un produit simple en variantes ; ne pas inventer une conversion automatique par unité.
 6. Vérifier que les produits désactivés faute de catégorie active ne sont pas réactivés automatiquement lors de la réactivation d'une catégorie.
 7. Vérifier les surfaces Sales/Orders : panier ancien, changement prix/unité, variante inactive/supprimée, retrait de publication coopérative et checkout direct.
@@ -130,7 +130,7 @@ Aucun code, migration, produit ou variante n'a été supprimé dans cette passe.
 
 Les unités commerciales V1 sont kg, g, l (affiché L), ml et u. ProductReferenceValue impose une valeur de référence entière strictement positive pour toutes ces unités ; DECIMAL(12,3) et le cast decimal:3 ne sont que des représentations de stockage historiques. Un produit simple porte unit_id/reference_value/price ; un produit de type variant porte ces champs uniquement sur ses variantes, le parent ne portant ni unité ni prix.
 
-Le stock est une quantité physique de pièces, indépendamment du contenu commercial de chaque pièce. ProductService et ProductVariantService bloquent séparément le changement de unit_id et de reference_value dès qu'un enregistrement de stock existe. Aucun changement d'unité ne convertit le stock, les réservations ou les mouvements.
+Le stock est une quantité physique de pièces, indépendamment du contenu commercial de chaque pièce. ProductService et ProductVariantService autorisent le changement de unit_id même après initialisation du stock, sans convertir le stock, les réservations ou les mouvements. La valeur de référence reste verrouillée après initialisation.
 
 Les deux écrans de produits (back-office coopératif et Root) utilisent désormais InventoryStock::availablePieces() et affichent des entiers. InventoryStockQueryService utilise la même méthode pour available_quantity/available_pieces et compare les seuils comme des nombres de pièces entiers. La méthode refuse les valeurs fractionnaires au lieu de les arrondir/tronquer. Test ajouté : tests/Framework/Domains/Inventory/Models/InventoryStockAvailabilityTest.php.
 
@@ -139,3 +139,12 @@ Les deux écrans de produits (back-office coopératif et Root) utilisent désorm
 ### Vérification des tableaux de stock — 7 décembre 2026
 
 Deux tests Feature supplémentaires vérifient les deux interfaces Produits : back-office coopératif et Root. Avec une quantité en main de 200 pièces, réservations/quarantaine prises en compte, les deux contrôleurs doivent transmettre la chaîne entière 193 au tableau ; aucune décimale ni conversion millième ne doit apparaître. Ces tests doivent être exécutés localement après pull.
+
+
+## 15. Correction de cohérence unité commerciale / stock — 7 décembre 2026
+
+L'audit a trouvé une contradiction entre les tests ProductInventoryUnitGuardTest (qui attendent qu'un changement d'unité soit permis sans conversion) et les services ProductService/ProductVariantService (qui le refusaient). Le besoin métier établi est de permettre de modifier l'unité commerciale de contenu tout en conservant les quantités physiques en pièces.
+
+Correctif publié sur feature/Marketplace : suppression du blocage unit_id dans ProductService et ProductVariantService. Le contrôle de StockUnitChangeGuard reste actif pour empêcher la modification de reference_value après initialisation du stock. Les tests ont été alignés sur unit_code = u pour respecter le ledger Inventory canonique. Aucun calcul de conversion n'est effectué.
+
+État des tests : les tests ciblés existent mais doivent être exécutés localement après pull ; aucun résultat d'exécution n'est revendiqué pour ces commits.
