@@ -40,7 +40,7 @@ final class InventoryCheckoutAvailabilityServiceTest extends TestCase
             'cooperative_id' => (string) $cooperative->getKey(),
             'stockable_type' => 'product',
             'stockable_id' => (string) $product->getKey(),
-            'unit_code' => 'kg',
+            'unit_code' => 'u',
             'quantity_on_hand' => '10.000',
             'quantity_quarantined' => '10.000',
             'quantity_quarantine_authorized' => '0.000',
