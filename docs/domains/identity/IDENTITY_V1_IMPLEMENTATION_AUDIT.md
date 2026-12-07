@@ -389,3 +389,47 @@ La durée des API tokens est déjà fixée à 90 jours après expiration et ne d
 ### Conclusion de cette passe
 
 La purge des API tokens expirés est implémentée et planifiée (commande testée et présence au scheduler couvertes par `PruneExpiredApiTokensCommandTest`). Les invitations internes sont à durée de validité 60 minutes et les échecs de livraison révoquent le lien ; aucune purge de leurs anciennes lignes n'est planifiée. Les autres catégories sont conservées sans purge automatique identifiée. Il s'agit d'un écart de gouvernance/rétention, pas d'une preuve que les données sont supprimées prématurément. Aucune donnée utilisateur ou historique n'a été supprimé pendant cet audit.
+
+
+## 15. Mise en œuvre de la rétention technique — 7 décembre 2026
+
+### Politique technique appliquée
+
+Le sous-ensemble dont la suppression ne détruit pas l'historique de sécurité a maintenant une politique explicite et une commande dédiée :
+
+| Donnée | Règle implémentée | Traitement |
+|---|---|---|
+| Reset tokens | 30 jours après expiration ou consommation | Suppression définitive par lots |
+| Vérifications email Customer | 30 jours après expiration, consommation ou révocation | Suppression définitive par lots |
+| Demandes de changement email | 30 jours après expiration, consommation ou révocation | Suppression définitive par lots |
+| Invitations internes | 30 jours après expiration, consommation ou révocation | Suppression définitive par lots |
+| Sessions Web | 90 jours après soft delete uniquement | Suppression physique ; les lignes LoginHistory restent et leur FK devient NULL via la contrainte existante |
+| Appareils connus révoqués | 90 jours après révocation, uniquement sans aucune session référençante | Suppression définitive après le nettoyage des sessions éligibles |
+| API tokens | Règle existante : 90 jours après expiration | Commande dédiée inchangée |
+| LoginHistory | Append-only, conservation inchangée | Aucune suppression |
+| SecurityEvent | Conservation inchangée faute de durée métier validée | Aucune suppression |
+
+### Implémentation
+
+- IdentityRetentionService applique les seuils ci-dessus, traite les lignes par lots keyset (chunkById) et peut être relancé sans effet sur les lignes déjà supprimées.
+- PruneIdentityRetentionRecords expose identity:retention:prune.
+- Le scheduler lance cette commande chaque jour à 01:00 avec withoutOverlapping.
+- Un événement agrégé identity.retention.records_purged enregistre les volumes par table et les seuils appliqués. Aucun token, hash, adresse email ou contenu de session n'est placé dans cet événement.
+- Les appareils ne sont supprimés qu'après disparition de toutes leurs sessions référentes ; la FK restrictive reste en place.
+- Les sessions révoquées mais non soft-deleted ne sont pas purgées par cette commande.
+- Les tables LoginHistory et SecurityEvent ne sont jamais ciblées par la commande.
+
+### Tests et vérifications restantes
+
+IdentityRetentionServiceTest couvre la frontière des 30 jours pour les quatre catégories de jetons temporaires, la frontière des sessions soft-deleted, la dépendance FK des appareils et la conservation des lignes récentes. Les tests doivent être exécutés localement sur SQLite et MySQL ; les triggers append-only LoginHistory rendent particulièrement importante la recette MySQL.
+
+La politique de conservation de LoginHistory et SecurityEvent reste une décision de gouvernance distincte. En attendant, le comportement est conservateur : conservation sans purge automatique. La purge des API tokens reste indépendante.
+
+### Commandes de validation locale
+
+- php artisan test tests/Feature/Domains/Identity/Retention/IdentityRetentionServiceTest.php
+- php artisan test tests/Feature/Domains/Identity/Authentication/Console/PruneExpiredApiTokensCommandTest.php
+- php artisan schedule:list
+- php artisan test tests/Feature/Domains/Identity
+
+Cette passe distante n'a pas exécuté Artisan ni modifié les données de la base locale.
