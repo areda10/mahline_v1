@@ -360,3 +360,15 @@ Le correctif évite qu'un produit public sans catalogue actif soit privé de son
 | INVENTORY_V1_IMPLEMENTATION_TRACKER.md | Lot d'audit ajouté | Contrôles MySQL, concurrence, UI et intégration Delivery restent ouverts |
 
 Aucune table, ligne de stock, réservation ou mouvement n'a été supprimé. La prochaine passe doit vérifier le flux Delivery réel et le cycle complet Orders/Sales/Inventory, puis auditer les domaines Orders, Sales et Delivery de façon croisée.
+
+
+### Lot 2 — Orders et Sales : audit du cycle commercial — 7 décembre 2026
+
+| Document | Action | Résultat |
+|---|---|---|
+| docs/domains/marketplace/ORDERS_V1_IMPLEMENTATION_AUDIT.md | Nouveau rapport basé sur 54 fichiers PHP, modèles, enums, services, événements, contrats, migrations et 5 tests Feature | Commande/sous-commandes, statuts agrégés, confirmation, escalade, holds et dépendances Finance/Delivery/Inventory cartographiés |
+| docs/domains/marketplace/SALES_V1_IMPLEMENTATION_AUDIT.md | Nouveau rapport basé sur 15 fichiers PHP, 5 migrations, panier, checkout, contrats et 5 tests Feature | Paniers invités/clients/directs, version optimiste, empreintes commerciales, idempotence et checkout cartographiés |
+| docs/domains/marketplace/ORDERS_V1_LIFECYCLE_AUDIT.md | Addendum de concordance | Limites de l'annulation client et absence de workflow complet OrderChangeProposal/retours précisées |
+| docs/domains/marketplace/SALES_V1_SPECIFICATION.md | Addendum quantités et responsabilités | Quantités entières et séparation Sales/Orders/Inventory précisées |
+
+Constats : Sales ne réserve pas le stock au checkout ; Orders réserve à confirmation coopérative. Orders garde les statuts commerciaux ; Inventory garde les soldes et réservations. L'annulation client V1 est limitée à awaiting_cooperative ; les propositions de remplacement et retours ne sont pas livrés comme parcours complet. Les QA navigateur, délais planifiés, concurrence MySQL et flux Delivery/Finance restent à confirmer.
