@@ -313,7 +313,7 @@ Le contrôleur de vérification est une route publique limitée par `throttle:10
 
 `PasswordResetService` sépare le flux customer du flux interne, stocke uniquement SHA-256 du token, révoque les précédents, applique 30 minutes et usage unique. Le reset consomme le token, applique PasswordPolicy/PasswordHistory, modifie le hash, révoque sessions et API tokens et écrit `identity.password.reset` dans la transaction. Le mail du lien est envoyé après la transaction de création du token.
 
-**Correction de fiabilité — 7 décembre 2026 :** `createToken()` calcule le hash du token créé, tente l'envoi Mail après la transaction, puis marque uniquement ce token comme utilisé si l'envoi lève une exception. L'exception d'origine est relancée. Le token brut n'est jamais stocké ; l'invalidation cible conjointement l'utilisateur, le hash et un token encore inutilisé. Le test `PasswordResetServiceTest::test_it_invalidates_the_new_token_when_email_delivery_fails` couvre ce cas. L'exécution locale du nouveau test et Pint reste à confirmer.
+**Correction de fiabilité — 7 décembre 2026 :** `createToken()` calcule le hash du token créé, tente l'envoi Mail après la transaction, puis marque uniquement ce token comme utilisé si l'envoi lève une exception. Le service lève `PasswordResetDeliveryException` en conservant l'exception transport comme cause. Le contrôleur journalise l'incident sans adresse e-mail ni token et retourne le même message générique que pour un compte inconnu. Le token brut n'est jamais stocké ; l'invalidation cible conjointement l'utilisateur, le hash et un token encore inutilisé. Les tests couvrent l'invalidation du token et la réponse générique Customer. Les redirections Customer conservent explicitement le paramètre `locale`. Exécution locale des tests et Pint à confirmer.
 
 ### Limites de preuve
 
@@ -325,5 +325,16 @@ Les tests CustomerEmailChange présents couvrent les comportements cités. Le te
 - Les flux internes et Customer sont séparés par les noms de routes ; Customer utilise les routes localisées `{locale}/customer/password/*`, tandis que le flux interne utilise `/password/*`.
 - Les formulaires de demande sont limités à 5 requêtes/minute ; les soumissions de reset à 10 requêtes/minute. Les requêtes valident le format e-mail, le token, le mot de passe et sa confirmation.
 - Le contrôleur retourne un message générique lorsque l'adresse n'existe pas ou ne correspond pas au flux demandé. Les notifications internes restent en français ; les notifications Customer utilisent les traductions fr/ar/en.
-- Le transport Mail de production et les liens générés derrière le domaine public/configuration `app.password_reset_url` ne peuvent pas être validés par la lecture du code ; recette SMTP et vérification des URL déployées restent nécessaires.
-- Point à surveiller : une exception de transport Mail remonte actuellement du contrôleur de demande ; vérifier en recette que la réponse HTTP et les journaux ne révèlent pas l'existence du compte. Le service invalide bien le token avant de relancer l'exception.
+- Le transport Mail de production et les liens générés derrière le domaine public/configuration `app.password_reset_url` ne peuvent pas être validés par la lecture du code ; recette SMTP et vérification des URL déployées restent nécessaires. Vérifier en environnement déployé `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`, `APP_URL` et `PASSWORD_RESET_URL` sans exposer leurs secrets dans les journaux ou la documentation.
+- Les échecs de livraison sont désormais absorbés au niveau HTTP avec une réponse générique ; les journaux ne contiennent que les classes d'exception, pas l'adresse, le token ou le lien.
+
+
+### Contrôle des livraisons e-mail et des liens publics
+
+- [x] Invalider le jeton si la notification Mail échoue.
+- [x] Distinguer l'échec de livraison avec `PasswordResetDeliveryException` et préserver l'exception transport comme cause.
+- [x] Conserver une réponse HTTP générique sur le formulaire Customer, même lorsque la livraison échoue.
+- [x] Ne journaliser ni l'adresse e-mail, ni le jeton, ni l'URL de réinitialisation.
+- [x] Préserver la locale dans les redirections Customer après demande et après réinitialisation.
+- [ ] Recetter le transport SMTP réel en environnement de préproduction/production et vérifier la réception effective.
+- [ ] Vérifier que `PASSWORD_RESET_URL` pointe vers le domaine HTTPS public et que les liens Customer/internal ouvrent les formulaires correspondants dans les trois locales.
