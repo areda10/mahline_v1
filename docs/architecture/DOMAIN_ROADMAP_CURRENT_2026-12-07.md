@@ -14,7 +14,7 @@
 | Cooperatives | 18 | 13 | CRUD, statuts, affectations, adresses, publication Root ; révocation des sessions/tokens membres | Recette cycle de vie, Settings CRUD absent, dédoublonner validations des deux contrôleurs sans fusionner leurs périmètres |
 | Localization | 16 | 10 | Country/Address, quotas, ownership gateway, audit, snapshot checkout ; triggers et index MySQL | QA adresses multi-rôles, concurrence setPrimary/delete/restore, validation MySQL réelle, audit i18n séparé |
 | Catalog | 8 | 10 | Catalogue par coopérative, pivot produits, slug actif unique, audit, PDF | QA deux espaces, collisions MySQL, workflow restore absent, factorisation prudente des contrôleurs |
-| Categories | 6 | 10 | Taxonomie globale/localisée et locale, hiérarchie, pivots | Recette suppression de branche et traductions Root |
+| Categories | 6 | 10 | Taxonomie globale/locale, hiérarchie mixte, traductions JSON, pivots et suppression de branches | Exposer translations sur Root global/local, tests MySQL, factorisation prudente des validateurs |
 | Products | 16 | 27 | Produits simples/variants, unités, prix, références, checkout | Exécuter tests du verrouillage unit_id ; QA storefront/stock |
 | Media | 25 | 12 | Fichiers, images, documents, stockage privé/public, incidents, purge | Exécuter tests visibilité publique ; vérifier VPS/GD/EXIF |
 | Inventory | 78 | 15 | Stocks en pièces, disponibilité centralisée availablePieces(), mouvements, réservations, quarantaine, comptages, seuils, outbox | MySQL vierge/rollback, concurrence PCNTL, QA UI/Delivery |
@@ -153,3 +153,8 @@ Le domaine Orders compte désormais 7 fichiers de tests dédiés. Les annulation
 ### Addendum Catalog — 7 décembre 2026
 
 Catalog est couvert par 8 fichiers PHP et 10 tests dédiés. La gestion back-office et Root est livrée avec vues, CRUD logique, association/retrait de produits et export PDF. Les catalogues eux-mêmes ne sont pas traduits ; le workflow restore/forceDelete n'est pas exposé. Les contrôleurs de deux espaces ont des validations proches à factoriser prudemment.
+
+
+### Addendum Categories — 7 décembre 2026
+
+Categories compte 6 fichiers PHP et 10 tests dédiés. Le service gère les catégories globales/locales, la hiérarchie, les slugs uniques par périmètre et les suppressions de branches avec préservation des sous-arbres locaux. Il détache les pivots et désactive les produits sans catégorie active. Le formulaire local accepte translations.ar/en ; les formulaires Root ne les exposent pas encore. Les contrôleurs restent séparés par périmètre.
