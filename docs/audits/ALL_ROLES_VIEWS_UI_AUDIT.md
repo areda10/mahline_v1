@@ -164,3 +164,8 @@ La suite complète php artisan test a été rapportée verte par l'utilisateur l
 ## Addendum — couverture des espaces et actions — 7 décembre 2026
 
 Les espaces Root, super_admin, cooperative_admin, user, customer et delivery_carrier sont cartographiés dans docs/domains/dashboard/DASHBOARD_V1_IMPLEMENTATION_AUDIT.md et les rapports propriétaires. Les actions de profil personnel sont désormais cohérentes pour super_admin, cooperative_admin et user ; super_admin_root reste exclu du self-service. Les raccourcis de dashboard restent à recetter route par route, notamment les actions Root redondantes vers le même filtre super_admin.
+
+
+## Rectification — périmètre cooperative_admin / utilisateurs — 7 décembre 2026
+
+Le présent audit UI ne doit pas trancher le conflit d'accès users : config/authorization.php et UserManagementService/tests Framework accordent lecture/édition de contact limitée dans la coopérative ; UserPolicy et tests Feature refusent annuaire/fiches. cooperative_admin ne peut pas créer/inviter dans les deux versions. Cette règle est en attente d'arbitrage dans docs/domains/identity/IDENTITY_V1_IMPLEMENTATION_AUDIT.md. Les vues et liens ne doivent pas être modifiés avant cette décision.
