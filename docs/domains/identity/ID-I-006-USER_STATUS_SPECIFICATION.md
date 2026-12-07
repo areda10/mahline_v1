@@ -1031,3 +1031,23 @@ Règles de la réactivation simple d'un client :
 Le Root peut également désactiver (`active → inactive`), suspendre (`active → suspended`) et archiver un compte de chacun de ces quatre rôles. Un compte archivé peut être restauré : les comptes internes reviennent à `pending`, tandis qu'un client revient à `inactive` afin que le Root puisse ensuite le réactiver explicitement. Chaque transition révoque les sessions et jetons concernés, conserve l'historique d'audit et ne rétablit jamais d'anciens accès.
 
 Les comptes `super_admin`, `cooperative_admin`, `user` et `customer` ne peuvent pas modifier le statut du compte `super_admin_root`. La suppression logique des clients reste interdite dans la gestion interne des utilisateurs.
+
+## Addendum rectificatif — alignement sur le code UserStatus — 7 décembre 2026
+
+Le contenu gelé ci-dessus est une ancienne spécification et contient des valeurs qui ne correspondent plus à l'Enum applicatif. La référence d'implémentation actuelle est app/Domains/Identity/Enums/UserStatus.php.
+
+Les seules valeurs de l'Enum actuel sont :
+
+| Valeur | Signification |
+|---|---|
+| active | Compte actif |
+| pending | Compte en attente d'activation/validation |
+| inactive | Compte désactivé |
+| suspended | Compte temporairement suspendu |
+| archived | Compte archivé |
+
+La valeur blocked ne fait pas partie de l'Enum actuel et ne doit pas être utilisée comme statut de compte. Les blocages de sécurité temporaires sont gérés par les mécanismes de sécurité/authentification, distinctement du cycle de vie User.
+
+Autre correction : le tableau historique « Session active : maximum 1 » est faux. MAHLINE autorise plusieurs sessions Web actives par utilisateur ; voir ID-I-002-AUTHENTICATION_STANDARD.md et ID-I-003-SESSION_STANDARD.md. Chaque session possède son cycle de révocation indépendant.
+
+Cet addendum ne réécrit pas le document gelé : il indique explicitement que les tableaux et valeurs historiques doivent être lus avec l'Enum et les standards d'authentification actuels.
