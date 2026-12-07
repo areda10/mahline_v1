@@ -111,3 +111,14 @@ Les validations des services d'écriture continuent d'imposer des multiples exac
 ## Synchronisation Products — 7 décembre 2026
 
 Le changement d'unité commerciale après stock est permis par ProductService et ProductVariantService sans conversion du stock physique. Le contrat StockUnitChangeGuard protège désormais la valeur de référence, pas unit_id. Les tests d'unité utilisent le ledger canonique `u`. La référence d'implémentation actualisée est INVENTORY_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Addendum audit croisé et confidentialité — 7 décembre 2026
+
+Le contrôle complet du domaine confirme les 78 fichiers PHP, 8 migrations de domaine et 15 fichiers de tests dédiés. Les responsabilités Inventory / Products / Orders / Delivery / Media / Identity / Audit / Notifications sont détaillées dans le rapport canonique d'implémentation.
+
+Correctif ajouté après audit des routes : le rôle `user` ne reçoit plus les quantités disponibles ni les seuils dans les réponses JSON `backoffice.inventory.stocks.index.all` et `backoffice.inventory.stocks.show`. La colonne Quantité est masquée dans le workspace user ; le statut de disponibilité demeure. Le test Feature correspondant doit être exécuté localement.
+
+La permission description a été corrigée : réservation à la confirmation coopérative (pas au checkout) ; consommation au retrait effectif par la livraison (pas à la confirmation). Le flux réel de `CooperativeOrderResponseService` appelle `reserveForSuborder(... retainUntilFulfillment: true)`, puis `DeliveryMissionService` appelle `consumeForSuborder` au passage vers picking.
+
+Pièces jointes de signalement : `InventorySecurityReport` implémente `PrivateMediaAttachmentOwner`. Le reporter peut uploader en état draft, mais `MediaPolicy.view()` réserve la lecture des pièces au Root. Le reporter et les managers voient le signalement selon leurs permissions, pas le contenu des fichiers. Cette limite est désormais explicitement documentée et couverte par un test de politique Media.
