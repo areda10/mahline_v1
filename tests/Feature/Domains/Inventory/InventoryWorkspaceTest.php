@@ -120,7 +120,7 @@ final class InventoryWorkspaceTest extends TestCase
         ]);
         InventoryStockThreshold::query()->create([
             'stock_id' => (string) $stock->getKey(),
-            'low_stock_threshold' => '25.000',
+            'low_stock_threshold' => '250.000',
             'updated_by' => (string) $user->getKey(),
         ]);
 
