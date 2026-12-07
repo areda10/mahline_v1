@@ -91,6 +91,34 @@ final class ProductControllerTest extends TestCase
             );
     }
 
+    public function test_product_show_displays_available_stock_using_inventory_piece_calculation(): void
+    {
+        $product = Product::factory()->forCooperative($this->cooperative)->create([
+            'unit_id' => $this->unitId,
+            'reference_value' => '1.000',
+            'is_active' => true,
+        ]);
+
+        InventoryStock::query()->create([
+            'cooperative_id' => (string) $this->cooperative->getKey(),
+            'stockable_type' => 'product',
+            'stockable_id' => (string) $product->getKey(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '200.000',
+            'quantity_reserved_normal' => '5.000',
+            'quantity_quarantined' => '2.000',
+            'quantity_quarantine_authorized' => '1.000',
+            'quantity_reserved_quarantine' => '1.000',
+        ]);
+
+        $this->get(route('backoffice.products.show', [
+            'cooperative' => $this->cooperative->getKey(),
+            'product' => $product->getKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('193 pièces');
+    }
+
     public function test_product_can_be_created_with_a_category(): void
     {
         $response = $this->post(route(
