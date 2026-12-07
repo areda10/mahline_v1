@@ -35,3 +35,8 @@ Restent à livrer : PDF/téléchargement des reçus, archivage Media, suivi SMTP
 ## Synchronisation V1 — 7 décembre 2026
 
 Le socle V1 comprend les factures par sous-commande, PDF téléchargeable et email initial mis en file, ainsi que les reçus COD partiels/final selon les flux documentés. Cela ne signifie pas que Finance dispose d'une comptabilité complète ni d'un rapprochement bancaire/transporteur industrialisé. Les commissions contractuelles, transferts, reversements, remboursements, ledger comptable, rapprochements, archivage Media et suivi des rebonds email restent à développer ou certifier selon les décisions de périmètre. Les tests Orders/Sales et la suite complète `php artisan test` sont rapportés verts par l'utilisateur ; ils ne valident pas à eux seuls l'ensemble des opérations Finance.
+
+
+## Référence d'implémentation — 7 décembre 2026
+
+Voir docs/domains/marketplace/FINANCE_V1_IMPLEMENTATION_AUDIT.md pour les modèles immuables, séquences facture, reçus COD, dispatches, accès documents et contrats Orders/Delivery. Ce README reste le point d'entrée du domaine.
