@@ -270,3 +270,8 @@ Aucun test PHPUnit, Pint, build frontend ou parcours navigateur n'a été exécu
 ## Addendum — tests automatisés — 7 décembre 2026
 
 La suite complète `php artisan test` est rapportée verte par l'utilisateur sur Laragon. Cette information met à jour le statut des tests automatisés, mais ne transforme pas les contrôles statiques en recette visuelle ou linguistique. Les parcours FR/AR/EN doivent encore être parcourus dans le navigateur, en particulier le RTL, les emails, les documents PDF et les liens publics.
+
+
+## Addendum de portée — 7 décembre 2026
+
+Le présent document reste un audit i18n daté du 4 décembre et ne doit pas être utilisé comme état actuel exhaustif. L'implémentation a évolué depuis cette photographie. Voir docs/localization/LOCALIZATION_IMPLEMENTATION_ROADMAP.md pour le registre de progression et docs/audits/LOCALIZATION_IMPLEMENTATION_AUDIT_2026-12-04.md avec son addendum daté. Pour le domaine d'adresses et les contrats, la référence de code est docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md.
