@@ -930,3 +930,8 @@ Aucun payload de notification ni donnée métier supprimé. La suppression de la
 | Archives | ID-I-001.1, ID-001.4, ID-001.2.1 historiques ; ID-001.2/1.3/1.6 annotés comme conception historique |
 
 Aucun compte, session, token ou historique supprimé. Les contrôles MySQL, rétention, QA et correction du middleware users restent ouverts.
+
+
+### Rectification des comptages de domaines — snapshot courant 7 décembre 2026
+
+Le dernier arbre Git contient 1 677 entrées et 170 fichiers Markdown. Les nombres à utiliser dans l'index courant sont : Inventory 78 PHP / 15 tests (le précédent tracker indiquait 14) ; Orders 56 PHP / 8 tests (le précédent audit indiquait 54). Les deux fichiers Orders supplémentaires sont OrderAvailabilityController et OrderAvailabilityQueryService. Les valeurs plus anciennes restent conservées dans les lots datés comme photographies successives, mais ne sont plus les comptes courants.
