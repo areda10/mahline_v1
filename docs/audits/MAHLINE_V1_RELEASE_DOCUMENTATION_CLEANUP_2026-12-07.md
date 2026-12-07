@@ -320,3 +320,17 @@ Le socle adresse/pays et les contrats checkout sont cartographiés. L'audit i18n
 Constats : Catalog et Categories sont deux domaines applicatifs séparés. Catalog référence Products par catalog_product ; Categories référence Products par category_product. Les catégories globales sont gérées par Root ; les catégories locales sont bornées à la coopérative. La suppression d'une branche de catégories détache ses produits et désactive ceux qui n'ont plus de catégorie active. La migration de traductions cible products, categories et cooperatives, pas catalogs ; les modèles de Catalog n'exposent pas le mécanisme de contenu traduit.
 
 Les arbres contiennent 8 fichiers PHP Catalog et 6 fichiers PHP Categories. Les contrôleurs Root sont hébergés dans Identity/SuperAdminRoot, pas dans les domaines Catalog/Categories. Les vues et tests Feature doivent encore être parcourus intégralement avant clôture des deux domaines.
+
+
+### Lot 2 — Products : audit du domaine et correction du verrouillage d'unité — 7 décembre 2026
+
+| Élément | Constat | Action |
+|---|---|---|
+| Products domain | 16 fichiers PHP, modèles Product/ProductVariant/ProductUnit, services, repositories, Policy, DTO/contract checkout | Rapport docs/domains/products/PRODUCTS_V1_IMPLEMENTATION_AUDIT.md créé |
+| Référence | ProductReferenceValue impose un entier positif pour kg/g/l/ml/u ; stockage DECIMAL(12,3) et cast decimal:3 historiques | Règle entière explicitée, aucune décimale métier |
+| Stock / unité | Le guard vérifiait la modification de référence mais pouvait laisser changer l'unité si la valeur restait identique | ProductService et ProductVariantService corrigés pour bloquer toute modification de unit_id après stock initialisé |
+| Tests | ProductServiceTest et ProductVariantServiceTest | Deux tests ajoutés pour changement d'unité à référence inchangée ; exécution locale en attente |
+
+Le stock reste une quantité physique entière de pièces ; les unités commerciales décrivent le contenu par pièce. Aucune conversion de stock, réservation ou mouvement n'est effectuée lors de l'édition de l'unité. La conversion d'un produit simple en produit à variantes reste un flux Inventory dédié.
+
+Aucun produit, variante, stock ou migration n'a été supprimé.
