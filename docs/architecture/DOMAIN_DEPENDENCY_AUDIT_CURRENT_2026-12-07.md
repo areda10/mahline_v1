@@ -166,3 +166,8 @@ Arbre Git : 1 675 entrées, 172 fichiers Markdown. Le code Core contient 28 PHP 
 ## Rectification Statistics — 7 décembre 2026
 
 Le rapport propriétaire `docs/domains/statistics/STATISTICS_V1_IMPLEMENTATION_AUDIT.md` détaille l'absence de code métier, de routes, provider, migration et tests, ainsi que les frontières cibles. Les agrégations Dashboard ne constituent pas une implémentation Statistics.
+
+
+## Addendum Products — 7 décembre 2026
+
+Products fournit CheckoutCatalog à Sales et InventoryStockableData à Inventory ; il consomme StockUnitChangeGuard pour verrouiller la valeur de référence après stock. Les domaines Categories, Catalog, Cooperatives et Media restent propriétaires de leurs données respectives. Le contrôle storefront applique coopérative active/publiée + produit actif et vendable, sans exiger un catalogue actif. L'audit propriétaire Products détaille les corrections du changement d'unité, du calcul de pièces sur la fiche back-office et de la gestion des traductions dans l'espace Root.
