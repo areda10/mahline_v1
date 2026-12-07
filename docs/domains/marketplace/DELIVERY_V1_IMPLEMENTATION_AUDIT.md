@@ -2,7 +2,7 @@
 
 - Branche : feature/Marketplace
 - Date : 7 décembre 2026
-- Statut : cartographie des 17 fichiers PHP du domaine, migration, provider, événements, contrôleurs, vues et 4 tests Feature ; recette navigateur et supervision à poursuivre
+- Statut : cartographie des 18 fichiers PHP du domaine, migration, provider, événements, contrôleurs, vues et 5 tests Feature ; recette navigateur et supervision à poursuivre
 
 ## 1. Responsabilité
 
@@ -84,7 +84,7 @@ L'interface transporteur contient la liste filtrable (awaiting_pickup, picking, 
 
 ## 9. Tests présents
 
-L'arbre contient 3 tests Feature Delivery :
+L'arbre contient 5 tests Feature Delivery :
 - DeliveryNotificationRoutingTest ;
 - DeliveryRootCodEventTest ;
 - InitialFlatRateDeliveryQuoteProviderTest.
@@ -184,7 +184,7 @@ OrderDeliveryStatusUpdateService appelle maintenant OrderSafetyHoldManager::asse
 
 ### Couverture et écarts
 
-- 17 fichiers PHP Delivery, 1 migration de domaine, 4 tests Feature dédiés, 6 vues/layouts de mission/carrier.
+- 18 fichiers PHP Delivery, 1 migration de domaine, 5 tests Feature dédiés, 6 vues/layouts de mission/carrier.
 - Aucun test n'établit une vraie intégration transporteur externe ; le domaine est une orchestration interne avec saisie manuelle des étapes.
 - Le formulaire Root exige un mot de passe temporaire et Identity force le changement à la première connexion ; contrairement à l'activation Root récente, aucun reset link automatique n'est envoyé ici. Le secret est remis hors bande.
 - Pas de refus de livraison, retours, preuves photo/signature, géolocalisation, tarification par zone, multi-transporteurs, suivi externe, encaissement partiel ou rapprochement cash avancé.
@@ -195,7 +195,7 @@ OrderDeliveryStatusUpdateService appelle maintenant OrderSafetyHoldManager::asse
 
 ### Modèle et affectation
 
-- 17 fichiers PHP Delivery et 4 tests Feature dédiés.
+- 18 fichiers PHP Delivery et 5 tests Feature dédiés.
 - Une seule société de livraison globale active est supportée. DeliveryCarrier est lié à un compte Identity ; Root crée le carrier et le compte par DeliveryCarrierAccountProvisioner.
 - Une mission unique est créée par sous-commande grâce à l'unicité cooperative_order_id. carrier_id peut être nul si la société n'est pas encore configurée.
 - CreateDeliveryMission écoute CooperativeOrderReadyForShipment. Si le carrier existe, il assigne et notifie ; sinon la mission reste non assignée.
@@ -218,7 +218,7 @@ InitialFlatRateDeliveryQuoteProvider crée un devis par coopérative distincte, 
 
 - Pas de multi-transporteurs, affectation manuelle, réaffectation, API externe, tracking, preuve photo/signature, géolocalisation, refus livraison, retour, COD partiel ou rapprochement cash.
 - Le formulaire Root du carrier exige un mot de passe temporaire remis hors bande ; contrairement à l'activation Root des utilisateurs, aucun reset-link automatique n'est envoyé par ce flux.
-- Les 4 tests dédiés ne couvrent pas un véritable prestataire externe. Vérifier le scheduler, notifications, comptes carrier, MySQL et parcours réel.
+- Les 5 tests dédiés ne couvrent pas un véritable prestataire externe. Vérifier le scheduler, notifications, comptes carrier, MySQL et parcours réel.
 - Ce rapport est la référence technique Delivery. DELIVERY_V1_SPECIFICATION.md conserve les décisions fonctionnelles ; le document transversal d'invoicing/COD conserve uniquement le parcours métier. Les anciennes règles multi-transporteurs y sont historiques et remplacées pour V1 par le carrier global unique.
 
 
