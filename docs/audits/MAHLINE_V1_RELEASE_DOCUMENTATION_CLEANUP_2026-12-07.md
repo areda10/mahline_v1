@@ -960,3 +960,13 @@ Le nettoyage du middleware des routes users a été suspendu après découverte 
 | Candidats | BaseAuthenticatable, Core PasswordService, BaseEnum, SchemaHelper, vue dashboard legacy : scan références avant retrait |
 
 Aucune migration ni donnée métier supprimée. Le scheduler VPS, les commandes, les queues et les candidats de code restent à valider.
+
+
+### Lot 21 — configuration et exploitation — 7 décembre 2026
+
+- Audit des 17 fichiers config : auth/authorization, database/macros, delivery, filesystems, mahline, media, mail, queue, sanctum, session, cache, logging, hashing, services.
+- Configurations runtime distinctes : reset password 60 min, session Laravel 120 min vs expiration Identity 15/30/60, Sanctum global null vs TTL 90 jours métier, mail log par défaut, queue database after_commit=false, filesystem local avec S3 optionnel.
+- config/mahline.php contient encore des flags/modules historiques true non implémentés (Reviews/Favorites/Coupons/Messaging/CMS/Reports/Search/Logs) ; ne pas les présenter comme fonctionnalités.
+- Recette VPS requise : cron scheduler, worker, SMTP, S3, GD/EXIF/FFprobe, sauvegardes, monitoring.
+
+Aucune configuration modifiée dans ce lot ; audit seulement, la rationalisation des flags mahline attend le scan de tous leurs consommateurs.
