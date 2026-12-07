@@ -64,3 +64,31 @@ L'arbre contient des tests Framework pour Category, Policy, Repository, Factory 
 ## 8. Référence et épuration
 
 Ce rapport devient la référence d'implémentation Categories. Les règles de publication de coopérative, stock, unités, variantes et fiche produit restent dans les documents propriétaires ; ne pas les dupliquer ici. Aucun code, migration, catégorie ou pivot n'a été supprimé.
+
+
+## 9. Audit approfondi des mutations Root — 7 décembre 2026
+
+### Défaut corrigé
+
+Le contrôleur Root de gestion des catégories locales (Identity/SuperAdminRoot/CooperativeCategoryController) appelait CategoryService sans transmettre l'acteur sur trois opérations : createForCooperative, update et delete. CategoryService accepte un acteur nullable ; en son absence, il n'écrivait ni created_by/updated_by/deleted_by, ni les événements Audit. Les routes étaient bien protégées par le rôle Root et Gate, mais la traçabilité des mutations Root locales était perdue.
+
+Correctif publié sur feature/Marketplace :
+- store transmet désormais request.user() à createForCooperative ;
+- update transmet request.user() à CategoryService::update ;
+- destroy transmet request.user() à CategoryService::delete ;
+- test Feature ajouté pour vérifier les trois événements category.created/category.updated/category.deleted et l'acteur/colonnes d'audit correspondants.
+
+Le contrôleur Root global transmettait déjà l'acteur ; le contrôleur local back-office transmettait déjà l'acteur. Aucun changement de permission n'a été effectué.
+
+### Épuration et dette restante
+
+- Le bloc de code commenté et obsolète dans CategoryService::validateParent a été supprimé ; la validation active via findOrFail et contrôle is_active reste inchangée.
+- Les trois contrôleurs (local back-office, Root global, Root local) contiennent des règles de validation proches mais pas identiques. Une factorisation FormRequest/DTO est candidate, à faire sans mélanger les périmètres Root et coopératif.
+- CategoryService accepte encore un acteur nullable et ne vérifie pas lui-même les Policies ; les contrôleurs protègent les routes. Les appels internes futurs doivent conserver une autorisation explicite et transmettre l'acteur pour que Audit reste complet. C'est une dette d'architecture, pas une autorisation publique.
+- Les validateurs Root globaux et Root locaux n'exposent pas encore les champs translations.ar/en, alors que le modèle stocke translations et le formulaire back-office local les valide. L'édition multilingue de ces surfaces Root reste à compléter.
+- CategoriesServiceProvider enregistre CategoryPolicy ; Repository/Service sont résolus par autowiring Laravel.
+
+## 10. Tests et contrôles ouverts mis à jour
+
+Le dépôt contient 6 fichiers PHP sous app/Domains/Categories et 10 fichiers de tests dédiés. Le test Root local d'audit a été ajouté ; le test n'a pas encore été exécuté localement après le correctif. La suite complète rapportée verte par l'utilisateur est antérieure à ce changement.
+
