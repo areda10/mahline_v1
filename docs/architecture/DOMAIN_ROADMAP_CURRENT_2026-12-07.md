@@ -228,3 +228,8 @@ Le domaine est limité à Country/Address et au carnet marocain V1 ; ce n'est pa
 ## Addendum Catalog — 7 décembre 2026
 
 8 fichiers PHP et 10 tests dédiés. Le même service est utilisé par les contrôleurs Root et back-office. Catalog n'est pas traduit malgré la migration de traductions des produits/categories/cooperatives. La suppression logique conserve les pivots ; le PDF lit les produits/variantes actifs et les médias locaux. Les contrôles de concurrence des slugs et le QA navigateur restent ouverts.
+
+
+## Addendum Categories — 7 décembre 2026
+
+La suppression d'une branche locale supprime logiquement la sous-branche, détache les produits et désactive ceux sans catégorie active. La suppression d'une branche globale préserve les branches locales enfants en supprimant leur parent_id, puis détache les produits globaux et désactive ceux devenus sans catégorie active. Le back-office local accepte translations.ar/en ; les formulaires Root global/local n'exposent pas encore ces champs. Les migrations calculées et collisions de slug nécessitent validation MySQL.
