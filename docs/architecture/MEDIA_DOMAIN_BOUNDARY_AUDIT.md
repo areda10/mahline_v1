@@ -109,3 +109,8 @@ Cette intégration fonctionnelle ne clôt pas les violations de frontière décr
 ## Réconciliation du périmètre — 2 décembre 2026
 
 Les intégrations fonctionnelles ajoutées depuis l'audit initial comprennent la photo de profil Customer et la galerie produit (images publiques des produits publiés, accès privé/no-store aux brouillons selon MediaPolicy). Cela ne clôt pas automatiquement les violations structurelles signalées en section 7 : les dépendances concrètes de MediaService, MediaPolicy et MediaCategory aux modèles Identity, Products et Cooperatives doivent être vérifiées dans le code courant et remplacées uniquement par des contrats validés. Statut : audit de frontière toujours ouvert tant que cette vérification et ses tests d'architecture ne sont pas terminés.
+
+
+## Addendum — état du code au 7 décembre 2026
+
+Cet audit du 19 novembre est une photographie historique. Les propositions de découplage qui y figurent ne sont pas toutes réalisées : MediaCategory, MediaService, MediaPolicy et MediaOwnerObserver importent toujours directement Product, Cooperative et User. Les responsabilités effectives, catégories, contrôles, stockage, incidents et liaisons sont décrits dans docs/domains/media/MEDIA_V1_IMPLEMENTATION_AUDIT.md. Ne pas présenter les recommandations historiques comme un refactor déjà livré.
