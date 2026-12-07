@@ -550,8 +550,8 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
     }
 
     /**
-     * Root activation shortcut: activate the account, verify its email and
-     * issue the shared temporary credential. The next login must change it.
+     * Root activation shortcut: activate and verify the account, invalidate the
+     * previous credential with a random secret, and require a secure reset link.
      *
      * @throws DomainException
      */
@@ -593,23 +593,11 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             $oldEmailVerifiedAt = $lockedTarget->email_verified_at?->toISOString();
             $oldMustChangePassword = (bool) $lockedTarget->must_change_password;
 
-            try {
-                $this->passwordHistory->assertNotReused(
-                    $lockedTarget,
-                    PasswordPolicy::INITIAL_TEMPORARY_PASSWORD,
-                );
-            } catch (\InvalidArgumentException $exception) {
-                throw new DomainException(
-                    'The configured temporary password cannot be reused for this account.',
-                    previous: $exception,
-                );
-            }
-
             $this->passwordHistory->archiveCurrentPassword($lockedTarget);
 
             $lockedTarget->status = UserStatus::Active;
             $lockedTarget->email_verified_at = now();
-            $lockedTarget->password = Hash::make(PasswordPolicy::INITIAL_TEMPORARY_PASSWORD);
+            $lockedTarget->password = Hash::make(bin2hex(random_bytes(32)));
             $lockedTarget->must_change_password = true;
             $lockedTarget->save();
 
@@ -627,7 +615,7 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                     'status' => UserStatus::Active->value,
                     'email_verified_at' => $lockedTarget->email_verified_at?->toISOString(),
                     'must_change_password' => true,
-                    'temporary_password_issued' => true,
+                    'password_reset_required' => true,
                 ],
             );
 
