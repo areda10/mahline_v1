@@ -275,3 +275,8 @@ Localization possède Address/Country, AddressService et CheckoutAddressSnapshot
 ## Addendum Catalog — 7 décembre 2026
 
 Catalog possède les catalogues par coopérative et le pivot catalog_product ; les produits restent propriétaires de Products. Les interfaces Root et back-office partagent CatalogService mais conservent contrôleurs/vues/Policies d'accès distincts. Ajout de produit limité aux produits actifs de la même coopérative et aux catalogues actifs ; retrait ne supprime jamais Product. Suppression logique de Catalog conserve les pivots. Le PDF est un export réservé Root/super_admin. Catalog ne possède pas de champ de traduction. Voir docs/domains/catalog/CATALOG_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Addendum Categories — 7 décembre 2026
+
+Categories possède la taxonomie globale et locale, hiérarchie parent/enfant et pivots category_product. Les catégories globales sont Root-managed ; catégories locales accessibles selon permission et périmètre coopératif. Une catégorie globale peut être parent d'une catégorie locale ; une catégorie locale ne peut avoir pour parent qu'une catégorie globale ou locale de la même coopérative. Suppression de branche détache les pivots et désactive les produits sans catégorie active ; suppression globale préserve les sous-arbres locaux en les détachant du parent global. Le back-office local accepte translations AR/EN ; les contrôleurs Root global/local ne les acceptent pas encore. Voir docs/domains/categories/CATEGORIES_V1_IMPLEMENTATION_AUDIT.md.
