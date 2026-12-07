@@ -78,3 +78,20 @@ Cette règle remplace toute interprétation antérieure où `inventory_stocks.un
 
 Les libellés des formulaires et écrans doivent distinguer « Unité de contenu » et « Quantité en stock (pièces) ». Aucun écran ne doit présenter `kg`, `g`, `l` ou `ml` comme unité de comptage du stock.
 
+
+
+## Addendum — règle de référence corrigée — 7 décembre 2026
+
+Les sections historiques ci-dessus qui imposent une valeur de référence entière pour les cinq unités sont remplacées par la règle validée suivante :
+
+| Unité commerciale | Valeur de référence par pièce |
+|---|---|
+| `kg` | Entier positif |
+| `g` | Nombre positif, décimales autorisées |
+| `L` (`l`) | Entier positif |
+| `ml` | Nombre positif, décimales autorisées |
+| `u` | Entier positif |
+
+Cette règle concerne uniquement le contenu/format d'une pièce. Les quantités physiques de stock, de panier, de commande, de réservation, de mouvement, de comptage et de quarantaine restent des nombres entiers de pièces ; le grand livre Inventory utilise `unit_code = u`. Exemple : 30 bouteilles de 500 ml = 30 pièces en stock, et non 15 000 ml. Aucune conversion automatique de la quantité de pièces par `reference_value` n'est effectuée.
+
+Cet addendum prévaut sur les exemples et formulations antérieurs de ce document qui interdisent les valeurs décimales pour `g` et `ml`. Les écrans et documents doivent afficher la valeur de référence selon sa précision utile, sans arrondir silencieusement.
