@@ -203,3 +203,8 @@ Delivery compte 17 fichiers PHP, 1 migration et 4 tests Feature. Le transporteur
 ### Addendum Finance — 7 décembre 2026
 
 Finance compte 22 fichiers PHP, 4 migrations et 2 tests Feature. Facture par sous-commande confirmée, numérotation annuelle coopérative, reçu COD partiel par livraison, final après décisions/annulations et notifications/email. Les reçus COD n'ont pas de PDF ; la TVA est à zéro dans les snapshots Orders ; le listener IssueInvoiceForConfirmedSuborder n'est pas enregistré ; la reprise dispatch email/notification mérite un état de dispatch plus robuste.
+
+
+## Addendum Finance — 7 décembre 2026
+
+Finance : 22 fichiers PHP, 4 migrations et 2 fichiers de tests Feature. Finalisation COD verrouillée par Order ; notification facture atomique avec son marker ; email facture localisé fr/ar/en ; factures affichent les quantités physiques en pièces et la référence commerciale séparément. Les dispatch markers email restent à renforcer par un outbox/retry. TVA toujours 0 ; comptabilité/avoirs/paiements non livrés.
