@@ -1,5 +1,8 @@
-<p>Bonjour {{ $invoice->snapshot['customer_name'] ?? 'cher client' }},</p>
-<p>Votre facture <strong>{{ $invoice->number }}</strong> relative à la commande {{ $invoice->snapshot['order_reference'] ?? '' }} est disponible en pièce jointe au format PDF.</p>
-<p>Montant : <strong>{{ mahline_money($invoice->grand_total, $invoice->currency) }}</strong></p>
-<p>Vous pouvez également retrouver vos factures dans votre espace client MAHLINE.</p>
-<p>Merci pour votre confiance,<br>L’équipe MAHLINE</p>
+<p>{{ __('finance.invoice_email_greeting', ['name' => $invoice->snapshot['customer_name'] ?? __('finance.customer')]) }}</p>
+<p>{{ __('finance.invoice_email_body', [
+    'number' => $invoice->number,
+    'order' => $invoice->snapshot['order_reference'] ?? '',
+]) }}</p>
+<p>{{ __('finance.invoice_email_amount', ['amount' => mahline_money($invoice->grand_total, $invoice->currency)]) }}</p>
+<p>{{ __('finance.invoice_email_access') }}</p>
+<p>{{ __('finance.invoice_email_thanks') }}<br>{{ __('finance.invoice_email_signature') }}</p>
