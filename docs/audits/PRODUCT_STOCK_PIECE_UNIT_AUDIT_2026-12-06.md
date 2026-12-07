@@ -124,3 +124,8 @@ Un défaut a été trouvé dans ProductService et ProductVariantService : l'anci
 ## Addendum de vérification du calcul des pièces — 7 décembre 2026
 
 Le passage historique qui signalait une division de available par reference_value est obsolète au HEAD actuel. Le code app/Domains/Inventory/Services/Stock/InventoryStockQueryService.php calcule les pièces à partir de la quantité interne en millièmes (`available / 1000`) et affiche la valeur de référence comme contenu par pièce, sans division par reference_value. Le rapport d'audit actuel est docs/domains/marketplace/INVENTORY_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Addendum calcul centralisé — 7 décembre 2026
+
+InventoryStock::availablePieces() centralise le calcul de disponibilité en pièces entières. InventoryStockQueryService et les tableaux Produits back-office/Root réutilisent cette méthode ; les anciennes conversions milli/affichage décimal ont été retirées. Les tests vérifient la formule (200 en main, réservations/quarantaine = 193 disponibles), le comptage actif et le rejet des fractions.
