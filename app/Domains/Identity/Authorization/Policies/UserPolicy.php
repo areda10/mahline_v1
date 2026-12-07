@@ -179,7 +179,7 @@ final class UserPolicy extends BasePolicy
     {
         $isRoot = $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT);
 
-        if (! $this->hasPermission($actor, 'users.password_reset')
+        if (! $this->hasPermission($actor, 'users.invite')
             || $target->trashed()
             || $target->email_verified_at !== null
             || ! $this->isInternalManagedTarget($target)
@@ -208,7 +208,7 @@ final class UserPolicy extends BasePolicy
      */
     public function sendPasswordReset(User $actor, User $target): bool
     {
-        if (! $this->hasPermission($actor, 'users.invite')
+        if (! $this->hasPermission($actor, 'users.password_reset')
             || $target->trashed()
             || $target->status !== UserStatus::Active
             || ! $this->isInternalManagedTarget($target)) {
