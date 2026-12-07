@@ -783,3 +783,20 @@ Les tests locaux et la QA navigateur sont à confirmer. La migration de normalis
 | Vidéo | validateur MP4/MOV/WebM via FFprobe isolé ; aucun workflow upload/stockage/stream vidéo |
 
 Le rapport Media existant est déjà détaillé et reste l'unique référence d'implémentation. Les limites VPS (scheduler, GD/WebP/EXIF, FFprobe, disques et backups) restent à vérifier en production. Aucun code ou fichier média supprimé.
+
+
+### Lot 12 — Sales — 7 décembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Code | 15 fichiers PHP, 5 migrations chargées par SalesServiceProvider |
+| Tests | 5 Feature (panier, checkout, concurrence et parcours Customer) |
+| Paniers | invité, client, direct checkout isolé ; token guest hashé ; fusion sous verrous ordonnés |
+| Quantités | entiers 1–100 ; DECIMAL(15,3) et milli-fixed-point internes uniquement |
+| Changement commercial | snapshots et fingerprints ; hausse/prix ou changement commercial nécessitant acceptation ; baisse automatiquement appliquée |
+| Checkout | preview Inventory consultatif ; devis Delivery par coopérative ; adresse snapshot Localization ; création via OrderCheckoutCreator |
+| Sécurité | contrôle propriété du panier direct avant refresh ; clé idempotence hashée, rejouabilité contrôlée |
+| Rétention | aucun job de purge Sales des paniers expirés/tentatives identifié |
+| Documentation | SALES_V1_IMPLEMENTATION_AUDIT.md référence code ; SALES_V1_SPECIFICATION.md registre fonctionnel ; audit de dépendances historique archivé |
+
+Aucune donnée de panier ni commande supprimée. La politique de rétention et les tâches de purge restent à concevoir ; les tests locaux et la QA navigateur doivent être confirmés.
