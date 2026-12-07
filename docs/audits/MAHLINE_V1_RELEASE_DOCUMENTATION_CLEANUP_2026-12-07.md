@@ -476,3 +476,12 @@ Le décompte de 152 fichiers Markdown inscrit dans les lots précédents corresp
 - Correction du nom d'un test dont le nom disait « can » alors que l'assertion attendait false ; aucune règle d'accès modifiée.
 - Migration MySQL corrective du 17 novembre documentée comme irréversible ; tests d'intégrité MySQL et QA navigateur restent ouverts.
 - Aucun modèle, table, migration ou comportement métier supprimé.
+
+
+### Lot 8 — Categories — 7 décembre 2026
+
+- Audit de 6 fichiers PHP, 10 tests dédiés, deux migrations, trois contrôleurs de surface (back-office local, Root global, Root local), Policy, Repository, Service et provider.
+- Défaut corrigé : les opérations Root sur catégories locales n'envoyaient pas l'acteur à CategoryService ; created_by/updated_by/deleted_by et AuditEvent étaient donc absents. Le contrôleur transmet maintenant l'acteur sur create/update/delete et un test Feature couvre les trois événements.
+- Suppression d'un bloc commenté obsolète dans validateParent sans changement de comportement.
+- Points ouverts : validations translations AR/EN Root, autorisation centralisée dans CategoryService (actuellement portée par contrôleurs/Gates), collisions concurrentes de slug et validation MySQL.
+- Tests du correctif non exécutés localement ; aucun résultat vert revendiqué.
