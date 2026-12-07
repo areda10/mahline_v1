@@ -124,3 +124,13 @@ Les vues back-office couvrent liste, création, édition, détail, images et var
 - Les règles de stock, de panier, de checkout et de publication restent dans Inventory, Sales, Orders et Cooperatives.
 
 Aucun code, migration, produit ou variante n'a été supprimé dans cette passe.
+
+
+## 14. Concordance des unités et affichage du stock — 7 décembre 2026
+
+Les unités commerciales V1 sont kg, g, l (affiché L), ml et u. ProductReferenceValue impose une valeur de référence entière strictement positive pour toutes ces unités ; DECIMAL(12,3) et le cast decimal:3 ne sont que des représentations de stockage historiques. Un produit simple porte unit_id/reference_value/price ; un produit de type variant porte ces champs uniquement sur ses variantes, le parent ne portant ni unité ni prix.
+
+Le stock est une quantité physique de pièces, indépendamment du contenu commercial de chaque pièce. ProductService et ProductVariantService bloquent séparément le changement de unit_id et de reference_value dès qu'un enregistrement de stock existe. Aucun changement d'unité ne convertit le stock, les réservations ou les mouvements.
+
+Les deux écrans de produits (back-office coopératif et Root) utilisent désormais InventoryStock::availablePieces() et affichent des entiers. InventoryStockQueryService utilise la même méthode pour available_quantity/available_pieces et compare les seuils comme des nombres de pièces entiers. La méthode refuse les valeurs fractionnaires au lieu de les arrondir/tronquer. Test ajouté : tests/Framework/Domains/Inventory/Models/InventoryStockAvailabilityTest.php.
+
