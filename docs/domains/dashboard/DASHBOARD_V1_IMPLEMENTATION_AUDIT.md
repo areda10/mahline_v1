@@ -106,3 +106,31 @@ L'utilisateur a rapporté BackOfficeDashboardControllerTest vert le 7 décembre 
 - Les événements et journaux récents restent dans Audit.
 
 Aucune donnée de dashboard ni donnée métier n'a été supprimée.
+
+
+## 11. Revue des raccourcis et nettoyage UI — 7 décembre 2026
+
+### Cartographie par espace
+
+- Root : DashboardController dans Identity/SuperAdminRoot, métriques globales et sous-page Orders. Liens vers coopératives, utilisateurs/affectations, commandes, inventaire, sécurité, notifications et paramètres accessibles.
+- super_admin : BackOfficeDashboardController, données limitées aux coopératives affectées ; liens vers coopératives, utilisateurs, commandes, inventaire, rapports de sécurité, notifications, factures, catalogues, catégories, produits et profil.
+- cooperative_admin : même contrôleur avec périmètre `cooperative_id`; liens vers sa fiche, catalogues, produits, catégories, inventaire, commandes et factures. La vue indique explicitement que la gestion des comptes utilisateurs n'est pas disponible.
+- user : UserDashboardController, espace personnel et liens vers commandes, inventaire, rapports de sécurité, notifications, profil, mot de passe, sessions et appareils. Le rôle user a bien accès aux routes de lecture/gestion des rapports de sécurité dans routes/web.php ; les droits réels restent contrôlés par InventorySecurityReportManager.
+- customer : CustomerDashboardController dans Identity, liens vers boutique, panier, commandes, factures, reçus COD, profil, sécurité et notifications.
+- delivery_carrier : pas de contrôleur Dashboard dédié ; le workspace est la liste des missions Delivery et le layout carrier.
+
+### Contrôles et nettoyage
+
+- BackOfficeDashboardControllerTest contient 16 méthodes de test ; il couvre les accès Root/super_admin/cooperative_admin/user, les frontières de rôles, plusieurs raccourcis, le profil et les statistiques Root.
+- Les métriques Root distinguent commandes parent et sous-commandes, comptent les commandes entièrement livrées séparément des sous-commandes livrées et affichent huit activités Audit récentes.
+- Les métriques super_admin utilisent les IDs explicitement affectés ; elles n'exposent pas les coopératives globales. cooperative_admin est borné à sa coopérative.
+- `resources/views/backoffice/dashboard.blade.php` est un template legacy ; BackOfficeDashboardController retourne `super-admin.dashboard` ou `cooperative-admin.dashboard`. Il n'est pas supprimé avant scan complet des références.
+- Nettoyage réalisé : deux boutons Root d'entête conduisaient exactement à la même route `root.backoffice.users.index?role=super_admin`. Ils sont consolidés en une seule action « Gérer les super administrateurs et leurs affectations », avec assertion de test.
+- Les cartes purement informatives ne sont pas transformées artificiellement en liens. Les actions affichées sont des liens/formulaires ; les permissions et scopes restent à valider dans les tests de chaque domaine.
+
+### Limites
+
+- Dashboard ne possède que 2 contrôleurs PHP et 1 fichier de test dédié ; Root/Customer sont dans Identity et Carrier dans Delivery.
+- Les agrégations sont écrites directement dans les contrôleurs et effectuent plusieurs requêtes ; pas de read model/cache Statistics.
+- CustomerDashboardController et le workspace carrier n'ont pas de tests dédiés dans le sous-arbre Dashboard.
+- Aucun service Statistics, KPI historique, graphique temporel, export ni projection analytique n'existe au HEAD audité.
