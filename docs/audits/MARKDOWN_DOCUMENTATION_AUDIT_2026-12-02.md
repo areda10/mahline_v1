@@ -284,4 +284,9 @@ Le décompte de fichiers ne signifie pas que les 152 contenus ont tous fait l'ob
 
 ## Addendum de comptage courant — 7 décembre 2026
 
-Le comptage récursif de l'arbre `feature/Marketplace` après création des nouveaux rapports d'implémentation est de 170 fichiers Markdown. Les valeurs 129 (2 décembre), 145, 152 et 167 sont des snapshots historiques successifs ; elles ne doivent plus être présentées comme le total courant.
+Le comptage récursif de l'arbre `feature/Marketplace` avant consolidation finale est de 1 677 entrées et 170 fichiers Markdown. Les valeurs 129 (2 décembre), 145, 152, 167 et 169 sont des snapshots historiques successifs ; elles ne doivent plus être présentées comme le total courant.
+
+
+## Dernier inventaire — 7 décembre 2026
+
+Le snapshot avant consolidation des index compte 1 677 entrées Git et 170 fichiers Markdown (README inclus). Le décompte de 170 est le total courant à ce snapshot ; le contenu des 170 fichiers n'a pas tous été relu ligne par ligne. Les rapports détaillés des domaines sont recensés dans la roadmap et le tracker de nettoyage.
