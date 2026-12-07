@@ -86,4 +86,8 @@ Inventory est raccordé au cycle Orders : réservation atomique à la confirmati
 - Concurrence couverte : réceptions concurrentes distinctes, même clé d'idempotence, réception et ajustement simultanés. Double initialisation simultanée reste un scénario à ajouter si inclus dans les garanties certifiées.
 - Restent ouverts : Pint, migration sur base MySQL vierge et rollback, recette navigateur, et vérification du branchement Delivery du safety hold dans la même transaction que l'expédition.
 
-Les résultats de tests ci-dessus sont rapportés par l'utilisateur depuis son environnement local ; ils n'ont pas été exécutés par l'assistant dans Laragon.\n\n## Rectification — validation des valeurs de référence — 7 décembre 2026\n\nToutes les valeurs de référence sont des entiers strictement positifs pour kg, g, L, ml et u. Les décimales sont rejetées pour g et ml. Cette règle est confirmée par ProductReferenceValue::normalize() ; le type SQL DECIMAL est conservé pour compatibilité uniquement.\n
+Les résultats de tests ci-dessus sont rapportés par l'utilisateur depuis son environnement local ; ils n'ont pas été exécutés par l'assistant dans Laragon.
+
+## Rectification — validation des valeurs de référence — 7 décembre 2026
+
+Toutes les valeurs de référence sont des entiers strictement positifs pour kg, g, L, ml et u. Les décimales sont rejetées pour g et ml. Cette règle est confirmée par ProductReferenceValue::normalize() ; le type SQL DECIMAL est conservé pour compatibilité uniquement.
