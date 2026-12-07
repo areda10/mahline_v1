@@ -131,7 +131,7 @@ Les tâches planifiées, workers, fréquence et supervision doivent être config
 
 ## 13. Tests et concurrence
 
-L'arbre contient 17 fichiers de tests Inventory, dont services stock, réservation, quarantaine, comptage, seuils, sécurité, disponibilité checkout/order, migrations, notifications, workspace, préflight et concurrency.
+L'arbre contient 14 fichiers de tests Inventory, dont services stock, réservation, quarantaine, comptage, seuils, sécurité, disponibilité checkout/order, migrations, notifications, workspace, préflight et concurrency.
 
 InventoryStockConcurrencyTest couvre plusieurs opérations concurrentes (réceptions distinctes, replay de clé, réception et ajustement). Il nécessite PCNTL et MySQL ; sur Windows/Laragon sans PCNTL, le test peut être conditionnellement ignoré. Un skip n'est pas un test exécuté. L'utilisateur a rapporté les tests Inventory et la suite complète verts le 7 décembre 2026 ; les derniers changements Products/Media exigent une nouvelle exécution ciblée.
 
