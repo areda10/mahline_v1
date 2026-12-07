@@ -72,3 +72,8 @@ Voir docs/domains/audit/AUDIT_V1_IMPLEMENTATION_AUDIT.md pour la chaîne SHA-256
 ## Synchronisation de l'exécution — 7 décembre 2026
 
 CorrelationIdMiddleware est enregistré sur les groupes web et API. La vérification de chaîne est planifiée via `media:verify-audit` chaque jour à 03:00 ; la commande se trouve dans app/Console/Commands, et non dans le domaine Media. En cas d'échec, elle logue critical et retourne FAILURE, sans notification externe. Voir AUDIT_V1_IMPLEMENTATION_AUDIT.md pour les limites API Root-only et les branches Policy non atteignables.
+
+
+## Rectification de portée — 7 décembre 2026
+
+La consultation du journal est Root-only dans le code courant : super_admin_root avec permission audit.view. Les branches de lecture super_admin/cooperative_admin présentes dans AuditEventPolicy et AuditEventController sont inatteignables car viewAny refuse ces rôles ; elles ne constituent pas une fonctionnalité. L'immutabilité SQL dépend des triggers MySQL ; SQLite ne certifie pas ce niveau. La commande media:verify-audit vérifie la chaîne entière, pas seulement les médias. Voir AUDIT_V1_IMPLEMENTATION_AUDIT.md.
