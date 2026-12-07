@@ -109,3 +109,8 @@ Aucun test n’a été exécuté sur Laragon. Aucun merge vers main.
 ## Addendum — validation locale — 7 décembre 2026
 
 L'utilisateur confirme que la suite complète `php artisan test` est verte sur son environnement Laragon. Les tests présents dans cette suite valident les assertions automatisées actuelles, mais ne remplacent pas la relecture linguistique native FR/AR/EN, la QA RTL sur appareils, la vérification de tous les emails/PDF ni le contrôle des URLs canonical/hreflang et sitemap. La conclusion « non prête pour production » de cet audit reste donc applicable tant que ces contrôles ne sont pas terminés.
+
+
+## Addendum de synchronisation avec le HEAD du 7 décembre 2026
+
+Ce rapport est une photographie statique du 4 décembre. Depuis, l'audit consolidé du domaine est disponible dans docs/domains/localization/LOCALIZATION_V1_IMPLEMENTATION_AUDIT.md. Les mécanismes d'adresse et les contrats CheckoutAddressSnapshotService/AddressService doivent être lus dans ce rapport et le code actuel. La migration 2026_11_17_000001 remplace l'ancien CHECK d'unicité de propriétaire par des triggers MySQL et son down() est volontairement irréversible. Les statuts d'exécution des tests indiqués dans ce rapport restent historiques ; l'utilisateur a depuis rapporté la suite complète php artisan test verte le 7 décembre, sans que cela certifie les triggers MySQL ni le rollback.
