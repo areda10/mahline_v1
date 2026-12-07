@@ -215,3 +215,10 @@ Règle d'implémentation actuelle :
 - UserProfileControllerTest et la suite complète php artisan test ont été rapportés verts par l'utilisateur le 7 décembre 2026 ; cela ne remplace pas une recette UI navigateur.
 
 La matrice de gestion des comptes, les permissions users.* et les restrictions de périmètre restent inchangées.
+
+
+## Addendum de concordance Policy / service — 7 décembre 2026
+
+L'audit a relevé un écart entre UserPolicy::canManageOwnProfile() (qui autorisait super_admin, cooperative_admin et user) et UserProfileService::updateOwnProfile() (qui refusait super_admin). Cet écart a été corrigé sur feature/Marketplace : le service accepte désormais les trois rôles internes, toujours pour le compte courant uniquement. Le rôle super_admin_root reste exclu du self-service interne.
+
+Le test UserProfileControllerTest a été étendu pour couvrir l'affichage du profil par les trois rôles et la modification personnelle par super_admin. Les tests doivent être réexécutés localement après récupération de la branche ; aucun résultat de cette nouvelle couverture n'est déclaré avant cette exécution.
