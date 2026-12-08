@@ -332,4 +332,5 @@ return [
         'disposal' => 'Mise au rebut',
         'safety_cancellation_return' => 'Retour après annulation sécurisée',
     ],
+    'stock_report_simplified' => 'Rapport simplifié',
 ];
