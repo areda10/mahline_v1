@@ -46,11 +46,11 @@ final class InventorySecurityReportNotification extends Notification
             'occurred_at' => now()->toIso8601String(),
         ];
     }
+
     private function recipientLocale(object $notifiable): string
     {
         $locale = $notifiable->locale ?? config('app.locale', 'fr');
 
         return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
     }
-
 }
