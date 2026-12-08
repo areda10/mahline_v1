@@ -107,6 +107,26 @@ final class ProductStorefrontTest extends TestCase
         $this->assertNotSame((string) $first->getKey(), (string) $second->getKey());
     }
 
+    public function test_product_detail_uses_the_selected_locale_for_product_heading(): void
+    {
+        [$product] = $this->publishedProduct('Miel de montagne');
+        $product->forceFill([
+            'translations' => [
+                'en' => [
+                    'name' => 'Mountain honey',
+                    'description' => 'Natural mountain honey',
+                ],
+            ],
+        ])->save();
+
+        $this->get(route('storefront.products.show', [
+            'locale' => 'en',
+            'product' => (string) $product->getRouteKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('<h1 class="shop-title" style="font-size:clamp(26px,3vw,36px)">Mountain honey</h1>', false);
+    }
+
     public function test_product_detail_shows_only_active_variants_and_requires_variant_selection(): void
     {
         [$product, $catalog] = $this->publishedProduct('Huile d’olive', ['unit_id' => null]);
