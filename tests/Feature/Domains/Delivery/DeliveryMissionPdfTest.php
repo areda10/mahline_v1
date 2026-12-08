@@ -7,6 +7,7 @@ namespace Tests\Feature\Domains\Delivery;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Delivery\Models\DeliveryShipmentEvent;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
@@ -156,6 +157,89 @@ final class DeliveryMissionPdfTest extends TestCase
         $this->actingAs($carrierUser)
             ->get(route('delivery.missions.delivery-note', $foreignMission))
             ->assertNotFound();
+    }
+
+    public function test_carrier_can_open_cancelled_mission_and_see_its_cancellation_history(): void
+    {
+        $role = Role::query()->where('slug', 'delivery_carrier')->firstOrFail();
+        $carrierUser = $this->carrierUser($role);
+        $carrier = DeliveryCarrier::query()->create([
+            'name' => 'Transporteur principal',
+            'user_id' => (string) $carrierUser->getKey(),
+            'contact_email' => (string) $carrierUser->email,
+            'is_global' => true,
+            'is_active' => true,
+        ]);
+
+        $customer = User::factory()->create();
+        $cooperative = Cooperative::factory()->active()->create();
+        $order = Order::query()->create([
+            'customer_id' => (string) $customer->getKey(),
+            'reference' => 'CMD-DELIVERY-CANCELLED-001',
+            'status' => OrderStatus::CANCELLED,
+            'currency' => 'MAD',
+            'items_subtotal' => '50.00',
+            'delivery_total' => '10.00',
+            'grand_total' => '60.00',
+            'delivery_address_snapshot' => ['street' => 'Rue test', 'city' => 'Casablanca', 'country' => 'Maroc'],
+            'placed_at' => now(),
+        ]);
+        $suborder = CooperativeOrder::query()->create([
+            'order_id' => (string) $order->getKey(),
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'reference' => 'CO-DELIVERY-CANCELLED-001',
+            'status' => CooperativeOrderStatus::CANCELLED,
+            'items_subtotal' => '50.00',
+            'delivery_fee' => '10.00',
+            'grand_total' => '60.00',
+        ]);
+        $mission = DeliveryMission::query()->create([
+            'carrier_id' => (string) $carrier->getKey(),
+            'cooperative_order_id' => (string) $suborder->getKey(),
+            'status' => 'cancelled',
+            'cod_expected_amount' => '60.00',
+        ]);
+        DeliveryShipmentEvent::query()->create([
+            'delivery_mission_id' => (string) $mission->getKey(),
+            'event_type' => 'cancelled',
+            'actor_user_id' => null,
+            'metadata' => ['reason' => 'Commande annulée avant la prise en charge.'],
+            'occurred_at' => now(),
+        ]);
+
+        $details = new DeliveryOrderDetails(
+            cooperativeOrderId: (string) $suborder->getKey(),
+            cooperativeOrderReference: (string) $suborder->reference,
+            orderReference: (string) $order->reference,
+            customerName: 'Client annulé',
+            customerTelephone: null,
+            cooperativeName: (string) $cooperative->name,
+            address: ['street' => 'Rue test', 'city' => 'Casablanca', 'country' => 'Maroc'],
+            items: [],
+            itemsSubtotal: '50.00',
+            deliveryFee: '10.00',
+            grandTotal: '60.00',
+            orderId: (string) $order->getKey(),
+            customerId: (string) $customer->getKey(),
+            cooperativeId: (string) $cooperative->getKey(),
+            cooperativeOrderCount: 1,
+        );
+        $reader = \\Mockery::mock(OrderDeliveryDetailsReader::class);
+        $reader->shouldReceive('forSuborders')
+            ->once()
+            ->with([(string) $suborder->getKey()])
+            ->andReturn([(string) $suborder->getKey() => $details]);
+        $this->app->instance(OrderDeliveryDetailsReader::class, $reader);
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->actingAs($carrierUser)
+            ->get(route('delivery.missions.show', $mission))
+            ->assertOk()
+            ->assertSee(__('delivery.cancelled'))
+            ->assertSee(__('delivery.event_cancelled'))
+            ->assertSee('Commande annulée avant la prise en charge.')
+            ->assertDontSee(__('delivery.validate_picking'))
+            ->assertDontSee(__('delivery.confirm_cod_delivery'));
     }
 
     private function carrierUser(Role $role): User
