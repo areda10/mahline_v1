@@ -197,3 +197,30 @@ Recette restante : vérifier le scope du document par client/cooperative/affecta
 Un écran est « audité » seulement lorsque sa route, son contrôleur, son scope, ses Policies/Gates, ses données Blade, ses actions, ses états, ses traductions et son rendu sont vérifiés. Un rôle est « validé » lorsque tous ses écrans et parcours critiques ont passé les tests et la recette manuelle. L'audit global reste **EN COURS** jusqu'à validation des six rôles.
 
 Aucun changement n'est envoyé vers `main`.
+
+### 4.13 Centre de notifications — cloisonnement et redirections
+
+Les routes du centre de notifications couvrent explicitement les six rôles. Le contrôleur utilise toujours la relation `notifications()` de l'utilisateur authentifié pour lister, ouvrir, marquer une notification ou tout marquer comme lu : les identifiants d'un autre compte ne donnent pas accès à ses notifications. Le contrôleur refuse les destinations externes et les chemins relatifs ambigus ; les anciennes URL localhost/IP privées sont ramenées sur l'hôte courant. Les notifications de cycle de vie de sous-commande reconstruisent un lien profond vers l'identifiant exact de la sous-commande. Le layout commun affiche une cloche et un aperçu des cinq dernières notifications.
+
+Tests existants relus dans `NotificationCenterTest` : isolation de la liste, du compteur, du marquage individuel/global, refus d'une notification étrangère, redirection locale, rejet d'un hôte externe, lien profond de sous-commande et présence du rôle transporteur dans le middleware. Cette lecture du code et des tests ne signifie pas que ces tests ont été exécutés pendant cet audit.
+
+Recette restante : vérifier les textes longs et les charges utiles historiques sans titre/message, navigation clavier du panneau de cloche (le panneau s'ouvre au survol et au focus), affichage mobile/RTL et les destinations des événements de chaque domaine.
+
+### 4.14 Sécurité personnelle — sessions et appareils
+
+Les vues de sessions et d'appareils relues sont `identity/security/sessions/index.blade.php` et `identity/security/devices/index.blade.php`. Les contrôleurs interrogent les sessions actives de l'utilisateur ou ses propres appareils. La révocation d'une session vérifie son propriétaire ; la révocation de l'appareil passe par `DeviceTrustService::revoke($user, $device)`. La vue Root utilise des routes Root distinctes ; les autres rôles back-office utilisent les routes communes. Les tests de sessions couvrent notamment l'isolation entre comptes, la révocation unitaire, la déconnexion du navigateur courant et le masquage des sessions dépassant le délai d'inactivité sans les révoquer.
+
+Point de cohérence à valider : le transporteur dispose d'une route d'extension de session mais n'est pas inclus dans le groupe commun de gestion des sessions/appareils. La page de sessions commune ne doit donc pas être présentée comme accessible au transporteur. Le client dispose de sa page appareils, mais pas de cette même page de liste des sessions ; son accès appareil est séparé. Cette asymétrie doit être confirmée comme choix V1 ou complétée.
+
+Recette restante : révocation de l'appareil courant, remplacement lorsque cinq appareils sont déjà de confiance, appareil appartenant à un autre utilisateur, et vérification que les liens des layouts ne pointent pas vers une route indisponible pour le rôle courant.
+
+### 4.15 Factures, reçus et PDF — périmètres et lacune de localisation
+
+Le contrôleur Finance scope les factures par client propriétaire, coopérative affectée du super_admin, coopérative du cooperative_admin, ou globalement pour Root. Les détails et PDF réappliquent ce scope avant de charger les lignes. Les reçus COD sont filtrés par `customer_id` et chargent leurs allocations. Le PDF est généré avec les ressources distantes désactivées et renvoyé avec `Cache-Control: private, no-store` et `X-Content-Type-Options: nosniff`.
+
+**Défaut confirmé à traiter :** `resources/views/finance/invoices/pdf.blade.php` fixe `<html lang="fr">` et contient des libellés métier en français en dur. `InvoicePdfService::render()` ne reçoit ni langue cible ni dictionnaire localisé. Un client ayant choisi l'arabe ou l'anglais reçoit donc encore une facture PDF française, sans prise en charge RTL arabe. L'écran HTML réutilise des clés de traduction, mais cela ne corrige pas le document PDF. À corriger avec un contrat explicite de locale, traductions FR/AR/EN, direction RTL et tests de rendu textuel pour les trois langues avant de considérer le PDF V1 localisé.
+
+**Point d'architecture à surveiller :** `FinanceDocumentController::invoices()` appelle `InvoiceReconciliationService::reconcileCustomer()` pendant une requête GET de consultation. Ce service peut émettre les factures manquantes à partir des sous-commandes confirmées. Le comportement est intentionnel comme rattrapage, mais la lecture de la liste a donc un effet d'écriture ; il faut couvrir l'idempotence, les appels concurrents et les erreurs d'émission, et envisager à terme une commande/queue de réconciliation dédiée.
+
+Recette restante : vérifier l'isolement des factures et reçus entre clients/coops, le PDF d'une facture hors périmètre (404), les longues désignations, la pagination et les trois langues. La présence d'une facture/reçu ne signifie pas que le grand livre, la TVA calculée, les remboursements ou le rapprochement bancaire/COD sont implémentés.
+
