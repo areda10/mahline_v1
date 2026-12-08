@@ -26,7 +26,7 @@
     <p><strong>{{ __('delivery.items_subtotal') }} :</strong> {{ mahline_money($details->itemsSubtotal) }}</p>
     <p><strong>{{ __('delivery.delivery_fees') }} :</strong> {{ mahline_money($details->deliveryFee) }}</p>
     <p><strong>{{ __('delivery.cod_due') }} :</strong> {{ mahline_money($mission->cod_expected_amount) }}</p>
-    <p><strong>Statut :</strong> {{ match($mission->status) {'awaiting_pickup' => __('delivery.state.awaiting_pickup'), 'picking' => __('delivery.state.picking'), 'delivered' => __('delivery.state.delivered'), default => $mission->status} }}</p>
+    <p><strong>Statut :</strong> {{ match($mission->status) {'awaiting_pickup' => __('delivery.state.awaiting_pickup'), 'picking' => __('delivery.state.picking'), 'delivered' => __('delivery.state.delivered'), 'cancelled' => __('delivery.cancelled'), default => $mission->status} }}</p>
 </div>
 
 <div class="card">
