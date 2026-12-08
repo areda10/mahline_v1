@@ -27,12 +27,12 @@
                     <tr>
                         <td>
                             @if($product->primaryImage)
-                                <img src="{{ route('media.variant', ['media' => $product->primaryImage, 'variant' => 'medium']) }}" alt="Image de {{ $product->name }}" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:8px">
+                                <img src="{{ route('media.variant', ['media' => $product->primaryImage, 'variant' => 'medium']) }}" alt="{{ __('catalogue.prod_main_photo', ['name' => $product->localized_name]) }}" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:8px">
                             @else
                                 <span class="muted">{{ __('catalogue.prod_no_image') }}</span>
                             @endif
                         </td>
-                        <td><strong>{{ $product->name }}</strong>@if($product->unit && $product->reference_value !== null)<div class="muted">Référence : {{ mahline_quantity($product->reference_value, $product->unit->code) }} {{ $product->unit->code }}</div>@elseif(($product->product_type ?? 'simple') === 'variant')<div class="muted">{{ __('catalogue.prod_variant') }}</div>@endif @if($product->description)<div class="muted">{{ $product->description }}</div>@endif</td>
+                        <td><strong>{{ $product->localized_name }}</strong>@if($product->unit && $product->reference_value !== null)<div class="muted">{{ __('catalogue.prod_reference_label') }} : {{ mahline_quantity($product->reference_value, $product->unit->code) }} {{ $product->unit->code }}</div>@elseif(($product->product_type ?? 'simple') === 'variant')<div class="muted">{{ __('catalogue.prod_variant') }}</div>@endif @if($product->description)<div class="muted">{{ $product->localized_description }}</div>@endif</td>
                         <td>
                             @if($product->price !== null)
                                 {{ mahline_money($product->price) }}
@@ -47,7 +47,7 @@
                                 —
                             @endif
                         </td>
-                            <td>{{ $product->categories->pluck('name')->join(', ') ?: '—' }}</td>
+                            <td>{{ $product->categories->map(fn ($category) => $category->localized_name)->join(', ') ?: '—' }}</td>
                         <td>{{ $product->catalogs->pluck('name')->join(', ') ?: '—' }}</td>
                         <td><span class="badge {{ $product->is_active ? '' : 'badge-inactive' }}">{{ $product->is_active ? __('catalogue.prod_active_state') : __('catalogue.prod_inactive') }}</span></td>
                         <td>{{ $stockQuantities[(string) $product->getKey()] ?? '0' }} {{ __('catalogue.prod_stock_pieces') }}</td>
