@@ -157,7 +157,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
     {
         $cooperativeAdmin = $this->userWithRole('cooperative_admin');
         $role = $cooperativeAdmin->roles()->firstOrFail();
-        $permission = \\App\\Domains\\Identity\\Authorization\\Models\\Permission::query()->create([
+        $permission = \App\Domains\Identity\Authorization\Models\Permission::query()->create([
             'name' => 'View users',
             'slug' => 'users.view',
             'is_active' => true,

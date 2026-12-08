@@ -534,7 +534,7 @@
                         @endif
                     </div>
                 </details>
-                @can('viewAny', \\App\\Domains\\Identity\\Users\\Models\\User::class)
+                @can('viewAny', \App\Domains\Identity\Users\Models\User::class)
                     <details class="role-menu-group">
                         <summary>{{ __('navigation.users') }}</summary>
                         <div class="role-menu-dropdown">
