@@ -65,6 +65,6 @@ final class DeliveryCarrierManagementController
         }, 3);
 
         return redirect()->route('root.backoffice.delivery-carrier.create')
-            ->with('success', 'La société de livraison et son compte de connexion ont été créés. Le transporteur devra changer son mot de passe à la première connexion.');
+            ->with('success', __('delivery.carrier_created'));
     }
 }
