@@ -11,7 +11,7 @@
     <form method="POST"
           action="{{ route('backoffice.catalogs.store', ['cooperative' => $cooperative->getKey()]) }}">
         @csrf
-        @include('backoffice.catalogs._form', ['submitLabel' => 'Créer le catalogue'])
+        @include('backoffice.catalogs._form', ['submitLabel' => __('catalogue.catalog_create_submit')])
     </form>
 </div>
 @endsection
