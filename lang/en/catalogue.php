@@ -273,4 +273,10 @@ return [
     'cat_edit' => 'Edit',
     'cat_delete' => 'Delete',
     'global_cat_delete_confirm' => 'Delete this category and its global branch? Local categories will be preserved.',
+    'cat_slug_optional' => 'Slug (optional)',
+    'cat_description' => 'Description',
+    'cat_no_parent' => 'None (root)',
+    'cat_display_order' => 'Display order',
+    'cat_create_submit' => 'Create category',
+    'cat_save_submit' => 'Save',
 ]; 
