@@ -109,7 +109,7 @@ final class ProductController
             'variants.*.reference_value' => ['required_if:product_type,variant', 'integer', 'min:1', 'max:999999999'],
             'variants.*.sku' => ['nullable', 'string', 'max:100'],
             'is_active' => ['sometimes', 'boolean'],
-            'category_ids' => ['required_if:product_type,variant', 'array', 'min:1'],
+            'category_ids' => ['required', 'array', 'min:1'],
             'category_ids.*' => ['required', 'string', 'max:26', 'distinct'],
             'catalog_ids' => ['sometimes', 'array'],
             'catalog_ids.*' => ['required', 'string', 'max:26', 'distinct'],
@@ -207,7 +207,7 @@ final class ProductController
                 ? ['prohibited']
                 : ['sometimes', 'required', 'integer', 'min:1', 'max:999999999'],
             'is_active' => ['sometimes', 'boolean'],
-            'category_ids' => ['sometimes', 'array'],
+            'category_ids' => ['sometimes', 'required', 'array', 'min:1'],
             'category_ids.*' => ['required', 'string', 'max:26', 'distinct'],
             'catalog_ids' => ['sometimes', 'array'],
             'catalog_ids.*' => ['required', 'string', 'max:26', 'distinct'],
