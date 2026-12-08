@@ -68,7 +68,7 @@ final class OrderCheckoutServiceTest extends TestCase
             ],
             items: [[
                 'product_id' => (string) $product->getKey(),
-                'quantity' => '2.000',
+                'quantity' => '2',
             ]],
             deliveryQuotes: [[
                 'quote_reference' => 'TEST-QUOTE-ORDER-CHECKOUT-001',
