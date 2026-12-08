@@ -38,7 +38,7 @@
                 <tbody>
                     @foreach($cooperatives as $cooperative)
                         <tr>
-                            <td><strong>{{ $cooperative->name }}</strong></td>
+                            <td><strong>{{ $cooperative->localized_name }}</strong></td>
                             <td>
                                 @if($cooperative->address)
                                     {{ $cooperative->address->address_line_1 }}
@@ -103,7 +103,7 @@
                 <tbody>
                     @foreach($availableCooperatives as $cooperative)
                         <tr>
-                            <td><strong>{{ $cooperative->name }}</strong></td>
+                            <td><strong>{{ $cooperative->localized_name }}</strong></td>
                             <td>
                                 @if($cooperative->address)
                                     {{ $cooperative->address->address_line_1 }}
