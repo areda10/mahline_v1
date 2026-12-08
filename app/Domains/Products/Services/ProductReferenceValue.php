@@ -9,10 +9,11 @@ use Illuminate\Validation\ValidationException;
 final class ProductReferenceValue
 {
     /**
-     * Normalize a strictly positive integer reference amount.
+     * Normalize the commercial content of one piece.
      *
-     * All V1 units (kg, g, l, ml, u) use whole-number reference values.
-     * The DECIMAL database representation is retained for compatibility only.
+     * Gram and millilitre references may use up to three decimal places.
+     * Kilogram, litre and unit references must remain whole numbers.
+     * Inventory and cart quantities are independent and always count pieces.
      */
     public static function normalize(mixed $value, string $unitCode, string $field = 'reference_value'): string
     {
@@ -24,9 +25,30 @@ final class ProductReferenceValue
             ]);
         }
 
+        $allowsDecimals = in_array($unitCode, ['g', 'ml'], true);
+
+        if ($allowsDecimals) {
+            if (! preg_match('/^([0-9]{1,9})(?:\.([0-9]{1,3}))?$/', $raw, $matches)) {
+                throw ValidationException::withMessages([
+                    $field => ['La valeur de référence pour g et ml doit être positive et comporter au maximum trois décimales.'],
+                ]);
+            }
+
+            $whole = ltrim($matches[1], '0');
+            $whole = $whole === '' ? '0' : $whole;
+            $fraction = str_pad($matches[2] ?? '', 3, '0');
+            if ($whole === '0' && trim($fraction, '0') === '') {
+                throw ValidationException::withMessages([
+                    $field => ['La valeur de référence doit être strictement positive.'],
+                ]);
+            }
+
+            return $whole.'.'.$fraction;
+        }
+
         if (! preg_match('/^[0-9]{1,9}$/', $raw) || (int) $raw <= 0) {
             throw ValidationException::withMessages([
-                $field => ['La valeur de référence doit être un nombre entier strictement positif (sans décimales).'],
+                $field => ['La valeur de référence doit être un nombre entier strictement positif pour kg, L et u.'],
             ]);
         }
 
