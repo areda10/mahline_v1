@@ -60,6 +60,29 @@ final class ProductControllerTest extends TestCase
             ->assertSee('name="translations[en][name]"', false);
     }
 
+    public function test_root_product_form_displays_category_names_in_the_selected_locale(): void
+    {
+        $root = $this->actor(['cooperatives.view', 'products.create']);
+        $cooperative = Cooperative::factory()->active()->create();
+        Category::factory()->forCooperative($cooperative)->create([
+            'name' => 'Miel',
+            'translations' => [
+                'en' => ['name' => 'Honey'],
+                'ar' => ['name' => 'عسل'],
+            ],
+        ]);
+
+        app()->setLocale('en');
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.cooperatives.products.create', [
+                'cooperative' => $cooperative->getKey(),
+            ]))
+            ->assertOk()
+            ->assertSee('Honey')
+            ->assertDontSee('Miel</option>', false);
+    }
+
     public function test_root_product_index_displays_available_stock_as_integer_pieces(): void
     {
         $root = $this->actor(['cooperatives.view', 'products.view']);
