@@ -56,4 +56,16 @@ return [
     'inventory_stock_alert_title' => 'Alerte de stock',
     'inventory_stock_alert_message' => 'Un produit de votre coopérative a atteint le seuil de stock configuré. Consultez le module Inventaire.',
     'notification_marked_read' => 'Notification marquée comme lue.',
-];
+    'order_created_title' => 'Votre commande a été créée',
+    'order_created_message' => 'Votre commande a bien été enregistrée et attend la décision des coopératives.',
+    'order_awaiting_cooperative_title' => 'Nouvelle commande à valider',
+    'order_awaiting_cooperative_message' => 'Une nouvelle commande attend la décision de votre coopérative.',
+    'order_confirmed_for_preparation_title' => 'Commande à préparer',
+    'order_confirmed_for_preparation_message' => 'Une commande a été confirmée et attend sa préparation.',
+    'order_cancelled_by_customer_title' => 'Sous-commande annulée par le client',
+    'order_cancelled_by_customer_message' => 'Le client a annulé cette sous-commande avant votre décision.',
+    'order_cooperative_response_overdue_title' => 'Réponse coopérative en retard',
+    'order_cooperative_response_overdue_message' => 'La coopérative n’a pas répondu à l’échéance convenue (12 heures par défaut, prolongation possible jusqu’à 24 heures). Vous pouvez confirmer ou refuser cette sous-commande avec un motif obligatoire tant qu’aucune décision n’est enregistrée.',
+    'order_cooperative_response_escalated_to_root_title' => 'Intervention root requise',
+    'order_cooperative_response_escalated_to_root_message' => 'Aucune décision n’a été prise dans les 24 heures. Vous pouvez maintenant confirmer ou refuser cette sous-commande avec un motif obligatoire.',
+]; 
