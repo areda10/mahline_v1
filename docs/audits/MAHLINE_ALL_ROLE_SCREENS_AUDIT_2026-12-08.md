@@ -532,7 +532,7 @@ Lecture du centre de notifications, de la cloche et de plusieurs notifications m
 
 Défauts corrigés : les messages de mission attribuée (Delivery), d'alerte de stock et de signalement de sécurité (Inventory), ainsi que de révocation d'appareil (Identity), étaient enregistrés en français même pour des destinataires EN/AR. Ces classes utilisent maintenant les dictionnaires selon la locale du destinataire. Les messages flash « notification lue » et « tout lire » sont traduits ; les dates du centre et de la cloche utilisent la locale active.
 
-Tests ajoutés/étendus : notification mission Delivery en anglais, notifications Inventory stock/sécurité en anglais, notification de révocation d'appareil en anglais. Dictionnaires Notifications : 55 clés par langue, sans doublon et avec parité FR/EN/AR.
+Tests ajoutés/étendus : notification mission Delivery en anglais, notifications Inventory stock/sécurité en anglais, notification de révocation d'appareil en anglais. Dictionnaires Notifications : 67 clés par langue, sans doublon et avec parité FR/EN/AR.
 
 Limite à conserver : les notifications déjà enregistrées gardent leur payload historique ; elles ne sont pas réécrites lors d'un changement de langue. Les notifications dont le titre/message sont injectés au constructeur (notamment certains flux Orders) demandent encore une vérification de la locale au point d'émission, et les messages historiques ne sont pas automatiquement retraduits.
 
@@ -578,7 +578,7 @@ Tests à exécuter : `php artisan test tests/Feature/Domains/Orders/Services/Ord
 | Inventory | Workspace, comptages, stock, seuils, quarantaines et rapports relus ; layout comptage corrigé pour user/Root | Exécuter tests Inventory et vérifier chaque permission/état en navigateur |
 | Finance | Scopes facture/reçu vérifiés ; détail facture et PDF FR/EN/AR localisés, RTL et libellés résiduels corrigés | Exécuter tests Finance, vérifier PDF visuellement et couvrir réconciliation concurrente |
 | Identity / Security | Profil/adresses, sessions, appareils, jetons et déverrouillage revus en détail ; dates et textes résiduels localisés | Exécuter tests ciblés, vérifier mobile/RTL, formulaires d'erreurs et accès directs par rôle |
-| Notifications | Centre/cloche, redirections sûres, dates et payloads Delivery/Inventory/Identity localisés ; scopes utilisateur contrôlés | Auditer les constructeurs Orders et payloads historiques, puis recette focus/clavier/mobile/destinations par domaine |
+| Notifications | Centre/cloche, redirections sûres, dates et payloads Delivery/Inventory/Identity/Orders localisés à l'émission ; scopes utilisateur contrôlés | Ajouter test dédié annulation client, traiter les payloads historiques et recette focus/clavier/mobile/destinations par domaine |
 | Interface Root incidents médias | API serveur présente, écran de gestion absent et lien menu vers JSON identifié | Développer la vraie interface Root liste/détail/actions |
 | FR/AR/EN et RTL | Layouts et dashboards des six rôles, PDF facture/catalogue et plusieurs vues Root/back-office localisés ; contenu Catalogue non traduisible dans le schéma actuel | Vérifier les valeurs métier dynamiques restantes, localiser les champs Catalogue non traduisibles si le périmètre V1 le requiert et faire la recette complète de chaque rôle |
 | Responsive / accessibilité | Non certifié | Recette 320/375/430/768/1024/1440 px, clavier, focus et lecteur d'écran |
