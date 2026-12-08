@@ -56,7 +56,7 @@ final class CatalogController
         $this->service->createForCooperative((string) $coop->getKey(), $data, $request->user());
 
         return redirect()->route('root.backoffice.cooperatives.catalogs.index', ['cooperative' => $coop->getKey()])
-            ->with('success', 'Le catalogue a été créé.');
+            ->with('success', __('catalogue.catalog_created'));
     }
 
     public function show(Request $request, string $cooperative, string $catalog): View
@@ -105,7 +105,7 @@ final class CatalogController
         $this->service->update($item, (string) $coop->getKey(), $data, $request->user());
 
         return redirect()->route('root.backoffice.cooperatives.catalogs.index', ['cooperative' => $coop->getKey()])
-            ->with('success', 'Le catalogue a été mis à jour.');
+            ->with('success', __('catalogue.catalog_updated'));
     }
 
     public function destroy(Request $request, string $cooperative, string $catalog): RedirectResponse
@@ -117,7 +117,7 @@ final class CatalogController
         $this->service->delete($item, (string) $coop->getKey(), $request->user());
 
         return redirect()->route('root.backoffice.cooperatives.catalogs.index', ['cooperative' => $coop->getKey()])
-            ->with('success', 'Le catalogue a été supprimé.');
+            ->with('success', __('catalogue.catalog_deleted'));
     }
 
     public function downloadPdf(Request $request, string $cooperative, string $catalog, CatalogPdfService $pdf): Response
