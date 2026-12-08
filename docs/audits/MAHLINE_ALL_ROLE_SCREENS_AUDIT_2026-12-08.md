@@ -476,6 +476,32 @@ Le dashboard des commandes Root était déjà largement traduit, mais ses deux g
 
 Test navigateur/route dédié à ajouter lors de la recette Root ; la correction porte uniquement sur les libellés accessibles des deux graphiques.
 
+### 4.40 Formulaires, fiches et listes produits — compléments FR/EN/AR
+
+La seconde passe des écrans produits a relevé des libellés français résiduels dans les formulaires de création/édition, les zones de suppression, les états de stock non initialisé, les listes Root et la section images. Les unités de contenu provenaient du champ `product_units.label`, stocké en français et réutilisé tel quel dans toutes les langues.
+
+Corrections apportées :
+- clés FR/EN/AR pour les libellés de type produit, variantes, prix, suppression, état de stock et limites d'images ;
+- suppression des clés catalogue dupliquées ; séparation des libellés « produit avec variantes » et « variante », ainsi que « supprimer » et « supprimer le produit » ;
+- ajout de `ProductUnit::localized_label` pour les codes V1 kg/g/l/ml/u, puis utilisation dans les formulaires, fiches et sélecteurs de variantes ;
+- noms de catégories et de coopératives localisés dans les fiches/listes ; noms de catalogues conservés dans leur langue source, car `Catalog` n'a pas de champ `translations` ni d'accesseur localisé ;
+- libellés du compteur et des formats d'images localisés ; texte alternatif basé sur le nom produit localisé.
+
+Tests ajoutés/étendus : affichage du formulaire back-office FR, libellés du formulaire Root, fiche produit sans stock initialisé, zone images, et accès à `localized_label` en FR/EN/AR. Ces tests ont été ajoutés au dépôt mais **n'ont pas été exécutés ici**.
+
+Commits principaux :
+- dictionnaires FR/EN/AR : `ba5deb4e55355c909781217876c9a046baacb738`, `163c05fcc00c39b7a9899d5dddf6b86c56149a5a`, `984e6bfbd14ed968b67078c07997d36bc87a4ff7`, `7371f932bb496651ffed9c0713e70f5acaa66bf6`, `1e96108ae0b5721ea3a0d1092914deb32bf13a3d`, `820dd648c6a3da724529106ae84fd1f153461d92`, `1e6c7306ae4d0dcdd84e066ba6337e54d69de802`, `770e6a1a6bc5bf22179c8e1cf966b2348f3c15e1`, `e2a001d095fa1dd77e227b75814556488115a13d`, `bc2572c112e26d687865069b10b55bf414789018`, `e5a091a10ae492e975858ad627cf2c212b3637a8`, `09d7b90ae036019b87b978cd72de38c271ca3e37`.
+- modèle unités : `6d19f8d3773719996c2e931b73691ca935174847`.
+- écrans : `ec8ddf964c2d3de0e9775240e4e7a37a2796c840`, `bab64d6d63ebb974528982d054286034600ace18`, `53868d3da4ecb905507638e1a1d80b7f5c5d02df`, `bfc9429ef75d54909eb414bbad82d3fc310cd10a`, `fd56680e7018df478899a3c013869923fe84dd6a`, `535a2336b7df45284176202e8edcad88d4104f27`, `a1ed546b5f8e5e53b2476e19e761fe6da9823ef4`, `8b24ce41db7ad7997c5cd4af1ff55e178b3df6e3`, `22e5b291434d09aee589f7331b8ec6fe0ce6fa39`, `4271e97cefea56faeafdb10555859c98e2863a36`, `5ce63b13317b1193de2c77ca7577eaf7e9e069ef`, `a48a3b9513d504edbd21e2bc8e3c9c914600de6d`.
+- tests : `44b03d1e3bff83ef5daf6d5707099c7006918807`, `b9922d7d266c49d7457465d60a53013ce17c69f5`, `79c1729e160a9f7acdd5287a7c5a2e3a02e92eae`, `30a347f762bb2b8c798115d4eb777c89dbaf2e65`, `aaf4187d1c131a97e3eae59955a6e69d5f86ebe3`.
+
+Tests à exécuter :
+```bash
+php artisan test tests/Feature/Domains/Products/Http/Controllers/ProductControllerTest.php
+php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php
+php artisan test tests/Framework/Domains/Catalog/Services/CatalogPdfServiceTest.php
+```
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
