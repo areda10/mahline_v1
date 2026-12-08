@@ -79,7 +79,7 @@ final class CatalogController
             ->route('backoffice.catalogs.index', [
                 'cooperative' => $cooperativeModel->getKey(),
             ])
-            ->with('success', 'Le catalogue a été créé.');
+            ->with('success', __('catalogue.catalog_created'));
     }
 
     public function show(
@@ -155,7 +155,7 @@ final class CatalogController
             ->route('backoffice.catalogs.index', [
                 'cooperative' => $cooperativeModel->getKey(),
             ])
-            ->with('success', 'Le catalogue a été mis à jour.');
+            ->with('success', __('catalogue.catalog_updated'));
     }
 
     public function destroy(
@@ -183,7 +183,7 @@ final class CatalogController
             ->route('backoffice.catalogs.index', [
                 'cooperative' => $cooperativeModel->getKey(),
             ])
-            ->with('success', 'Le catalogue a été supprimé.');
+            ->with('success', __('catalogue.catalog_deleted'));
     }
 
     public function downloadPdf(string $cooperative, string $catalog, CatalogPdfService $pdf): Response
