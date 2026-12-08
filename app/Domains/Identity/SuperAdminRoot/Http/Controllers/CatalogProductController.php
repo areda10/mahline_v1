@@ -35,7 +35,7 @@ final class CatalogProductController
                 'cooperative' => $cooperativeId,
                 'catalog' => $catalogModel->getKey(),
             ])
-            ->with('success', 'Le produit a été ajouté au catalogue.');
+            ->with('success', __('catalogue.catalog_product_added'));
     }
 
     public function destroy(
@@ -62,7 +62,7 @@ final class CatalogProductController
                 'cooperative' => $cooperativeId,
                 'catalog' => $catalogModel->getKey(),
             ])
-            ->with('success', 'Le produit a été retiré du catalogue.');
+            ->with('success', __('catalogue.catalog_product_removed'));
     }
 
     private function authorizeRoot(Request $request): void
