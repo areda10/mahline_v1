@@ -118,3 +118,17 @@ L'audit de code a aligné le self-service profil super_admin entre UserPolicy et
 ## Addendum — disponibilité en pièces centralisée — 7 décembre 2026
 
 InventoryStock::availablePieces() est maintenant la source commune de calcul de disponibilité. InventoryStockQueryService et les deux tableaux Produits (cooperative_admin et super_admin_root) affichent des nombres entiers de pièces ; les conversions millièmes et l'affichage décimal ont été retirés de ces vues. Les tests Feature vérifient que les deux dashboards affichent le nombre de pièces attendu, et le test de modèle couvre les réservations, la quarantaine, le comptage actif et le rejet des fractions. Les nouveaux tests doivent être exécutés localement après pull.
+
+## Rectification des droits cooperative_admin / annuaire utilisateurs — 8 décembre 2026
+
+Cette rectification remplace toutes les affirmations antérieures de ce document selon lesquelles cooperative_admin ne peut pas consulter l'annuaire ou les fiches des utilisateurs de sa coopérative.
+
+Le code courant de `UserPolicy` et `UserManagementController` établit la règle suivante :
+- `viewAny` est accordé à `super_admin_root`, `super_admin` et `cooperative_admin` si la permission `users.view` est présente.
+- cooperative_admin ne voit dans la liste que les comptes ayant le rôle `user` et le `cooperative_id` de sa propre coopérative.
+- cooperative_admin ne peut ouvrir que les fiches de ces utilisateurs de sa coopérative.
+- cooperative_admin ne peut pas créer/inviter, changer le rôle ou l'affectation ; la modification autorisée de la fiche est limitée aux coordonnées e-mail et téléphone.
+- Le raccourci « Voir les utilisateurs de ma coopérative » est conditionné par `@can('viewAny', User::class)`.
+- Les tests à utiliser comme référence sont `UserPolicyTest` et `UserManagementControllerTest`, notamment les cas de cloisonnement entre coopératives.
+
+Les paragraphes historiques contraires dans ce document sont supersédés. La recette locale de ces écrans et l'exécution des tests ciblés restent nécessaires avant validation.
