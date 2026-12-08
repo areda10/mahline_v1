@@ -330,6 +330,7 @@ Test à exécuter : `php artisan test tests/Feature/Domains/Delivery/DeliveryCar
 Contrôle comparatif de huit vues Root : plusieurs écrans de gestion n'utilisent aucune clé de traduction alors que `layouts.root` expose le sélecteur FR/AR/EN et que `ApplyUserLocale` applique la langue du compte.
 
 Vues sans appel de traduction relevé :
+- `super-admin-root/dashboard.blade.php` ;
 - `super-admin-root/users/index.blade.php` et `users/show.blade.php` ;
 - `super-admin-root/cooperatives/index.blade.php` et `cooperatives/show.blade.php` ;
 - `super-admin-root/cod-receipts.blade.php` ;
