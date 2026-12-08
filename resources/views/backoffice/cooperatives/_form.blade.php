@@ -1,4 +1,18 @@
 @php
+    $regionTranslationKeys = [
+        'Tanger-Tétouan-Al Hoceïma' => 'region_tanger_tetouan_al_hoceima',
+        "L'Oriental" => 'region_oriental',
+        'Fès-Meknès' => 'region_fes_meknes',
+        'Rabat-Salé-Kénitra' => 'region_rabat_sale_kenitra',
+        'Béni Mellal-Khénifra' => 'region_beni_mellal_khenifra',
+        'Casablanca-Settat' => 'region_casablanca_settat',
+        'Marrakech-Safi' => 'region_marrakech_safi',
+        'Drâa-Tafilalet' => 'region_draa_tafilalet',
+        'Souss-Massa' => 'region_souss_massa',
+        'Guelmim-Oued Noun' => 'region_guelmim_oued_noun',
+        'Laâyoune-Sakia El Hamra' => 'region_laayoune_sakia_el_hamra',
+        'Dakhla-Oued Ed-Dahab' => 'region_dakhla_oued_ed_dahab',
+    ];
     $isCooperativeAdmin = auth()->user()->hasRole('cooperative_admin');
     $isCreating = ! $cooperative->exists;
     $address = $cooperative->address;
@@ -22,11 +36,11 @@
                             <td><input id="cooperative-name" name="name" required maxlength="255" value="{{ old('name', $cooperative->name) }}"></td>
                         </tr>
                         <tr>
-                            <th scope="row"><label for="cooperative-name-ar">Nom en arabe</label></th>
+                            <th scope="row"><label for="cooperative-name-ar">{{ __('catalogue.coop_name_ar') }}</label></th>
                             <td><input id="cooperative-name-ar" name="translations[ar][name]" maxlength="255" value="{{ data_get($contentTranslations, 'ar.name') }}"></td>
                         </tr>
                         <tr>
-                            <th scope="row"><label for="cooperative-name-en">Nom en anglais</label></th>
+                            <th scope="row"><label for="cooperative-name-en">{{ __('catalogue.coop_name_en') }}</label></th>
                             <td><input id="cooperative-name-en" name="translations[en][name]" maxlength="255" value="{{ data_get($contentTranslations, 'en.name') }}"></td>
                         </tr>
                     </tbody>
@@ -122,7 +136,7 @@
                             <select id="cooperative-region" name="region">
                                 <option value="">{{ __('catalogue.coop_select_region') }}</option>
                                 @foreach($regions as $region)
-                                    <option value="{{ $region }}" @selected(old('region', $address?->region) === $region)>{{ $region }}</option>
+                                    <option value="{{ $region }}" @selected(old('region', $address?->region) === $region)>{{ __((isset($regionTranslationKeys[$region]) ? 'catalogue.'.$regionTranslationKeys[$region] : 'catalogue.coop_select_region')) }}</option>
                                 @endforeach
                             </select>
                         </td>
