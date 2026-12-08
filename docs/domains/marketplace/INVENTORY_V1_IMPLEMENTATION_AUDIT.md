@@ -203,7 +203,7 @@ Le masquage précédent des quantités pour `user` est annulé. Un test Feature 
 
 ### Matrice de tests — lacunes restantes après cette passe
 
-Les 16 fichiers de tests présents couvrent les services principaux, les permissions, les workflows de stock, les réservations, la quarantaine, les comptages, les alertes, les signalements, la normalisation et la concurrence PCNTL. Les tests ciblés couvrent désormais la visibilité des quantités disponibles pour `user` dans son périmètre JSON/HTML, le masquage des seuils de gestion, et la politique de lecture/upload des pièces jointes privées Inventory.
+Les 15 fichiers de tests Feature présents couvrent les services principaux, les permissions, les workflows de stock, les réservations, la quarantaine, les comptages, les alertes, les signalements, la normalisation et la concurrence PCNTL. Les tests ciblés couvrent désormais la visibilité des quantités disponibles pour `user` dans son périmètre JSON/HTML, le masquage des seuils de gestion, et la politique de lecture/upload des pièces jointes privées Inventory.
 
 Il reste à ajouter ou à confirmer explicitement des tests de commandes Console pour :
 - expiration des seules réservations temporaires et conservation des réservations dont expires_at est null ;
@@ -241,3 +241,17 @@ Les quantités de commande et de stock restent des nombres entiers de pièces m�
 
 Point de vigilance : les retours physiques et la remise en stock après livraison ne sont pas un workflow V1 complet ; ils nécessitent une inspection/autorisation Inventory dédiée et ne doivent pas être simulés par une simple annulation de mission.
 
+
+
+## Errata — validation locale du 8 décembre 2026
+
+Le test `InventoryQuarantineServiceTest::test_consuming_a_quarantine_sale_decrements_the_quarantine_batch_and_authorization` référençait une variable `$customer` inexistante comme acteur de réservation. La réservation est une opération de gestion Inventory, non une action client : le test utilise désormais le `$admin` coopératif déjà créé dans le scénario. Le correctif est publié sur `feature/Marketplace` dans le commit `89da047783b192eeaaecd53f7d6c8b2cbe050529`. L'utilisateur confirme que `InventoryQuarantineServiceTest` et la suite Feature Inventory sont vertes après ce correctif.
+
+La revue complémentaire des frontières Products/Sales/Orders/Delivery confirme :
+- Products fournit l'unité commerciale et la valeur de référence ; Inventory n'en déduit aucune conversion de stock et conserve le ledger en pièces `u`.
+- Sales refuse les quantités de panier fractionnaires et applique une limite de 100 pièces par ligne ; le checkout relit le catalogue et la disponibilité Inventory avant création de commande.
+- Orders demeure propriétaire des statuts commerciaux et appelle Inventory via `InventoryReservationManager` pour réserver, consommer, libérer ou restaurer le stock.
+- Delivery ne peut consommer qu'après validation de l'affectation active du transporteur à la mission ; Inventory ne dépend pas directement du modèle Delivery.
+- Les commandes Inventory d'expiration et de publication outbox sont bien enregistrées dans `routes/console.php` avec exécution périodique.
+
+Aucun nouveau défaut bloquant n'a été confirmé par cette revue statique. Les lacunes de tests Console listées ci-dessus restent ouvertes ; la présence d'un scheduler ne prouve pas le fonctionnement du planificateur système en production.
