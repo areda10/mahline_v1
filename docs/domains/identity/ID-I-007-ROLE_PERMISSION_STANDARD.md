@@ -259,3 +259,18 @@ La règle effective de la branche `feature/Marketplace` est désormais plus rest
 Les paragraphes historiques qui accordaient à `cooperative_admin` l'accès à la liste, l'édition des coordonnées ou l'usage de `users.update` ne décrivent donc plus le comportement de la Policy courante. Le self-service du propre profil reste une ability distincte (`viewOwnProfile` / `updateOwnProfile`) et n'accorde aucun droit sur la fiche d'un tiers.
 
 Tests de référence : `tests/Framework/Domains/Identity/Authorization/Policies/UserPolicyTest.php`. Exécution locale requise après récupération des commits ; aucun résultat PHPUnit n'est déclaré par cette mise à jour documentaire.
+
+
+## Rectification fonctionnelle — consultation des utilisateurs par cooperative_admin — 8 décembre 2026
+
+La règle validée est que `cooperative_admin` peut consulter les comptes ayant le rôle opérationnel `user` de sa propre coopérative. En conséquence :
+
+- `viewAny` est autorisé à `cooperative_admin` avec `users.view` ; il ouvre uniquement la liste filtrée par la coopérative de l'acteur.
+- `UserManagementController::index` applique le filtre `cooperative_id = actor.cooperative_id` et limite les résultats aux comptes de rôle `user` pour ce rôle. Ce filtrage serveur est obligatoire, y compris lorsque l'utilisateur modifie les paramètres de recherche ou les filtres URL.
+- `view` autorise une fiche individuelle uniquement si la cible est un compte `user` de la même coopérative et si `users.view` est présent. Une cible d'une autre coopérative ou d'un autre rôle est refusée.
+- La consultation n'accorde pas la modification d'une fiche de tiers : `update` reste refusé au `cooperative_admin`. Les actions de reset restent séparées et nécessitent `users.password_reset`.
+- Le self-service du compte courant reste distinct de la gestion des autres utilisateurs.
+
+Cet addendum remplace les rectifications du 8 décembre qui interdisaient `viewAny` au `cooperative_admin`. Il ne modifie pas les droits de création, d'invitation, de changement de rôle/statut ou d'affectation.
+
+Test Policy de référence : `UserPolicyTest::test_cooperative_admin_can_view_users_only_in_own_cooperative`. L'exécution PHPUnit locale reste à confirmer.
