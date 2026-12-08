@@ -517,7 +517,9 @@ final class ProductService implements CheckoutCatalog
         string $cooperativeId,
     ): void {
         if ($categoryIds === []) {
-            return;
+            throw ValidationException::withMessages([
+                'category_ids' => ['Au moins une catégorie active est obligatoire pour chaque produit.'],
+            ]);
         }
 
         $count = Category::query()
