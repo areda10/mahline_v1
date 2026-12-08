@@ -264,4 +264,13 @@ return [
     'prod_reference_value_label' => 'Valeur de référence :',
     'prod_state_label' => 'État :',
     'prod_delete_product_button' => 'Supprimer le produit',
+    'global_cat_title' => 'Catégories globales MAHLINE',
+    'cat_name' => 'Nom',
+    'cat_parent' => 'Parent',
+    'cat_actions' => 'Actions',
+    'cat_active' => 'Active',
+    'cat_inactive' => 'Inactive',
+    'cat_edit' => 'Modifier',
+    'cat_delete' => 'Supprimer',
+    'global_cat_delete_confirm' => 'Supprimer cette catégorie et sa branche globale ? Les catégories locales seront conservées.',
 ]; 
