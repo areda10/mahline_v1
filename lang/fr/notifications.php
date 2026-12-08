@@ -41,4 +41,10 @@ return [
     'email_changed_security' => 'Si vous n’êtes pas à l’origine de cette modification, contactez immédiatement le support MAHLINE.',
     'recent' => 'Notifications récentes',
     'empty_preview' => 'Aucune notification pour le moment.',
-];
+    'marked_read' => 'Notification marquée comme lue.',
+    'all_marked_read' => 'Toutes les notifications ont été marquées comme lues.',
+    'mission_assigned_title' => 'Nouvelle mission de livraison',
+    'mission_assigned_message' => 'La mission de la sous-commande :reference vous a été attribuée.',
+    'device_revoked_title' => 'Appareil de confiance révoqué',
+    'device_revoked_message' => 'Les sessions Web de cet appareil ont été révoquées. Vos autres appareils et vos clés API n’ont pas été modifiés.',
+]; 
