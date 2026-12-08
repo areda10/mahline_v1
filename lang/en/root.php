@@ -207,4 +207,5 @@ return [
     'order_item' => 'Item',
     'variant' => 'Variant',
     'orders_dashboard_nav' => 'Root dashboard',
+    'assignment_intro' => 'Manage the cooperatives accessible to',
 ];
