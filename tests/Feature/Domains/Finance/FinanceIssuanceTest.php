@@ -245,13 +245,16 @@ final class FinanceIssuanceTest extends TestCase
         $this->assertSame('fr', app()->getLocale());
     }
 
-    public function test_issued_invoice_can_be_rendered_as_a_pdf_document(): void
+    public function test_issued_invoice_can_be_rendered_as_a_pdf_document_in_all_supported_locales(): void
     {
         $invoice = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
-        $pdf = app(InvoicePdfService::class)->render($invoice);
 
-        $this->assertStringStartsWith('%PDF-', $pdf);
-        $this->assertGreaterThan(500, strlen($pdf));
+        foreach (['fr', 'en', 'ar'] as $locale) {
+            $pdf = app(InvoicePdfService::class)->render($invoice, $locale);
+
+            $this->assertStringStartsWith('%PDF-', $pdf);
+            $this->assertGreaterThan(500, strlen($pdf));
+        }
     }
 
     public function test_cod_receipt_notifications_are_sent_once_for_partial_and_final_receipts(): void
