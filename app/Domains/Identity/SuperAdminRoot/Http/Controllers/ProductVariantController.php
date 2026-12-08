@@ -88,7 +88,7 @@ final class ProductVariantController
         Gate::authorize('update', $parent);
         $this->service->activate($item, $request->user());
 
-        return $this->backToProduct($coop, $parent, 'La variante a été activée.');
+        return $this->backToProduct($coop, $parent, __('catalogue.variant_activated'));
     }
 
     public function deactivate(Request $request, string $cooperative, string $product, string $variant): RedirectResponse
@@ -97,7 +97,7 @@ final class ProductVariantController
         Gate::authorize('update', $parent);
         $this->service->deactivate($item, $request->user());
 
-        return $this->backToProduct($coop, $parent, 'La variante a été désactivée.');
+        return $this->backToProduct($coop, $parent, __('catalogue.variant_deactivated'));
     }
 
     public function destroy(Request $request, string $cooperative, string $product, string $variant): RedirectResponse
@@ -106,7 +106,7 @@ final class ProductVariantController
         Gate::authorize('delete', $parent);
         $this->service->delete($item, $request->user());
 
-        return $this->backToProduct($coop, $parent, 'La variante a été supprimée.');
+        return $this->backToProduct($coop, $parent, __('catalogue.variant_deleted'));
     }
 
     public function restore(Request $request, string $cooperative, string $product, string $variant): RedirectResponse
@@ -118,7 +118,7 @@ final class ProductVariantController
         Gate::authorize('restore', $parent);
         $this->service->restore($item, $request->user());
 
-        return $this->backToProduct($coop, $parent, 'La variante a été restaurée.');
+        return $this->backToProduct($coop, $parent, __('catalogue.variant_restored'));
     }
 
     /** @return array{0: Cooperative, 1: Product} */
@@ -155,8 +155,8 @@ final class ProductVariantController
 
     private function assertVariantProduct(Product $product): void
     {
-        abort_unless(($product->product_type ?? 'simple') === 'variant', 422, 'Ce produit n’a pas été créé avec des variantes.');
-        abort_if(! $product->is_active, 422, 'Un produit inactif ne peut pas recevoir de nouvelle variante.');
+        abort_unless(($product->product_type ?? 'simple') === 'variant', 422, __('catalogue.variant_wrong_parent'));
+        abort_if(! $product->is_active, 422, __('catalogue.variant_inactive_parent'));
     }
 
     /** @return array<string, mixed> */
