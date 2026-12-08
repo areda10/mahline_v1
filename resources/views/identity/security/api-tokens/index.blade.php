@@ -91,7 +91,7 @@
                             <td>{{ $token->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
                             <td>{{ $token->last_used_at?->format('d/m/Y H:i') ?? __('identity.never') }}</td>
                             <td>{{ $token->expires_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                            <td>{{ $active ? __('identity.active') : ($token->revoked_at ? __('identity.revoked') : __('identity.expired')) }}</td>
+                            <td>{{ $active ? __('identity.statuses.active') : ($token->revoked_at ? __('identity.revoked') : __('identity.expired')) }}</td>
                             <td>
                                 @if($token->revoked_at === null)
                                     <form method="POST"
