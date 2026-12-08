@@ -254,7 +254,7 @@ Ce bon n'est pas une facture, ne donne aucun accès Finance au rôle `delivery_c
 
 ### Couverture des tests — inventaire exact
 
-Les cinq fichiers Feature Delivery présents dans l'arbre sont : `DeliveryCarrierCodEventTest`, `DeliveryMissionPdfTest`, `DeliveryNotificationRoutingTest`, `DeliveryRootCodEventTest` et `InitialFlatRateDeliveryQuoteProviderTest`. Les deux tests PDF et la suite Delivery ont été rapportés verts par l'utilisateur pour la correction Cache-Control ; les autres résultats ne sont pas présumés.
+Les fichiers Feature Delivery présents dans l'arbre avant les ajouts du 8 décembre étaient : `DeliveryCarrierCodEventTest`, `DeliveryMissionPdfTest`, `DeliveryNotificationRoutingTest`, `DeliveryRootCodEventTest` et `InitialFlatRateDeliveryQuoteProviderTest`. Deux tests supplémentaires ont ensuite été ajoutés : `DeliveryCarrierManagementTest` et `DeliveryMissionReconciliationTest`. Les deux tests PDF et la suite Delivery ont été rapportés verts par l'utilisateur pour la correction Cache-Control ; les autres résultats ne sont pas présumés.
 
 ### Conclusion d'audit
 
