@@ -297,7 +297,7 @@ Limites à conserver dans la roadmap : le reçu COD et son rapprochement relève
 
 ### Contrôles confirmés dans le code
 
-- `OrderCreationService::quantityToMilli()` n'accepte que des quantités entières positives. La représentation `2.000` reste acceptée pour la colonne DECIMAL(15,3), mais `2.500` et `2.001` sont rejetées.
+- `OrderCreationService::quantityToMilli()` accepte uniquement une entrée de type entier ou une chaîne de chiffres entiers positifs. Toute notation décimale est rejetée, y compris `2.0` et `2.000`. Le stockage SQL DECIMAL(15,3) peut matérialiser `2` sous la forme `2.000`, mais cette représentation n'est jamais une entrée autorisée.
 - Les prix, unités, variantes et propriétaires sont relus depuis le contrat Products ; le client ne peut pas imposer un prix ou une unité via le payload.
 - Les devis livraison sont contrôlés (référence, devise MAD, montant positif, expiration) et un devis est exigé pour chaque coopérative effectivement retenue.
 - La création multi-coopératives, les lignes, snapshots, historiques et clé/hash d'idempotence sont persistés dans une transaction. Les notifications de création sont envoyées après la transaction et uniquement lors de la première création ; un replay idempotent ne renvoie pas les notifications.
@@ -338,3 +338,25 @@ Cette relecture est une analyse statique du HEAD de `feature/Marketplace`. Les 8
 - Commits : `487846731dbcb5b9c885b10f7cca0f69029d9d8c` (correction), `48a93e9e190b26185ea0537c22ed7d81f47fc2ef` (test), `72bd90e67f347c584cb5449b1bdb1bcd0b36f2fc` (formatage).
 
 Le test doit être exécuté localement ; aucune exécution PHPUnit n'est revendiquée par cette session.
+
+
+## 19. Règle stricte des quantités — 8 décembre 2026
+
+### Règle métier
+
+Toute quantité reçue à la frontière Sales/Orders doit être un entier positif sans notation décimale. Sont refusés aussi bien les fractions que les représentations décimales à fraction nulle (`1.0`, `1.000`) et les valeurs PHP de type float (`1.0`). Les chaînes d'entiers (`"1"`) et entiers (`1`) sont acceptés.
+
+### Correctifs publiés
+
+- Orders : le parseur partagé par la prévisualisation du stock et la création de commande n'accepte plus que les entiers positifs sans séparateur décimal.
+- Sales : le service panier refuse les chaînes décimales et les floats même si leur valeur mathématique est entière.
+- Sales → Orders : le checkout valide d'abord la représentation persistée du panier, puis transmet à Orders une chaîne canonique entière (`"2"`) au lieu de la représentation SQL (`"2.000"`).
+- DTO `OrderCheckoutData` : le contrat documente maintenant `string|int`, sans float.
+- Tests Orders : refus de `1.0`, `1.000`, `1.250`, `1.0` float et `1.25` float, pour preview et création.
+- Tests Sales : refus des valeurs décimales et floats directement au niveau du service panier ; les scénarios Orders utilisent des quantités entières.
+
+### Compatibilité de stockage
+
+Les colonnes DECIMAL(15,3) existantes ne sont pas modifiées dans cette correction. Les valeurs persistées telles que `2.000` sont uniquement le format imposé par le type SQL ; avant le passage vers Orders, Sales les normalise après validation en entier. Elles ne constituent pas une autorisation de saisir ou transmettre des décimales.
+
+Les commits de code et tests sont sur `feature/Marketplace` : `6a5027b6ae81140f434af6f2961ec57a02ec39cf`, `aabe91dc9fea002e94287812443a9c938bf4c6d9`, `b7bc1ea78bd7121d669d9fd89b6dd44d39342322`, `51bec544ecc2a48791cfeae15db5e88bbff95482`, `32e226cb38cf2a4580629b3a2f9b678f242179c7`, `8130f847621919b1218ff40a4eff9499608bd57c`, `61b114fc3c6235c5180f5d5c0abb54a5a35fd339`.
