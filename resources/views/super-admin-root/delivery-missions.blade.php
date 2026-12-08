@@ -80,10 +80,12 @@
                 <form method="POST" action="{{ route('root.backoffice.delivery-missions.delivered', $mission) }}" class="form-grid">
                     @csrf
                     <label>{{ __('operations.cod_collected_mad') }}
-                        <input type="number" name="collected_amount" min="0" step="0.01" value="{{ $mission->cod_expected_amount }}" required>
+                        <input type="number" name="collected_amount" min="0" step="0.01" value="{{ old('collected_amount', $mission->cod_expected_amount) }}" required aria-describedby="collected-amount-error-{{ $mission->getKey() }}">
+                        @error('collected_amount')<span class="error" id="collected-amount-error-{{ $mission->getKey() }}" role="alert">{{ $message }}</span>@enderror
                     </label>
                     <label>{{ __('operations.root_confirmation_reason') }}
-                        <input type="text" name="reason" minlength="3" maxlength="500" required>
+                        <input type="text" name="reason" minlength="3" maxlength="500" value="{{ old('reason') }}" required aria-describedby="delivery-reason-error-{{ $mission->getKey() }}">
+                        @error('reason')<span class="error" id="delivery-reason-error-{{ $mission->getKey() }}" role="alert">{{ $message }}</span>@enderror
                     </label>
                     <button class="button button-secondary" type="submit">{{ __('operations.confirm_delivery') }}</button>
                 </form>
