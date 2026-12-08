@@ -91,7 +91,7 @@ final class OrderSafetyHoldServiceTest extends TestCase
         $item = OrderItem::query()->create([
             'cooperative_order_id' => (string) $preparingSuborder->getKey(),
             'product_snapshot' => ['name' => 'Produit test'],
-            'quantity' => '1.000',
+            'quantity' => '1',
             'unit' => 'u',
             'unit_price' => '50.00',
             'tax_rate' => '0.000',
