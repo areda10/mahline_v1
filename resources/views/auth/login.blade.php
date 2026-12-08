@@ -1,15 +1,15 @@
 
 <!DOCTYPE html>
-<html lang="fr" dir="ltr" data-locale="fr">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === "ar" ? "rtl" : "ltr" }}" data-locale="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('layouts.partials.branding')
     <meta name="theme-color" content="#173f35">
 
-    <title>{{ __('Connexion') }} — MAHLINE</title>
+    <title>{{ __('identity.login_title') }} — MAHLINE</title>
     <meta name="description"
-          content="Connectez-vous à votre espace professionnel MAHLINE.">
+          content="{{ __("identity.login_meta") }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('layouts.partials.responsive-ui')
@@ -25,7 +25,7 @@
     <main class="auth-shell">
 
         <section class="auth-brand-panel" aria-label="MAHLINE">
-            <a class="brand brand-light mahline-brand-link" href="{{ url('/') }}" aria-label="MAHLINE, accueil"><x-branding.logo height="58" /></a>
+            <a class="brand brand-light mahline-brand-link" href="{{ url('/') }}" aria-label="{{ __("identity.login_home_aria") }}"><x-branding.logo height="58" /></a>
 
             <div class="brand-message">
                 <span class="eyebrow" data-i18n="brandEyebrow">
@@ -64,7 +64,7 @@
 
             <footer class="brand-footer">
                 <span>© {{ date('Y') }} MAHLINE</span>
-                <span data-i18n="brandFooter">Bâtir ensemble, aller plus loin.</span>
+                <span data-i18n="brandFooter">{{ __("identity.login_brand_footer") }}</span>
             </footer>
         </section>
 
@@ -75,11 +75,11 @@
                 </span>
 
                 <div class="language-switcher">
-                    <label class="language-switcher-label" for="auth-language">Langue</label>
-                    <select id="auth-language" class="language-select" data-language-select aria-label="Langue">
-                        <option value="fr">Français</option>
-                        <option value="ar" lang="ar">العربية</option>
-                        <option value="en">English</option>
+                    <label class="language-switcher-label" for="auth-language">{{ __("identity.login_language") }}</label>
+                    <select id="auth-language" class="language-select" data-language-select aria-label="{{ __("identity.login_language") }}">
+                        <option value="fr" @selected(app()->getLocale() === "fr")>Français</option>
+                        <option value="ar" lang="ar" @selected(app()->getLocale() === "ar")>العربية</option>
+                        <option value="en" @selected(app()->getLocale() === "en")>English</option>
                     </select>
                 </div>
             </header>
@@ -282,7 +282,7 @@
                 </div>
             </div>
 
-            <p class="customer-register-link" style="text-align:center;margin-top:18px">Vous êtes client ? <a href="{{ route('customer.register', ['locale' => app()->getLocale()]) }}">Créer un compte client</a></p>
+            <p class="customer-register-link" style="text-align:center;margin-top:18px">{{ __("identity.login_customer_prompt") }} <a href="{{ route('customer.register', ['locale' => app()->getLocale()]) }}">{{ __("identity.login_customer_register") }}</a></p>
 
                 <footer class="form-footer">
                 <span data-i18n="footerText">
