@@ -18,7 +18,7 @@
             <li>{{ __('identity.ip_counter') }}</li>
             <li>{{ __('identity.pair_counter') }}</li>
         </ul>
-        <p><strong>Attention :</strong> effacer le compteur IP partagé déverrouille cette adresse IP pour tous les comptes qui l'utilisent. Le motif est obligatoire et l'action est inscrite au journal d'audit.</p>
+        <p><strong>{{ __('identity.shared_ip_lockout_warning') }}</strong></p>
     </section>
 
     <section class="card" aria-labelledby="emergency-lock-heading">
