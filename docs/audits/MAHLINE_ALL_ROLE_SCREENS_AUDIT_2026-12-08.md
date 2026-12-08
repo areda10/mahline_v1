@@ -639,7 +639,9 @@ Complément transporteur : le layout `layouts/carrier.blade.php` conservait auss
 
 Commits : `d571ef7d780e37b4566b2a5819e20e614dd2d463`, `0b3fcfce2714ea4572a77d6f3173128b677805db`, `231857316d0b4c01fb7f9c78e2a5cd2983a93dfe` (traductions), `ed339cbc577ad2b7aec06f0953aac8138f8230b6` (layout), `f92d0d3fc6d10abadbb2072d35379ad235e46469` (test).
 
-### 4.30 Cloche de notifications — aperçu partiellement non localisé
+## 8. Compléments de revue ajoutés après la synthèse
+
+### 8.1 Cloche de notifications — aperçu partiellement non localisé
 
 Le centre de notifications utilisait déjà les dictionnaires FR/EN/AR, mais son aperçu partagé (`notifications/_bell.blade.php`) conservait un aria-label de conteneur, le titre « Notifications récentes » et le texte d'état vide en français. Le panneau était aussi ancré à droite en CSS, ce qui n'est pas adapté à l'interface RTL.
 
@@ -649,7 +651,7 @@ Commits : `5f13ddeec8f8ec8b6dd2acf3e494519dce967dd9`, `ddf4bce22b7a47cc9f707186d
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Notifications/NotificationCenterTest.php`.
 
-### 4.31 Espace client — libellé e-mail résiduel dans le tableau de bord
+### 8.2 Espace client — libellé e-mail résiduel dans le tableau de bord
 
 Le contrôle des vues Client (connexion, inscription, vérification, tableau de bord, commandes, détail, profil) montre une localisation déjà largement fondée sur `customer.*`. Un libellé restait toutefois codé en dur dans le tableau de bord : « E-mail ».
 
@@ -659,7 +661,7 @@ Commit vue : `20d534f84c61946519ed79a173ce051130d66135`. Commit test : `e806e692
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Identity/Customer/CustomerProfileTest.php`.
 
-### 4.32 Identité — écran de changement de mot de passe traduit
+### 8.3 Identité — écran de changement de mot de passe traduit
 
 Défaut confirmé : `identity/password/change.blade.php` affichait en français le titre, les consignes, les champs, l'avertissement de mot de passe temporaire et les actions, malgré le sélecteur de langue disponible dans les layouts de rôles.
 
@@ -669,7 +671,7 @@ Commits dictionnaires : `0c075ea2782008a49e33fb1eeb2c2ef8ac958c01`, `66be50a651a
 
 À exécuter : `php artisan test tests/Feature/Domains/Identity/Password/Http/Controllers/ForcedPasswordChangeControllerTest.php`.
 
-### 4.33 Identité — dette de localisation des écrans de sécurité
+### 8.4 Identité — dette de localisation des écrans de sécurité
 
 Le premier contrôle statique des vues suivantes relève des libellés français codés en dur et aucun appel de traduction :
 - `identity/security/api-tokens/index.blade.php` ;
@@ -680,7 +682,7 @@ Le premier contrôle statique des vues suivantes relève des libellés français
 
 Ces écrans sont partagés par plusieurs rôles, et certains contiennent des confirmations destructives ou des informations de sécurité. Statut : **P1 confirmé**. À traiter avec priorité sur les libellés de confirmation, l'accessibilité, les états vides, les tableaux et la direction RTL ; vérifier que la locale du mail/notification est cohérente avec celle de l'utilisateur.
 
-### 4.34 Super Admin — tableau de bord exécutif non localisé
+### 8.5 Super Admin — tableau de bord exécutif non localisé
 
 Défaut confirmé : contrairement aux dashboards Root, cooperative_admin, user et customer, le dashboard `super-admin/dashboard.blade.php` était quasi entièrement codé en français. Seul le titre de page utilisait une clé `dashboard.*`. Les indicateurs, raccourcis, tableau des coopératives affectées, états vides et libellés d'accès ne suivaient donc pas la locale du compte.
 
@@ -690,7 +692,7 @@ Commits : `b765a3bb28355e5fb8b9621bcea170f3ff9d7dbd`, `c3f48f996b975cc83386ff7fc
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDashboardControllerTest.php`.
 
-### 4.35 Audit formulaires, tableaux et filtres — contrôle transversal ciblé
+### 8.6 Audit formulaires, tableaux et filtres — contrôle transversal ciblé
 
 Contrôle statique complémentaire des écrans métier Root, Super Admin, Cooperative Admin, User, Customer et Delivery, avec lecture des formulaires partagés et des vues Finance/Inventory.
 
@@ -715,7 +717,7 @@ Commits :
 - 56dd35e6c8c2a8ec87f697fea133f81a983d8d63 — libellés des tableaux/cartes de factures localisés.
 - 2cd08102e92829c857e2c8447787d01dd3c6bde4 — fallbacks du PDF inventaire corrigés.
 
-### 4.36 Responsive — état réel et écarts restant à fermer
+### 8.7 Responsive — état réel et écarts restant à fermer
 
 Le partial layouts/partials/responsive-ui.blade.php définit déjà des garde-fous globaux : largeur minimale de viewport 320 px, grilles de formulaires en une colonne sous 680 px, boutons tactiles de 44 px, conteneurs de tableaux défilants, focus visible, réduction des animations et espacements fluides. Il contient toutefois plusieurs couches CSS successives qui redéfinissent certaines règles de tableaux, largeurs minimales et boutons. Une consolidation est recommandée pour réduire les conflits de cascade.
 
@@ -736,7 +738,7 @@ Les traitements mobiles ne sont pas uniformes :
 
 Statut : audit statique transversal avancé, mais pas terminé ni certifié responsive. Il reste à parcourir les formulaires et listes non couverts, achever la localisation des vues Root/Categories/Cooperatives et des PDF inventaire/livraison, ajouter les tests de rendu/validation/états vides, puis faire une recette navigateur réelle à 320, 360, 375, 390, 430, 768, 1024 et 1440 px pour chaque rôle et chaque langue.
 
-### 4.37 Root — reçus COD localisés et adaptés au mobile
+### 8.8 Root — reçus COD localisés et adaptés au mobile
 
 Le tableau des encaissements COD était entièrement en français, ses libellés étaient fixes, et il utilisait uniquement le défilement horizontal générique. Les filtres et l'état vide n'étaient pas localisés.
 
@@ -746,7 +748,7 @@ Commits : e5513eababf639eef2d99dd62b7470a84ebaf540 (FR), 13af4874e6646a6c9bbdfa3
 
 Test automatisé de rendu multi-locale et test navigateur mobile : à ajouter/exécuter ; aucune validation runtime n'est revendiquée.
 
-### 4.38 Root — liste des utilisateurs : filtres et tableau mobile
+### 8.9 Root — liste des utilisateurs : filtres et tableau mobile
 
 La liste Root des utilisateurs présentait huit colonnes et plusieurs formulaires d'action par ligne, avec un simple défilement horizontal. Les filtres n'avaient pas de grille responsive dédiée et les actions pouvaient devenir difficiles à toucher sur téléphone.
 
@@ -756,7 +758,7 @@ Commits : 6c495b36d8e69c3792d88f2fe4bf45c0cdbaf2b2 (vue), 3beb4353abe0eeea20dfe1
 
 Test à exécuter : php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/UserManagementControllerTest.php.
 
-### 4.39 Root et transporteur — tableaux de missions en cartes sur mobile
+### 8.10 Root et transporteur — tableaux de missions en cartes sur mobile
 
 Le suivi global Root des missions de livraison affichait onze colonnes dans un tableau défilant. La liste transporteur affichait sept colonnes et dépendait également du défilement horizontal générique. Les deux vues sont maintenant structurées pour devenir des cartes sous 680 px, avec data-label localisés pour identifier chaque valeur ; les filtres Root restent dans la grille responsive partagée, et les actions de confirmation Root occupent la largeur disponible sur mobile.
 
@@ -764,7 +766,7 @@ Commits : d7084851217e49c5169a2ab15b163c958527c32b (Root), 90b695b67f53bf8da7c21
 
 Tests de rendu responsive dédiés et recette navigateur : restant à faire. La conversion CSS ne remplace pas une vérification réelle des détails déroulants, du formulaire de confirmation COD et de la navigation au clavier.
 
-### 4.40 Root — formulaire de confirmation de livraison : erreurs de validation visibles
+### 8.11 Root — formulaire de confirmation de livraison : erreurs de validation visibles
 
 Le formulaire Root de confirmation de livraison COD exige un montant encaissé et un motif, mais ne rendait pas les erreurs Laravel à proximité des champs et ne conservait pas les anciennes valeurs après validation. Correction : affichage des erreurs avec role=alert et aria-describedby propre à chaque mission, conservation de old() pour le montant et le motif. Le tableau responsive conserve les libellés par cellule.
 
@@ -774,7 +776,7 @@ Commits : 38aec773ec30b048f2e64818c6a0dd3b728558eb (vue), 4fc6d7de880585446f2904
 
 Test à exécuter : php artisan test tests/Feature/Domains/Delivery/DeliveryRootCodEventTest.php.
 
-### 4.41 PDF livraison et inventaire — localisation complémentaire
+### 8.12 PDF livraison et inventaire — localisation complémentaire
 
 Le bon de livraison utilisait déjà un dictionnaire delivery.pdf.* pour l'essentiel du document, mais conservait le bandeau LOGISTIQUE, le libellé Client et des dates non localisées. Correction : ajout des clés FR/EN/AR pour ces deux libellés, direction RTL explicite pour l'arabe et dates formatées selon la locale du document.
 
@@ -790,7 +792,7 @@ Complément PDF inventaire : les types de mouvements sont désormais traduits à
 
 Commits : cdc2c47bb1d6028237ab6c76b0b5beccaac8c86f (FR), 6a1146d94e7f4b54ff34d71fe7d82cad49228741 (EN), 087da8cdf0349d95b6728e05bd52dea9ed7f017f (AR), a169ccf2192d5fcded97000db64cb346c2aca9d6 (vue).
 
-### 4.42 Typographie et zones tactiles — ajustement mobile partagé
+### 8.13 Typographie et zones tactiles — ajustement mobile partagé
 
 Le système responsive partagé définissait déjà une base de texte de tableau à 13 px et des boutons compacts de tableau à 40 px sur mobile, malgré une cible tactile générale de 44 px. Ajustement : texte de tableau à 14 px sous 680 px et boutons compacts à 44 px avec taille de texte 14 px. Les contrôles de saisie restent à 16 px sur mobile pour éviter le zoom automatique des navigateurs mobiles ; les titres et espacements de cartes restent fluides via clamp().
 
