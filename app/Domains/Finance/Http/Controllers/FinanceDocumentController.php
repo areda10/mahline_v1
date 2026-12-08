@@ -90,7 +90,7 @@ final class FinanceDocumentController
             ->whereKey($invoiceId)
             ->firstOrFail();
 
-        return response($pdf->render($invoice), 200, [
+        return response($pdf->render($invoice, app()->getLocale()), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="'.$invoice->number.'.pdf"',
             'Cache-Control' => 'private, no-store',
