@@ -173,6 +173,17 @@ final class ProductControllerTest extends TestCase
             ->assertSee('<th>Variante</th>', false);
     }
 
+    public function test_product_create_form_uses_localized_product_type_and_variant_labels(): void
+    {
+        $this->get(route('backoffice.products.create', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('Type de produit *')
+            ->assertSee('Produit simple')
+            ->assertSee('Produit avec variantes');
+    }
+
     public function test_product_can_be_created_with_a_category(): void
     {
         $response = $this->post(route(
