@@ -578,6 +578,12 @@ La vue produit de back-office référence désormais une clé dédiée `prod_var
 
 Un test Feature vérifie l'affichage séparé du type et de l'en-tête de variante. À exécuter sur l'environnement local.
 
+### 4.36 bis Formulaires produit — catégories localisées
+
+Les formulaires de création/édition de produit des rôles back-office et Root affichaient le nom brut des catégories alors que le modèle `Category` fournit `localized_name`. Les deux formulaires utilisent maintenant cette propriété. Un test Feature vérifie l'option catégorie en anglais dans le formulaire coopératif.
+
+Limite restante : le modèle `Catalog` ne porte pas actuellement de contenu traduit ; les noms de catalogues restent donc dans leur langue source. La traduction du contenu des catalogues doit être traitée comme une évolution distincte (modèle, validation, formulaire, listes et PDF), pas comme une simple substitution de vue.
+
 ### 4.37 Contrôles complémentaires — profil client, notifications, sécurité et facturation
 
 Passe de revue statique complémentaire :
