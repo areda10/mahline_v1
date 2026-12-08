@@ -175,3 +175,8 @@ La relecture technique complémentaire confirme la règle de quantités entière
 Les points restant à tester ou clarifier sont consignés dans `docs/domains/marketplace/ORDERS_V1_IMPLEMENTATION_AUDIT.md` : paramètre `acceptedInventoryFingerprint` transmis mais non utilisé, filtrage des lignes annulées dans la lecture de disponibilité, rollback des effets Finance pendant une décision, concurrence de première création avec la même clé d'idempotence, matrice complète d'agrégation des statuts et stratégie d'escalade sans destinataire actif.
 
 Cette mise à jour est une revue statique du code de `feature/Marketplace`. Elle ne constitue pas une déclaration de tests PHPUnit exécutés ni une clôture QA du domaine.
+
+
+### Correctif H+12/H+24 — 8 décembre 2026
+
+L'escalade ne consomme plus son marqueur si aucun destinataire éligible n'est disponible. Le passage planifié retente l'envoi jusqu'à ce qu'un super_admin affecté ou un super_admin_root actif, vérifié et déverrouillé puisse recevoir la notification. Correctif et test de non-régression publiés sur `feature/Marketplace` ; exécution PHPUnit locale encore requise. Détail : `ORDERS_V1_IMPLEMENTATION_AUDIT.md`, section 18.
