@@ -75,6 +75,7 @@
         <label for="reference_value">Valeur de référence *</label>
         <input id="reference_value" name="reference_value" type="number" min="1" max="999999999" step="1" value="{{ old('reference_value', $product->reference_value !== null ? rtrim(rtrim((string) $product->reference_value, '0'), '.') : '') }}" required>
         <small class="muted">kg, g, L, ml et u : nombre entier strict, sans décimales. Cette valeur décrit un article, pas le stock.</small>
+        <small class="muted">La valeur de référence décrit le contenu d’une pièce et reste modifiable tant que le stock n’est pas initialisé ; elle est ensuite verrouillée.</small>
         @error('reference_value') <div class="error">{{ $message }}</div> @enderror
     </div>
     @endif
