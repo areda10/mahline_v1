@@ -63,6 +63,42 @@ final class ProductControllerTest extends TestCase
             ->assertViewIs('backoffice.products.index');
     }
 
+    public function test_product_index_uses_localized_product_category_and_cooperative_names(): void
+    {
+        $actor = auth()->user();
+        $actor->forceFill(['locale' => 'en'])->save();
+        $this->cooperative->forceFill([
+            'translations' => ['en' => ['name' => 'Cooperative English']],
+        ])->save();
+        $this->category->forceFill([
+            'translations' => ['en' => ['name' => 'Organic food']],
+        ])->save();
+
+        $product = Product::factory()->forCooperative($this->cooperative)->create([
+            'unit_id' => $this->unitId,
+            'reference_value' => '500.000',
+            'translations' => [
+                'en' => [
+                    'name' => 'Mountain honey',
+                    'description' => 'Natural mountain honey',
+                ],
+            ],
+        ]);
+        $product->categories()->attach($this->category->getKey());
+
+        $this->get(route('backoffice.products.index', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('Cooperative English')
+            ->assertSee('Mountain honey')
+            ->assertSee('Natural mountain honey')
+            ->assertSee('Organic food')
+            ->assertSee('View')
+            ->assertSee('Edit')
+            ->assertDontSee('Miel de montagne');
+    }
+
     public function test_product_index_displays_available_stock_as_integer_pieces(): void
     {
         $product = Product::factory()->forCooperative($this->cooperative)->create([
