@@ -274,3 +274,11 @@ Commits :
 - `f79f063b56060932b3f102fd7fe4a3d6970ba490` — formulaire produit back-office.
 - `e6aee43f5cca1f6e53303f957bfab86b053a9e99` — formulaire produit Root.
 - `1909566f8a10e8bd487f0d466fd9f9d1cd13edba` — formulaire variante back-office.
+
+### 4.22 Incidents médias — API présente, écran Root absent
+
+L'arbre `resources/views` ne contient aucune vue dédiée à la gestion des incidents médias. Pourtant, `layouts/root.blade.php` affiche un lien « Incidents médias » vers `media.incidents.index`. La route pointe vers `MediaIncidentController::index()`, qui renvoie une réponse JSON paginée, pas une page HTML. Les routes de détail, transition, réouverture, pièces jointes et export sont également des endpoints JSON/CSV sans interface Blade identifiée.
+
+Conclusion : le workflow serveur d'incidents existe, mais l'écran d'exploitation Root n'est pas livré dans l'interface actuelle. Le clic du menu expose une réponse JSON brute au lieu d'un écran de gestion. Il faut développer une interface Root list/detail avec recherche/filtre, affectation si prévue, transition de statut, motif de résolution/réouverture, pièces jointes privées et export. Les contrôles d'autorisation/audit de `MediaIncidentService` doivent rester au serveur ; ne pas remplacer le workflow par de simples changements d'état côté navigateur.
+
+Statut : **lacune fonctionnelle d'interface confirmée — à planifier avant validation V1 si le traitement des incidents médias fait partie du périmètre V1**. Aucune correction de route n'a été faite dans cette passe afin de ne pas masquer une fonction métier attendue.
