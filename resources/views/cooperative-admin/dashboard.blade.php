@@ -68,11 +68,18 @@
             </div>
         </div>
         <div class="coop-shortcuts">
-            <a class="coop-shortcut" href="{{ route('backoffice.cooperatives.index') }}">
+            <a class="coop-shortcut" href="{{ auth()->user()->cooperative_id ? route('backoffice.cooperatives.show', auth()->user()->cooperative_id) : route('backoffice.cooperatives.index') }}">
                 <span class="coop-shortcut-icon" aria-hidden="true">⌂</span>
                 <span><strong>{{ __('dashboard.my_coop') }}</strong><small>{{ __('navigation.cooperative_sheet') }}</small></span>
                 <span class="coop-arrow" aria-hidden="true">→</span>
             </a>
+            @can('viewAny', \\App\\Domains\\Identity\\Users\\Models\\User::class)
+                <a class="coop-shortcut" href="{{ route('backoffice.users.index') }}">
+                    <span class="coop-shortcut-icon" aria-hidden="true">♙</span>
+                    <span><strong>{{ __('navigation.users') }}</strong><small>{{ __('user_management.accessible_users') }}</small></span>
+                    <span class="coop-arrow" aria-hidden="true">→</span>
+                </a>
+            @endcan
             <a class="coop-shortcut" href="{{ route('backoffice.products.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
                 <span class="coop-shortcut-icon" aria-hidden="true">◇</span>
                 <span><strong>{{ __('dashboard.products') }}</strong><small>{{ __('navigation.products') }}</small></span>
