@@ -238,4 +238,5 @@ return [
     'global_cat_none' => 'No global categories.',
     'global_cat_create_note' => 'This category will be available to all cooperatives.',
     'global_cat_edit' => 'Edit global category',
+    'catalog_back' => 'Back',
 ];
