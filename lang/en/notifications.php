@@ -55,4 +55,5 @@ return [
     'inventory_security_report_message' => 'A security report concerning your cooperative has been updated.',
     'inventory_stock_alert_title' => 'Stock alert',
     'inventory_stock_alert_message' => 'A product in your cooperative has reached its configured stock threshold. Open the Inventory module.',
-]; 
+    'notification_marked_read' => 'Notification marked as read.',
+];
