@@ -47,4 +47,12 @@ return [
     'mission_assigned_message' => 'La mission de la sous-commande :reference vous a été attribuée.',
     'device_revoked_title' => 'Appareil de confiance révoqué',
     'device_revoked_message' => 'Les sessions Web de cet appareil ont été révoquées. Vos autres appareils et vos clés API n’ont pas été modifiés.',
+    'inventory_security_report_created_title' => 'Nouveau signalement de sécurité',
+    'inventory_security_report_escalated_title' => 'Signalement de sécurité escaladé',
+    'inventory_security_report_closed_title' => 'Signalement de sécurité clôturé',
+    'inventory_security_report_reopened_title' => 'Signalement de sécurité réouvert',
+    'inventory_security_report_updated_title' => 'Mise à jour d’un signalement de sécurité',
+    'inventory_security_report_message' => 'Un signalement de sécurité concernant votre coopérative a été mis à jour.',
+    'inventory_stock_alert_title' => 'Alerte de stock',
+    'inventory_stock_alert_message' => 'Un produit de votre coopérative a atteint le seuil de stock configuré. Consultez le module Inventaire.',
 ]; 
