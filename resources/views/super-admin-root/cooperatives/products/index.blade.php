@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h1>{{ __('catalogue.prod_name') }}</h1>
-        <p class="muted">{{ __('catalogue.catalog_for', ['name' => $cooperative->name]) }}</p>
+        <p class="muted">{{ __('catalogue.catalog_for', ['name' => $cooperative->localized_name]) }}</p>
     </div>
 
     @can('create', [\App\Domains\Products\Models\Product::class, (string) $cooperative->getKey()])
@@ -20,7 +20,7 @@
     @else
         <div class="table-wrap">
             <table>
-                <thead><tr><th>{{ __('catalogue.prod_image') }}</th><th>{{ __('catalogue.prod_name') }}</th><th>Prix (MAD)</th>
+                <thead><tr><th>{{ __('catalogue.prod_image') }}</th><th>{{ __('catalogue.prod_name') }}</th><th>{{ __('catalogue.prod_price_mad') }}</th>
                         <th>{{ __('catalogue.prod_categories') }}</th><th>{{ __('catalogue.prod_catalogues') }}</th><th>{{ __('catalogue.prod_state') }}</th><th>{{ __('catalogue.prod_quantity') }}</th><th>{{ __('catalogue.prod_operations') }}</th></tr></thead>
                 <tbody>
                 @foreach($products as $product)
@@ -48,7 +48,7 @@
                             @endif
                         </td>
                             <td>{{ $product->categories->map(fn ($category) => $category->localized_name)->join(', ') ?: '—' }}</td>
-                        <td>{{ $product->catalogs->pluck('name')->join(', ') ?: '—' }}</td>
+                        <td>{{ $product->catalogs->map(fn ($catalog) => $catalog->localized_name)->join(', ') ?: '—' }}</td>
                         <td><span class="badge {{ $product->is_active ? '' : 'badge-inactive' }}">{{ $product->is_active ? __('catalogue.prod_active_state') : __('catalogue.prod_inactive') }}</span></td>
                         <td>{{ $stockQuantities[(string) $product->getKey()] ?? '0' }} {{ __('catalogue.prod_stock_pieces') }}</td>
                         <td><div class="actions">
