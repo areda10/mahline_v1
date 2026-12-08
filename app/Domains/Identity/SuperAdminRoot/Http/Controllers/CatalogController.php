@@ -127,9 +127,10 @@ final class CatalogController
         $item = $this->service->findForCooperativeOrFail($catalog, (string) $coop->getKey());
         Gate::authorize('downloadPdf', $item);
 
-        return response($pdf->generate($item), 200, [
+        return response($pdf->generate($item, app()->getLocale()), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="'.$item->slug.'.pdf"',
+            'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
