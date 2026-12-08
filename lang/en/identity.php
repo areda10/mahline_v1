@@ -27,4 +27,10 @@ return [
         'suspended' => 'Suspended',
         'archived' => 'Archived',
     ],
+    'security_title' => 'Account security',
+    'security_intro' => 'Change your password to protect your MAHLINE account.',
+    'change_password_heading' => 'Change your password',
+    'current_password' => 'Current password',
+    'temporary_password_warning' => 'You are using a temporary password. You must replace it before continuing.',
+    'password_policy' => 'The password must contain at least 12 characters, an uppercase letter, a lowercase letter and a number, with no spaces.',
 ];
