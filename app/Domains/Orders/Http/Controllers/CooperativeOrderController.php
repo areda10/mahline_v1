@@ -153,7 +153,7 @@ final class CooperativeOrderController
         $suborder = $this->visibleSuborders($request->user())->whereKey($cooperativeOrderId)->firstOrFail();
         $this->responses->confirmByCooperative($suborder, $request->user());
 
-        return back()->with('success', 'La sous-commande a été confirmée et le stock a été réservé.');
+        return back()->with('success', __('operations.suborder_confirmed_stock_reserved'));
     }
 
     public function refuse(Request $request, string $cooperativeOrderId)
@@ -164,7 +164,7 @@ final class CooperativeOrderController
         $suborder = $this->visibleSuborders($request->user())->whereKey($cooperativeOrderId)->firstOrFail();
         $this->responses->refuseByCooperative($suborder, $request->user(), $data['reason']);
 
-        return back()->with('success', 'La sous-commande a été refusée.');
+        return back()->with('success', __('operations.suborder_refused'));
     }
 
     public function administrativeDecision(Request $request, string $cooperativeOrderId)
@@ -181,7 +181,7 @@ final class CooperativeOrderController
             $data['reason'],
         );
 
-        return back()->with('success', 'La décision administrative a été enregistrée.');
+        return back()->with('success', __('operations.admin_decision_recorded'));
     }
 
     public function extendDeadline(Request $request, string $cooperativeOrderId)
@@ -198,7 +198,7 @@ final class CooperativeOrderController
             $data['reason'],
         );
 
-        return back()->with('success', 'Le délai de réponse a été prolongé.');
+        return back()->with('success', __('operations.response_deadline_extended'));
     }
 
     public function startPreparation(Request $request, string $cooperativeOrderId)
@@ -206,7 +206,7 @@ final class CooperativeOrderController
         $suborder = $this->visibleSuborders($request->user())->whereKey($cooperativeOrderId)->firstOrFail();
         $this->fulfillment->startPreparation($suborder, $request->user());
 
-        return back()->with('success', 'La préparation de la commande a commencé.');
+        return back()->with('success', __('operations.order_preparation_started'));
     }
 
     public function markReadyForShipment(Request $request, string $cooperativeOrderId)
@@ -214,7 +214,7 @@ final class CooperativeOrderController
         $suborder = $this->visibleSuborders($request->user())->whereKey($cooperativeOrderId)->firstOrFail();
         $this->fulfillment->markReadyForShipment($suborder, $request->user());
 
-        return back()->with('success', 'La commande est prête à être envoyée. Le client a été notifié.');
+        return back()->with('success', __('operations.order_ready_for_shipping_notified'));
     }
 
     public function rootUpdateOrderStatus(Request $request, string $cooperativeOrderId)
@@ -227,7 +227,7 @@ final class CooperativeOrderController
         $suborder = CooperativeOrder::query()->with('order')->whereKey($cooperativeOrderId)->firstOrFail();
         $this->rootStatusOverride->updateOrder($suborder->order, $request->user(), OrderStatus::from($data['status']), $data['reason']);
 
-        return back()->with('success', 'Le statut de la commande principale a été modifié par Root.');
+        return back()->with('success', __('operations.parent_order_status_changed_by_root'));
     }
 
     public function rootUpdateSuborderStatus(Request $request, string $cooperativeOrderId)
@@ -250,19 +250,19 @@ final class CooperativeOrderController
                 $data['reason'],
             );
 
-            return back()->with('success', 'La décision Root a été enregistrée avec les opérations de stock et de notification associées.');
+            return back()->with('success', __('operations.root_decision_stock_notification_recorded'));
         }
 
         if ($targetStatus === CooperativeOrderStatus::PREPARING) {
             $this->fulfillment->startPreparation($suborder, $request->user(), $data['reason']);
 
-            return back()->with('success', 'La préparation a été lancée par Root via le workflow Orders.');
+            return back()->with('success', __('operations.root_preparation_started'));
         }
 
         if ($targetStatus === CooperativeOrderStatus::READY_FOR_SHIPMENT) {
             $this->fulfillment->markReadyForShipment($suborder, $request->user(), $data['reason']);
 
-            return back()->with('success', 'La sous-commande est prête à l’envoi ; la mission Delivery sera créée par le workflow.');
+            return back()->with('success', __('operations.root_suborder_ready_delivery_mission_created'));
         }
 
         if ($targetStatus === CooperativeOrderStatus::DELIVERED) {
@@ -271,13 +271,13 @@ final class CooperativeOrderController
                 $mission, $request->user(), (string) $data['collected_amount'], $data['reason'],
             );
 
-            return back()->with('success', 'Livraison confirmée après vérification auprès du transporteur ; encaissement COD transmis à Finance.');
+            return back()->with('success', __('operations.delivery_confirmed_cod_finance'));
         }
 
         if ($targetStatus === CooperativeOrderStatus::CANCELLED) {
             $this->rootStatusOverride->updateSuborder($suborder, $request->user(), $targetStatus, $data['reason']);
 
-            return back()->with('success', 'La sous-commande a été annulée via le workflow de sécurité Root.');
+            return back()->with('success', __('operations.suborder_cancelled_root_safety'));
         }
 
         throw ValidationException::withMessages([
