@@ -218,7 +218,7 @@ Recette restante : révocation de l'appareil courant, remplacement lorsque cinq 
 
 Le contrôleur Finance scope les factures par client propriétaire, coopérative affectée du super_admin, coopérative du cooperative_admin, ou globalement pour Root. Les détails et PDF réappliquent ce scope avant de charger les lignes. Les reçus COD sont filtrés par `customer_id` et chargent leurs allocations. Le PDF est généré avec les ressources distantes désactivées et renvoyé avec `Cache-Control: private, no-store` et `X-Content-Type-Options: nosniff`.
 
-**Défaut confirmé à traiter :** `resources/views/finance/invoices/pdf.blade.php` fixe `<html lang="fr">` et contient des libellés métier en français en dur. `InvoicePdfService::render()` ne reçoit ni langue cible ni dictionnaire localisé. Un client ayant choisi l'arabe ou l'anglais reçoit donc encore une facture PDF française, sans prise en charge RTL arabe. L'écran HTML réutilise des clés de traduction, mais cela ne corrige pas le document PDF. À corriger avec un contrat explicite de locale, traductions FR/AR/EN, direction RTL et tests de rendu textuel pour les trois langues avant de considérer le PDF V1 localisé.
+**Défaut confirmé et corrigé dans cette passe :** le PDF fixait la langue française et contenait des libellés codés en dur. Le template utilise désormais les clés Finance FR/AR/EN, `lang` et `dir` dynamiques, et les alignements RTL. `InvoicePdfService::renderHtml()` reçoit une locale explicite, la restaure après rendu et `render()` l'utilise ; le contrôleur transmet la locale de la requête et le mail transmet `customer_locale` du snapshot. Les désignations de produits restent celles de l'instantané émis, tandis que les libellés du document suivent la langue du destinataire.
 
 **Point d'architecture à surveiller :** `FinanceDocumentController::invoices()` appelle `InvoiceReconciliationService::reconcileCustomer()` pendant une requête GET de consultation. Ce service peut émettre les factures manquantes à partir des sous-commandes confirmées. Le comportement est intentionnel comme rattrapage, mais la lecture de la liste a donc un effet d'écriture ; il faut couvrir l'idempotence, les appels concurrents et les erreurs d'émission, et envisager à terme une commande/queue de réconciliation dédiée.
 
@@ -322,3 +322,13 @@ Correction : ajout des clés `customer.reference` et `customer.cooperative_total
 Commits : `86b980f9cf553bdd369ecfb65a997a782b109c93` (FR), `0e119f413e3935782490aec90faeb51e78f13787` (EN), `e2f6521b9c2adf63928e0093675a7a1d08fe93c5` (AR), `bbc2adef5865a0c2d1b156c63ca85b48a5fdfd48` (vue), `29b101915ced934335c1a6f86f9b6469e8bc8036` (test).
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Orders/CustomerOrderHistoryTest.php`.
+
+Correction PDF localisée :
+- `008b4124d034038d5b6b96d61d9eb1af899bb9ca` — template PDF FR/AR/EN + RTL.
+- `8366aeb807ed2a5d2576f7e7f8e7fd06a2d51a62` — contrat de rendu avec locale explicite et restauration de la locale précédente.
+- `d609ad4b3e612f1be23a53200e660e80fdc9e1f1` — locale de la requête pour le téléchargement.
+- `b43cee2ec0ff977e2fdd3debbff946857d35b418` — locale client du snapshot pour la pièce jointe e-mail.
+- `79f2beb1dbb1f31518da89665ed0946b159184ba`, `68c65e4b443b12cfcc0c3f4f8d377c7cba3c0629`, `c2df96547fe67183b1333521dbbbfbc3299a6b5f` — dictionnaires FR/EN/AR.
+- `fb98659261e8b66154c5399daa1648bc67cff201` — test du HTML anglais et arabe, du RTL et de la restauration de locale.
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Finance/FinanceIssuanceTest.php` et `php artisan test tests/Feature/Domains/Finance/FinanceDocumentAccessTest.php`.
