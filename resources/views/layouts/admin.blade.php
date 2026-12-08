@@ -457,20 +457,20 @@
                 @if ($currentUser->hasAnyRole(['super_admin', 'cooperative_admin']))
                     @php($profileImage = $currentUser->profileImage)
                     <details class="super-admin-account">
-                        <summary aria-label="Ouvrir le menu du compte">
+                        <summary aria-label="{{ __('navigation.account_menu') }}">
                             @if ($profileImage)
-                                <img src="{{ route('media.private', $profileImage) }}" alt="Photo de profil">
+                                <img src="{{ route('media.private', $profileImage) }}" alt="{{ __('navigation.profile_photo') }}">
                             @else
                                 <span class="super-admin-account-avatar">{{ mb_strtoupper(mb_substr((string) ($currentUser->first_name ?: $currentUser->display_name ?: 'M'), 0, 1)) }}</span>
                             @endif
                             <span class="super-admin-account-name">
                                 <strong>{{ trim(($currentUser->first_name ?? '').' '.($currentUser->last_name ?? '')) ?: ($currentUser->display_name ?: $currentUser->email) }}</strong>
-                                <small>{{ $currentUser->hasRole('cooperative_admin') ? 'Administrateur coopératif' : 'Super administrateur' }}</small>
+                                <small>{{ $currentUser->hasRole('cooperative_admin') ? __('navigation.cooperative_admin_role_label') : __('navigation.super_admin_role_label') }}</small>
                             </span>
                             <span aria-hidden="true">⌄</span>
                         </summary>
                         <div class="super-admin-account-menu">
-                            <a href="{{ route('backoffice.profile.edit') }}">Mon profil</a>
+                            <a href="{{ route('backoffice.profile.edit') }}">{{ __('navigation.staff_profile') }}</a>
                             <form method="POST" action="{{ route('authentication.logout') }}">
                                 @csrf
                                 <button class="account-logout" type="submit">{{ __('navigation.logout') }}</button>
@@ -489,7 +489,7 @@
             <nav class="role-menu" aria-label="{{ __('navigation.carrier_space') }}"><a class="role-menu-home" href="{{ route('delivery.missions.index') }}">{{ __('navigation.missions') }}</a><details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('security.password.edit') }}">{{ __('navigation.password') }}</a></div></details></nav>
         @elseif($currentUser->hasRole('super_admin'))
             <nav class="role-menu super-admin-sidebar" aria-label="{{ __('navigation.super_admin_navigation') }}">
-                <input class="sidebar-search" type="search" placeholder="Rechercher un menu..." aria-label="Rechercher un menu" data-sidebar-search>
+                <input class="sidebar-search" type="search" placeholder="{{ __('navigation.search_menu_placeholder') }}" aria-label="{{ __('navigation.search_menu_label') }}" data-sidebar-search>
                 <a class="role-menu-home" href="{{ route('backoffice.dashboard') }}">{{ __('navigation.dashboard') }}</a>
                 <details class="role-menu-group" open><summary>{{ __('navigation.management') }}</summary><div class="role-menu-dropdown">
                     <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.assigned_cooperatives') }}</a>
@@ -498,9 +498,9 @@
                 <details class="role-menu-group" open><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown">
                     <a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>
                     <a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>
-                    <a href="{{ route('inventory.security-reports.index') }}">Rapports de sécurité du stock</a>
+                    <a href="{{ route('inventory.security-reports.index') }}">{{ __('dashboard.stock_security_reports') }}</a>
                     @can('finance.invoices.view')<a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>@endcan
-                    <a href="{{ route('notifications.index') }}">Centre de notifications</a>
+                    <a href="{{ route('notifications.index') }}">{{ __('notifications.page_title') }}</a>
                 </div></details>
                 @if(isset($cooperative))
                     <details class="role-menu-group">
@@ -512,7 +512,7 @@
                         </div>
                     </details>
                 @endif
-                <details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">Mon profil</a><a href="{{ route('backoffice.profile.address.edit') }}">{{ __('navigation.my_address') }}</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a><a href="{{ route('backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a></div></details>
+                <details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">{{ __('navigation.staff_profile') }}</a><a href="{{ route('backoffice.profile.address.edit') }}">{{ __('navigation.my_address') }}</a><a href="{{ route('security.password.edit') }}">{{ __('navigation.password') }}</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a><a href="{{ route('backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a></div></details>
             </nav>
         @elseif($currentUser->hasRole('cooperative_admin'))
             <nav class="role-menu cooperative-sidebar" aria-label="{{ __('navigation.cooperative_admin_navigation') }}">
@@ -538,7 +538,7 @@
                     <details class="role-menu-group">
                         <summary>{{ __('navigation.users') }}</summary>
                         <div class="role-menu-dropdown">
-                            <a href="{{ route('backoffice.users.index') }}">Voir les utilisateurs de ma coopérative</a>
+                            <a href="{{ route('backoffice.users.index') }}">{{ __('navigation.view_cooperative_users') }}</a>
                         </div>
                     </details>
                 @endcan
@@ -556,7 +556,7 @@
                     <summary>{{ __('navigation.my_account') }}</summary>
                     <div class="role-menu-dropdown">
                         <a href="{{ route('backoffice.profile.edit') }}">{{ __('navigation.profile') }}</a>
-                        <a href="{{ route('security.password.edit') }}">Mot de passe</a>
+                        <a href="{{ route('security.password.edit') }}">{{ __('navigation.password') }}</a>
                         <a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a>
                         <a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a>
                         <a href="{{ route('backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a>
@@ -564,7 +564,7 @@
                 </details>
             </nav>
         @elseif($currentUser->hasRole('user'))
-            <nav class="role-menu" aria-label="{{ __('navigation.user_navigation') }}"><a class="role-menu-home" href="{{ route('user.dashboard') }}">{{ __('navigation.dashboard') }}</a><details class="role-menu-group"><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.preparation_orders') }}</a><a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.stock') }}</a></div></details><details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">Profil</a><a href="{{ route('security.password.edit') }}">Mot de passe</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a></div></details></nav>
+            <nav class="role-menu" aria-label="{{ __('navigation.user_navigation') }}"><a class="role-menu-home" href="{{ route('user.dashboard') }}">{{ __('navigation.dashboard') }}</a><details class="role-menu-group"><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.preparation_orders') }}</a><a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.stock') }}</a></div></details><details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">{{ __('navigation.profile') }}</a><a href="{{ route('security.password.edit') }}">{{ __('navigation.password') }}</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a></div></details></nav>
         @endif
     @endif
 </header>
