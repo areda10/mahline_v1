@@ -189,9 +189,9 @@ final class ProductControllerTest extends TestCase
         ]);
     }
 
-    public function test_fractional_reference_values_are_rejected_for_integer_units(): void
+    public function test_fractional_reference_values_are_rejected_for_every_supported_unit(): void
     {
-        foreach (['kg', 'l', 'u'] as $unitCode) {
+        foreach (['kg', 'g', 'l', 'ml', 'u'] as $unitCode) {
             $unitId = (string) ProductUnit::query()->where('code', $unitCode)->value('id');
 
             $this->from(route('backoffice.products.create', [
@@ -209,29 +209,6 @@ final class ProductControllerTest extends TestCase
             $this->assertDatabaseMissing('products', [
                 'cooperative_id' => $this->cooperative->getKey(),
                 'name' => 'Produit fractionnaire '.$unitCode,
-            ]);
-        }
-    }
-
-    public function test_gram_and_millilitre_products_accept_decimal_reference_values(): void
-    {
-        foreach (['g' => '500.5', 'ml' => '250.125'] as $unitCode => $referenceValue) {
-            $unitId = (string) ProductUnit::query()->where('code', $unitCode)->value('id');
-
-            $this->post(route('backoffice.products.store', [
-                'cooperative' => $this->cooperative->getKey(),
-            ]), [
-                'name' => 'Produit decimal '.$unitCode,
-                'price' => '25.00',
-                'unit_id' => $unitId,
-                'reference_value' => $referenceValue,
-                'category_ids' => [$this->category->getKey()],
-            ])->assertRedirect();
-
-            $this->assertDatabaseHas('products', [
-                'cooperative_id' => $this->cooperative->getKey(),
-                'name' => 'Produit decimal '.$unitCode,
-                'reference_value' => $unitCode === 'g' ? '500.500' : '250.125',
             ]);
         }
     }
