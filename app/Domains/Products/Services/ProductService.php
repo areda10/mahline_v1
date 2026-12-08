@@ -270,6 +270,14 @@ final class ProductService implements CheckoutCatalog
                 ? $this->normalizeIds($attributes['catalog_ids'] ?? [])
                 : null;
 
+            if ($categoryIds === null && ! $product->categories()
+                ->where('categories.is_active', true)
+                ->exists()) {
+                throw ValidationException::withMessages([
+                    'category_ids' => ['Ce produit doit être affecté à au moins une catégorie active avant toute modification.'],
+                ]);
+            }
+
             if ($categoryIds !== null) {
                 $this->assertCategoriesAvailable(
                     $categoryIds,
