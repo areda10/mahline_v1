@@ -17,7 +17,7 @@
             <span class="root-kpi-label">Commandes effectuées</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong>
             <small>Sous-commandes : {{ number_format($subordersTotal, 0, ',', ' ') }}</small><span class="root-kpi-more">Voir les commandes ↗</span><span class="root-kpi-decoration">▤</span>
         </a>
-        <a class="root-kpi root-kpi-gold" href="{{ route('root.backoffice.dashboard.orders') }}#pending-cooperative-orders">
+        <a class="root-kpi root-kpi-gold" href="{{ route('root.backoffice.dashboard.orders') }}#order-lifecycle">
             <span class="root-kpi-label">Commandes en attente</span><strong>{{ number_format($pendingOrdersTotal, 0, ',', ' ') }}</strong>
             <small>Sous-commandes en attente : {{ number_format($pendingSubordersTotal, 0, ',', ' ') }}</small><span class="root-kpi-more">Traiter les attentes ↗</span><span class="root-kpi-decoration">◷</span>
         </a>
