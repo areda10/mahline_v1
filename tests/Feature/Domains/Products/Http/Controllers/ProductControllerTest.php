@@ -52,6 +52,20 @@ final class ProductControllerTest extends TestCase
             ]);
     }
 
+    public function test_product_unit_labels_follow_the_current_interface_locale(): void
+    {
+        $unit = ProductUnit::query()->where('code', 'kg')->firstOrFail();
+
+        app()->setLocale('en');
+        self::assertSame('Kilogram (kg)', $unit->localized_label);
+
+        app()->setLocale('ar');
+        self::assertSame('كيلوغرام (kg)', $unit->localized_label);
+
+        app()->setLocale('fr');
+        self::assertSame('Kilogramme (kg)', $unit->localized_label);
+    }
+
     public function test_product_index_returns_successful_response(): void
     {
         $response = $this->get(route(
