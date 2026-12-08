@@ -78,7 +78,7 @@ return [
     'carrier_state' => 'Status',
     'carrier_active' => 'Active',
     'carrier_disabled' => 'Disabled',
-    'carrier_login_help' => 'The carrier account signs in through the professional login page using its dedicated email address.',
+    'carrier_login_help' => 'The carrier account uses its dedicated email address.',
     'carrier_create_v1' => 'Create the V1 carrier',
     'carrier_create_description' => 'This operation creates the global delivery company and its dedicated Identity account. The initial password must be changed at first sign-in.',
     'carrier_company_name' => 'Company name',
