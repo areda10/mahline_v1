@@ -460,9 +460,21 @@ final class UserManagementController
             ->paginate(15)
             ->withQueryString();
 
+        $visibleRoleSlugs = $actor->hasRole('cooperative_admin')
+            ? ['user']
+            : Role::query()
+                ->where('is_active', true)
+                ->where('slug', '!=', 'super_admin_root')
+                ->pluck('slug')
+                ->all();
+
         return view('backoffice.users.index', [
             'users' => $users,
-            'roles' => Role::query()->where('is_active', true)->orderBy('name')->get(['name', 'slug']),
+            'roles' => Role::query()
+                ->where('is_active', true)
+                ->whereIn('slug', $visibleRoleSlugs)
+                ->orderBy('name')
+                ->get(['name', 'slug']),
             'statuses' => UserStatus::cases(),
             'filters' => [
                 'search' => $filters['search'] ?? '',
