@@ -1,32 +1,32 @@
 @extends('layouts.root')
 
-@section('title', 'Catalogues')
+@section('title', __('catalogue.catalog_list'))
 
 @section('content')
 <div class="page-header">
-    <div><h1>Catalogues</h1><p class="muted">Les catalogues de {{ $cooperative->name }}.</p></div>
+    <div><h1>{{ __('catalogue.catalog_list') }}</h1><p class="muted">{{ __('catalogue.catalog_for', ['name' => $cooperative->name]) }}</p></div>
     @can('create', [\App\Domains\Catalog\Models\Catalog::class, (string) $cooperative->getKey()])
-        <a class="button" href="{{ route('root.backoffice.cooperatives.catalogs.create', ['cooperative' => $cooperative->getKey()]) }}">Créer un catalogue</a>
+        <a class="button" href="{{ route('root.backoffice.cooperatives.catalogs.create', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.catalog_create') }}</a>
     @endcan
 </div>
 <div class="card">
 @if($catalogs->isEmpty())
-    <div class="empty">Aucun catalogue pour le moment.</div>
+    <div class="empty">{{ __('catalogue.catalog_none') }}</div>
 @else
 <div class="table-wrap"><table>
-<thead><tr><th>Nom</th><th>Slug</th><th>Produits</th><th>État</th><th>Actions</th></tr></thead>
+<thead><tr><th>{{ __('catalogue.catalog_name') }}</th><th>{{ __('catalogue.catalog_slug') }}</th><th>{{ __('catalogue.catalog_products') }}</th><th>{{ __('catalogue.catalog_state') }}</th><th>{{ __('catalogue.catalog_actions') }}</th></tr></thead>
 <tbody>
 @foreach($catalogs as $catalog)
 <tr>
 <td><strong>{{ $catalog->name }}</strong>@if($catalog->description)<div class="muted">{{ $catalog->description }}</div>@endif</td>
 <td>{{ $catalog->slug }}</td><td>{{ $catalog->products_count }}</td>
-<td><span class="badge {{ $catalog->is_active ? '' : 'badge-inactive' }}">{{ $catalog->is_active ? 'Actif' : 'Inactif' }}</span></td>
+<td><span class="badge {{ $catalog->is_active ? '' : 'badge-inactive' }}">{{ $catalog->is_active ? __('catalogue.catalog_active') : __('catalogue.catalog_inactive') }}</span></td>
 <td><div class="actions">
-@can('view', $catalog)<a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">Voir</a>@endcan
-@can('update', $catalog)<a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.catalogs.edit', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">Modifier</a>@endcan
+@can('view', $catalog)<a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">{{ __('catalogue.catalog_view') }}</a>@endcan
+@can('update', $catalog)<a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.catalogs.edit', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">{{ __('catalogue.catalog_edit') }}</a>@endcan
 @can('delete', $catalog)
-<form class="inline-form" method="POST" action="{{ route('root.backoffice.cooperatives.catalogs.destroy', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}" onsubmit="return confirm('Supprimer ce catalogue ? Les produits seront conservés.');">
-@csrf @method('DELETE')<button class="button button-danger button-small" type="submit">Supprimer</button>
+<form class="inline-form" method="POST" action="{{ route('root.backoffice.cooperatives.catalogs.destroy', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}" onsubmit="return confirm(__('catalogue.catalog_delete_confirm'));">
+@csrf @method('DELETE')<button class="button button-danger button-small" type="submit">{{ __('catalogue.catalog_delete') }}</button>
 </form>
 @endcan
 </div></td>
