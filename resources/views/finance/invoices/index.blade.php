@@ -85,24 +85,24 @@
                 <tr>
                     <th scope="col">{{ __('finance.invoice_number') }}</th>
                     <th scope="col">{{ __('finance.order') }}</th>
-                    <th scope="col">Client</th>
+                    <th scope="col">{{ __('finance.pdf_customer') }}</th>
                     <th scope="col">{{ __('finance.cooperative') }}</th>
                     <th scope="col">{{ __('finance.issue_date') }}</th>
                     <th scope="col">{{ __('finance.amount_including_tax') }}</th>
                     <th scope="col">{{ __('finance.status') }}</th>
-                    <th scope="col">Document</th>
+                    <th scope="col">{{ __('finance.document') }}</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($invoices as $invoice)
                     <tr>
-                        <td data-label="N° facture"><strong>{{ $invoice->number }}</strong></td>
-                        <td data-label="Commande">{{ $invoice->snapshot['cooperative_order_reference'] ?? ($invoice->snapshot['order_reference'] ?? __('finance.order')) }}</td>
-                        <td data-label="Client">{{ $invoice->snapshot['customer_name'] ?? '—' }}<div class="muted">{{ $invoice->snapshot['customer_email'] ?? '' }}</div></td>
-                        <td data-label="Coopérative">{{ $invoice->snapshot['cooperative_name'] ?? '—' }}</td>
-                        <td data-label="Date d’émission">{{ $invoice->issued_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</td>
-                        <td data-label="Montant TTC"><strong>{{ mahline_money($invoice->grand_total, $invoice->currency) }}</strong></td>
-                        <td data-label="Statut">{{ $invoice->status === 'issued' ? __('finance.issued') : ucfirst(str_replace('_', ' ', $invoice->status)) }}</td>
+                        <td data-label="{{ __('finance.invoice_number') }}"><strong>{{ $invoice->number }}</strong></td>
+                        <td data-label="{{ __('finance.order') }}">{{ $invoice->snapshot['cooperative_order_reference'] ?? ($invoice->snapshot['order_reference'] ?? __('finance.order')) }}</td>
+                        <td data-label="{{ __('finance.pdf_customer') }}">{{ $invoice->snapshot['customer_name'] ?? '—' }}<div class="muted">{{ $invoice->snapshot['customer_email'] ?? '' }}</div></td>
+                        <td data-label="{{ __('finance.cooperative') }}">{{ $invoice->snapshot['cooperative_name'] ?? '—' }}</td>
+                        <td data-label="{{ __('finance.issue_date') }}">{{ $invoice->issued_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</td>
+                        <td data-label="{{ __('finance.amount_including_tax') }}"><strong>{{ mahline_money($invoice->grand_total, $invoice->currency) }}</strong></td>
+                        <td data-label="{{ __('finance.status') }}">{{ $invoice->status === 'issued' ? __('finance.issued') : ucfirst(str_replace('_', ' ', $invoice->status)) }}</td>
                         <td>
                             <a class="invoice-document-action" href="{{ route(request()->routeIs('customer.*') ? 'customer.finance.invoices.show' : 'backoffice.finance.invoices.show', $invoice) }}">
                                 {{ __('finance.view_invoice') }}
