@@ -48,8 +48,8 @@
                     <tr><th>{{ __('catalogue.prod_name') }}</th><td>{{ $product->localized_name }}</td></tr>
                     <tr><th>{{ __('catalogue.prod_internal_ref') }}</th><td>{{ $product->slug }}</td></tr>
                     <tr><th>{{ __('catalogue.prod_cooperative') }}</th><td>{{ $cooperative->localized_name }}</td></tr>
-                    <tr><th>{{ __('catalogue.prod_categories') }}</th><td>@forelse($product->categories as $category)<span class="badge">{{ $category->name }}</span> @empty {{ __('catalogue.prod_none') }} @endforelse</td></tr>
-                    <tr><th>{{ __('catalogue.prod_catalogues') }}</th><td>@forelse($product->catalogs as $catalog)<a href="{{ route('backoffice.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">{{ $catalog->name }}</a>@if(!$loop->last), @endif @empty {{ __('catalogue.prod_none') }} @endforelse</td></tr>
+                    <tr><th>{{ __('catalogue.prod_categories') }}</th><td>@forelse($product->categories as $category)<span class="badge">{{ $category->localized_name }}</span> @empty {{ __('catalogue.prod_none') }} @endforelse</td></tr>
+                    <tr><th>{{ __('catalogue.prod_catalogues') }}</th><td>@forelse($product->catalogs as $catalog)<a href="{{ route('backoffice.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">{{ $catalog->localized_name }}</a>@if(!$loop->last), @endif @empty {{ __('catalogue.prod_none') }} @endforelse</td></tr>
                 </tbody>
             </table>
         </div>
