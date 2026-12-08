@@ -5,6 +5,7 @@ return [
     'intro' => 'Track orders awaiting pickup, orders in transit and completed deliveries separately.',
     'awaiting_pickup' => 'To process',
     'picking' => 'Out for delivery',
+    'cancelled' => 'Cancelled',
     'delivered' => 'Delivered',
     'cancelled' => 'Cancelled',
     'cancelled_desc' => 'Missions cancelled before pickup',
