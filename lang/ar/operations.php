@@ -333,4 +333,10 @@ return [
         'safety_cancellation_return' => 'إرجاع بعد إلغاء آمن',
     ],
     'stock_report_simplified' => 'تقرير موجز',
+    'security_report_draft' => 'مسودة',
+    'security_report_open' => 'مفتوح',
+    'security_report_under_review' => 'قيد المراجعة',
+    'security_report_reopened' => 'أعيد فتحه',
+    'security_report_closed' => 'مغلق',
+    'view_report_json' => 'تفاصيل JSON',
 ];
