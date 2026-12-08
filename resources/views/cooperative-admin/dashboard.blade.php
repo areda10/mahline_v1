@@ -30,12 +30,12 @@
                 <span class="coop-stat-action">{{ __('dashboard.view') }} →</span>
             </a>
         @endif
-        <article class="coop-stat-card coop-stat-card-static" aria-label="Effectif de la coopérative, indicateur informatif">
+        <article class="coop-stat-card coop-stat-card-static" aria-label="{{ __('dashboard.user_count_card_aria') }}">
             <span class="coop-stat-icon" aria-hidden="true">♙</span>
             <span class="coop-stat-label">{{ __('navigation.users') }}</span>
             <strong>{{ $userTotal }}</strong>
             <small>{{ __('dashboard.unverified_emails') }} : {{ $unverifiedUsers }}</small>
-            <small>Vous pouvez consulter les utilisateurs de votre coopérative. La création et les invitations restent réservées aux administrateurs habilités.</small>
+            <small>{{ __('dashboard.user_directory_scope_notice') }}</small>
         </article>
         <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.catalogs.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
             <span class="coop-stat-icon" aria-hidden="true">▤</span>
