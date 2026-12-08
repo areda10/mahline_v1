@@ -332,8 +332,7 @@ Contrôle comparatif de huit vues Root : plusieurs écrans de gestion n'utilisen
 Vues sans appel de traduction relevé :
 - `super-admin-root/users/index.blade.php` et `users/show.blade.php` ;
 - `super-admin-root/cooperatives/index.blade.php` et `cooperatives/show.blade.php` ;
-- `super-admin-root/cod-receipts.blade.php` ;
-- `super-admin-root/categories/index.blade.php`.
+- `super-admin-root/cod-receipts.blade.php`.
 
 Vues partiellement localisées :
 - `super-admin-root/cooperative-publications/index.blade.php` ;
@@ -466,6 +465,15 @@ Commits :
 - `a7460c9f51b5148c23a6078afebc158e8690f532` — test de liste localisée.
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Products/Http/Controllers/ProductControllerTest.php`.
+### 4.38 Catégories globales Root — index et formulaires localisés
+
+La page Root des catégories globales utilisait déjà quelques clés `catalogue.*`, mais conservait en dur le titre, les colonnes, les statuts, les actions et le texte de confirmation. Le formulaire partagé gardait aussi des libellés français (slug facultatif, description, racine, ordre d'affichage et boutons).
+
+Correction : ajout des clés FR/EN/AR, affichage de `localized_name` / `localized_description` pour les catégories et leurs parents, et localisation de l'index, du formulaire partagé, de la création et de l'édition. Un test vérifie l'index anglais ; un autre vérifie les champs et actions du formulaire anglais.
+
+Commits : `1807963084e08c00dedf773d468f94e448b0a30f`, `ad92c541ab6723ac8083e8e9d43ba15da0045e4a`, `619b01d7082c5af05f3abc8050c838432514a8ea` (traductions index), `23c7444cebda53ba31b6cfe06869deee59bd3377` (index), `c2802cbf803bfa79c1b325f91a447ff96964f800` (test index), `d9ddc0d6b7f164eca7dcd70e9ccb0a968042e025`, `762cc5883c9fe221552de478b2d3e32300c22237`, `4131f71c6696e6386859efa9aa56328f67386ef2` (traductions formulaire), `6973ea0111985e68f8f8a5b7d604825423e926dd`, `031b4195970b5d7f4ccc27ae5fe430f179e8b085`, `50694da8d6c97561557062166822ea7e9a0479b1` (formulaires), `4b6b0a05a53df962b60b6e05886b92c4a9a844c7` (test formulaire).
+
+Tests à exécuter : `php artisan test tests/Feature/Domains/Categories/Http/Controllers/GlobalCategoryControllerTest.php`.
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
