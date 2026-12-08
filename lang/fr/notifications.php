@@ -68,4 +68,4 @@ return [
     'order_cooperative_response_overdue_message' => 'La coopérative n’a pas répondu à l’échéance convenue (12 heures par défaut, prolongation possible jusqu’à 24 heures). Vous pouvez confirmer ou refuser cette sous-commande avec un motif obligatoire tant qu’aucune décision n’est enregistrée.',
     'order_cooperative_response_escalated_to_root_title' => 'Intervention root requise',
     'order_cooperative_response_escalated_to_root_message' => 'Aucune décision n’a été prise dans les 24 heures. Vous pouvez maintenant confirmer ou refuser cette sous-commande avec un motif obligatoire.',
-]; 
+];

@@ -68,4 +68,4 @@ return [
     'order_cooperative_response_overdue_message' => 'The cooperative did not respond by the agreed deadline (12 hours by default, extendable to 24 hours). You can confirm or refuse this sub-order with a required reason while no decision has been recorded.',
     'order_cooperative_response_escalated_to_root_title' => 'Root intervention required',
     'order_cooperative_response_escalated_to_root_message' => 'No decision was recorded within 24 hours. You can now confirm or refuse this sub-order with a required reason.',
-]; 
+];

@@ -68,4 +68,4 @@ return [
     'order_cooperative_response_overdue_message' => 'لم ترد التعاونية قبل الموعد المتفق عليه (12 ساعة افتراضياً، ويمكن تمديده إلى 24 ساعة). يمكنك تأكيد هذا الطلب الفرعي أو رفضه مع ذكر السبب الإلزامي ما لم يُسجل قرار بعد.',
     'order_cooperative_response_escalated_to_root_title' => 'تدخل المسؤول الجذري مطلوب',
     'order_cooperative_response_escalated_to_root_message' => 'لم يُسجل أي قرار خلال 24 ساعة. يمكنك الآن تأكيد هذا الطلب الفرعي أو رفضه مع ذكر السبب الإلزامي.',
-]; 
+];
