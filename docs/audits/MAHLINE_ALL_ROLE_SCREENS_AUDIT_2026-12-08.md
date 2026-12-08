@@ -526,7 +526,7 @@ Test à exécuter : `php artisan test tests/Feature/Domains/Finance/FinanceDocum
 | Catalog / Products / Categories | Formulaires produits/variantes, stock, unités localisées kg/g/l/ml/u, listes/fiches, images et PDF catalogue contrôlés ; clés catalogue FR/EN/AR sans doublons et parité vérifiée | Évaluer l'ajout de traductions au modèle Catalogue, puis exécuter les tests ciblés et recette complète des formulaires/exports |
 | Orders / Delivery | Historique client, transitions, missions, COD, PDF de livraison et portée des contrôleurs relus | Recette de toutes les transitions, rejouabilité COD et tests multi-comptes |
 | Inventory | Workspace, comptages, stock, seuils, quarantaines et rapports relus ; layout comptage corrigé pour user/Root | Exécuter tests Inventory et vérifier chaque permission/état en navigateur |
-| Finance | Scopes facture/reçu vérifiés ; PDF facture localisé FR/EN/AR et RTL avec locale explicite | Exécuter tests Finance, vérifier PDF visuellement et couvrir réconciliation concurrente |
+| Finance | Scopes facture/reçu vérifiés ; détail facture et PDF FR/EN/AR localisés, RTL et libellés résiduels corrigés | Exécuter tests Finance, vérifier PDF visuellement et couvrir réconciliation concurrente |
 | Identity / Security | Profil, adresses, sessions, appareils, jetons et verrouillages cartographiés | Revue détaillée de chaque formulaire, erreurs, confirmations et accès directs |
 | Notifications | Centre/cloche et redirections sûres relus pour les six rôles | Recette des payloads historiques, focus/clavier, mobile et destinations par domaine |
 | Interface Root incidents médias | API serveur présente, écran de gestion absent et lien menu vers JSON identifié | Développer la vraie interface Root liste/détail/actions |
