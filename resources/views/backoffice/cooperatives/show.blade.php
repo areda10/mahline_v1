@@ -15,6 +15,18 @@
         @can('viewAny', \App\Domains\Products\Models\Product::class)
             <a class="button button-secondary" href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.coop_products') }}</a>
         @endcan
+        @can('viewAny', \App\Domains\Identity\Users\Models\User::class)
+            <a class="button button-secondary" href="{{ route('backoffice.users.index') }}">{{ __('navigation.users') }}</a>
+        @endcan
+        @if(auth()->user()->hasPermission('inventory.stock.view'))
+            <a class="button button-secondary" href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>
+        @endif
+        @if(auth()->user()->hasRole('cooperative_admin') || auth()->user()->hasRole('super_admin'))
+            <a class="button button-secondary" href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>
+        @endif
+        @can('finance.invoices.view')
+            <a class="button button-secondary" href="{{ route('backoffice.finance.invoices.index') }}">{{ __('finance.invoices') }}</a>
+        @endcan
     </div>
 </section>
 <section class="card cooperative-information-card" aria-labelledby="cooperative-information-title">
