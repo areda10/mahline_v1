@@ -1,53 +1,53 @@
 @extends('layouts.root')
 
-@section('title', 'Tableau de bord Super Admin Root')
+@section('title', __('root.dashboard_page_title'))
 
 @section('content')
     <div class="root-dashboard-heading">
-        <div><span class="root-eyebrow">PILOTAGE GLOBAL</span><h1>Tableau de bord</h1><p class="muted">Vue globale de la plateforme MAHLINE — pilotage des domaines et des opérations</p></div>
-        <a class="button" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}">＋ Choisir un super administrateur à affecter</a>
+        <div><span class="root-eyebrow">{{ __('root.global_pilotage') }}</span><h1>{{ __('root.dashboard') }}</h1><p class="muted">{{ __('root.dashboard_subtitle') }}</p></div>
+        <a class="button" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}">＋ {{ __('root.assign_super_admin') }}</a>
     </div>
 
-    <section class="root-kpi-grid" aria-label="Indicateurs globaux">
+    <section class="root-kpi-grid" aria-label="{{ __('root.global_indicators') }}">
         <a class="root-kpi root-kpi-blue" href="{{ route('root.backoffice.cooperatives.index') }}">
-            <span class="root-kpi-label">Coopératives actives</span><strong>{{ number_format($cooperativeStatuses['active'] ?? 0, 0, ',', ' ') }}</strong>
-            <small>Total des coopératives : {{ number_format($cooperativeTotal, 0, ',', ' ') }}</small><span class="root-kpi-more">Voir les coopératives ↗</span><span class="root-kpi-decoration">◈</span>
+            <span class="root-kpi-label">{{ __('root.active_cooperatives') }}</span><strong>{{ number_format($cooperativeStatuses['active'] ?? 0, 0, ',', ' ') }}</strong>
+            <small>{{ __('root.cooperative_total', ['count' => number_format($cooperativeTotal, 0, ',', ' ')]) }}</small><span class="root-kpi-more">{{ __('root.view_cooperatives') }} ↗</span><span class="root-kpi-decoration">◈</span>
         </a>
         <a class="root-kpi root-kpi-green" href="{{ route('root.backoffice.dashboard.orders') }}">
-            <span class="root-kpi-label">Commandes effectuées</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong>
-            <small>Sous-commandes : {{ number_format($subordersTotal, 0, ',', ' ') }}</small><span class="root-kpi-more">Voir les commandes ↗</span><span class="root-kpi-decoration">▤</span>
+            <span class="root-kpi-label">{{ __('root.completed_orders') }}</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong>
+            <small>{{ __('root.suborders_total', ['count' => number_format($subordersTotal, 0, ',', ' ')]) }}</small><span class="root-kpi-more">{{ __('root.view_orders') }} ↗</span><span class="root-kpi-decoration">▤</span>
         </a>
         <a class="root-kpi root-kpi-gold" href="{{ route('root.backoffice.dashboard.orders') }}#order-lifecycle">
-            <span class="root-kpi-label">Commandes en attente</span><strong>{{ number_format($pendingOrdersTotal, 0, ',', ' ') }}</strong>
-            <small>Sous-commandes en attente : {{ number_format($pendingSubordersTotal, 0, ',', ' ') }}</small><span class="root-kpi-more">Traiter les attentes ↗</span><span class="root-kpi-decoration">◷</span>
+            <span class="root-kpi-label">{{ __('root.pending_orders') }}</span><strong>{{ number_format($pendingOrdersTotal, 0, ',', ' ') }}</strong>
+            <small>{{ __('root.pending_suborders', ['count' => number_format($pendingSubordersTotal, 0, ',', ' ')]) }}</small><span class="root-kpi-more">{{ __('root.process_pending') }} ↗</span><span class="root-kpi-decoration">◷</span>
         </a>
         <a class="root-kpi root-kpi-red" href="{{ route('root.backoffice.dashboard.orders') }}">
-            <span class="root-kpi-label">Commandes livrées</span><strong>{{ number_format($deliveredOrdersTotal, 0, ',', ' ') }}</strong>
-            <small>Sous-commandes livrées : {{ number_format($deliveredSubordersTotal, 0, ',', ' ') }}</small><span class="root-kpi-more">Suivre les livraisons ↗</span><span class="root-kpi-decoration">✓</span>
+            <span class="root-kpi-label">{{ __('root.delivered_orders') }}</span><strong>{{ number_format($deliveredOrdersTotal, 0, ',', ' ') }}</strong>
+            <small>{{ __('root.delivered_suborders', ['count' => number_format($deliveredSubordersTotal, 0, ',', ' ')]) }}</small><span class="root-kpi-more">{{ __('root.track_deliveries') }} ↗</span><span class="root-kpi-decoration">✓</span>
         </a>
     </section>
 
     <section class="root-shortcuts-section">
-        <div class="root-section-heading"><div><h2>Accès rapides</h2><p class="muted">Ouvrir directement les principaux domaines de gestion</p></div></div>
+        <div class="root-section-heading"><div><h2>{{ __('root.quick_access') }}</h2><p class="muted">{{ __('root.open_management_domains') }}</p></div></div>
         <div class="root-shortcuts-grid">
-            <a href="{{ route('root.backoffice.cooperatives.index') }}"><span>◈</span><b>Coopératives</b><small>Comptes, statuts et fiches</small></a>
-            <a href="{{ route('root.backoffice.users.index') }}"><span>♙</span><b>Utilisateurs</b><small>Rôles et accès</small></a>
-            <a href="{{ route('root.backoffice.categories.index') }}"><span>▧</span><b>Catégories</b><small>Référentiel global</small></a>
-            <a href="{{ route('backoffice.inventory.index') }}"><span>▦</span><b>Inventaire</b><small>Stocks et mouvements</small></a>
-            <a href="{{ route('inventory.security-reports.index') }}"><span>⚑</span><b>Sécurité stock</b><small>Rapports et incidents</small></a>
-            <a href="{{ route('media.incidents.index') }}"><span>▧</span><b>Incidents médias</b><small>Contrôle et suivi</small></a>
-            <a href="{{ route('root.backoffice.dashboard.orders') }}"><span>▤</span><b>Commandes</b><small>Suivi global</small></a>
-            <a href="{{ route('backoffice.finance.invoices.index') }}"><span>▨</span><b>Facturation</b><small>Factures et documents</small></a>
-            <a href="{{ route('root.backoffice.delivery-missions.index') }}"><span>➤</span><b>Livraisons</b><small>Missions et suivi</small></a>
-            <a href="{{ route('root.backoffice.cooperative-publications.index') }}"><span>◉</span><b>Marketplace</b><small>Publications des coopératives</small></a>
-            <a href="{{ route('root.backoffice.security.sessions.index') }}"><span>⚿</span><b>Sécurité</b><small>Sessions et appareils</small></a>
-            <a href="{{ route('notifications.index') }}"><span>♢</span><b>Notifications</b><small>Centre de notifications</small></a>
+            <a href="{{ route('root.backoffice.cooperatives.index') }}"><span>◈</span><b>{{ __('root.cooperatives') }}</b><small>{{ __('root.accounts_and_statuses') }}</small></a>
+            <a href="{{ route('root.backoffice.users.index') }}"><span>♙</span><b>{{ __('root.user_accounts') }}</b><small>{{ __('root.roles_and_access') }}</small></a>
+            <a href="{{ route('root.backoffice.categories.index') }}"><span>▧</span><b>{{ __('root.global_categories') }}</b><small>{{ __('root.global_reference') }}</small></a>
+            <a href="{{ route('backoffice.inventory.index') }}"><span>▦</span><b>{{ __('root.inventory') }}</b><small>{{ __('root.stock_movements') }}</small></a>
+            <a href="{{ route('inventory.security-reports.index') }}"><span>⚑</span><b>{{ __('root.stock_security_reports') }}</b><small>{{ __('root.reports_and_incidents') }}</small></a>
+            <a href="{{ route('media.incidents.index') }}"><span>▧</span><b>{{ __('root.media_incidents') }}</b><small>{{ __('root.reports_and_incidents') }}</small></a>
+            <a href="{{ route('root.backoffice.dashboard.orders') }}"><span>▤</span><b>{{ __('root.orders_management') }}</b><small>{{ __('root.global_tracking') }}</small></a>
+            <a href="{{ route('backoffice.finance.invoices.index') }}"><span>▨</span><b>{{ __('root.finance_delivery') }}</b><small>{{ __('root.invoices_and_documents') }}</small></a>
+            <a href="{{ route('root.backoffice.delivery-missions.index') }}"><span>➤</span><b>{{ __('root.delivery_missions') }}</b><small>{{ __('root.missions_tracking') }}</small></a>
+            <a href="{{ route('root.backoffice.cooperative-publications.index') }}"><span>◉</span><b>Marketplace</b><small>{{ __('root.cooperative_publications') }}</small></a>
+            <a href="{{ route('root.backoffice.security.sessions.index') }}"><span>⚿</span><b>{{ __('root.access_security') }}</b><small>{{ __('root.sessions_devices') }}</small></a>
+            <a href="{{ route('notifications.index') }}"><span>♢</span><b>{{ __('root.notifications') }}</b><small>{{ __('root.notifications_center') }}</small></a>
         </div>
     </section>
 
     <div class="root-data-grid">
         <section class="root-panel">
-            <div class="root-panel-heading"><div><h2>Coopératives par statut</h2><p class="muted">Répartition actuelle</p></div><a href="{{ route('root.backoffice.cooperatives.index') }}">Tout voir ↗</a></div>
+            <div class="root-panel-heading"><div><h2>{{ __('root.cooperatives_by_status') }}</h2><p class="muted">{{ __('root.current_distribution') }}</p></div><a href="{{ route('root.backoffice.cooperatives.index') }}">{{ __('root.view_all') }} ↗</a></div>
             @php($cooperativeMax = max(1, (int) $cooperativeStatuses->max()))
             <div class="root-status-list">
                 @foreach($cooperativeStatuses as $status => $count)
@@ -58,7 +58,7 @@
             </div>
         </section>
         <section class="root-panel">
-            <div class="root-panel-heading"><div><h2>Utilisateurs par statut</h2><p class="muted">État des comptes</p></div><a href="{{ route('root.backoffice.users.index') }}">Tout voir ↗</a></div>
+            <div class="root-panel-heading"><div><h2>{{ __('root.users_by_status') }}</h2><p class="muted">{{ __('root.account_status') }}</p></div><a href="{{ route('root.backoffice.users.index') }}">{{ __('root.view_all') }} ↗</a></div>
             @php($userStatusMax = max(1, (int) $userStatuses->max()))
             <div class="root-status-list">
                 @foreach($userStatuses as $status => $count)
@@ -69,7 +69,7 @@
             </div>
         </section>
         <section class="root-panel">
-            <div class="root-panel-heading"><div><h2>Utilisateurs par rôle</h2><p class="muted">Répartition des profils</p></div><a href="{{ route('root.backoffice.users.index') }}">Tout voir ↗</a></div>
+            <div class="root-panel-heading"><div><h2>{{ __('root.users_by_role') }}</h2><p class="muted">{{ __('root.profile_distribution') }}</p></div><a href="{{ route('root.backoffice.users.index') }}">{{ __('root.view_all') }} ↗</a></div>
             @php($roleMax = max(1, (int) $usersByRole->max()))
             <div class="root-status-list">
                 @foreach($usersByRole as $role => $count)
@@ -82,15 +82,15 @@
     </div>
 
     <section class="root-panel root-activity-panel">
-        <div class="root-panel-heading"><div><h2>Activité récente</h2><p class="muted">Derniers événements enregistrés sur MAHLINE</p></div><span class="root-live-label"><i></i> Journal système</span></div>
+        <div class="root-panel-heading"><div><h2>{{ __('root.recent_activity') }}</h2><p class="muted">{{ __('root.latest_events') }}</p></div><span class="root-live-label"><i></i> {{ __('root.system_journal') }}</span></div>
         @if($recentActivities->isEmpty())
-            <p class="empty">Aucune activité enregistrée pour le moment.</p>
+            <p class="empty">{{ __('root.no_activity') }}</p>
         @else
-            <div class="table-wrap"><table><thead><tr><th>Événement</th><th>Acteur</th><th>Élément concerné</th><th>Date</th></tr></thead><tbody>
+            <div class="table-wrap"><table><thead><tr><th>{{ __('root.event') }}</th><th>{{ __('root.actor') }}</th><th>{{ __('root.subject') }}</th><th>{{ __('root.date') }}</th></tr></thead><tbody>
                 @foreach($recentActivities as $activity)
                     <tr>
                         <td>{{ str($activity->event_key)->replace(['_', '.'], ' ')->headline() }}</td>
-                        <td>{{ $recentActivityActors->get((string) $activity->actor_id)?->display_name ?? ($activity->actor_id ? 'Compte indisponible' : 'Système') }}</td>
+                        <td>{{ $recentActivityActors->get((string) $activity->actor_id)?->display_name ?? ($activity->actor_id ? __('root.unavailable_account') : __('root.system')) }}</td>
                         <td>{{ $activity->subject_type ? class_basename($activity->subject_type) : '—' }} <span class="muted">{{ $activity->subject_id ? str($activity->subject_id)->limit(12, '…') : '' }}</span></td>
                         <td>{{ $activity->occurred_at?->format('d/m/Y H:i') ?? '—' }}</td>
                     </tr>
