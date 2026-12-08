@@ -538,7 +538,7 @@
                     <details class="role-menu-group">
                         <summary>{{ __('navigation.users') }}</summary>
                         <div class="role-menu-dropdown">
-                            <a href="{{ route('backoffice.users.index') }}">{{ __('navigation.users') }}</a>
+                            <a href="{{ route('backoffice.users.index') }}">Voir les utilisateurs de ma coopérative</a>
                         </div>
                     </details>
                 @endcan
