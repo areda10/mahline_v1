@@ -170,6 +170,28 @@ final class SalesCartServiceTest extends TestCase
         $this->assertSame('15.00', $item->fresh()->accepted_unit_price);
     }
 
+    public function test_cart_service_rejects_decimal_values_even_when_the_fraction_is_zero(): void
+    {
+        [$product] = $this->product('u');
+        $manager = app(SalesCartManager::class);
+        $cart = $manager->getOrCreateCustomerCart((string) Str::ulid());
+
+        foreach (['1.0', '1.000', '1.5', 1.0, 1.5] as $quantity) {
+            try {
+                $manager->addItem(
+                    (string) $cart->getKey(),
+                    (string) $product->getKey(),
+                    null,
+                    $quantity,
+                    (int) $cart->fresh()->version,
+                );
+                $this->fail('The cart service must reject decimal strings and float values.');
+            } catch (ValidationException) {
+                $this->assertDatabaseCount('sales_cart_items', 0);
+            }
+        }
+    }
+
     public function test_quantity_above_one_hundred_is_rejected(): void
     {
         [$product] = $this->product();
