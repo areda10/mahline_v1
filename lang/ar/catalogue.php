@@ -268,4 +268,6 @@ return [
     'cat_display_order' => 'ترتيب العرض',
     'cat_save_submit' => 'حفظ',
     'prod_price_mad' => 'السعر (درهم)',
+    'product_image_count' => ':count / 10 صورة نشطة.',
+    'product_image_types_note' => 'JPG أو PNG أو WebP — الحد الأقصى 5 ميغابايت لكل صورة.',
 ]; 
