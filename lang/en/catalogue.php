@@ -275,4 +275,5 @@ return [
     'unit_l' => 'Litre (L)',
     'unit_ml' => 'Millilitre (ml)',
     'unit_u' => 'Unit / piece (u)',
+    'variant_inactive_preserved' => '(inactive — retained)',
 ]; 
