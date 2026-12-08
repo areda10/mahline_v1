@@ -76,6 +76,22 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertDontSee('Mon profil');
     }
 
+    public function test_super_admin_dashboard_content_uses_the_account_locale(): void
+    {
+        $superAdmin = $this->userWithRole('super_admin');
+        $superAdmin->forceFill(['locale' => 'en'])->save();
+
+        $this->actingAs($superAdmin)
+            ->get(route('backoffice.dashboard'))
+            ->assertOk()
+            ->assertSee('EXECUTIVE DASHBOARD')
+            ->assertSee('Cooperative overview')
+            ->assertSee('Key indicators')
+            ->assertSee('Quick operational access')
+            ->assertSee('My assigned cooperatives')
+            ->assertDontSee('TABLEAU DE BORD EXÉCUTIF');
+    }
+
     public function test_super_admin_dashboard_counts_its_two_assigned_cooperatives(): void
     {
         $superAdmin = $this->userWithRole('super_admin');
