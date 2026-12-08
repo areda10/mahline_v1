@@ -287,7 +287,7 @@ final class SalesCheckoutService
                     'cooperative_id' => (string) $item->cooperative_id,
                     'accepted_unit_price' => (string) ($item->accepted_unit_price ?? $item->initial_unit_price),
                     'accepted_commercial_fingerprint' => (string) ($item->accepted_commercial_fingerprint ?? $item->commercial_fingerprint),
-                    'quantity' => (string) $item->quantity,
+                    'quantity' => (string) (int) $item->quantity,
                 ];
                 $orderedCartItems[] = $item;
             }
