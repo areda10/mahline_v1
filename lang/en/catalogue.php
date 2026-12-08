@@ -268,4 +268,6 @@ return [
     'cat_display_order' => 'Display order',
     'cat_save_submit' => 'Save',
     'prod_price_mad' => 'Price (MAD)',
+    'product_image_count' => ':count / 10 active image(s).',
+    'product_image_types_note' => 'JPG, PNG or WebP — 5 MB maximum per image.',
 ]; 
