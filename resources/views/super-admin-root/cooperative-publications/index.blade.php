@@ -72,7 +72,7 @@
                     @forelse ($cooperatives as $cooperative)
                         <tr>
                             <td>
-                                <strong>{{ $cooperative->name }}</strong>
+                                <strong>{{ $cooperative->localized_name }}</strong>
                                 <div class="muted">{{ $cooperative->email }}</div>
                                 <div class="muted">{{ $cooperative->phone }}</div>
                             </td>
