@@ -36,7 +36,7 @@
         @csrf
         <label for="token-name">{{ __('identity.api_token_name') }}</label>
         <input id="token-name" name="name" type="text" maxlength="255" required value="{{ old('name') }}" autocomplete="off">
-        <p class="muted">{{ __('identity.api_token_active_count') }} : {{ $activeTokenCount }} / {{ $tokenLimit }}. {{ __('identity.api_token_validity') }} : 90 jours.</p>
+        <p class="muted">{{ __('identity.api_token_active_count') }} : {{ $activeTokenCount }} / {{ $tokenLimit }}. {{ __('identity.api_token_validity') }} : {{ __('identity.api_token_validity_days', ['days' => 90]) }}.</p>
         @if(count($availableAbilities) > 0)
             <fieldset>
                 <legend>{{ __('identity.api_token_abilities') }}</legend>
@@ -88,9 +88,9 @@
                         @endphp
                         <tr>
                             <td>{{ $token->name }}</td>
-                            <td>{{ $token->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                            <td>{{ $token->last_used_at?->format('d/m/Y H:i') ?? __('identity.never') }}</td>
-                            <td>{{ $token->expires_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                            <td>{{ $token->created_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</td>
+                            <td>{{ $token->last_used_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? __('identity.never') }}</td>
+                            <td>{{ $token->expires_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</td>
                             <td>{{ $active ? __('identity.statuses.active') : ($token->revoked_at ? __('identity.revoked') : __('identity.expired')) }}</td>
                             <td>
                                 @if($token->revoked_at === null)
