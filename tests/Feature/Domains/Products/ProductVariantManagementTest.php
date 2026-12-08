@@ -294,7 +294,8 @@ final class ProductVariantManagementTest extends TestCase
             'reference_value' => '1',
         ]);
 
-        $this->instance(StockUnitChangeGuard::class, new class implements StockUnitChangeGuard {
+        $this->instance(StockUnitChangeGuard::class, new class implements StockUnitChangeGuard
+        {
             public function hasStockRecord(string $stockableType, string $stockableId): bool
             {
                 return $stockableType === 'variant';
@@ -307,5 +308,4 @@ final class ProductVariantManagementTest extends TestCase
             'reference_value' => '1000',
         ]);
     }
-
 }

@@ -599,7 +599,6 @@ final class ProductControllerTest extends TestCase
         ]))->assertOk()->assertSee('Produit inactif filtré')->assertDontSee('Produit actif filtré');
     }
 
-
     public function test_uncategorized_legacy_product_must_receive_a_category_before_update(): void
     {
         $product = Product::factory()->forCooperative($this->cooperative)->create([
@@ -621,5 +620,4 @@ final class ProductControllerTest extends TestCase
             'name' => $product->name,
         ]);
     }
-
 }

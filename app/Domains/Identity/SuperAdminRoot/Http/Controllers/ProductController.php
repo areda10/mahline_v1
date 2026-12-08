@@ -34,6 +34,7 @@ final class ProductController
         Gate::authorize('viewAny', Product::class);
 
         $status = in_array($request->query('status'), ['active', 'inactive'], true) ? $request->query('status') : null;
+
         return view('super-admin-root.cooperatives.products.index', [
             'cooperative' => $coop,
             'productStatus' => $status,
