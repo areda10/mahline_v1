@@ -1,5 +1,5 @@
 <div class="field">
-    <label for="name">Nom de la catégorie *</label>
+    <label for="name">{{ __('catalogue.cat_name_required') }} *</label>
     <input id="name" name="name" type="text" maxlength="150" value="{{ old('name', $category->name) }}" required>
     @error('name')<div class="error">{{ $message }}</div>@enderror
 </div>
@@ -14,7 +14,7 @@
     @error('description')<div class="error">{{ $message }}</div>@enderror
 </div>
 <div class="field">
-    <label for="parent_id">Catégorie globale parente</label>
+    <label for="parent_id">{{ __('catalogue.cat_parent_label') }}</label>
     <select id="parent_id" name="parent_id">
         <option value="">Aucune (racine)</option>
         @foreach($categories as $parent)
@@ -30,10 +30,10 @@
 </div>
 <div class="field">
     <input type="hidden" name="is_active" value="0">
-    <div class="check"><input id="is_active" type="checkbox" name="is_active" value="1" @checked(old('is_active', $category->exists ? $category->is_active : true))><label for="is_active">Catégorie active</label></div>
+    <div class="check"><input id="is_active" type="checkbox" name="is_active" value="1" @checked(old('is_active', $category->exists ? $category->is_active : true))><label for="is_active">{{ __('catalogue.cat_active_label') }}</label></div>
     @error('is_active')<div class="error">{{ $message }}</div>@enderror
 </div>
 <div class="actions">
     <button class="button" type="submit">{{ $submitLabel }}</button>
-    <a class="button button-secondary" href="{{ route('root.backoffice.categories.index') }}">Annuler</a>
+    <a class="button button-secondary" href="{{ route('root.backoffice.categories.index') }}">{{ __('catalogue.cat_cancel') }}</a>
 </div>
