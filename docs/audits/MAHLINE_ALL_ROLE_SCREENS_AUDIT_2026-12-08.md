@@ -526,6 +526,20 @@ Commits : `53ce7be18be12ca17346abdac70aa4a92e70e862`, `a17f23209fa2d8bcc9e6f0e49
 
 Tests à exécuter : `php artisan test tests/Feature/Domains/Identity/Authentication/Http/Controllers/AuthenticationLockoutControllerTest.php` et `php artisan test tests/Feature/Domains/Identity/Authentication/Http/Controllers/ApiTokenManagementControllerTest.php`.
 
+### 4.43 Notifications — libellés de payload et dates localisés
+
+Lecture du centre de notifications, de la cloche et de plusieurs notifications métier. Le centre limite les notifications au propriétaire connecté ; l'ouverture valide l'hôte et reconstruit certains liens historiques de sous-commandes. Les libellés génériques de la cloche et du centre sont localisés.
+
+Défauts corrigés : les messages de mission attribuée (Delivery), d'alerte de stock et de signalement de sécurité (Inventory), ainsi que de révocation d'appareil (Identity), étaient enregistrés en français même pour des destinataires EN/AR. Ces classes utilisent maintenant les dictionnaires selon la locale du destinataire. Les messages flash « notification lue » et « tout lire » sont traduits ; les dates du centre et de la cloche utilisent la locale active.
+
+Tests ajoutés/étendus : notification mission Delivery en anglais, notifications Inventory stock/sécurité en anglais, notification de révocation d'appareil en anglais. Dictionnaires Notifications : 54 clés par langue, sans doublon et avec parité FR/EN/AR.
+
+Limite à conserver : les notifications déjà enregistrées gardent leur payload historique ; elles ne sont pas réécrites lors d'un changement de langue. Les notifications dont le titre/message sont injectés au constructeur (notamment certains flux Orders) demandent encore une vérification de la locale au point d'émission, et les messages historiques ne sont pas automatiquement retraduits.
+
+Commits : `5dc4040bc9383391942f1eab2807e00dc0c4d608`, `94b21a2086e91697ae526beee9ffee4320a1cdde`, `6b5677fd8e7210ab20a42683ba0c710368cafe8c`, `44c3a9d3da783d0d730c4bd887ea4e909ad5d0e3`, `88c7bc77d598359b2b902d710a63620db6faa41b`, `3e5172aa3e38aae56bbb7d7e28c583ec6e554533` (dictionnaires), `78407798c9d341bd0c819bb73a8c60bcf5805a4b`, `89bd8540c0fc7456c2d6d6eb465f5fc84a1a90c9`, `3d324a4b0f63299f0b59167a28494389096d030a`, `ef31e4d2786c76ecd989021c81ab0732721b117e`, `4baa922d851c9f91940aef0b40f6ed8b4a6251e3`, `b740c1a19420493d925c971896f7476e22778047`, `17bd775fdd5e643d3a0473427083f7c708430704` (implémentation), `63bd7845f2fe12123048955f898c46f437bd11b7`, `1ed8a1b900a9485f41f72608a87789714cac09e0`, `ef4d82bb87ae2ca8b6f24862f8c63d88757a5cf8`, `5a1da8f44c82db6537d661671ebef10435340e02` (tests).
+
+Tests à exécuter : `php artisan test tests/Feature/Domains/Notifications/NotificationCenterTest.php`, `php artisan test tests/Feature/Domains/Delivery/DeliveryNotificationRoutingTest.php`, `php artisan test tests/Feature/Domains/Inventory/InventoryNotificationRoutingTest.php`, `php artisan test tests/Framework/Domains/Identity/Authentication/Services/DeviceTrustServiceTest.php`.
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
@@ -540,7 +554,7 @@ Tests à exécuter : `php artisan test tests/Feature/Domains/Identity/Authentica
 | Inventory | Workspace, comptages, stock, seuils, quarantaines et rapports relus ; layout comptage corrigé pour user/Root | Exécuter tests Inventory et vérifier chaque permission/état en navigateur |
 | Finance | Scopes facture/reçu vérifiés ; détail facture et PDF FR/EN/AR localisés, RTL et libellés résiduels corrigés | Exécuter tests Finance, vérifier PDF visuellement et couvrir réconciliation concurrente |
 | Identity / Security | Profil/adresses, sessions, appareils, jetons et déverrouillage revus en détail ; dates et textes résiduels localisés | Exécuter tests ciblés, vérifier mobile/RTL, formulaires d'erreurs et accès directs par rôle |
-| Notifications | Centre/cloche et redirections sûres relus pour les six rôles | Recette des payloads historiques, focus/clavier, mobile et destinations par domaine |
+| Notifications | Centre/cloche, redirections sûres, dates et payloads Delivery/Inventory/Identity localisés ; scopes utilisateur contrôlés | Auditer les constructeurs Orders et payloads historiques, puis recette focus/clavier/mobile/destinations par domaine |
 | Interface Root incidents médias | API serveur présente, écran de gestion absent et lien menu vers JSON identifié | Développer la vraie interface Root liste/détail/actions |
 | FR/AR/EN et RTL | Layouts et dashboards des six rôles, PDF facture/catalogue et plusieurs vues Root/back-office localisés ; contenu Catalogue non traduisible dans le schéma actuel | Vérifier les valeurs métier dynamiques restantes, localiser les champs Catalogue non traduisibles si le périmètre V1 le requiert et faire la recette complète de chaque rôle |
 | Responsive / accessibilité | Non certifié | Recette 320/375/430/768/1024/1440 px, clavier, focus et lecteur d'écran |
