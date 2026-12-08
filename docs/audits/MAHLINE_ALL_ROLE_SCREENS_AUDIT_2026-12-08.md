@@ -152,6 +152,16 @@ Première revue des vues Root :
 
 Aucun défaut de route/formulaire n'a été confirmé sur ce lot statique. Cela ne remplace pas les tests d'autorisation serveur, les scénarios de concurrence ni la recette visuelle. La suppression des catégories globales doit notamment être vérifiée sur les catégories locales liées, conformément au comportement métier attendu.
 
+### 4.12 Identité, sécurité, notifications et Finance — première passe
+
+- Profil personnel interne : formulaires séparés pour photo, coordonnées et adresse ; les routes de profil sont limitées à `super_admin`, `cooperative_admin` et `user`, tandis que Root utilise sa route d'adresse dédiée.
+- Sessions : écran de consultation, déconnexion globale et révocation d'une session ; le contrôleur doit conserver le scope du propriétaire, sauf opérations Root explicitement autorisées.
+- Notifications : le centre et la cloche sont accessibles aux six rôles ; lecture individuelle, lecture globale et ouverture d'une notification sont des actions distinctes. La recette doit contrôler que les URL contenues dans les notifications ne permettent pas de redirection externe ou d'accès à un écran hors périmètre.
+- Finance client : factures et reçus passent par les routes customer protégées ; Finance back-office est réservé à Root/super_admin/cooperative_admin avec `finance.invoices.view`. Les vues de reçus réutilisent le layout client, tandis que les factures back-office sont partagées par les administrateurs autorisés.
+- Le parcours Finance reste fonctionnellement limité aux documents visibles : présence d'un écran de facture/reçu ne prouve ni rapprochement COD, ni comptabilité générale, ni paiement en ligne, ni remboursement.
+
+Recette restante : vérifier le scope du document par client/cooperative/affectation super_admin, téléchargement PDF privé, historique de paiement, erreurs de génération, permissions sans lien de menu, et navigation correcte depuis chaque rôle.
+
 ## 5. État des contrôles
 
 | Lot | État au 8 décembre | Reste à faire |
@@ -164,9 +174,9 @@ Aucun défaut de route/formulaire n'a été confirmé sur ce lot statique. Cela 
 | Catalog / Products / Categories | Cartographie connue | Revue de chaque index/show/create/edit, formulaires, variantes et publication |
 | Orders / Delivery | Contrôleurs et vues missions/commandes relus en première passe | Recette de chaque transition, rejouabilité COD et cloisonnement multi-comptes |
 | Inventory | Workspace, stock et signalements relus ; scope de services examiné | Recette par matrice de permissions, états de comptage/quarantaine et appels JSON |
-| Finance | Cartographie connue | Revue de chaque liste/détail/PDF et scope par rôle |
+| Finance | Routes client/back-office et vues facture/reçu relues en première passe | Vérifier chaque scope de document, PDF privé, génération et états d'erreur |
 | Identity / Security | Routes de profil, sessions, appareils, jetons et verrouillages cartographiées | Revue détaillée de chaque formulaire, erreurs, confirmations et accès directs |
-| Notifications | Routes et layouts partiellement relus | Vérifier routage, contenu, lien cible, lecture, pagination et langues |
+| Notifications | Centre/cloche et routes six rôles relus en première passe | Vérifier payload, URL cible, lecture, pagination et langues |
 | FR/AR/EN et RTL | Non certifié | Recette écran par écran |
 | Responsive / accessibilité | Non certifié | Recette 320/375/430/768/1024/1440 px, clavier et lecteur d'écran |
 | Tests | Aucun résultat nouveau revendiqué | Exécuter tests ciblés puis suite complète dans Laragon/MySQL |
