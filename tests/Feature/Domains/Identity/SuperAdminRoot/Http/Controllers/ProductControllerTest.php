@@ -110,7 +110,7 @@ final class ProductControllerTest extends TestCase
 
     public function test_root_can_create_a_variant_product_with_independent_units_and_prices(): void
     {
-        $root = $this->actor(['cooperatives.view', 'products.create']);
+        $root = $this->actor(['cooperatives.view', 'products.create', 'products.update']);
         $cooperative = Cooperative::factory()->active()->create();
         $category = Category::factory()->forCooperative($cooperative)->create();
         $unitId = (string) ProductUnit::query()->where('code', 'g')->value('id');
@@ -153,6 +153,18 @@ final class ProductControllerTest extends TestCase
             'sku' => 'MIEL-500',
         ]);
         $this->assertSame(2, ProductVariant::query()->where('product_id', $product->getKey())->count());
+
+        $variant = ProductVariant::query()->where('product_id', $product->getKey())->firstOrFail();
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.cooperatives.products.variants.edit', [
+                'cooperative' => $cooperative->getKey(),
+                'product' => $product->getKey(),
+                'variant' => $variant->getKey(),
+            ]))
+            ->assertOk()
+            ->assertSee('Vous pouvez modifier l’unité même après l’initialisation du stock');
+
     }
 
     public function test_root_can_create_a_product_with_arabic_and_english_content_translations(): void
