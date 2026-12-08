@@ -273,4 +273,10 @@ return [
     'cat_edit' => 'Modifier',
     'cat_delete' => 'Supprimer',
     'global_cat_delete_confirm' => 'Supprimer cette catégorie et sa branche globale ? Les catégories locales seront conservées.',
+    'cat_slug_optional' => 'Slug (facultatif)',
+    'cat_description' => 'Description',
+    'cat_no_parent' => 'Aucune (racine)',
+    'cat_display_order' => 'Ordre d’affichage',
+    'cat_create_submit' => 'Créer la catégorie',
+    'cat_save_submit' => 'Enregistrer',
 ]; 
