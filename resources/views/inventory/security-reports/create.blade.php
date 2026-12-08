@@ -47,7 +47,7 @@
         </div>
         <div class="actions security-report-form-actions">
             <button class="button" type="submit">{{ __('operations.security_report_submit') }}</button>
-            <a class="button button-secondary" href="{{ route('inventory.security-reports.index') }}">{{ __('operations.cancel') }}</a>
+            <a class="button button-secondary" href="{{ route('inventory.security-reports.index') }}">{{ __('operations.security_report_cancel') }}</a>
         </div>
     </form>
 </section>
