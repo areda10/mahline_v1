@@ -202,4 +202,4 @@ return [
     'current_password_invalid' => 'كلمة المرور الحالية غير صحيحة.',
     'reference' => 'المرجع',
     'cooperative_total' => 'إجمالي التعاونية',
-]; 
+];
