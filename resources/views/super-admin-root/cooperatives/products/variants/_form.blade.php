@@ -22,8 +22,8 @@
 </div>
 <div class="field">
     <label for="reference_value">Valeur de référence *</label>
-    <input id="reference_value" name="reference_value" type="number" min="0.001" max="999999999" step="any" inputmode="decimal" required value="{{ old('reference_value', $variant->reference_value !== null ? rtrim(rtrim((string) $variant->reference_value, '0'), '.') : '') }}">
-    <small class="muted">g et ml : décimales autorisées jusqu’à trois chiffres. kg, L et u : nombres entiers uniquement.</small>
+    <input id="reference_value" name="reference_value" type="number" min="1" max="999999999" step="1" required value="{{ old('reference_value', $variant->reference_value !== null ? rtrim(rtrim((string) $variant->reference_value, '0'), '.') : '') }}">
+    <small class="muted">kg, g, L, ml et u : nombre entier strict, sans décimales.</small>
     @error('reference_value') <div class="error">{{ $message }}</div> @enderror
 </div>
 <div class="field">
