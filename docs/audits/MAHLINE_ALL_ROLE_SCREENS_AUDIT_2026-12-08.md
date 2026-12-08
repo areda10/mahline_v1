@@ -343,16 +343,29 @@ Conséquence : le changement de langue Root ne traduit pas uniformément les éc
 
 Statut : **dette de localisation Root confirmée — P1**. À traiter en lot par domaine avec clés FR/EN/AR, RTL, erreurs de validation, états vides, boutons de confirmation et tests de rendu par locale. La configuration du transporteur a été localisée séparément (section 4.27) ; cela ne signifie pas que les autres écrans Root sont désormais traduits.
 
-### 4.29 Back-office super_admin / cooperative_admin — localisation inégale des écrans de gestion
+### 4.29 Back-office super_admin / cooperative_admin — contenu dynamique localisé
 
-Un contrôle ciblé de dix vues back-office confirme que la localisation est très inégale entre les domaines :
-- Sans appel de traduction : `backoffice/catalogs/index.blade.php`, `catalogs/show.blade.php`, `categories/index.blade.php`, `cooperatives/show.blade.php`.
-- Localisation partielle : `backoffice/cooperatives/index.blade.php`.
-- Localisation plus avancée sur ce lot : les vues `backoffice/users/index/show/create/edit` et `backoffice/products/index` utilisent plusieurs clés de traduction.
+Rectification après relecture individuelle des fichiers : les vues `backoffice/catalogs/index/show`, `categories/index` et `cooperatives/index/show` contenaient déjà des clés de traduction pour leurs libellés fixes. Le premier comptage automatisé des vues était erroné et ne doit pas être utilisé comme preuve d'absence de traductions.
 
-Les pages Catalogue et Catégories sont utilisées par les administrateurs Root/Super Admin/Cooperative Admin selon leurs routes et permissions ; le détail Coopérative est également un écran central d'administration. Le sélecteur de langue du layout ne suffit donc pas à garantir que le contenu de ces pages suit FR/AR/EN.
+Le défaut réel concernait les valeurs métier dynamiques :
+- Catégories : nom, description, parent et nom de coopérative affichés depuis les champs source ;
+- Coopératives : nom et statut affichés sans localisation ;
+- Catalogue : nom de coopérative et nom des produits associés ;
+- Produits : noms/descriptions et catégories dans les listes et fiches.
 
-Statut : **dette de localisation back-office confirmée — P1**. La correction doit se faire par domaine (Catalogs, Categories, Cooperatives), avec traduction des titres, champs, actions, états vides, statuts, erreurs et confirmations. Le PDF catalogue initialement non localisé a été corrigé (section 4.35) ; les vues Catalogue/Catégories/Coopératives et les libellés d'exports restent à localiser.
+Corrections réalisées : catégories et coopératives utilisent maintenant `localized_name` / `localized_description`, les statuts utilisent les clés FR/EN/AR, le nom coopératif est localisé dans la liste Catalogue et les produits associés affichent `localized_name`. Les modèles Catalogue n'exposent pas encore de champs/traductions localisés pour leur propre nom/description ; ces valeurs restent donc dans leur langue source. Les formulaires/états/actions des vues Catalogues et Catégories utilisent déjà les dictionnaires `catalogue.*`.
+
+Tests ajoutés pour le rendu anglais de la liste Catégories et de la liste Coopératives. Les tests Catalogue vérifient le nom produit localisé et les actions Back/Edit.
+
+Commits :
+- `99f1ffe9f2dd1546645d2811db4628eaee02be47` — contenu catégorie localisé.
+- `a792b7435fe83838c9e567e0518033222c0a4efb`, `b486453db5ce4f5131ad9903a6a96f2c894ef3db` — contenu coopérative localisé.
+- `0d0c32783a0c72406434033db5008a42a65120d5`, `11345ba1a8cd8a60f778a13132f759938904df49`, `0af4ac316d6192a00c4a0c8f9d24151ad60964f8` — vues Catalogue.
+- `30d2a414566a7856a1e7265af74f1951e78edc39` — test Catégories.
+- `0a96f219dc54abdde8ff454a12d2909258a099c5` — test Coopératives.
+- `b2b2d463d19c98e6a558b6397464a77be600c065` — test Catalogue.
+
+Tests à exécuter : `php artisan test tests/Feature/Domains/Categories/Http/Controllers/CategoryControllerTest.php`, `php artisan test tests/Feature/Domains/Cooperatives/Http/Controllers/CooperativeControllerTest.php`, `php artisan test tests/Feature/Domains/Catalog/Http/Controllers/CatalogControllerTest.php`.
 
 ### 4.30 Layout Root — navigation partiellement non localisée
 
