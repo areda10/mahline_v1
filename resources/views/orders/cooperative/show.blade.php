@@ -39,7 +39,7 @@
 <div class="page-header">
     <div>
         <h1>{{ __('operations.suborder') }} {{ $suborder->reference }}</h1>
-        <p class="muted">{{ __('operations.order') }} {{ $suborder->order?->reference }} — {{ $suborder->cooperative?->name }}</p>
+        <p class="muted">{{ __('operations.order') }} {{ $suborder->order?->reference }} — {{ $suborder->cooperative?->localized_name }}</p>
     </div>
     <a class="button button-secondary" href="{{ route($routeBase.'.index') }}">{{ __('operations.order_inbox') }}</a>
 </div>
@@ -205,7 +205,7 @@
 @endif
 
 <div class="card">
-    <h2>{{ __('operations.products') }}</h2>
+    <h2>{{ __('finance.items') }}</h2>
     <div class="table-wrap">
         <table>
             <thead><tr><th>{{ __('finance.item') }}</th><th>{{ __('finance.quantity') }}</th><th>{{ __('finance.unit_price') }}</th><th>{{ __('operations.order_line_total') }}</th></tr></thead>
