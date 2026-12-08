@@ -47,7 +47,7 @@
         <h2>{{ __('customer.my_account') }}</h2>
         <div class="customer-profile-summary">
             <p><strong>{{ __('customer.full_name') }}</strong><br>{{ $user->display_name ?: trim($user->first_name.' '.$user->last_name) }}</p>
-            <p><strong>E-mail</strong><br>{{ $user->email }}</p>
+            <p><strong>{{ __('customer.email') }}</strong><br>{{ $user->email }}</p>
             <p><strong>{{ __('customer.phone') }}</strong><br>{{ $user->telephone ?: __('customer.not_provided') }}</p>
         </div>
         <div class="actions">
