@@ -71,4 +71,11 @@ return [
     'invoice_email_access' => 'يمكنك أيضاً العثور على فواتيرك في حسابك على MAHLINE.',
     'invoice_email_thanks' => 'شكراً لثقتك بنا،',
     'invoice_email_signature' => 'فريق MAHLINE',
-];
+    'pdf_billing' => 'الفوترة',
+    'pdf_invoice_title' => 'فاتورة :number',
+    'pdf_issued_on' => 'تاريخ الإصدار :date',
+    'pdf_customer' => 'العميل',
+    'pdf_delivery_address' => 'عنوان التسليم',
+    'pdf_reference' => 'المرجع',
+    'pdf_footer' => 'تم إنشاء هذا المستند تلقائياً بواسطة MAHLINE. تعكس المبالغ والأوصاف البيانات المحفوظة عند إصدار الفاتورة.',
+]; 
