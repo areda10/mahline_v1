@@ -89,10 +89,7 @@ final class ProductVariantManagementTest extends TestCase
             ->assertOk()
             ->assertViewIs('backoffice.products.variants.create');
 
-        $this->from(route('backoffice.products.variants.create', [
-            'cooperative' => $cooperative->getKey(),
-            'product' => $product->getKey(),
-        ]))->post(route('backoffice.products.variants.store', [
+        $this->post(route('backoffice.products.variants.store', [
             'cooperative' => $cooperative->getKey(),
             'product' => $product->getKey(),
         ]), [
@@ -101,7 +98,13 @@ final class ProductVariantManagementTest extends TestCase
             'unit_id' => $unit->getKey(),
             'reference_value' => '500.5',
             'is_active' => '1',
-        ])->assertRedirect()->assertSessionHasErrors(['reference_value']);
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('product_variants', [
+            'product_id' => $product->getKey(),
+            'label' => 'Format fractionnaire',
+            'reference_value' => '500.500',
+        ]);
 
         $this->post(route('backoffice.products.variants.store', [
             'cooperative' => $cooperative->getKey(),
