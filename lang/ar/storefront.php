@@ -258,4 +258,11 @@ return [
     ],
     'institutional_contact_cta' => 'مناقشة شراكة',
 
+    'contact_email_title' => 'رسالة جديدة إلى MAHLINE',
+    'contact_email_heading' => 'رسالة جديدة من موقع MAHLINE',
+    'contact_name' => 'الاسم',
+    'contact_phone' => 'الهاتف',
+    'contact_email' => 'البريد الإلكتروني',
+    'contact_subject' => 'الموضوع',
+    'contact_message' => 'الرسالة',
 ];
