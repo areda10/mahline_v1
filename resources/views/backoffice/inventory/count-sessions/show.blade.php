@@ -1,25 +1,25 @@
 @extends(auth()->user()?->hasRole('super_admin_root') ? 'layouts.root' : (auth()->user()?->hasRole('user') ? 'layouts.user' : 'layouts.admin'))
 
-@section('title', 'Session d’inventaire')
+@section('title', __('operations.count_session_title'))
 
 @section('content')
     <div class="page-header">
         <div>
-            <h1>Session d’inventaire</h1>
+            <h1>{{ __('operations.count_session_title') }}</h1>
             <p class="muted">
-                Coopérative : {{ $session['cooperative_name'] }} ·
-                Session démarrée le {{ $session['started_at'] ? \Illuminate\Support\Carbon::parse($session['started_at'])->format('d/m/Y H:i') : '—' }}
+                {{ __('operations.cooperative') }} : {{ $session['cooperative_name'] }} ·
+                {{ __('operations.count_started') }} {{ $session['started_at'] ? \Illuminate\Support\Carbon::parse($session['started_at'])->format('d/m/Y H:i') : '—' }}
             </p>
         </div>
-        <a class="button button-secondary" href="{{ route('backoffice.inventory.index') }}">Retour à l’inventaire</a>
+        <a class="button button-secondary" href="{{ route('backoffice.inventory.index') }}">{{ __('operations.count_session_back') }}</a>
     </div>
 
     <section class="card">
         <div class="actions">
-            <span class="badge">{{ str($session['status'])->replace('_', ' ')->title() }}</span>
-            <span class="muted">Démarrée : {{ $session['started_at'] ? \Illuminate\Support\Carbon::parse($session['started_at'])->format('d/m/Y H:i') : '—' }}</span>
+            <span class="badge">{{ match($session['status']) {'in_progress' => __('operations.count_status_in_progress'), 'partially_validated' => __('operations.count_status_partially_validated'), 'completed' => __('operations.count_status_completed'), 'cancelled' => __('operations.count_status_cancelled'), default => $session['status']} }}</span>
+            <span class="muted">{{ __('operations.count_started') }} : {{ $session['started_at'] ? \Illuminate\Support\Carbon::parse($session['started_at'])->format('d/m/Y H:i') : '—' }}</span>
             @if($session['completed_at'])
-                <span class="muted">Terminée : {{ \Illuminate\Support\Carbon::parse($session['completed_at'])->format('d/m/Y H:i') }}</span>
+                <span class="muted">{{ __('operations.count_finished') }} : {{ \Illuminate\Support\Carbon::parse($session['completed_at'])->format('d/m/Y H:i') }}</span>
             @endif
         </div>
     </section>
@@ -27,27 +27,27 @@
     <div class="alert alert-error" role="alert" data-inventory-error hidden></div>
 
     <section class="card">
-        <h2>Éléments à compter</h2>
+        <h2>{{ __('operations.count_items') }}</h2>
         @if($session['items'] === [])
-            <p class="empty">Cette session ne contient aucun élément.</p>
+            <p class="empty">{{ __('operations.count_no_items') }}</p>
         @else
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
-                            <th>Produit / variante</th>
-                            <th>Unité</th>
+                            <th>{{ __('operations.products') }} / {{ __('operations.variant') }}</th>
+                            <th>{{ __('operations.unit') }}</th>
                             @if($session['can_manage'])
-                                <th>Théorique</th>
+                                <th>{{ __('operations.count_theoretical') }}</th>
                             @endif
-                            <th>Compté</th>
+                            <th>{{ __('operations.count_counted') }}</th>
                             @if($session['can_manage'])
-                                <th>Écart</th>
-                                <th>Motif de l’écart</th>
+                                <th>{{ __('operations.count_difference') }}</th>
+                                <th>{{ __('operations.count_difference_reason') }}</th>
                             @endif
-                            <th>État</th>
+                            <th>{{ __('operations.status') }}</th>
                             @if(in_array($session['status'], ['in_progress', 'partially_validated'], true))
-                                <th>Action</th>
+                                <th>{{ __('operations.action') }}</th>
                             @endif
                         </tr>
                     </thead>
@@ -55,7 +55,7 @@
                         @foreach($session['items'] as $item)
                             <tr>
                                 <td>
-                                    <strong>{{ $item['stockable_type'] === 'variant' ? 'Variante' : 'Produit' }}</strong>
+                                    <strong>{{ $item['stockable_type'] === 'variant' ? __('operations.variant') : __('operations.product') }}</strong>
                                     <div>{{ $item['stockable_name'] }}</div>
                                 </td>
                                 <td>{{ $item['unit_code'] }}</td>
@@ -67,7 +67,7 @@
                                     <td>{{ $item['difference_quantity'] !== null ? mahline_quantity($item['difference_quantity'], $item['unit_code']) : '—' }}</td>
                                     <td>{{ $item['difference_reason'] ?? '—' }}</td>
                                 @endif
-                                <td><span class="badge">{{ str($item['status'])->replace('_', ' ')->title() }}</span></td>
+                                <td><span class="badge">{{ $item['status'] === 'validated' ? __('operations.count_item_validated') : __('operations.count_item_pending') }}</span></td>
                                 @if(in_array($session['status'], ['in_progress', 'partially_validated'], true))
                                     <td>
                                         @if($item['status'] !== 'validated')
@@ -75,16 +75,16 @@
                                                   action="{{ route('backoffice.inventory.count-sessions.items.count', ['sessionId' => $session['id'], 'itemId' => $item['id']]) }}"
                                                   data-inventory-json-form>
                                                 @csrf
-                                                <label class="sr-only" for="count-{{ $item['id'] }}">Quantité comptée</label>
+                                                <label class="sr-only" for="count-{{ $item['id'] }}">{{ __('operations.count_counted_quantity') }}</label>
                                                 <input id="count-{{ $item['id'] }}" name="counted_quantity" type="number" min="0" step="1" inputmode="numeric"
-                                                       value="{{ $item['counted_quantity'] !== null ? number_format((float) $item['counted_quantity'], 0, '.', '') : '' }}" required placeholder="Quantité comptée">
-                                                <label class="sr-only" for="reason-{{ $item['id'] }}">Motif de l’écart</label>
+                                                       value="{{ $item['counted_quantity'] !== null ? number_format((float) $item['counted_quantity'], 0, '.', '') : '' }}" required placeholder="{{ __('operations.count_counted_quantity') }}">
+                                                <label class="sr-only" for="reason-{{ $item['id'] }}">{{ __('operations.count_difference_reason') }}</label>
                                                 <input id="reason-{{ $item['id'] }}" name="reason" type="text"
-                                                       placeholder="Motif si écart">
-                                                <button class="button button-small" type="submit">Enregistrer</button>
+                                                       placeholder="{{ __('operations.count_reason_if_difference') }}">
+                                                <button class="button button-small" type="submit">{{ __('operations.count_save') }}</button>
                                             </form>
                                         @else
-                                            <span class="muted">Validé</span>
+                                            <span class="muted">{{ __('operations.count_validated') }}</span>
                                         @endif
                                     </td>
                                 @endif
@@ -98,37 +98,37 @@
 
     @if($session['can_manage'] && in_array($session['status'], ['in_progress', 'partially_validated'], true))
         <section class="card">
-            <h2>Actions de gestion</h2>
+            <h2>{{ __('operations.count_management') }}</h2>
             <div class="actions">
                 <form method="POST"
                       action="{{ route('backoffice.inventory.count-sessions.validate', ['sessionId' => $session['id']]) }}"
                       data-inventory-json-form>
                     @csrf
-                    <button class="button" type="submit">Valider les éléments comptés</button>
+                    <button class="button" type="submit">{{ __('operations.count_validate_items') }}</button>
                 </form>
                 <form method="POST"
                       action="{{ route('backoffice.inventory.count-sessions.cancel', ['sessionId' => $session['id']]) }}"
                       data-inventory-json-form>
                     @csrf
-                    <input name="reason" type="text" placeholder="Motif obligatoire de l’annulation" required>
-                    <button class="button button-danger" type="submit">Annuler la session</button>
+                    <input name="reason" type="text" placeholder="{{ __('operations.count_cancel_reason') }}" required>
+                    <button class="button button-danger" type="submit">{{ __('operations.count_cancel_session') }}</button>
                 </form>
             </div>
-            <p class="muted">La validation est partielle : les éléments non comptés restent verrouillés dans la session active. L’annulation est logique et libère tous les verrous restants.</p>
+            <p class="muted">{{ __('operations.count_partial_note') }}</p>
         </section>
     @endif
 
     @if($session['can_manage'] && $session['participants'] !== [])
         <section class="card">
-            <h2>Participants</h2>
+            <h2>{{ __('operations.count_participants') }}</h2>
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Utilisateur</th><th>Rôle</th><th>Participation depuis</th></tr></thead>
+                    <thead><tr><th>{{ __('operations.count_user') }}</th><th>{{ __('operations.count_role') }}</th><th>{{ __('operations.count_participation_since') }}</th></tr></thead>
                     <tbody>
                         @foreach($session['participants'] as $participant)
                             <tr>
                                 <td><code>{{ $participant['user_id'] }}</code></td>
-                                <td>{{ str($participant['role'])->replace('_', ' ')->title() }}</td>
+                                <td>{{ __('identity.roles.'.$participant['role']) }}</td>
                                 <td>{{ $participant['joined_at'] ? \Illuminate\Support\Carbon::parse($participant['joined_at'])->format('d/m/Y H:i') : '—' }}</td>
                             </tr>
                         @endforeach
@@ -174,14 +174,14 @@ document.querySelectorAll('[data-inventory-json-form]').forEach((form) => {
             if (!response.ok) {
                 const messages = result.errors
                     ? Object.values(result.errors).flat().join(' ')
-                    : (result.message || 'L’opération a échoué.');
+                    : (result.message || @json(__('operations.count_operation_failed')));
                 throw new Error(messages);
             }
 
             window.location.reload();
         } catch (error) {
             if (errorBox) {
-                errorBox.textContent = error.message || 'Une erreur est survenue.';
+                errorBox.textContent = error.message || @json(__('operations.count_error'));
                 errorBox.hidden = false;
             }
             if (button) button.disabled = false;
