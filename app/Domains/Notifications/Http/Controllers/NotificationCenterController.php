@@ -91,7 +91,7 @@ final class NotificationCenterController extends BaseController
             $notification->markAsRead();
         }
 
-        return back()->with('success', 'Notification marquée comme lue.');
+        return back()->with('success', __('notifications.notification_marked_read'));
     }
 
     public function markAllRead(): RedirectResponse
