@@ -569,10 +569,16 @@ final class SalesCartService implements SalesCartManager
 
     private function quantityToMilli(string|int|float $quantity, string $unitCode, bool $allowStoredDecimal = false): int
     {
+        if (! $allowStoredDecimal && ! is_int($quantity) && ! is_string($quantity)) {
+            throw ValidationException::withMessages([
+                'quantity' => ['La quantité doit être un nombre entier positif, sans décimales, pour toutes les unités.'],
+            ]);
+        }
+
         $value = trim((string) $quantity);
         $unitCode = strtolower(trim($unitCode));
         if (! in_array($unitCode, ['kg', 'g', 'l', 'ml', 'u'], true)
-            || ! preg_match($allowStoredDecimal ? '/^[0-9]{1,3}\.000$/' : '/^[0-9]{1,3}$/', $value)) {
+            || ! preg_match($allowStoredDecimal ? '/^[1-9][0-9]{0,2}\.000$/' : '/^[1-9][0-9]{0,2}$/', $value)) {
             throw ValidationException::withMessages([
                 'quantity' => ['La quantité doit être un nombre entier positif pour toutes les unités.'],
             ]);
