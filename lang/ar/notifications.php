@@ -41,4 +41,10 @@ return [
     'email_changed_security' => 'إذا لم تطلب هذا التغيير، فاتصل بدعم MAHLINE فوراً.',
     'recent' => 'الإشعارات الأخيرة',
     'empty_preview' => 'لا توجد إشعارات حتى الآن.',
-];
+    'marked_read' => 'تم وضع علامة مقروء على الإشعار.',
+    'all_marked_read' => 'تم وضع علامة مقروء على جميع الإشعارات.',
+    'mission_assigned_title' => 'مهمة توصيل جديدة',
+    'mission_assigned_message' => 'تم إسناد مهمة الطلب الفرعي :reference إليك.',
+    'device_revoked_title' => 'تم إلغاء الثقة بجهاز',
+    'device_revoked_message' => 'تم إلغاء جلسات الويب لهذا الجهاز. لم يتم تغيير أجهزتك الأخرى أو مفاتيح API.',
+]; 
