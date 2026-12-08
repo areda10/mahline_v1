@@ -42,7 +42,7 @@ final class UserApiTokenController
         return redirect()
             ->route('root.backoffice.users.show', $user)
             ->with('new_api_token', $newToken->plainTextToken)
-            ->with('success', 'La clé API a été créée. Copiez-la maintenant : elle ne sera plus affichée.');
+            ->with('success', __('identity.api_token_created'));
     }
 
     public function destroyFromBackOffice(
@@ -66,7 +66,7 @@ final class UserApiTokenController
         abort_unless($revoked, 404);
 
         return redirect()->route('root.backoffice.users.show', $user)
-            ->with('success', 'La clé API sélectionnée a été révoquée. Les sessions Web restent inchangées.');
+            ->with('success', __('identity.api_token_revoked'));
     }
 
     public function destroyAllFromBackOffice(
@@ -86,7 +86,7 @@ final class UserApiTokenController
         );
 
         return redirect()->route('root.backoffice.users.show', $user)
-            ->with('success', $count.' clé(s) API révoquée(s). Les sessions Web restent inchangées.');
+            ->with('success', __('identity.api_tokens_revoked_count', ['count' => $count]));
     }
 
     public function index(User $user, ApiTokenService $service): JsonResponse
