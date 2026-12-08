@@ -62,6 +62,7 @@ final class CooperativeOrderResponseServiceTest extends TestCase
         $activeUser = $this->userWithRole('user', [
             'cooperative_id' => $cooperative->getKey(),
         ]);
+        $activeUser->forceFill(['locale' => 'en'])->save();
         $inactiveUser = $this->userWithRole('user', [
             'cooperative_id' => $cooperative->getKey(),
             'status' => UserStatus::Inactive,
@@ -93,7 +94,12 @@ final class CooperativeOrderResponseServiceTest extends TestCase
             $admin,
         );
 
-        Notification::assertSentTo($activeUser, CooperativeOrderWorkflowNotification::class);
+        Notification::assertSentTo(
+            $activeUser,
+            CooperativeOrderWorkflowNotification::class,
+            static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($activeUser)['title'] === 'Order to prepare'
+                && $notification->toDatabase($activeUser)['message'] === 'An order has been confirmed and is awaiting preparation.',
+        );
         Notification::assertNotSentTo($inactiveUser, CooperativeOrderWorkflowNotification::class);
         Notification::assertNotSentTo($unverifiedUser, CooperativeOrderWorkflowNotification::class);
         Notification::assertNotSentTo($lockedUser, CooperativeOrderWorkflowNotification::class);
@@ -105,6 +111,7 @@ final class CooperativeOrderResponseServiceTest extends TestCase
 
         $customer = $this->userWithRole('customer');
         $assignedAdmin = $this->userWithRole('super_admin');
+        $assignedAdmin->forceFill(['locale' => 'en'])->save();
         $unassignedAdmin = $this->userWithRole('super_admin');
         $unverifiedAdmin = $this->userWithRole('super_admin', ['email_verified_at' => null]);
         $lockedAdmin = $this->userWithRole('super_admin', ['emergency_locked_at' => now()]);
@@ -136,6 +143,7 @@ final class CooperativeOrderResponseServiceTest extends TestCase
         }
 
         $root = $this->userWithRole('super_admin_root');
+        $root->forceFill(['locale' => 'en'])->save();
         $unverifiedRoot = $this->userWithRole('super_admin_root', ['email_verified_at' => null]);
         $lockedRoot = $this->userWithRole('super_admin_root', ['emergency_locked_at' => now()]);
 
@@ -144,7 +152,9 @@ final class CooperativeOrderResponseServiceTest extends TestCase
         Notification::assertSentTo(
             $assignedAdmin,
             CooperativeOrderWorkflowNotification::class,
-            static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($assignedAdmin)['event'] === 'order.cooperative_response_overdue',
+            static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($assignedAdmin)['event'] === 'order.cooperative_response_overdue'
+                && $notification->toDatabase($assignedAdmin)['title'] === 'Cooperative response overdue'
+                && str_contains($notification->toDatabase($assignedAdmin)['message'], 'The cooperative did not respond'),
         );
         Notification::assertNotSentTo($unassignedAdmin, CooperativeOrderWorkflowNotification::class);
         Notification::assertNotSentTo($unverifiedAdmin, CooperativeOrderWorkflowNotification::class);
@@ -152,7 +162,9 @@ final class CooperativeOrderResponseServiceTest extends TestCase
         Notification::assertSentTo(
             $root,
             CooperativeOrderWorkflowNotification::class,
-            static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($root)['event'] === 'order.cooperative_response_escalated_to_root',
+            static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($root)['event'] === 'order.cooperative_response_escalated_to_root'
+                && $notification->toDatabase($root)['title'] === 'Root intervention required'
+                && str_contains($notification->toDatabase($root)['message'], 'No decision was recorded'),
         );
         Notification::assertNotSentTo($unverifiedRoot, CooperativeOrderWorkflowNotification::class);
         Notification::assertNotSentTo($lockedRoot, CooperativeOrderWorkflowNotification::class);
