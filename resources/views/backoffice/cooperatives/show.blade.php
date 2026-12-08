@@ -47,7 +47,7 @@
                     <td>{{ $cooperative->localized_name }}</td>
                 </tr>
                 <tr>
-                    <th scope="row">Adresse e-mail</th>
+                    <th scope="row">{{ __('catalogue.coop_email') }}</th>
                     <td>
                         @if($cooperative->email)
                             <a href="mailto:{{ $cooperative->email }}">{{ $cooperative->email }}</a>
@@ -91,11 +91,11 @@
                     <th colspan="2" scope="colgroup">{{ __('catalogue.coop_admin_info') }}</th>
                 </tr>
                 <tr>
-                    <th scope="row">Registre de commerce (RC)</th>
+                    <th scope="row">{{ __('catalogue.coop_rc') }}</th>
                     <td>{{ $cooperative->rc ?: __('catalogue.coop_not_provided_m') }}</td>
                 </tr>
                 <tr>
-                    <th scope="row">Identifiant commun de l’entreprise (ICE)</th>
+                    <th scope="row">{{ __('catalogue.coop_ice') }}</th>
                     <td>{{ $cooperative->ice ?: __('catalogue.coop_not_provided_m') }}</td>
                 </tr>
             </tbody>
