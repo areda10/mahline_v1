@@ -207,4 +207,5 @@ return [
     'order_item' => 'العنصر',
     'variant' => 'المتغير',
     'orders_dashboard_nav' => 'لوحة المسؤول الجذري',
+    'assignment_intro' => 'إدارة التعاونيات المتاحة لـ',
 ];
