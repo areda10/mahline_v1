@@ -324,4 +324,6 @@ return [
     'variant_restored' => 'تمت استعادة المتغير.',
     'catalog_product_added' => 'تمت إضافة المنتج إلى الفهرس.',
     'catalog_product_removed' => 'تمت إزالة المنتج من الفهرس.',
+    'variant_wrong_parent' => 'لم يتم إنشاء هذا المنتج باستخدام المتغيرات.',
+    'variant_inactive_parent' => 'لا يمكن إضافة متغير جديد إلى منتج غير نشط.',
 ];
