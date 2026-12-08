@@ -53,4 +53,11 @@ return [
     'staff_profile' => 'Mon profil',
     'staff_footer' => 'MAHLINE — Espace collaborateur',
     'carrier_footer' => 'MAHLINE — Espace société de livraison',
-];
+    'super_admin_role_label' => 'Super administrateur',
+    'cooperative_admin_role_label' => 'Administrateur coopératif',
+    'search_menu_placeholder' => 'Rechercher un menu…',
+    'search_menu_label' => 'Rechercher un menu',
+    'view_cooperative_users' => 'Voir les utilisateurs de ma coopérative',
+    'account_menu' => 'Ouvrir le menu du compte',
+    'profile_photo' => 'Photo de profil',
+]; 
