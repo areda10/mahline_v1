@@ -115,4 +115,5 @@ return [
     'pdf_footer_note' => 'Bon de livraison opérationnel. Ce document ne constitue pas une facture et ne remplace aucun document financier MAHLINE.',
     'pdf_logistics' => 'LOGISTIQUE',
     'pdf_customer' => 'Client',
+    'carrier_created' => 'La société de livraison et son compte de connexion ont été créés. Le transporteur devra changer son mot de passe à la première connexion.',
 ];
