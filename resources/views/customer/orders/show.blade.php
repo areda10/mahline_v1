@@ -57,7 +57,7 @@
         <section class="card suborder" id="cooperative-order-{{ $suborder->getKey() }}" tabindex="-1" aria-label="{{ __('customer.suborder') }} {{ $suborder->reference }}">
             <div class="suborder-head">
                 <div>
-                    <h2>{{ $suborder->cooperative?->name ?? __('customer.cooperative') }}</h2>
+                    <h2>{{ $suborder->cooperative?->localized_name ?? __('customer.cooperative') }}</h2>
                     <p class="muted">{{ __('customer.suborder') }}</p>
                     <p class="muted">{{ __('customer.reference') }} : <strong>{{ $suborder->reference }}</strong></p>
                 </div>
