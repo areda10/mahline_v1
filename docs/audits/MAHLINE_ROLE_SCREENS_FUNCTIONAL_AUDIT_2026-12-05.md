@@ -10,7 +10,7 @@
 
 Les espaces principaux sont présents et reliés pour les rôles Root, super_admin, cooperative_admin, user, customer et delivery_carrier. Les parcours les plus complets sont Customer (boutique, panier, checkout, commandes, factures/reçus), cooperative_admin (coopérative, catalogue, opérations, profil) et user (préparation, stock, profil).
 
-Un défaut réel de navigation a été trouvé puis corrigé : le tableau de bord cooperative_admin proposait un lien vers l'annuaire des utilisateurs, alors que `UserPolicy::viewAny` réserve cette consultation à Root et super_admin. La route répond donc 403 pour cooperative_admin. Le lien a été retiré et un test de régression ajouté.
+La règle de visibilité des utilisateurs a évolué après cet audit historique : le code actuel autorise cooperative_admin à consulter les comptes de rôle `user` de sa propre coopérative, sous réserve de `users.view`. Le menu dédié est rétabli et protégé par `@can('viewAny', User::class)`. Les anciennes conclusions d'interdiction de l'annuaire ne sont plus applicables.
 
 ## 2. Matrice des espaces
 
@@ -18,7 +18,7 @@ Un défaut réel de navigation a été trouvé puis corrigé : le tableau de bor
 |---|---|---|
 | `super_admin_root` | Dashboard global, statistiques commandes, coopératives, utilisateurs, affectations super_admin, catégories globales, catalogues/produits, commandes, inventaire, suivi global Delivery, reçus COD, factures, sécurité, notifications, adresse personnelle | Pas d'écran complet de profil personnel avec photo et informations modifiables ; l'espace compte expose surtout l'adresse et la sécurité. |
 | `super_admin` | Dashboard affectations, coopératives assignées, utilisateurs dans le périmètre, inventaire, commandes, factures si permission, catalogue contextuel, sécurité, notifications | Pas d'accès global Root ; pas de parcours client ; aucun écran distinct de statistiques consolidées complet. |
-| `cooperative_admin` | Dashboard coopératif, fiche coopérative, catalogues/catégories/produits/variantes, commandes, inventaire, factures si permission, profil personnel (photo, prénom, nom, téléphone, adresse), sécurité, notifications | La gestion/consultation des fiches personnelles des autres utilisateurs est interdite par décision métier. Le raccourci erroné vers l'annuaire a été supprimé. |
+| `cooperative_admin` | Dashboard coopératif, fiche coopérative, catalogues/catégories/produits/variantes, annuaire limité aux comptes `user` de sa coopérative, commandes, inventaire, factures si permission, profil personnel, sécurité, notifications | Ne peut ni créer/inviter, ni modifier rôle/affectation ; modification de fiche limitée aux coordonnées autorisées ; aucun accès hors coopérative. |
 | `user` | Dashboard personnel, commandes à préparer, espace stock, signalement sécurité inventaire selon permission, profil personnel (photo, prénom, nom, téléphone, adresse), sécurité, notifications | Pas de gestion de stock réservée aux managers ; pas de finance, gestion utilisateurs ou parcours client. L'espace stock est conditionné aux permissions métier. |
 | `customer` | Boutique, fiche produit, panier, checkout direct et panier, commandes et sous-commandes, annulation éligible, profil/photo/adresses, factures et PDF, reçus COD, notifications | Préférences de notifications et gestion/révocation individuelle des sessions client reportées V2 ; PDF des reçus COD non livré ; pas de paiement en ligne/moyens de paiement en V1. |
 | `delivery_carrier` | Liste des missions avec statuts/filtres, détail mission, prise en charge, livraison et saisie COD, notifications, changement mot de passe | Pas de page profil personnel/photo/adresse ; pas de tableau de bord distinct ni d'historique personnel de sécurité au-delà du mot de passe/session active. |
@@ -36,28 +36,10 @@ Un défaut réel de navigation a été trouvé puis corrigé : le tableau de bor
 
 ## 4. Anomalie trouvée et correction appliquée
 
-### Lien annuaire interdit depuis le dashboard cooperative_admin
+### Raccourci annuaire cooperative_admin — règle actuelle
 
-**Fichiers concernés :**
-- `resources/views/cooperative-admin/dashboard.blade.php`
-- `app/Domains/Identity/Authorization/Policies/UserPolicy.php`
-- `app/Domains/Identity/UserManagement/Http/Controllers/UserManagementController.php`
+Le menu `layouts.admin` affiche « Voir les utilisateurs de ma coopérative » uniquement si `UserPolicy::viewAny` l'autorise. Le contrôleur `UserManagementController::index` limite les résultats au rôle `user` et au `cooperative_id` de l'acteur. L'ouverture d'une fiche repasse par `Gate::authorize('view', $user)`. Les actions de modification restent limitées aux coordonnées prévues ; création et invitation restent interdites.
 
-**Cause racine :**
-- Le dashboard affichait un lien vers `backoffice.users.index`.
-- Le contrôleur appelle `Gate::authorize('viewAny', User::class)`.
-- `UserPolicy::viewAny` n'autorise que `super_admin_root` et `super_admin`, avec la permission `users.view`.
-- Les tests Feature confirment que cooperative_admin ne peut pas consulter l'annuaire ni les détails d'autres utilisateurs, même dans sa propre coopérative.
-
-**Correction :**
-- Suppression du raccourci « Consulter les utilisateurs » dans le dashboard cooperative_admin.
-- Ajout d'un test `test_cooperative_admin_dashboard_does_not_link_to_forbidden_user_directory` dans `BackOfficeDashboardControllerTest`.
-
-Commits :
-- `2b8334fb16beb8605f9930448c9953658d3350a6` — correction de la vue.
-- `dc4fa4cbfc6b41b5bab7398e0b1a42fc18be6e43` — test de régression.
-
-Le test ajouté après la dernière confirmation utilisateur doit encore être exécuté localement.
 
 ## 5. Contrôles d'accès examinés
 
@@ -66,7 +48,7 @@ Le test ajouté après la dernière confirmation utilisateur doit encore être e
 - Dashboard Root et routes Root : middleware de rôle `super_admin_root`.
 - Profil interne : routes limitées à `cooperative_admin,user`, puis vérification de propriété via `UserPolicy`.
 - Adresse : le contrôleur délègue à `AddressService`, qui passe par `UserAddressOwnerGateway` et `AddressPolicy`.
-- Annuaire : Gate `viewAny` puis scope par rôle/coopératives ; cooperative_admin n'a pas le droit de consultation des fiches personnelles.
+- Annuaire : Gate `viewAny` puis scope par rôle/coopératives ; cooperative_admin consulte uniquement les utilisateurs de rôle `user` de sa coopérative et leurs fiches autorisées.
 - Finance : factures limitées au client propriétaire, au Root global, au super_admin sur ses coopératives assignées et au cooperative_admin sur sa coopérative ; les reçus client sont limités au `customer_id` connecté.
 - Commandes : les requêtes sont limitées à Root global, super_admin affecté ou coopérative de l'acteur ; les transitions passent par les services Orders/Inventory/Delivery.
 - Inventaire : les données sont récupérées par les services métier et les actions de gestion sont transmises à la vue selon les permissions ; le rôle user n'est pas promu manager.
@@ -111,17 +93,3 @@ La suite complète et le parcours navigateur par rôle restent à valider avant 
 La matrice et le contrôle de routes ci-dessus décrivent l'état observé le 5 décembre. Depuis, l'accès au profil personnel interne a été aligné sur la règle suivante : `super_admin`, `cooperative_admin` et `user` peuvent modifier leur propre profil ; `super_admin_root` n'utilise pas cet espace. La Policy vérifie toujours que l'acteur est le propriétaire de la fiche. Cette correction ne donne pas à un super_admin un accès aux fiches personnelles hors de son périmètre.
 
 Validation communiquée par l'utilisateur le 7 décembre 2026 : `BackOfficeDashboardControllerTest`, `UserProfileControllerTest` et la suite complète `php artisan test` sont verts. La recette navigateur de tous les rôles reste distincte et n'est pas certifiée par ces tests.
-
-## Rectification des droits cooperative_admin / annuaire utilisateurs — 8 décembre 2026
-
-Cette rectification remplace toutes les affirmations antérieures de ce document selon lesquelles cooperative_admin ne peut pas consulter l'annuaire ou les fiches des utilisateurs de sa coopérative.
-
-Le code courant de `UserPolicy` et `UserManagementController` établit la règle suivante :
-- `viewAny` est accordé à `super_admin_root`, `super_admin` et `cooperative_admin` si la permission `users.view` est présente.
-- cooperative_admin ne voit dans la liste que les comptes ayant le rôle `user` et le `cooperative_id` de sa propre coopérative.
-- cooperative_admin ne peut ouvrir que les fiches de ces utilisateurs de sa coopérative.
-- cooperative_admin ne peut pas créer/inviter, changer le rôle ou l'affectation ; la modification autorisée de la fiche est limitée aux coordonnées e-mail et téléphone.
-- Le raccourci « Voir les utilisateurs de ma coopérative » est conditionné par `@can('viewAny', User::class)`.
-- Les tests à utiliser comme référence sont `UserPolicyTest` et `UserManagementControllerTest`, notamment les cas de cloisonnement entre coopératives.
-
-Les paragraphes historiques contraires dans ce document sont supersédés. La recette locale de ces écrans et l'exécution des tests ciblés restent nécessaires avant validation.
