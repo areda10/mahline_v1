@@ -162,42 +162,6 @@ Aucun défaut de route/formulaire n'a été confirmé sur ce lot statique. Cela 
 
 Recette restante : vérifier le scope du document par client/cooperative/affectation super_admin, téléchargement PDF privé, historique de paiement, erreurs de génération, permissions sans lien de menu, et navigation correcte depuis chaque rôle.
 
-## 5. État des contrôles
-
-| Lot | État au 8 décembre | Reste à faire |
-|---|---|---|
-| Inventaire des vues | Fait : 125 vues recensées | Relier individuellement chaque vue à route, contrôleur et rôle |
-| Routes et groupes de rôles | Routes web/api/console cartographiées ; groupes de rôles comparés aux layouts | Contrôler les noms, méthodes, paramètres et middlewares de chaque action et tester les accès directs |
-| Dashboards et layouts | Les cinq layouts et dashboards principaux relus en première passe ; ancre Root corrigée | Examiner chaque raccourci et chaque état responsive en navigateur |
-| Gestion utilisateurs | Code Policy/Controller/menu relu | Exécuter les tests et vérifier les parcours navigateur des trois rôles |
-| Storefront / Customer | Première passe des routes, pages checkout/profil/commandes et contrôleurs | Recette navigateur, scénarios réseau et tests de parcours complets |
-| Catalog / Products / Categories | Cartographie connue | Revue de chaque index/show/create/edit, formulaires, variantes et publication |
-| Orders / Delivery | Contrôleurs et vues missions/commandes relus en première passe | Recette de chaque transition, rejouabilité COD et cloisonnement multi-comptes |
-| Inventory | Workspace, stock et signalements relus ; scope de services examiné | Recette par matrice de permissions, états de comptage/quarantaine et appels JSON |
-| Finance | Routes client/back-office et vues facture/reçu relues en première passe | Vérifier chaque scope de document, PDF privé, génération et états d'erreur |
-| Identity / Security | Routes de profil, sessions, appareils, jetons et verrouillages cartographiées | Revue détaillée de chaque formulaire, erreurs, confirmations et accès directs |
-| Notifications | Centre/cloche et routes six rôles relus en première passe | Vérifier payload, URL cible, lecture, pagination et langues |
-| FR/AR/EN et RTL | Non certifié | Recette écran par écran |
-| Responsive / accessibilité | Non certifié | Recette 320/375/430/768/1024/1440 px, clavier et lecteur d'écran |
-| Tests | Aucun résultat nouveau revendiqué | Exécuter tests ciblés puis suite complète dans Laragon/MySQL |
-
-## 6. Ordre des prochaines passes
-
-1. Terminer les layouts et dashboards des six rôles ; supprimer les liens morts, doublons et accès 403 depuis l'interface.
-2. Root : administration coopératives/utilisateurs/affectations/catalogue/commandes/finance/livraison/sécurité.
-3. super_admin et cooperative_admin : périmètres, catalogue, utilisateurs, commandes, inventaire et finance.
-4. user : préparation, stock, sécurité et self-service.
-5. customer : boutique, panier, checkout, commandes, documents, profil et sécurité.
-6. delivery_carrier : missions, transitions, COD, PDF et notifications.
-7. Vues partagées, traductions, RTL, responsive, états d'erreur/vides et documents PDF/e-mails.
-8. Ajouter les tests de régression pour chaque anomalie confirmée, mettre à jour les audits propriétaires et consolider les anciennes documentations contradictoires.
-
-## 7. Critère de clôture
-
-Un écran est « audité » seulement lorsque sa route, son contrôleur, son scope, ses Policies/Gates, ses données Blade, ses actions, ses états, ses traductions et son rendu sont vérifiés. Un rôle est « validé » lorsque tous ses écrans et parcours critiques ont passé les tests et la recette manuelle. L'audit global reste **EN COURS** jusqu'à validation des six rôles.
-
-Aucun changement n'est envoyé vers `main`.
-
 ### 4.13 Centre de notifications — cloisonnement et redirections
 
 Les routes du centre de notifications couvrent explicitement les six rôles. Le contrôleur utilise toujours la relation `notifications()` de l'utilisateur authentifié pour lister, ouvrir, marquer une notification ou tout marquer comme lu : les identifiants d'un autre compte ne donnent pas accès à ses notifications. Le contrôleur refuse les destinations externes et les chemins relatifs ambigus ; les anciennes URL localhost/IP privées sont ramenées sur l'hôte courant. Les notifications de cycle de vie de sous-commande reconstruisent un lien profond vers l'identifiant exact de la sous-commande. Le layout commun affiche une cloche et un aperçu des cinq dernières notifications.
@@ -389,3 +353,38 @@ Un contrôle ciblé de dix vues back-office confirme que la localisation est tr�
 Les pages Catalogue et Catégories sont utilisées par les administrateurs Root/Super Admin/Cooperative Admin selon leurs routes et permissions ; le détail Coopérative est également un écran central d'administration. Le sélecteur de langue du layout ne suffit donc pas à garantir que le contenu de ces pages suit FR/AR/EN.
 
 Statut : **dette de localisation back-office confirmée — P1**. La correction doit se faire par domaine (Catalogs, Categories, Cooperatives), avec traduction des titres, champs, actions, états vides, statuts, erreurs et confirmations. Contrôler également le PDF catalogue et les libellés des exports.
+
+## 5. État des contrôles
+
+| Lot | État de l'audit statique | Restant avant validation |
+|---|---|---|
+| Inventaire des vues | 125 vues recensées et espaces des six rôles cartographiés ; contrôles détaillés par lots | Relier les vues restantes à chaque action et recette navigateur complète |
+| Routes et groupes de rôles | Routes web/api/console, middlewares et layouts comparés en première passe ; plusieurs liens/actions vérifiés | Vérifier chaque lien direct, méthode, paramètre, permission et cas 403/404 |
+| Dashboards et layouts | Root, super_admin, cooperative_admin, user, customer, carrier relus ; corrections sur ancre Root, layout comptage Inventory et message users cooperative_admin | Recette responsive et navigation clavier de tous les layouts |
+| Gestion utilisateurs | Policy, controller, scope par rôle et menus relus ; filtre de rôle et raccourci coopératif contrôlés | Exécuter les tests Identity/UserManagement et vérifier les six rôles en navigateur |
+| Storefront / Customer | Boutique, fiche produit, panier, checkout, commandes, profil et adresses relus ; corrections de titre localisé, libellés et conservation des saisies | Tests ciblés, parcours réseau/double clic et recette mobile/RTL |
+| Catalog / Products / Categories | Formulaires produits/variantes, stock, règles d'unité et fiche publique contrôlés ; UX de verrouillage clarifiée | Localiser les écrans Catalogs/Categories/Cooperatives et finir chaque index/show/create/edit |
+| Orders / Delivery | Historique client, transitions, missions, COD, PDF de livraison et portée des contrôleurs relus | Recette de toutes les transitions, rejouabilité COD et tests multi-comptes |
+| Inventory | Workspace, comptages, stock, seuils, quarantaines et rapports relus ; layout comptage corrigé pour user/Root | Exécuter tests Inventory et vérifier chaque permission/état en navigateur |
+| Finance | Scopes facture/reçu vérifiés ; PDF facture localisé FR/EN/AR et RTL avec locale explicite | Exécuter tests Finance, vérifier PDF visuellement et couvrir réconciliation concurrente |
+| Identity / Security | Profil, adresses, sessions, appareils, jetons et verrouillages cartographiés | Revue détaillée de chaque formulaire, erreurs, confirmations et accès directs |
+| Notifications | Centre/cloche et redirections sûres relus pour les six rôles | Recette des payloads historiques, focus/clavier, mobile et destinations par domaine |
+| Interface Root incidents médias | API serveur présente, écran de gestion absent et lien menu vers JSON identifié | Développer la vraie interface Root liste/détail/actions |
+| FR/AR/EN et RTL | Plusieurs corrections localisées faites ; dettes Root et back-office Catalogs/Categories/Cooperatives identifiées | Localiser les vues restantes et faire la recette complète de chaque rôle |
+| Responsive / accessibilité | Non certifié | Recette 320/375/430/768/1024/1440 px, clavier, focus et lecteur d'écran |
+| Tests | Aucun résultat nouveau revendiqué ; tests de régression ajoutés mais non exécutés ici | Exécuter les commandes ciblées puis la suite complète dans Laragon/MySQL |
+
+## 6. Ordre des prochaines passes
+
+1. Terminer les écrans Root manquants : créer l'interface de gestion des incidents médias et localiser les écrans Root encore en français.
+2. Localiser les vues Catalogs, Categories et Cooperatives du back-office partagé pour super_admin et cooperative_admin.
+3. Continuer le contrôle individuel des formulaires/actions restants, notamment confirmations destructives, états vides/erreurs, PDF/exports et liens directs.
+4. Exécuter dans Laragon les tests ciblés associés aux corrections de cette passe, corriger toute régression, puis lancer les suites Unit, Feature et Framework sur MySQL propre.
+5. Faire la recette manuelle des six rôles en FR/AR/EN, y compris RTL, mobile, responsive, clavier, focus et permissions hors périmètre.
+6. Consolider les documentations propriétaires des domaines à partir du code réel et supprimer les consignes contradictoires ou obsolètes.
+
+## 7. Critère de clôture
+
+Un écran est « audité » seulement lorsque sa route, son contrôleur, son scope, ses Policies/Gates, ses données Blade, ses actions, ses états, ses traductions et son rendu sont vérifiés. Un rôle est « validé » lorsque tous ses écrans et parcours critiques ont passé les tests et la recette manuelle. L'audit global reste **EN COURS** : plusieurs dettes de localisation et une interface Root manquante sont encore identifiées, et aucune recette navigateur complète n'a été effectuée.
+
+Aucun changement n'est envoyé vers `main`.
