@@ -33,7 +33,7 @@ final class InvoiceIssuedMail extends Mailable
             ->view('finance.emails.invoice-issued')
             ->with(['invoice' => $this->invoice])
             ->attachData(
-                app(InvoicePdfService::class)->render($this->invoice),
+                app(InvoicePdfService::class)->render($this->invoice, $locale),
                 $this->invoice->number.'.pdf',
                 ['mime' => 'application/pdf'],
             );
