@@ -130,4 +130,8 @@ return [
     'user_cooperative_assignment_conflict' => 'Un conflit de base de données a empêché l’affectation. Aucune modification partielle n’a été conservée.',
     'user_cooperative_assigned' => 'La coopérative a été affectée au super administrateur.',
     'user_cooperative_unassigned' => 'L’affectation de la coopérative a été retirée.',
+    'profile_updated_email_changed' => 'La fiche a été mise à jour. La nouvelle adresse doit être vérifiée ; une invitation a été envoyée. Les anciens accès ont été révoqués.',
+    'profile_updated' => 'La fiche utilisateur a été mise à jour.',
+    'user_cooperative_unassignment_stale' => 'Cette désaffectation n’est plus autorisée. Actualisez la page et vérifiez le statut du super administrateur.',
+    'user_cooperative_unassignment_conflict' => 'Un conflit de base de données a empêché la désaffectation. Aucune modification partielle n’a été conservée.',
 ];
