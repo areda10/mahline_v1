@@ -45,11 +45,11 @@ final class InventoryReportService extends BaseService
                 $threshold = InventoryStockThreshold::query()->where('stock_id', $stock->getKey())->value('low_stock_threshold');
 
                 $row = [
-                    'stockable_type' => $stock->stockable_type,
+                    'stockable_type' => match ((string) $stock->stockable_type) { 'product' => __('operations.stock_report_product_type'), 'variant' => __('operations.stock_report_variant_type'), default => (string) $stock->stockable_type },
                     'stockable_id' => $stock->stockable_id,
                     'stockable_name' => $this->stockableName((string) $stock->stockable_type, (string) $stock->stockable_id),
                     'unit_code' => 'u',
-                    'status' => $available > 0 ? 'En stock' : 'Rupture de stock',
+                    'status' => $available > 0 ? __('operations.stock_report_in_stock') : __('operations.stock_report_out_of_stock'),
                 ];
 
                 if (! $simplified) {
@@ -68,7 +68,7 @@ final class InventoryReportService extends BaseService
 
         $data = [
             'cooperativeId' => $cooperativeId,
-            'cooperativeName' => $this->cooperatives->displayName($cooperativeId) ?? 'Coopérative indisponible',
+            'cooperativeName' => $this->cooperatives->displayName($cooperativeId) ?? __('operations.stock_report_cooperative_unavailable'),
             'generatedAt' => now(),
             'simplified' => $simplified,
             'stocks' => $stocks,
@@ -87,7 +87,7 @@ final class InventoryReportService extends BaseService
                 ->get()
                 ->each(function (InventoryMovement $movement): void {
                     $movement->setAttribute('stockable_name', $movement->stock === null
-                        ? 'Produit indisponible'
+                        ? __('operations.stock_report_product_unavailable')
                         : $this->stockableName((string) $movement->stock->stockable_type, (string) $movement->stock->stockable_id));
                 });
             $stockIds = InventoryStock::query()->where('cooperative_id', $cooperativeId)->pluck('id');
