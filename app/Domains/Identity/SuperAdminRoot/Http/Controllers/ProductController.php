@@ -125,7 +125,7 @@ final class ProductController
                 'cooperative' => $cooperativeId,
                 'product' => $product->getKey(),
             ])
-            ->with('success', 'Le produit a été créé.');
+            ->with('success', __('catalogue.product_created'));
     }
 
     public function show(Request $request, string $cooperative, string $product): View
@@ -220,7 +220,7 @@ final class ProductController
                 'cooperative' => $cooperativeId,
                 'product' => $item->getKey(),
             ])
-            ->with('success', 'Le produit a été mis à jour.');
+            ->with('success', __('catalogue.product_updated'));
     }
 
     public function destroy(Request $request, string $cooperative, string $product): RedirectResponse
@@ -236,7 +236,7 @@ final class ProductController
             ->route('root.backoffice.cooperatives.products.index', [
                 'cooperative' => $cooperativeId,
             ])
-            ->with('success', 'Le produit a été supprimé.');
+            ->with('success', __('catalogue.product_deleted'));
     }
 
     public function reactivate(Request $request, string $cooperative, string $product): RedirectResponse
@@ -253,7 +253,7 @@ final class ProductController
                 'cooperative' => $cooperativeId,
                 'product' => $item->getKey(),
             ])
-            ->with('success', 'Le produit a été réactivé avec succès.');
+            ->with('success', __('catalogue.product_reactivated'));
     }
 
     public function restore(Request $request, string $cooperative, string $product): RedirectResponse
@@ -270,7 +270,7 @@ final class ProductController
                 'cooperative' => $cooperativeId,
                 'product' => $item->getKey(),
             ])
-            ->with('success', 'Le produit a été restauré.');
+            ->with('success', __('catalogue.product_restored'));
     }
 
     /** @return array<string, string> Available physical quantities, expressed in pieces. */
