@@ -432,7 +432,7 @@ final class CustomerOrderHistoryTest extends TestCase
                 'variant_label' => null,
                 'unit_label' => 'Unité',
             ],
-            'quantity' => '1.000',
+            'quantity' => '1',
             'unit' => 'u',
             'unit_price' => '25.00',
             'tax_rate' => '0.000',
