@@ -317,8 +317,24 @@ Limites à conserver dans la roadmap : le reçu COD et son rapprochement relève
 3. Les notifications et événements Finance déclenchés pendant la transaction de décision sont synchrones au niveau du dispatch. Les écritures Finance observées utilisent la même transaction DB et les envois mail sont after-commit ; ajouter néanmoins un test de rollback de la décision pour garantir qu'aucune facture, reçu COD ou notification ne subsiste si la transaction Orders échoue.
 4. L'idempotence checkout est protégée par une contrainte unique et une lecture verrouillée. La concurrence de deux premières requêtes simultanées portant la même clé (aucune ligne encore existante) mérite un test multi-connexion : le second insert peut rencontrer la contrainte unique plutôt que retourner le résultat du premier.
 5. Vérifier par tests les combinaisons de statuts parent (livré + refusé, expédié + annulé, préparation + expiré, toutes annulées) et les notifications de transition, en particulier lors d'une annulation Root globale composée de plusieurs sous-commandes.
-6. Vérifier le comportement de l'escalade si aucun super_admin/root actif et vérifié n'est disponible : les timestamps sont actuellement marqués après l'envoi, même si la collection de destinataires est vide. Cela empêche une notification ultérieure automatique à un administrateur nouvellement activé ; décision produit à prendre sur la stratégie de rattrapage.
+6. Le cas sans destinataire éligible a été corrigé le 8 décembre : les timestamps et l'historique d'escalade ne sont enregistrés que si au moins un destinataire actif, vérifié et autorisé existe. Le scheduler retente donc automatiquement à l'exécution suivante.
 
 ### Portée et validation
 
 Cette relecture est une analyse statique du HEAD de `feature/Marketplace`. Les 8 tests Feature Orders présents dans l'arbre ont été recensés, mais aucun test PHPUnit n'a été exécuté par cette session. Les tests ciblés, les scénarios de concurrence, le navigateur et les flux réels de queue/cron restent à valider localement.
+
+
+## 18. Correctif d'escalade sans destinataire — 8 décembre 2026
+
+### Défaut corrigé
+
+`CooperativeOrderEscalationService` marquait `super_admin_notified_at` et `root_escalated_at` même lorsque la collection de destinataires éligibles était vide. Une fois ces timestamps renseignés, le scheduler ne retentait plus l'envoi si un administrateur était activé ou déverrouillé ultérieurement.
+
+### Correction publiée sur feature/Marketplace
+
+- Les notifications H+12 et H+24, les timestamps et l'historique ne sont désormais enregistrés que si la collection des destinataires n'est pas vide.
+- En l'absence de destinataire, la sous-commande reste éligible au prochain passage de `orders:escalate-overdue-cooperative-orders`.
+- Test ajouté dans `CooperativeOrderResponseServiceTest` : premier passage sans destinataire éligible, activation ultérieure du super_admin affecté et de Root, puis vérification des deux notifications et timestamps.
+- Commits : `487846731dbcb5b9c885b10f7cca0f69029d9d8c` (correction), `48a93e9e190b26185ea0537c22ed7d81f47fc2ef` (test), `72bd90e67f347c584cb5449b1bdb1bcd0b36f2fc` (formatage).
+
+Le test doit être exécuté localement ; aucune exécution PHPUnit n'est revendiquée par cette session.
