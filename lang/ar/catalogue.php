@@ -253,4 +253,15 @@ return [
     'product_image_delete_confirm' => 'هل تريد حذف صورة هذا المنتج؟',
     'product_image_error' => 'حدث خطأ.',
     'product_image_alt' => 'الصورة :number من :name',
-];
+    'prod_form_type_label' => 'نوع المنتج *',
+    'prod_form_type_locked' => 'لا يمكن تغيير النوع.',
+    'prod_variant_row' => 'متغير',
+    'prod_variant_price_required' => 'السعر (درهم) *',
+    'prod_sku_optional' => 'رمز SKU (اختياري)',
+    'prod_stock_not_initialized' => 'غير مهيأ',
+    'prod_none' => 'لا يوجد',
+    'prod_price_label_short' => 'السعر:',
+    'prod_reference_value_label' => 'القيمة المرجعية:',
+    'prod_state_label' => 'الحالة:',
+    'prod_delete_product_button' => 'حذف المنتج',
+]; 
