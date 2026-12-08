@@ -39,4 +39,6 @@ return [
     'email_changed_intro' => 'The email address associated with your MAHLINE account has been changed after verification of the new address.',
     'email_changed_sessions' => 'All sessions and API tokens for this account have been revoked.',
     'email_changed_security' => 'If you did not request this change, contact MAHLINE support immediately.',
+    'recent' => 'Recent notifications',
+    'empty_preview' => 'No notifications yet.',
 ];
