@@ -1,39 +1,39 @@
 @extends('layouts.root')
 
-@section('title', 'Statistiques des commandes')
+@section('title', __('root.orders_dashboard_title'))
 
 @section('content')
     <div class="page-header">
         <div>
-            <h1>Commandes</h1>
-            <p class="muted">Suivi global des commandes reçues et livrées par coopérative, et des articles les plus demandés.</p>
+            <h1>{{ __('root.customer_orders') }}</h1>
+            <p class="muted">{{ __('root.orders_dashboard_intro') }}</p>
         </div>
         <div class="actions">
-            <a class="button button-secondary" href="{{ route('root.backoffice.dashboard') }}">Retour au tableau de bord</a>
-            <a class="button" href="{{ route('root.backoffice.orders.cooperative.index') }}">Consulter les commandes</a>
+            <a class="button button-secondary" href="{{ route('root.backoffice.dashboard') }}">{{ __('root.back_dashboard') }}</a>
+            <a class="button" href="{{ route('root.backoffice.orders.cooperative.index') }}">{{ __('root.consult_orders') }}</a>
         </div>
     </div>
 
-    <nav class="dashboard-tabs" aria-label="Tableau de bord Root">
-        <a class="dashboard-tab" href="{{ route('root.backoffice.dashboard') }}">Vue générale</a>
-        <a class="dashboard-tab active" href="{{ route('root.backoffice.dashboard.orders') }}" aria-current="page">Commandes</a>
+    <nav class="dashboard-tabs" aria-label="{{ __('root.orders_dashboard_nav') }}">
+        <a class="dashboard-tab" href="{{ route('root.backoffice.dashboard') }}">{{ __('root.general_view') }}</a>
+        <a class="dashboard-tab active" href="{{ route('root.backoffice.dashboard.orders') }}" aria-current="page">{{ __('root.customer_orders') }}</a>
     </nav>
 
-    <section class="dashboard-grid" aria-label="Indicateurs des commandes">
-        <article class="card dashboard-card"><span class="muted">Commandes clients</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong><small>Commandes principales : chaque commande client comptée une seule fois</small></article>
-        <article class="card dashboard-card"><span class="muted">Sous-commandes coopératives</span><strong>{{ number_format($subordersTotal, 0, ',', ' ') }}</strong><small>Total exact des sous-commandes créées pour les coopératives</small></article>
-        <article class="card dashboard-card"><span class="muted">Sous-commandes livrées</span><strong>{{ number_format($deliveredTotal, 0, ',', ' ') }}</strong><small>Statut : livrée</small></article>
+    <section class="dashboard-grid" aria-label="{{ __('root.global_indicators') }}">
+        <article class="card dashboard-card"><span class="muted">{{ __('root.customer_orders') }}</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong><small>{{ __('root.parent_orders_note') }}</small></article>
+        <article class="card dashboard-card"><span class="muted">{{ __('root.cooperative_suborders') }}</span><strong>{{ number_format($subordersTotal, 0, ',', ' ') }}</strong><small>{{ __('root.exact_suborders_note') }}</small></article>
+        <article class="card dashboard-card"><span class="muted">{{ __('root.delivered_suborders') }}</span><strong>{{ number_format($deliveredTotal, 0, ',', ' ') }}</strong><small>{{ __('root.delivered_status') }}</small></article>
     </section>
 
     <section class="card">
-        <h2>Commandes et sous-commandes par coopérative</h2>
-        <p class="muted">Le total général compte les commandes clients uniques. Les lignes par coopérative indiquent combien de commandes principales la coopérative a reçues ; une commande partagée peut apparaître dans plusieurs lignes, mais elle ne compte qu'une fois dans le total général. Les sous-commandes sont comptées individuellement.</p>
+        <h2>{{ __('root.orders_by_coop') }}</h2>
+        <p class="muted">{{ __('root.overall_note') }}</p>
         @if($cooperativeOrderStats->isEmpty())
-            <p class="empty">Aucune commande enregistrée pour le moment.</p>
+            <p class="empty">{{ __('root.no_orders') }}</p>
         @else
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Coopérative</th><th>Commandes principales distinctes</th><th>Dont propres à cette coopérative</th><th>Dont partagées</th><th>Sous-commandes exactes</th><th>Livrées</th><th>Taux de livraison</th></tr></thead>
+                    <thead><tr><th>{{ __('root.coop') }}</th><th>{{ __('root.distinct_parent_orders') }}</th><th>{{ __('root.exclusive_orders') }}</th><th>{{ __('root.shared_orders') }}</th><th>{{ __('root.exact_suborders') }}</th><th>{{ __('root.delivered') }}</th><th>{{ __('root.delivery_rate') }}</th></tr></thead>
                     <tbody>
                         @foreach($cooperativeOrderStats as $stat)
                             <tr>
@@ -49,11 +49,11 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <th>Total général</th>
-                            <td>{{ number_format($ordersReceivedTotal, 0, ',', ' ') }} commandes clients uniques</td>
+                            <th>{{ __('root.overall_total') }}</th>
+                            <td>{{ number_format($ordersReceivedTotal, 0, ',', ' ') }} {{ __('root.unique_orders') }}</td>
                             <td>—</td>
                             <td>—</td>
-                            <td>{{ number_format($subordersTotal, 0, ',', ' ') }} sous-commandes</td>
+                            <td>{{ number_format($subordersTotal, 0, ',', ' ') }} {{ __('root.suborders') }}</td>
                             <td>{{ number_format($deliveredTotal, 0, ',', ' ') }}</td>
                             <td>{{ number_format($subordersTotal > 0 ? ($deliveredTotal / $subordersTotal) * 100 : 0, 1, ',', ' ') }} %</td>
                         </tr>
@@ -65,91 +65,91 @@
 
     <section class="card lifecycle" id="order-lifecycle">
         <div class="section-heading">
-            <div><h2>Centre de suivi — cycle complet des commandes</h2><p class="muted">Toutes les sous-commandes, de la réception à la clôture. Sélectionne un statut pour isoler les dossiers concernés ; chaque référence ouvre le détail et l’historique.</p></div>
-            <span class="lifecycle-total">{{ number_format($subordersTotal, 0, ',', ' ') }} sous-commandes</span>
+            <div><h2>{{ __('root.lifecycle_center') }}</h2><p class="muted">Toutes les {{ __('root.suborders') }}, de la réception à la clôture. Sélectionne un statut pour isoler les dossiers concernés ; chaque référence ouvre le détail et l’historique.</p></div>
+            <span class="lifecycle-total">{{ number_format($subordersTotal, 0, ',', ' ') }} {{ __('root.suborders') }}</span>
         </div>
         <div class="status-summary" aria-label="Compteurs par statut">
-            <a class="status-tile {{ $selectedStatus === 'all' ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => 'all']) }}"><span>Tous les statuts</span><strong>{{ number_format($subordersTotal, 0, ',', ' ') }}</strong></a>
+            <a class="status-tile {{ $selectedStatus === 'all' ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => 'all']) }}"><span>{{ __('root.all_statuses') }}</span><strong>{{ number_format($subordersTotal, 0, ',', ' ') }}</strong></a>
             @foreach($statusLabels as $statusKey => $statusLabel)
                 <a class="status-tile {{ $selectedStatus === $statusKey ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => $statusKey]) }}"><span>{{ $statusLabel }}</span><strong>{{ number_format((int) ($statusCounts[$statusKey] ?? 0), 0, ',', ' ') }}</strong></a>
             @endforeach
         </div>
         <div class="lifecycle-filter">
-            <label for="lifecycle-status">Filtrer par statut</label>
+            <label for="lifecycle-status">{{ __('root.filter_status') }}</label>
             <form method="GET" action="{{ route('root.backoffice.dashboard.orders') }}">
                 <select id="lifecycle-status" name="status" onchange="this.form.submit()">
-                    <option value="all" @selected($selectedStatus === 'all')>Tous les statuts</option>
+                    <option value="all" @selected($selectedStatus === 'all')>{{ __('root.all_statuses') }}</option>
                     @foreach($statusLabels as $statusKey => $statusLabel)
                         <option value="{{ $statusKey }}" @selected($selectedStatus === $statusKey)>{{ $statusLabel }} ({{ (int) ($statusCounts[$statusKey] ?? 0) }})</option>
                     @endforeach
                 </select>
-                <noscript><button class="button button-small" type="submit">Filtrer</button></noscript>
+                <noscript><button class="button button-small" type="submit">{{ __('operations.filter') }}</button></noscript>
             </form>
         </div>
-        <h3>Statuts des commandes principales (agrégées)</h3>
+        <h3>{{ __('root.primary_statuses') }}</h3>
         <div class="status-summary" aria-label="Compteurs des commandes principales par statut">
-            <a class="status-tile {{ $selectedParentStatus === 'all' ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => $selectedStatus, 'order_status' => 'all']) }}"><span>Toutes les commandes principales</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong></a>
+            <a class="status-tile {{ $selectedParentStatus === 'all' ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => $selectedStatus, 'order_status' => 'all']) }}"><span>{{ __('root.all_parent_orders') }}</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong></a>
             @foreach($parentStatusLabels as $parentStatusKey => $parentStatusLabel)
                 <a class="status-tile {{ $selectedParentStatus === $parentStatusKey ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => $selectedStatus, 'order_status' => $parentStatusKey]) }}"><span>{{ $parentStatusLabel }}</span><strong>{{ number_format((int) ($parentStatusCounts[$parentStatusKey] ?? 0), 0, ',', ' ') }}</strong></a>
             @endforeach
         </div>
         <div class="lifecycle-filter">
-            <label for="lifecycle-parent-status">Filtrer les commandes principales</label>
+            <label for="lifecycle-parent-status">{{ __('root.filter_parent_orders') }}</label>
             <form method="GET" action="{{ route('root.backoffice.dashboard.orders') }}">
                 <input type="hidden" name="status" value="{{ $selectedStatus }}">
                 <select id="lifecycle-parent-status" name="order_status" onchange="this.form.submit()">
-                    <option value="all" @selected($selectedParentStatus === 'all')>Tous les statuts principaux</option>
+                    <option value="all" @selected($selectedParentStatus === 'all')>{{ __('root.all_statuses') }}</option>
                     @foreach($parentStatusLabels as $parentStatusKey => $parentStatusLabel)
                         <option value="{{ $parentStatusKey }}" @selected($selectedParentStatus === $parentStatusKey)>{{ $parentStatusLabel }} ({{ (int) ($parentStatusCounts[$parentStatusKey] ?? 0) }})</option>
                     @endforeach
                 </select>
-                <noscript><button class="button button-small" type="submit">Filtrer</button></noscript>
+                <noscript><button class="button button-small" type="submit">{{ __('operations.filter') }}</button></noscript>
             </form>
         </div>
-        <h3>Vue des commandes principales</h3>
-        <p class="muted">L’état d’une commande client est résumé à partir de ses sous-commandes : entièrement livrée, partiellement livrée, clôturée sans livraison ou en cours. Le détail par coopérative reste indépendant.</p>
+        <h3>{{ __('root.parent_orders_view') }}</h3>
+        <p class="muted">L’état d’une commande client est résumé à partir de ses {{ __('root.suborders') }} : entièrement livrée, partiellement livrée, clôturée sans livraison ou en cours. Le détail par coopérative reste indépendant.</p>
         @if($lifecycleOrders->isEmpty())
-            <p class="empty">Aucune commande client avec sous-commande.</p>
+            <p class="empty">{{ __('root.no_customer_orders') }}</p>
         @else
             <div class="table-wrap"><table>
-                <thead><tr><th>Commande client</th><th>Client</th><th>Statut réel de la commande</th><th>Nombre de sous-commandes</th><th>Répartition des statuts</th><th>Accès</th></tr></thead>
+                <thead><tr><th>{{ __('root.parent_order') }}</th><th>{{ __('root.customer') }}</th><th>{{ __('root.actual_order_status') }}</th><th>Nombre de {{ __('root.suborders') }}</th><th>{{ __('root.status_distribution') }}</th><th>{{ __('root.access') }}</th></tr></thead>
                 <tbody>
                 @foreach($lifecycleOrders as $parentOrder)
                     @php($parentSubs = $parentOrder->cooperativeOrders)
                     @php($parentStatuses = $parentSubs->pluck('status')->map(fn ($status) => $status instanceof \BackedEnum ? $status->value : (string) $status))
                     @php($parentStatusSummary = $parentStatuses->countBy()->map(fn ($count, $status) => ($statusLabels[$status] ?? $status).' : '.$count)->implode(' · '))
                     @php($firstParentSub = $parentSubs->first())
-                    <tr><th>{{ $parentOrder->reference }}</th><td>{{ $parentOrder->customer?->display_name ?: '—' }}</td><td><strong>{{ $parentStatusLabels[$parentOrder->status->value] ?? $parentOrder->status->value }}</strong></td><td>{{ $parentSubs->count() }}</td><td>{{ $parentStatusSummary }}</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $firstParentSub) }}">Ouvrir le dossier</a></td></tr>
+                    <tr><th>{{ $parentOrder->reference }}</th><td>{{ $parentOrder->customer?->display_name ?: '—' }}</td><td><strong>{{ $parentStatusLabels[$parentOrder->status->value] ?? $parentOrder->status->value }}</strong></td><td>{{ $parentSubs->count() }}</td><td>{{ $parentStatusSummary }}</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $firstParentSub) }}">{{ __('root.open_file') }}</a></td></tr>
                 @endforeach
                 </tbody>
             </table></div>
             <div class="pagination">{{ $lifecycleOrders->links() }}</div>
         @endif
-        <h3>Vue détaillée des sous-commandes</h3>
+        <h3>Vue détaillée des {{ __('root.suborders') }}</h3>
         @if($lifecycleSuborders->isEmpty())
-            <p class="empty">Aucune sous-commande pour ce filtre.</p>
+            <p class="empty">{{ __('root.no_suborders_filter') }}</p>
         @else
             <div class="table-wrap"><table>
-                <thead><tr><th>Sous-commande / commande client</th><th>Client</th><th>Coopérative</th><th>Statut Orders</th><th>Étape Delivery / point à contrôler</th><th>Dernier événement</th><th>Historique</th></tr></thead>
+                <thead><tr><th>{{ __('operations.suborder') }} / {{ __('root.parent_order') }}</th><th>{{ __('root.customer') }}</th><th>{{ __('root.coop') }}</th><th>{{ __('operations.status') }}</th><th>{{ __('root.delivery_stage') }}</th><th>{{ __('root.latest_event') }}</th><th>{{ __('root.history') }}</th></tr></thead>
                 <tbody>
                 @foreach($lifecycleSuborders as $suborder)
                     @php($mission = $suborder->deliveryMission)
                     @php($events = $mission?->events ?? collect())
                     @php($latestEvent = $events->sortByDesc('occurred_at')->first())
                     @php($currentStage = match($suborder->status->value) {
-                        'awaiting_cooperative' => 'Décision attendue de la coopérative',
-                        'confirmed' => 'Confirmation enregistrée — préparation à démarrer',
-                        'preparing' => 'Préparation coopérative en cours',
-                        'ready_for_shipment' => $mission ? 'Mission créée — '.$mission->status : 'À contrôler : mission de livraison non liée',
-                        'shipped' => $mission ? 'Suivi transporteur — '.$mission->status : 'À contrôler : aucune mission Delivery liée',
-                        'delivered' => 'Livraison enregistrée',
-                        'refused' => 'Refus — consulter le motif et l’historique',
-                        'expired' => 'Délai dépassé — consulter l’historique',
-                        'cancelled' => 'Annulation — consulter le motif et les opérations',
-                        'returned' => 'Retour (fonction V2) — historique conservé',
-                        default => 'Contrôle administratif requis',
+                        'awaiting_cooperative' => __('root.stage_awaiting_coop'),
+                        'confirmed' => __('root.stage_confirmed'),
+                        'preparing' => __('root.stage_preparing'),
+                        'ready_for_shipment' => $mission ? __('root.stage_mission_created', ['status' => __('delivery.state.'.$mission->status)]) : __('root.stage_mission_check'),
+                        'shipped' => $mission ? __('root.stage_carrier_tracking', ['status' => __('delivery.state.'.$mission->status)]) : __('root.stage_no_mission'),
+                        'delivered' => __('root.stage_delivered'),
+                        'refused' => __('root.stage_refused'),
+                        'expired' => __('root.stage_expired'),
+                        'cancelled' => __('root.stage_cancelled'),
+                        'returned' => __('root.stage_returned'),
+                        default => __('root.stage_admin_check'),
                     })
-                    <tr><th><a href="{{ route('root.backoffice.orders.cooperative.show', $suborder) }}">{{ $suborder->reference }}</a><div class="muted">{{ $suborder->order?->reference ?? '—' }}</div></th><td>{{ $suborder->order?->customer?->display_name ?: '—' }}</td><td>{{ $suborder->cooperative?->name ?? '—' }}</td><td><span class="status-pill">{{ $statusLabels[$suborder->status->value] ?? $suborder->status->value }}</span></td><td>{{ $currentStage }}@if($mission)<div class="muted">Mission : {{ $mission->reference ?? $mission->getKey() }}</div>@endif</td><td>@if($latestEvent){{ $latestEvent->event_type }}<div class="muted">{{ $latestEvent->occurred_at?->format('d/m/Y H:i') ?? '—' }}</div>@else<span class="muted">Aucun événement Delivery</span>@endif</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $suborder) }}">Historique complet</a></td></tr>
+                    <tr><th><a href="{{ route('root.backoffice.orders.cooperative.show', $suborder) }}">{{ $suborder->reference }}</a><div class="muted">{{ $suborder->order?->reference ?? '—' }}</div></th><td>{{ $suborder->order?->customer?->display_name ?: '—' }}</td><td>{{ $suborder->cooperative?->name ?? '—' }}</td><td><span class="status-pill">{{ $statusLabels[$suborder->status->value] ?? $suborder->status->value }}</span></td><td>{{ $currentStage }}@if($mission)<div class="muted">Mission : {{ $mission->reference ?? $mission->getKey() }}</div>@endif</td><td>@if($latestEvent){{ match($latestEvent->event_type) {'picking' => __('delivery.picking_validated'), 'delivered' => __('delivery.delivery_validated'), 'cancelled' => __('delivery.event_cancelled'), default => $latestEvent->event_type} }}<div class="muted">{{ $latestEvent->occurred_at?->format('d/m/Y H:i') ?? '—' }}</div>@else<span class="muted">{{ __('root.no_delivery_event') }}</span>@endif</td><td><a class="button button-small" href="{{ route('root.backoffice.orders.cooperative.show', $suborder) }}">{{ __('root.history_complete') }}</a></td></tr>
                 @endforeach
                 </tbody>
             </table></div>
@@ -157,14 +157,14 @@
         @endif
     </section>
     <section class="card">
-        <h2>Les 10 articles les plus commandés</h2>
-        <p class="muted">Classement par quantité demandée, en tenant compte des variantes et des unités.</p>
+        <h2>{{ __('root.top_products') }}</h2>
+        <p class="muted">{{ __('root.top_products_note') }}</p>
         @if($popularItems->isEmpty())
-            <p class="empty">Aucun article commandé pour le moment.</p>
+            <p class="empty">{{ __('root.no_product_ordered') }}</p>
         @else
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Article</th><th>Variante</th><th>Quantité demandée</th><th>Unité</th><th>Lignes commandées</th></tr></thead>
+                    <thead><tr><th>{{ __('root.order_item') }}</th><th>{{ __('root.variant') }}</th><th>{{ __('root.quantity_requested') }}</th><th>{{ __('root.unit') }}</th><th>{{ __('root.order_lines') }}</th></tr></thead>
                     <tbody>
                         @foreach($popularItems as $item)
                             <tr>
