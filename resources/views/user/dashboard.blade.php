@@ -14,7 +14,7 @@
         </a>
     </div>
 
-    <section class="dashboard-grid" aria-label="Vue d'ensemble de mon espace">
+    <section class="dashboard-grid" aria-label="{{ __('dashboard.overview_aria') }}">
         <article class="dashboard-card dashboard-card-primary">
             <span class="dashboard-card-label"><span aria-hidden="true">◉</span> {{ __('dashboard.my_account') }}</span>
             <strong class="dashboard-card-value">{{ $user->display_name ?: trim($user->first_name.' '.$user->last_name) }}</strong>
@@ -27,13 +27,13 @@
         </article>
         <article class="dashboard-card">
             <span class="dashboard-card-label"><span aria-hidden="true">✓</span> {{ __('dashboard.account_state') }}</span>
-            <strong class="dashboard-card-value">{{ $user->status->value }}</strong>
+            <strong class="dashboard-card-value">{{ __('dashboard.status_'.$user->status->value) }}</strong>
             <span class="dashboard-card-note">{{ __('dashboard.mahline_access') }}</span>
         </article>
         <article class="dashboard-card">
-            <span class="dashboard-card-label"><span aria-hidden="true">▦</span> Espace opérationnel</span>
-            <strong class="dashboard-card-value">Collaborateur</strong>
-            <span class="dashboard-card-note">Commandes et inventaire de votre coopérative</span>
+            <span class="dashboard-card-label"><span aria-hidden="true">▦</span> {{ __('dashboard.operational_space') }}</span>
+            <strong class="dashboard-card-value">{{ __('dashboard.member_role') }}</strong>
+            <span class="dashboard-card-note">{{ __('dashboard.cooperative_orders_inventory') }}</span>
         </article>
     </section>
 
@@ -42,26 +42,26 @@
             <section class="user-panel" aria-labelledby="user-work-title">
                 <div class="user-panel-heading">
                     <h2 id="user-work-title">{{ __('dashboard.my_work') }}</h2>
-                    <span class="badge">Espace opérationnel</span>
+                    <span class="badge">{{ __('dashboard.operational_badge') }}</span>
                 </div>
                 <div class="user-panel-body">
                     <p class="muted" style="margin:0 0 15px">{{ __('dashboard.work_intro') }}</p>
                     <div class="user-quick-grid">
                         <a class="user-quick-link" href="{{ route('backoffice.orders.cooperative.index') }}">
                             <span class="user-quick-icon" aria-hidden="true">▤</span>
-                            <span><span class="user-quick-title">{{ __('dashboard.prepare_orders') }}</span><span class="user-quick-note">Consulter les commandes à traiter</span></span>
+                            <span><span class="user-quick-title">{{ __('dashboard.prepare_orders') }}</span><span class="user-quick-note">{{ __('dashboard.view_orders_to_process') }}</span></span>
                         </a>
                         <a class="user-quick-link" href="{{ route('backoffice.inventory.index') }}">
                             <span class="user-quick-icon" aria-hidden="true">▣</span>
-                            <span><span class="user-quick-title">{{ __('dashboard.view_stock') }}</span><span class="user-quick-note">Accéder à l'espace inventaire</span></span>
+                            <span><span class="user-quick-title">{{ __('dashboard.view_stock') }}</span><span class="user-quick-note">{{ __('dashboard.open_inventory_workspace') }}</span></span>
                         </a>
                         <a class="user-quick-link" href="{{ route('inventory.security-reports.index') }}">
                             <span class="user-quick-icon" aria-hidden="true">⌕</span>
-                            <span><span class="user-quick-title">{{ __('dashboard.stock_security_reports') }}</span><span class="user-quick-note">Consulter les rapports disponibles</span></span>
+                            <span><span class="user-quick-title">{{ __('dashboard.stock_security_reports') }}</span><span class="user-quick-note">{{ __('dashboard.view_available_reports') }}</span></span>
                         </a>
                         <a class="user-quick-link" href="{{ route('notifications.index') }}">
                             <span class="user-quick-icon" aria-hidden="true">♧</span>
-                            <span><span class="user-quick-title">{{ __('dashboard.my_notifications') }}</span><span class="user-quick-note">Voir les alertes de votre compte</span></span>
+                            <span><span class="user-quick-title">{{ __('dashboard.my_notifications') }}</span><span class="user-quick-note">{{ __('dashboard.view_account_alerts') }}</span></span>
                         </a>
                     </div>
                 </div>
@@ -86,19 +86,19 @@
         <aside>
             <section class="user-panel" aria-labelledby="user-account-title">
                 <div class="user-panel-heading">
-                    <h2 id="user-account-title">Informations du compte</h2>
+                    <h2 id="user-account-title">{{ __('dashboard.account_information') }}</h2>
                 </div>
                 <div class="user-panel-body">
-                    <div class="user-info-row"><span>Nom</span><strong>{{ $user->display_name ?: trim($user->first_name.' '.$user->last_name) }}</strong></div>
-                    <div class="user-info-row"><span>E-mail</span><strong>{{ $user->email }}</strong></div>
-                    <div class="user-info-row"><span>Coopérative</span><strong>{{ $user->cooperative?->name ?? __('dashboard.no_cooperative') }}</strong></div>
-                    <div class="user-info-row"><span>Statut</span><strong><span class="badge">{{ $user->status->value }}</span></strong></div>
+                    <div class="user-info-row"><span>{{ __('dashboard.name') }}</span><strong>{{ $user->display_name ?: trim($user->first_name.' '.$user->last_name) }}</strong></div>
+                    <div class="user-info-row"><span>{{ __('dashboard.email') }}</span><strong>{{ $user->email }}</strong></div>
+                    <div class="user-info-row"><span>{{ __('dashboard.cooperative') }}</span><strong>{{ $user->cooperative?->name ?? __('dashboard.no_cooperative') }}</strong></div>
+                    <div class="user-info-row"><span>{{ __('dashboard.status') }}</span><strong><span class="badge">{{ __('dashboard.status_'.$user->status->value) }}</span></strong></div>
                 </div>
             </section>
 
             <section class="user-panel" aria-labelledby="user-shortcuts-title">
                 <div class="user-panel-heading">
-                    <h2 id="user-shortcuts-title">Accès rapides</h2>
+                    <h2 id="user-shortcuts-title">{{ __('dashboard.quick_access') }}</h2>
                 </div>
                 <div class="user-panel-body" style="display:grid;gap:10px">
                     <a href="{{ route('backoffice.orders.cooperative.index') }}">→ {{ __('navigation.preparation_orders') }}</a>
