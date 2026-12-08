@@ -47,4 +47,12 @@ return [
     'mission_assigned_message' => 'The mission for sub-order :reference has been assigned to you.',
     'device_revoked_title' => 'Trusted device revoked',
     'device_revoked_message' => 'This device’s web sessions were revoked. Your other devices and API tokens were not changed.',
+    'inventory_security_report_created_title' => 'New security report',
+    'inventory_security_report_escalated_title' => 'Security report escalated',
+    'inventory_security_report_closed_title' => 'Security report closed',
+    'inventory_security_report_reopened_title' => 'Security report reopened',
+    'inventory_security_report_updated_title' => 'Security report updated',
+    'inventory_security_report_message' => 'A security report concerning your cooperative has been updated.',
+    'inventory_stock_alert_title' => 'Stock alert',
+    'inventory_stock_alert_message' => 'A product in your cooperative has reached its configured stock threshold. Open the Inventory module.',
 ]; 
