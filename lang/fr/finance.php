@@ -78,4 +78,4 @@ return [
     'pdf_delivery_address' => 'Adresse de livraison',
     'pdf_reference' => 'Référence',
     'pdf_footer' => 'Document généré automatiquement par MAHLINE. Les montants et désignations reproduisent l’instantané enregistré lors de l’émission.',
-]; 
+];
