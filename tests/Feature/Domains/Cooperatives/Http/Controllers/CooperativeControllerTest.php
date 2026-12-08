@@ -169,6 +169,26 @@ final class CooperativeControllerTest extends TestCase
             ->assertDontSee('Coopérative source');
     }
 
+    public function test_super_admin_cooperative_detail_localizes_labels_without_changing_status_css_slug(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create([
+            'name' => 'Coopérative source',
+            'translations' => ['en' => ['name' => 'Cooperative English']],
+        ]);
+        $actor = $this->actor('super_admin', ['cooperatives.view']);
+        $actor->forceFill(['locale' => 'en'])->save();
+        $actor->cooperatives()->attach($cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.cooperatives.show', $cooperative))
+            ->assertOk()
+            ->assertSee('<h1>Cooperative English</h1>', false)
+            ->assertSee('Active')
+            ->assertSee('cooperative-status-active')
+            ->assertDontSee('cooperative-status-Active')
+            ->assertDontSee('Coopérative source');
+    }
+
     public function test_super_admin_can_create_and_is_automatically_assigned(): void
     {
         $actor = $this->actor('super_admin', ['cooperatives.view', 'cooperatives.create']);
