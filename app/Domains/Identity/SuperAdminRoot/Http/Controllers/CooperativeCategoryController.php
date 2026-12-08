@@ -87,7 +87,7 @@ final class CooperativeCategoryController
             ->route('root.backoffice.cooperatives.categories.index', [
                 'cooperative' => $cooperativeModel->getKey(),
             ])
-            ->with('success', 'La catégorie a été créée.');
+            ->with('success', __('catalogue.category_created'));
     }
 
     public function edit(
@@ -152,7 +152,7 @@ final class CooperativeCategoryController
             ->route('root.backoffice.cooperatives.categories.index', [
                 'cooperative' => $cooperativeModel->getKey(),
             ])
-            ->with('success', 'La catégorie a été mise à jour.');
+            ->with('success', __('catalogue.category_updated'));
     }
 
     public function destroy(
@@ -177,7 +177,7 @@ final class CooperativeCategoryController
             ->route('root.backoffice.cooperatives.categories.index', [
                 'cooperative' => $cooperativeModel->getKey(),
             ])
-            ->with('success', 'La catégorie a été supprimée.');
+            ->with('success', __('catalogue.category_deleted'));
     }
 
     private function authorizeRoot(Request $request): void
