@@ -367,6 +367,26 @@ Commits : `e873e7b5bff981af43b71e51f3e8850b7a47def0`, `bf10458cd7e27cf7c6d893ea2
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDashboardControllerTest.php`.
 
+### 4.31 Layouts partagés `user` et back-office — libellés de navigation
+
+Deux layouts partagés avaient encore des libellés français en dur :
+- `layouts/user.blade.php` : titre par défaut, espace de travail, catégories de navigation, rôle affiché dans le compte et libellés accessibles ;
+- `layouts/admin.blade.php` : rôle affiché, menu compte, profil/mot de passe, recherche, raccourci utilisateurs coopératif et quelques liens de navigation.
+
+Corrections : dictionnaires `lang/*/user.php` FR/EN/AR, puis remplacement des libellés du layout membre ; ajout des clés de navigation FR/EN/AR et remplacement des libellés statiques du layout back-office. Le Root a son dictionnaire et sa navigation localisée séparément (section 4.30).
+
+Tests : locale anglaise sur le layout membre, puis locale anglaise sur le layout partagé back-office.
+
+Commits :
+- `f73c29fc1704dff9823052f492d5449a4cf73212`, `2ae5a18ab60524ef8e42f3cacc308553785db819`, `f7e74bfe5c07755d30dc0ba0f7b2c8831812a7f4` — dictionnaires membre.
+- `c2ccc3c0a6da0dacddaa006372afdbbbfeb3e9bb` — layout membre.
+- `8c4042ec7a8fc19c1e5e036ac96f7f478e8fadc3` — test membre.
+- `8789fe14bc5a9e015a39f448eeaa022a86430611`, `87b75791c4166b0af0f00670259c54507d72366d`, `10c76ee89d339d2c80cd9e6794384563e943684e` — clés navigation FR/EN/AR.
+- `265e8659ed14035c2acd0b02b7e003be6ddd4d32` — layout back-office.
+- `ecfcfd0d963e294c5155421323a7384e857fd7c6` — test back-office.
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDashboardControllerTest.php`.
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
