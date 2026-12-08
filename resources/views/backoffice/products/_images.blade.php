@@ -5,7 +5,7 @@
 <section class="card" aria-labelledby="product-images-heading">
     <div class="page-header">
         <div>
-            <h2 id="product-images-heading">Images du produit</h2>
+            <h2 id="product-images-heading">{{ __('catalogue.product_images') }}</h2>
             <p class="muted">{{ $productImages->count() }} / 10 image(s) active(s). JPG, PNG ou WebP — 5 Mo maximum par image.</p>
         </div>
     </div>
@@ -16,29 +16,29 @@
                 <article style="border:1px solid #d8dee8;border-radius:10px;padding:10px">
                     <img
                         src="{{ route('media.variant', ['media' => $image, 'variant' => 'medium']) }}"
-                        alt="Image {{ $loop->iteration }} de {{ $product->name }}"
+                        alt="{{ __('catalogue.product_image_alt', ['number' => $loop->iteration, 'name' => $product->name]) }}"
                         loading="lazy"
                         style="width:100%;height:130px;object-fit:contain;background:#f4f6f8;border-radius:6px"
                     >
                     <p style="font-size:12px;margin:8px 0">
                         {{ $image->original_name }}
                         @if($image->is_primary)
-                            <span class="badge">Image principale</span>
+                            <span class="badge">{{ __('catalogue.product_image_main') }}</span>
                         @endif
                     </p>
                     @can('update', $product)
                         <div class="actions">
                             @unless($image->is_primary)
-                                <button class="button button-secondary button-small" type="button" data-media-primary="{{ $image->getKey() }}">Définir principale</button>
+                                <button class="button button-secondary button-small" type="button" data-media-primary="{{ $image->getKey() }}">{{ __('catalogue.product_image_set_primary') }}</button>
                             @endunless
-                            <button class="button button-danger button-small" type="button" data-media-delete="{{ $image->getKey() }}">Supprimer</button>
+                            <button class="button button-danger button-small" type="button" data-media-delete="{{ $image->getKey() }}">{{ __('catalogue.product_image_delete') }}</button>
                         </div>
                     @endcan
                 </article>
             @endforeach
         </div>
     @else
-        <p class="muted">Aucune image n'est encore associée à ce produit.</p>
+        <p class="muted">{{ __('catalogue.product_image_none') }}</p>
     @endif
 
     @can('update', $product)
@@ -49,15 +49,15 @@
                 <input type="hidden" name="owner_id" value="{{ $product->getKey() }}">
                 <input type="hidden" name="category" value="product_image">
                 <div class="field">
-                    <label for="product-images-files">Ajouter des images</label>
+                    <label for="product-images-files">{{ __('catalogue.product_image_add') }}</label>
                     <input id="product-images-files" type="file" name="files[]" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple required>
-                    <small class="muted">Maximum 10 images actives au total. Les images sont vérifiées côté serveur.</small>
+                    <small class="muted">{{ __('catalogue.product_image_limits') }}</small>
                 </div>
-                <button class="button" type="submit">Téléverser les images</button>
+                <button class="button" type="submit">{{ __('catalogue.product_image_upload') }}</button>
                 <p data-product-image-feedback class="muted" role="status" aria-live="polite"></p>
             </form>
         @else
-            <p class="muted">La galerie a atteint sa limite de 10 images actives.</p>
+            <p class="muted">{{ __('catalogue.product_image_limit_reached') }}</p>
         @endif
     @endcan
 </section>
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
-            throw new Error(payload.message || Object.values(payload.errors || {}).flat().join(' ') || 'Une erreur est survenue.');
+            throw new Error(payload.message || Object.values(payload.errors || {}).flat().join(' ') || @json(__('catalogue.product_image_error')));
         }
     };
 
@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const submit = upload.querySelector('button[type="submit"]');
         submit.disabled = true;
-        reportError('Téléversement en cours…');
+        reportError(@json(__('catalogue.product_image_uploading')));
         try {
             for (const file of files) {
                 const data = new FormData();
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 const payload = await response.json().catch(() => ({}));
                 if (!response.ok) {
-                    throw new Error(payload.message || Object.values(payload.errors || {}).flat().join(' ') || 'Échec du téléversement.');
+                    throw new Error(payload.message || Object.values(payload.errors || {}).flat().join(' ') || @json(__('catalogue.product_image_upload_failed')));
                 }
             }
             window.location.reload();
@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('[data-media-delete]').forEach((button) => {
         button.addEventListener('click', async () => {
-            if (!window.confirm('Supprimer cette image du produit ?')) return;
+            if (!window.confirm(@json(__('catalogue.product_image_delete_confirm')))) return;
             button.disabled = true;
             try {
                 await request(@json(url('/media')).replace(/\/$/, '') + '/' + button.dataset.mediaDelete, 'DELETE');
