@@ -131,7 +131,6 @@ return [
     'parent_orders_note' => 'Commandes principales : chaque commande client comptée une seule fois',
     'cooperative_suborders' => 'Sous-commandes coopératives',
     'exact_suborders_note' => 'Total exact des sous-commandes créées pour les coopératives',
-    'delivered_suborders' => 'Sous-commandes livrées',
     'delivered_status' => 'Statut : livrée',
     'orders_by_coop' => 'Commandes et sous-commandes par coopérative',
     'overall_note' => 'Le total général compte les commandes clients uniques. Les lignes par coopérative indiquent combien de commandes principales la coopérative a reçues ; une commande partagée peut apparaître dans plusieurs lignes, mais elle ne compte qu\'une fois dans le total général. Les sous-commandes sont comptées individuellement.',
@@ -157,7 +156,6 @@ return [
     'parent_orders_note_detail' => 'L’état d’une commande client est résumé à partir de ses sous-commandes : entièrement livrée, partiellement livrée, clôturée sans livraison ou en cours. Le détail par coopérative reste indépendant.',
     'no_customer_orders' => 'Aucune commande client avec sous-commande.',
     'parent_order' => 'Commande client',
-    'customer' => 'Client',
     'actual_order_status' => 'Statut réel de la commande',
     'suborders_count' => 'Nombre de sous-commandes',
     'status_distribution' => 'Répartition des statuts',
@@ -208,4 +206,5 @@ return [
     'variant' => 'Variante',
     'orders_dashboard_nav' => 'Tableau de bord Root',
     'assignment_intro' => 'Gestion des coopératives accessibles à',
+    'delivered_suborders_title' => 'Sous-commandes livrées',
 ];
