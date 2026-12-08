@@ -113,4 +113,6 @@ return [
     'pdf_customer_signature' => 'Customer signature:',
     'pdf_carrier_signature' => 'Carrier signature:',
     'pdf_footer_note' => 'Operational delivery note. This document is not an invoice and does not replace any MAHLINE financial document.',
+    'pdf_logistics' => 'LOGISTICS',
+    'pdf_customer' => 'Customer',
 ];
