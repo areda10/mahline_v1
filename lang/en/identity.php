@@ -153,4 +153,10 @@ return [
     'session_error' => 'The session could not be extended. Please try again.',
     'session_logout' => 'Sign out',
     'session_continue' => 'Continue my session',
+    'login_title' => 'Sign in',
+    'login_meta' => 'Sign in to your MAHLINE professional workspace.',
+    'login_customer_prompt' => 'Are you a customer?',
+    'login_customer_register' => 'Create a customer account',
+    'login_language' => 'Language',
+    'login_home_aria' => 'MAHLINE home',
 ];
