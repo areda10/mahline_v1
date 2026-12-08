@@ -86,4 +86,5 @@ return [
     'carrier_telephone' => 'Téléphone',
     'carrier_temporary_password' => 'Mot de passe temporaire',
     'carrier_create_submit' => 'Créer la société et le compte transporteur',
+    'carrier_professional_login' => 'la page de connexion professionnelle',
 ]; 
