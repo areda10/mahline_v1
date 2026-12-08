@@ -499,3 +499,49 @@ Correction : ajout des clés FR/EN/AR au dictionnaire `dashboard.php` et remplac
 Commits : `b765a3bb28355e5fb8b9621bcea170f3ff9d7dbd`, `c3f48f996b975cc83386ff7fcf13ff8a71dbf10e`, `f40b1ca400c4347aba32e93a6825747d1fda2ac4` (dictionnaires), `ed9671257d66f7d499641f5bb4bfa96eba1a4e10` (vue), `d18e1e80d15b52280ac1c049b25c68e7c54be047` (test).
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDashboardControllerTest.php`.
+
+### 4.35 Audit formulaires, tableaux et filtres — contrôle transversal ciblé
+
+Contrôle statique complémentaire des écrans métier Root, Super Admin, Cooperative Admin, User, Customer et Delivery, avec lecture des formulaires partagés et des vues Finance/Inventory.
+
+Constats vérifiés :
+- Les formulaires produit principal et variantes affichent des erreurs @error sur les champs structurants (type, nom, prix, unité, valeur de référence, variantes, catégories, catalogues et activation). Les règles métier de quantité/unité doivent rester cohérentes avec les contraintes du domaine ; le rendu responsive est principalement hérité du CSS partagé.
+- Les formulaires Catégories Root et back-office affichent les erreurs de validation mais la localisation des vues Root est absente et celle du back-office reste partielle.
+- Le formulaire Coopérative back-office utilise des tableaux d'édition et possède un traitement mobile dédié sous 640 px ; il faut conserver la vérification visuelle des cellules et actions sur 320/375 px.
+- La page Customer Profile contient plusieurs formulaires imbriqués dans les cartes d'adresses et des formulaires d'actions distincts. La structure et le focus clavier doivent être vérifiés en navigateur, notamment les boutons de suppression et changement d'e-mail.
+- Le détail d'une mission transporteur comporte plusieurs formulaires d'action et une table d'articles ; le contrôle mobile ne peut pas être certifié sur la seule présence de table-wrap.
+- Les reçus Finance disposent d'une transformation de tableau en cartes sur mobile ; la page Factures avait déjà cette transformation, mais plusieurs data-label étaient codés en français.
+
+Corrections de cette passe :
+- orders/cooperative/index.blade.php : correction du fallback response_deadline_at qui affichait une expression Blade littérale lorsque la date était absente.
+- tests/Feature/Domains/Orders/CooperativeOrderControllerTest.php : ajout d'un test de non-régression pour la date limite absente.
+- finance/invoices/index.blade.php : remplacement des libellés de colonnes et des cartes mobiles codés en français par les clés finance.* existantes (FR/EN/AR).
+- inventory/reports/pdf.blade.php : correction de trois fallbacks de nom de produit qui contenaient une expression de traduction littérale.
+
+Commits :
+- 50af4c0d7a5e80bb3d85d104bcdbb52fe71a56e8 — fallback de date des commandes.
+- b03d1c1e65f6d20c947fa1e8b4bc494014fa01d6 — dialogue d'expiration de session adapté aux petits écrans.
+- 2a18dc28e4a0186237179115b8f8f42b93c788dd — test de régression du fallback de date.
+- 56dd35e6c8c2a8ec87f697fea133f81a983d8d63 — libellés des tableaux/cartes de factures localisés.
+- 2cd08102e92829c857e2c8447787d01dd3c6bde4 — fallbacks du PDF inventaire corrigés.
+
+### 4.36 Responsive — état réel et écarts restant à fermer
+
+Le partial layouts/partials/responsive-ui.blade.php définit déjà des garde-fous globaux : largeur minimale de viewport 320 px, grilles de formulaires en une colonne sous 680 px, boutons tactiles de 44 px, conteneurs de tableaux défilants, focus visible, réduction des animations et espacements fluides. Il contient toutefois plusieurs couches CSS successives qui redéfinissent certaines règles de tableaux, largeurs minimales et boutons. Une consolidation est recommandée pour réduire les conflits de cascade.
+
+Les traitements mobiles ne sont pas uniformes :
+- Factures et reçus transforment explicitement leurs lignes en cartes ;
+- commandes coopératives transforment la liste en cartes avec data-label ;
+- plusieurs listes Root et back-office reposent encore sur le défilement horizontal générique ;
+- certains tableaux de gestion comportent de nombreuses actions par ligne, ce qui rend leur usage tactile dense ;
+- les vues PDF ne sont pas des interfaces responsive : leur contrôle porte sur la mise en page imprimée, les coupures et la lisibilité.
+
+Écart Root confirmé : super-admin-root/users/index.blade.php possède huit colonnes, des actions multiples par utilisateur et des confirmations inline ; il ne dispose pas d'une présentation mobile en cartes. Les filtres ne sont pas regroupés dans une grille explicitement dédiée et les textes/confirmations restent codés en français. La table est défilable via le wrapper, mais le confort d'utilisation mobile n'est pas validé.
+
+Écarts PDF confirmés :
+- inventory/reports/pdf.blade.php : libellés techniques encore présents (types, statuts, sessions, seuils) et plusieurs dates ne sont pas formatées avec la locale du document ; les trois fallbacks Blade littéraux sont corrigés, mais la localisation métier du PDF reste à faire.
+- delivery/missions/pdf.blade.php : libellés fixes en français (mission, livraison effectuée, référence, contenance/valeur) et formatage date à harmoniser avec la locale.
+- backoffice/catalogs/pdf.blade.php : date de génération et textes d'en-tête encore en français fixe.
+- finance/invoices/pdf.blade.php : base de localisation FR/EN/AR et direction RTL déjà présente ; contrôle visuel des tableaux longs, totaux, logo et pagination encore nécessaire.
+
+Statut : audit statique transversal avancé, mais pas terminé ni certifié responsive. Il reste à parcourir les formulaires et listes non couverts, localiser les vues Root/Catalogs/Categories/Cooperatives et les PDF cités, ajouter les tests de rendu/validation/états vides, puis faire une recette navigateur réelle à 320, 360, 375, 390, 430, 768, 1024 et 1440 px pour chaque rôle et chaque langue.
