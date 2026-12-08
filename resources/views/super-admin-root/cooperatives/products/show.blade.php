@@ -26,14 +26,14 @@
 
     <h2>{{ __('catalogue.prod_categories') }}</h2>
     @forelse($product->categories as $category)
-        <span class="badge">{{ $category->name }}</span>
+        <span class="badge">{{ $category->localized_name }}</span>
     @empty
         <p class="muted">{{ __('catalogue.cat_none') }}</p>
     @endforelse
 
     <h2>{{ __('catalogue.prod_catalogues') }}</h2>
     @forelse($product->catalogs as $catalog)
-        <p><a href="{{ route('root.backoffice.cooperatives.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">{{ $catalog->name }}</a></p>
+        <p><a href="{{ route('root.backoffice.cooperatives.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">{{ $catalog->localized_name }}</a></p>
     @empty
         <p class="muted">{{ __('catalogue.catalog_none') }}</p>
     @endforelse
