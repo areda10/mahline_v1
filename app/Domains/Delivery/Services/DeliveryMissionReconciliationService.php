@@ -51,6 +51,12 @@ final class DeliveryMissionReconciliationService
                     continue;
                 }
 
+                // A ready-for-shipment source record does not revive a mission
+                // that has already moved to another operational state.
+                if ($mission->status !== 'awaiting_pickup') {
+                    continue;
+                }
+
                 if ($mission->carrier_id === null) {
                     $mission->forceFill([
                         'carrier_id' => (string) $carrier->getKey(),
