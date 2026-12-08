@@ -228,4 +228,8 @@ return [
     'prod_parent_reactivate_note' => 'Réactivez le produit parent pour ajouter de nouvelles variantes.',
     'prod_unit_unavailable' => 'Unité indisponible',
     'prod_type_label' => 'Type',
-];
+    'pdf_generated_on' => 'Catalogue généré le :date',
+    'pdf_variants' => 'Variantes :',
+    'pdf_empty' => 'Aucun produit actif dans ce catalogue.',
+    'pdf_footer' => 'MAHLINE — Catalogue produits',
+]; 
