@@ -147,7 +147,7 @@
             <option value="{{ $category->getKey() }}" @selected(in_array((string) $category->getKey(), $selectedCategories, true))>{{ $category->isGlobal() ? __('catalogue.cat_global').' — ' : __('catalogue.cat_local').' — ' }}{{ $category->localized_name }}</option>
         @endforeach
     </select>
-    <small class="muted">{{ __('catalogue.prod_select_multiple') }}</small>
+    <small class="muted">{{ __('catalogue.prod_select_multiple') }} — {{ __('catalogue.prod_categories_required') }}</small>
     @error('category_ids') <div class="error">{{ $message }}</div> @enderror
     @error('category_ids.*') <div class="error">{{ $message }}</div> @enderror
 </div>
