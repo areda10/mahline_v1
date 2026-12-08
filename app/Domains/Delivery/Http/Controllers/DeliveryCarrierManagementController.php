@@ -57,7 +57,7 @@ final class DeliveryCarrierManagementController
                 'is_active' => true,
             ]);
 
-            $unassignedMissions = DeliveryMission::query()->whereNull('carrier_id')->lockForUpdate()->get();
+            $unassignedMissions = DeliveryMission::query()->whereNull('carrier_id')->where('status', 'awaiting_pickup')->lockForUpdate()->get();
             foreach ($unassignedMissions as $mission) {
                 $mission->forceFill(['carrier_id' => (string) $carrier->getKey()])->save();
                 $notifier->notify($mission);
