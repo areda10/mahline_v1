@@ -35,7 +35,7 @@
 <section class="card" aria-label="{{ __('finance.invoice_summary') }}">
     <div class="invoice-summary-grid">
         <div class="invoice-summary-item">
-            <span>Client</span>
+            <span>{{ __('finance.pdf_customer') }}</span>
             <strong>{{ $invoice->snapshot['customer_name'] ?? '—' }}</strong>
             <small>{{ $invoice->snapshot['customer_email'] ?? '' }}</small>
         </div>
@@ -79,7 +79,7 @@
                                 <span class="invoice-line-variant">{{ $line->snapshot['product']['variant_label'] }}</span>
                             @endif
                             @if(!empty($line->snapshot['product']['reference_value']))
-                                <span class="invoice-line-variant">Référence : {{ mahline_quantity($line->snapshot['product']['reference_value'], $line->unit) }} {{ $line->unit }}</span>
+                                <span class="invoice-line-variant">{{ __('finance.pdf_reference') }} : {{ mahline_quantity($line->snapshot['product']['reference_value'], $line->unit) }} {{ $line->unit }}</span>
                             @endif
                         </td>
                         <td>{{ mahline_quantity($line->quantity, 'u') }} {{ __('finance.pieces') }}</td>
