@@ -108,6 +108,37 @@ Le test doit encore être exécuté dans Laragon.
 
 `resources/views/backoffice/dashboard.blade.php` est recensée comme template legacy : le contrôleur BackOfficeDashboard actuel rend les vues `super-admin.dashboard` ou `cooperative-admin.dashboard`. Ne pas supprimer le template avant recherche exhaustive des références.
 
+### 4.7 Espace client — parcours et cloisonnement
+
+Les routes de l'espace client sont protégées par `auth`, session active, rôle `customer` et `EnsureCustomerAccount`. Le parcours comprend boutique localisée, fiche produit, panier, checkout direct/panier, commandes, annulation éligible, factures/reçus, profil, photo, adresses, changement d'e-mail, appareils et mot de passe. Le checkout récupère un aperçu serveur, exige une adresse client, confirme avec une clé d'idempotence et réaffiche les exclusions de coopératives ; la page ne fait pas confiance au total affiché côté navigateur. Le profil adresse passe par les services de cycle de vie d'adresses qui reçoivent l'identité du client comme propriétaire et acteur.
+
+À contrôler en recette : JS désactivé/échec réseau, erreurs JSON non standard, double clic de confirmation, panier devenu indisponible, changement d'adresse pendant checkout, adresse supprimée entre aperçu et confirmation, affichage RTL et format des valeurs de référence décimales `g/ml`. Le parcours client ne doit jamais apparaître dans les menus back-office.
+
+### 4.8 Espace transporteur — périmètre des missions et COD
+
+Le contrôleur de missions recherche systématiquement le transporteur actif associé à l'utilisateur, puis filtre les listes, compteurs, détails, PDF et mutations par son `carrier_id`. Le PDF n'est accessible qu'au transporteur propriétaire d'une mission livrée. Les actions sont séquencées : `awaiting_pickup` vers `picking`, puis `delivered`. Le montant encaissé doit correspondre exactement au COD attendu ; une nouvelle requête de livraison sur une mission déjà livrée est acceptée uniquement pour rejouer l'émission idempotente du reçu au même montant.
+
+Le bouton « Relancer le reçu » n'est donc pas une seconde livraison : il réutilise volontairement le service idempotent de collecte COD. La page de détail doit garder le montant en lecture seule et afficher clairement l'état livré. Recette restante : panne du listener Finance après commit, rejeu, montant altéré, mission d'un autre transporteur, transporteur désactivé et PDF privé.
+
+Limite produit constatée : l'espace transporteur n'a pas de page profil autonome ni d'accès visible à la gestion de sessions/appareils ; seules missions, langue, notifications et mot de passe sont présents dans le layout. À arbitrer selon le périmètre V1 attendu.
+
+### 4.9 Espace membre `user` — préparation et inventaire
+
+Le dashboard membre est séparé du back-office administrateur. Le layout donne accès à la préparation des commandes, aux produits en lecture, au stock, aux signalements de sécurité, au profil personnel, au mot de passe, aux sessions/appareils et aux notifications. Le contrôleur du dashboard vérifie explicitement le rôle `user`.
+
+Les services Inventory relisent l'identité et les permissions côté serveur : le stock est limité à la coopérative du membre ; les signalements visibles par le membre sont limités à ceux qu'il a lui-même créés dans cette coopérative ; les actions de fermeture/réouverture exigent les permissions manager. Les actions de gestion de stock, quarantaines et seuils sont exposées selon les permissions injectées dans la vue et revalidées par les services. La visibilité des boutons ne constitue pas l'unique protection.
+
+Recette restante : vérifier le cas d'un membre sans permission `inventory.security_reports.view_own`, un membre avec signalement, un membre essayant d'ouvrir le signalement d'un autre et les accès par URL directe.
+
+### 4.10 Espace administrateur — navigation et permissions
+
+Le layout administrateur distingue `super_admin`, `cooperative_admin` et `user`. Les liens catalogue sont conditionnés par les Policies ; la facturation par `finance.invoices.view` ; l'annuaire coopératif par `UserPolicy::viewAny`. Les routes de gestion sont séparées des routes de consultation produits du personnel. Les routes commandes distinguent la décision cooperative_admin, la décision déléguée super_admin et la préparation réservée aux rôles concernés.
+
+Points de recette importants :
+- super_admin : tous les écrans doivent rester dans les coopératives affectées, y compris les fiches, exports, produits, inventaire, factures, signalements et détails de commandes ;
+- cooperative_admin : une seule coopérative ; l'annuaire est limité aux comptes `user` de cette coopérative ; aucun bouton de création/invitation, changement de rôle ou d'affectation ;
+- user : aucune route de confirmation/refus, de gestion d'utilisateur ou de gestion de coopérative ne doit être accessible même en URL directe.
+
 ## 5. État des contrôles
 
 | Lot | État au 8 décembre | Reste à faire |
@@ -116,12 +147,12 @@ Le test doit encore être exécuté dans Laragon.
 | Routes et groupes de rôles | Première passe faite sur `routes/web.php` | Contrôler les noms, méthodes, paramètres et middlewares de chaque action |
 | Dashboards et layouts | Première passe partielle | Examiner chaque raccourci et chaque état responsive |
 | Gestion utilisateurs | Code Policy/Controller/menu relu | Exécuter les tests et vérifier les parcours navigateur des trois rôles |
-| Storefront / Customer | Cartographie connue | Revue individuelle de chaque page et du parcours complet |
+| Storefront / Customer | Première passe des routes, pages checkout/profil/commandes et contrôleurs | Recette navigateur, scénarios réseau et tests de parcours complets |
 | Catalog / Products / Categories | Cartographie connue | Revue de chaque index/show/create/edit, formulaires, variantes et publication |
-| Orders / Delivery | Cartographie connue et quelques pages relues | Revue de chaque état/action et scénarios croisés |
-| Inventory | Cartographie connue | Revue de chaque workspace, comptage, quarantaine, seuil, rapport et permission |
+| Orders / Delivery | Contrôleurs et vues missions/commandes relus en première passe | Recette de chaque transition, rejouabilité COD et cloisonnement multi-comptes |
+| Inventory | Workspace, stock et signalements relus ; scope de services examiné | Recette par matrice de permissions, états de comptage/quarantaine et appels JSON |
 | Finance | Cartographie connue | Revue de chaque liste/détail/PDF et scope par rôle |
-| Identity / Security | Cartographie connue | Revue des formulaires, sessions, appareils, jetons, verrouillages et erreurs |
+| Identity / Security | Routes de profil, sessions, appareils, jetons et verrouillages cartographiées | Revue détaillée de chaque formulaire, erreurs, confirmations et accès directs |
 | Notifications | Routes et layouts partiellement relus | Vérifier routage, contenu, lien cible, lecture, pagination et langues |
 | FR/AR/EN et RTL | Non certifié | Recette écran par écran |
 | Responsive / accessibilité | Non certifié | Recette 320/375/430/768/1024/1440 px, clavier et lecteur d'écran |
