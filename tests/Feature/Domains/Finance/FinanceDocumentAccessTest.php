@@ -160,7 +160,7 @@ final class FinanceDocumentAccessTest extends TestCase
         $customer = $this->userWithRole('customer');
         $otherCustomer = $this->userWithRole('customer');
         $ownReceipt = $this->receiptFor($customer);
-        $this->receiptFor($otherCustomer);
+        $this->receiptFor($otherCustomer, 'REC-OTHER');
 
         $this->actingAs($customer)
             ->get(route('customer.finance.receipts.index'))
