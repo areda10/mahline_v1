@@ -267,4 +267,5 @@ return [
     'cat_no_parent' => 'None (root)',
     'cat_display_order' => 'Display order',
     'cat_save_submit' => 'Save',
+    'prod_price_mad' => 'Price (MAD)',
 ]; 
