@@ -7,7 +7,7 @@
     <div>
         <h1>{{ __('root.assignment_title') }}</h1>
         <p class="muted">
-            {{ __('root.assignment_title') }} —
+            {{ __('root.assignment_intro') }}
             <strong>{{ $superAdmin->display_name }}</strong>
             ({{ $superAdmin->email }})
         </p>
