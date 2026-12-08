@@ -39,8 +39,20 @@ final class RootOrderStatusOverrideService
         }
 
         return DB::transaction(function () use ($order, $root, $reason): Order {
-            $locked = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
-            $suborders = $locked->cooperativeOrders()->lockForUpdate()->get();
+            // All order lifecycle workflows acquire locks in the same order:
+            // cooperative suborders (stable ID order), then the parent order.
+            // This avoids the parent→child inversion that could deadlock against
+            // customer/cooperative actions, which lock a suborder before its parent.
+            $suborders = CooperativeOrder::query()
+                ->where('order_id', $order->getKey())
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            $locked = Order::query()
+                ->whereKey($order->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
             if ($suborders->isEmpty()) {
                 throw ValidationException::withMessages(['status' => ['Une commande sans sous-commande ne peut pas être annulée par ce workflow.']]);
