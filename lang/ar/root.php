@@ -106,4 +106,20 @@ return [
     'role_user' => 'عضو',
     'role_customer' => 'عميل',
     'role_delivery_carrier' => 'شركة التوصيل',
-]; 
+    'cod_receipts_title' => 'متحصلات الدفع عند التسليم',
+    'cod_receipts_intro' => 'عرض عام للقراءة فقط للإيصالات الصادرة عن الإدارة المالية.',
+    'invoices_link' => 'الفواتير',
+    'cod_receipt_search' => 'بحث (العميل / معرّف الإيصال)',
+    'from' => 'من',
+    'to' => 'إلى',
+    'filter' => 'تصفية',
+    'reset' => 'إعادة تعيين',
+    'receipt' => 'الإيصال',
+    'customer' => 'العميل',
+    'amount_collected' => 'المبلغ المحصل',
+    'allocations' => 'التوزيعات',
+    'details' => 'التفاصيل',
+    'issued_on' => 'تاريخ الإصدار',
+    'no_cod_receipts' => 'لا توجد مبالغ محصلة مسجلة.',
+    'customer_fallback' => 'عميل'
+];
