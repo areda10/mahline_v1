@@ -260,3 +260,22 @@ Les cinq fichiers Feature Delivery présents dans l'arbre sont : `DeliveryCarrie
 
 Aucun défaut bloquant supplémentaire n'est confirmé par cette lecture statique des contrats. Les principaux travaux restants sont la reprise COD durable (outbox), la sortie des écritures du GET de réconciliation, l'activation transporteur sans mot de passe temporaire remis hors bande, et les workflows de retour/preuve/litige. Les tests d'intégration MySQL, les files et la recette navigateur réelle restent à exécuter.
 
+
+
+## Vérification opérationnelle complémentaire — 8 décembre 2026
+
+### Affectation initiale et réconciliation
+
+L'audit a identifié deux chemins d'affectation des missions sans transporteur : la configuration initiale du transporteur global et le service de réconciliation. Les deux chemins doivent rester strictement limités aux missions `awaiting_pickup`.
+
+- `DeliveryCarrierManagementController::store` filtre désormais les missions orphelines sur `status = awaiting_pickup` avant affectation initiale. Les missions `cancelled`, `picking` et `delivered` ne sont pas réaffectées.
+- `DeliveryMissionReconciliationService::synchronize` n'affecte et ne notifie plus une mission existante qui a quitté `awaiting_pickup`, même si le lecteur Orders la retourne encore comme prête à l'expédition.
+- Tests ajoutés : `DeliveryCarrierManagementTest` couvre l'affectation initiale ; `DeliveryMissionReconciliationTest` couvre l'absence de réactivation d'une mission annulée.
+
+### Stabilisation du test de concurrence Inventory
+
+Le test MySQL `InventoryStockConcurrencyTest` supprimait manuellement la coopérative créée par la factory, mais la factory crée aussi une adresse liée à cette coopérative avec une contrainte `RESTRICT`. Le nettoyage supprime maintenant d'abord les adresses de cette coopérative. Ce correctif concerne le teardown de test, pas le comportement métier.
+
+### Validation restante
+
+Les commits de correction sont poussés sur `feature/Marketplace`. Les tests locaux ne sont pas exécutés depuis cet environnement ; attendre les workflows GitHub pour certifier le résultat. La recette Delivery complète doit encore couvrir le navigateur, les comptes transporteur, les files de notifications et la reprise COD durable.

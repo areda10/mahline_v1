@@ -71,3 +71,8 @@ Voir docs/domains/marketplace/DELIVERY_V1_IMPLEMENTATION_AUDIT.md pour le modèl
 ## Bon de livraison transporteur — 7 décembre 2026
 
 Le transporteur peut télécharger un bon de livraison PDF pour une mission qui lui est affectée et dont le statut est `delivered`. Le document reprend les informations de la sous-commande uniquement : client/adresse, références des articles, quantités en pièces, prix unitaires et totaux, sous-total, frais de livraison, total et COD encaissé. Le PDF est distinct de la facture officielle Finance ; le rôle `delivery_carrier` ne reçoit aucun accès aux factures. L'accès est filtré par le transporteur global actif connecté et par le statut de mission terminée.
+
+
+## Vérification opérationnelle complémentaire — 8 décembre 2026
+
+L'affectation initiale et la réconciliation des missions sans transporteur sont limitées au statut `awaiting_pickup`. Les missions annulées, en cours de prise en charge ou livrées ne sont pas réaffectées ni renotifiées par le mécanisme de rattrapage. Les tests correspondants sont `DeliveryCarrierManagementTest` et `DeliveryMissionReconciliationTest`. Leur exécution CI reste à confirmer.
