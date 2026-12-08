@@ -555,3 +555,13 @@ Correction : ajout des clés root.* FR/EN/AR, remplacement des textes fixes, for
 Commits : e5513eababf639eef2d99dd62b7470a84ebaf540 (FR), 13af4874e6646a6c9bbdfa33deb1c5edf569dfb5 (EN), 9cbdf4d133d56f57c8256fde59c859b8a9cb2e4f (AR), 262c348da9b755696757f4cc6c814c64e8f6dae8 (vue).
 
 Test automatisé de rendu multi-locale et test navigateur mobile : à ajouter/exécuter ; aucune validation runtime n'est revendiquée.
+
+### 4.38 Root — liste des utilisateurs : filtres et tableau mobile
+
+La liste Root des utilisateurs présentait huit colonnes et plusieurs formulaires d'action par ligne, avec un simple défilement horizontal. Les filtres n'avaient pas de grille responsive dédiée et les actions pouvaient devenir difficiles à toucher sur téléphone.
+
+Correction : ajout d'une grille fluide pour les filtres, d'une présentation en cartes sous 680 px, de libellés de cellules pour les lecteurs d'écran et de boutons d'action pleine largeur sur petit écran. Le tableau desktop conserve ses colonnes. Le contenu de la page reste à localiser dans une passe distincte ; cette correction porte sur la structure responsive.
+
+Commits : 6c495b36d8e69c3792d88f2fe4bf45c0cdbaf2b2 (vue), 3beb4353abe0eeea20dfe18790f15cc4fe72516b (assertions de rendu).
+
+Test à exécuter : php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/UserManagementControllerTest.php.
