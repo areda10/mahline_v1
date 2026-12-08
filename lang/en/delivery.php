@@ -86,4 +86,5 @@ return [
     'carrier_telephone' => 'Telephone',
     'carrier_temporary_password' => 'Temporary password',
     'carrier_create_submit' => 'Create the company and carrier account',
-]; 
+    'carrier_professional_login' => 'the professional sign-in page',
+];
