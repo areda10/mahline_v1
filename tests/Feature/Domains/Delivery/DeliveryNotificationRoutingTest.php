@@ -61,6 +61,7 @@ final class DeliveryNotificationRoutingTest extends TestCase
         ]);
 
         $carrierUser = $this->userWithRole('delivery_carrier');
+        $carrierUser->forceFill(['locale' => 'en'])->save();
         $otherCarrierUser = $this->userWithRole('delivery_carrier');
         $carrier = DeliveryCarrier::query()->create([
             'name' => 'Transporteur test',
@@ -93,6 +94,8 @@ final class DeliveryNotificationRoutingTest extends TestCase
             DeliveryMissionAssignedNotification::class,
             static fn (DeliveryMissionAssignedNotification $notification, array $channels): bool => $channels === ['database']
                 && $notification->toDatabase($carrierUser)['delivery_mission_id'] === (string) $mission->getKey()
+                && $notification->toDatabase($carrierUser)['title'] === 'New delivery mission'
+                && $notification->toDatabase($carrierUser)['message'] === 'The mission for sub-order '.$suborder->reference.' has been assigned to you.'
                 && $notification->toDatabase($carrierUser)['cooperative_order_id'] === (string) $suborder->getKey()
                 && $notification->toDatabase($carrierUser)['url'] === route('delivery.missions.show', $mission, absolute: false),
         );
