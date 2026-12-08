@@ -17,7 +17,7 @@
     <div class="table-wrap"><table><thead><tr><th>{{ __('operations.name') }}</th><th>{{ __('operations.email') }}</th><th>{{ __('operations.telephone') }}</th><th>{{ __('operations.status') }}</th><th>{{ __('operations.actions') }}</th></tr></thead><tbody>
     @foreach($cooperatives as $cooperative)
         <tr>
-            <td><strong>{{ $cooperative->name }}</strong></td><td>{{ $cooperative->email ?? '—' }}</td><td>{{ $cooperative->phone ?? '—' }}</td><td>{{ $cooperative->status->value }}</td>
+            <td><strong>{{ $cooperative->localized_name }}</strong></td><td>{{ $cooperative->email ?? '—' }}</td><td>{{ $cooperative->phone ?? '—' }}</td><td>{{ __('dashboard.status_'.$cooperative->status->value) }}</td>
             <td class="actions"><a class="button button-secondary button-small" href="{{ route('backoffice.cooperatives.show', $cooperative) }}">{{ __('operations.view') }}</a>
             @can('update', $cooperative)<a class="button button-secondary button-small" href="{{ route('backoffice.cooperatives.edit', $cooperative) }}">{{ __('operations.edit') }}</a>@endcan</td>
         </tr>
