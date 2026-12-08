@@ -362,7 +362,7 @@ Commits :
 - `a792b7435fe83838c9e567e0518033222c0a4efb`, `b486453db5ce4f5131ad9903a6a96f2c894ef3db` — contenu coopérative localisé.
 - `0d0c32783a0c72406434033db5008a42a65120d5`, `11345ba1a8cd8a60f778a13132f759938904df49`, `0af4ac316d6192a00c4a0c8f9d24151ad60964f8` — vues Catalogue.
 - `30d2a414566a7856a1e7265af74f1951e78edc39` — test Catégories.
-- `0a96f219dc54abdde8ff454a12d2909258a099c5` — test Coopératives.
+- `0a96f219dc54abdde8ff454a12d2909258a099c5` — test liste Coopératives, `9a9f41a1bf8180a0f3c6b66acd34a09f628c2f0b` — slug CSS stable, `d62e41a677ec66ca3ca044c9e7f0dded220902b1` — test détail Coopérative.
 - `b2b2d463d19c98e6a558b6397464a77be600c065` — test Catalogue.
 
 Tests à exécuter : `php artisan test tests/Feature/Domains/Categories/Http/Controllers/CategoryControllerTest.php`, `php artisan test tests/Feature/Domains/Cooperatives/Http/Controllers/CooperativeControllerTest.php`, `php artisan test tests/Feature/Domains/Catalog/Http/Controllers/CatalogControllerTest.php`.
