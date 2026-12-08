@@ -14,7 +14,7 @@
     @if($cooperative->address)
         {{ trim(($cooperative->address->number ? $cooperative->address->number.' ' : '').$cooperative->address->street) }}
         — {{ $cooperative->address->city }}
-        — {{ $cooperative->address->country?->name ?? '—' }}
+        — {{ __('catalogue.coop_morocco') }}
         — {{ $cooperative->address->postal_code }}
         — {{ $cooperative->address->region ? __('catalogue.'.match($cooperative->address->region) {'Tanger-Tétouan-Al Hoceïma' => 'region_tanger_tetouan_al_hoceima', "L'Oriental" => 'region_oriental', 'Fès-Meknès' => 'region_fes_meknes', 'Rabat-Salé-Kénitra' => 'region_rabat_sale_kenitra', 'Béni Mellal-Khénifra' => 'region_beni_mellal_khenifra', 'Casablanca-Settat' => 'region_casablanca_settat', 'Marrakech-Safi' => 'region_marrakech_safi', 'Drâa-Tafilalet' => 'region_draa_tafilalet', 'Souss-Massa' => 'region_souss_massa', 'Guelmim-Oued Noun' => 'region_guelmim_oued_noun', 'Laâyoune-Sakia El Hamra' => 'region_laayoune_sakia_el_hamra', 'Dakhla-Oued Ed-Dahab' => 'region_dakhla_oued_ed_dahab', default => 'coop_not_provided'}) : '—' }}
     @else
