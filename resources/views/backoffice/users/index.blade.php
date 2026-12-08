@@ -17,6 +17,7 @@
     <h2 id="users-filters-heading">{{ __('user_management.search_filters') }}</h2>
 
     <form method="GET" action="{{ route('backoffice.users.index') }}">
+        <div class="users-filter-grid">
         <div class="field">
             <label for="search">{{ __('user_management.search') }}</label>
             <input
@@ -53,7 +54,8 @@
             </select>
         </div>
 
-        <div class="actions">
+        </div>
+        <div class="actions users-filter-actions">
             <button class="button" type="submit">{{ __('user_management.filter') }}</button>
             <a class="button button-secondary" href="{{ route('backoffice.users.index') }}">{{ __('user_management.reset') }}</a>
         </div>
@@ -142,3 +144,13 @@
     @endif
 </section>
 @endsection
+
+@push('styles')
+<style>
+.users-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:end}
+.users-filter-grid .field{min-width:0;margin:0}
+.users-filter-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+@media(max-width:760px){.users-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:520px){.users-filter-grid{grid-template-columns:minmax(0,1fr)}.users-filter-actions>*{flex:1 1 auto}}
+</style>
+@endpush
