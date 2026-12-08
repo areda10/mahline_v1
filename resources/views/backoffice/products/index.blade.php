@@ -57,7 +57,7 @@
                                 @elseif(($product->product_type ?? 'simple') === 'variant')
                                     <div class="muted">{{ __('operations.product_with_variants') }}</div>
                                 @endif
-                                @if($product->description)
+                                @if(filled($product->localized_description))
                                     <div class="muted">{{ $product->localized_description }}</div>
                                 @endif
                             </td>
