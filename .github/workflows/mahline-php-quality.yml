@@ -76,10 +76,9 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      - name: Format PHP files changed since Inventory baseline
-        env:
-          PINT_BASE: 72e27c4b32aefd09c2118e631f2aec0433627e84
+      - name: Format PHP files changed on this branch
         run: |
+          PINT_BASE=$(git merge-base origin/main HEAD)
           FILES=$(git diff --name-only --diff-filter=ACMRT "$PINT_BASE"...HEAD -- '*.php')
           if [ -n "$FILES" ]; then
             printf '%s\n' "$FILES" | xargs -r php vendor/bin/pint
@@ -115,9 +114,8 @@ jobs:
 
       - name: Verify changed PHP code style
         if: always()
-        env:
-          PINT_BASE: 72e27c4b32aefd09c2118e631f2aec0433627e84
         run: |
+          PINT_BASE=$(git merge-base origin/main HEAD)
           FILES=$(git diff --name-only --diff-filter=ACMRT "$PINT_BASE"...HEAD -- '*.php')
           if [ -n "$FILES" ]; then
             printf '%s\n' "$FILES" | xargs -r php vendor/bin/pint --test
