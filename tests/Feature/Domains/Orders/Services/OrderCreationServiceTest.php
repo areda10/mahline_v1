@@ -79,7 +79,7 @@ final class OrderCreationServiceTest extends TestCase
                 ],
                 [
                     'product_id' => (string) $productB->getKey(),
-                    'quantity' => '1.000',
+                    'quantity' => '1',
                 ],
             ],
         ]);
@@ -141,7 +141,7 @@ final class OrderCreationServiceTest extends TestCase
         $this->assertDatabaseHas('order_items', [
             'product_id' => $productA->getKey(),
             'unit_price' => '20.00',
-            'quantity' => '2.000',
+            'quantity' => '2',
             'line_total' => '40.00',
             'unit' => 'u',
         ]);
@@ -249,7 +249,7 @@ final class OrderCreationServiceTest extends TestCase
         }
     }
 
-    public function test_orders_domain_rejects_fractional_requested_item_quantity(): void
+    public function test_orders_domain_rejects_any_decimal_requested_item_quantity(): void
     {
         $customer = $this->customer();
         $cooperative = Cooperative::factory()->active()->create();
@@ -260,16 +260,21 @@ final class OrderCreationServiceTest extends TestCase
         ]);
         $this->stock($cooperative, 'product', (string) $product->getKey(), 'u', '10.000');
 
-        $this->expectException(ValidationException::class);
-
-        app(OrderCreationService::class)->createFromCheckout($customer, $this->withDeliveryQuotes([
-            'idempotency_key' => 'test-order-fractional-quantity-01',
-            'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
-            'items' => [[
-                'product_id' => (string) $product->getKey(),
-                'quantity' => '1.250',
-            ]],
-        ]));
+        foreach (['1.0', '1.000', '1.250', 1.0, 1.25] as $index => $quantity) {
+            try {
+                app(OrderCreationService::class)->createFromCheckout($customer, $this->withDeliveryQuotes([
+                    'idempotency_key' => 'test-order-decimal-quantity-'.$index,
+                    'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
+                    'items' => [[
+                        'product_id' => (string) $product->getKey(),
+                        'quantity' => $quantity,
+                    ]],
+                ]));
+                $this->fail('Decimal quantity inputs must be rejected, including values ending in .0 or .000.');
+            } catch (ValidationException) {
+                $this->assertDatabaseCount('orders', 0);
+            }
+        }
     }
 
     public function test_checkout_uses_variant_override_price_and_rejects_unpriced_products(): void
