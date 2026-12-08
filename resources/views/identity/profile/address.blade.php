@@ -1,11 +1,11 @@
 @extends($layout)
 
-@section('title', 'Mon adresse personnelle')
+@section('title', __('identity.personal_address'))
 
 @section('content')
 <section class="card">
-    <h1>Mon adresse personnelle</h1>
-    <p class="muted">Votre adresse est indépendante de celle de votre coopérative. Le pays est fixé à Maroc pour la version V1.</p>
+    <h1>{{ __('identity.personal_address') }}</h1>
+    <p class="muted">{{ __('identity.personal_address_intro') }}</p>
 
     @if (session('success'))
         <div class="alert alert-success" role="status">{{ session('success') }}</div>
@@ -13,7 +13,7 @@
 
     @if ($errors->any())
         <div class="alert alert-error" role="alert">
-            <strong>Veuillez vérifier les informations saisies.</strong>
+            <strong>{{ __('identity.check_fields') }}</strong>
             <ul>
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -27,36 +27,36 @@
         @method('PUT')
 
         <div class="form-grid">
-            <label>Numéro
+            <label>{{ __('identity.number') }}
                 <input name="number" maxlength="50" value="{{ old('number', $address?->number) }}">
             </label>
-            <label>Rue
+            <label>{{ __('identity.street') }}
                 <input name="street" maxlength="255" required value="{{ old('street', $address?->street) }}">
             </label>
-            <label>Étage / Complément
+            <label>{{ __('identity.floor') }}
                 <input name="floor" maxlength="50" value="{{ old('floor', $address?->floor) }}">
             </label>
-            <label>Ville
+            <label>{{ __('identity.city') }}
                 <input name="city" maxlength="120" required value="{{ old('city', $address?->city) }}">
             </label>
-            <label>Région
+            <label>{{ __('identity.region') }}
                 <select name="region" required>
-                    <option value="">Sélectionner une région</option>
+                    <option value="">{{ __('identity.select_region') }}</option>
                     @foreach ($regions as $region)
                         <option value="{{ $region }}" @selected(old('region', $address?->region) === $region)>{{ $region }}</option>
                     @endforeach
                 </select>
             </label>
-            <label>Code postal
+            <label>{{ __('identity.postal_code') }}
                 <input name="postal_code" maxlength="20" value="{{ old('postal_code', $address?->postal_code) }}">
             </label>
-            <label>Pays
-                <input type="text" value="Maroc" readonly>
+            <label>{{ __('identity.country') }}
+                <input type="text" value="{{ __('identity.morocco') }}" readonly>
             </label>
         </div>
 
         <div class="actions">
-            <button class="button" type="submit">Enregistrer mon adresse</button>
+            <button class="button" type="submit">{{ __('identity.save_address') }}</button>
         </div>
     </form>
 </section>
