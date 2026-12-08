@@ -127,6 +127,7 @@
             <h2 id="address-book">{{ __('customer.address_book') }}</h2>
             <p class="muted">{{ __('customer.address_book_intro') }}</p>
             @foreach($addresses as $savedAddress)
+                @php($addressFormHasOldInput = (string) old('_address_form_id') === (string) $savedAddress->getKey())
                 <article class="address-card">
                     <p>
                         {{ $savedAddress->number ? $savedAddress->number.' ' : '' }}{{ $savedAddress->street }},
@@ -138,34 +139,35 @@
                         <form method="POST" action="{{ route('customer.profile.addresses.update', $savedAddress) }}">
                             @csrf
                             @method('PATCH')
+                            <input type="hidden" name="_address_form_id" value="{{ $savedAddress->getKey() }}">
                             <div class="form-field">
                                 <label for="address_{{ $savedAddress->id }}_number">{{ __('customer.number') }}</label>
-                                <input id="address_{{ $savedAddress->id }}_number" name="number" maxlength="50" value="{{ $savedAddress->number }}">
+                                <input id="address_{{ $savedAddress->id }}_number" name="number" maxlength="50" value="{{ $addressFormHasOldInput ? old('number', $savedAddress->number) : $savedAddress->number }}">
                             </div>
                             <div class="form-field">
                                 <label for="address_{{ $savedAddress->id }}_street">{{ __('customer.street') }}</label>
-                                <input id="address_{{ $savedAddress->id }}_street" name="street" maxlength="255" required value="{{ $savedAddress->street }}">
+                                <input id="address_{{ $savedAddress->id }}_street" name="street" maxlength="255" required value="{{ $addressFormHasOldInput ? old('street', $savedAddress->street) : $savedAddress->street }}">
                             </div>
                             <div class="form-field">
                                 <label for="address_{{ $savedAddress->id }}_floor">{{ __('customer.floor') }}</label>
-                                <input id="address_{{ $savedAddress->id }}_floor" name="floor" maxlength="50" value="{{ $savedAddress->floor }}">
+                                <input id="address_{{ $savedAddress->id }}_floor" name="floor" maxlength="50" value="{{ $addressFormHasOldInput ? old('floor', $savedAddress->floor) : $savedAddress->floor }}">
                             </div>
                             <div class="form-field">
                                 <label for="address_{{ $savedAddress->id }}_city">{{ __('customer.city') }}</label>
-                                <input id="address_{{ $savedAddress->id }}_city" name="city" maxlength="120" required value="{{ $savedAddress->city }}">
+                                <input id="address_{{ $savedAddress->id }}_city" name="city" maxlength="120" required value="{{ $addressFormHasOldInput ? old('city', $savedAddress->city) : $savedAddress->city }}">
                             </div>
                             <div class="form-field">
                                 <label for="address_{{ $savedAddress->id }}_region">{{ __('customer.region') }}</label>
                                 <select id="address_{{ $savedAddress->id }}_region" name="region">
                                     <option value="">{{ __('customer.select_region') }}</option>
                                     @foreach($regions as $region)
-                                        <option value="{{ $region }}" @selected($savedAddress->region === $region)>{{ $region }}</option>
+                                        <option value="{{ $region }}" @selected(($addressFormHasOldInput ? old('region', $savedAddress->region) : $savedAddress->region) === $region)>{{ $region }}</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div class="form-field">
                                 <label for="address_{{ $savedAddress->id }}_postal_code">{{ __('customer.postal_code') }}</label>
-                                <input id="address_{{ $savedAddress->id }}_postal_code" name="postal_code" maxlength="20" value="{{ $savedAddress->postal_code }}">
+                                <input id="address_{{ $savedAddress->id }}_postal_code" name="postal_code" maxlength="20" value="{{ $addressFormHasOldInput ? old('postal_code', $savedAddress->postal_code) : $savedAddress->postal_code }}">
                             </div>
                             <button type="submit">{{ __('customer.save_this_address') }}</button>
                         </form>
