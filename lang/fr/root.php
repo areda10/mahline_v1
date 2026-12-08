@@ -207,4 +207,5 @@ return [
     'orders_dashboard_nav' => 'Tableau de bord Root',
     'assignment_intro' => 'Gestion des coopératives accessibles à',
     'delivered_suborders_title' => 'Sous-commandes livrées',
+    'cod_delivery_confirmed' => 'Livraison confirmée par Root et encaissement COD transmis à Finance.',
 ];
