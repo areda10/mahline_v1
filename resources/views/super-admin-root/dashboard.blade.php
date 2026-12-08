@@ -5,7 +5,7 @@
 @section('content')
     <div class="root-dashboard-heading">
         <div><span class="root-eyebrow">PILOTAGE GLOBAL</span><h1>Tableau de bord</h1><p class="muted">Vue globale de la plateforme MAHLINE — pilotage des domaines et des opérations</p></div>
-        <a class="button" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}">＋ Gérer les super administrateurs et leurs affectations</a>
+        <a class="button" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}">＋ Choisir un super administrateur à affecter</a>
     </div>
 
     <section class="root-kpi-grid" aria-label="Indicateurs globaux">
