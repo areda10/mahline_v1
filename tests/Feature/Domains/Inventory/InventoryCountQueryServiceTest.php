@@ -7,6 +7,7 @@ namespace Tests\Feature\Domains\Inventory;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryCountManager;
 use App\Domains\Inventory\Enums\InventoryStockableType;
@@ -68,6 +69,34 @@ final class InventoryCountQueryServiceTest extends TestCase
         $this->assertSame('9.000', $itemData['counted_quantity']);
         $this->assertArrayNotHasKey('expected_quantity', $itemData);
         $this->assertArrayNotHasKey('difference_quantity', $itemData);
+    }
+
+    public function test_member_count_workspace_uses_the_member_layout(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', ['cooperative_id' => $cooperative->getKey()]);
+        $member = $this->userWithRole('user', ['cooperative_id' => $cooperative->getKey()]);
+        $stock = InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) Str::ulid(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '10.000',
+        ]);
+
+        $sessionId = app(InventoryCountManager::class)->createSession(
+            (string) $cooperative->getKey(),
+            [(string) $stock->getKey()],
+            (string) $admin->getKey(),
+            'member-layout-count-session',
+        );
+
+        $this->actingAs($member)
+            ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->get(route('backoffice.inventory.count-sessions.workspace', ['sessionId' => $sessionId]))
+            ->assertOk()
+            ->assertSee('class="user-shell"', false)
+            ->assertDontSee('class="root-shell"', false);
     }
 
     private function userWithRole(string $roleSlug, array $attributes = []): User
