@@ -56,7 +56,7 @@ final class PersonalAddressController
 
         return redirect()
             ->route($destination)
-            ->with('success', 'Votre adresse personnelle a été mise à jour.');
+            ->with('success', __('identity.personal_address_updated'));
     }
 
     public function updateUser(Request $request, User $user, UserAddressLifecycleManager $addresses): RedirectResponse
@@ -79,6 +79,6 @@ final class PersonalAddressController
 
         $addresses->savePrimaryAddressForUser((string) $actor->getKey(), (string) $user->getKey(), $data);
 
-        return back()->with('success', 'L’adresse personnelle de cet utilisateur a été mise à jour.');
+        return back()->with('success', __('identity.personal_address_user_updated'));
     }
 }
