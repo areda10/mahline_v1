@@ -158,6 +158,63 @@ final class CooperativeOrderResponseServiceTest extends TestCase
         Notification::assertNotSentTo($lockedRoot, CooperativeOrderWorkflowNotification::class);
     }
 
+    public function test_escalations_are_retried_when_no_eligible_admin_exists_on_the_first_attempt(): void
+    {
+        Notification::fake();
+
+        $customer = $this->userWithRole('customer');
+        $assignedAdmin = $this->userWithRole('super_admin', ['emergency_locked_at' => now()]);
+        $root = $this->userWithRole('super_admin_root', ['emergency_locked_at' => now()]);
+        $cooperative = Cooperative::factory()->active()->create();
+        $assignedAdmin->cooperatives()->attach($cooperative->getKey());
+
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'price' => '35.00',
+            'currency' => 'MAD',
+            'unit_id' => ProductUnit::query()->where('code', 'u')->value('id'),
+        ]);
+        $this->stockFor($cooperative, $product);
+
+        $order = app(OrderCreationService::class)->createFromCheckout($customer, $this->withDeliveryQuotes([
+            'idempotency_key' => 'test-order-escalation-retry-no-recipient',
+            'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
+            'items' => [['product_id' => (string) $product->getKey(), 'quantity' => '1']],
+        ]));
+        $suborder = $order->cooperativeOrders->firstOrFail();
+        $suborder->forceFill([
+            'created_at' => now()->subHours(25),
+            'response_deadline_at' => now()->subHours(13),
+        ])->save();
+
+        app(CooperativeOrderEscalationService::class)->escalateOverdue();
+
+        $this->assertNull($suborder->fresh()->super_admin_notified_at);
+        $this->assertNull($suborder->fresh()->root_escalated_at);
+        $this->assertDatabaseMissing('order_status_histories', [
+            'subject_type' => 'cooperative_order',
+            'subject_id' => $suborder->getKey(),
+            'reason' => 'Délai de réponse de la coopérative dépassé : notification du super_admin affecté.',
+        ]);
+
+        $assignedAdmin->forceFill(['emergency_locked_at' => null])->save();
+        $root->forceFill(['emergency_locked_at' => null])->save();
+
+        app(CooperativeOrderEscalationService::class)->escalateOverdue();
+
+        $this->assertNotNull($suborder->fresh()->super_admin_notified_at);
+        $this->assertNotNull($suborder->fresh()->root_escalated_at);
+        Notification::assertSentTo(
+            $assignedAdmin,
+            CooperativeOrderWorkflowNotification::class,
+            static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($assignedAdmin)['event'] === 'order.cooperative_response_overdue',
+        );
+        Notification::assertSentTo(
+            $root,
+            CooperativeOrderWorkflowNotification::class,
+            static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($root)['event'] === 'order.cooperative_response_escalated_to_root',
+        );
+    }
+
     public function test_cooperative_admin_can_confirm_own_suborder_and_global_status_is_recalculated(): void
     {
         $customer = $this->userWithRole('customer');
