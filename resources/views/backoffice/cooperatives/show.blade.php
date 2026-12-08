@@ -20,7 +20,7 @@
 <section class="card cooperative-information-card" aria-labelledby="cooperative-information-title">
     <div class="cooperative-information-heading">
         <div>
-            <h2 id="cooperative-information-title">Informations de la coopérative</h2>
+            <h2 id="cooperative-information-title">{{ __('catalogue.coop_details') }}</h2>
             <p class="muted">{{ __('catalogue.coop_details_note') }}</p>
         </div>
         <span class="cooperative-status-badge cooperative-status-{{ $cooperative->status->value }}">
@@ -57,7 +57,7 @@
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row">Téléphone</th>
+                    <th scope="row">{{ __('catalogue.coop_phone') }}</th>
                     <td>
                         @if($cooperative->phone)
                             <a href="tel:{{ preg_replace('/[^0-9+]/', '', $cooperative->phone) }}">{{ $cooperative->phone }}</a>
@@ -83,7 +83,7 @@
                                 @if($cooperative->address->country), {{ $cooperative->address->country->name }}@endif
                             </address>
                         @else
-                            <span class="cooperative-information-empty">Adresse non renseignée</span>
+                            <span class="cooperative-information-empty">{{ __('catalogue.coop_not_provided') }}</span>
                         @endif
                     </td>
                 </tr>
