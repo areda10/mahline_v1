@@ -249,4 +249,10 @@ return [
     'stock_report_inspection' => 'Inspection',
     'stock_report_no_quarantine' => 'Aucune quarantaine.',
     'stock_report_confidential' => 'Document confidentiel — MAHLINE',
+    'count_status_in_progress' => 'En cours',
+    'count_status_partially_validated' => 'Partiellement validée',
+    'count_status_completed' => 'Terminée',
+    'count_status_cancelled' => 'Annulée',
+    'count_item_pending' => 'À compter',
+    'count_item_validated' => 'Validé',
 ];
