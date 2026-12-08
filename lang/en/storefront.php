@@ -260,9 +260,4 @@ return [
 
     'contact_email_title' => 'New MAHLINE message',
     'contact_email_heading' => 'New message from the MAHLINE website',
-    'contact_name' => 'Name',
-    'contact_phone' => 'Telephone',
-    'contact_email' => 'Email',
-    'contact_subject' => 'Subject',
-    'contact_message' => 'Message',
 ];
