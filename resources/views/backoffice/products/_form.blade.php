@@ -10,24 +10,24 @@
     <label>Type de produit *</label>
     <div class="check">
         <input id="type_simple" type="radio" name="product_type" value="simple" @checked($selectedType === 'simple')>
-        <label for="type_simple">Produit simple</label>
+        <label for="type_simple">{{ __('catalogue.prod_simple') }}</label>
     </div>
     <div class="check">
         <input id="type_variant" type="radio" name="product_type" value="variant" @checked($selectedType === 'variant')>
-        <label for="type_variant">Produit avec variantes</label>
+        <label for="type_variant">{{ __('catalogue.prod_variant') }}</label>
     </div>
     @error('product_type') <div class="error">{{ $message }}</div> @enderror
-    <small class="muted">Le type choisi sera définitif après la création.</small>
+    <small class="muted">{{ __('catalogue.prod_type_final') }}</small>
 </div>
 @else
 <div class="field">
-    <label>Type de produit</label>
+    <label>{{ __('catalogue.prod_type') }}</label>
     <p class="muted">{{ ($product->product_type ?? 'simple') === 'variant' ? 'Produit avec variantes' : 'Produit simple' }} — le type ne peut pas être modifié.</p>
 </div>
 @endif
 
 <div class="field">
-    <label for="name">Nom du produit *</label>
+    <label for="name">{{ __('catalogue.prod_name') }}</label>
     <input id="name" name="name" type="text" maxlength="180" value="{{ old('name', $product->name) }}" required>
     @error('name') <div class="error">{{ $message }}</div> @enderror
 </div>
@@ -57,14 +57,14 @@
 <div id="simple-fields" @if($selectedType === 'variant') hidden @endif>
     @if(!$product->exists || $selectedType === 'simple')
     <div class="field">
-        <label for="price">Prix de vente (MAD) *</label>
+        <label for="price">{{ __('catalogue.prod_price') }}</label>
         <input id="price" name="price" type="number" min="0.01" step="0.01" value="{{ old('price', $product->price) }}">
         @error('price') <div class="error">{{ $message }}</div> @enderror
     </div>
     <div class="field">
-        <label for="unit_id">Unité de contenu / conditionnement *</label>
+        <label for="unit_id">{{ __('catalogue.prod_unit') }}</label>
         <select id="unit_id" name="unit_id">
-            <option value="">— Sélectionner une unité —</option>
+            <option value="">{{ __('catalogue.prod_select_unit') }}</option>
             @foreach($productUnits as $unit)
                 <option value="{{ $unit->getKey() }}" @selected((string) old('unit_id', $product->unit_id) === (string) $unit->getKey())>{{ $unit->label }}</option>
             @endforeach
@@ -72,23 +72,23 @@
         @error('unit_id') <div class="error">{{ $message }}</div> @enderror
     </div>
     <div class="field">
-        <label for="reference_value">Valeur de référence *</label>
+        <label for="reference_value">{{ __('catalogue.prod_reference') }}</label>
         <input id="reference_value" name="reference_value" type="number" min="1" max="999999999" step="1" value="{{ old('reference_value', $product->reference_value !== null ? rtrim(rtrim((string) $product->reference_value, '0'), '.') : '') }}" required>
-        <small class="muted">Cette valeur décrit le contenu d'une pièce (ex. 500 ml par flacon). Le stock est toujours comptabilisé en pièces, jamais en ml, g, kg ou L. Vous pouvez modifier l’unité même si un stock existe : le nombre de pièces, les réservations et les mouvements ne seront pas convertis. Les anciennes commandes conservent leur unité d’origine. La valeur de référence reste modifiable tant que le stock n’est pas initialisé ; elle est ensuite verrouillée.</small>
+        <small class="muted">{{ __('catalogue.prod_reference_help') }}</small>
         @error('reference_value') <div class="error">{{ $message }}</div> @enderror
     </div>
     @endif
 </div>
 
 <div id="variant-fields" @if($selectedType !== 'variant') hidden @endif>
-    <p class="muted">Le produit parent ne porte ni prix de vente ni unité de contenu. Chaque variante définit son conditionnement. Définissez ces informations sur chaque variante.</p>
+    <p class="muted">{{ __('catalogue.prod_parent_note') }}</p>
     @if(!$product->exists)
     <div id="variant-rows">
         @foreach($variantRows as $index => $variant)
             <fieldset class="card variant-row" style="margin-bottom:12px">
                 <legend>Variante <span class="variant-number">{{ $index + 1 }}</span></legend>
                 <div class="field">
-                    <label>Libellé *</label>
+                    <label>{{ __('catalogue.prod_variant_label') }}</label>
                     <input name="variants[{{ $index }}][name]" value="{{ $variant['name'] ?? '' }}" maxlength="180">
                 </div>
                 <div class="field">
@@ -96,16 +96,16 @@
                     <input type="number" min="0.01" step="0.01" name="variants[{{ $index }}][price]" value="{{ $variant['price'] ?? '' }}">
                 </div>
                 <div class="field">
-                    <label>Unité de contenu / conditionnement *</label>
+                    <label>{{ __('catalogue.prod_unit') }}</label>
                     <select name="variants[{{ $index }}][unit_id]">
-                        <option value="">— Sélectionner une unité —</option>
+                        <option value="">{{ __('catalogue.prod_select_unit') }}</option>
                         @foreach($productUnits as $unit)
                             <option value="{{ $unit->getKey() }}" @selected((string) ($variant['unit_id'] ?? '') === (string) $unit->getKey())>{{ $unit->label }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="field">
-                    <label>Valeur de référence *</label>
+                    <label>{{ __('catalogue.prod_reference') }}</label>
                     <input type="number" min="1" max="999999999" step="1" name="variants[{{ $index }}][reference_value]" value="{{ $variant['reference_value'] ?? '' }}" required>
                     @error('variants.'.$index.'.reference_value') <div class="error">{{ $message }}</div> @enderror
                 </div>
@@ -114,14 +114,14 @@
                     <input name="variants[{{ $index }}][sku]" maxlength="100" value="{{ $variant['sku'] ?? '' }}">
                 </div>
                 @if(!$product->exists)
-                    <button type="button" class="button button-secondary remove-variant">Retirer cette variante</button>
+                    <button type="button" class="button button-secondary remove-variant">{{ __('catalogue.prod_remove_variant') }}</button>
                 @endif
             </fieldset>
         @endforeach
     </div>
-        <button type="button" class="button button-secondary" id="add-variant">Ajouter une variante</button>
+        <button type="button" class="button button-secondary" id="add-variant">{{ __('catalogue.prod_add_variant') }}</button>
     @else
-        <p class="muted">Les variantes se créent et se modifient depuis la fiche du produit. Le type du produit ne peut pas être modifié.</p>
+        <p class="muted">{{ __('catalogue.prod_variant_manage') }}</p>
     @endif
     @error('variants') <div class="error">{{ $message }}</div> @enderror
     @foreach($errors->getMessages() as $key => $messages)
@@ -132,25 +132,25 @@
 </div>
 
 <div class="field">
-    <label for="description">Description</label>
+    <label for="description">{{ __('catalogue.prod_description') }}</label>
     <textarea id="description" name="description">{{ old('description', $product->description) }}</textarea>
     @error('description') <div class="error">{{ $message }}</div> @enderror
 </div>
 
 <div class="field">
-    <label for="category_ids">Catégories *</label>
+    <label for="category_ids">{{ __('catalogue.prod_categories') }}</label>
     <select id="category_ids" name="category_ids[]" multiple>
         @foreach($categories as $category)
             <option value="{{ $category->getKey() }}" @selected(in_array((string) $category->getKey(), $selectedCategories, true))>{{ $category->isGlobal() ? '[Globale] ' : '[Locale] ' }}{{ $category->name }}</option>
         @endforeach
     </select>
-    <small class="muted">Utilise Ctrl (Windows) ou Cmd (Mac) pour sélectionner plusieurs catégories.</small>
+    <small class="muted">{{ __('catalogue.prod_select_multiple') }}</small>
     @error('category_ids') <div class="error">{{ $message }}</div> @enderror
     @error('category_ids.*') <div class="error">{{ $message }}</div> @enderror
 </div>
 
 <div class="field">
-    <label for="catalog_ids">Catalogues</label>
+    <label for="catalog_ids">{{ __('catalogue.prod_catalogues') }}</label>
     <select id="catalog_ids" name="catalog_ids[]" multiple>
         @foreach($catalogs as $catalog)
             <option value="{{ $catalog->getKey() }}" @selected(in_array((string) $catalog->getKey(), $selectedCatalogs, true))>{{ $catalog->name }}</option>
@@ -164,14 +164,14 @@
     <input type="hidden" name="is_active" value="0">
     <div class="check">
         <input id="is_active" type="checkbox" name="is_active" value="1" @checked(old('is_active', $product->exists ? $product->is_active : true))>
-        <label for="is_active">Produit actif</label>
+        <label for="is_active">{{ __('catalogue.prod_active') }}</label>
     </div>
     @error('is_active') <div class="error">{{ $message }}</div> @enderror
 </div>
 
 <div class="actions">
     <button class="button" type="submit">{{ $submitLabel }}</button>
-    <a class="button button-secondary" href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">Annuler</a>
+    <a class="button button-secondary" href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.prod_cancel') }}</a>
 </div>
 
 @if(!$product->exists)
