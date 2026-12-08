@@ -8,10 +8,12 @@ use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Inventory\Contracts\InventorySecurityReportManager;
 use App\Domains\Inventory\Enums\InventorySecurityReportUrgency;
 use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 final class InventorySecurityReportController
 {
@@ -19,7 +21,7 @@ final class InventorySecurityReportController
         Request $request,
         InventorySecurityReportManager $reports,
         SuperAdminCooperativeAssignmentReader $assignments,
-    ): View {
+    ): View|JsonResponse {
         $user = $request->user();
         $cooperatives = collect();
 
@@ -34,8 +36,14 @@ final class InventorySecurityReportController
             }
         }
 
+        $visibleReports = $reports->visibleReports((string) $user->getKey());
+
+        if ($request->expectsJson()) {
+            return response()->json(['reports' => $visibleReports]);
+        }
+
         return view('inventory.security-reports.index', [
-            'reports' => $reports->visibleReports((string) $user->getKey()),
+            'reports' => $visibleReports,
             'cooperatives' => $cooperatives,
         ]);
     }
@@ -64,7 +72,7 @@ final class InventorySecurityReportController
         Request $request,
         string $cooperativeId,
         InventorySecurityReportManager $reports,
-    ): RedirectResponse {
+    ): RedirectResponse|JsonResponse {
         $validated = $request->validate([
             'cooperative_order_id' => ['nullable', 'string', 'regex:/^[0-9A-HJKMNP-TV-Z]{26}$/i'],
             'category' => ['required', 'string', 'max:60'],
@@ -84,6 +92,14 @@ final class InventorySecurityReportController
             $request->file('attachments', []),
         );
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'report_id' => $id,
+                'status' => 'open',
+                'message' => 'Le signalement a été enregistré.',
+            ], 201);
+        }
+
         return redirect()
             ->route('inventory.security-reports.show', ['reportId' => $id])
             ->with('success', 'Le signalement a été enregistré.');
@@ -93,8 +109,12 @@ final class InventorySecurityReportController
         Request $request,
         string $reportId,
         InventorySecurityReportManager $reports,
-    ): View {
+    ): View|JsonResponse {
         $report = $reports->visibleReport($reportId, (string) $request->user()->getKey());
+
+        if ($request->expectsJson()) {
+            return response()->json(['report' => $report]);
+        }
 
         return view('inventory.security-reports.show', compact('report'));
     }
@@ -103,9 +123,13 @@ final class InventorySecurityReportController
         Request $request,
         string $reportId,
         InventorySecurityReportManager $reports,
-    ): RedirectResponse {
+    ): RedirectResponse|Response {
         $validated = $request->validate(['reason' => ['required', 'string', 'max:500']]);
         $reports->close($reportId, $validated['reason'], (string) $request->user()->getKey());
+
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
 
         return redirect()
             ->route('inventory.security-reports.show', ['reportId' => $reportId])
@@ -116,9 +140,13 @@ final class InventorySecurityReportController
         Request $request,
         string $reportId,
         InventorySecurityReportManager $reports,
-    ): RedirectResponse {
+    ): RedirectResponse|Response {
         $validated = $request->validate(['reason' => ['required', 'string', 'max:500']]);
         $reports->reopen($reportId, $validated['reason'], (string) $request->user()->getKey());
+
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
 
         return redirect()
             ->route('inventory.security-reports.show', ['reportId' => $reportId])
