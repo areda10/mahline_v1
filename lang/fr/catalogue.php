@@ -42,6 +42,7 @@ return [
     'coop_details' => 'Informations de la coopérative',
     'coop_details_note' => 'Coordonnées, adresse et informations administratives',
     'coop_status' => 'Statut',
+    'coop_status_label' => 'Statut de la coopérative',
     'coop_pending' => 'En attente',
     'coop_active' => 'Active',
     'coop_inactive' => 'Inactive',
