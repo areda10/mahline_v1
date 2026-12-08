@@ -16,14 +16,14 @@
     </form>
     @can('delete', $product)
         <section style="margin-top:24px;padding:20px;border-top:1px solid var(--border-color, #ddd)">
-            <h2>Zone de suppression</h2>
-            <p class="muted">La suppression logique du produit conserve son historique.</p>
+            <h2>{{ __('catalogue.prod_delete_zone') }}</h2>
+            <p class="muted">{{ __('catalogue.prod_delete_note') }}</p>
             <form method="POST"
                   action="{{ route('backoffice.products.destroy', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}"
-                  onsubmit="return confirm('Confirmer la suppression de ce produit ?');">
+                  onsubmit="return confirm(@json(__('catalogue.prod_delete_confirm')));">
                 @csrf
                 @method('DELETE')
-                <button class="button button-danger" type="submit">Supprimer le produit</button>
+                <button class="button button-danger" type="submit">{{ __('catalogue.prod_delete_product_action') }}</button>
             </form>
         </section>
     @endcan
