@@ -552,6 +552,18 @@ Commits : `5051fafa29b5f72563b32fe01cdce309bed712ca`, `24f32693905689526a1e81622
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Orders/CooperativeOrderControllerTest.php`.
 
+### 4.45 Orders — titres et messages de workflow selon la locale du destinataire
+
+Le contrôle des appels aux notifications Orders a confirmé un défaut transversal : `OrderCreationService`, `CooperativeOrderResponseService`, `CustomerOrderCancellationService` et `CooperativeOrderEscalationService` injectaient des phrases françaises dans `CustomerOrderLifecycleNotification` et `CooperativeOrderWorkflowNotification`. Les payloads de la cloche et du centre restaient donc en français pour les comptes EN/AR.
+
+Correction : ajout des clés FR/EN/AR pour création de commande, attente de validation, préparation, annulation client, retard de réponse et escalade Root. Les deux classes de notification résolvent désormais les clés via `Lang::get` dans la locale du destinataire pour la base et, pour la notification client, pour l'e-mail. Les services transmettent les clés de traduction et non plus des phrases françaises. Les anciennes notifications déjà enregistrées restent inchangées.
+
+Tests ajoutés/étendus : checkout client et membre opérationnel en anglais, confirmation de préparation en anglais, escalade vers super_admin et Root en anglais. Les cas d'annulation client utilisent maintenant les clés localisées mais restent à couvrir par un test dédié.
+
+Commits : `51cc904f04b6d32b42fc7a1a94e60508fd187164`, `e644bffc0faca583c1658ae0155bb1c902115fca`, `e4a20e40e2e89c88a18a0af87d2907abece24bd5` (traductions), `7ecc831e12926d524d2eeaea641532b12f6f77d8`, `3398a1b45907f80b7cffdb49102c54c68f987dbb` (classes), `d5d3f0a7bf3a758b3f6392b43dcb04dc70719a37`, `2c89693253de9a0c0209781463670ba8dc516465`, `b6ec254a170cf698ba43c0fea737960bc089d8e6`, `1a1d692ba6c755184546434ca4f029dee943ee92` (services), `2aa36607e6c529685cf26c3e23fe375becd0610d`, `7e51d1a8c653b35735c4ffb808c6776535e6186b`, `321099fb287d7cebb88139d416549e5c78a3e857` (tests).
+
+Tests à exécuter : `php artisan test tests/Feature/Domains/Orders/Services/OrderCreationServiceTest.php`, `php artisan test tests/Feature/Domains/Orders/Services/CooperativeOrderResponseServiceTest.php`, `php artisan test tests/Feature/Domains/Orders/CooperativeOrderControllerTest.php`.
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
