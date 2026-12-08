@@ -131,7 +131,6 @@ return [
     'parent_orders_note' => 'Main orders: each customer order is counted only once',
     'cooperative_suborders' => 'Cooperative sub-orders',
     'exact_suborders_note' => 'Exact total of sub-orders created for cooperatives',
-    'delivered_suborders' => 'Delivered sub-orders',
     'delivered_status' => 'Status: delivered',
     'orders_by_coop' => 'Orders and sub-orders by cooperative',
     'overall_note' => 'The overall total counts unique customer orders. Cooperative rows show how many main orders each cooperative received; a shared order may appear in several rows but is counted only once in the overall total. Sub-orders are counted individually.',
@@ -157,7 +156,6 @@ return [
     'parent_orders_note_detail' => 'A customer order status is summarized from its sub-orders: fully delivered, partially delivered, closed without delivery, or in progress. Cooperative details remain independent.',
     'no_customer_orders' => 'No customer order with a sub-order.',
     'parent_order' => 'Customer order',
-    'customer' => 'Customer',
     'actual_order_status' => 'Actual order status',
     'suborders_count' => 'Number of sub-orders',
     'status_distribution' => 'Status distribution',
@@ -208,4 +206,5 @@ return [
     'variant' => 'Variant',
     'orders_dashboard_nav' => 'Root dashboard',
     'assignment_intro' => 'Manage the cooperatives accessible to',
+    'delivered_suborders_title' => 'Delivered sub-orders',
 ];
