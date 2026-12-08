@@ -785,6 +785,7 @@
         :root {
             --mahline-font-body: 14px;
             --mahline-font-button: 14px;
+            --mahline-font-table: 14px;
             --mahline-control-height: var(--mahline-control-height-touch);
         }
 
@@ -812,8 +813,8 @@
         }
 
         body :is(.button-small, .btn-sm) {
-            min-height: 40px;
-            font-size: 13px;
+            min-height: 44px;
+            font-size: 14px;
         }
 
         body :is(th) {
