@@ -123,6 +123,21 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee($user->email);
     }
 
+    public function test_member_workspace_layout_uses_the_account_locale(): void
+    {
+        $user = $this->userWithRole('user');
+        $user->forceFill(['locale' => 'en'])->save();
+
+        $this->actingAs($user)
+            ->get(route('user.dashboard'))
+            ->assertOk()
+            ->assertSee('My workspace')
+            ->assertSee('Workspace')
+            ->assertSee('Operations')
+            ->assertSee('Cooperative member')
+            ->assertDontSee('Espace de travail');
+    }
+
     public function test_cooperative_admin_dashboard_does_not_link_to_forbidden_user_directory(): void
     {
         $cooperativeAdmin = $this->userWithRole('cooperative_admin');
