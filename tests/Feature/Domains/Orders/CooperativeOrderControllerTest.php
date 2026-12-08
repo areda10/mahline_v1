@@ -74,6 +74,22 @@ final class CooperativeOrderControllerTest extends TestCase
         $this->assertSame((string) $cooperativeA->getKey(), (string) $suborderA->cooperative_id);
     }
 
+    public function test_cooperative_order_list_renders_the_translated_fallback_for_a_missing_deadline(): void
+    {
+        $customer = $this->userWithRole('customer');
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', ['cooperative_id' => $cooperative->getKey()]);
+        $order = $this->makeOrder($customer, $cooperative, 'INBOX-NO-DEADLINE-001');
+        $suborder = $order->cooperativeOrders->firstOrFail();
+        $suborder->forceFill(['response_deadline_at' => null])->save();
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.orders.cooperative.index'))
+            ->assertOk()
+            ->assertSee(__('operations.undefined'))
+            ->assertDontSee("{{ __('operations.undefined') }}");
+    }
+
     public function test_cooperative_admin_can_confirm_and_refuse_own_suborders_with_a_required_reason(): void
     {
         Notification::fake();
