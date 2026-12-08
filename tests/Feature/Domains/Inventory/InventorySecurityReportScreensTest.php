@@ -7,6 +7,7 @@ namespace Tests\Feature\Domains\Inventory;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventorySecurityReportManager;
 use Illuminate\Database\Eloquent\Collection;
@@ -77,7 +78,7 @@ final class InventorySecurityReportScreensTest extends TestCase
     private function userWithRole(string $roleSlug, array $attributes = []): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
-        $user = User::factory()->create($attributes);
+        $user = User::factory()->create(array_merge([\n            'status' => UserStatus::Active,\n            'email_verified_at' => now(),\n        ], $attributes));
         $user->roles()->attach($role->getKey());
 
         return $user;
