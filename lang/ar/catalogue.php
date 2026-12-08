@@ -261,7 +261,6 @@ return [
     'prod_price_label_short' => 'السعر:',
     'prod_reference_value_label' => 'القيمة المرجعية:',
     'prod_state_label' => 'الحالة:',
-    'prod_delete_product_button' => 'حذف المنتج',
     'global_cat_title_mahline' => 'الفئات العامة لمنصة MAHLINE',
     'global_cat_delete_confirm' => 'هل تريد حذف هذه الفئة وفرعها العام؟ سيتم الاحتفاظ بالفئات المحلية.',
     'cat_no_parent' => 'لا شيء (جذر)',
