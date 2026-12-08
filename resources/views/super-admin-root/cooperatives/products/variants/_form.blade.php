@@ -27,7 +27,7 @@
     @error('reference_value') <div class="error">{{ $message }}</div> @enderror
 </div>
 <div class="field">
-    <small class="muted">L’unité ne pourra plus être changée après l’initialisation du stock de cette variante.</small>
+    <small class="muted">Vous pouvez modifier l’unité même après l’initialisation du stock : les quantités restent comptées en pièces et ne sont pas converties. La valeur de référence reste verrouillée après initialisation du stock.</small>
 </div>
 
 <div class="field">
