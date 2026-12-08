@@ -121,7 +121,7 @@ return [
     'details' => 'Details',
     'issued_on' => 'Issue date',
     'no_cod_receipts' => 'No collections recorded.',
-    'customer_fallback' => 'Customer'
+    'customer_fallback' => 'Customer',
     'orders_dashboard_title' => 'Order statistics',
     'orders_dashboard_intro' => 'Global tracking of orders received and delivered by cooperative, and the most requested items.',
     'back_dashboard' => 'Back to dashboard',
