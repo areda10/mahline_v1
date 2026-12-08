@@ -46,6 +46,39 @@ final class GlobalCategoryControllerTest extends TestCase
             ->assertSee('sans sélection de coopérative');
     }
 
+    public function test_root_global_category_screen_uses_localized_labels_and_content(): void
+    {
+        $root = $this->userWithRole('super_admin_root');
+        $root->forceFill(['locale' => 'en'])->save();
+
+        Category::query()->create([
+            'cooperative_id' => null,
+            'name' => 'Bien-être',
+            'slug' => 'bien-etre',
+            'description' => 'Catégorie bien-être',
+            'translations' => [
+                'en' => [
+                    'name' => 'Wellness',
+                    'description' => 'Wellness category',
+                ],
+            ],
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.categories.index'))
+            ->assertOk()
+            ->assertSee('MAHLINE global categories')
+            ->assertSee('Name')
+            ->assertSee('Parent')
+            ->assertSee('Actions')
+            ->assertSee('Wellness')
+            ->assertSee('Wellness category')
+            ->assertSee('Active')
+            ->assertDontSee('Catégories globales MAHLINE')
+            ->assertDontSee('Bien-être');
+    }
+
     public function test_root_can_create_a_global_category(): void
     {
         $root = $this->userWithRole('super_admin_root');
