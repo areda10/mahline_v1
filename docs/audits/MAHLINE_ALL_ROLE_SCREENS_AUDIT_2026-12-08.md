@@ -405,3 +405,13 @@ Aucun changement n'est envoyé vers `main`.
 Complément transporteur : le layout `layouts/carrier.blade.php` conservait aussi « Espace livraison » et « LIVRAISON » en français dans le titre par défaut et le bandeau. Ces libellés utilisent désormais les clés FR/EN/AR. Un test vérifie le bandeau du transporteur en anglais.
 
 Commits : `d571ef7d780e37b4566b2a5819e20e614dd2d463`, `0b3fcfce2714ea4572a77d6f3173128b677805db`, `231857316d0b4c01fb7f9c78e2a5cd2983a93dfe` (traductions), `ed339cbc577ad2b7aec06f0953aac8138f8230b6` (layout), `f92d0d3fc6d10abadbb2072d35379ad235e46469` (test).
+
+### 4.30 Cloche de notifications — aperçu partiellement non localisé
+
+Le centre de notifications utilisait déjà les dictionnaires FR/EN/AR, mais son aperçu partagé (`notifications/_bell.blade.php`) conservait un aria-label de conteneur, le titre « Notifications récentes » et le texte d'état vide en français. Le panneau était aussi ancré à droite en CSS, ce qui n'est pas adapté à l'interface RTL.
+
+Correction : ajout de `notifications.recent` et `notifications.empty_preview` dans les trois langues, libellé accessible traduit, et ancrage CSS `inset-inline-end`. Un test rend le composant en anglais et arabe et vérifie les libellés ainsi que l'ancrage logique.
+
+Commits : `5f13ddeec8f8ec8b6dd2acf3e494519dce967dd9`, `ddf4bce22b7a47cc9f707186da0753a7cee9d86b`, `8ea270e498e5b11cea95a127944092aa0cb9e3a3` (traductions), `e0a7e10da3c6d1870d39c04d910b6693b0720828` (vue), `4d959015f9c9e1b882d7ed02602d6d6a198f30cd` (test).
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Notifications/NotificationCenterTest.php`.
