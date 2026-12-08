@@ -182,4 +182,5 @@ return [
     'js_stock_operation_failed' => 'The stock operation failed.',
     'js_select_count_items' => 'Select at least one item to count.',
     'js_count_session_failed' => 'The session could not be created.',
+
 ];
