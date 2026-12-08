@@ -8,7 +8,7 @@
     <p class="muted">{{ __('catalogue.global_cat_create_note') }}</p>
     <form method="POST" action="{{ route('root.backoffice.categories.store') }}">
         @csrf
-        @include('super-admin-root.categories._form', ['submitLabel' => 'Créer la catégorie'])
+        @include('super-admin-root.categories._form', ['submitLabel' => __('catalogue.cat_create_submit')])
     </form>
 </div>
 @endsection

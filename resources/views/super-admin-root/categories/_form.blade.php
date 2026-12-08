@@ -4,27 +4,27 @@
     @error('name')<div class="error">{{ $message }}</div>@enderror
 </div>
 <div class="field">
-    <label for="slug">Slug (facultatif)</label>
+    <label for="slug">{{ __('catalogue.cat_slug_optional') }}</label>
     <input id="slug" name="slug" type="text" maxlength="180" value="{{ old('slug', $category->slug) }}">
     @error('slug')<div class="error">{{ $message }}</div>@enderror
 </div>
 <div class="field">
-    <label for="description">Description</label>
+    <label for="description">{{ __('catalogue.cat_description') }}</label>
     <textarea id="description" name="description">{{ old('description', $category->description) }}</textarea>
     @error('description')<div class="error">{{ $message }}</div>@enderror
 </div>
 <div class="field">
     <label for="parent_id">{{ __('catalogue.cat_parent_label') }}</label>
     <select id="parent_id" name="parent_id">
-        <option value="">Aucune (racine)</option>
+        <option value="">{{ __('catalogue.cat_no_parent') }}</option>
         @foreach($categories as $parent)
-            <option value="{{ $parent->getKey() }}" @selected((string) old('parent_id', $category->parent_id) === (string) $parent->getKey())>{{ $parent->name }}</option>
+            <option value="{{ $parent->getKey() }}" @selected((string) old('parent_id', $category->parent_id) === (string) $parent->getKey())>{{ $parent->localized_name }}</option>
         @endforeach
     </select>
     @error('parent_id')<div class="error">{{ $message }}</div>@enderror
 </div>
 <div class="field">
-    <label for="sort_order">Ordre d'affichage</label>
+    <label for="sort_order">{{ __('catalogue.cat_display_order') }}</label>
     <input id="sort_order" name="sort_order" type="number" min="0" value="{{ old('sort_order', $category->sort_order ?? 0) }}">
     @error('sort_order')<div class="error">{{ $message }}</div>@enderror
 </div>

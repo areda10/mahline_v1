@@ -79,6 +79,24 @@ final class GlobalCategoryControllerTest extends TestCase
             ->assertDontSee('Bien-être');
     }
 
+    public function test_root_global_category_form_uses_the_account_locale(): void
+    {
+        $root = $this->userWithRole('super_admin_root');
+        $root->forceFill(['locale' => 'en'])->save();
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.categories.create'))
+            ->assertOk()
+            ->assertSee('MAHLINE global categories')
+            ->assertSee('Slug (optional)')
+            ->assertSee('Description')
+            ->assertSee('None (root)')
+            ->assertSee('Display order')
+            ->assertSee('Create category')
+            ->assertSee('Cancel')
+            ->assertDontSee('Slug (facultatif)');
+    }
+
     public function test_root_can_create_a_global_category(): void
     {
         $root = $this->userWithRole('super_admin_root');

@@ -154,7 +154,7 @@
         @endif
     @endcan
     @can('delete', $product)
-        <form method="POST" style="margin-top:12px" action="{{ route('backoffice.products.destroy', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}" onsubmit="return confirm('{{ __('catalogue.prod_delete_confirm') }}');">@csrf @method('DELETE')<button class="button button-danger" type="submit">{{ __('catalogue.prod_delete_action') }}</button></form>
+        <form method="POST" style="margin-top:12px" action="{{ route('backoffice.products.destroy', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}" onsubmit="return confirm('{{ __('catalogue.prod_delete_confirm') }}');">@csrf @method('DELETE')<button class="button button-danger" type="submit">{{ __('catalogue.prod_delete_product_action') }}</button></form>
     @endcan
 </section>
 @endif
