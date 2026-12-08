@@ -27,4 +27,10 @@ return [
         'suspended' => 'Suspendu',
         'archived' => 'Archivé',
     ],
+    'security_title' => 'Sécurité du compte',
+    'security_intro' => 'Modifiez votre mot de passe pour protéger votre compte MAHLINE.',
+    'change_password_heading' => 'Changer votre mot de passe',
+    'current_password' => 'Mot de passe actuel',
+    'temporary_password_warning' => 'Vous utilisez un mot de passe provisoire. Vous devez le remplacer avant de poursuivre.',
+    'password_policy' => 'Le mot de passe doit contenir au moins 12 caractères, une majuscule, une minuscule et un chiffre, sans espace.',
 ];
