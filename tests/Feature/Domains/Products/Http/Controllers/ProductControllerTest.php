@@ -119,6 +119,24 @@ final class ProductControllerTest extends TestCase
             ->assertSee('193 pièces');
     }
 
+    public function test_variant_product_type_and_variant_column_use_distinct_labels(): void
+    {
+        $product = Product::factory()->forCooperative($this->cooperative)->create([
+            'unit_id' => $this->unitId,
+            'reference_value' => '1.000',
+            'product_type' => 'variant',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('backoffice.products.show', [
+            'cooperative' => $this->cooperative->getKey(),
+            'product' => $product->getKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('Produit avec variantes')
+            ->assertSee('<th>Variante</th>', false);
+    }
+
     public function test_product_can_be_created_with_a_category(): void
     {
         $response = $this->post(route(
