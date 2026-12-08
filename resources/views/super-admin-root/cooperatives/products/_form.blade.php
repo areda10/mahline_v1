@@ -140,7 +140,7 @@
 
 <div class="field">
     <label for="category_ids">{{ __('catalogue.prod_categories') }} *</label>
-    <select id="category_ids" name="category_ids[]" multiple>
+    <select id="category_ids" name="category_ids[]" multiple required>
         @foreach($categories as $category)
             <option value="{{ $category->getKey() }}" @selected(in_array((string) $category->getKey(), $selectedCategories, true))>{{ $category->isGlobal() ? __('catalogue.cat_global').' — ' : __('catalogue.cat_local').' — ' }}{{ $category->localized_name }}</option>
         @endforeach
@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
             el.required = isVariant && !el.name.endsWith('[sku]');
             el.disabled = !isVariant;
         });
-        categories.required = isVariant;
+        categories.required = true;
     };
     document.querySelectorAll('input[name="product_type"]').forEach((el) => el.addEventListener('change', syncMode));
     let nextIndex = rows.querySelectorAll('.variant-row').length;
