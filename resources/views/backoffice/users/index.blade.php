@@ -34,7 +34,7 @@
                 <option value="">{{ __('user_management.all_roles') }}</option>
                 @foreach($roles as $role)
                     <option value="{{ $role->slug }}" @selected($filters['role'] === $role->slug)>
-                        {{ $role->name }}
+                        {{ __('identity.roles.'.$role->slug) }}
                     </option>
                 @endforeach
             </select>
@@ -47,7 +47,7 @@
                 <option value="">{{ __('user_management.all_statuses') }}</option>
                 @foreach($statuses as $status)
                     <option value="{{ $status->value }}" @selected($filters['status'] === $status->value)>
-                        {{ $status->label() }}
+                        {{ __('identity.statuses.'.$status->value) }}
                     </option>
                 @endforeach
             </select>
@@ -109,13 +109,13 @@
                             <td>{{ $user->telephone }}</td>
                             <td>
                                 @forelse($user->roles as $role)
-                                    <span class="badge">{{ $role->name }}</span>
+                                    <span class="badge">{{ __('identity.roles.'.$role->slug) }}</span>
                                 @empty
                                     —
                                 @endforelse
                             </td>
                             <td>{{ $user->cooperative?->name ?? __('user_management.no_cooperative') }}</td>
-                            <td><span class="badge">{{ $user->status->label() }}</span></td>
+                            <td><span class="badge">{{ __('identity.statuses.'.$user->status->value) }}</span></td>
                             <td>
                                 @if($user->trashed())
                                     @can('restoreDeleted', $user)
