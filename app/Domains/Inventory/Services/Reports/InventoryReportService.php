@@ -106,7 +106,7 @@ final class InventoryReportService extends BaseService
                 ->each(function (InventoryCountSession $session): void {
                     foreach ($session->items as $item) {
                         $item->setAttribute('stockable_name', $item->stock === null
-                            ? 'Produit indisponible'
+                            ? __('operations.stock_report_product_unavailable')
                             : $this->stockableName((string) $item->stock->stockable_type, (string) $item->stock->stockable_id));
                     }
                 });
@@ -118,7 +118,7 @@ final class InventoryReportService extends BaseService
                 ->get()
                 ->each(function (InventoryQuarantine $quarantine): void {
                     $quarantine->setAttribute('stockable_name', $quarantine->stock === null
-                        ? 'Produit indisponible'
+                        ? __('operations.stock_report_product_unavailable')
                         : $this->stockableName((string) $quarantine->stock->stockable_type, (string) $quarantine->stock->stockable_id));
                 });
         }
@@ -138,7 +138,7 @@ final class InventoryReportService extends BaseService
         $reference = $this->catalog->resolveForInventory($type, $id);
 
         return $reference === null
-            ? 'Produit indisponible'
+            ? __('operations.stock_report_product_unavailable')
             : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '')
                 .($reference->referenceValue !== null ? ' · '.rtrim(rtrim((string) $reference->referenceValue, '0'), '.').' '.$reference->unitCode : '');
     }
