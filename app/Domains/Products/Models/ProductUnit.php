@@ -20,6 +20,20 @@ final class ProductUnit extends BaseModel
         return ['sort_order' => 'integer', 'is_active' => 'boolean'];
     }
 
+    public function getLocalizedLabelAttribute(): string
+    {
+        $key = match ($this->code) {
+            'kg' => 'catalogue.unit_kg',
+            'g' => 'catalogue.unit_g',
+            'l' => 'catalogue.unit_l',
+            'ml' => 'catalogue.unit_ml',
+            'u' => 'catalogue.unit_u',
+            default => null,
+        };
+
+        return $key !== null ? __($key) : $this->label;
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class, 'unit_id');
