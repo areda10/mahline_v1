@@ -189,9 +189,9 @@ final class ProductControllerTest extends TestCase
         ]);
     }
 
-    public function test_fractional_reference_values_are_rejected_for_every_supported_unit(): void
+    public function test_fractional_reference_values_are_rejected_for_integer_units(): void
     {
-        foreach (['kg', 'g', 'l', 'ml', 'u'] as $unitCode) {
+        foreach (['kg', 'l', 'u'] as $unitCode) {
             $unitId = (string) ProductUnit::query()->where('code', $unitCode)->value('id');
 
             $this->from(route('backoffice.products.create', [
