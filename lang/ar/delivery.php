@@ -113,4 +113,6 @@ return [
     'pdf_customer_signature' => 'توقيع العميل:',
     'pdf_carrier_signature' => 'توقيع شركة التوصيل:',
     'pdf_footer_note' => 'وصل تسليم تشغيلي. لا يُعد هذا المستند فاتورة ولا يحل محل أي مستند مالي من MAHLINE.',
+    'pdf_logistics' => 'الخدمات اللوجستية',
+    'pdf_customer' => 'العميل',
 ];
