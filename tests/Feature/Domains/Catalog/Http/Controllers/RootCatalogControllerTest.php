@@ -42,6 +42,32 @@ final class RootCatalogControllerTest extends TestCase
             ->assertSee($catalog->name);
     }
 
+    public function test_root_catalog_pdf_is_localized_and_not_cacheable(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $catalog = Catalog::factory()->create([
+            'cooperative_id' => $cooperative->getKey(),
+            'name' => 'Private catalog',
+        ]);
+        $actor = $this->actor('super_admin_root', ['cooperatives.view', 'catalogs.view']);
+
+        app()->setLocale('en');
+
+        $response = $this->actingAs($actor)
+            ->get(route('root.backoffice.cooperatives.catalogs.pdf', [
+                'cooperative' => $cooperative->getKey(),
+                'catalog' => $catalog->getKey(),
+            ]));
+
+        $response->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'attachment; filename="'.$catalog->slug.'.pdf"')
+            ->assertHeader('Cache-Control', 'private, no-store')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        self::assertStringStartsWith('%PDF-', $response->getContent());
+    }
+
     public function test_root_can_create_catalog_for_selected_cooperative(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
