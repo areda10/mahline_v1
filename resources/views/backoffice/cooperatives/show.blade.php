@@ -1,19 +1,19 @@
 @extends('layouts.admin')
 @section('title', $cooperative->name)
 @section('content')
-<div class="page-header"><div><h1>{{ $cooperative->name }}</h1><p class="muted">Statut : {{ $cooperative->status->value }}</p></div>
-@can('update', $cooperative)<a class="button" href="{{ route('backoffice.cooperatives.edit', $cooperative) }}">Modifier</a>@endcan<a class="button button-secondary" href="{{ route('backoffice.dashboard') }}">Retour au tableau de bord</a></div>
+<div class="page-header"><div><h1>{{ $cooperative->name }}</h1><p class="muted">{{ __('catalogue.coop_status') }} : {{ $cooperative->status->value }}</p></div>
+@can('update', $cooperative)<a class="button" href="{{ route('backoffice.cooperatives.edit', $cooperative) }}">{{ __('catalogue.coop_edit') }}</a>@endcan<a class="button button-secondary" href="{{ route('backoffice.dashboard') }}">{{ __('catalogue.coop_back_dashboard') }}</a></div>
 <section class="card">
-    <h2>Gestion de la coopérative</h2>
+    <h2>{{ __('catalogue.coop_management') }}</h2>
     <div class="actions">
         @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)
-            <a class="button button-secondary" href="{{ route('backoffice.catalogs.index', ['cooperative' => $cooperative->getKey()]) }}">Catalogues</a>
+            <a class="button button-secondary" href="{{ route('backoffice.catalogs.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.coop_catalogs') }}</a>
         @endcan
         @can('viewAny', \App\Domains\Categories\Models\Category::class)
-            <a class="button button-secondary" href="{{ route('backoffice.categories.index', ['cooperative' => $cooperative->getKey()]) }}">Catégories</a>
+            <a class="button button-secondary" href="{{ route('backoffice.categories.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.coop_categories') }}</a>
         @endcan
         @can('viewAny', \App\Domains\Products\Models\Product::class)
-            <a class="button button-secondary" href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">Produits</a>
+            <a class="button button-secondary" href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.coop_products') }}</a>
         @endcan
     </div>
 </section>
@@ -21,15 +21,15 @@
     <div class="cooperative-information-heading">
         <div>
             <h2 id="cooperative-information-title">Informations de la coopérative</h2>
-            <p class="muted">Coordonnées, adresse et informations administratives</p>
+            <p class="muted">{{ __('catalogue.coop_details_note') }}</p>
         </div>
         <span class="cooperative-status-badge cooperative-status-{{ $cooperative->status->value }}">
             @switch($cooperative->status->value)
-                @case('pending') En attente @break
-                @case('active') Active @break
-                @case('inactive') Inactive @break
-                @case('suspended') Suspendue @break
-                @case('archived') Archivée @break
+                @case('pending') {{ __('catalogue.coop_pending') }} @break
+                @case('active') {{ __('catalogue.coop_active') }} @break
+                @case('inactive') {{ __('catalogue.coop_inactive') }} @break
+                @case('suspended') {{ __('catalogue.coop_suspended') }} @break
+                @case('archived') {{ __('catalogue.coop_archived') }} @break
                 @default {{ $cooperative->status->value }}
             @endswitch
         </span>
@@ -37,13 +37,13 @@
 
     <div class="cooperative-information-table-wrap">
         <table class="cooperative-information-table">
-            <caption class="sr-only">Informations générales de {{ $cooperative->name }}</caption>
+            <caption class="sr-only">{{ __('catalogue.coop_information', ['name' => $cooperative->name]) }}</caption>
             <tbody>
                 <tr class="cooperative-information-section">
-                    <th colspan="2" scope="colgroup">Coordonnées</th>
+                    <th colspan="2" scope="colgroup">{{ __('catalogue.coop_contact') }}</th>
                 </tr>
                 <tr>
-                    <th scope="row">Nom de la coopérative</th>
+                    <th scope="row">{{ __('catalogue.coop_name') }}</th>
                     <td>{{ $cooperative->name }}</td>
                 </tr>
                 <tr>
@@ -52,7 +52,7 @@
                         @if($cooperative->email)
                             <a href="mailto:{{ $cooperative->email }}">{{ $cooperative->email }}</a>
                         @else
-                            <span class="cooperative-information-empty">Non renseignée</span>
+                            <span class="cooperative-information-empty">{{ __('catalogue.coop_not_provided') }}</span>
                         @endif
                     </td>
                 </tr>
@@ -62,15 +62,15 @@
                         @if($cooperative->phone)
                             <a href="tel:{{ preg_replace('/[^0-9+]/', '', $cooperative->phone) }}">{{ $cooperative->phone }}</a>
                         @else
-                            <span class="cooperative-information-empty">Non renseigné</span>
+                            <span class="cooperative-information-empty">{{ __('catalogue.coop_not_provided_m') }}</span>
                         @endif
                     </td>
                 </tr>
                 <tr class="cooperative-information-section">
-                    <th colspan="2" scope="colgroup">Adresse</th>
+                    <th colspan="2" scope="colgroup">{{ __('catalogue.coop_address') }}</th>
                 </tr>
                 <tr>
-                    <th scope="row">Adresse complète</th>
+                    <th scope="row">{{ __('catalogue.coop_full_address') }}</th>
                     <td>
                         @if($cooperative->address)
                             <address class="cooperative-information-address">
@@ -88,15 +88,15 @@
                     </td>
                 </tr>
                 <tr class="cooperative-information-section">
-                    <th colspan="2" scope="colgroup">Informations administratives</th>
+                    <th colspan="2" scope="colgroup">{{ __('catalogue.coop_admin_info') }}</th>
                 </tr>
                 <tr>
                     <th scope="row">Registre de commerce (RC)</th>
-                    <td>{{ $cooperative->rc ?: 'Non renseigné' }}</td>
+                    <td>{{ $cooperative->rc ?: __('catalogue.coop_not_provided_m') }}</td>
                 </tr>
                 <tr>
                     <th scope="row">Identifiant commun de l’entreprise (ICE)</th>
-                    <td>{{ $cooperative->ice ?: 'Non renseigné' }}</td>
+                    <td>{{ $cooperative->ice ?: __('catalogue.coop_not_provided_m') }}</td>
                 </tr>
             </tbody>
         </table>
@@ -135,30 +135,30 @@
 @if(auth()->user()->hasAnyRole(['super_admin_root', 'super_admin']) && auth()->user()->hasPermission('cooperatives.update'))
 <div class="actions">
     @if($cooperative->status->value === 'pending')
-        @foreach(['activate' => 'Activer', 'archive' => 'Archiver'] as $action => $label)
+        @foreach(['activate' => __('catalogue.coop_activate'), 'archive' => __('catalogue.coop_archive')] as $action => $label)
             <form method="POST" action="{{ route('backoffice.cooperatives.'.$action, $cooperative) }}">@csrf @method('PATCH')<button class="button button-secondary" type="submit">{{ $label }}</button></form>
         @endforeach
     @elseif($cooperative->status->value === 'active')
-        @foreach(['deactivate' => 'Désactiver', 'suspend' => 'Suspendre'] as $action => $label)
+        @foreach(['deactivate' => __('catalogue.coop_deactivate'), 'suspend' => __('catalogue.coop_suspend')] as $action => $label)
             <form method="POST" action="{{ route('backoffice.cooperatives.'.$action, $cooperative) }}">@csrf @method('PATCH')<button class="button button-secondary" type="submit">{{ $label }}</button></form>
         @endforeach
     @elseif($cooperative->status->value === 'suspended')
-        @foreach(['activate' => 'Activer', 'deactivate' => 'Désactiver', 'archive' => 'Archiver'] as $action => $label)
+        @foreach(['activate' => __('catalogue.coop_activate'), 'deactivate' => __('catalogue.coop_deactivate'), 'archive' => __('catalogue.coop_archive')] as $action => $label)
             <form method="POST" action="{{ route('backoffice.cooperatives.'.$action, $cooperative) }}">@csrf @method('PATCH')<button class="button button-secondary" type="submit">{{ $label }}</button></form>
         @endforeach
     @elseif($cooperative->status->value === 'inactive')
-        @foreach(['activate' => 'Activer', 'archive' => 'Archiver'] as $action => $label)
+        @foreach(['activate' => __('catalogue.coop_activate'), 'archive' => __('catalogue.coop_archive')] as $action => $label)
             <form method="POST" action="{{ route('backoffice.cooperatives.'.$action, $cooperative) }}">@csrf @method('PATCH')<button class="button button-secondary" type="submit">{{ $label }}</button></form>
         @endforeach
     @elseif($cooperative->status->value === 'archived')
-        @foreach(['activate' => 'Réactiver', 'deactivate' => 'Réactiver (inactive)'] as $action => $label)
+        @foreach(['activate' => __('catalogue.coop_reactivate'), 'deactivate' => __('catalogue.coop_reactivate_inactive')] as $action => $label)
             <form method="POST" action="{{ route('backoffice.cooperatives.'.$action, $cooperative) }}">@csrf @method('PATCH')<button class="button button-secondary" type="submit">{{ $label }}</button></form>
         @endforeach
     @endif
 </div>
 @endif
 @can('delete', $cooperative)
-<form method="POST" action="{{ route('backoffice.cooperatives.destroy', $cooperative) }}" onsubmit="return confirm('Supprimer cette coopérative ?');">@csrf @method('DELETE')<button class="button button-danger" type="submit">Supprimer</button></form>
+<form method="POST" action="{{ route('backoffice.cooperatives.destroy', $cooperative) }}" onsubmit="return confirm(@json(__('catalogue.coop_delete_confirm')));">@csrf @method('DELETE')<button class="button button-danger" type="submit">{{ __('catalogue.coop_delete') }}</button></form>
 @endcan
 </div>
 @endsection
