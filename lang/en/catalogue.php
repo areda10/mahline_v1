@@ -42,6 +42,7 @@ return [
     'coop_details' => 'Cooperative information',
     'coop_details_note' => 'Contact details, address and administrative information',
     'coop_status' => 'Status',
+    'coop_status_label' => 'Cooperative status',
     'coop_pending' => 'Pending',
     'coop_active' => 'Active',
     'coop_inactive' => 'Inactive',
