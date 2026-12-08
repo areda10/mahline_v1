@@ -91,7 +91,7 @@
     </div>
     <div class="table-wrap">
         <table class="data-table">
-            <thead><tr><th>{{ __('catalogue.prod_variant') }}</th><th>{{ __('catalogue.prod_content_piece') }}</th><th>{{ __('catalogue.prod_price_short') }}</th><th>{{ __('catalogue.prod_stock_available') }}</th><th>{{ __('catalogue.prod_state') }}</th><th>{{ __('catalogue.prod_operations') }}</th></tr></thead>
+            <thead><tr><th>{{ __('catalogue.prod_variant_column') }}</th><th>{{ __('catalogue.prod_content_piece') }}</th><th>{{ __('catalogue.prod_price_short') }}</th><th>{{ __('catalogue.prod_stock_available') }}</th><th>{{ __('catalogue.prod_state') }}</th><th>{{ __('catalogue.prod_operations') }}</th></tr></thead>
             <tbody>
             @forelse($product->variants as $variant)
                 @php($variantStock = $stockBalances->get('variant|'.$variant->getKey()))
