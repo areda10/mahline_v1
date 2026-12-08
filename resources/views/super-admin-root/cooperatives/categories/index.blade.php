@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h1>{{ __('catalogue.cat_title') }}</h1>
-        <p class="muted">{{ __('catalogue.cat_scope_note', ['name' => $cooperative->name]) }}</p>
+        <p class="muted">{{ __('catalogue.cat_scope_note', ['name' => $cooperative->localized_name]) }}</p>
     </div>
 
     @can('create', \App\Domains\Categories\Models\Category::class)
