@@ -64,7 +64,7 @@
                             @if(!$simpleStock)
                                 Non initialisé
                             @elseif($simpleStock['has_fractional_legacy_value'])
-                                <span class="badge badge-inactive">Quantité historique à vérifier</span>
+                                <span class="badge badge-inactive">{{ __('catalogue.prod_legacy_check') }}</span>
                             @else
                                 <strong>{{ $simpleStock['available_pieces'] }} {{ __('catalogue.prod_pieces') }}</strong>
                                 @if($simpleStock['requires_normalization'])
@@ -105,7 +105,7 @@
                         @elseif(!$variantStock)
                             Non initialisé
                         @elseif($variantStock['has_fractional_legacy_value'])
-                            <span class="badge badge-inactive">À vérifier</span>
+                            <span class="badge badge-inactive">{{ __('catalogue.prod_check') }}</span>
                         @else
                             <strong>{{ $variantStock['available_pieces'] }} {{ __('catalogue.prod_pieces') }}</strong>
                             @if($variantStock['requires_normalization'])
