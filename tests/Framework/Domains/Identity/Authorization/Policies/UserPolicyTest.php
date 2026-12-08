@@ -125,7 +125,7 @@ final class UserPolicyTest extends TestCase
         ));
     }
 
-    public function test_cooperative_admin_cannot_view_personal_data_of_other_users(): void
+    public function test_cooperative_admin_can_view_users_only_in_own_cooperative(): void
     {
         $cooperative = $this->createCooperative();
         $otherCooperative = $this->createCooperative();
@@ -135,16 +135,16 @@ final class UserPolicyTest extends TestCase
             ['users.view'],
             ['cooperative_id' => $cooperative->getKey()],
         );
-        $ownUser = User::factory()->create([
+        $ownUser = $this->userWithRoleAndPermissions('user', [], [
             'cooperative_id' => $cooperative->getKey(),
         ]);
-        $otherUser = User::factory()->create([
+        $otherUser = $this->userWithRoleAndPermissions('user', [], [
             'cooperative_id' => $otherCooperative->getKey(),
         ]);
 
-        self::assertFalse(Gate::forUser($admin)->allows('view', $ownUser));
+        self::assertTrue(Gate::forUser($admin)->allows('view', $ownUser));
         self::assertFalse(Gate::forUser($admin)->allows('view', $otherUser));
-        self::assertFalse(Gate::forUser($admin)->allows('viewAny', User::class));
+        self::assertTrue(Gate::forUser($admin)->allows('viewAny', User::class));
     }
 
     public function test_root_and_super_admin_can_create_managed_accounts_with_permission(): void
