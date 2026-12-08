@@ -75,7 +75,7 @@ return [
     'prod_unit' => 'Content / packaging unit',
     'prod_select_unit' => '— Select a unit —',
     'prod_reference' => 'Reference value',
-    'prod_reference_help' => 'This value describes the content of one piece (e.g. 500 ml per bottle). All reference values must be whole numbers, regardless of unit. Stock and cart quantities are always counted in pieces. A variant's unit and reference value are locked after its stock is initialized.',
+    'prod_reference_help' => "This value describes the content of one piece (e.g. 500 ml per bottle). All reference values must be whole numbers, regardless of unit. Stock and cart quantities are always counted in pieces. A variant's unit and reference value are locked after its stock is initialized.",
     'prod_parent_note' => 'The parent product has no selling price or content unit. Each variant defines its own packaging. Set this information on each variant.',
     'prod_variant_label' => 'Label',
     'prod_remove_variant' => 'Remove this variant',
