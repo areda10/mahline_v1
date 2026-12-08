@@ -68,7 +68,7 @@
             <div><h2>{{ __('root.lifecycle_center') }}</h2><p class="muted">Toutes les {{ __('root.suborders') }}, de la réception à la clôture. Sélectionne un statut pour isoler les dossiers concernés ; chaque référence ouvre le détail et l’historique.</p></div>
             <span class="lifecycle-total">{{ number_format($subordersTotal, 0, ',', ' ') }} {{ __('root.suborders') }}</span>
         </div>
-        <div class="status-summary" aria-label="Compteurs par statut">
+        <div class="status-summary" aria-label="{{ __('operations.status_counters') }}">
             <a class="status-tile {{ $selectedStatus === 'all' ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => 'all']) }}"><span>{{ __('root.all_statuses') }}</span><strong>{{ number_format($subordersTotal, 0, ',', ' ') }}</strong></a>
             @foreach($statusLabels as $statusKey => $statusLabel)
                 <a class="status-tile {{ $selectedStatus === $statusKey ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => $statusKey]) }}"><span>{{ $statusLabel }}</span><strong>{{ number_format((int) ($statusCounts[$statusKey] ?? 0), 0, ',', ' ') }}</strong></a>
@@ -87,7 +87,7 @@
             </form>
         </div>
         <h3>{{ __('root.primary_statuses') }}</h3>
-        <div class="status-summary" aria-label="Compteurs des commandes principales par statut">
+        <div class="status-summary" aria-label="{{ __('operations.parent_order_status_counters') }}">
             <a class="status-tile {{ $selectedParentStatus === 'all' ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => $selectedStatus, 'order_status' => 'all']) }}"><span>{{ __('root.all_parent_orders') }}</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong></a>
             @foreach($parentStatusLabels as $parentStatusKey => $parentStatusLabel)
                 <a class="status-tile {{ $selectedParentStatus === $parentStatusKey ? 'is-selected' : '' }}" href="{{ route('root.backoffice.dashboard.orders', ['status' => $selectedStatus, 'order_status' => $parentStatusKey]) }}"><span>{{ $parentStatusLabel }}</span><strong>{{ number_format((int) ($parentStatusCounts[$parentStatusKey] ?? 0), 0, ',', ' ') }}</strong></a>
