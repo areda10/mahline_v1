@@ -34,6 +34,8 @@
             <a href="{{ route('root.backoffice.users.index') }}"><span>♙</span><b>Utilisateurs</b><small>Rôles et accès</small></a>
             <a href="{{ route('root.backoffice.categories.index') }}"><span>▧</span><b>Catégories</b><small>Référentiel global</small></a>
             <a href="{{ route('backoffice.inventory.index') }}"><span>▦</span><b>Inventaire</b><small>Stocks et mouvements</small></a>
+            <a href="{{ route('inventory.security-reports.index') }}"><span>⚑</span><b>Sécurité stock</b><small>Rapports et incidents</small></a>
+            <a href="{{ route('media.incidents.index') }}"><span>▧</span><b>Incidents médias</b><small>Contrôle et suivi</small></a>
             <a href="{{ route('root.backoffice.dashboard.orders') }}"><span>▤</span><b>Commandes</b><small>Suivi global</small></a>
             <a href="{{ route('backoffice.finance.invoices.index') }}"><span>▨</span><b>Facturation</b><small>Factures et documents</small></a>
             <a href="{{ route('root.backoffice.delivery-missions.index') }}"><span>➤</span><b>Livraisons</b><small>Missions et suivi</small></a>

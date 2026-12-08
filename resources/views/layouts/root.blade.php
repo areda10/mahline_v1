@@ -79,6 +79,7 @@
                 </div>
             </details>
             <a class="root-nav-link {{ request()->routeIs('backoffice.inventory.*') ? 'is-active' : '' }}" href="{{ route('backoffice.inventory.index') }}"><span class="root-nav-icon">▦</span><span>Stocks et inventaire</span></a>
+            <a class="root-nav-link {{ request()->routeIs('inventory.security-reports.*') ? 'is-active' : '' }}" href="{{ route('inventory.security-reports.index') }}"><span class="root-nav-icon">⚑</span><span>Rapports de sécurité stock</span></a>
             <details class="root-nav-group" open>
                 <summary class="root-nav-summary"><span class="root-nav-icon">▤</span><span>Finance et livraison</span><span class="root-nav-chevron">›</span></summary>
                 <div class="root-nav-submenu">
@@ -88,6 +89,8 @@
                     <a class="root-nav-link" href="{{ route('root.backoffice.delivery-carrier.create') }}"><span class="root-nav-icon">＋</span>Créer un compte livreur</a>
                 </div>
             </details>
+            <div class="root-sidebar-caption">Qualité et incidents</div>
+            <a class="root-nav-link {{ request()->routeIs('media.incidents.*') ? 'is-active' : '' }}" href="{{ route('media.incidents.index') }}"><span class="root-nav-icon">▧</span><span>Incidents médias</span></a>
             <div class="root-sidebar-caption">Sécurité et paramètres</div>
             <details class="root-nav-group">
                 <summary class="root-nav-summary"><span class="root-nav-icon">♙</span><span>Sécurité des accès</span><span class="root-nav-chevron">›</span></summary>
