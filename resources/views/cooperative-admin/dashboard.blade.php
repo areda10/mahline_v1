@@ -12,7 +12,9 @@
         <a class="button coop-primary-action" href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('dashboard.process_orders') }} <span aria-hidden="true">→</span></a>
     </section>
 
-    <section class="coop-stats" aria-label="{{ __('dashboard.scope_indicators') }}">
+    <section class="coop-stats-section" aria-labelledby="coop-stats-heading">
+        <h2 id="coop-stats-heading" class="coop-stats-heading">{{ __('dashboard.scope_indicators') }}</h2>
+        <div class="coop-stats" aria-label="{{ __('dashboard.scope_indicators') }}">
         @if(auth()->user()->cooperative_id)
             <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.cooperatives.show', auth()->user()->cooperative_id) }}" aria-label="{{ __('dashboard.my_coop') }} — {{ __('dashboard.open_profile') }}">
                 <span class="coop-stat-icon" aria-hidden="true">⌂</span>
@@ -58,6 +60,7 @@
             <small>{{ __('dashboard.active_categories') }} : {{ $activeCategoryTotal }}</small>
             <span class="coop-stat-action">{{ __('dashboard.view_categories') }} →</span>
         </a>
+        </div>
     </section>
 
     <section class="coop-workspace-section">
@@ -141,6 +144,8 @@
 .coop-welcome h1{font-size:clamp(25px,3vw,32px);font-weight:750;letter-spacing:-.7px}
 .coop-welcome p,.coop-section-heading p{margin:7px 0 0;color:#697780;font-size:14px}
 .coop-primary-action{display:inline-flex;align-items:center;gap:12px;white-space:nowrap;padding:12px 17px}
+.coop-stats-section{margin-bottom:25px}
+.coop-stats-heading{margin:0 0 13px;color:#263b31;font-size:18px;font-weight:750}
 .coop-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px;margin-bottom:25px}
 .coop-stat-card{position:relative;display:flex;min-width:0;min-height:155px;flex-direction:column;align-items:flex-start;gap:8px;padding:19px;border:1px solid #e7ecef;border-radius:13px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.025)}
 .coop-stat-link{color:inherit;text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}
