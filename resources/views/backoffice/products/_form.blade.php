@@ -137,6 +137,8 @@
     @error('description') <div class="error">{{ $message }}</div> @enderror
 </div>
 
+<fieldset class="card" style="margin-bottom:16px">
+    <legend>{{ __('catalogue.prod_assignments') }}</legend>
 <div class="field">
     <label for="category_ids">{{ __('catalogue.prod_categories') }} *</label>
     <select id="category_ids" name="category_ids[]" multiple required>
@@ -159,6 +161,7 @@
     @error('catalog_ids') <div class="error">{{ $message }}</div> @enderror
     @error('catalog_ids.*') <div class="error">{{ $message }}</div> @enderror
 </div>
+</fieldset>
 
 <div class="field">
     <input type="hidden" name="is_active" value="0">
