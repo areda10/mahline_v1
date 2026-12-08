@@ -97,7 +97,6 @@ final class DeviceTrustServiceTest extends TestCase
     public function test_device_revocation_database_notification_uses_recipient_locale(): void
     {
         $user = User::factory()->create(['locale' => 'en']);
-        $device = app(DeviceTrustService::class)->resolveForAuthentication($user, null, 'windows', 'chrome')->device;
         $notification = new DeviceTrustRevokedNotification('windows', 'chrome', null, now());
 
         $payload = $notification->toDatabase($user);
