@@ -146,8 +146,7 @@
                         <td><input id="cooperative-postal-code" name="postal_code" maxlength="20" value="{{ old('postal_code', $address?->postal_code) }}"></td>
                     </tr>
                     <tr>
-                        <th scope="row">{{ __('catalogue.coop_country') }}</th>
-                        <td><span class="cooperative-edit-country">{{ __('catalogue.coop_morocco') }}</span></td>
+                        <td colspan="2"><span class="cooperative-edit-country">{{ __('catalogue.coop_country') }} : {{ __('catalogue.coop_morocco') }}</span></td>
                     </tr>
                 </tbody>
             </table>
