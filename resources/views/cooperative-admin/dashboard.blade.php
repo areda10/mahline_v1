@@ -12,14 +12,14 @@
         <a class="button coop-primary-action" href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('dashboard.process_orders') }} <span aria-hidden="true">→</span></a>
     </section>
 
-    <section class="coop-stats" aria-label="Indicateurs de votre périmètre">
+    <section class="coop-stats" aria-label="{{ __('dashboard.scope_indicators') }}">
         @if(auth()->user()->cooperative_id)
             <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.cooperatives.show', auth()->user()->cooperative_id) }}" aria-label="{{ __('dashboard.my_coop') }} — {{ __('dashboard.open_profile') }}">
                 <span class="coop-stat-icon" aria-hidden="true">⌂</span>
                 <span class="coop-stat-label">{{ __('dashboard.my_coop') }}</span>
                 <strong>{{ $cooperativeTotal }}</strong>
                 <small>{{ __('dashboard.my_accessible_coops') }}</small>
-                <span class="coop-stat-action">Ouvrir la fiche →</span>
+                <span class="coop-stat-action">{{ __('dashboard.open_profile') }} →</span>
             </a>
         @else
             <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.cooperatives.index') }}">
@@ -27,7 +27,7 @@
                 <span class="coop-stat-label">{{ __('dashboard.accessible_coops') }}</span>
                 <strong>{{ $cooperativeTotal }}</strong>
                 <small>{{ __('dashboard.my_accessible_coops') }}</small>
-                <span class="coop-stat-action">Voir →</span>
+                <span class="coop-stat-action">{{ __('dashboard.view') }} →</span>
             </a>
         @endif
         <article class="coop-stat-card coop-stat-card-static" aria-label="Effectif de la coopérative, indicateur informatif">
@@ -42,21 +42,21 @@
             <span class="coop-stat-label">{{ __('dashboard.catalogues') }}</span>
             <strong>{{ $catalogTotal }}</strong>
             <small>{{ __('dashboard.active') }} : {{ $activeCatalogTotal }}</small>
-            <span class="coop-stat-action">Voir les catalogues →</span>
+            <span class="coop-stat-action">{{ __('dashboard.view_catalogues') }} →</span>
         </a>
         <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.products.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
             <span class="coop-stat-icon" aria-hidden="true">◇</span>
             <span class="coop-stat-label">{{ __('dashboard.products') }}</span>
             <strong>{{ $productTotal }}</strong>
             <small>{{ __('dashboard.active') }} : {{ $activeProductTotal }}</small>
-            <span class="coop-stat-action">Voir les produits →</span>
+            <span class="coop-stat-action">{{ __('dashboard.view_products') }} →</span>
         </a>
         <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.categories.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
             <span class="coop-stat-icon" aria-hidden="true">▦</span>
             <span class="coop-stat-label">{{ __('dashboard.categories_available') }}</span>
             <strong>{{ $categoryTotal }}</strong>
             <small>{{ __('dashboard.active_categories') }} : {{ $activeCategoryTotal }}</small>
-            <span class="coop-stat-action">Voir les catégories →</span>
+            <span class="coop-stat-action">{{ __('dashboard.view_categories') }} →</span>
         </a>
     </section>
 
@@ -116,7 +116,7 @@
                         @foreach($cooperatives as $cooperative)
                             <tr>
                                 <td><strong>{{ $cooperative->name }}</strong></td>
-                                <td><span class="badge">{{ $cooperative->status->value }}</span></td>
+                                <td><span class="badge">{{ __('dashboard.status_'.$cooperative->status->value) }}</span></td>
                                 <td><a class="coop-text-link" href="{{ route('backoffice.cooperatives.show', $cooperative) }}">{{ __('dashboard.open_profile') }} →</a></td>
                             </tr>
                         @endforeach
