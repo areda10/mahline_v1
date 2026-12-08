@@ -178,4 +178,5 @@ return [
     'api_token_limit_reached_user' => 'La limite de clés API actives de cet utilisateur est atteinte (:limit).',
     'api_token_create_requires_active' => 'Une clé API ne peut être créée que pour un compte actif et vérifié.',
     'api_token_none_user' => 'Aucune clé API créée pour cet utilisateur.',
+    'user_sessions_intro' => 'Seules les sessions encore actives selon le délai d’inactivité propre aux rôles de cet utilisateur sont affichées. Vous pouvez révoquer chaque appareil individuellement.',
 ];
