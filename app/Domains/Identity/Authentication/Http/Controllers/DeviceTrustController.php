@@ -71,11 +71,11 @@ final class DeviceTrustController
 
             return redirect()->route(
                 $user->hasRole('customer') ? 'customer.login' : 'authentication.login',
-            )->with('success', 'Cet appareil a été révoqué. Vous êtes déconnecté.');
+            )->with('success', __('identity.device_revoked_logout'));
         }
 
         return redirect()->route($this->devicesRoute($user))
-            ->with('success', 'L’appareil a été révoqué et ses sessions Web ont été coupées.');
+            ->with('success', __('identity.device_revoked_sessions_cut'));
     }
 
     public function replace(
@@ -104,7 +104,7 @@ final class DeviceTrustController
         }
 
         return redirect()->route($this->devicesRoute($user))
-            ->with('success', 'Le remplacement est effectué. Cet appareil est maintenant de confiance.');
+            ->with('success', __('identity.device_replaced_trusted'));
     }
 
     private function devicesRoute(object $user): string
