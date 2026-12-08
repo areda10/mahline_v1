@@ -253,3 +253,13 @@ Commits :
 - `c7eee0b9b0607c4ac8a34634167e59605af36fa0` — test Feature.
 
 Test à exécuter dans Laragon : `php artisan test tests/Feature/Domains/Inventory/InventoryCountQueryServiceTest.php`.
+
+### 4.20 Produit avec variantes — consigne d'unité obsolète dans l'écran Root
+
+Défaut confirmé dans `resources/views/super-admin-root/cooperatives/products/variants/_form.blade.php` : le texte indiquait que l'unité ne pouvait plus être changée après initialisation du stock. Cette consigne contredisait la décision Products du 7 décembre et le service `ProductVariantService`, qui autorisent le changement d'unité commerciale après stock sans conversion des quantités en pièces. La valeur de référence, elle, reste verrouillée après initialisation.
+
+Correction : le texte Root explique maintenant que l'unité peut être changée, que les quantités restent en pièces sans conversion et que la valeur de référence reste verrouillée. Une assertion a été ajoutée au test Root du formulaire d'édition de variante.
+
+Commits :
+- `53e1071a33a10525793503a5cd48c97648c3ebf5` — correction du texte.
+- `335d472edf79857fe909995bcf1de28727cc4b74` — assertion Feature.
