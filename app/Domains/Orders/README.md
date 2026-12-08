@@ -166,3 +166,12 @@ Le statut initial du 2 décembre est historique. Les tests `tests/Feature/Domain
 ## Référence d'implémentation — 7 décembre 2026
 
 Voir docs/domains/marketplace/ORDERS_V1_IMPLEMENTATION_AUDIT.md pour la cartographie actuelle des modèles, services, événements, contrats et dépendances Sales/Inventory/Delivery/Finance. Le README reste le point d'entrée du domaine ; ne pas recopier le détail des flux inter-domaines.
+
+
+## Synchronisation audit — 8 décembre 2026
+
+La relecture technique complémentaire confirme la règle de quantités entières positives (stockage DECIMAL à 3 décimales uniquement pour compatibilité), la relecture des prix/unités depuis Products, le recalcul de disponibilité Inventory au checkout, la réservation atomique à confirmation, les frontières de rôles et les transitions Orders ↔ Delivery/Finance.
+
+Les points restant à tester ou clarifier sont consignés dans `docs/domains/marketplace/ORDERS_V1_IMPLEMENTATION_AUDIT.md` : paramètre `acceptedInventoryFingerprint` transmis mais non utilisé, filtrage des lignes annulées dans la lecture de disponibilité, rollback des effets Finance pendant une décision, concurrence de première création avec la même clé d'idempotence, matrice complète d'agrégation des statuts et stratégie d'escalade sans destinataire actif.
+
+Cette mise à jour est une revue statique du code de `feature/Marketplace`. Elle ne constitue pas une déclaration de tests PHPUnit exécutés ni une clôture QA du domaine.
