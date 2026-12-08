@@ -394,6 +394,14 @@ Correction : ajout des clés de contenu dans les trois dictionnaires `root.php` 
 
 Commits : `a4b7726d7ed1c3afe0f9b4058ccc11258575abe0` (FR), `551b2a50d7d0cc51ffb106e53c5acd9b330f4009` (EN), `83a794db2a0d69ba01766ce8f01d34c35712e302` (AR), `dced0479ad7b27f02ec54b7a8f906ee3cffd35bd` (vue), `965836a294f3291b5b25784f6f1cd310af7e162d`, `2cabefa2dd72346346a7e4f202d56d4e54fa4fef`, `bc039299309c6cf6c3c4d2323a9fd6ac6259de03` (traductions des statuts/rôles), `23a0b4c3ab3f910a3ee79525fa3ea987d4749d43` (vue), `72c4b50b145e7ec8e7bc9840ddf8921fcc7719d0` (test navigation/contenu), `e2e37e7a43577613b83cd208ee087381200c10f1` (test statuts/rôles localisés).
 
+### 4.33 Dashboard collaborateur — contenu et statut localisés
+
+Le layout membre était localisé après la passe précédente, mais `user/dashboard.blade.php` conservait encore des libellés français en dur (espace opérationnel, raccourcis, informations du compte) et affichait le code brut du statut de compte.
+
+Correction : ajout de clés FR/EN/AR dans `lang/*/dashboard.php`, remplacement des libellés statiques et traduction du statut à partir de sa valeur d'énumération. Un test Feature vérifie le dashboard membre en anglais, y compris son statut.
+
+Commits : `eefd6e40992bfcc09ec06c039d2cd0053ad38847`, `5e12f1f793fa5450baa2f0d5fac7d4faeab89a67`, `52ec41a87494e51cb94b97815106ecd04e5d7e0d` (dictionnaires), `063155d19c871095bdf935c309e1e5a821b55cf3` (vue), `233834119ed0c5c92da59b7c8e0b941bb00a27e9` (test).
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
