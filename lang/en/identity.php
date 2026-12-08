@@ -179,4 +179,6 @@ return [
     'api_token_create_requires_active' => 'An API key can only be created for an active and verified account.',
     'api_token_none_user' => 'No API keys have been created for this user.',
     'user_sessions_intro' => 'Only sessions still active under this user\\'s role-specific inactivity timeout are shown. You can revoke each device individually.',
-];
+    'shared_ip_lockout_warning' => 'Warning: clearing the shared IP counter unlocks this IP address for every account using it. A reason is required and the action is recorded in the audit log.',
+    'api_token_validity_days' => ':days days',
+]; 
