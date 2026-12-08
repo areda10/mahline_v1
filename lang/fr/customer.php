@@ -200,4 +200,6 @@ return [
     'email_already_used' => 'Cette adresse e-mail est déjà utilisée.',
     'email_change_only_verified' => 'Seul un compte client actif et vérifié peut modifier son adresse e-mail.',
     'current_password_invalid' => 'Le mot de passe actuel est incorrect.',
+    'reference' => 'Référence',
+    'cooperative_total' => 'Total de cette coopérative',
 ];
