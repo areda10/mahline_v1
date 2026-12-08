@@ -169,3 +169,17 @@ Les espaces Root, super_admin, cooperative_admin, user, customer et delivery_car
 ## Rectification — périmètre cooperative_admin / utilisateurs — 7 décembre 2026
 
 Le présent audit UI ne doit pas trancher le conflit d'accès users : config/authorization.php et UserManagementService/tests Framework accordent lecture/édition de contact limitée dans la coopérative ; UserPolicy et tests Feature refusent annuaire/fiches. cooperative_admin ne peut pas créer/inviter dans les deux versions. Cette règle est en attente d'arbitrage dans docs/domains/identity/IDENTITY_V1_IMPLEMENTATION_AUDIT.md. Les vues et liens ne doivent pas être modifiés avant cette décision.
+
+## Rectification des droits cooperative_admin / annuaire utilisateurs — 8 décembre 2026
+
+Cette rectification remplace toutes les affirmations antérieures de ce document selon lesquelles cooperative_admin ne peut pas consulter l'annuaire ou les fiches des utilisateurs de sa coopérative.
+
+Le code courant de `UserPolicy` et `UserManagementController` établit la règle suivante :
+- `viewAny` est accordé à `super_admin_root`, `super_admin` et `cooperative_admin` si la permission `users.view` est présente.
+- cooperative_admin ne voit dans la liste que les comptes ayant le rôle `user` et le `cooperative_id` de sa propre coopérative.
+- cooperative_admin ne peut ouvrir que les fiches de ces utilisateurs de sa coopérative.
+- cooperative_admin ne peut pas créer/inviter, changer le rôle ou l'affectation ; la modification autorisée de la fiche est limitée aux coordonnées e-mail et téléphone.
+- Le raccourci « Voir les utilisateurs de ma coopérative » est conditionné par `@can('viewAny', User::class)`.
+- Les tests à utiliser comme référence sont `UserPolicyTest` et `UserManagementControllerTest`, notamment les cas de cloisonnement entre coopératives.
+
+Les paragraphes historiques contraires dans ce document sont supersédés. La recette locale de ces écrans et l'exécution des tests ciblés restent nécessaires avant validation.
