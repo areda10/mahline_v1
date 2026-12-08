@@ -182,4 +182,5 @@ return [
     'js_stock_operation_failed' => 'L’opération de stock a échoué.',
     'js_select_count_items' => 'Sélectionnez au moins un élément à compter.',
     'js_count_session_failed' => 'La création de la session a échoué.',
+
 ];
