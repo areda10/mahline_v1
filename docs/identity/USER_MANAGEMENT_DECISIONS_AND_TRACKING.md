@@ -2651,3 +2651,10 @@ Cet addendum précise et remplace toute formulation antérieure incompatible, no
 - Régression : `tests/Feature/Domains/Identity/UserManagement/Http/Controllers/UserManagementControllerTest.php` — consultation dans/hors périmètre, modification des coordonnées, refus de l'adresse et envoi/refus du reset.
 
 L'utilisateur confirme que les tests ciblés correspondants sont verts localement le 7 décembre 2026. Cette confirmation concerne ces tests exécutés par l'utilisateur ; elle ne constitue pas une exécution indépendante depuis cet audit documentaire.
+
+
+## Mise à jour des décisions — restrictions cooperative_admin — 8 décembre 2026
+
+La Policy courante de `feature/Marketplace` prévaut sur les décisions antérieures plus permissives : `cooperative_admin` ne peut pas accéder à `viewAny` (annuaire) et ne peut pas modifier la fiche d'un tiers, même si celui-ci est un compte `user` de sa coopérative. La consultation individuelle reste limitée aux comptes `user` de sa coopérative avec `users.view`. Le reset par lien sécurisé reste permis avec `users.password_reset`, jamais avec la seule permission `users.invite`. Le self-service du compte courant reste indépendant.
+
+La matrice des écrans, les routes et les tests Feature doivent être vérifiés pour ne pas exposer un annuaire ou une action de modification que la Policy refuse. Test de référence : `tests/Framework/Domains/Identity/Authorization/Policies/UserPolicyTest.php`.
