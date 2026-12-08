@@ -565,3 +565,11 @@ Correction : ajout d'une grille fluide pour les filtres, d'une présentation en 
 Commits : 6c495b36d8e69c3792d88f2fe4bf45c0cdbaf2b2 (vue), 3beb4353abe0eeea20dfe18790f15cc4fe72516b (assertions de rendu).
 
 Test à exécuter : php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/UserManagementControllerTest.php.
+
+### 4.39 Root et transporteur — tableaux de missions en cartes sur mobile
+
+Le suivi global Root des missions de livraison affichait onze colonnes dans un tableau défilant. La liste transporteur affichait sept colonnes et dépendait également du défilement horizontal générique. Les deux vues sont maintenant structurées pour devenir des cartes sous 680 px, avec data-label localisés pour identifier chaque valeur ; les filtres Root restent dans la grille responsive partagée, et les actions de confirmation Root occupent la largeur disponible sur mobile.
+
+Commits : d7084851217e49c5169a2ab15b163c958527c32b (Root), 90b695b67f53bf8da7c214557dba515d6567529a (transporteur).
+
+Tests de rendu responsive dédiés et recette navigateur : restant à faire. La conversion CSS ne remplace pas une vérification réelle des détails déroulants, du formulaire de confirmation COD et de la navigation au clavier.
