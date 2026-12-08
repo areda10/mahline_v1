@@ -47,7 +47,7 @@ final class ProductVariantController
         $data['is_active'] = (bool) ($data['is_active'] ?? true);
         $this->service->create($parent, $data, $request->user());
 
-        return $this->back($coop, $parent, 'La variante a été créée.');
+        return $this->back($coop, $parent, __('catalogue.variant_created'));
     }
 
     public function edit(string $cooperative, string $product, string $variant): View
@@ -73,7 +73,7 @@ final class ProductVariantController
         $data['is_active'] = (bool) ($data['is_active'] ?? false);
         $this->service->update($item, $data, $request->user());
 
-        return $this->back($coop, $parent, 'La variante a été mise à jour.');
+        return $this->back($coop, $parent, __('catalogue.variant_updated'));
     }
 
     public function activate(Request $request, string $cooperative, string $product, string $variant): RedirectResponse
@@ -83,7 +83,7 @@ final class ProductVariantController
         $item = $this->variants->findForProductOrFail($variant, (string) $parent->getKey());
         $this->service->activate($item, $request->user());
 
-        return $this->back($coop, $parent, 'La variante a été activée.');
+        return $this->back($coop, $parent, __('catalogue.variant_activated'));
     }
 
     public function deactivate(Request $request, string $cooperative, string $product, string $variant): RedirectResponse
@@ -93,7 +93,7 @@ final class ProductVariantController
         $item = $this->variants->findForProductOrFail($variant, (string) $parent->getKey());
         $this->service->deactivate($item, $request->user());
 
-        return $this->back($coop, $parent, 'La variante a été désactivée.');
+        return $this->back($coop, $parent, __('catalogue.variant_deactivated'));
     }
 
     public function destroy(Request $request, string $cooperative, string $product, string $variant): RedirectResponse
@@ -103,7 +103,7 @@ final class ProductVariantController
         $item = $this->variants->findForProductOrFail($variant, (string) $parent->getKey());
         $this->service->delete($item, $request->user());
 
-        return $this->back($coop, $parent, 'La variante a été supprimée.');
+        return $this->back($coop, $parent, __('catalogue.variant_deleted'));
     }
 
     public function restore(Request $request, string $cooperative, string $product, string $variant): RedirectResponse
@@ -113,7 +113,7 @@ final class ProductVariantController
         $item = $this->variants->findTrashedForProductOrFail($variant, (string) $parent->getKey());
         $this->service->restore($item, $request->user());
 
-        return $this->back($coop, $parent, 'La variante a été restaurée.');
+        return $this->back($coop, $parent, __('catalogue.variant_restored'));
     }
 
     /** @return array{0: Cooperative, 1: Product} */
@@ -128,8 +128,8 @@ final class ProductVariantController
 
     private function assertVariantProduct(Product $product): void
     {
-        abort_unless(($product->product_type ?? 'simple') === 'variant', 422, 'Ce produit n’a pas été créé avec des variantes.');
-        abort_if(! $product->is_active, 422, 'Un produit inactif ne peut pas recevoir de nouvelle variante.');
+        abort_unless(($product->product_type ?? 'simple') === 'variant', 422, __('catalogue.variant_wrong_parent'));
+        abort_if(! $product->is_active, 422, __('catalogue.variant_inactive_parent'));
     }
 
     private function rules(): array
