@@ -41,4 +41,10 @@ return [
     'email_changed_security' => 'If you did not request this change, contact MAHLINE support immediately.',
     'recent' => 'Recent notifications',
     'empty_preview' => 'No notifications yet.',
-];
+    'marked_read' => 'Notification marked as read.',
+    'all_marked_read' => 'All notifications have been marked as read.',
+    'mission_assigned_title' => 'New delivery mission',
+    'mission_assigned_message' => 'The mission for sub-order :reference has been assigned to you.',
+    'device_revoked_title' => 'Trusted device revoked',
+    'device_revoked_message' => 'This device’s web sessions were revoked. Your other devices and API tokens were not changed.',
+]; 
