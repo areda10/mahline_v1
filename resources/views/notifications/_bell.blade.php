@@ -29,7 +29,7 @@
                         @if(data_get($notification->data, 'message'))
                             <small>{{ data_get($notification->data, 'message') }}</small>
                         @endif
-                        <small>{{ $notification->created_at?->diffForHumans() }}</small>
+                        <small>{{ $notification->created_at?->locale(app()->getLocale())->diffForHumans() }}</small>
                     </div>
                 </div>
             @empty
