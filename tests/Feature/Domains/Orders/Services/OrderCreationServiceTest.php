@@ -40,11 +40,13 @@ final class OrderCreationServiceTest extends TestCase
         Notification::fake();
 
         $customer = $this->customer();
+        $customer->forceFill(['locale' => 'en'])->save();
         $cooperativeA = Cooperative::factory()->active()->create();
         $cooperativeB = Cooperative::factory()->active()->create();
 
         $adminA = $this->cooperativeRecipient($cooperativeA, 'cooperative_admin');
         $memberA = $this->cooperativeRecipient($cooperativeA, 'user');
+        $memberA->forceFill(['locale' => 'en'])->save();
         $adminB = $this->cooperativeRecipient($cooperativeB, 'cooperative_admin');
         $memberB = $this->cooperativeRecipient($cooperativeB, 'user');
         $otherCooperative = Cooperative::factory()->active()->create();
@@ -107,6 +109,18 @@ final class OrderCreationServiceTest extends TestCase
                     && $notification->toDatabase($recipient)['cooperative_order_id'] === (string) $suborder->getKey(),
             );
         }
+        Notification::assertSentTo(
+            $memberA,
+            CooperativeOrderWorkflowNotification::class,
+            static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($memberA)['title'] === 'New order awaiting review'
+                && $notification->toDatabase($memberA)['message'] === 'A new order is awaiting your cooperative’s decision.',
+        );
+        Notification::assertSentTo(
+            $customer,
+            CustomerOrderLifecycleNotification::class,
+            static fn (CustomerOrderLifecycleNotification $notification): bool => $notification->toDatabase($customer)['title'] === 'Your order has been created'
+                && $notification->toDatabase($customer)['message'] === 'Your order has been recorded and is awaiting the cooperatives’ decisions.',
+        );
         Notification::assertNotSentTo($unrelatedMember, CooperativeOrderWorkflowNotification::class);
         Notification::assertSentToTimes($adminA, CooperativeOrderWorkflowNotification::class, 1);
         Notification::assertSentToTimes($memberA, CooperativeOrderWorkflowNotification::class, 1);
