@@ -402,4 +402,6 @@ return [
     'security_report_event_reopened' => 'Report reopened',
     'security_report_cancel' => 'Cancel',
     'security_report_event_escalated' => 'Report escalated',
+    'security_report_evidence' => 'Evidence',
+    'security_report_attachment' => 'Attachment',
 ];
