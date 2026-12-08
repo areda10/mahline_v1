@@ -64,7 +64,7 @@ h1 { font-size: 18px; margin-bottom: 4px; }
                 @forelse($movements as $movement)
                     <tr>
                         <td>{{ $movement->occurred_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</td>
-                        <td>{{ $movement->movement_type }}</td>
+                        <td>{{ __('operations.stock_report_movement_types.'.$movement->movement_type) }}</td>
                         <td>{{ mahline_quantity($movement->quantity_delta, $movement->unit_code) }} {{ $movement->unit_code }}</td>
                         <td>{{ $movement->reason }}</td>
                         <td>{{ $movement->stockable_name ?? __('operations.no_products') }}</td>
