@@ -23,7 +23,7 @@
             <h2 id="cooperative-information-title">{{ __('catalogue.coop_details') }}</h2>
             <p class="muted">{{ __('catalogue.coop_details_note') }}</p>
         </div>
-        <span class="cooperative-status-badge cooperative-status-{{ __('dashboard.status_'.$cooperative->status->value) }}">
+        <span class="cooperative-status-badge cooperative-status-{{ $cooperative->status->value }}">
             @switch($cooperative->status->value)
                 @case('pending') {{ __('catalogue.coop_pending') }} @break
                 @case('active') {{ __('catalogue.coop_active') }} @break
