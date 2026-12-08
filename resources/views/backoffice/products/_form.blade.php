@@ -73,8 +73,8 @@
     </div>
     <div class="field">
         <label for="reference_value">Valeur de référence *</label>
-        <input id="reference_value" name="reference_value" type="number" min="0.001" max="999999999" step="any" inputmode="decimal" value="{{ old('reference_value', $product->reference_value !== null ? rtrim(rtrim((string) $product->reference_value, '0'), '.') : '') }}" required>
-        <small class="muted">g et ml acceptent jusqu’à trois décimales ; kg, L et u restent entiers. Cette valeur décrit le contenu d’une pièce ; le stock reste comptabilisé en pièces. Vous pouvez modifier l’unité même si un stock existe : le nombre de pièces, les réservations et les mouvements ne seront pas convertis. Les anciennes commandes conservent leur unité d’origine.</small>
+        <input id="reference_value" name="reference_value" type="number" min="1" max="999999999" step="1" value="{{ old('reference_value', $product->reference_value !== null ? rtrim(rtrim((string) $product->reference_value, '0'), '.') : '') }}" required>
+        <small class="muted">Cette valeur décrit le contenu d'une pièce (ex. 500 ml par flacon). Le stock est toujours comptabilisé en pièces, jamais en ml, g, kg ou L. Vous pouvez modifier l’unité même si un stock existe : le nombre de pièces, les réservations et les mouvements ne seront pas convertis. Les anciennes commandes conservent leur unité d’origine.</small>
         @error('reference_value') <div class="error">{{ $message }}</div> @enderror
     </div>
     @endif
@@ -106,7 +106,7 @@
                 </div>
                 <div class="field">
                     <label>Valeur de référence *</label>
-                    <input type="number" min="0.001" max="999999999" step="any" inputmode="decimal" name="variants[{{ $index }}][reference_value]" value="{{ $variant['reference_value'] ?? '' }}" required>
+                    <input type="number" min="1" max="999999999" step="1" name="variants[{{ $index }}][reference_value]" value="{{ $variant['reference_value'] ?? '' }}" required>
                     @error('variants.'.$index.'.reference_value') <div class="error">{{ $message }}</div> @enderror
                 </div>
                 <div class="field">
