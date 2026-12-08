@@ -445,3 +445,24 @@ Correction : remplacement par `customer.email`, clé déjà présente dans les t
 Commit vue : `20d534f84c61946519ed79a173ce051130d66135`. Commit test : `e806e692a18ea6e42f63720cc6e2327266cf3fed`.
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Identity/Customer/CustomerProfileTest.php`.
+
+### 4.32 Identité — écran de changement de mot de passe traduit
+
+Défaut confirmé : `identity/password/change.blade.php` affichait en français le titre, les consignes, les champs, l'avertissement de mot de passe temporaire et les actions, malgré le sélecteur de langue disponible dans les layouts de rôles.
+
+Correction : ajout de clés `identity.*` en FR/EN/AR et remplacement des libellés fixes par ces clés. Le comportement de sécurité, les routes et les validations ne sont pas modifiés.
+
+Commits dictionnaires : `0c075ea2782008a49e33fb1eeb2c2ef8ac958c01`, `66be50a651a40600272890c82e656a986c49df1c`, `f123d9a892cea017333f02e3de2bddbfe1a1c413`. Vue : `aa7671deae081f5c8a78a2e754d9192d1b08c9d2`.
+
+À exécuter : `php artisan test tests/Feature/Domains/Identity/Password/Http/Controllers/ForcedPasswordChangeControllerTest.php`.
+
+### 4.33 Identité — dette de localisation des écrans de sécurité
+
+Le premier contrôle statique des vues suivantes relève des libellés français codés en dur et aucun appel de traduction :
+- `identity/security/api-tokens/index.blade.php` ;
+- `identity/security/devices/index.blade.php` ;
+- `identity/security/lockouts/index.blade.php` ;
+- `identity/security/sessions/index.blade.php` ;
+- `identity/security/session-warning.blade.php`.
+
+Ces écrans sont partagés par plusieurs rôles, et certains contiennent des confirmations destructives ou des informations de sécurité. Statut : **P1 confirmé**. À traiter avec priorité sur les libellés de confirmation, l'accessibilité, les états vides, les tableaux et la direction RTL ; vérifier que la locale du mail/notification est cohérente avec celle de l'utilisateur.
