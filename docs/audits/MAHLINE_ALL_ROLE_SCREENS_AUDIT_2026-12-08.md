@@ -357,5 +357,6 @@ Commits :
 - `53707644e70b07ac401a719ec77431d7c4a3fe42`, `aab6f9d7e88e2510ed0cd293b60271fec34d0c72`, `3db571a5cde6e0448be5e84e95b5b923f821e046` — libellé de connexion professionnelle FR/EN/AR.
 - `1db6d45f84916e85e706f63b50ab461e1eff00ae`, `fb2fd324d115cf8b0d8b35db16cfbe95996a301d` — page Root localisée.
 - `26cd2a15d1b66299dab47a631393aa5448d65653` — test Feature.
+- `bb68052e7983d7410ebdd5722590d3ff753b6c8a`, `843c83c8a1bfcc5e090f52a3a09f44c0761b1cc1`, `c208b75d66399dada20bfdf53547dc0ee37912fc` — clarification des textes d'aide et du lien de connexion.
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Delivery/DeliveryCarrierManagementTest.php`.
