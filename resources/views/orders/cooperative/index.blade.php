@@ -1,6 +1,6 @@
 @extends(auth()->user()->hasRole('super_admin_root') ? 'layouts.root' : (auth()->user()->hasRole('user') ? 'layouts.user' : 'layouts.admin'))
 
-@section('title', 'Boîte de réception des commandes')
+@section('title', __('operations.order_inbox'))
 
 @push('styles')
 <style>
@@ -30,29 +30,29 @@
 @php($routePrefix = auth()->user()->hasRole('super_admin_root') ? 'root.backoffice' : 'backoffice')
 <div class="page-header">
     <div>
-        <h1>Commandes à traiter</h1>
-        <p class="muted">{{ auth()->user()->hasRole('super_admin_root') ? 'Vue globale : toutes les sous-commandes de toutes les coopératives.' : 'Sous-commandes des coopératives accessibles à votre compte.' }}</p>
+        <h1>{{ __('operations.orders_to_process') }}</h1>
+        <p class="muted">{{ auth()->user()->hasRole('super_admin_root') ? __('operations.global_suborders') : __('operations.scoped_suborders') }}</p>
     </div>
 </div>
 
 <div class="card">
     <form method="GET" action="{{ route($routePrefix.'.orders.cooperative.index') }}" class="form-grid order-filter-grid">
         <label>
-            Sous-commande
-            <input type="search" name="suborder" value="{{ request('suborder') }}" placeholder="Référence de sous-commande" maxlength="100">
+            {{ __('operations.suborder') }}
+            <input type="search" name="suborder" value="{{ request('suborder') }}" placeholder="{{ __('operations.suborder_reference') }}" maxlength="100">
         </label>
         <label>
             Commande
-            <input type="search" name="order" value="{{ request('order') }}" placeholder="Référence de commande" maxlength="100">
+            <input type="search" name="order" value="{{ request('order') }}" placeholder="{{ __('operations.order_reference') }}" maxlength="100">
         </label>
         <label>
             Client
-            <input type="search" name="customer" value="{{ request('customer') }}" placeholder="Nom ou e-mail" maxlength="150">
+            <input type="search" name="customer" value="{{ request('customer') }}" placeholder="{{ __('operations.name_or_email') }}" maxlength="150">
         </label>
         <label>
             Coopérative
             <select name="cooperative">
-                <option value="">Toutes les coopératives accessibles</option>
+                <option value="">{{ __('operations.all_accessible_cooperatives') }}</option>
                 @foreach($cooperatives as $cooperative)
                     <option value="{{ $cooperative->id }}" @selected(request('cooperative') === (string) $cooperative->id)>{{ $cooperative->name }}</option>
                 @endforeach
@@ -61,7 +61,7 @@
         <label>
             Statut
             <select name="status">
-                <option value="">Tous les statuts</option>
+                <option value="">{{ __('operations.all_statuses') }}</option>
                 @foreach($statuses as $status)
                     <option value="{{ $status->value }}" @selected(request('status') === $status->value)>
                         {{ ucfirst(str_replace('_', ' ', $status->value)) }}
@@ -70,75 +70,75 @@
             </select>
         </label>
         <label>
-            Échéance
+            {{ __('operations.deadline') }}
             <select name="deadline_state">
-                <option value="">Toutes les échéances</option>
-                <option value="overdue" @selected(request('deadline_state') === 'overdue')>Délai dépassé (sans réponse)</option>
-                <option value="upcoming" @selected(request('deadline_state') === 'upcoming')>Réponse encore attendue</option>
-                <option value="undefined" @selected(request('deadline_state') === 'undefined')>Non définie</option>
+                <option value="">{{ __('operations.all_deadlines') }}</option>
+                <option value="overdue" @selected(request('deadline_state') === 'overdue')>{{ __('operations.overdue') }}</option>
+                <option value="upcoming" @selected(request('deadline_state') === 'upcoming')>{{ __('operations.response_pending') }}</option>
+                <option value="undefined" @selected(request('deadline_state') === 'undefined')>{{ __('operations.undefined') }}</option>
             </select>
         </label>
         <label>
-            Échéance à partir du
+            {{ __('operations.deadline') }} à partir du
             <input type="date" name="deadline_from" value="{{ request('deadline_from') }}">
         </label>
         <label>
-            Échéance jusqu'au
+            {{ __('operations.deadline') }} jusqu'au
             <input type="date" name="deadline_to" value="{{ request('deadline_to') }}">
         </label>
         <label>
-            Total produits min. (MAD)
+            {{ __('operations.products_total_min') }}
             <input type="number" name="total_min" min="0" step="0.01" inputmode="decimal" value="{{ request('total_min') }}" placeholder="0.00">
         </label>
         <label>
-            Total produits max. (MAD)
+            {{ __('operations.products_total_max') }}
             <input type="number" name="total_max" min="0" step="0.01" inputmode="decimal" value="{{ request('total_max') }}" placeholder="—">
         </label>
         <div class="actions order-filter-actions">
-            <button class="button" type="submit">Appliquer les filtres</button>
-            <a class="button button-secondary" href="{{ route($routePrefix.'.orders.cooperative.index') }}">Tout effacer</a>
+            <button class="button" type="submit">{{ __('operations.apply_filters') }}</button>
+            <a class="button button-secondary" href="{{ route($routePrefix.'.orders.cooperative.index') }}">{{ __('operations.clear_all') }}</a>
         </div>
     </form>
 </div>
 
 <div class="card">
     @if($suborders->isEmpty())
-        <div class="empty">Aucune sous-commande ne correspond aux filtres.</div>
+        <div class="empty">{{ __('operations.no_suborders') }}</div>
     @else
         <div class="table-wrap">
             <table class="order-inbox-table">
                 <thead>
                     <tr>
-                        <th>Sous-commande</th>
-                        <th>Commande</th>
-                        <th>Client</th>
-                        <th>Coopérative</th>
-                        <th>Statut</th>
-                        <th>Échéance de réponse</th>
-                        <th>Total produits</th>
+                        <th>{{ __('operations.suborder') }}</th>
+                        <th>{{ __('operations.order') }}</th>
+                        <th>{{ __('operations.customer') }}</th>
+                        <th>{{ __('operations.cooperative') }}</th>
+                        <th>{{ __('operations.status') }}</th>
+                        <th>{{ __('operations.deadline') }} de réponse</th>
+                        <th>{{ __('operations.products_total') }}</th>
                         <th></th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($suborders as $suborder)
                         <tr>
-                            <td data-label="Sous-commande"><strong><a href="{{ route($routePrefix.'.orders.cooperative.show', $suborder) }}">{{ $suborder->reference }}</a></strong></td>
-                            <td data-label="Commande"><a href="{{ route($routePrefix.'.orders.cooperative.show', $suborder) }}">{{ $suborder->order?->reference }}</a></td>
-                            <td data-label="Client">
-                                {{ $suborder->order?->customer?->display_name ?: trim(($suborder->order?->customer?->first_name ?? '').' '.($suborder->order?->customer?->last_name ?? '')) ?: 'Client' }}
+                            <td data-label="{{ __('operations.suborder') }}"><strong><a href="{{ route($routePrefix.'.orders.cooperative.show', $suborder) }}">{{ $suborder->reference }}</a></strong></td>
+                            <td data-label="{{ __('operations.order') }}"><a href="{{ route($routePrefix.'.orders.cooperative.show', $suborder) }}">{{ $suborder->order?->reference }}</a></td>
+                            <td data-label="{{ __('operations.customer') }}">
+                                {{ $suborder->order?->customer?->display_name ?: trim(($suborder->order?->customer?->first_name ?? '').' '.($suborder->order?->customer?->last_name ?? '')) ?: __('operations.customer') }}
                                 <div class="muted">{{ $suborder->order?->customer?->email }}</div>
                             </td>
-                            <td data-label="Coopérative">{{ $suborder->cooperative?->name }}</td>
-                            <td data-label="Statut"><span class="badge">{{ ucfirst(str_replace('_', ' ', $suborder->status->value)) }}</span></td>
-                            <td data-label="Échéance">
-                                {{ $suborder->response_deadline_at?->format('d/m/Y H:i') ?? 'Non définie' }}
+                            <td data-label="{{ __('operations.cooperative') }}">{{ $suborder->cooperative?->name }}</td>
+                            <td data-label="{{ __('operations.status') }}"><span class="badge">{{ ucfirst(str_replace('_', ' ', $suborder->status->value)) }}</span></td>
+                            <td data-label="{{ __('operations.deadline') }}">
+                                {{ $suborder->response_deadline_at?->format('d/m/Y H:i') ?? '{{ __('operations.undefined') }}' }}
                                 @if($suborder->response_overdue_at)
-                                    <div class="muted">Délai dépassé</div>
+                                    <div class="muted">{{ __('operations.overdue') }}</div>
                                 @endif
                             </td>
-                            <td data-label="Total produits">{{ mahline_money($suborder->items_subtotal) }}</td>
-                            <td data-label="Action">
-                                <a class="button button-small" href="{{ route($routePrefix.'.orders.cooperative.show', $suborder) }}">{{ auth()->user()->hasRole('super_admin_root') && $suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::AWAITING_COOPERATIVE ? 'Valider la coopérative' : 'Détail' }}</a>
+                            <td data-label="{{ __('operations.products_total') }}">{{ mahline_money($suborder->items_subtotal) }}</td>
+                            <td data-label="{{ __('operations.action') }}">
+                                <a class="button button-small" href="{{ route($routePrefix.'.orders.cooperative.show', $suborder) }}">{{ auth()->user()->hasRole('super_admin_root') && $suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::AWAITING_COOPERATIVE ? __('operations.approve_cooperative') : __('operations.details') }}</a>
                             </td>
                         </tr>
                     @endforeach
