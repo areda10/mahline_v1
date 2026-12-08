@@ -27,19 +27,21 @@ final class ProductController
         private readonly ProductService $productService,
     ) {}
 
-    public function index(string $cooperative): View
+    public function index(Request $request, string $cooperative): View
     {
         $cooperativeModel = $this->resolveCooperative($cooperative);
 
         Gate::authorize('viewAny', Product::class);
 
+        $status = in_array($request->query('status'), ['active', 'inactive'], true) ? $request->query('status') : null;
         $products = $this->productRepository->paginateForCooperative(
             (string) $cooperativeModel->getKey(),
+            status: $status,
         );
 
         return view('backoffice.products.index', [
             'cooperative' => $cooperativeModel,
-            'products' => $products,
+            'products' => $products, 'productStatus' => $status,
             'stockQuantities' => $this->stockQuantitiesForProducts(
                 $products->getCollection(),
                 (string) $cooperativeModel->getKey(),
