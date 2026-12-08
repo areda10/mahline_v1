@@ -10,7 +10,7 @@ use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Support\Facades\DB;
 
-final class DeliveryMissionAssignmentNotifier
+class DeliveryMissionAssignmentNotifier
 {
     public function notify(DeliveryMission $mission): void
     {

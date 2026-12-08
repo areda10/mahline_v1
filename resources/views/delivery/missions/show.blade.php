@@ -87,6 +87,9 @@
         <p><strong>{{ match($event->event_type) {'picking' => __('delivery.picking_validated'), 'delivered' => __('delivery.delivery_validated'), 'cancelled' => __('delivery.event_cancelled'), default => $event->event_type} }}</strong>
             — {{ $event->occurred_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}
             — {{ __('delivery.carrier') }}</p>
+        @if(! empty($event->metadata['reason']))
+            <p class="muted">{{ $event->metadata['reason'] }}</p>
+        @endif
         @if(isset($event->metadata['cod_collected_amount']))
             <p class="muted">Montant encaissé : {{ mahline_money($event->metadata['cod_collected_amount']) }}</p>
         @endif
