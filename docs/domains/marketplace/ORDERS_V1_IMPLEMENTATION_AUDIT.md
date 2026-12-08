@@ -367,3 +367,43 @@ Les commits de code et tests sont sur `feature/Marketplace` : `6a5027b6ae81140f4
 `OrderAvailabilityQueryService` charge les lignes d'une sous-commande mais ne filtrait pas les lignes dont le statut était `cancelled`. Ces lignes pouvaient apparaître comme indisponibles dans la réponse de disponibilité alors qu'elles ne font plus partie de la commande active.
 
 Le service filtre désormais `OrderItemStatus::ACTIVE` avant de comparer les lignes avec le lecteur Inventory. Correctif publié sur `feature/Marketplace` : `e6558d4d86abf265d1768efb886c65c3c62d0133`. Un test de non-régression dédié reste à ajouter et à exécuter.
+
+
+## 21. Audit approfondi du flux et des contrats — 8 décembre 2026
+
+### 21.1 Flux fonctionnel vérifié dans le code
+
+1. **Sales → Orders** : `OrderCheckoutCreator` reçoit le DTO `OrderCheckoutData`. `OrderCheckoutService` recharge le client puis délègue à `OrderCreationService`.
+2. **Orders → Products / Cooperatives** : chaque produit/variante, prix, unité, devise, état produit et coopérative est re-résolu côté serveur. Les prix et unités transmis par le client ne deviennent pas la source de vérité.
+3. **Orders → Inventory (pré-checkout)** : `InventoryCheckoutAvailabilityReader` fournit une prévisualisation ; aucune réservation physique n'est créée à la commande.
+4. **Création** : Orders persiste commande parent, sous-commandes, lignes, snapshots et historique dans une transaction ; la clé d'idempotence et le hash empêchent la réutilisation d'une clé avec un payload différent.
+5. **Décision coopérative** : `CooperativeOrderResponseService` verrouille la sous-commande, vérifie le périmètre et le délai, puis réserve toutes les lignes actives avec Inventory dans la transaction. Le refus ne réserve rien.
+6. **Finance** : l'événement `CooperativeOrderConfirmedForInvoicing` est déclenché à la confirmation ; `CooperativeOrderDecisionRecorded` transmet le nombre de sous-commandes encore éligibles au calcul COD.
+7. **Préparation → Delivery** : `CooperativeOrderFulfillmentService` impose confirmed → preparing → ready_for_shipment ; l'événement ready est émis après commit. Delivery récupère les sous-commandes prêtes par contrat.
+8. **Transport** : Delivery valide mission et transporteur puis appelle `OrderDeliveryStatusUpdater`. Orders vérifie le hold de sécurité dans la transaction avant shipped/delivered et agrège le statut parent.
+9. **Annulation** : le client ne peut annuler qu'une sous-commande encore en attente. Root et les holds de sécurité annulent via les services Orders, mettent à jour les lignes/totaux, libèrent ou restaurent les réservations selon leur état.
+10. **Consultation** : l'historique client filtre par customer_id ; le backoffice coopératif filtre par coopérative ou affectation super_admin ; Root dispose du périmètre global.
+
+### 21.2 Constats techniques confirmés
+
+- **Contrat mort / paramètre sans effet** : `OrderCheckoutData::acceptedInventoryFingerprint` est transmis par `OrderCheckoutService` à `OrderCreationService::createFromCheckout()`, mais le paramètre n'est jamais lu. Le stock est recalculé en transaction et le commentaire du service précise que la prévisualisation est informative. Il faut décider explicitement de supprimer ce champ/paramètre des contrats et appelants, ou de définir une règle métier qui l'utilise ; ne pas laisser croire qu'il protège actuellement le checkout.
+- **Concurrence d'idempotence à tester** : le chemin séquentiel replay est couvert, mais deux transactions concurrentes qui créent simultanément la même clé peuvent se heurter à la contrainte unique au lieu de relire la commande gagnante. Ajouter un test multi-connexion et, si le moteur le confirme, traiter l'exception de doublon par relecture + comparaison du hash.
+- **Événements Finance dans la transaction Orders** : les événements de décision et de confirmation de facture sont dispatchés avant la sortie de la transaction de réponse. Les listeners synchrones peuvent donc participer à la transaction DB commune ; le rollback protège la cohérence locale, mais un effet externe non transactionnel ne doit pas être exécuté par ces listeners. Vérifier chaque listener Finance et documenter les garanties exactes.
+- **Durabilité COD** : l'événement de collecte COD est déclenché après commit côté Delivery. Sans outbox durable, une panne de listener après commit ne garantit pas une nouvelle tentative automatique si aucun replay métier ne survient. Cette limite doit rester visible dans la préparation production.
+- **Notifications** : les notifications client du cycle de vie déclarent `afterCommit()`. Les notifications d'annulation client et les notifications coopératives sont dispatchées après le retour de la transaction, ce qui évite une émission avant commit, mais leur échec peut encore faire échouer la réponse HTTP alors que l'annulation est déjà persistée. Une outbox ou une stratégie de reprise est préférable pour les notifications critiques.
+- **Agrégation parent** : `OrderStatusAggregationService` est le point central utilisé par les services de décision, préparation, livraison et sécurité. Les combinaisons mixtes de statuts doivent rester couvertes explicitement, notamment shipped + cancelled/refused/expired, delivered + refused, et toutes les lignes annulées.
+- **Disponibilité** : `OrderAvailabilityQueryService` filtre maintenant les lignes `OrderItemStatus::ACTIVE` avant de les comparer aux données Inventory. Ajouter/maintenir une régression spécifique avec une ligne annulée et une ligne active dans la même sous-commande.
+- **Modèles et fonctionnalités futures** : `OrderChangeProposal`, `REPLACED` et `RETURNED` sont des structures/états, pas un workflow V1 complet. Les écrans et services ne doivent pas exposer un parcours de remplacement/retour non livré.
+- **Couplage Eloquent** : `CooperativeOrder` référence directement `DeliveryMission`. C'est tolérable dans le monolithe actuel, mais cela inverse une frontière de domaine ; préférer les contrats/queries Delivery dans les nouveaux flux et éviter d'ajouter d'autres relations croisées.
+
+### 21.3 Vérifications à terminer avant clôture de l'audit
+
+- Exécuter tous les tests Orders après synchronisation locale ; les résultats ne sont pas exécutés depuis cet audit GitHub.
+- Ajouter la régression availability lignes annulées.
+- Ajouter un test de concurrence idempotence avec deux connexions si le moteur de test le permet.
+- Vérifier les listeners Finance et Delivery, leurs transactions, exceptions et politiques de retry.
+- Contrôler toutes les routes Orders et les permissions middleware, puis tous les formulaires et vues des rôles customer, cooperative_admin, user, super_admin et super_admin_root.
+- Couvrir la matrice complète d'agrégation parent et les annulations concurrentes avec confirmation/préparation.
+- Décider du sort du paramètre `acceptedInventoryFingerprint` et retirer tout contrat devenu inutile après vérification de tous ses appelants.
+
+**Statut de cet audit au 8 décembre :** flux principal et dépendances métier cartographiés ; les points ci-dessus sont des contrôles ouverts, pas des fonctionnalités déclarées terminées. Les limites V2 (remplacement, retours, remboursements, avoirs) restent hors V1.
