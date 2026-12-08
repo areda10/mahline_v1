@@ -56,4 +56,16 @@ return [
     'inventory_stock_alert_title' => 'تنبيه المخزون',
     'inventory_stock_alert_message' => 'وصل أحد منتجات تعاونيتك إلى حد المخزون المحدد. افتح وحدة المخزون.',
     'notification_marked_read' => 'تم وضع علامة مقروء على الإشعار.',
-];
+    'order_created_title' => 'تم إنشاء طلبك',
+    'order_created_message' => 'تم تسجيل طلبك بنجاح وهو بانتظار قرارات التعاونيات.',
+    'order_awaiting_cooperative_title' => 'طلب جديد بانتظار المراجعة',
+    'order_awaiting_cooperative_message' => 'هناك طلب جديد بانتظار قرار تعاونيتك.',
+    'order_confirmed_for_preparation_title' => 'طلب قيد التحضير',
+    'order_confirmed_for_preparation_message' => 'تم تأكيد طلب وهو بانتظار التحضير.',
+    'order_cancelled_by_customer_title' => 'ألغى العميل الطلب الفرعي',
+    'order_cancelled_by_customer_message' => 'ألغى العميل هذا الطلب الفرعي قبل اتخاذ قرارك.',
+    'order_cooperative_response_overdue_title' => 'تأخر رد التعاونية',
+    'order_cooperative_response_overdue_message' => 'لم ترد التعاونية قبل الموعد المتفق عليه (12 ساعة افتراضياً، ويمكن تمديده إلى 24 ساعة). يمكنك تأكيد هذا الطلب الفرعي أو رفضه مع ذكر السبب الإلزامي ما لم يُسجل قرار بعد.',
+    'order_cooperative_response_escalated_to_root_title' => 'تدخل المسؤول الجذري مطلوب',
+    'order_cooperative_response_escalated_to_root_message' => 'لم يُسجل أي قرار خلال 24 ساعة. يمكنك الآن تأكيد هذا الطلب الفرعي أو رفضه مع ذكر السبب الإلزامي.',
+]; 
