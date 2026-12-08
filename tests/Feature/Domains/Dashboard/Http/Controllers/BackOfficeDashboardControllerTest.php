@@ -304,6 +304,8 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('Affectations des super administrateurs')
             ->assertSee('Gérer les super administrateurs et leurs affectations')
             ->assertSee(route('root.backoffice.users.index', ['role' => 'super_admin']))
+            ->assertSee(route('root.backoffice.dashboard.orders').'#order-lifecycle')
+            ->assertDontSee('#pending-cooperative-orders')
             ->assertDontSee('Coopérative :');
     }
 }
