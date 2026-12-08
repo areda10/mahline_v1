@@ -422,3 +422,17 @@ Le service filtre désormais `OrderItemStatus::ACTIVE` avant de comparer les lig
 
 ### Point de concurrence supplémentaire
 `CustomerOrderCancellationService` et `CooperativeOrderResponseService` verrouillent la sous-commande puis la commande parent. `RootOrderStatusOverrideService::updateOrder` verrouille d'abord la commande parent puis ses sous-commandes. Cette différence d'ordre peut provoquer un deadlock sous concurrence entre annulation client/décision coopérative et annulation globale Root. Les transactions Laravel retentent jusqu'à trois fois, mais il faut harmoniser l'ordre des verrous et ajouter un test multi-connexion plutôt que dépendre uniquement des retries.
+
+
+## 23. Correction critique du contrat Sales → Orders — 8 décembre 2026
+
+### Défaut confirmé
+`SalesCartItem.quantity` est casté en `decimal:3`. Le contrôle métier Sales accepte une valeur persistée comme `2.000` car elle représente un nombre entier historique. Or `OrderCreationService` applique désormais le contrat strict d'entrée `string|int` sans notation décimale. `SalesCheckoutService` transmettait encore `(string) $item->quantity`, donc `"2.000"` : le parcours checkout réel pouvait échouer à la frontière Orders alors que le panier était valide.
+
+### Correction publiée
+- Juste avant l'appel à `OrderCheckoutCreator`, Sales transmet maintenant `(string) (int) $item->quantity`, soit `"2"`.
+- La valeur persistée en DECIMAL reste compatible côté Sales ; la frontière inter-domaines est canonisée en entier, sans accepter de quantité fractionnaire.
+- Commit : `31ac3d7545b123d491963e881365f9fb295122e0`.
+- Le test d'intégration existant `SalesCheckoutServiceTest::test_confirmation_creates_partial_order_for_stock_available_cooperatives_and_preserves_excluded_lines` exerce le parcours Sales réel → Orders et doit être exécuté après synchronisation.
+
+**Priorité haute :** exécuter ce test et les suites Sales/Orders ensemble avant de considérer le contrat quantité validé.
