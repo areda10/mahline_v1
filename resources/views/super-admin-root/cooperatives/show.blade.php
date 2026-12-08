@@ -1,7 +1,7 @@
 @extends('layouts.root')
-@section('title', $cooperative->name)
+@section('title', $cooperative->localized_name)
 @section('content')
-<div class="page-header"><div><h1>{{ $cooperative->name }}</h1><p class="muted">{{ __('catalogue.coop_status') }} : {{ match($cooperative->status->value) {'pending' => __('catalogue.coop_pending'), 'active' => __('catalogue.coop_active'), 'inactive' => __('catalogue.coop_inactive'), 'suspended' => __('catalogue.coop_suspended'), 'archived' => __('catalogue.coop_archived'), default => $cooperative->status->value} }}</p></div>
+<div class="page-header"><div><h1>{{ $cooperative->localized_name }}</h1><p class="muted">{{ __('catalogue.coop_status') }} : {{ match($cooperative->status->value) {'pending' => __('catalogue.coop_pending'), 'active' => __('catalogue.coop_active'), 'inactive' => __('catalogue.coop_inactive'), 'suspended' => __('catalogue.coop_suspended'), 'archived' => __('catalogue.coop_archived'), default => $cooperative->status->value} }}</p></div>
 @can('update', $cooperative)<a class="button" href="{{ route('root.backoffice.cooperatives.edit', $cooperative) }}">{{ __('catalogue.coop_edit') }}</a>@endcan
 <a class="button button-secondary" href="{{ route('root.backoffice.cooperatives.categories.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.coop_categories') }}</a>
 <a class="button button-secondary" href="{{ route('root.backoffice.cooperatives.catalogs.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.coop_catalogs') }}</a>
