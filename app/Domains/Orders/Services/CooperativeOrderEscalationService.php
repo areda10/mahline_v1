@@ -75,14 +75,15 @@ final class CooperativeOrderEscalationService
                     ->whereHas('cooperatives', static fn ($query) => $query->whereKey($suborder->cooperative_id))
                     ->get();
 
-                Notification::send($recipients, new CooperativeOrderWorkflowNotification(
-                    $suborder,
-                    'order.cooperative_response_overdue',
-                    'Réponse coopérative en retard',
-                    'La coopérative n’a pas répondu à l’échéance convenue (12 heures par défaut, prolongation possible jusqu’à 24 heures). Vous pouvez confirmer ou refuser cette sous-commande avec un motif obligatoire tant qu’aucune décision n’est enregistrée.',
-                ));
+                if ($recipients->isNotEmpty()) {
+                    Notification::send($recipients, new CooperativeOrderWorkflowNotification(
+                        $suborder,
+                        'order.cooperative_response_overdue',
+                        'Réponse coopérative en retard',
+                        'La coopérative n’a pas répondu à l’échéance convenue (12 heures par défaut, prolongation possible jusqu’à 24 heures). Vous pouvez confirmer ou refuser cette sous-commande avec un motif obligatoire tant qu’aucune décision n’est enregistrée.',
+                    ));
 
-                if ($suborder->response_overdue_at === null) {
+                    if ($suborder->response_overdue_at === null) {
                     $suborder->response_overdue_at = now();
                 }
                 $suborder->super_admin_notified_at = now();
@@ -104,7 +105,8 @@ final class CooperativeOrderEscalationService
                     'occurred_at' => now(),
                 ]);
 
-                $changed = true;
+                    $changed = true;
+                }
             }
 
             if ($suborder->created_at !== null
@@ -119,14 +121,15 @@ final class CooperativeOrderEscalationService
                         ->where('roles.is_active', true))
                     ->get();
 
-                Notification::send($recipients, new CooperativeOrderWorkflowNotification(
-                    $suborder,
-                    'order.cooperative_response_escalated_to_root',
-                    'Intervention root requise',
-                    'Aucune décision n’a été prise dans les 24 heures. Vous pouvez maintenant confirmer ou refuser cette sous-commande avec un motif obligatoire.',
-                ));
+                if ($recipients->isNotEmpty()) {
+                    Notification::send($recipients, new CooperativeOrderWorkflowNotification(
+                        $suborder,
+                        'order.cooperative_response_escalated_to_root',
+                        'Intervention root requise',
+                        'Aucune décision n’a été prise dans les 24 heures. Vous pouvez maintenant confirmer ou refuser cette sous-commande avec un motif obligatoire.',
+                    ));
 
-                $suborder->root_escalated_at = now();
+                    $suborder->root_escalated_at = now();
                 $suborder->forceFill(['updated_by' => null])->save();
 
                 OrderStatusHistory::query()->create([
@@ -145,7 +148,8 @@ final class CooperativeOrderEscalationService
                     'occurred_at' => now(),
                 ]);
 
-                $changed = true;
+                    $changed = true;
+                }
             }
 
             return $changed;
