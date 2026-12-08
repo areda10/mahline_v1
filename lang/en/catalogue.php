@@ -232,4 +232,10 @@ return [
     'pdf_empty' => 'No active products in this catalog.',
     'pdf_footer' => 'MAHLINE — Product catalog',
     'prod_delete_action' => 'Delete product',
+    'global_cat_title' => 'Global categories',
+    'global_cat_intro' => 'Central management, without selecting a cooperative.',
+    'global_cat_create' => 'Create a global category',
+    'global_cat_none' => 'No global categories.',
+    'global_cat_create_note' => 'This category will be available to all cooperatives.',
+    'global_cat_edit' => 'Edit global category',
 ];
