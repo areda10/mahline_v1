@@ -109,13 +109,13 @@ final class SuperAdminCooperativeAssignmentController
         } catch (\DomainException) {
             return redirect()
                 ->route($this->assignmentRouteName($request), $superAdmin)
-                ->with('error', 'Cette désaffectation n’est plus autorisée. Actualisez la page et vérifiez le statut du super administrateur.');
+                ->with('error', __('user_management.user_cooperative_unassignment_stale'));
         } catch (QueryException $exception) {
             report($exception);
 
             return redirect()
                 ->route($this->assignmentRouteName($request), $superAdmin)
-                ->with('error', 'Un conflit de base de données a empêché la désaffectation. Aucune modification partielle n’a été conservée.');
+                ->with('error', __('user_management.user_cooperative_unassignment_conflict'));
         }
 
         return redirect()
