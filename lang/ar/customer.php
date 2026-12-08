@@ -200,4 +200,6 @@ return [
     'email_already_used' => 'عنوان البريد الإلكتروني هذا مستخدم بالفعل.',
     'email_change_only_verified' => 'يمكن فقط لزبون نشط وموثق تغيير عنوان بريده الإلكتروني.',
     'current_password_invalid' => 'كلمة المرور الحالية غير صحيحة.',
-];
+    'reference' => 'المرجع',
+    'cooperative_total' => 'إجمالي التعاونية',
+]; 
