@@ -439,3 +439,14 @@ Analyse du code :
 - Le test dédié d'échec de livraison reste dans `tests/Feature/Domains/Identity/Password/Services/PasswordResetServiceTest.php` et remplace explicitement le canal mail par un transport qui lève une `RuntimeException`. Il vérifie que le jeton créé est immédiatement invalidé et que la réponse client reste générique.
 
 Les traces `RuntimeException` d'authentification et de livraison mail restent des scénarios d'échec contrôlés par les tests. Les logs historiques ne sont pas réécrits ; les prochaines exécutions permettront de vérifier la disparition des deux causes Mockery.
+
+
+## 20.75 — Durcissement des droits cooperative_admin — 2026-12-08
+
+La Policy courante sur `feature/Marketplace` réserve l'annuaire (`viewAny`) à `super_admin_root` et `super_admin`. Le `cooperative_admin` ne peut pas ouvrir l'annuaire, même avec `users.view`; il peut uniquement consulter une fiche d'un compte ayant le rôle opérationnel `user` dans sa propre coopérative, si cette fiche lui est présentée par un parcours autorisé.
+
+La Policy refuse également toute modification de la fiche d'un tiers par `cooperative_admin`, y compris un compte `user` de sa coopérative. Les droits self-service du compte courant restent séparés et ne donnent pas de droits sur d'autres utilisateurs.
+
+L'envoi d'un lien de réinitialisation demeure autorisé aux administrateurs dans leur périmètre avec `users.password_reset`. Cette permission est distincte de `users.invite` ; le test de Policy utilise désormais la bonne permission.
+
+Régressions couvertes dans `tests/Framework/Domains/Identity/Authorization/Policies/UserPolicyTest.php` : refus de `viewAny` et `update` pour cooperative_admin, et autorisation/refus du reset selon permission et périmètre. Les commits de code sont publiés ; tests locaux à exécuter avant clôture.
