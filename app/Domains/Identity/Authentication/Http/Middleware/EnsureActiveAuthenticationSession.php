@@ -24,6 +24,20 @@ final class EnsureActiveAuthenticationSession
         private readonly AuthenticationWorkflowHook $deviceHook,
     ) {}
 
+    private function loginUrl(Request $request, $user): string
+    {
+        return $user->hasRole('customer')
+            ? route('customer.login', ['locale' => $this->locale($request, $user)])
+            : route('authentication.login');
+    }
+
+    private function locale(Request $request, $user): string
+    {
+        $locale = $request->route('locale') ?? $user->locale ?? config('app.locale', 'fr');
+
+        return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
@@ -57,7 +71,7 @@ final class EnsureActiveAuthenticationSession
 
             $request->session()->regenerateToken();
 
-            return redirect()->route($user->hasRole('customer') ? 'customer.login' : 'authentication.login');
+            return redirect()->to($this->loginUrl($request, $user));
         }
 
         if ($this->sessions->expireIfInactive($user, $authenticationSession)) {
@@ -68,7 +82,7 @@ final class EnsureActiveAuthenticationSession
             $request->session()->regenerateToken();
 
             return redirect()
-                ->route($user->hasRole('customer') ? 'customer.login' : 'authentication.login')
+                ->to($this->loginUrl($request, $user))
                 ->withErrors([
                     'email' => 'Votre session a expiré après une période d’inactivité.',
                 ]);
@@ -89,9 +103,7 @@ final class EnsureActiveAuthenticationSession
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route(
-                $user->hasRole('customer') ? 'customer.login' : 'authentication.login',
-            );
+            return redirect()->to($this->loginUrl($request, $user));
         }
 
         if ($deviceResolution !== null) {
@@ -142,7 +154,9 @@ final class EnsureActiveAuthenticationSession
             'customer.security.password.update',
             'customer.logout',
         )) {
-            return redirect()->route($user->hasRole('customer') ? 'customer.password.force-change.edit' : 'password.force-change.edit');
+            return redirect()->to($user->hasRole('customer')
+                ? route('customer.password.force-change.edit', ['locale' => $this->locale($request, $user)])
+                : route('password.force-change.edit'));
         }
 
         return $next($request);
