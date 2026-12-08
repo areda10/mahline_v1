@@ -202,4 +202,5 @@ return [
     'current_password_invalid' => 'The current password is incorrect.',
     'reference' => 'Reference',
     'cooperative_total' => 'Cooperative total',
+    'address_added' => 'Address added to your address book.',
 ];
