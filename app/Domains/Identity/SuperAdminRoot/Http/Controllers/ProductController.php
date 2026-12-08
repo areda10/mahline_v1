@@ -33,10 +33,13 @@ final class ProductController
         $coop = $this->cooperative($cooperative);
         Gate::authorize('viewAny', Product::class);
 
+        $status = in_array($request->query('status'), ['active', 'inactive'], true) ? $request->query('status') : null;
         return view('super-admin-root.cooperatives.products.index', [
             'cooperative' => $coop,
+            'productStatus' => $status,
             'products' => $products = $this->productRepository->paginateForCooperative(
                 (string) $coop->getKey(),
+                status: $status,
             ),
             'stockQuantities' => $this->stockQuantitiesForProducts($products->getCollection(), (string) $coop->getKey()),
         ]);
