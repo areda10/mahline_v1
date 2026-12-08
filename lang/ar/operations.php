@@ -305,4 +305,13 @@ return [
     'order_system' => 'النظام',
     'order_article_default' => 'عنصر',
     'order_line_total' => 'إجمالي السطر',
+    'stock_report_in_stock' => 'متوفر في المخزون',
+    'stock_report_out_of_stock' => 'نفد المخزون',
+    'stock_report_product_unavailable' => 'المنتج غير متاح',
+    'stock_report_cooperative_unavailable' => 'التعاونية غير متاحة',
+    'stock_report_product_type' => 'منتج',
+    'stock_report_variant_type' => 'متغير',
+    'stock_report_stock_column' => 'عنصر المخزون',
+    'stock_report_session' => 'جلسة',
+    'stock_report_threshold_short' => 'الحد',
 ];
