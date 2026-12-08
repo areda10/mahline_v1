@@ -28,7 +28,7 @@
 
     <section class="shop-card" style="padding:clamp(20px,4vw,34px)">
         <span class="shop-eyebrow">{{ $product->cooperative->localized_name }}</span>
-        <h1 class="shop-title" style="font-size:clamp(26px,3vw,36px)">{{ $product->name }}</h1>
+        <h1 class="shop-title" style="font-size:clamp(26px,3vw,36px)">{{ $product->localized_name }}</h1>
         <div class="shop-price" id="selected-price" style="font-size:26px">
             @if ($hasVariants)
                 {{ __('storefront.select_variant') }}
@@ -115,7 +115,7 @@
                 <img src="{{ route('media.variant', ['media' => $product->cooperative->logo, 'variant' => 'thumbnail']) }}" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover">
             @endif
             <div>
-                <strong style="font-size:12px">{{ $product->cooperative->name }}</strong>
+                <strong style="font-size:12px">{{ $product->cooperative->localized_name }}</strong>
                 <div class="shop-muted" style="font-size:11px">{{ __('storefront.active_coop_product') }}</div>
             </div>
         </div>
