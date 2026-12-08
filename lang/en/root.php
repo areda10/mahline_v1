@@ -106,4 +106,20 @@ return [
     'role_user' => 'Member',
     'role_customer' => 'Customer',
     'role_delivery_carrier' => 'Delivery carrier',
-]; 
+    'cod_receipts_title' => 'COD receipts',
+    'cod_receipts_intro' => 'Global read-only view of receipts issued by Finance.',
+    'invoices_link' => 'Invoices',
+    'cod_receipt_search' => 'Search (customer / receipt ID)',
+    'from' => 'From',
+    'to' => 'To',
+    'filter' => 'Filter',
+    'reset' => 'Reset',
+    'receipt' => 'Receipt',
+    'customer' => 'Customer',
+    'amount_collected' => 'Amount collected',
+    'allocations' => 'Allocations',
+    'details' => 'Details',
+    'issued_on' => 'Issue date',
+    'no_cod_receipts' => 'No collections recorded.',
+    'customer_fallback' => 'Customer'
+];
