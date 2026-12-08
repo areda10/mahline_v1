@@ -402,6 +402,14 @@ Correction : ajout de clés FR/EN/AR dans `lang/*/dashboard.php`, remplacement d
 
 Commits : `eefd6e40992bfcc09ec06c039d2cd0053ad38847`, `5e12f1f793fa5450baa2f0d5fac7d4faeab89a67`, `52ec41a87494e51cb94b97815106ecd04e5d7e0d` (dictionnaires), `063155d19c871095bdf935c309e1e5a821b55cf3` (vue), `233834119ed0c5c92da59b7c8e0b941bb00a27e9` (test), `cf4a8f202c9dc926dc87ede8dd27eb80f5449eb2`, `bbcfff38bd9133696447513d6455bc8524035e3d`, `e33b183c9e3122b99922bd94e52915e05033b5dc` (suppression des doublons FR/EN/AR).
 
+### 4.34 Dashboard cooperative_admin — raccourcis et statut localisés
+
+Le dashboard cooperative_admin utilisait déjà de nombreuses clés `dashboard.*`, mais conservait encore l'intitulé des indicateurs, les raccourcis vers catalogues/produits/catégories et le statut de coopérative en français ou en code brut.
+
+Correction : ajout des clés FR/EN/AR nécessaires, traduction du statut coopératif par valeur et remplacement des libellés des raccourcis. Le texte de périmètre utilisateurs reste cohérent avec la consultation autorisée et la création/invitation restreinte (section 4.26). Un test Feature vérifie le dashboard en anglais.
+
+Commits : `1354b92e2d2ebc638d942ef65d2b5ecb3a21fe17`, `39d3692dd0dbf0412ed8e7524d28167c8403b3ec`, `ec0661a3434fabf0d4f9bc9391673775f9c84d13` (dictionnaires), `2a3a7a2f408e3c97ef4e8a58466f3306f4b296d9` (vue), `75fb5a79e2b2f1cfafb682c673a2e8c9a2fb1a65` (test).
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
