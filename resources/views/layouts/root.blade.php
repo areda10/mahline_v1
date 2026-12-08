@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('layouts.partials.branding')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Administration centrale') — MAHLINE</title>
+    <title>@yield('title', __('root.layout_title')) — MAHLINE</title>
     <style>
         :root{--root-green:#075b3e;--root-green-dark:#064832;--root-gold:#c6a45c;--root-sidebar:#303943;--root-sidebar-2:#252d36;--root-canvas:#f4f6f9;--root-ink:#263238;--root-muted:#74808b;--root-border:#e4e8ed;--root-shadow:0 2px 8px rgba(30,45,55,.07);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--root-ink);background:var(--root-canvas)}
         *{box-sizing:border-box}html,body{margin:0;min-height:100%;width:100%;overflow-x:hidden}body{min-width:320px;background:var(--root-canvas)}a{color:var(--root-green);text-decoration:none}a:hover{text-decoration:none}
@@ -48,90 +48,90 @@
 </head>
 <body>
 <div class="root-shell" id="root-shell">
-    <aside class="root-sidebar" id="root-sidebar" aria-label="Navigation Root — MAHLINE">
-        <div class="root-sidebar-brand"><a href="{{ route('root.backoffice.dashboard') }}" aria-label="MAHLINE — Accueil Root"><x-branding.logo height="43" /></a></div>
+    <aside class="root-sidebar" id="root-sidebar" aria-label="{{ __('root.nav_aria') }}">
+        <div class="root-sidebar-brand"><a href="{{ route('root.backoffice.dashboard') }}" aria-label="{{ __('root.home_aria') }}"><x-branding.logo height="43" /></a></div>
         <div class="root-sidebar-scroll">
-            <div class="root-sidebar-caption">Espace de pilotage</div>
-            <a class="root-nav-link {{ request()->routeIs('root.backoffice.dashboard') || request()->routeIs('root.backoffice.dashboard.orders') ? 'is-active' : '' }}" href="{{ route('root.backoffice.dashboard') }}"><span class="root-nav-icon">▦</span><span>Tableau de bord</span></a>
-            <div class="root-sidebar-caption">Gestion de la plateforme</div>
+            <div class="root-sidebar-caption">{{ __('root.workspace_caption') }}</div>
+            <a class="root-nav-link {{ request()->routeIs('root.backoffice.dashboard') || request()->routeIs('root.backoffice.dashboard.orders') ? 'is-active' : '' }}" href="{{ route('root.backoffice.dashboard') }}"><span class="root-nav-icon">▦</span><span>{{ __('root.dashboard') }}</span></a>
+            <div class="root-sidebar-caption">{{ __('root.platform_management') }}</div>
             <details class="root-nav-group" open>
-                <summary class="root-nav-summary"><span class="root-nav-icon">▤</span><span>Coopératives</span><span class="root-nav-chevron">›</span></summary>
+                <summary class="root-nav-summary"><span class="root-nav-icon">▤</span><span>{{ __('root.cooperatives') }}</span><span class="root-nav-chevron">›</span></summary>
                 <div class="root-nav-submenu">
-                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.cooperatives.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.cooperatives.index') }}"><span class="root-nav-icon">◈</span>Liste des coopératives</a>
-                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.cooperative-publications.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.cooperative-publications.index') }}"><span class="root-nav-icon">◉</span>Publications marketplace</a>
-                    <a class="root-nav-link" href="{{ route('root.backoffice.categories.index') }}"><span class="root-nav-icon">▧</span>Catégories globales</a>
-                    <a class="root-nav-link" href="{{ route('root.backoffice.cooperatives.index') }}"><span class="root-nav-icon">▣</span>Catalogues et produits</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.cooperatives.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.cooperatives.index') }}"><span class="root-nav-icon">◈</span>{{ __('root.cooperative_list') }}</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.cooperative-publications.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.cooperative-publications.index') }}"><span class="root-nav-icon">◉</span>{{ __('root.marketplace_publications') }}</a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.categories.index') }}"><span class="root-nav-icon">▧</span>{{ __('root.global_categories') }}</a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.cooperatives.index') }}"><span class="root-nav-icon">▣</span>{{ __('root.catalogs_products') }}</a>
                 </div>
             </details>
             <details class="root-nav-group" open>
-                <summary class="root-nav-summary"><span class="root-nav-icon">♙</span><span>Identités et utilisateurs</span><span class="root-nav-chevron">›</span></summary>
+                <summary class="root-nav-summary"><span class="root-nav-icon">♙</span><span>{{ __('root.identities_users') }}</span><span class="root-nav-chevron">›</span></summary>
                 <div class="root-nav-submenu">
-                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.users.*') && !request()->routeIs('root.backoffice.users.cooperatives.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.users.index') }}"><span class="root-nav-icon">♧</span>Comptes utilisateurs</a>
-                    <a class="root-nav-link" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}"><span class="root-nav-icon">♙</span><span class="root-nav-link-copy"><span>Affectations des super administrateurs</span><small>Gérer les super administrateurs et leurs affectations</small></span></a>
-                    <a class="root-nav-link" href="{{ route('root.backoffice.users.index', ['status' => 'pending']) }}"><span class="root-nav-icon">◷</span>Comptes en attente</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.users.*') && !request()->routeIs('root.backoffice.users.cooperatives.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.users.index') }}"><span class="root-nav-icon">♧</span>{{ __('root.user_accounts') }}</a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}"><span class="root-nav-icon">♙</span><span class="root-nav-link-copy"><span>{{ __('root.super_admin_assignments') }}</span><small>{{ __('root.manage_super_admins') }}</small></span></a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.users.index', ['status' => 'pending']) }}"><span class="root-nav-icon">◷</span>{{ __('root.pending_accounts') }}</a>
                 </div>
             </details>
-            <div class="root-sidebar-caption">Opérations</div>
+            <div class="root-sidebar-caption">{{ __('root.operations') }}</div>
             <details class="root-nav-group" open>
-                <summary class="root-nav-summary"><span class="root-nav-icon">▣</span><span>Commandes et ventes</span><span class="root-nav-chevron">›</span></summary>
+                <summary class="root-nav-summary"><span class="root-nav-icon">▣</span><span>{{ __('root.orders_sales') }}</span><span class="root-nav-chevron">›</span></summary>
                 <div class="root-nav-submenu">
-                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.dashboard.orders') ? 'is-active' : '' }}" href="{{ route('root.backoffice.dashboard.orders') }}"><span class="root-nav-icon">▤</span>Vue des commandes</a>
-                    <a class="root-nav-link" href="{{ route('root.backoffice.orders.cooperative.index') }}"><span class="root-nav-icon">☷</span>Gestion des commandes</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.dashboard.orders') ? 'is-active' : '' }}" href="{{ route('root.backoffice.dashboard.orders') }}"><span class="root-nav-icon">▤</span>{{ __('root.orders_view') }}</a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.orders.cooperative.index') }}"><span class="root-nav-icon">☷</span>{{ __('root.orders_management') }}</a>
                 </div>
             </details>
-            <a class="root-nav-link {{ request()->routeIs('backoffice.inventory.*') ? 'is-active' : '' }}" href="{{ route('backoffice.inventory.index') }}"><span class="root-nav-icon">▦</span><span>Stocks et inventaire</span></a>
-            <a class="root-nav-link {{ request()->routeIs('inventory.security-reports.*') ? 'is-active' : '' }}" href="{{ route('inventory.security-reports.index') }}"><span class="root-nav-icon">⚑</span><span>Rapports de sécurité stock</span></a>
+            <a class="root-nav-link {{ request()->routeIs('backoffice.inventory.*') ? 'is-active' : '' }}" href="{{ route('backoffice.inventory.index') }}"><span class="root-nav-icon">▦</span><span>{{ __('root.inventory') }}</span></a>
+            <a class="root-nav-link {{ request()->routeIs('inventory.security-reports.*') ? 'is-active' : '' }}" href="{{ route('inventory.security-reports.index') }}"><span class="root-nav-icon">⚑</span><span>{{ __('root.stock_security_reports') }}</span></a>
             <details class="root-nav-group" open>
-                <summary class="root-nav-summary"><span class="root-nav-icon">▤</span><span>Finance et livraison</span><span class="root-nav-chevron">›</span></summary>
+                <summary class="root-nav-summary"><span class="root-nav-icon">▤</span><span>{{ __('root.finance_delivery') }}</span><span class="root-nav-chevron">›</span></summary>
                 <div class="root-nav-submenu">
-                    <a class="root-nav-link {{ request()->routeIs('backoffice.finance.invoices.*') ? 'is-active' : '' }}" href="{{ route('backoffice.finance.invoices.index') }}"><span class="root-nav-icon">▧</span>Factures</a>
-                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.cod-receipts.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.cod-receipts.index') }}"><span class="root-nav-icon">◉</span>Encaissements COD</a>
-                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.delivery-missions.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.delivery-missions.index') }}"><span class="root-nav-icon">➤</span>Missions de livraison</a>
-                    <a class="root-nav-link" href="{{ route('root.backoffice.delivery-carrier.create') }}"><span class="root-nav-icon">＋</span>Créer un compte livreur</a>
+                    <a class="root-nav-link {{ request()->routeIs('backoffice.finance.invoices.*') ? 'is-active' : '' }}" href="{{ route('backoffice.finance.invoices.index') }}"><span class="root-nav-icon">▧</span>{{ __('root.invoices') }}</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.cod-receipts.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.cod-receipts.index') }}"><span class="root-nav-icon">◉</span>{{ __('root.cod_receipts') }}</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.delivery-missions.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.delivery-missions.index') }}"><span class="root-nav-icon">➤</span>{{ __('root.delivery_missions') }}</a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.delivery-carrier.create') }}"><span class="root-nav-icon">＋</span>{{ __('root.create_carrier_account') }}</a>
                 </div>
             </details>
-            <div class="root-sidebar-caption">Qualité et incidents</div>
-            <a class="root-nav-link {{ request()->routeIs('media.incidents.*') ? 'is-active' : '' }}" href="{{ route('media.incidents.index') }}"><span class="root-nav-icon">▧</span><span>Incidents médias</span></a>
-            <div class="root-sidebar-caption">Sécurité et paramètres</div>
+            <div class="root-sidebar-caption">{{ __('root.quality_incidents') }}</div>
+            <a class="root-nav-link {{ request()->routeIs('media.incidents.*') ? 'is-active' : '' }}" href="{{ route('media.incidents.index') }}"><span class="root-nav-icon">▧</span><span>{{ __('root.media_incidents') }}</span></a>
+            <div class="root-sidebar-caption">{{ __('root.security_settings') }}</div>
             <details class="root-nav-group">
-                <summary class="root-nav-summary"><span class="root-nav-icon">♙</span><span>Sécurité des accès</span><span class="root-nav-chevron">›</span></summary>
+                <summary class="root-nav-summary"><span class="root-nav-icon">♙</span><span>{{ __('root.access_security') }}</span><span class="root-nav-chevron">›</span></summary>
                 <div class="root-nav-submenu">
-                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.security.sessions.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.security.sessions.index') }}"><span class="root-nav-icon">◷</span>Sessions actives</a>
-                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.security.devices.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.security.devices.index') }}"><span class="root-nav-icon">▣</span>Appareils de confiance</a>
-                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.security.api-tokens.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.security.api-tokens.index') }}"><span class="root-nav-icon">⌘</span>Jetons API</a>
-                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.security.authentication-lockouts.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.security.authentication-lockouts.index') }}"><span class="root-nav-icon">⊘</span>Verrouillages de comptes</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.security.sessions.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.security.sessions.index') }}"><span class="root-nav-icon">◷</span>{{ __('root.active_sessions') }}</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.security.devices.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.security.devices.index') }}"><span class="root-nav-icon">▣</span>{{ __('root.trusted_devices') }}</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.security.api-tokens.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.security.api-tokens.index') }}"><span class="root-nav-icon">⌘</span>{{ __('root.api_tokens') }}</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.security.authentication-lockouts.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.security.authentication-lockouts.index') }}"><span class="root-nav-icon">⊘</span>{{ __('root.authentication_lockouts') }}</a>
                 </div>
             </details>
             <details class="root-nav-group">
-                <summary class="root-nav-summary"><span class="root-nav-icon">⚙</span><span>Mon compte</span><span class="root-nav-chevron">›</span></summary>
+                <summary class="root-nav-summary"><span class="root-nav-icon">⚙</span><span>{{ __('root.my_account') }}</span><span class="root-nav-chevron">›</span></summary>
                 <div class="root-nav-submenu">
-                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.profile.address.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.profile.address.edit') }}"><span class="root-nav-icon">⌖</span>Mon adresse</a>
-                    <a class="root-nav-link {{ request()->routeIs('security.password.*') ? 'is-active' : '' }}" href="{{ route('security.password.edit') }}"><span class="root-nav-icon">⚿</span>Mot de passe</a>
-                    <a class="root-nav-link" href="{{ route('notifications.index') }}"><span class="root-nav-icon">♢</span>Notifications</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.profile.address.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.profile.address.edit') }}"><span class="root-nav-icon">⌖</span>{{ __('root.my_address') }}</a>
+                    <a class="root-nav-link {{ request()->routeIs('security.password.*') ? 'is-active' : '' }}" href="{{ route('security.password.edit') }}"><span class="root-nav-icon">⚿</span>{{ __('root.password') }}</a>
+                    <a class="root-nav-link" href="{{ route('notifications.index') }}"><span class="root-nav-icon">♢</span>{{ __('root.notifications') }}</a>
                 </div>
             </details>
         </div>
-        <div class="root-sidebar-footer">MAHLINE · Administration centrale</div>
+        <div class="root-sidebar-footer">{{ __('root.footer_admin') }}</div>
     </aside>
-    <button class="root-overlay" id="root-overlay" type="button" aria-label="Fermer le menu"></button>
+    <button class="root-overlay" id="root-overlay" type="button" aria-label="{{ __('root.close_menu') }}"></button>
     <div class="root-main">
         <header class="root-topbar">
-            <button class="root-toggle" id="root-toggle" type="button" aria-label="Ouvrir ou fermer le menu" aria-controls="root-sidebar" aria-expanded="false">☰</button>
-            <nav class="root-top-links" aria-label="Liens rapides"><a href="{{ route('root.backoffice.dashboard') }}">Accueil</a><a href="{{ route('notifications.index') }}">Centre de notifications</a></nav>
+            <button class="root-toggle" id="root-toggle" type="button" aria-label="{{ __('root.toggle_menu') }}" aria-controls="root-sidebar" aria-expanded="false">☰</button>
+            <nav class="root-top-links" aria-label="{{ __('root.quick_links') }}"><a href="{{ route('root.backoffice.dashboard') }}">{{ __('root.home') }}</a><a href="{{ route('notifications.index') }}">{{ __('root.notifications_center') }}</a></nav>
             <div class="root-top-spacer"></div>
-            <form class="root-search" role="search" onsubmit="return false"><span class="root-search-icon" aria-hidden="true">⌕</span><input id="root-menu-search" type="search" placeholder="Rechercher un module…" aria-label="Rechercher dans le menu"></form>
+            <form class="root-search" role="search" onsubmit="return false"><span class="root-search-icon" aria-hidden="true">⌕</span><input id="root-menu-search" type="search" placeholder="{{ __('root.search_placeholder') }}" aria-label="{{ __('root.search_label') }}"></form>
             @include('layouts.partials.language-select', ['id' => 'root-locale', 'labelKey' => 'navigation.language', 'preferenceAction' => route('preferences.locale.update')])
             @include('notifications._bell')
             <div class="root-top-user"><span class="root-user-avatar">{{ mb_strtoupper(mb_substr(auth()->user()->email ?? 'R', 0, 1)) }}</span><span class="root-top-user-name">{{ auth()->user()->email }}</span></div>
             <form method="POST" action="{{ route('authentication.logout') }}" style="margin:0">@csrf<button class="root-toggle" type="submit" aria-label="{{ __('navigation.logout') }}" title="{{ __('navigation.logout') }}">↪</button></form>
         </header>
         <main class="root-content">
-            <div class="root-breadcrumb"><a href="{{ route('root.backoffice.dashboard') }}">Accueil</a><span>/</span><span>@yield('title', 'Administration centrale')</span></div>
+            <div class="root-breadcrumb"><a href="{{ route('root.backoffice.dashboard') }}">{{ __('root.home') }}</a><span>/</span><span>@yield('title', __('root.layout_title'))</span></div>
             @if(session('success'))<div class="alert alert-success" role="status">{{ session('success') }}</div>@endif
             @if(session('error'))<div class="alert alert-error" role="alert">{{ session('error') }}</div>@endif
             @yield('content')
         </main>
-        <footer class="root-footer">© {{ date('Y') }} MAHLINE — Système d'information intégral des coopératives</footer>
+        <footer class="root-footer">© {{ date('Y') }} MAHLINE — {{ __('root.footer_system') }}</footer>
     </div>
 </div>
 @include('identity.security.session-warning')
