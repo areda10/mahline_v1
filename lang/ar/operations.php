@@ -249,4 +249,10 @@ return [
     'stock_report_inspection' => 'التفتيش',
     'stock_report_no_quarantine' => 'لا توجد حالات حجر.',
     'stock_report_confidential' => 'وثيقة سرية — MAHLINE',
+    'count_status_in_progress' => 'قيد التنفيذ',
+    'count_status_partially_validated' => 'تم الاعتماد جزئياً',
+    'count_status_completed' => 'مكتملة',
+    'count_status_cancelled' => 'ملغاة',
+    'count_item_pending' => 'بانتظار العدّ',
+    'count_item_validated' => 'تم التحقق',
 ];
