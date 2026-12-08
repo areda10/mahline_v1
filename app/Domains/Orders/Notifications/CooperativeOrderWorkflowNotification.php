@@ -6,6 +6,7 @@ namespace App\Domains\Orders\Notifications;
 
 use App\Domains\Orders\Models\CooperativeOrder;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Lang;
 
 final class CooperativeOrderWorkflowNotification extends Notification
 {
@@ -25,8 +26,8 @@ final class CooperativeOrderWorkflowNotification extends Notification
     {
         return [
             'event' => $this->event,
-            'title' => $this->title,
-            'message' => $this->message,
+            'title' => Lang::get($this->title, [], $this->recipientLocale($notifiable)),
+            'message' => Lang::get($this->message, [], $this->recipientLocale($notifiable)),
             'order_id' => (string) $this->cooperativeOrder->order_id,
             'order_reference' => (string) $this->cooperativeOrder->order?->reference,
             'cooperative_order_id' => (string) $this->cooperativeOrder->getKey(),
@@ -35,4 +36,11 @@ final class CooperativeOrderWorkflowNotification extends Notification
             'url' => route('backoffice.orders.cooperative.show', $this->cooperativeOrder->getKey()),
         ];
     }
+    private function recipientLocale(object $notifiable): string
+    {
+        $locale = $notifiable->locale ?? config('app.locale', 'fr');
+
+        return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
+    }
+
 }
