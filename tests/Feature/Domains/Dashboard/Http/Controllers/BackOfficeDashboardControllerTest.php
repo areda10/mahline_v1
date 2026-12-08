@@ -61,6 +61,21 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertDontSee('root.backoffice.dashboard');
     }
 
+    public function test_shared_admin_navigation_uses_the_account_locale(): void
+    {
+        $superAdmin = $this->userWithRole('super_admin');
+        $superAdmin->forceFill(['locale' => 'en'])->save();
+
+        $this->actingAs($superAdmin)
+            ->get(route('backoffice.dashboard'))
+            ->assertOk()
+            ->assertSee('Super administrator')
+            ->assertSee('My profile')
+            ->assertSee('Password')
+            ->assertSee('Search the menu')
+            ->assertDontSee('Mon profil');
+    }
+
     public function test_super_admin_dashboard_counts_its_two_assigned_cooperatives(): void
     {
         $superAdmin = $this->userWithRole('super_admin');
