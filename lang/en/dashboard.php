@@ -137,4 +137,6 @@ return [
     'date_label' => 'Date',
     'system_actor' => 'System',
     'global_view' => 'Global view of the MAHLINE platform',
-];
+    'user_count_card_aria' => 'Cooperative user count, informational indicator',
+    'user_directory_scope_notice' => 'You can view users in your cooperative. User creation and invitations remain restricted to authorized administrators.',
+]; 
