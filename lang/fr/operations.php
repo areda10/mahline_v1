@@ -346,4 +346,6 @@ return [
     'inspection_pending' => 'En attente',
     'inspection_compliant' => 'Conforme',
     'inspection_non_compliant' => 'Non conforme',
+    'status_counters' => 'Compteurs par statut',
+    'parent_order_status_counters' => 'Compteurs des commandes principales par statut',
 ];
