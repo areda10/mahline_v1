@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Orders\Services;
 
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
+use App\Domains\Orders\Enums\OrderItemStatus;
 use App\Domains\Orders\DTOs\DeliveryOrderDetails;
 use App\Domains\Orders\Models\CooperativeOrder;
 
@@ -18,7 +19,7 @@ final class OrderDeliveryDetailsQueryService implements OrderDeliveryDetailsRead
 
         return CooperativeOrder::query()
             ->whereIn('id', array_values(array_unique($cooperativeOrderIds)))
-            ->with(['order.customer', 'cooperative', 'items'])
+            ->with(['order.customer', 'cooperative', 'items' => static fn ($query) => $query->where('status', OrderItemStatus::ACTIVE)])
             ->get()
             ->mapWithKeys(function (CooperativeOrder $suborder): array {
                 $order = $suborder->order;
