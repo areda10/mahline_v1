@@ -8,6 +8,7 @@ return [
     'delivered' => 'Delivered',
     'cancelled' => 'Cancelled',
     'cancelled_desc' => 'Missions cancelled before pickup',
+    'cancelled_help' => 'Review cancelled missions and the reason recorded in their history',
     'no_cancelled' => 'No cancelled mission matches these filters.',
     'event_cancelled' => 'Mission cancelled',
     'awaiting_pickup_desc' => 'To be collected from cooperatives',

@@ -53,8 +53,10 @@
                     {{ __('delivery.awaiting_pickup_help') }}
                 @elseif($status === 'picking')
                     {{ __('delivery.picking_help') }}
-                @else
+                @elseif($status === 'delivered')
                     {{ __('delivery.delivered_help') }}
+                @else
+                    {{ __('delivery.cancelled_help') }}
                 @endif
             </p>
         </div>

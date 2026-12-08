@@ -8,6 +8,7 @@ return [
     'delivered' => 'Déjà livrées',
     'cancelled' => 'Annulées',
     'cancelled_desc' => 'Missions annulées avant la prise en charge',
+    'cancelled_help' => 'Consultez les missions annulées et le motif enregistré dans leur historique',
     'no_cancelled' => 'Aucune mission annulée ne correspond à ces filtres.',
     'event_cancelled' => 'Mission annulée',
     'awaiting_pickup_desc' => 'À récupérer auprès des coopératives',
