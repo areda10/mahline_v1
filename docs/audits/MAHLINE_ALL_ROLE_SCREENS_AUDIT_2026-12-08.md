@@ -112,7 +112,7 @@ Le test doit encore être exécuté dans Laragon.
 
 Les routes de l'espace client sont protégées par `auth`, session active, rôle `customer` et `EnsureCustomerAccount`. Le parcours comprend boutique localisée, fiche produit, panier, checkout direct/panier, commandes, annulation éligible, factures/reçus, profil, photo, adresses, changement d'e-mail, appareils et mot de passe. Le checkout récupère un aperçu serveur, exige une adresse client, confirme avec une clé d'idempotence et réaffiche les exclusions de coopératives ; la page ne fait pas confiance au total affiché côté navigateur. Le profil adresse passe par les services de cycle de vie d'adresses qui reçoivent l'identité du client comme propriétaire et acteur.
 
-À contrôler en recette : JS désactivé/échec réseau, erreurs JSON non standard, double clic de confirmation, panier devenu indisponible, changement d'adresse pendant checkout, adresse supprimée entre aperçu et confirmation, affichage RTL et format des valeurs de référence décimales `g/ml`. Le parcours client ne doit jamais apparaître dans les menus back-office.
+À contrôler en recette : JS désactivé/échec réseau, erreurs JSON non standard, double clic de confirmation, panier devenu indisponible, changement d'adresse pendant checkout, adresse supprimée entre aperçu et confirmation, affichage RTL et format des valeurs de référence entières pour les cinq unités (`kg`, `g`, `L`, `ml`, `u`). Le parcours client ne doit jamais apparaître dans les menus back-office.
 
 ### 4.8 Espace transporteur — périmètre des missions et COD
 
