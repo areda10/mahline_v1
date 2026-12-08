@@ -47,4 +47,12 @@ return [
     'mission_assigned_message' => 'تم إسناد مهمة الطلب الفرعي :reference إليك.',
     'device_revoked_title' => 'تم إلغاء الثقة بجهاز',
     'device_revoked_message' => 'تم إلغاء جلسات الويب لهذا الجهاز. لم يتم تغيير أجهزتك الأخرى أو مفاتيح API.',
+    'inventory_security_report_created_title' => 'بلاغ أمني جديد',
+    'inventory_security_report_escalated_title' => 'تم تصعيد البلاغ الأمني',
+    'inventory_security_report_closed_title' => 'تم إغلاق البلاغ الأمني',
+    'inventory_security_report_reopened_title' => 'تمت إعادة فتح البلاغ الأمني',
+    'inventory_security_report_updated_title' => 'تم تحديث البلاغ الأمني',
+    'inventory_security_report_message' => 'تم تحديث بلاغ أمني يتعلق بتعاونيتك.',
+    'inventory_stock_alert_title' => 'تنبيه المخزون',
+    'inventory_stock_alert_message' => 'وصل أحد منتجات تعاونيتك إلى حد المخزون المحدد. افتح وحدة المخزون.',
 ]; 
