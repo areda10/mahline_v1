@@ -66,7 +66,7 @@
         <select id="unit_id" name="unit_id">
             <option value="">{{ __('catalogue.prod_select_unit') }}</option>
             @foreach($productUnits as $unit)
-                <option value="{{ $unit->getKey() }}" @selected((string) old('unit_id', $product->unit_id) === (string) $unit->getKey())>{{ $unit->label }}</option>
+                <option value="{{ $unit->getKey() }}" @selected((string) old('unit_id', $product->unit_id) === (string) $unit->getKey())>{{ $unit->localized_label }}</option>
             @endforeach
         </select>
         @error('unit_id') <div class="error">{{ $message }}</div> @enderror
@@ -101,7 +101,7 @@
                     <select name="variants[{{ $index }}][unit_id]">
                         <option value="">{{ __('catalogue.prod_select_unit') }}</option>
                         @foreach($productUnits as $unit)
-                            <option value="{{ $unit->getKey() }}" @selected((string) ($variant['unit_id'] ?? '') === (string) $unit->getKey())>{{ $unit->label }}</option>
+                            <option value="{{ $unit->getKey() }}" @selected((string) ($variant['unit_id'] ?? '') === (string) $unit->getKey())>{{ $unit->localized_label }}</option>
                         @endforeach
                     </select>
                 </div>
