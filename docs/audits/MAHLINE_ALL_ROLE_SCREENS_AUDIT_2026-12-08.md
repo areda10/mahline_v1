@@ -263,3 +263,14 @@ Correction : le texte Root explique maintenant que l'unité peut être changée,
 Commits :
 - `53e1071a33a10525793503a5cd48c97648c3ebf5` — correction du texte.
 - `335d472edf79857fe909995bcf1de28727cc4b74` — assertion Feature.
+
+### 4.21 Formulaires produits — visibilité du verrouillage de la valeur de référence
+
+Les services Products refusent une modification de `reference_value` dès qu'un enregistrement de stock existe, tandis que le changement de l'unité commerciale reste autorisé sans conversion des quantités de pièces. Les formulaires back-office et Root laissaient la valeur de référence éditable sans expliquer cette règle. Cela exposait l'utilisateur à une erreur de validation tardive.
+
+Amélioration UX appliquée : les formulaires simple produit et variante expliquent maintenant que la valeur de référence reste modifiable avant initialisation du stock, puis devient verrouillée. La consigne d'unité reste distincte : l'unité commerciale peut être modifiée après stock, sans conversion des pièces. Cette amélioration n'ajoute pas de nouvelle règle serveur ; le verrouillage demeure appliqué par les services Products.
+
+Commits :
+- `f79f063b56060932b3f102fd7fe4a3d6970ba490` — formulaire produit back-office.
+- `e6aee43f5cca1f6e53303f957bfab86b053a9e99` — formulaire produit Root.
+- `1909566f8a10e8bd487f0d466fd9f9d1cd13edba` — formulaire variante back-office.
