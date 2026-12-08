@@ -232,4 +232,10 @@ return [
     'pdf_empty' => 'لا توجد منتجات نشطة في هذا الكتالوج.',
     'pdf_footer' => 'MAHLINE — كتالوج المنتجات',
     'prod_delete_action' => 'حذف المنتج',
+    'global_cat_title' => 'الفئات العامة',
+    'global_cat_intro' => 'إدارة مركزية دون اختيار تعاونية.',
+    'global_cat_create' => 'إنشاء فئة عامة',
+    'global_cat_none' => 'لا توجد فئات عامة.',
+    'global_cat_create_note' => 'ستكون هذه الفئة متاحة لجميع التعاونيات.',
+    'global_cat_edit' => 'تعديل الفئة العامة',
 ];
