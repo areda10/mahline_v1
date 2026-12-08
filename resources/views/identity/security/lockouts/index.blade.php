@@ -69,7 +69,7 @@
                 </label>
                 <label>
                     {{ __('identity.ip_address') }}
-                    <input type="text" name="ip_address" value="{{ old('ip_address') }}" required inputmode="text" placeholder="Ex. : 203.0.113.10">
+                    <input type="text" name="ip_address" value="{{ old('ip_address') }}" required inputmode="text" placeholder="{{ __('identity.ip_placeholder') }}">
                     @error('ip_address')<span class="error">{{ $message }}</span>@enderror
                 </label>
             </div>
