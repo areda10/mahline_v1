@@ -195,6 +195,7 @@ final class CatalogController
         return response($pdf->generate($catalogModel, app()->getLocale()), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="'.$catalogModel->slug.'.pdf"',
+            'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
