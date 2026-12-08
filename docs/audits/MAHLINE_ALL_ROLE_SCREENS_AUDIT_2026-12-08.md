@@ -520,7 +520,7 @@ Passe détaillée sur les écrans Root de déverrouillage, les appareils de conf
 
 Défauts UI corrigés : avertissement Root sur l'impact global du compteur IP partagé encore en français ; « Appareil inconnu » et « cet appareil » codés en dur ; dates d'activité, révocation, attente, connexion et utilisation formatées sans locale ; durée « 90 jours » codée en dur dans la page des jetons. Les dates utilisent maintenant le format traduit selon la locale active et les textes ont des clés FR/EN/AR.
 
-Tests ajoutés : avertissement de déverrouillage en anglais et durée de validité API en anglais. Contrôle statique des dictionnaires : 179 clés par langue, sans doublon et avec parité FR/EN/AR. Aucun test n'a été exécuté ici.
+Tests ajoutés : avertissement de déverrouillage en anglais et durée de validité API en anglais. Contrôle statique des dictionnaires : 195 clés par langue, sans doublon et avec parité FR/EN/AR. Aucun test n'a été exécuté ici.
 
 Commits : `53ce7be18be12ca17346abdac70aa4a92e70e862`, `a17f23209fa2d8bcc9e6f0e4962ee1fafb6679e7`, `72643ef18e6b5e7cdcba0a2b374ae4fd2f4837fa` (clés), `c0519a09c82b967f01fb2ac3354bbd6c1c7f36bc`, `6188dbd491cd641bc3b845f200befaebbf849c7b`, `0b8cb09953fafb42f19246e7444c75d55f714226`, `94805af493a36b26b5306b6cd2e7ee8db9c81a18` (vues), `defb3d0f7f3780e5cc21dab684d8742f353e6394`, `fd80757147d6c9aaed01fd5dd5c664da40e9bcbd`, `3c1ec78c599ea2991692dd0b2caf512679107071`, `ac6e447fa71a6293af94a4976fe6145b7d6bd5b5` (tests, locale explicite).
 
@@ -532,7 +532,7 @@ Lecture du centre de notifications, de la cloche et de plusieurs notifications m
 
 Défauts corrigés : les messages de mission attribuée (Delivery), d'alerte de stock et de signalement de sécurité (Inventory), ainsi que de révocation d'appareil (Identity), étaient enregistrés en français même pour des destinataires EN/AR. Ces classes utilisent maintenant les dictionnaires selon la locale du destinataire. Les messages flash « notification lue » et « tout lire » sont traduits ; les dates du centre et de la cloche utilisent la locale active.
 
-Tests ajoutés/étendus : notification mission Delivery en anglais, notifications Inventory stock/sécurité en anglais, notification de révocation d'appareil en anglais. Dictionnaires Notifications : 54 clés par langue, sans doublon et avec parité FR/EN/AR.
+Tests ajoutés/étendus : notification mission Delivery en anglais, notifications Inventory stock/sécurité en anglais, notification de révocation d'appareil en anglais. Dictionnaires Notifications : 55 clés par langue, sans doublon et avec parité FR/EN/AR.
 
 Limite à conserver : les notifications déjà enregistrées gardent leur payload historique ; elles ne sont pas réécrites lors d'un changement de langue. Les notifications dont le titre/message sont injectés au constructeur (notamment certains flux Orders) demandent encore une vérification de la locale au point d'émission, et les messages historiques ne sont pas automatiquement retraduits.
 
