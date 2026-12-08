@@ -1,6 +1,6 @@
 @extends('layouts.root')
 
-@section('title', __('catalogue.global_cat_title'))
+@section('title', __('catalogue.global_cat_title_mahline'))
 
 @section('content')
 <div class="page-header">
