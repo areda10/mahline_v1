@@ -245,3 +245,17 @@ La règle métier validée et implémentée est la suivante :
 Les permissions `users.view`, `users.update` et `users.password_reset` sont distinctes. L'absence de `users.create` et `users.invite` pour `cooperative_admin` est intentionnelle. La Policy ressource vérifie également le rôle cible et le périmètre ; les permissions seules ne suffisent pas.
 
 Références vérifiées : `UserPolicy`, `config/authorization.php`, `PermissionSeeder`, `UserManagementController`, `PersonalAddressController`, vues back-office et tests Feature `UserManagementControllerTest`. L'utilisateur confirme les tests ciblés verts localement le 7 décembre 2026. La recette navigateur reste distincte.
+
+
+## Rectification de concordance UserPolicy — 8 décembre 2026
+
+La règle effective de la branche `feature/Marketplace` est désormais plus restrictive que les matrices historiques ci-dessus pour `cooperative_admin` :
+
+- `viewAny` : refusé au `cooperative_admin`, même si le rôle possède `users.view`. L'annuaire/liste des utilisateurs est réservé à `super_admin_root` et `super_admin` autorisés.
+- `view` : le `cooperative_admin` peut consulter uniquement une fiche cible classée comme compte interne `user`, dans sa propre coopérative, avec `users.view`. Les comptes hors périmètre et les autres rôles sont refusés.
+- `update` : refusé au `cooperative_admin`, y compris pour un compte `user` de sa coopérative. La Policy ne lui accorde pas de modification de fiche d'un tiers.
+- `sendPasswordReset` : reste possible pour un compte `user` actif dans le périmètre autorisé, avec la permission distincte `users.password_reset`. `users.invite` ne remplace pas cette permission.
+
+Les paragraphes historiques qui accordaient à `cooperative_admin` l'accès à la liste, l'édition des coordonnées ou l'usage de `users.update` ne décrivent donc plus le comportement de la Policy courante. Le self-service du propre profil reste une ability distincte (`viewOwnProfile` / `updateOwnProfile`) et n'accorde aucun droit sur la fiche d'un tiers.
+
+Tests de référence : `tests/Framework/Domains/Identity/Authorization/Policies/UserPolicyTest.php`. Exécution locale requise après récupération des commits ; aucun résultat PHPUnit n'est déclaré par cette mise à jour documentaire.
