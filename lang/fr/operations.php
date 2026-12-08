@@ -333,4 +333,10 @@ return [
         'safety_cancellation_return' => 'Retour après annulation sécurisée',
     ],
     'stock_report_simplified' => 'Rapport simplifié',
+    'security_report_draft' => 'Brouillon',
+    'security_report_open' => 'Ouvert',
+    'security_report_under_review' => 'En cours d’examen',
+    'security_report_reopened' => 'Réouvert',
+    'security_report_closed' => 'Clôturé',
+    'view_report_json' => 'Détails JSON',
 ];
