@@ -207,4 +207,5 @@ return [
     'orders_dashboard_nav' => 'Root dashboard',
     'assignment_intro' => 'Manage the cooperatives accessible to',
     'delivered_suborders_title' => 'Delivered sub-orders',
+    'cod_delivery_confirmed' => 'Delivery confirmed by Root and COD collection forwarded to Finance.',
 ];
