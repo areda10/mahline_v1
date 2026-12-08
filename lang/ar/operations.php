@@ -402,4 +402,6 @@ return [
     'security_report_event_reopened' => 'تمت إعادة فتح البلاغ',
     'security_report_cancel' => 'إلغاء',
     'security_report_event_escalated' => 'تم تصعيد البلاغ',
+    'security_report_evidence' => 'الأدلة',
+    'security_report_attachment' => 'مرفق',
 ];
