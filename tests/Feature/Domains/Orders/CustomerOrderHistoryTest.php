@@ -102,6 +102,7 @@ final class CustomerOrderHistoryTest extends TestCase
     public function test_order_detail_labels_follow_the_customer_locale(): void
     {
         $customer = $this->customer();
+        $customer->forceFill(['locale' => 'en'])->save();
         $order = $this->order($customer, OrderStatus::CONFIRMED, 'MH-DETAIL-EN-001');
 
         app()->setLocale('en');
