@@ -11,19 +11,19 @@
     $simpleStock = $stockBalances->get('product|'.$product->getKey());
     $formatReference = fn ($value, $unit) => $value !== null
         ? mahline_quantity($value, $unit?->code).' '.($unit?->label ?? $unit?->code ?? '')
-        : 'Non renseignée';
+        : __('catalogue.coop_not_provided');
 @endphp
 
 <div class="page-header">
     <div>
         <p class="muted" style="margin:0 0 6px">{{ $cooperative->name }}</p>
         <h1>{{ $product->name }}</h1>
-        <p class="muted">{{ $product->description ?: 'Aucune description renseignée.' }}</p>
+        <p class="muted">{{ $product->description ?: __('catalogue.prod_no_description') }}</p>
     </div>
     <div class="actions">
-        <a class="button button-secondary" href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">Retour aux produits</a>
+        <a class="button button-secondary" href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.prod_back') }}</a>
         @can('update', $product)
-            <a class="button" href="{{ route('backoffice.products.edit', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">Modifier le produit</a>
+            <a class="button" href="{{ route('backoffice.products.edit', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">{{ __('catalogue.prod_edit_action') }}</a>
         @endcan
     </div>
 </div>
@@ -31,25 +31,25 @@
 <section class="card" style="display:grid;grid-template-columns:minmax(180px,300px) minmax(0,1fr);gap:24px;align-items:start">
     <div>
         @if($primaryImage)
-            <img src="{{ route('media.variant', ['media' => $primaryImage, 'variant' => 'large']) }}" alt="Photo principale de {{ $product->name }}" style="display:block;width:100%;max-height:320px;object-fit:contain;background:#f5f7f8;border:1px solid #e2e8ec;border-radius:12px">
+            <img src="{{ route('media.variant', ['media' => $primaryImage, 'variant' => 'large']) }}" alt="{{ __('catalogue.prod_main_photo', ['name' => $product->name]) }}" style="display:block;width:100%;max-height:320px;object-fit:contain;background:#f5f7f8;border:1px solid #e2e8ec;border-radius:12px">
         @else
-            <div style="display:grid;place-items:center;min-height:220px;background:#f5f7f8;border:1px dashed #cbd5dc;border-radius:12px;color:#65737e">Photo principale non renseignée</div>
+            <div style="display:grid;place-items:center;min-height:220px;background:#f5f7f8;border:1px dashed #cbd5dc;border-radius:12px;color:#65737e">{{ __('catalogue.prod_no_photo') }}</div>
         @endif
     </div>
     <div style="min-width:0">
         <div class="actions" style="margin:0 0 12px">
-            <span class="badge {{ $product->is_active ? '' : 'badge-inactive' }}">{{ $product->is_active ? 'Actif' : 'Inactif' }}</span>
-            <span class="badge">{{ $isVariantProduct ? 'Produit avec variantes' : 'Produit simple' }}</span>
+            <span class="badge {{ $product->is_active ? '' : 'badge-inactive' }}">{{ $product->is_active ? __('catalogue.prod_active_state') : __('catalogue.prod_inactive') }}</span>
+            <span class="badge">{{ $isVariantProduct ? __('catalogue.prod_variant') : __('catalogue.prod_simple') }}</span>
         </div>
-        <h2 style="margin-top:0">Informations du produit</h2>
+        <h2 style="margin-top:0">{{ __('catalogue.prod_info') }}</h2>
         <div class="table-wrap">
             <table class="data-table">
                 <tbody>
-                    <tr><th>Nom du produit</th><td>{{ $product->name }}</td></tr>
-                    <tr><th>Référence interne</th><td>{{ $product->slug }}</td></tr>
-                    <tr><th>Coopérative</th><td>{{ $cooperative->name }}</td></tr>
-                    <tr><th>Catégories</th><td>@forelse($product->categories as $category)<span class="badge">{{ $category->name }}</span> @empty Aucun @endforelse</td></tr>
-                    <tr><th>Catalogues</th><td>@forelse($product->catalogs as $catalog)<a href="{{ route('backoffice.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">{{ $catalog->name }}</a>@if(!$loop->last), @endif @empty Aucun @endforelse</td></tr>
+                    <tr><th>{{ __('catalogue.prod_name') }}</th><td>{{ $product->name }}</td></tr>
+                    <tr><th>{{ __('catalogue.prod_internal_ref') }}</th><td>{{ $product->slug }}</td></tr>
+                    <tr><th>{{ __('catalogue.prod_cooperative') }}</th><td>{{ $cooperative->name }}</td></tr>
+                    <tr><th>{{ __('catalogue.prod_categories') }}</th><td>@forelse($product->categories as $category)<span class="badge">{{ $category->name }}</span> @empty Aucun @endforelse</td></tr>
+                    <tr><th>{{ __('catalogue.prod_catalogues') }}</th><td>@forelse($product->catalogs as $catalog)<a href="{{ route('backoffice.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">{{ $catalog->name }}</a>@if(!$loop->last), @endif @empty Aucun @endforelse</td></tr>
                 </tbody>
             </table>
         </div>
@@ -57,18 +57,18 @@
             <div class="table-wrap" style="margin-top:14px">
                 <table class="data-table">
                     <tbody>
-                        <tr><th>Prix de vente</th><td>{{ $product->price !== null ? mahline_money($product->price) : 'Non défini' }}</td></tr>
-                        <tr><th>Contenance / poids par pièce</th><td>{{ $formatReference($product->reference_value, $product->unit) }}</td></tr>
-                        <tr><th>Unité de stock</th><td>Pièce (u)</td></tr>
-                        <tr><th>Stock disponible</th><td>
+                        <tr><th>{{ __('catalogue.prod_price_label') }}</th><td>{{ $product->price !== null ? mahline_money($product->price) : 'Non défini' }}</td></tr>
+                        <tr><th>{{ __('catalogue.prod_content_piece') }}</th><td>{{ $formatReference($product->reference_value, $product->unit) }}</td></tr>
+                        <tr><th>{{ __('catalogue.prod_stock_unit') }}</th><td>{{ __('catalogue.prod_piece') }}</td></tr>
+                        <tr><th>{{ __('catalogue.prod_stock_available') }}</th><td>
                             @if(!$simpleStock)
                                 Non initialisé
                             @elseif($simpleStock['has_fractional_legacy_value'])
                                 <span class="badge badge-inactive">Quantité historique à vérifier</span>
                             @else
-                                <strong>{{ $simpleStock['available_pieces'] }} pièces</strong>
+                                <strong>{{ $simpleStock['available_pieces'] }} {{ __('catalogue.prod_pieces') }}</strong>
                                 @if($simpleStock['requires_normalization'])
-                                    <div class="muted">Code unité historique à normaliser : {{ $simpleStock['unit_code'] }}</div>
+                                    <div class="muted">{{ __('catalogue.prod_legacy_unit', ['unit' => $simpleStock['unit_code']]) }}</div>
                                 @endif
                             @endif
                         </td></tr>
@@ -82,16 +82,16 @@
 @if($isVariantProduct)
 <section class="card">
     <div class="page-header">
-        <div><h2>Variantes et conditionnements</h2><p class="muted">Chaque variante est un article commercial distinct ; son stock est compté en pièces.</p></div>
+        <div><h2>{{ __('catalogue.prod_variants_title') }}</h2><p class="muted">Chaque variante est un article commercial distinct ; son stock est compté en {{ __('catalogue.prod_pieces') }}.</p></div>
         @can('update', $product)
             @if($product->is_active)
-                <a class="button" href="{{ route('backoffice.products.variants.create', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">Ajouter une variante</a>
+                <a class="button" href="{{ route('backoffice.products.variants.create', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">{{ __('catalogue.prod_add_variant_action') }}</a>
             @endif
         @endcan
     </div>
     <div class="table-wrap">
         <table class="data-table">
-            <thead><tr><th>Variante</th><th>Contenance / poids par pièce</th><th>Prix</th><th>Stock disponible</th><th>État</th><th>Opérations</th></tr></thead>
+            <thead><tr><th>{{ __('catalogue.prod_variant') }}</th><th>{{ __('catalogue.prod_content_piece') }}</th><th>{{ __('catalogue.prod_price_short') }}</th><th>{{ __('catalogue.prod_stock_available') }}</th><th>{{ __('catalogue.prod_state') }}</th><th>{{ __('catalogue.prod_operations') }}</th></tr></thead>
             <tbody>
             @forelse($product->variants as $variant)
                 @php($variantStock = $stockBalances->get('variant|'.$variant->getKey()))
@@ -107,35 +107,35 @@
                         @elseif($variantStock['has_fractional_legacy_value'])
                             <span class="badge badge-inactive">À vérifier</span>
                         @else
-                            <strong>{{ $variantStock['available_pieces'] }} pièces</strong>
+                            <strong>{{ $variantStock['available_pieces'] }} {{ __('catalogue.prod_pieces') }}</strong>
                             @if($variantStock['requires_normalization'])
-                                <div class="muted">Code historique : {{ $variantStock['unit_code'] }}</div>
+                                <div class="muted">{{ __('catalogue.prod_legacy_code', ['unit' => $variantStock['unit_code']]) }}</div>
                             @endif
                         @endif
                     </td>
-                    <td><span class="badge {{ $variant->trashed() || !$variant->is_active ? 'badge-inactive' : '' }}">{{ $variant->trashed() ? 'Supprimée' : ($variant->is_active ? 'Active' : 'Inactive') }}</span></td>
+                    <td><span class="badge {{ $variant->trashed() || !$variant->is_active ? 'badge-inactive' : '' }}">{{ $variant->trashed() ? __('catalogue.prod_deleted') : ($variant->is_active ? __('catalogue.prod_active_state') : __('catalogue.prod_inactive')) }}</span></td>
                     <td>
                         @can('update', $product)
                             @unless($variant->trashed())
-                                <a class="button button-secondary button-small" href="{{ route('backoffice.products.variants.edit', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}">Modifier</a>
+                                <a class="button button-secondary button-small" href="{{ route('backoffice.products.variants.edit', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}">{{ __('catalogue.prod_modify') }}</a>
                                 @if($variant->is_active)
-                                    <form class="inline-form" method="POST" action="{{ route('backoffice.products.variants.deactivate', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}">@csrf @method('PATCH')<button class="button button-secondary button-small" type="submit">Désactiver</button></form>
+                                    <form class="inline-form" method="POST" action="{{ route('backoffice.products.variants.deactivate', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}">@csrf @method('PATCH')<button class="button button-secondary button-small" type="submit">{{ __('catalogue.prod_deactivate') }}</button></form>
                                 @else
-                                    <form class="inline-form" method="POST" action="{{ route('backoffice.products.variants.activate', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}">@csrf @method('PATCH')<button class="button button-secondary button-small" type="submit">Activer</button></form>
+                                    <form class="inline-form" method="POST" action="{{ route('backoffice.products.variants.activate', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}">@csrf @method('PATCH')<button class="button button-secondary button-small" type="submit">{{ __('catalogue.prod_activate') }}</button></form>
                                 @endif
-                                <form class="inline-form" method="POST" action="{{ route('backoffice.products.variants.destroy', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}" onsubmit="return confirm('Supprimer cette variante ?');">@csrf @method('DELETE')<button class="button button-danger button-small" type="submit">Supprimer</button></form>
+                                <form class="inline-form" method="POST" action="{{ route('backoffice.products.variants.destroy', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}" onsubmit="return confirm('{{ __('catalogue.prod_delete_variant_confirm') }}');">@csrf @method('DELETE')<button class="button button-danger button-small" type="submit">{{ __('catalogue.prod_delete_action') }}</button></form>
                             @else
                                 @can('restore', $product)
-                                    <form method="POST" action="{{ route('backoffice.products.variants.restore', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}">@csrf @method('PATCH')<button class="button button-secondary button-small" type="submit">Restaurer</button></form>
+                                    <form method="POST" action="{{ route('backoffice.products.variants.restore', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey(), 'variant' => $variant->getKey()]) }}">@csrf @method('PATCH')<button class="button button-secondary button-small" type="submit">{{ __('catalogue.prod_restore') }}</button></form>
                                 @endcan
                             @endunless
                         @else
-                            <span class="muted">Consultation uniquement</span>
+                            <span class="muted">{{ __('catalogue.prod_read_only') }}</span>
                         @endcan
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="empty">Aucune variante enregistrée.</td></tr>
+                <tr><td colspan="6" class="empty">{{ __('catalogue.prod_no_variants') }}</td></tr>
             @endforelse
             </tbody>
         </table>
@@ -147,14 +147,14 @@
 
 @if(!$isReadOnlyStaff)
 <section class="card">
-    <h2>Actions du produit</h2>
+    <h2>{{ __('catalogue.prod_actions') }}</h2>
     @can('update', $product)
         @if(!$product->is_active)
-            <form method="POST" action="{{ route('backoffice.products.reactivate', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">@csrf @method('PATCH')<button class="button" type="submit">Réactiver le produit</button></form>
+            <form method="POST" action="{{ route('backoffice.products.reactivate', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">@csrf @method('PATCH')<button class="button" type="submit">{{ __('catalogue.prod_reactivate') }}</button></form>
         @endif
     @endcan
     @can('delete', $product)
-        <form method="POST" style="margin-top:12px" action="{{ route('backoffice.products.destroy', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}" onsubmit="return confirm('Supprimer ce produit ?');">@csrf @method('DELETE')<button class="button button-danger" type="submit">Supprimer le produit</button></form>
+        <form method="POST" style="margin-top:12px" action="{{ route('backoffice.products.destroy', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}" onsubmit="return confirm('{{ __('catalogue.prod_delete_confirm') }}');">@csrf @method('DELETE')<button class="button button-danger" type="submit">Supprimer le produit</button></form>
     @endcan
 </section>
 @endif
