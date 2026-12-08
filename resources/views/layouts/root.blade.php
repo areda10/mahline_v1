@@ -47,7 +47,7 @@
 </head>
 <body>
 <div class="root-shell" id="root-shell">
-    <aside class="root-sidebar" id="root-sidebar" aria-label="Navigation principale MAHLINE">
+    <aside class="root-sidebar" id="root-sidebar" aria-label="Navigation Root — MAHLINE">
         <div class="root-sidebar-brand"><a href="{{ route('root.backoffice.dashboard') }}" aria-label="MAHLINE — Accueil Root"><x-branding.logo height="43" /></a></div>
         <div class="root-sidebar-scroll">
             <div class="root-sidebar-caption">Espace de pilotage</div>
@@ -66,7 +66,7 @@
                 <summary class="root-nav-summary"><span class="root-nav-icon">♙</span><span>Identités et utilisateurs</span><span class="root-nav-chevron">›</span></summary>
                 <div class="root-nav-submenu">
                     <a class="root-nav-link {{ request()->routeIs('root.backoffice.users.*') && !request()->routeIs('root.backoffice.users.cooperatives.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.users.index') }}"><span class="root-nav-icon">♧</span>Comptes utilisateurs</a>
-                    <a class="root-nav-link" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}"><span class="root-nav-icon">♙</span>Super administrateurs</a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}"><span class="root-nav-icon">♙</span>Affectations des super administrateurs</a>
                     <a class="root-nav-link" href="{{ route('root.backoffice.users.index', ['status' => 'pending']) }}"><span class="root-nav-icon">◷</span>Comptes en attente</a>
                 </div>
             </details>
