@@ -62,7 +62,7 @@ final class RootCatalogControllerTest extends TestCase
         $response->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
             ->assertHeader('Content-Disposition', 'attachment; filename="'.$catalog->slug.'.pdf"')
-            ->assertHeader('Cache-Control', 'private, no-store')
+            ->assertHeader('Cache-Control', 'no-store, private')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
 
         self::assertStringStartsWith('%PDF-', $response->getContent());
