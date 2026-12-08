@@ -12,7 +12,7 @@
 </div>
 </div>
 <div class="card">
-<p><strong>{{ __('catalogue.catalog_cooperative') }} :</strong> {{ $cooperative->name }}</p>
+<p><strong>{{ __('catalogue.catalog_cooperative') }} :</strong> {{ $cooperative->localized_name }}</p>
 <p><strong>Slug :</strong> {{ $catalog->slug }}</p>
 <p><strong>{{ __('catalogue.catalog_state') }} :</strong> {{ $catalog->is_active ? __('catalogue.catalog_active') : __('catalogue.catalog_inactive') }}</p>
 </div>
