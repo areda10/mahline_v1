@@ -22,7 +22,7 @@
     <section class="dashboard-grid" aria-label="{{ __('root.global_indicators') }}">
         <article class="card dashboard-card"><span class="muted">{{ __('root.customer_orders') }}</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong><small>{{ __('root.parent_orders_note') }}</small></article>
         <article class="card dashboard-card"><span class="muted">{{ __('root.cooperative_suborders') }}</span><strong>{{ number_format($subordersTotal, 0, ',', ' ') }}</strong><small>{{ __('root.exact_suborders_note') }}</small></article>
-        <article class="card dashboard-card"><span class="muted">{{ __('root.delivered_suborders') }}</span><strong>{{ number_format($deliveredTotal, 0, ',', ' ') }}</strong><small>{{ __('root.delivered_status') }}</small></article>
+        <article class="card dashboard-card"><span class="muted">{{ __('root.delivered_suborders_title') }}</span><strong>{{ number_format($deliveredTotal, 0, ',', ' ') }}</strong><small>{{ __('root.delivered_status') }}</small></article>
     </section>
 
     <section class="card">
