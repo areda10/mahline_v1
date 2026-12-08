@@ -66,6 +66,26 @@ final class NotificationCenterTest extends TestCase
         $this->assertStringNotContainsString('Notification privée', $html);
     }
 
+    public function test_notification_bell_preview_is_localized_and_uses_inline_end_for_rtl(): void
+    {
+        $owner = User::factory()->create();
+        Auth::login($owner);
+
+        app()->setLocale('en');
+        $english = view('notifications._bell')->render();
+
+        $this->assertStringContainsString('Recent notifications', $english);
+        $this->assertStringContainsString('No notifications yet.', $english);
+        $this->assertStringNotContainsString('Notifications récentes', $english);
+
+        app()->setLocale('ar');
+        $arabic = view('notifications._bell')->render();
+
+        $this->assertStringContainsString('الإشعارات الأخيرة', $arabic);
+        $this->assertStringContainsString('لا توجد إشعارات حتى الآن.', $arabic);
+        $this->assertStringContainsString('inset-inline-end:0', $arabic);
+    }
+
     public function test_user_cannot_mark_another_users_notification_as_read(): void
     {
         $owner = User::factory()->create();
