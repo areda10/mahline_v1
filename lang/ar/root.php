@@ -121,7 +121,7 @@ return [
     'details' => 'التفاصيل',
     'issued_on' => 'تاريخ الإصدار',
     'no_cod_receipts' => 'لا توجد مبالغ محصلة مسجلة.',
-    'customer_fallback' => 'عميل'
+    'customer_fallback' => 'عميل',
     'orders_dashboard_title' => 'إحصائيات الطلبات',
     'orders_dashboard_intro' => 'متابعة عامة للطلبات المستلمة والمسلمة حسب التعاونية والمنتجات الأكثر طلباً.',
     'back_dashboard' => 'العودة إلى لوحة التحكم',
