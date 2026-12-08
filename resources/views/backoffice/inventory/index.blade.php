@@ -419,10 +419,10 @@
                     <tbody>
                         @foreach($securityReports as $report)
                             <tr>
-                                <td>{{ $report->cooperative_name ?? 'Coopérative' }}</td>
+                                <td>{{ $report->cooperative_name ?? __('operations.cooperative') }}</td>
                                 <td>{{ $report->category }}</td>
-                                <td>{{ $report->urgency }}</td>
-                                <td>{{ $report->status }}</td>
+                                <td>{{ match($report->urgency) {'normal' => __('operations.normal'), 'urgent' => __('operations.urgent'), default => $report->urgency} }}</td>
+                                <td>{{ match($report->status) {'draft' => __('operations.security_report_draft'), 'open' => __('operations.security_report_open'), 'under_review' => __('operations.security_report_under_review'), 'reopened' => __('operations.security_report_reopened'), 'closed' => __('operations.security_report_closed'), default => $report->status} }}</td>
                                 <td>{{ $report->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
                                 <td>{{ \Illuminate\Support\Str::limit($report->description, 120) }}</td>
                                 <td>
