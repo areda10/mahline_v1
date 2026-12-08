@@ -131,7 +131,7 @@
                             <td data-label="{{ __('operations.cooperative') }}">{{ $suborder->cooperative?->name }}</td>
                             <td data-label="{{ __('operations.status') }}"><span class="badge">{{ __('customer.statuses.'.$suborder->status->value) }}</span></td>
                             <td data-label="{{ __('operations.deadline') }}">
-                                {{ $suborder->response_deadline_at?->format('d/m/Y H:i') ?? '{{ __('operations.undefined') }}' }}
+                                {{ $suborder->response_deadline_at?->format('d/m/Y H:i') ?? __('operations.undefined') }}
                                 @if($suborder->response_overdue_at)
                                     <div class="muted">{{ __('operations.overdue') }}</div>
                                 @endif
