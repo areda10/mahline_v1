@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Modifier un produit')
+@section('title', __('catalogue.prod_edit'))
 
 @section('content')
 <div class="page-header">
-    <h1>Modifier le produit</h1>
+    <h1>{{ __('catalogue.prod_edit') }}</h1>
 </div>
 
 <div class="card">
@@ -12,7 +12,7 @@
           action="{{ route('backoffice.products.update', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">
         @csrf
         @method('PUT')
-        @include('backoffice.products._form', ['submitLabel' => 'Enregistrer'])
+        @include('backoffice.products._form', ['submitLabel' => __('catalogue.prod_save')])
     </form>
     @can('delete', $product)
         <section style="margin-top:24px;padding:20px;border-top:1px solid var(--border-color, #ddd)">
