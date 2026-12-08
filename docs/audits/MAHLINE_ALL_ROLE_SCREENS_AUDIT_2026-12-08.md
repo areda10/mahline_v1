@@ -282,3 +282,18 @@ L'arbre `resources/views` ne contient aucune vue dédiée à la gestion des inci
 Conclusion : le workflow serveur d'incidents existe, mais l'écran d'exploitation Root n'est pas livré dans l'interface actuelle. Le clic du menu expose une réponse JSON brute au lieu d'un écran de gestion. Il faut développer une interface Root list/detail avec recherche/filtre, affectation si prévue, transition de statut, motif de résolution/réouverture, pièces jointes privées et export. Les contrôles d'autorisation/audit de `MediaIncidentService` doivent rester au serveur ; ne pas remplacer le workflow par de simples changements d'état côté navigateur.
 
 Statut : **lacune fonctionnelle d'interface confirmée — à planifier avant validation V1 si le traitement des incidents médias fait partie du périmètre V1**. Aucune correction de route n'a été faite dans cette passe afin de ne pas masquer une fonction métier attendue.
+
+### 4.23 Carnet d'adresses client — conservation des saisies après erreur
+
+Défaut confirmé : les formulaires d'édition inline de plusieurs adresses partageaient les mêmes noms de champs, mais réaffichaient toujours les valeurs de la base. Après une erreur de validation, le client voyait le résumé d'erreur mais perdait les valeurs saisies dans la carte concernée. Réutiliser simplement `old('street')` dans chaque carte aurait été incorrect, car la même valeur aurait été réinjectée dans toutes les adresses.
+
+Correction : chaque formulaire d'édition transmet désormais un identifiant caché `_address_form_id`. La vue ne réinjecte les anciennes valeurs que dans la carte correspondant à cet identifiant ; les autres cartes gardent leurs propres valeurs. Le formulaire d'ajout continue d'utiliser ses propres anciennes valeurs sans contaminer les cartes d'édition.
+
+Un test Feature couvre la soumission d'une région invalide, la conservation de la rue saisie dans la bonne carte et l'absence de modification des deux adresses persistées.
+
+Commits :
+- `163e7398cfe8b450254ddbddeac8ae48b0405d8f` — conservation ciblée des valeurs dans la vue.
+- `00ef88f3eb1f7ecb2ffa23cf5123ac16efe7ef29` — ajout du test.
+- `bedf01c7aaa1ee78f160ead865478032547791be` — ajustement de l'assertion.
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Identity/Customer/CustomerProfileTest.php`.
