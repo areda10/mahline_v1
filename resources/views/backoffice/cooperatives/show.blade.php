@@ -1,7 +1,7 @@
 @extends('layouts.admin')
-@section('title', $cooperative->name)
+@section('title', $cooperative->localized_name)
 @section('content')
-<div class="page-header"><div><h1>{{ $cooperative->name }}</h1><p class="muted">{{ __('catalogue.coop_status') }} : {{ $cooperative->status->value }}</p></div>
+<div class="page-header"><div><h1>{{ $cooperative->localized_name }}</h1><p class="muted">{{ __('catalogue.coop_status') }} : {{ __('dashboard.status_'.$cooperative->status->value) }}</p></div>
 @can('update', $cooperative)<a class="button" href="{{ route('backoffice.cooperatives.edit', $cooperative) }}">{{ __('catalogue.coop_edit') }}</a>@endcan<a class="button button-secondary" href="{{ route('backoffice.dashboard') }}">{{ __('catalogue.coop_back_dashboard') }}</a></div>
 <section class="card">
     <h2>{{ __('catalogue.coop_management') }}</h2>
@@ -23,28 +23,28 @@
             <h2 id="cooperative-information-title">{{ __('catalogue.coop_details') }}</h2>
             <p class="muted">{{ __('catalogue.coop_details_note') }}</p>
         </div>
-        <span class="cooperative-status-badge cooperative-status-{{ $cooperative->status->value }}">
+        <span class="cooperative-status-badge cooperative-status-{{ __('dashboard.status_'.$cooperative->status->value) }}">
             @switch($cooperative->status->value)
                 @case('pending') {{ __('catalogue.coop_pending') }} @break
                 @case('active') {{ __('catalogue.coop_active') }} @break
                 @case('inactive') {{ __('catalogue.coop_inactive') }} @break
                 @case('suspended') {{ __('catalogue.coop_suspended') }} @break
                 @case('archived') {{ __('catalogue.coop_archived') }} @break
-                @default {{ $cooperative->status->value }}
+                @default {{ __('dashboard.status_'.$cooperative->status->value) }}
             @endswitch
         </span>
     </div>
 
     <div class="cooperative-information-table-wrap">
         <table class="cooperative-information-table">
-            <caption class="sr-only">{{ __('catalogue.coop_information', ['name' => $cooperative->name]) }}</caption>
+            <caption class="sr-only">{{ __('catalogue.coop_information', ['name' => $cooperative->localized_name]) }}</caption>
             <tbody>
                 <tr class="cooperative-information-section">
                     <th colspan="2" scope="colgroup">{{ __('catalogue.coop_contact') }}</th>
                 </tr>
                 <tr>
                     <th scope="row">{{ __('catalogue.coop_name') }}</th>
-                    <td>{{ $cooperative->name }}</td>
+                    <td>{{ $cooperative->localized_name }}</td>
                 </tr>
                 <tr>
                     <th scope="row">Adresse e-mail</th>
