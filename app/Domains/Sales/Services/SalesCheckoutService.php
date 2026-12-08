@@ -94,7 +94,7 @@ final class SalesCheckoutService
                 'items' => $cooperativeItems->map(static fn (SalesCartItem $item): array => [
                     'id' => (string) $item->getKey(),
                     'product' => $item->current_product_snapshot,
-                    'quantity' => (string) $item->quantity,
+                    'quantity' => (string) (int) $item->quantity,
                 ])->values()->all(),
             ])
             ->values()
