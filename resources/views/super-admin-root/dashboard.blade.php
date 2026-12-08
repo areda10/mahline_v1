@@ -52,7 +52,7 @@
             <div class="root-status-list">
                 @foreach($cooperativeStatuses as $status => $count)
                     <a class="root-status-row" href="{{ route('root.backoffice.cooperatives.index', ['status' => $status]) }}">
-                        <span>{{ ucfirst(str_replace('_', ' ', $status)) }}</span><span class="root-status-track"><i style="width:{{ min(100, ($count / $cooperativeMax) * 100) }}%"></i></span><b>{{ number_format($count, 0, ',', ' ') }}</b>
+                        <span>{{ __('root.status_'.$status) }}</span><span class="root-status-track"><i style="width:{{ min(100, ($count / $cooperativeMax) * 100) }}%"></i></span><b>{{ number_format($count, 0, ',', ' ') }}</b>
                     </a>
                 @endforeach
             </div>
@@ -74,7 +74,7 @@
             <div class="root-status-list">
                 @foreach($usersByRole as $role => $count)
                     <a class="root-status-row" href="{{ route('root.backoffice.users.index', ['role' => $role]) }}">
-                        <span>{{ str($role)->replace('_', ' ')->title() }}</span><span class="root-status-track"><i style="width:{{ min(100, ($count / $roleMax) * 100) }}%"></i></span><b>{{ number_format($count, 0, ',', ' ') }}</b>
+                        <span>{{ __('root.role_'.$role) }}</span><span class="root-status-track"><i style="width:{{ min(100, ($count / $roleMax) * 100) }}%"></i></span><b>{{ number_format($count, 0, ',', ' ') }}</b>
                     </a>
                 @endforeach
             </div>
