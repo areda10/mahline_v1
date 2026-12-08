@@ -26,7 +26,7 @@
     <p><strong>{{ __('delivery.items_subtotal') }} :</strong> {{ mahline_money($details->itemsSubtotal) }}</p>
     <p><strong>{{ __('delivery.delivery_fees') }} :</strong> {{ mahline_money($details->deliveryFee) }}</p>
     <p><strong>{{ __('delivery.cod_due') }} :</strong> {{ mahline_money($mission->cod_expected_amount) }}</p>
-    <p><strong>Statut :</strong> {{ match($mission->status) {'awaiting_pickup' => __('delivery.state.awaiting_pickup'), 'picking' => __('delivery.state.picking'), 'delivered' => __('delivery.state.delivered'), 'cancelled' => __('delivery.cancelled'), default => $mission->status} }}</p>
+    <p><strong>{{ __('delivery.status_column') }} :</strong> {{ match($mission->status) {'awaiting_pickup' => __('delivery.state.awaiting_pickup'), 'picking' => __('delivery.state.picking'), 'delivered' => __('delivery.state.delivered'), 'cancelled' => __('delivery.cancelled'), default => $mission->status} }}</p>
 </div>
 
 <div class="card">
@@ -39,7 +39,7 @@
                 <td>{{ $item['name'] }}
                     @if(!empty($item['variant']))<div class="muted">{{ $item['variant'] }}</div>@endif
                 </td>
-                <td>{{ mahline_quantity($item['quantity'], 'u') }} pièce(s)</td>
+                <td>{{ mahline_quantity($item['quantity'], 'u') }} {{ __('delivery.pieces') }}</td>
                 <td>{{ mahline_money($item['line_total']) }}</td>
             </tr>
         @endforeach
@@ -91,7 +91,7 @@
             <p class="muted">{{ $event->metadata['reason'] }}</p>
         @endif
         @if(isset($event->metadata['cod_collected_amount']))
-            <p class="muted">Montant encaissé : {{ mahline_money($event->metadata['cod_collected_amount']) }}</p>
+            <p class="muted">{{ __('delivery.amount_collected') }} : {{ mahline_money($event->metadata['cod_collected_amount']) }}</p>
         @endif
     @empty
         <p class="muted">{{ __('delivery.no_events') }}</p>
