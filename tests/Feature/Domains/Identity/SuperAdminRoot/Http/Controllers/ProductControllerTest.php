@@ -204,16 +204,13 @@ final class ProductControllerTest extends TestCase
             ->assertSessionHasErrors(['variants']);
     }
 
-    public function test_root_product_creation_rejects_fractional_reference_values_for_gram_unit(): void
+    public function test_root_product_creation_accepts_fractional_reference_values_for_gram_unit(): void
     {
         $root = $this->actor(['cooperatives.view', 'products.create']);
         $cooperative = Cooperative::factory()->active()->create();
         $gramUnitId = (string) ProductUnit::query()->where('code', 'g')->value('id');
 
         $this->actingAs($root)
-            ->from(route('root.backoffice.cooperatives.products.create', [
-                'cooperative' => $cooperative->getKey(),
-            ]))
             ->post(route('root.backoffice.cooperatives.products.store', [
                 'cooperative' => $cooperative->getKey(),
             ]), [
@@ -222,12 +219,12 @@ final class ProductControllerTest extends TestCase
                 'unit_id' => $gramUnitId,
                 'reference_value' => '250.5',
             ])
-            ->assertRedirect()
-            ->assertSessionHasErrors(['reference_value']);
+            ->assertRedirect();
 
-        $this->assertDatabaseMissing('products', [
+        $this->assertDatabaseHas('products', [
             'cooperative_id' => $cooperative->getKey(),
             'name' => 'Produit root fractionnaire',
+            'reference_value' => '250.500',
         ]);
     }
 
