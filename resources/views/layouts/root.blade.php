@@ -5,310 +5,143 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('layouts.partials.branding')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <title>@yield('title', 'MAHLINE Root') — MAHLINE</title>
-
+    <title>@yield('title', 'Administration centrale') — MAHLINE</title>
     <style>
-        :root {
-            font-family: Arial, sans-serif;
-            color: #202b36;
-            background: #f4f6f8;
-        }
-
-        * { box-sizing: border-box; }
-        body { margin: 0; }
-        a { color: #176b57; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-
-        .topbar {
-            background: #153d34;
-            color: #fff;
-            padding: 16px 24px;
-        }
-
-        .topbar a { color: #fff; }.root-brand-context{margin-left:8px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#f2dfb0}
-        .topbar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-        .logout-form { margin: 0; }
-        .logout-button { border: 1px solid rgba(255,255,255,.55); border-radius: 6px; padding: 8px 12px; background: transparent; color: #fff; cursor: pointer; font: inherit; }
-        .logout-button:hover { background: rgba(255,255,255,.12); }
-        .locale-preference-form{margin:0;display:inline-flex;align-items:center}
-        .locale-preference-form select{min-height:38px;max-width:100px;padding:6px 9px;background:#153d34;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:7px}
-        html[dir=rtl] body{direction:rtl;text-align:start}
-        html[dir=rtl] .root-nav-menu{left:auto;right:0}
-        html[dir=rtl] .root-nav-group>summary::after{margin-left:0;margin-right:8px}
-        .brand { font-size: 22px; font-weight: bold; }
-        .nav { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; }
-        .container { max-width: 1200px; margin: 28px auto; padding: 0 20px; }
-        .card { background: #fff; border: 1px solid #e0e6e9; border-radius: 10px; padding: 22px; margin-bottom: 20px; }
-        .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-        h1 { margin: 0; font-size: 27px; }
-        h2 { font-size: 19px; }
-        .muted { color: #65737e; }
-        .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-        .button { display: inline-block; border: 0; border-radius: 6px; padding: 10px 14px; background: #176b57; color: white; cursor: pointer; font-size: 14px; }
-        .button:hover { background: #105342; text-decoration: none; }
-        .button-secondary { background: #e8efec; color: #153d34; }
-        .button-secondary:hover { background: #dbe7e2; }
-        .button-danger { background: #a83232; color: #fff; }
-        .button-danger:hover { background: #872626; }
-        .button-small { padding: 7px 10px; font-size: 13px; }
-        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-        .field, .form-grid label { display: flex; flex-direction: column; gap: 7px; font-weight: 600; }
-        input, select, textarea { width: 100%; min-width: 0; border: 1px solid #cbd5da; border-radius: 6px; padding: 10px 11px; background: #fff; color: #202b36; font: inherit; font-weight: 400; }
-        input:focus, select:focus, textarea:focus { outline: 2px solid #176b57; outline-offset: 1px; border-color: #176b57; }
-        .error { color: #9b1c1c; margin: 8px 0; }
-        .pagination { margin-top: 18px; }
-        .pagination nav { display: flex; justify-content: space-between; gap: 12px; }
-        .inline-form { display: inline-flex; }
-        dl { display: grid; grid-template-columns: minmax(120px, 180px) 1fr; gap: 10px 18px; margin: 0 0 20px; }
-        dt { font-weight: 700; }
-        dd { margin: 0; }
-        .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e5eaed; vertical-align: top; }
-        th { background: #f7f9fa; font-size: 13px; }
-        .badge { display: inline-block; border-radius: 20px; padding: 4px 9px; background: #e8efec; font-size: 12px; }
-        .badge-inactive { background: #fbe8e8; color: #8b2020; }
-        .empty { text-align: center; padding: 28px; color: #65737e; }
-        .alert { border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; }
-        .alert-success { background: #e4f5eb; color: #14532d; }
-        .alert-error { background: #fff0f0; color: #9b1c1c; }
-        .footer { padding: 24px; color: #65737e; text-align: center; font-size: 13px; }
-
-        @media (max-width: 650px) {
-            .container { padding: 0 12px; margin-top: 18px; }
-            .card { padding: 15px; }
-            .form-grid { grid-template-columns: 1fr; }
-            dl { grid-template-columns: 1fr; gap: 5px; }
-            dd { margin-bottom: 10px; }
-            th, td { padding: 9px; }
-        }
-    </style>
-
-    <style>
-
-        html { overflow-x: hidden; }
-        body { min-width: 320px; }
-        .container { width: min(100%, 1200px); }
-        .topbar { padding: 16px clamp(12px, 3vw, 24px); }
-        .nav { align-items: center; row-gap: 10px; }
-        .nav a, .logout-button { min-height: 38px; display: inline-flex; align-items: center; }
-        .table-wrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
-        .table-wrap table { min-width: 640px; }
-        img, video { max-width: 100%; }
-        @media (max-width: 768px) {
-            .card > table {
-                display: block;
-                width: 100%;
-                max-width: 100%;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-            }
-            .card > table th, .card > table td { white-space: normal; }
-
-            .topbar { padding: 14px 12px; }
-            .topbar-inner { align-items: center; }
-            .brand { font-size: 20px; }
-            .nav { gap: 8px 12px; }
-            .container { width: 100%; margin: 18px auto; padding: 0 12px; }
-            .page-header { align-items: flex-start; }
-            h1 { font-size: clamp(21px, 5vw, 26px); }
-            .card { padding: 15px; overflow-wrap: anywhere; }
-            .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .actions { gap: 8px; }
-            .button { min-height: 42px; }
-            th, td { padding: 9px; }
-            dl { grid-template-columns: minmax(100px, 130px) minmax(0, 1fr); }
-        }
-        @media (max-width: 520px) {
-            .topbar-inner { align-items: flex-start; }
-            .topbar-inner > * { max-width: 100%; }
-            .nav { gap: 7px 10px; }
-            .nav a { font-size: 13px; }
-            .container { padding-inline: 10px; }
-            .card { padding: 12px; border-radius: 8px; }
-            .form-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-            dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-            dd { margin-bottom: 9px; overflow-wrap: anywhere; }
-            .page-header { gap: 10px; }
-            .actions > * { max-width: 100%; }
-            .pagination nav { flex-wrap: wrap; }
-            .footer { padding: 18px 12px; }
-        }
-
-    </style>
-
-    <style>
-        /* Responsive form controls for layouts without the global Vite stylesheet. */
-        form, fieldset, .field, .form-field, .form-grid, .form-row { min-width: 0; max-width: 100%; }
-        input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
-        select, textarea { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; }
-        input:not([type="checkbox"]):not([type="radio"]), select, textarea { min-height: 42px; }
-        textarea { min-height: 110px; resize: vertical; }
-        input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; flex: 0 0 auto; accent-color: #176b57; }
-        input[type="file"] { display: block; max-width: 100%; min-height: auto; padding: 8px; }
-        .form-grid, .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-        @media (max-width: 640px) {
-            .form-grid, .form-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-            input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
-            select, textarea { min-height: 46px; font-size: 16px; }
-            input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
-            .form-actions, .form-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-            .form-actions button, .form-buttons button { min-height: 44px; }
-        }
-        @media (max-width: 380px) {
-            input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
-            select, textarea { padding-inline: 10px; }
-        }
-    </style>
-    <style>
-        /* Navigation et contenus administrateur Root : adaptation tactile sans retirer de liens. */
-        .topbar-inner,.nav,.container,.card,.page-header,.actions,.form-grid,.table-wrap{min-width:0;max-width:100%}
-        .topbar-inner{gap:12px}
-        .nav{align-items:center;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-        .nav a,.logout-button{min-height:42px}
-        .button,.logout-button{max-width:100%;overflow-wrap:anywhere}
-        input,select,textarea,button{max-width:100%}
-        table{max-width:100%}
-        @media(max-width:768px){
-            .topbar-inner{align-items:flex-start;flex-direction:column}
-            .topbar-inner>.brand{max-width:100%}
-            .nav{width:100%;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:3px 0 8px;gap:7px 10px}
-            .nav a{flex:0 0 auto;white-space:nowrap;padding:8px 10px}
-            .topbar-inner .mahline-notification{align-self:flex-end}
-            .page-header{align-items:flex-start}
-            .actions{gap:8px}
-            .actions>*{flex:0 1 auto}
-            .table-wrap{margin-inline:-2px}
-        }
-        @media(max-width:520px){
-            .topbar{padding:12px}
-            .container{padding-inline:10px}
-            .card{padding:13px}
-            h1{font-size:clamp(21px,6vw,26px);line-height:1.25}
-            h2{font-size:18px}
-            .button,.logout-button{min-height:44px}
-            .pagination nav{flex-wrap:wrap}
-        }
-    </style>
-    <style>
-        /* Menus Root regroupés : navigation courte, dropdown clavier/tactile. */
-        .root-nav{display:flex;align-items:center;gap:10px 14px}
-        .root-nav-home,.root-nav-group>summary{min-height:40px;display:inline-flex;align-items:center;padding:8px 11px;border-radius:7px;font-size:15px;cursor:pointer;white-space:nowrap;list-style:none}
-        .root-nav-group>summary::-webkit-details-marker{display:none}
-        .root-nav-group>summary::after{content:'⌄';margin-left:8px;font-size:13px;opacity:.8}
-        .root-nav-home:hover,.root-nav-group>summary:hover,.root-nav-group[open]>summary{background:rgba(255,255,255,.12);text-decoration:none}
-        .root-nav-group{position:relative}
-        .root-nav-menu{position:absolute;z-index:100;top:calc(100% + 5px);left:0;display:grid;min-width:205px;padding:7px;background:#fff;border:1px solid #dce5e0;border-radius:9px;box-shadow:0 12px 28px rgba(0,0,0,.2)}
-        .root-nav-menu a{display:flex;align-items:center;min-height:40px;padding:9px 11px;border-radius:6px;color:#173d34!important;white-space:normal}
-        .root-nav-menu a:hover,.root-nav-menu a:focus-visible{background:#edf5f1;text-decoration:none}
-        @media(max-width:768px){
-            .root-nav{flex-wrap:wrap;overflow:visible}
-            .root-nav-group{position:relative}
-            .root-nav-menu{left:0;max-width:calc(100vw - 24px)}
-        }
-        @media(max-width:520px){
-            .root-nav{gap:5px}
-            .root-nav-home,.root-nav-group>summary{font-size:14px;padding:7px 9px}
-            .root-nav-group[open] .root-nav-menu{position:static;margin:3px 0 8px;width:min(100%,320px);box-shadow:none}
-        }
+        :root{--root-green:#075b3e;--root-green-dark:#064832;--root-gold:#c6a45c;--root-sidebar:#303943;--root-sidebar-2:#252d36;--root-canvas:#f4f6f9;--root-ink:#263238;--root-muted:#74808b;--root-border:#e4e8ed;--root-shadow:0 2px 8px rgba(30,45,55,.07);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--root-ink);background:var(--root-canvas)}
+        *{box-sizing:border-box}html,body{margin:0;min-height:100%;width:100%;overflow-x:hidden}body{min-width:320px;background:var(--root-canvas)}a{color:var(--root-green);text-decoration:none}a:hover{text-decoration:none}
+        .root-shell{min-height:100vh}.root-sidebar{position:fixed;inset:0 auto 0 0;z-index:100;width:252px;display:flex;flex-direction:column;background:var(--root-sidebar);color:#d9e0e6;box-shadow:2px 0 12px rgba(0,0,0,.08);transition:transform .22s ease}
+        .root-sidebar-brand{height:66px;flex:none;display:flex;align-items:center;padding:10px 20px;background:var(--root-sidebar-2);border-bottom:1px solid rgba(255,255,255,.09)}
+        .root-sidebar-brand a{display:flex;align-items:center;min-width:0}.root-sidebar-brand img{max-width:190px;max-height:45px;filter:brightness(0) invert(1)}
+        .root-sidebar-caption{padding:17px 17px 7px;color:#9eabb7;font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+        .root-sidebar-scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:7px 9px 24px;scrollbar-width:thin;scrollbar-color:#56616c transparent}
+        .root-nav-link,.root-nav-summary{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:9px 12px;border:0;border-radius:6px;background:transparent;color:#dce2e8;font:inherit;font-size:13px;text-align:start;cursor:pointer}
+        .root-nav-link:hover,.root-nav-summary:hover,.root-nav-group[open]>.root-nav-summary{background:rgba(255,255,255,.08);color:#fff}
+        .root-nav-link.is-active{background:var(--root-green);color:#fff;font-weight:650;box-shadow:0 3px 8px rgba(0,0,0,.13)}
+        .root-nav-icon{width:19px;flex:none;text-align:center;color:#b9c5cf;font-size:16px}.root-nav-link.is-active .root-nav-icon{color:#fff}
+        .root-nav-chevron{margin-inline-start:auto;color:#9ba8b4;font-size:12px;transition:transform .15s}.root-nav-group[open] .root-nav-chevron{transform:rotate(90deg)}
+        .root-nav-group{margin:2px 0}.root-nav-submenu{display:grid;gap:2px;padding:4px 0 7px 25px}.root-nav-submenu .root-nav-link{min-height:36px;padding:7px 10px;font-size:12px}.root-nav-submenu .root-nav-icon{font-size:13px;width:16px}
+        .root-sidebar-footer{flex:none;padding:12px 16px;border-top:1px solid rgba(255,255,255,.1);color:#aeb9c3;font-size:11px}
+        .root-main{min-height:100vh;margin-left:252px;display:flex;flex-direction:column;min-width:0}.root-topbar{height:66px;position:sticky;top:0;z-index:80;display:flex;align-items:center;gap:15px;padding:0 24px;background:#fff;border-bottom:1px solid var(--root-border);box-shadow:0 1px 4px rgba(0,0,0,.025)}
+        .root-toggle{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:7px;background:transparent;color:#697681;font-size:21px;cursor:pointer}.root-toggle:hover{background:#f0f3f5}
+        .root-top-links{display:flex;align-items:center;gap:20px}.root-top-links a{color:#596672;font-size:13px}.root-top-spacer{flex:1}
+        .root-search{position:relative;width:min(280px,25vw)}.root-search input{width:100%;height:38px;padding:8px 12px 8px 36px;border:1px solid #e0e5e9;border-radius:7px;background:#f8fafb;color:#25313a;font:inherit;font-size:12px}.root-search input:focus{outline:2px solid rgba(7,91,62,.18);border-color:#7ca997}.root-search-icon{position:absolute;left:12px;top:10px;color:#84909a}
+        .root-top-user{display:flex;align-items:center;gap:10px;color:#45515b;font-size:12px;font-weight:650}.root-user-avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#e8f1ec;color:var(--root-green);font-weight:800}
+        .root-content{width:100%;max-width:1680px;margin:0 auto;padding:25px 26px 35px;flex:1;min-width:0}.root-content .container{width:100%;max-width:none;margin:0;padding:0}
+        .root-breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:17px;color:#8a949e;font-size:12px}.root-breadcrumb a{color:#2673b8}
+        .root-content h1{font-size:26px;line-height:1.25;font-weight:650;color:#26323a}.root-content h2{font-size:18px;font-weight:650;color:#303c45}.root-content .muted{color:var(--root-muted)}
+        .root-content .card{margin-bottom:18px;padding:19px;background:#fff;border:1px solid var(--root-border);border-radius:8px;box-shadow:var(--root-shadow)}
+        .root-content .button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:9px 14px;border-radius:6px;background:var(--root-green);color:#fff;font-size:13px;font-weight:600}
+        .root-content .button:hover{background:var(--root-green-dark)}.root-content .button-secondary{background:#edf2ef;color:#244b3d}.root-content .button-danger{background:#b83d48;color:#fff}
+        .root-content input,.root-content select,.root-content textarea{border:1px solid #d5dce1;border-radius:6px;background:#fff}.root-content input:focus,.root-content select:focus,.root-content textarea:focus{outline:2px solid rgba(7,91,62,.18);border-color:#6e9f89}
+        .root-content table{width:100%;border-collapse:collapse}.root-content th,.root-content td{padding:11px 12px;border-bottom:1px solid #edf0f2;text-align:start;vertical-align:top}.root-content th{background:#f8fafb;color:#56636e;font-size:12px}
+        .root-content .alert{border-radius:7px;padding:12px 15px;margin-bottom:16px}.root-content .alert-success{background:#e8f5ed;color:#155b37}.root-content .alert-error{background:#fff0f0;color:#9b1c1c}
+        .root-footer{padding:16px 25px;color:#8a949e;font-size:11px;text-align:center;border-top:1px solid var(--root-border);background:#fff}
+        .root-overlay{display:none}
+        html[dir=rtl] .root-sidebar{inset:0 0 0 auto}html[dir=rtl] .root-main{margin-left:0;margin-right:252px}html[dir=rtl] .root-search-icon{left:auto;right:12px}html[dir=rtl] .root-search input{padding:8px 36px 8px 12px}
+        @media(max-width:1050px){.root-sidebar{width:230px}.root-main{margin-left:230px}html[dir=rtl] .root-main{margin-right:230px}.root-content{padding:22px 18px}}
+        @media(max-width:760px){.root-sidebar{transform:translateX(-102%);width:260px}.root-main{margin-left:0}html[dir=rtl] .root-sidebar{transform:translateX(102%)}html[dir=rtl] .root-main{margin-right:0}.root-shell.sidebar-open .root-sidebar{transform:translateX(0)}.root-shell.sidebar-open .root-overlay{display:block;position:fixed;inset:0;z-index:90;background:rgba(16,25,32,.48)}.root-topbar{height:60px;padding:0 12px;gap:8px}.root-top-links{display:none}.root-search{width:min(220px,38vw)}.root-top-user-name{display:none}.root-content{padding:18px 12px 26px}.root-content h1{font-size:22px}}
+        @media(max-width:480px){.root-search{width:min(160px,36vw)}.root-topbar{gap:5px}.root-content .card{padding:14px}.root-content table{min-width:620px}.root-content .table-wrap{overflow-x:auto}.root-footer{padding:14px 10px}}
     </style>
     @stack('styles')
     @include('layouts.partials.responsive-ui')
 </head>
 <body>
-<header class="topbar">
-    <div class="topbar-inner">
-        <div class="brand">
-            <a class="mahline-brand-link" href="{{ route('root.backoffice.dashboard') }}" aria-label="MAHLINE Root"><x-branding.logo height="42" /><span class="root-brand-context">ROOT</span></a>
+<div class="root-shell" id="root-shell">
+    <aside class="root-sidebar" id="root-sidebar" aria-label="Navigation principale MAHLINE">
+        <div class="root-sidebar-brand"><a href="{{ route('root.backoffice.dashboard') }}" aria-label="MAHLINE — Accueil Root"><x-branding.logo height="43" /></a></div>
+        <div class="root-sidebar-scroll">
+            <div class="root-sidebar-caption">Espace de pilotage</div>
+            <a class="root-nav-link {{ request()->routeIs('root.backoffice.dashboard') || request()->routeIs('root.backoffice.dashboard.orders') ? 'is-active' : '' }}" href="{{ route('root.backoffice.dashboard') }}"><span class="root-nav-icon">▦</span><span>Tableau de bord</span></a>
+            <div class="root-sidebar-caption">Gestion de la plateforme</div>
+            <details class="root-nav-group" open>
+                <summary class="root-nav-summary"><span class="root-nav-icon">▤</span><span>Coopératives</span><span class="root-nav-chevron">›</span></summary>
+                <div class="root-nav-submenu">
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.cooperatives.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.cooperatives.index') }}"><span class="root-nav-icon">◈</span>Liste des coopératives</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.cooperative-publications.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.cooperative-publications.index') }}"><span class="root-nav-icon">◉</span>Publications marketplace</a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.categories.index') }}"><span class="root-nav-icon">▧</span>Catégories globales</a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.cooperatives.index') }}"><span class="root-nav-icon">▣</span>Catalogues et produits</a>
+                </div>
+            </details>
+            <details class="root-nav-group" open>
+                <summary class="root-nav-summary"><span class="root-nav-icon">♙</span><span>Identités et utilisateurs</span><span class="root-nav-chevron">›</span></summary>
+                <div class="root-nav-submenu">
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.users.*') && !request()->routeIs('root.backoffice.users.cooperatives.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.users.index') }}"><span class="root-nav-icon">♧</span>Comptes utilisateurs</a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}"><span class="root-nav-icon">♙</span>Super administrateurs</a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.users.index', ['status' => 'pending']) }}"><span class="root-nav-icon">◷</span>Comptes en attente</a>
+                </div>
+            </details>
+            <div class="root-sidebar-caption">Opérations</div>
+            <details class="root-nav-group" open>
+                <summary class="root-nav-summary"><span class="root-nav-icon">▣</span><span>Commandes et ventes</span><span class="root-nav-chevron">›</span></summary>
+                <div class="root-nav-submenu">
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.dashboard.orders') ? 'is-active' : '' }}" href="{{ route('root.backoffice.dashboard.orders') }}"><span class="root-nav-icon">▤</span>Vue des commandes</a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.orders.cooperative.index') }}"><span class="root-nav-icon">☷</span>Gestion des commandes</a>
+                </div>
+            </details>
+            <a class="root-nav-link {{ request()->routeIs('backoffice.inventory.*') ? 'is-active' : '' }}" href="{{ route('backoffice.inventory.index') }}"><span class="root-nav-icon">▦</span><span>Stocks et inventaire</span></a>
+            <details class="root-nav-group" open>
+                <summary class="root-nav-summary"><span class="root-nav-icon">▤</span><span>Finance et livraison</span><span class="root-nav-chevron">›</span></summary>
+                <div class="root-nav-submenu">
+                    <a class="root-nav-link {{ request()->routeIs('backoffice.finance.invoices.*') ? 'is-active' : '' }}" href="{{ route('backoffice.finance.invoices.index') }}"><span class="root-nav-icon">▧</span>Factures</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.cod-receipts.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.cod-receipts.index') }}"><span class="root-nav-icon">◉</span>Encaissements COD</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.delivery-missions.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.delivery-missions.index') }}"><span class="root-nav-icon">➤</span>Missions de livraison</a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.delivery-carrier.create') }}"><span class="root-nav-icon">＋</span>Créer un compte livreur</a>
+                </div>
+            </details>
+            <div class="root-sidebar-caption">Sécurité et paramètres</div>
+            <details class="root-nav-group">
+                <summary class="root-nav-summary"><span class="root-nav-icon">♙</span><span>Sécurité des accès</span><span class="root-nav-chevron">›</span></summary>
+                <div class="root-nav-submenu">
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.security.sessions.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.security.sessions.index') }}"><span class="root-nav-icon">◷</span>Sessions actives</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.security.devices.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.security.devices.index') }}"><span class="root-nav-icon">▣</span>Appareils de confiance</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.security.api-tokens.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.security.api-tokens.index') }}"><span class="root-nav-icon">⌘</span>Jetons API</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.security.authentication-lockouts.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.security.authentication-lockouts.index') }}"><span class="root-nav-icon">⊘</span>Verrouillages de comptes</a>
+                </div>
+            </details>
+            <details class="root-nav-group">
+                <summary class="root-nav-summary"><span class="root-nav-icon">⚙</span><span>Mon compte</span><span class="root-nav-chevron">›</span></summary>
+                <div class="root-nav-submenu">
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.profile.address.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.profile.address.edit') }}"><span class="root-nav-icon">⌖</span>Mon adresse</a>
+                    <a class="root-nav-link {{ request()->routeIs('security.password.*') ? 'is-active' : '' }}" href="{{ route('security.password.edit') }}"><span class="root-nav-icon">⚿</span>Mot de passe</a>
+                    <a class="root-nav-link" href="{{ route('notifications.index') }}"><span class="root-nav-icon">♢</span>Notifications</a>
+                </div>
+            </details>
         </div>
-        @auth
-            @include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'preferenceAction' => route('preferences.locale.update'), 'dark' => true])
+        <div class="root-sidebar-footer">MAHLINE · Administration centrale</div>
+    </aside>
+    <button class="root-overlay" id="root-overlay" type="button" aria-label="Fermer le menu"></button>
+    <div class="root-main">
+        <header class="root-topbar">
+            <button class="root-toggle" id="root-toggle" type="button" aria-label="Ouvrir ou fermer le menu" aria-controls="root-sidebar" aria-expanded="false">☰</button>
+            <nav class="root-top-links" aria-label="Liens rapides"><a href="{{ route('root.backoffice.dashboard') }}">Accueil</a><a href="{{ route('notifications.index') }}">Centre de notifications</a></nav>
+            <div class="root-top-spacer"></div>
+            <form class="root-search" role="search" onsubmit="return false"><span class="root-search-icon" aria-hidden="true">⌕</span><input id="root-menu-search" type="search" placeholder="Rechercher un module…" aria-label="Rechercher dans le menu"></form>
+            @include('layouts.partials.language-select', ['id' => 'root-locale', 'labelKey' => 'navigation.language', 'preferenceAction' => route('preferences.locale.update')])
             @include('notifications._bell')
-            <form class="logout-form" method="POST" action="{{ route('authentication.logout') }}">
-                @csrf
-                <button class="logout-button" type="submit">{{ __('navigation.logout') }}</button>
-            </form>
-        @endauth
+            <div class="root-top-user"><span class="root-user-avatar">{{ mb_strtoupper(mb_substr(auth()->user()->email ?? 'R', 0, 1)) }}</span><span class="root-top-user-name">{{ auth()->user()->email }}</span></div>
+            <form method="POST" action="{{ route('authentication.logout') }}" style="margin:0">@csrf<button class="root-toggle" type="submit" aria-label="{{ __('navigation.logout') }}" title="{{ __('navigation.logout') }}">↪</button></form>
+        </header>
+        <main class="root-content">
+            <div class="root-breadcrumb"><a href="{{ route('root.backoffice.dashboard') }}">Accueil</a><span>/</span><span>@yield('title', 'Administration centrale')</span></div>
+            @if(session('success'))<div class="alert alert-success" role="status">{{ session('success') }}</div>@endif
+            @if(session('error'))<div class="alert alert-error" role="alert">{{ session('error') }}</div>@endif
+            @yield('content')
+        </main>
+        <footer class="root-footer">© {{ date('Y') }} MAHLINE — Système d'information intégral des coopératives</footer>
     </div>
-
-    @auth
-        @if(auth()->user()->hasRole('super_admin_root'))
-            <nav class="nav root-nav" aria-label="{{ __('navigation.root_navigation') }}">
-                <a class="root-nav-home" href="{{ route('root.backoffice.dashboard') }}">{{ __('navigation.dashboard') }}</a>
-
-                <details class="root-nav-group">
-                    <summary>{{ __('navigation.management') }}</summary>
-                    <div class="root-nav-menu">
-                        <a href="{{ route('root.backoffice.categories.index') }}">{{ __('navigation.global_categories') }}</a>
-                        <a href="{{ route('root.backoffice.cooperatives.index') }}">Coopératives</a>
-                        <a href="{{ route('root.backoffice.cooperative-publications.index') }}">{{ __('navigation.cooperative_publications') }}</a>
-                        <a href="{{ route('root.backoffice.users.index') }}">Utilisateurs</a>
-                        <a href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}">Affectations des super administrateurs</a>
-                    </div>
-                </details>
-
-                <details class="root-nav-group">
-                    <summary>{{ __('navigation.activity') }}</summary>
-                    <div class="root-nav-menu">
-                        <a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>
-                        <a href="{{ route('root.backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>
-                        <a href="{{ route('root.backoffice.orders.cooperative.index', ['status' => 'awaiting_cooperative']) }}">{{ __('navigation.orders_to_validate') }}</a>
-                    </div>
-                </details>
-
-                <details class="root-nav-group">
-                    <summary>{{ __('navigation.finance_delivery') }}</summary>
-                    <div class="root-nav-menu">
-                        <a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>
-                        <a href="{{ route('root.backoffice.cod-receipts.index') }}">{{ __('navigation.cod_collections') }}</a>
-                        <a href="{{ route('root.backoffice.delivery-missions.index') }}">{{ __('navigation.delivery_tracking') }}</a>
-                        <a href="{{ route('root.backoffice.delivery-carrier.create') }}">{{ __('navigation.delivery_company') }}</a>
-                    </div>
-                </details>
-
-                <details class="root-nav-group">
-                    <summary>Sécurité des accès</summary>
-                    <div class="root-nav-menu">
-                        <a href="{{ route('root.backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a>
-                        <a href="{{ route('root.backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a>
-                        <a href="{{ route('root.backoffice.security.api-tokens.index') }}">{{ __('navigation.api_tokens') }}</a>
-                        <a href="{{ route('root.backoffice.security.authentication-lockouts.index') }}">{{ __('navigation.unlock_access') }}</a>
-                    </div>
-                </details>
-
-                <details class="root-nav-group">
-                    <summary>{{ __('navigation.my_account') }}</summary>
-                    <div class="root-nav-menu">
-                        <a href="{{ route('root.backoffice.profile.address.edit') }}">{{ __('navigation.my_address') }}</a>
-                        <a href="{{ route('security.password.edit') }}">{{ __('navigation.password') }}</a>
-                    </div>
-                </details>
-            </nav>
-        @endif
-    @endauth
-</header>
-
-<main class="container">
-    @if(session('success'))
-        <div class="alert alert-success" role="status">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="alert alert-error" role="alert">
-            {{ session('error') }}
-        </div>
-    @endif
-
-    @yield('content')
-</main>
-
-<footer class="footer">
-    {{ __('navigation.central_admin_footer') }}
-</footer>
+</div>
 @include('identity.security.session-warning')
 @stack('scripts')
+<script>
+(function(){
+ const shell=document.getElementById('root-shell'),toggle=document.getElementById('root-toggle'),overlay=document.getElementById('root-overlay'),search=document.getElementById('root-menu-search');
+ const close=()=>{shell.classList.remove('sidebar-open');toggle?.setAttribute('aria-expanded','false')};
+ toggle?.addEventListener('click',()=>{const open=shell.classList.toggle('sidebar-open');toggle.setAttribute('aria-expanded',String(open))});
+ overlay?.addEventListener('click',close);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ search?.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase();document.querySelectorAll('.root-sidebar .root-nav-link').forEach(a=>{a.hidden=!!q&&!a.textContent.toLocaleLowerCase().includes(q)});document.querySelectorAll('.root-nav-group').forEach(g=>{const links=[...g.querySelectorAll('.root-nav-link')];const visible=links.some(a=>!a.hidden);g.hidden=!!q&&!visible;if(q&&visible)g.open=true;if(!q)g.hidden=false})});
+ search?.addEventListener('keydown',e=>{if(e.key==='Enter'){const first=[...document.querySelectorAll('.root-sidebar .root-nav-link')].find(a=>!a.hidden);if(first)window.location.assign(first.href)}});
+})();
+</script>
 </body>
 </html>

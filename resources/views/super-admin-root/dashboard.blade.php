@@ -3,52 +3,86 @@
 @section('title', 'Tableau de bord Super Admin Root')
 
 @section('content')
-    <div class="page-header">
-        <div><h1>Tableau de bord</h1><p class="muted">Vue globale de la plateforme MAHLINE</p></div>
-        <div class="actions">
-            <a class="button" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}">Gérer les super administrateurs et leurs affectations</a>
-        </div>
+    <div class="root-dashboard-heading">
+        <div><span class="root-eyebrow">PILOTAGE GLOBAL</span><h1>Tableau de bord</h1><p class="muted">Vue d'ensemble de la plateforme MAHLINE et de ses opérations</p></div>
+        <a class="button" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}">＋ Gérer les super administrateurs</a>
     </div>
-    <section class="dashboard-grid root-overview-grid" aria-label="Indicateurs globaux">
-        <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.cooperatives.index') }}">
-            <span class="muted">Coopératives actives</span><strong>{{ $cooperativeStatuses['active'] ?? 0 }}</strong>
-            <small>Total des coopératives : {{ $cooperativeTotal }}</small>
-            <span class="dashboard-card-action">Voir les coopératives →</span>
+
+    <section class="root-kpi-grid" aria-label="Indicateurs globaux">
+        <a class="root-kpi root-kpi-blue" href="{{ route('root.backoffice.cooperatives.index') }}">
+            <span class="root-kpi-label">Coopératives actives</span><strong>{{ number_format($cooperativeStatuses['active'] ?? 0, 0, ',', ' ') }}</strong>
+            <small>Total des coopératives : {{ number_format($cooperativeTotal, 0, ',', ' ') }}</small><span class="root-kpi-more">Voir les coopératives ↗</span><span class="root-kpi-decoration">◈</span>
         </a>
-        <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.dashboard.orders') }}">
-            <span class="muted">Commandes effectuées</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong>
-            <small>Sous-commandes créées : {{ number_format($subordersTotal, 0, ',', ' ') }}</small><span class="dashboard-card-action">Consulter →</span>
+        <a class="root-kpi root-kpi-green" href="{{ route('root.backoffice.dashboard.orders') }}">
+            <span class="root-kpi-label">Commandes effectuées</span><strong>{{ number_format($ordersTotal, 0, ',', ' ') }}</strong>
+            <small>Sous-commandes : {{ number_format($subordersTotal, 0, ',', ' ') }}</small><span class="root-kpi-more">Voir les commandes ↗</span><span class="root-kpi-decoration">▤</span>
         </a>
-        <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.dashboard.orders') }}#pending-cooperative-orders">
-            <span class="muted">Commandes en attente</span><strong>{{ number_format($pendingOrdersTotal, 0, ',', ' ') }}</strong>
-            <small>Sous-commandes en attente : {{ number_format($pendingSubordersTotal, 0, ',', ' ') }}</small><span class="dashboard-card-action">Voir les commandes →</span>
+        <a class="root-kpi root-kpi-gold" href="{{ route('root.backoffice.dashboard.orders') }}#pending-cooperative-orders">
+            <span class="root-kpi-label">Commandes en attente</span><strong>{{ number_format($pendingOrdersTotal, 0, ',', ' ') }}</strong>
+            <small>Sous-commandes en attente : {{ number_format($pendingSubordersTotal, 0, ',', ' ') }}</small><span class="root-kpi-more">Traiter les attentes ↗</span><span class="root-kpi-decoration">◷</span>
         </a>
-        <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.dashboard.orders') }}">
-            <span class="muted">Commandes livrées</span><strong>{{ number_format($deliveredOrdersTotal, 0, ',', ' ') }}</strong>
-            <small>Sous-commandes livrées : {{ number_format($deliveredSubordersTotal, 0, ',', ' ') }}</small>
-            <span class="dashboard-card-action">Suivre les livraisons →</span>
+        <a class="root-kpi root-kpi-red" href="{{ route('root.backoffice.dashboard.orders') }}">
+            <span class="root-kpi-label">Commandes livrées</span><strong>{{ number_format($deliveredOrdersTotal, 0, ',', ' ') }}</strong>
+            <small>Sous-commandes livrées : {{ number_format($deliveredSubordersTotal, 0, ',', ' ') }}</small><span class="root-kpi-more">Suivre les livraisons ↗</span><span class="root-kpi-decoration">✓</span>
         </a>
     </section>
-    <div class="dashboard-columns root-dashboard-columns">
-        <section class="card"><h2>Coopératives par statut</h2><table><tbody>
-            @foreach($cooperativeStatuses as $status => $count)
-                <tr><th><a href="{{ route('root.backoffice.cooperatives.index', ['status' => $status]) }}">{{ ucfirst($status) }}</a></th><td><a href="{{ route('root.backoffice.cooperatives.index', ['status' => $status]) }}">{{ $count }}</a></td></tr>
-            @endforeach
-        </tbody></table></section>
-        <section class="card"><h2>Utilisateurs par statut</h2><table><tbody>
-            @foreach($userStatuses as $status => $count)
-                <tr><th><a href="{{ route('root.backoffice.users.index', ['status' => $status]) }}">{{ ucfirst($status) }}</a></th><td><a href="{{ route('root.backoffice.users.index', ['status' => $status]) }}">{{ $count }}</a></td></tr>
-            @endforeach
-        </tbody></table></section>
-        <section class="card"><h2>Utilisateurs par rôle</h2><table><tbody>
-            @foreach($usersByRole as $role => $count)
-                <tr><th><a href="{{ route('root.backoffice.users.index', ['role' => $role]) }}">{{ str($role)->replace('_', ' ')->title() }}</a></th><td><a href="{{ route('root.backoffice.users.index', ['role' => $role]) }}">{{ $count }}</a></td></tr>
-            @endforeach
-        </tbody></table></section>
+
+    <section class="root-shortcuts-section">
+        <div class="root-section-heading"><div><h2>Accès rapides</h2><p class="muted">Ouvrir directement les principaux domaines de gestion</p></div></div>
+        <div class="root-shortcuts-grid">
+            <a href="{{ route('root.backoffice.cooperatives.index') }}"><span>◈</span><b>Coopératives</b><small>Comptes, statuts et fiches</small></a>
+            <a href="{{ route('root.backoffice.users.index') }}"><span>♙</span><b>Utilisateurs</b><small>Rôles et accès</small></a>
+            <a href="{{ route('root.backoffice.categories.index') }}"><span>▧</span><b>Catégories</b><small>Référentiel global</small></a>
+            <a href="{{ route('backoffice.inventory.index') }}"><span>▦</span><b>Inventaire</b><small>Stocks et mouvements</small></a>
+            <a href="{{ route('root.backoffice.dashboard.orders') }}"><span>▤</span><b>Commandes</b><small>Suivi global</small></a>
+            <a href="{{ route('backoffice.finance.invoices.index') }}"><span>▨</span><b>Facturation</b><small>Factures et documents</small></a>
+            <a href="{{ route('root.backoffice.delivery-missions.index') }}"><span>➤</span><b>Livraisons</b><small>Missions et suivi</small></a>
+            <a href="{{ route('root.backoffice.cooperative-publications.index') }}"><span>◉</span><b>Marketplace</b><small>Publications des coopératives</small></a>
+            <a href="{{ route('root.backoffice.security.sessions.index') }}"><span>⚿</span><b>Sécurité</b><small>Sessions et appareils</small></a>
+            <a href="{{ route('notifications.index') }}"><span>♢</span><b>Notifications</b><small>Centre de notifications</small></a>
+        </div>
+    </section>
+
+    <div class="root-data-grid">
+        <section class="root-panel">
+            <div class="root-panel-heading"><div><h2>Coopératives par statut</h2><p class="muted">Répartition actuelle</p></div><a href="{{ route('root.backoffice.cooperatives.index') }}">Tout voir ↗</a></div>
+            @php($cooperativeMax = max(1, (int) $cooperativeStatuses->max()))
+            <div class="root-status-list">
+                @foreach($cooperativeStatuses as $status => $count)
+                    <a class="root-status-row" href="{{ route('root.backoffice.cooperatives.index', ['status' => $status]) }}">
+                        <span>{{ ucfirst(str_replace('_', ' ', $status)) }}</span><span class="root-status-track"><i style="width:{{ min(100, ($count / $cooperativeMax) * 100) }}%"></i></span><b>{{ number_format($count, 0, ',', ' ') }}</b>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+        <section class="root-panel">
+            <div class="root-panel-heading"><div><h2>Utilisateurs par statut</h2><p class="muted">État des comptes</p></div><a href="{{ route('root.backoffice.users.index') }}">Tout voir ↗</a></div>
+            @php($userStatusMax = max(1, (int) $userStatuses->max()))
+            <div class="root-status-list">
+                @foreach($userStatuses as $status => $count)
+                    <a class="root-status-row" href="{{ route('root.backoffice.users.index', ['status' => $status]) }}">
+                        <span>{{ ucfirst(str_replace('_', ' ', $status)) }}</span><span class="root-status-track"><i style="width:{{ min(100, ($count / $userStatusMax) * 100) }}%"></i></span><b>{{ number_format($count, 0, ',', ' ') }}</b>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+        <section class="root-panel">
+            <div class="root-panel-heading"><div><h2>Utilisateurs par rôle</h2><p class="muted">Répartition des profils</p></div><a href="{{ route('root.backoffice.users.index') }}">Tout voir ↗</a></div>
+            @php($roleMax = max(1, (int) $usersByRole->max()))
+            <div class="root-status-list">
+                @foreach($usersByRole as $role => $count)
+                    <a class="root-status-row" href="{{ route('root.backoffice.users.index', ['role' => $role]) }}">
+                        <span>{{ str($role)->replace('_', ' ')->title() }}</span><span class="root-status-track"><i style="width:{{ min(100, ($count / $roleMax) * 100) }}%"></i></span><b>{{ number_format($count, 0, ',', ' ') }}</b>
+                    </a>
+                @endforeach
+            </div>
+        </section>
     </div>
-    <section class="card">
-        <h2>Activité récente</h2>
-        @if($recentActivities->isEmpty())<p class="empty">Aucune activité enregistrée pour le moment.</p>
+
+    <section class="root-panel root-activity-panel">
+        <div class="root-panel-heading"><div><h2>Activité récente</h2><p class="muted">Derniers événements enregistrés sur MAHLINE</p></div><span class="root-live-label"><i></i> Journal système</span></div>
+        @if($recentActivities->isEmpty())
+            <p class="empty">Aucune activité enregistrée pour le moment.</p>
         @else
             <div class="table-wrap"><table><thead><tr><th>Événement</th><th>Acteur</th><th>Élément concerné</th><th>Date</th></tr></thead><tbody>
                 @foreach($recentActivities as $activity)
@@ -66,19 +100,10 @@
 
 @push('styles')
 <style>
-.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}
-.dashboard-card{display:flex;flex-direction:column;gap:8px;margin:0}
-.dashboard-card strong{font-size:30px;color:#153d34}
-.dashboard-card-link{color:inherit;text-decoration:none;transition:transform .15s ease,border-color .15s ease}
-.dashboard-card-link:hover,.dashboard-card-link:focus-visible{transform:translateY(-2px);border-color:#247a62;text-decoration:none;outline-offset:3px}
-.dashboard-card-action{font-size:13px;font-weight:600;color:#247a62}
-.root-overview-grid{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
-.root-dashboard-columns a{color:inherit;text-decoration:none;display:inline-block;padding:3px 0}
-.root-dashboard-columns a:hover,.root-dashboard-columns a:focus-visible{color:#2e9c7b;text-decoration:underline}
-@media(max-width:600px){.root-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.root-dashboard-columns{grid-template-columns:1fr}}
-
-.dashboard-card small{color:#65737e}
-.dashboard-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 14px;margin-top:18px}
-.dashboard-columns .card{margin-bottom:10px}
+.root-dashboard-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.root-eyebrow{display:inline-block;margin-bottom:7px;color:#9a7b3d;font-size:10px;font-weight:800;letter-spacing:.16em}.root-dashboard-heading h1{margin:0 0 5px}.root-dashboard-heading p{margin:0;font-size:13px}
+.root-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:25px}.root-kpi{position:relative;isolation:isolate;display:flex;min-height:145px;flex-direction:column;gap:5px;overflow:hidden;padding:17px 18px 0;border-radius:8px;color:#fff!important;box-shadow:0 3px 8px rgba(25,40,50,.12);transition:transform .16s,box-shadow .16s}.root-kpi:hover,.root-kpi:focus-visible{transform:translateY(-2px);box-shadow:0 7px 16px rgba(25,40,50,.17);outline:3px solid rgba(7,91,62,.18);outline-offset:2px}.root-kpi-blue{background:#2879df}.root-kpi-green{background:#19865d}.root-kpi-gold{background:#e9b51d;color:#24302e!important}.root-kpi-red{background:#cf3d4b}.root-kpi-label{font-size:12px;font-weight:650;opacity:.94}.root-kpi strong{font-size:32px;line-height:1.15;font-weight:750}.root-kpi small{font-size:11px;opacity:.88}.root-kpi-more{position:relative;z-index:2;display:block;margin: auto -18px 0;padding:9px 12px;text-align:center;background:rgba(0,0,0,.12);font-size:11px;font-weight:650}.root-kpi-decoration{position:absolute;z-index:-1;right:15px;top:16px;font-size:54px;line-height:1;opacity:.15}.root-shortcuts-section{margin:0 0 23px}.root-section-heading,.root-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:13px}.root-section-heading h2,.root-panel-heading h2{margin:0 0 4px;font-size:16px}.root-section-heading p,.root-panel-heading p{margin:0;font-size:11px}.root-shortcuts-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.root-shortcuts-grid a{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:10px;min-height:70px;padding:12px;border:1px solid #e4e9ed;border-radius:8px;background:#fff;color:#34434d;box-shadow:0 1px 4px rgba(30,45,55,.04);transition:border-color .15s,transform .15s}.root-shortcuts-grid a:hover,.root-shortcuts-grid a:focus-visible{border-color:#8db6a1;transform:translateY(-1px);outline:2px solid rgba(7,91,62,.13)}.root-shortcuts-grid a>span{grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#edf5f0;color:#176747;font-size:18px}.root-shortcuts-grid b{font-size:11px}.root-shortcuts-grid small{font-size:10px;color:#82909a}.root-data-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}.root-panel{min-width:0;padding:17px;border:1px solid #e4e9ed;border-radius:8px;background:#fff;box-shadow:0 2px 7px rgba(30,45,55,.045)}.root-panel-heading>a{font-size:11px;font-weight:650}.root-status-list{display:grid;gap:13px}.root-status-row{display:grid;grid-template-columns:minmax(75px,1fr) minmax(55px,1.2fr) 27px;align-items:center;gap:8px;color:#4c5962;font-size:10px}.root-status-row b{text-align:end;font-size:11px}.root-status-track{height:7px;overflow:hidden;border-radius:9px;background:#edf1f3}.root-status-track i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#0a6746,#64b38c)}.root-activity-panel{margin-top:15px}.root-live-label{display:inline-flex;align-items:center;gap:6px;color:#77858f;font-size:10px}.root-live-label i{width:7px;height:7px;border-radius:50%;background:#2ca66d}.root-activity-panel .table-wrap{overflow-x:auto}.root-activity-panel table{min-width:650px}
+@media(max-width:1100px){.root-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.root-shortcuts-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.root-data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.root-data-grid .root-panel:last-child{grid-column:1/-1}}
+@media(max-width:650px){.root-dashboard-heading{align-items:flex-start;flex-direction:column}.root-kpi-grid{gap:10px}.root-kpi{min-height:137px;padding:14px 13px 0}.root-kpi-more{margin-inline:-13px}.root-kpi strong{font-size:27px}.root-kpi small{font-size:10px}.root-shortcuts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.root-data-grid{grid-template-columns:1fr}.root-data-grid .root-panel:last-child{grid-column:auto}.root-panel{padding:14px}}
+@media(max-width:380px){.root-kpi-grid{grid-template-columns:1fr}.root-shortcuts-grid{grid-template-columns:1fr}}
 </style>
 @endpush
