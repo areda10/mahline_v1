@@ -39,4 +39,6 @@ return [
     'email_changed_intro' => 'L’adresse e-mail associée à votre compte MAHLINE vient d’être modifiée après vérification de la nouvelle adresse.',
     'email_changed_sessions' => 'Toutes les sessions et tous les jetons API de ce compte ont été révoqués.',
     'email_changed_security' => 'Si vous n’êtes pas à l’origine de cette modification, contactez immédiatement le support MAHLINE.',
+    'recent' => 'Notifications récentes',
+    'empty_preview' => 'Aucune notification pour le moment.',
 ];
