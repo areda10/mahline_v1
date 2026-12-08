@@ -10,15 +10,15 @@
 
 @extends($layout)
 
-@section('title', 'Sécurité — appareils de confiance')
+@section('title', __('identity.devices_title'))
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1>Mes appareils</h1>
-        <p class="muted">Un nouvel appareil peut utiliser votre compte immédiatement. Il devient automatiquement de confiance après 24 heures, sauf révocation.</p>
+        <h1>{{ __('identity.my_devices') }}</h1>
+        <p class="muted">{{ __('identity.devices_intro') }}</p>
     </div>
-    <span>{{ $trustedCount }} / 5 appareils de confiance</span>
+    <span>{{ $trustedCount }} / 5 {{ __('identity.trusted_count') }}</span>
 </div>
 
 @if(session('success'))
@@ -30,10 +30,10 @@
 
 @if($securityNotifications->isNotEmpty())
     <section class="card" aria-labelledby="device-notifications-heading">
-        <h2 id="device-notifications-heading">Notifications de sécurité</h2>
+        <h2 id="device-notifications-heading">{{ __('identity.security_notifications') }}</h2>
         @foreach($securityNotifications as $notification)
             <p>
-                Appareil révoqué : {{ $notification->data['device'] ?? 'Appareil inconnu' }}
+                {{ __('identity.revoke') }} : {{ $notification->data['device'] ?? __('identity.unknown_device') }}
                 — {{ isset($notification->data['revoked_at']) ? \Illuminate\Support\Carbon::parse($notification->data['revoked_at'])->format('d/m/Y H:i') : '—' }}
             </p>
         @endforeach
@@ -41,20 +41,20 @@
 @endif
 
 <section class="card">
-    <h2>Appareils enregistrés</h2>
+    <h2>{{ __('identity.registered_devices') }}</h2>
     @if($devices->isEmpty())
-        <p class="empty">Aucun appareil enregistré pour le moment.</p>
+        <p class="empty">{{ __('identity.no_registered_devices') }}</p>
     @else
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>Appareil</th>
-                        <th>Navigateur</th>
-                        <th>Dernière IP</th>
-                        <th>Dernière activité</th>
-                        <th>Statut</th>
-                        <th>Action</th>
+                        <th>{{ __('identity.device') }}</th>
+                        <th>{{ __('identity.browser') }}</th>
+                        <th>{{ __('identity.last_ip') }}</th>
+                        <th>{{ __('identity.last_activity') }}</th>
+                        <th>{{ __('identity.state') }}</th>
+                        <th>{{ __('identity.action') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -73,33 +73,33 @@
                             <td>{{ $device->last_seen_at?->format('d/m/Y H:i') ?? '—' }}</td>
                             <td>
                                 @if($status === 'trusted')
-                                    De confiance
+                                    {{ __('identity.trusted') }}
                                 @elseif($status === 'pending')
-                                    En attente jusqu’au {{ $device->pending_until?->format('d/m/Y H:i') ?? '—' }}
+                                    {{ __('identity.pending_until', ['date' => $device->pending_until?->format('d/m/Y H:i') ?? '—']) }}
                                 @else
-                                    Non fiable / révoqué
+                                    {{ __('identity.untrusted_revoked') }}
                                 @endif
                             </td>
                             <td>
                                 @if($status !== 'non_trusted')
                                     <form method="POST"
                                           action="{{ route($baseRoute.'.destroy', $device) }}"
-                                          onsubmit="return confirm('Révoquer cet appareil et couper toutes ses sessions Web ?');">
+                                          onsubmit="return confirm(__('identity.revoke_device_confirm'));">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="button button-danger button-small" type="submit">Révoquer</button>
+                                        <button class="button button-danger button-small" type="submit">{{ __('identity.revoke') }}</button>
                                     </form>
                                 @endif
 
                                 @if($isCurrent && $status === 'pending' && $trustedCount >= 5)
-                                    <p class="muted">Pour faire confiance à cet appareil, choisissez un appareil de confiance à remplacer :</p>
+                                    <p class="muted">{{ __('identity.trust_replace_note') }}</p>
                                     @foreach($devices->filter(fn ($knownDevice) => $knownDevice->isTrusted()) as $trustedDevice)
                                         <form method="POST"
                                               action="{{ route($baseRoute.'.replace', $trustedDevice) }}"
-                                              onsubmit="return confirm('Révoquer cet appareil et faire confiance à celui-ci ?');">
+                                              onsubmit="return confirm(__('identity.replace_device_confirm'));">
                                             @csrf
                                             <button class="button button-secondary button-small" type="submit">
-                                                Remplacer {{ $trustedDevice->device ?: 'appareil' }}
+                                                {{ __('identity.replace_device', ['device' => $trustedDevice->device ?: __('identity.device')]) }}
                                             </button>
                                         </form>
                                     @endforeach
