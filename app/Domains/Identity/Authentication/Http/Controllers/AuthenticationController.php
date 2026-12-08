@@ -311,7 +311,7 @@ final class AuthenticationController
 
         return redirect()
             ->route('authentication.login')
-            ->with('success', 'Toutes les sessions et clés API de votre compte ont été révoquées.');
+            ->with('success', __('identity.all_sessions_api_tokens_revoked'));
     }
 
     private function attachDeviceTrustCookie(
