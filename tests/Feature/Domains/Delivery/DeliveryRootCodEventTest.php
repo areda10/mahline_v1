@@ -74,6 +74,21 @@ final class DeliveryRootCodEventTest extends TestCase
             'cod_expected_amount' => '60.00',
         ]);
 
+        $this->actingAs($root)
+            ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->get(route('root.backoffice.delivery-missions.index'))
+            ->assertOk()
+            ->assertSee('root-delivery-table', false)
+            ->assertSee('data-label=', false);
+
+        $this->actingAs($root)
+            ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->post(route('root.backoffice.delivery-missions.delivered', $mission), [
+                'collected_amount' => '60.00',
+                'reason' => '',
+            ])
+            ->assertSessionHasErrors('reason');
+
         $inventory = \Mockery::mock(InventoryReservationManager::class);
         $inventory->shouldReceive('consumeForSuborder')
             ->once()
