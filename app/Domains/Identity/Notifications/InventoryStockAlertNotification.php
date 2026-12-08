@@ -6,6 +6,7 @@ namespace App\Domains\Identity\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Lang;
 
 final class InventoryStockAlertNotification extends Notification
 {
@@ -28,8 +29,8 @@ final class InventoryStockAlertNotification extends Notification
         return [
             'domain' => 'inventory',
             'event' => $this->eventKey,
-            'title' => 'Alerte de stock',
-            'message' => 'Un produit de votre coopérative a atteint le seuil de stock configuré. Consultez le module Inventaire.',
+            'title' => Lang::get('notifications.inventory_stock_alert_title', [], $this->recipientLocale($notifiable)),
+            'message' => Lang::get('notifications.inventory_stock_alert_message', [], $this->recipientLocale($notifiable)),
             'url' => route('backoffice.inventory.index'),
             'alert_type' => $this->payload['alert_type'] ?? null,
             'stock_id' => $this->payload['stock_id'] ?? null,
@@ -40,4 +41,11 @@ final class InventoryStockAlertNotification extends Notification
             'occurred_at' => now()->toIso8601String(),
         ];
     }
+    private function recipientLocale(object $notifiable): string
+    {
+        $locale = $notifiable->locale ?? config('app.locale', 'fr');
+
+        return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
+    }
+
 }
