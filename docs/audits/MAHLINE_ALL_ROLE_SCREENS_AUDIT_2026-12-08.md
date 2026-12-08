@@ -82,7 +82,19 @@ La route du centre de notifications autorise explicitement les six rôles, dont 
 
 Ces points sont des limites fonctionnelles à arbitrer, pas automatiquement des bugs.
 
-### 4.4 Vues legacy
+### 4.4 Gestion des utilisateurs — filtres de rôle incohérents
+
+Le filtre « Rôle » de `backoffice.users.index` proposait auparavant tous les rôles actifs, alors que le résultat était déjà restreint par rôle et périmètre. Pour cooperative_admin, seul le rôle `user` est consultable ; pour super_admin, le rôle `super_admin_root` est exclu de cet annuaire. Ces options pouvaient donc produire des recherches vides sans expliquer la raison.
+
+Correction appliquée : `UserManagementController::index` fournit désormais uniquement les rôles visibles par l'acteur (cooperative_admin : `user` uniquement ; super_admin : rôles actifs hors `super_admin_root`). Une assertion a été ajoutée au test Feature de listing cooperative_admin pour vérifier l'absence des options customer et super_admin_root.
+
+Commits :
+- `f41d8c6594d22123e2581225ba159db776122df8` — filtre des rôles selon le périmètre visible.
+- `af3c58ee73cbff1af698dcefc04ceaf9bccf4609` — test Feature.
+
+Le test doit encore être exécuté dans Laragon.
+
+### 4.5 Vues legacy
 
 `resources/views/backoffice/dashboard.blade.php` est recensée comme template legacy : le contrôleur BackOfficeDashboard actuel rend les vues `super-admin.dashboard` ou `cooperative-admin.dashboard`. Ne pas supprimer le template avant recherche exhaustive des références.
 
