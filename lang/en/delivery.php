@@ -115,4 +115,5 @@ return [
     'pdf_footer_note' => 'Operational delivery note. This document is not an invoice and does not replace any MAHLINE financial document.',
     'pdf_logistics' => 'LOGISTICS',
     'pdf_customer' => 'Customer',
+    'carrier_created' => 'The delivery company and its login account have been created. The carrier must change the password at first sign-in.',
 ];
