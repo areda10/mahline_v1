@@ -333,4 +333,10 @@ return [
         'safety_cancellation_return' => 'Safety cancellation return',
     ],
     'stock_report_simplified' => 'Summary report',
+    'security_report_draft' => 'Draft',
+    'security_report_open' => 'Open',
+    'security_report_under_review' => 'Under review',
+    'security_report_reopened' => 'Reopened',
+    'security_report_closed' => 'Closed',
+    'view_report_json' => 'JSON details',
 ];
