@@ -502,6 +502,18 @@ php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/
 php artisan test tests/Framework/Domains/Catalog/Services/CatalogPdfServiceTest.php
 ```
 
+### 4.41 Finance — détail facture, PDF et reçus client
+
+Nouvelle passe sur les vues Finance : index et filtres de factures, détail, PDF, liste/détail des reçus COD, e-mail d'émission et écran Root de reçus COD. Les filtres, colonnes, états, détails des reçus et PDF utilisent déjà les clés FR/EN/AR. Les contrôles d'accès existants restent cohérents avec les tests : facture client limitée au propriétaire, cooperative_admin limitée à sa coopérative, super_admin limité à ses coopératives affectées, Root global ; les reçus client sont filtrés par customer_id.
+
+Deux textes résiduels ont été corrigés dans le détail facture : « Client » et « Référence » ; le PDF facture utilisait encore « Client » en fallback lorsque le nom du client est absent. Ils utilisent maintenant les clés finance déjà disponibles (pdf_customer, pdf_reference). Aucun changement métier ou de périmètre d'accès.
+
+Un test Feature vérifie le libellé client anglais sur la page détail. Les dictionnaires Finance contiennent 77 clés chacun, sans doublon et avec parité FR/EN/AR (contrôle statique).
+
+Commits : `87fff09731108b7a5504e15d5c6124dc1ded7eac` (détail facture), `a68ad1dc4c8bf3f1dbf30deecf11bc04ca4ef892` (fallback PDF), `b5ca91ae8a5335a5572aa0faabcde8049d449178` (test).
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Finance/FinanceDocumentAccessTest.php`. Le PDF multi-langues est déjà couvert dans `FinanceIssuanceTest` et doit être rejoué avec ce lot.
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
