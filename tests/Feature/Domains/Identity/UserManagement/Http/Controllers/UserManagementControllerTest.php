@@ -188,12 +188,18 @@ final class UserManagementControllerTest extends TestCase
             'status' => UserStatus::Active,
         ]);
 
+        $this->ensureRole('customer');
+        $this->ensureRole('super_admin_root');
+
         $this->actingAs($actor)
             ->get(route('backoffice.users.index'))
             ->assertOk()
             ->assertSee('member-in-scope@example.test')
             ->assertDontSee('member-outside-scope@example.test')
-            ->assertSee('Voir les utilisateurs de ma coopérative');
+            ->assertSee('Voir les utilisateurs de ma coopérative')
+            ->assertSee('value="user"', false)
+            ->assertDontSee('value="customer"', false)
+            ->assertDontSee('value="super_admin_root"', false);
 
         $this->actingAs($actor)
             ->get(route('backoffice.users.show', $target))
