@@ -51,7 +51,7 @@ final class ProductVariantController
         return redirect()->route('root.backoffice.cooperatives.products.show', [
             'cooperative' => $coop->getKey(),
             'product' => $parent->getKey(),
-        ])->with('success', 'La variante a été créée.');
+        ])->with('success', __('catalogue.variant_created'));
     }
 
     public function edit(Request $request, string $cooperative, string $product, string $variant): View
@@ -79,7 +79,7 @@ final class ProductVariantController
         return redirect()->route('root.backoffice.cooperatives.products.show', [
             'cooperative' => $coop->getKey(),
             'product' => $parent->getKey(),
-        ])->with('success', 'La variante a été mise à jour.');
+        ])->with('success', __('catalogue.variant_updated'));
     }
 
     public function activate(Request $request, string $cooperative, string $product, string $variant): RedirectResponse
