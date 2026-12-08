@@ -21,7 +21,7 @@ h1 { font-size: 18px; margin-bottom: 4px; }
     <h1>{{ __('operations.stock_report_title') }}</h1>
     <div class="meta">
         {{ __('operations.cooperative') }} : {{ $cooperativeName }} · {{ __('operations.created_at') }} {{ $generatedAt->format('d/m/Y H:i') }}
-        @if($simplified) · {{ __('operations.stock_report_title') }} — {{ __('operations.description') }} @endif
+        @if($simplified) · {{ __('operations.stock_report_simplified') }} @endif
     </div>
 
     <h2>{{ __('operations.stock_report_state') }}</h2>
