@@ -36,11 +36,11 @@ final class CooperativeOrderWorkflowNotification extends Notification
             'url' => route('backoffice.orders.cooperative.show', $this->cooperativeOrder->getKey()),
         ];
     }
+
     private function recipientLocale(object $notifiable): string
     {
         $locale = $notifiable->locale ?? config('app.locale', 'fr');
 
         return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
     }
-
 }
