@@ -154,6 +154,24 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee($user->email);
     }
 
+    public function test_cooperative_admin_dashboard_uses_the_account_locale(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+            'locale' => 'en',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.dashboard'))
+            ->assertOk()
+            ->assertSee('Indicators for your scope')
+            ->assertSee('View catalogs')
+            ->assertSee('View products')
+            ->assertSee('Active')
+            ->assertDontSee('Indicateurs de votre périmètre');
+    }
+
     public function test_member_workspace_layout_uses_the_account_locale(): void
     {
         $user = $this->userWithRole('user');
