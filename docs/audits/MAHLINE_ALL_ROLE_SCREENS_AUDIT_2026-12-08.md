@@ -300,3 +300,15 @@ Commits :
 - `b7ac1821dbc59b0796e7e40b9ff0b9c5d35530d3` — assertion sur la carte ouverte.
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Identity/Customer/CustomerProfileTest.php`.
+
+### 4.24 Fiche produit publique — titre non localisé
+
+Défaut confirmé : la fiche storefront utilisait `localized_name` dans les métadonnées et le fil d'Ariane, mais affichait encore `$product->name` dans son titre principal. Le nom de la coopérative dans le bloc inférieur utilisait également le champ source, alors que le haut de la fiche utilisait déjà `localized_name`.
+
+Correction : les deux libellés visibles utilisent désormais `localized_name`. Un test Feature ouvre une fiche en anglais avec une traduction produit et vérifie le titre H1 rendu.
+
+Commits :
+- `a87982b397acf8eb8667604614581fcf6c2b11c0` — correction de la fiche.
+- `43abb6be0c423fb8699e7aa536dc197776bead5b` — test de régression.
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Products/ProductStorefrontTest.php`.
