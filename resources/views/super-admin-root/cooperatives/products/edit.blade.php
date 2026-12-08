@@ -15,7 +15,7 @@
             <p class="muted">{{ __('catalogue.prod_delete_note') }}</p>
             <form method="POST" action="{{ route('root.backoffice.cooperatives.products.destroy', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}" onsubmit="return confirm(@json(__('catalogue.prod_delete_confirm')));">
                 @csrf @method('DELETE')
-                <button class="button button-danger" type="submit">{{ __('catalogue.prod_delete_action') }}</button>
+                <button class="button button-danger" type="submit">{{ __('catalogue.prod_delete_product_action') }}</button>
             </form>
         </div>
     @endcan
