@@ -224,7 +224,7 @@
                     <h3>{{ $cooperativeStocks->first()['cooperative_name'] ?? 'Coopérative' }}</h3>
                     <div class="table-wrap">
                         <table>
-                            <thead><tr><th>Sélection</th><th>Type</th><th>{{ __('operations.product_variant') }}</th><th>{{ __('operations.unit') }}</th><th>État</th></tr></thead>
+                            <thead><tr><th>Sélection</th><th>Type</th><th>{{ __('operations.product_variant') }}</th><th>{{ __('operations.unit') }}</th><th>{{ __('operations.status') }}</th></tr></thead>
                             <tbody>
                                 @foreach($cooperativeStocks as $stock)
                                     <tr>
@@ -246,17 +246,17 @@
 
     @if($canManageQuarantine)
         <section class="card">
-            <h2>Quarantaine et retours</h2>
+            <h2>{{ __('operations.quarantine_returns') }}</h2>
             @foreach($cooperativeIds as $cooperativeId)
                 <details>
-                    <summary>Réceptionner un retour · {{ collect($stocks)->firstWhere('cooperative_id', $cooperativeId)['cooperative_name'] ?? 'Coopérative' }}</summary>
+                    <summary>{{ __('operations.receive_return') }} · {{ collect($stocks)->firstWhere('cooperative_id', $cooperativeId)['cooperative_name'] ?? 'Coopérative' }}</summary>
                     <form method="POST"
                           action="{{ route('backoffice.inventory.quarantines.receive', ['cooperativeId' => $cooperativeId]) }}"
                           data-inventory-quarantine-operation>
                         @csrf
                         <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
-                        <label>Type</label>
-                        <select name="stockable_type" data-inventory-stockable-type><option value="product">Produit</option><option value="variant">Variante</option></select>
+                        <label>{{ __('operations.type') }}</label>
+                        <select name="stockable_type" data-inventory-stockable-type><option value="product">{{ __('operations.product') }}</option><option value="variant">{{ __('operations.variant') }}</option></select>
                         @if($defaultCooperativeId !== '')
                             <label>{{ __('operations.product_variant') }}</label>
                             <select name="stockable_id" required>
@@ -268,7 +268,7 @@
                         @else
                             <label>{{ __('operations.product_variant') }}</label>
                             <select name="stockable_id" required>
-                                <option value="">Sélectionner un produit ou une variante</option>
+                                <option value="">{{ __('operations.select_product_variant') }}</option>
                                 @foreach(($inventoryOptionsByCooperative[$cooperativeId] ?? []) as $option)
                                     <option value="{{ $option['id'] }}">{{ $option['label'] }} · {{ $option['unit_code'] }}</option>
                                 @endforeach
@@ -276,24 +276,24 @@
                         @endif
                         <label>{{ __('operations.quantity_received') }}</label>
                         <input name="quantity" type="number" min="1" step="1" inputmode="numeric" required>
-                        <label>Type de source</label>
+                        <label>{{ __('operations.source_type') }}</label>
                         <input name="source_type" type="text" maxlength="60" value="customer_return" required>
-                        <label>Identifiant ULID de la source</label>
+                        <label>{{ __('operations.source_ulid') }}</label>
                         <input name="source_id" type="text" minlength="26" maxlength="26" required>
-                        <label>Motif de mise en quarantaine</label>
+                        <label>{{ __('operations.quarantine_reason') }}</label>
                         <input name="reason" type="text" maxlength="500" required>
-                        <button class="button button-small" type="submit">Réceptionner en quarantaine</button>
+                        <button class="button button-small" type="submit">{{ __('operations.receive_quarantine') }}</button>
                     </form>
                 </details>
             @endforeach
 
             @if($quarantines === [])
-                <p class="empty">Aucun lot en quarantaine n’est enregistré dans votre périmètre.</p>
+                <p class="empty">{{ __('operations.no_quarantine_batches') }}</p>
             @else
                 <div class="table-wrap">
                     <table>
                         <thead>
-                            <tr><th>{{ __('operations.product_variant') }}</th><th>Reçu</th><th>Restant</th><th>Autorisé</th><th>État</th><th>Inspection</th><th>Motif</th><th>Actions</th></tr>
+                            <tr><th>{{ __('operations.product_variant') }}</th><th>{{ __('operations.received') }}</th><th>{{ __('operations.remaining') }}</th><th>{{ __('operations.authorized') }}</th><th>{{ __('operations.status') }}</th><th>{{ __('operations.inspection') }}</th><th>{{ __('operations.reason') }}</th><th>{{ __('operations.actions') }}</th></tr>
                         </thead>
                         <tbody>
                             @foreach($quarantines as $quarantine)
@@ -311,36 +311,36 @@
                                     <td>
                                         @if($quarantine['inspection_result'] === 'pending' && $quarantine['status'] === 'pending_inspection')
                                             <details>
-                                                <summary>Inspecter</summary>
+                                                <summary>{{ __('operations.inspect') }}</summary>
                                                 <form method="POST"
                                                       action="{{ route('backoffice.inventory.quarantines.inspect', ['quarantineId' => $quarantine['id']]) }}"
                                                       data-inventory-quarantine-operation>
                                                     @csrf
                                                     <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
-                                                    <label>Résultat</label>
+                                                    <label>{{ __('operations.result') }}</label>
                                                     <select name="result">
-                                                        <option value="compliant">Conforme · réintégrer au stock normal</option>
-                                                        <option value="non_compliant">Non conforme · rester en quarantaine</option>
+                                                        <option value="compliant">{{ __('operations.compliant_reintegrate') }}</option>
+                                                        <option value="non_compliant">{{ __('operations.non_compliant_quarantine') }}</option>
                                                     </select>
                                                     <label>{{ __('operations.required_reason') }}</label>
                                                     <input name="reason" type="text" maxlength="500" required>
-                                                    <button class="button button-small" type="submit">Enregistrer l’inspection</button>
+                                                    <button class="button button-small" type="submit">{{ __('operations.save_inspection') }}</button>
                                                 </form>
                                             </details>
                                         @endif
                                         @if($quarantine['inspection_result'] === 'non_compliant' && in_array($quarantine['status'], ['non_compliant', 'partially_authorized', 'authorized_for_sale'], true))
                                             <details>
-                                                <summary>Autoriser une vente conditionnelle</summary>
+                                                <summary>{{ __('operations.authorize_conditional_sale') }}</summary>
                                                 <form method="POST"
                                                       action="{{ route('backoffice.inventory.quarantines.authorize-sale', ['quarantineId' => $quarantine['id']]) }}"
                                                       data-inventory-quarantine-operation>
                                                     @csrf
                                                     <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
-                                                    <label>Quantité à autoriser</label>
+                                                    <label>{{ __('operations.quantity_to_authorize') }}</label>
                                                     <input name="quantity" type="number" min="1" step="1" inputmode="numeric" required>
-                                                    <label>Motif et responsabilité</label>
+                                                    <label>{{ __('operations.reason_responsibility') }}</label>
                                                     <input name="reason" type="text" maxlength="500" required>
-                                                    <button class="button button-small" type="submit">Autoriser la vente</button>
+                                                    <button class="button button-small" type="submit">{{ __('operations.authorize_sale') }}</button>
                                                 </form>
                                             </details>
                                         @endif
@@ -355,7 +355,7 @@
                                                         <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
                                                         <label>{{ __('operations.required_reason') }}</label>
                                                         <input name="reason" type="text" maxlength="500" required>
-                                                        <button class="button button-danger button-small" type="submit">Révoquer</button>
+                                                        <button class="button button-danger button-small" type="submit">{{ __('operations.revoke') }}</button>
                                                     </form>
                                                 </details>
                                             @endif
@@ -371,10 +371,10 @@
     @endif
 
     <section class="card">
-        <h2>Signalements de sécurité</h2>
+        <h2>{{ __('operations.security_reports') }}</h2>
         @if($canCreateSecurityReport)
             <details>
-                <summary>Déclarer un incident de stock</summary>
+                <summary>{{ __('operations.report_stock_incident') }}</summary>
                 <form method="POST"
                       enctype="multipart/form-data"
                       action="{{ route('inventory.security-reports.store', ['cooperativeId' => '__COOP__']) }}"
@@ -392,30 +392,30 @@
                             @endforeach
                         </select>
                     @endif
-                    <label>Commande coopérative concernée (facultatif)</label>
+                    <label>{{ __('operations.related_cooperative_order_optional') }}</label>
                     <input name="cooperative_order_id" type="text" minlength="26" maxlength="26">
-                    <label>Catégorie</label>
-                    <input name="category" type="text" maxlength="60" required placeholder="Ex. stock_discrepancy">
-                    <label>Description détaillée</label>
+                    <label>{{ __('operations.category') }}</label>
+                    <input name="category" type="text" maxlength="60" required placeholder="{{ __('operations.example_category') }}">
+                    <label>{{ __('operations.detailed_description') }}</label>
                     <textarea name="description" maxlength="10000" required></textarea>
-                    <label>Urgence</label>
+                    <label>{{ __('operations.urgency') }}</label>
                     <select name="urgency">
-                        <option value="normal">Normale</option>
-                        <option value="urgent">Urgente</option>
+                        <option value="normal">{{ __('operations.normal') }}</option>
+                        <option value="urgent">{{ __('operations.urgent') }}</option>
                     </select>
-                    <label>Pièces justificatives privées (PDF, JPG, PNG — 10 Mo maximum par fichier)</label>
+                    <label>{{ __('operations.private_attachments') }}</label>
                     <input name="attachments[]" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple>
-                    <button class="button" type="submit">Envoyer le signalement</button>
+                    <button class="button" type="submit">{{ __('operations.send_report') }}</button>
                 </form>
             </details>
         @endif
 
         @if($securityReports->isEmpty())
-            <p class="empty">Aucun signalement visible dans votre périmètre.</p>
+            <p class="empty">{{ __('operations.no_reports') }}</p>
         @else
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>{{ __('operations.cooperative') }}</th><th>Catégorie</th><th>Urgence</th><th>Statut</th><th>Créé le</th><th>Description</th><th>Action</th></tr></thead>
+                    <thead><tr><th>{{ __('operations.cooperative') }}</th><th>{{ __('operations.category') }}</th><th>{{ __('operations.urgency') }}</th><th>Statut</th><th>{{ __('operations.created_at') }}</th><th>{{ __('operations.description') }}</th><th>{{ __('operations.action') }}</th></tr></thead>
                     <tbody>
                         @foreach($securityReports as $report)
                             <tr>
@@ -436,8 +436,8 @@
                                               data-inventory-security-report-action
                                               data-http-method="PATCH">
                                             @csrf
-                                            <input name="reason" type="text" maxlength="500" required placeholder="Motif de clôture">
-                                            <button class="button button-small" type="submit">Clôturer</button>
+                                            <input name="reason" type="text" maxlength="500" required placeholder="{{ __('operations.closure_reason') }}">
+                                            <button class="button button-small" type="submit">{{ __('operations.close') }}</button>
                                         </form>
                                     @elseif($canManageSecurityReports && $report->status === 'closed')
                                         <form method="POST"
@@ -445,8 +445,8 @@
                                               data-inventory-security-report-action
                                               data-http-method="PATCH">
                                             @csrf
-                                            <input name="reason" type="text" maxlength="500" required placeholder="Motif de réouverture">
-                                            <button class="button button-small" type="submit">Réouvrir</button>
+                                            <input name="reason" type="text" maxlength="500" required placeholder="{{ __('operations.reopen_reason') }}">
+                                            <button class="button button-small" type="submit">{{ __('operations.reopen') }}</button>
                                         </form>
                                     @endif
                                 </td>
@@ -459,21 +459,21 @@
     </section>
 
     <section class="card">
-        <h2>Inventaires physiques</h2>
+        <h2>{{ __('operations.physical_inventories') }}</h2>
         @if($countSessions === [])
-            <p class="empty">Aucune session d'inventaire physique n'est enregistrée dans votre périmètre.</p>
+            <p class="empty">{{ __('operations.no_count_sessions') }}</p>
         @else
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
                             <th>{{ __('operations.cooperative') }}</th>
-                            <th>Session</th>
+                            <th>{{ __('operations.session') }}</th>
                             <th>Statut</th>
-                            <th>Éléments comptés</th>
-                            <th>Éléments totaux</th>
-                            <th>Démarrée le</th>
-                            <th>Action</th>
+                            <th>{{ __('operations.items_counted') }}</th>
+                            <th>{{ __('operations.total_items') }}</th>
+                            <th>{{ __('operations.started_at') }}</th>
+                            <th>{{ __('operations.action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -576,13 +576,13 @@
                 if (!response.ok) {
                     const message = result.errors
                         ? Object.values(result.errors).flat().join(' ')
-                        : (result.message || 'L’initialisation du stock a échoué.');
+                        : (result.message || @json(__('operations.js_stock_init_failed')));
                     throw new Error(message);
                 }
 
                 window.location.reload();
             } catch (error) {
-                window.alert(error.message || 'Une erreur est survenue.');
+                window.alert(error.message || @json(__('operations.js_generic_error')));
                 button.disabled = false;
             }
         });
@@ -612,13 +612,13 @@
                     const result = await response.json();
                     const message = result.errors
                         ? Object.values(result.errors).flat().join(' ')
-                        : (result.message || 'La décision de sécurité n’a pas pu être enregistrée.');
+                        : (result.message || @json(__('operations.js_security_decision_failed')));
                     throw new Error(message);
                 }
 
                 window.location.reload();
             } catch (error) {
-                window.alert(error.message || 'Une erreur est survenue.');
+                window.alert(error.message || @json(__('operations.js_generic_error')));
                 if (button) button.disabled = false;
             }
         });
@@ -652,13 +652,13 @@
                 if (!response.ok) {
                     const message = result.errors
                         ? Object.values(result.errors).flat().join(' ')
-                        : (result.message || 'Le signalement n’a pas pu être envoyé.');
+                        : (result.message || @json(__('operations.js_report_failed')));
                     throw new Error(message);
                 }
 
                 window.location.reload();
             } catch (error) {
-                window.alert(error.message || 'Une erreur est survenue.');
+                window.alert(error.message || @json(__('operations.js_generic_error')));
                 if (button) button.disabled = false;
             }
         });
@@ -689,13 +689,13 @@
                 if (!response.ok) {
                     const message = result.errors
                         ? Object.values(result.errors).flat().join(' ')
-                        : (result.message || 'L’opération de quarantaine a échoué.');
+                        : (result.message || @json(__('operations.js_quarantine_failed')));
                     throw new Error(message);
                 }
 
                 window.location.reload();
             } catch (error) {
-                window.alert(error.message || 'Une erreur est survenue.');
+                window.alert(error.message || @json(__('operations.js_generic_error')));
                 if (button) button.disabled = false;
             }
         });
@@ -726,13 +726,13 @@
                 if (!response.ok) {
                     const message = result.errors
                         ? Object.values(result.errors).flat().join(' ')
-                        : (result.message || 'L’opération de stock a échoué.');
+                        : (result.message || @json(__('operations.js_stock_operation_failed')));
                     throw new Error(message);
                 }
 
                 window.location.reload();
             } catch (error) {
-                window.alert(error.message || 'Une erreur est survenue.');
+                window.alert(error.message || @json(__('operations.js_generic_error')));
                 if (button) button.disabled = false;
             }
         });
@@ -752,7 +752,7 @@
                     stock_ids: formData.getAll('stock_ids[]'),
                 };
                 if (payload.stock_ids.length === 0) {
-                    throw new Error('Sélectionnez au moins un élément à compter.');
+                    throw new Error(@json(__('operations.js_select_count_items')));
                 }
 
                 const response = await fetch(form.action, {
@@ -769,13 +769,13 @@
                 if (!response.ok) {
                     const message = result.errors
                         ? Object.values(result.errors).flat().join(' ')
-                        : (result.message || 'La création de la session a échoué.');
+                        : (result.message || @json(__('operations.js_count_session_failed')));
                     throw new Error(message);
                 }
 
                 window.location.href = form.dataset.workspaceUrl.replace('__SESSION__', result.session_id);
             } catch (error) {
-                window.alert(error.message || 'Une erreur est survenue.');
+                window.alert(error.message || @json(__('operations.js_generic_error')));
                 button.disabled = false;
             }
         });
