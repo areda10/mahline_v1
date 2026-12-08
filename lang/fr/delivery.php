@@ -78,7 +78,7 @@ return [
     'carrier_state' => 'État',
     'carrier_active' => 'Actif',
     'carrier_disabled' => 'Désactivé',
-    'carrier_login_help' => 'Le compte transporteur se connecte depuis la page de connexion professionnelle, avec son adresse e-mail dédiée.',
+    'carrier_login_help' => 'Le compte transporteur utilise son adresse e-mail dédiée.',
     'carrier_create_v1' => 'Créer le transporteur V1',
     'carrier_create_description' => 'Cette opération crée la société de livraison globale et son compte Identity dédié. Le mot de passe initial devra être changé à la première connexion.',
     'carrier_company_name' => 'Nom de la société',
