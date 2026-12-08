@@ -111,3 +111,17 @@ La suite complète et le parcours navigateur par rôle restent à valider avant 
 La matrice et le contrôle de routes ci-dessus décrivent l'état observé le 5 décembre. Depuis, l'accès au profil personnel interne a été aligné sur la règle suivante : `super_admin`, `cooperative_admin` et `user` peuvent modifier leur propre profil ; `super_admin_root` n'utilise pas cet espace. La Policy vérifie toujours que l'acteur est le propriétaire de la fiche. Cette correction ne donne pas à un super_admin un accès aux fiches personnelles hors de son périmètre.
 
 Validation communiquée par l'utilisateur le 7 décembre 2026 : `BackOfficeDashboardControllerTest`, `UserProfileControllerTest` et la suite complète `php artisan test` sont verts. La recette navigateur de tous les rôles reste distincte et n'est pas certifiée par ces tests.
+
+## Rectification des droits cooperative_admin / annuaire utilisateurs — 8 décembre 2026
+
+Cette rectification remplace toutes les affirmations antérieures de ce document selon lesquelles cooperative_admin ne peut pas consulter l'annuaire ou les fiches des utilisateurs de sa coopérative.
+
+Le code courant de `UserPolicy` et `UserManagementController` établit la règle suivante :
+- `viewAny` est accordé à `super_admin_root`, `super_admin` et `cooperative_admin` si la permission `users.view` est présente.
+- cooperative_admin ne voit dans la liste que les comptes ayant le rôle `user` et le `cooperative_id` de sa propre coopérative.
+- cooperative_admin ne peut ouvrir que les fiches de ces utilisateurs de sa coopérative.
+- cooperative_admin ne peut pas créer/inviter, changer le rôle ou l'affectation ; la modification autorisée de la fiche est limitée aux coordonnées e-mail et téléphone.
+- Le raccourci « Voir les utilisateurs de ma coopérative » est conditionné par `@can('viewAny', User::class)`.
+- Les tests à utiliser comme référence sont `UserPolicyTest` et `UserManagementControllerTest`, notamment les cas de cloisonnement entre coopératives.
+
+Les paragraphes historiques contraires dans ce document sont supersédés. La recette locale de ces écrans et l'exécution des tests ciblés restent nécessaires avant validation.
