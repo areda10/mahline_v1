@@ -352,7 +352,7 @@ Un contrôle ciblé de dix vues back-office confirme que la localisation est tr�
 
 Les pages Catalogue et Catégories sont utilisées par les administrateurs Root/Super Admin/Cooperative Admin selon leurs routes et permissions ; le détail Coopérative est également un écran central d'administration. Le sélecteur de langue du layout ne suffit donc pas à garantir que le contenu de ces pages suit FR/AR/EN.
 
-Statut : **dette de localisation back-office confirmée — P1**. La correction doit se faire par domaine (Catalogs, Categories, Cooperatives), avec traduction des titres, champs, actions, états vides, statuts, erreurs et confirmations. Contrôler également le PDF catalogue et les libellés des exports.
+Statut : **dette de localisation back-office confirmée — P1**. La correction doit se faire par domaine (Catalogs, Categories, Cooperatives), avec traduction des titres, champs, actions, états vides, statuts, erreurs et confirmations. Le PDF catalogue initialement non localisé a été corrigé (section 4.35) ; les vues Catalogue/Catégories/Coopératives et les libellés d'exports restent à localiser.
 
 ### 4.30 Layout Root — navigation partiellement non localisée
 
@@ -410,6 +410,26 @@ Correction : ajout des clés FR/EN/AR nécessaires, traduction du statut coopér
 
 Commits : `1354b92e2d2ebc638d942ef65d2b5ecb3a21fe17`, `39d3692dd0dbf0412ed8e7524d28167c8403b3ec`, `ec0661a3434fabf0d4f9bc9391673775f9c84d13` (dictionnaires), `2a3a7a2f408e3c97ef4e8a58466f3306f4b296d9` (vue), `75fb5a79e2b2f1cfafb682c673a2e8c9a2fb1a65` (test), `f386f4c0d7a896aceb03c55e85d3d64a59b8a476` (test de nom coopératif localisé), `cee09a1b5ef7a535b35d262e11ad3eb01b51d961`, `e4089a009236e7cd3aa3a02e40bf4d00c85117a1`, `aebc2f7b0c53c8bcbedf7baf3204bb4b8f58b500` (message de périmètre FR/EN/AR), `96b0c2bb33e0a8759dfe13e1cdd1105224ce61e8` (vue), `6dc6a4486e6dd4c5743fafc0d78042f63b32e3d4` (test).
 
+### 4.35 Catalogue PDF et libellés de variantes — incohérences corrigées
+
+Le PDF catalogue utilisait `lang="fr"`, des libellés français codés en dur et les noms/descriptions source des produits, même lorsque l'utilisateur avait choisi EN/AR. Le service ne recevait pas la locale.
+
+Corrections :
+- `CatalogPdfService::renderHtml()` accepte une locale explicite, applique cette locale pendant le rendu puis restaure la précédente ; `generate()` génère le PDF depuis ce HTML.
+- Le contrôleur transmet la locale du compte ; le template utilise `lang`, `dir`, des libellés FR/EN/AR, une date localisée et une mise en page RTL.
+- Les noms et descriptions produits utilisent `localized_name` et `localized_description`. Le nom/description du catalogue et les libellés de variantes restent dans leur langue source car le modèle Catalogue/Variant n'a pas de contenu traduit dans le schéma actuel.
+- Les clés dupliquées `catalogue.prod_variant` et `catalogue.prod_delete_confirm` ont été supprimées. La clé distincte `prod_variant_column` représente le libellé d'une variante, tandis que `prod_variant` reste « produit avec variantes ».
+- Le formulaire produit Root contenait une expression Blade imbriquée sous forme de chaîne qui affichait les directives au lieu du libellé traduit ; elle utilise maintenant une expression Blade normale.
+
+Tests ajoutés : rendu HTML anglais/arabe, direction RTL, restauration de locale, génération PDF dans les trois langues, distinction entre type produit et colonne variante, et libellé du formulaire Root.
+
+Commits de test et de correction UI :
+- `043df892cf2142794dbe06e755afa3835a26e4cb` — colonne variante back-office.
+- `fe07aa54f87352ccaf80d544ae256ce614ad2279` — expression Blade du formulaire Root.
+- `39d1469082667d5efa4147b6d1e2d03b37569b5a` — test du type produit/colonne variante.
+- `fcaa9febe4bd54b04e2523a4bad5f6e943fcc1be` — test du formulaire Root.
+
+Tests à exécuter : `php artisan test tests/Framework/Domains/Catalog/Services/CatalogPdfServiceTest.php`, `php artisan test tests/Feature/Domains/Products/Http/Controllers/ProductControllerTest.php`, `php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php`.
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
