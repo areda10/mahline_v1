@@ -66,4 +66,8 @@ return [
     'delivery_validated' => 'تم تأكيد التسليم',
     'carrier' => 'شركة التوصيل',
     'no_events' => 'لم يتم تسجيل أي حدث.',
+    'pieces' => 'قطعة',
+    'amount_collected' => 'المبلغ المحصل',
+    'pickup_recorded' => 'تم تسجيل استلام الطلب.',
+    'delivery_cod_recorded' => 'تم تسجيل التسليم وتحصيل المبلغ عند التسليم.',
 ];
