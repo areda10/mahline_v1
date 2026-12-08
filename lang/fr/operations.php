@@ -349,4 +349,16 @@ return [
     'status_counters' => 'Compteurs par statut',
     'parent_order_status_counters' => 'Compteurs des commandes principales par statut',
     'deadline_until' => 'Échéance jusqu’au',
-]; 
+    'suborder_confirmed_stock_reserved' => 'La sous-commande a été confirmée et le stock a été réservé.',
+    'suborder_refused' => 'La sous-commande a été refusée.',
+    'admin_decision_recorded' => 'La décision administrative a été enregistrée.',
+    'response_deadline_extended' => 'Le délai de réponse a été prolongé.',
+    'order_preparation_started' => 'La préparation de la commande a commencé.',
+    'order_ready_for_shipping_notified' => 'La commande est prête à être envoyée. Le client a été notifié.',
+    'parent_order_status_changed_by_root' => 'Le statut de la commande principale a été modifié par Root.',
+    'root_decision_stock_notification_recorded' => 'La décision Root a été enregistrée avec les opérations de stock et de notification associées.',
+    'root_preparation_started' => 'La préparation a été lancée par Root via le workflow Orders.',
+    'root_suborder_ready_delivery_mission_created' => 'La sous-commande est prête à l’envoi ; la mission Delivery sera créée par le workflow.',
+    'delivery_confirmed_cod_finance' => 'Livraison confirmée après vérification auprès du transporteur ; encaissement COD transmis à Finance.',
+    'suborder_cancelled_root_safety' => 'La sous-commande a été annulée via le workflow de sécurité Root.',
+];
