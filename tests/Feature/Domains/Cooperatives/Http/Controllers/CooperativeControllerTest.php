@@ -184,6 +184,9 @@ final class CooperativeControllerTest extends TestCase
             ->assertOk()
             ->assertSee('<h1>Cooperative English</h1>', false)
             ->assertSee('Active')
+            ->assertSee('Email address')
+            ->assertSee('Commercial register (RC)')
+            ->assertSee('Common company identifier (ICE)')
             ->assertSee('cooperative-status-active')
             ->assertDontSee('cooperative-status-Active')
             ->assertDontSee('Coopérative source');
