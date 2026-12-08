@@ -504,7 +504,7 @@
                 </div></details>
                 @if(isset($cooperative))
                     <details class="role-menu-group">
-                        <summary>{{ __('navigation.catalogue') }} · {{ $cooperative->name }}</summary>
+                        <summary>{{ __('navigation.catalogue') }} · {{ $cooperative->localized_name }}</summary>
                         <div class="role-menu-dropdown">
                             @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)<a href="{{ route('backoffice.catalogs.index', ['cooperative'=>$cooperative->getKey()]) }}">{{ __('navigation.catalogues') }}</a>@endcan
                             @can('viewAny', \App\Domains\Categories\Models\Category::class)<a href="{{ route('backoffice.categories.index', ['cooperative'=>$cooperative->getKey()]) }}">{{ __('navigation.categories') }}</a>@endcan
