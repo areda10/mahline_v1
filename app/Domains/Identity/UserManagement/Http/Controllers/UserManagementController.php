@@ -371,7 +371,7 @@ final class UserManagementController
             $service->restoreDeletedUser($request->user(), $deletedUser);
         } catch (\DomainException) {
             return redirect()->route('backoffice.users.index', ['deleted' => 1])
-                ->with('error', 'Le compte ne peut pas être restauré : son état a changé ou cette action n’est plus autorisée.');
+                ->with('error', __('user_management.account_transition_unavailable'));
         }
 
         return redirect()->route('backoffice.users.index')
