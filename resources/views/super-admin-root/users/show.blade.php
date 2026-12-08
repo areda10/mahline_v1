@@ -294,7 +294,7 @@
         <div class="table-wrap">
             <table>
                 <thead>
-                    <tr><th>{{ __('user_management.last_name') }}</th><th>Créée le</th><th>Dernière utilisation</th><th>Expiration</th><th>{{ __('identity.state') }}</th><th>{{ __('identity.action') }}</th></tr>
+                    <tr><th>{{ __('user_management.last_name') }}</th><th>{{ __('identity.created_at') }}</th><th>{{ __('identity.last_used') }}</th><th>{{ __('identity.expires_at') }}</th><th>{{ __('identity.state') }}</th><th>{{ __('identity.action') }}</th></tr>
                 </thead>
                 <tbody>
                     @foreach($apiTokens as $token)
