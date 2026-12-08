@@ -4,15 +4,15 @@
 
 @section('content')
 <div class="page-header">
-    <div><h1>Catégories globales MAHLINE</h1><p class="muted">Gestion centrale, sans sélection de coopérative.</p></div>
-    <a class="button" href="{{ route('root.backoffice.categories.create') }}">Créer une catégorie globale</a>
+    <div><h1>Catégories globales MAHLINE</h1><p class="muted">{{ __('catalogue.global_cat_intro') }}</p></div>
+    <a class="button" href="{{ route('root.backoffice.categories.create') }}">{{ __('catalogue.global_cat_create') }}</a>
 </div>
 <div class="card">
     @if($categories->isEmpty())
-        <div class="empty">Aucune catégorie globale.</div>
+        <div class="empty">{{ __('catalogue.global_cat_none') }}</div>
     @else
         <div class="table-wrap"><table>
-            <thead><tr><th>Nom</th><th>Parent</th><th>État</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Nom</th><th>Parent</th><th>{{ __('catalogue.cat_state') }}</th><th>Actions</th></tr></thead>
             <tbody>
             @foreach($categories as $category)
                 <tr>
