@@ -349,4 +349,16 @@ return [
     'status_counters' => 'Status counters',
     'parent_order_status_counters' => 'Parent order status counters',
     'deadline_until' => 'Deadline until',
-]; 
+    'suborder_confirmed_stock_reserved' => 'The sub-order was confirmed and stock was reserved.',
+    'suborder_refused' => 'The sub-order was refused.',
+    'admin_decision_recorded' => 'The administrative decision was recorded.',
+    'response_deadline_extended' => 'The response deadline was extended.',
+    'order_preparation_started' => 'Order preparation has started.',
+    'order_ready_for_shipping_notified' => 'The order is ready to ship. The customer has been notified.',
+    'parent_order_status_changed_by_root' => 'The parent order status was changed by Root.',
+    'root_decision_stock_notification_recorded' => 'The Root decision was recorded with the associated stock and notification operations.',
+    'root_preparation_started' => 'Preparation was started by Root through the Orders workflow.',
+    'root_suborder_ready_delivery_mission_created' => 'The sub-order is ready to ship; the Delivery mission will be created by the workflow.',
+    'delivery_confirmed_cod_finance' => 'Delivery was confirmed after carrier verification; COD collection was forwarded to Finance.',
+    'suborder_cancelled_root_safety' => 'The sub-order was cancelled through the Root safety workflow.',
+];
