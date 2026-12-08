@@ -29,7 +29,7 @@
                         <a href="{{ route('notifications.open', $notification->getKey()) }}" class="notification-destination">{{ __('notifications.view') }}</a>
                     @endif
                     @if($message)<p>{{ $message }}</p>@endif
-                    <small class="muted">{{ $notification->created_at?->translatedFormat('d/m/Y H:i') }}</small>
+                    <small class="muted">{{ $notification->created_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</small>
                 </div>
                 @if(!$notification->read_at)
                     <form method="POST" action="{{ route('notifications.read', $notification->getKey()) }}">
