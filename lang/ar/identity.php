@@ -159,4 +159,5 @@ return [
     'login_customer_register' => 'إنشاء حساب عميل',
     'login_language' => 'اللغة',
     'login_home_aria' => 'الصفحة الرئيسية MAHLINE',
+    'login_brand_footer' => 'نبني معاً ونمضي إلى أبعد مدى.',
 ];
