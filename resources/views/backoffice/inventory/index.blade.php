@@ -26,7 +26,7 @@
             @foreach($cooperativeIds as $cooperativeId)
                 <a class="button button-secondary button-small"
                    href="{{ route('inventory.reports.pdf', ['cooperativeId' => $cooperativeId]) }}">
-                    Rapport PDF · {{ collect($stocks)->firstWhere('cooperative_id', $cooperativeId)['cooperative_name'] ?? 'Coopérative' }}
+                    Rapport PDF · {{ collect($stocks)->firstWhere('cooperative_id', $cooperativeId)['cooperative_name'] ?? __('operations.cooperative') }}
                 </a>
             @endforeach
         </div>
@@ -347,7 +347,7 @@
                                         @foreach($quarantine['authorizations'] as $authorization)
                                             @if($authorization['status'] === 'active')
                                                 <details>
-                                                    <summary>Révoquer l’autorisation {{ substr($authorization['id'], 0, 8) }}</summary>
+                                                    <summary>{{ __('operations.revoke_authorization') }} {{ substr($authorization['id'], 0, 8) }}</summary>
                                                     <form method="POST"
                                                           action="{{ route('backoffice.inventory.quarantine-authorizations.revoke', ['authorizationId' => $authorization['id']]) }}"
                                                           data-inventory-quarantine-operation>
@@ -415,7 +415,7 @@
         @else
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>{{ __('operations.cooperative') }}</th><th>{{ __('operations.category') }}</th><th>{{ __('operations.urgency') }}</th><th>Statut</th><th>{{ __('operations.created_at') }}</th><th>{{ __('operations.description') }}</th><th>{{ __('operations.action') }}</th></tr></thead>
+                    <thead><tr><th>{{ __('operations.cooperative') }}</th><th>{{ __('operations.category') }}</th><th>{{ __('operations.urgency') }}</th><th>{{ __('operations.status') }}</th><th>{{ __('operations.created_at') }}</th><th>{{ __('operations.description') }}</th><th>{{ __('operations.action') }}</th></tr></thead>
                     <tbody>
                         @foreach($securityReports as $report)
                             <tr>
