@@ -128,7 +128,7 @@
                                 {{ $suborder->order?->customer?->display_name ?: trim(($suborder->order?->customer?->first_name ?? '').' '.($suborder->order?->customer?->last_name ?? '')) ?: __('operations.customer') }}
                                 <div class="muted">{{ $suborder->order?->customer?->email }}</div>
                             </td>
-                            <td data-label="{{ __('operations.cooperative') }}">{{ $suborder->cooperative?->name }}</td>
+                            <td data-label="{{ __('operations.cooperative') }}">{{ $suborder->cooperative?->localized_name }}</td>
                             <td data-label="{{ __('operations.status') }}"><span class="badge">{{ __('customer.statuses.'.$suborder->status->value) }}</span></td>
                             <td data-label="{{ __('operations.deadline') }}">
                                 {{ $suborder->response_deadline_at?->format('d/m/Y H:i') ?? __('operations.undefined') }}
