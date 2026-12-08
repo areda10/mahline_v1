@@ -46,6 +46,35 @@ final class CategoryControllerTest extends TestCase
             ->assertViewIs('backoffice.categories.index');
     }
 
+    public function test_category_index_uses_localized_category_and_cooperative_content(): void
+    {
+        $user = auth()->user();
+        $user->forceFill(['locale' => 'en'])->save();
+        $this->cooperative->forceFill([
+            'translations' => ['en' => ['name' => 'Cooperative English']],
+        ])->save();
+
+        Category::factory()->forCooperative($this->cooperative)->create([
+            'name' => 'Fruits secs',
+            'description' => 'Catégorie de fruits secs',
+            'translations' => [
+                'en' => [
+                    'name' => 'Dried fruits',
+                    'description' => 'Dried fruit category',
+                ],
+            ],
+        ]);
+
+        $this->get(route('backoffice.categories.index', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('Cooperative English')
+            ->assertSee('Dried fruits')
+            ->assertSee('Dried fruit category')
+            ->assertDontSee('Fruits secs');
+    }
+
     public function test_local_category_can_be_created(): void
     {
         $response = $this->post(route(
