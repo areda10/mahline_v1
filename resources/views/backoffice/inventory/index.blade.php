@@ -13,15 +13,15 @@
 
     <div class="page-header">
         <div>
-            <h1>Inventaire</h1>
+            <h1>{{ __('operations.inventory_title') }}</h1>
             @if($defaultCooperativeName)
-                <p class="muted">Coopérative : {{ $defaultCooperativeName }}</p>
+                <p class="muted">{{ __('operations.cooperative') }} : {{ $defaultCooperativeName }}</p>
             @endif
-            <p class="muted">État des stocks et suivi des inventaires physiques dans votre périmètre.</p>
+            <p class="muted">{{ __('operations.inventory_intro') }}</p>
         </div>
         <div class="actions">
             @if($canInitializeStock)
-                <a class="button button-small" href="#initialize-stock">Initialiser un stock</a>
+                <a class="button button-small" href="#initialize-stock">{{ __('operations.initialize_stock') }}</a>
             @endif
             @foreach($cooperativeIds as $cooperativeId)
                 <a class="button button-secondary button-small"
@@ -35,28 +35,28 @@
     <section class="card">
         <div class="page-header">
             <div>
-                <h2>État des stocks</h2>
-                <p class="muted">Les états « En stock », « Stock faible » et « Rupture de stock » sont calculés sur la disponibilité réelle. La quantité affichée correspond au stock disponible après réservations et quarantaine.</p>
+                <h2>{{ __('operations.stock_state') }}</h2>
+                <p class="muted">{{ __('operations.stock_state_help') }}</p>
             </div>
         </div>
 
         @if($stocks === [])
-            <p class="empty">Aucun stock n'est encore enregistré dans votre périmètre.</p>
+            <p class="empty">{{ __('operations.no_stock') }}</p>
         @else
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
                             @unless(auth()->user()?->hasRole('cooperative_admin'))
-                                <th>Coopérative</th>
+                                <th>{{ __('operations.cooperative') }}</th>
                             @endunless
-                            <th>Photo principale</th>
-                            <th>Produit / variante</th>
-                            <th>Unité</th>
-                            <th>Disponibilité</th>
-                            <th>Quantité disponible</th>
+                            <th>{{ __('operations.main_photo') }}</th>
+                            <th>{{ __('operations.product_variant') }}</th>
+                            <th>{{ __('operations.unit') }}</th>
+                            <th>{{ __('operations.availability') }}</th>
+                            <th>{{ __('operations.available_quantity') }}</th>
                             @if($canManageStock)
-                                <th>Opération</th>
+                                <th>{{ __('operations.operation') }}</th>
                             @endif
                         </tr>
                     </thead>
@@ -70,7 +70,7 @@
                                     @if($stock['primary_image_url'])
                                         <img src="{{ $stock['primary_image_url'] }}" alt="Photo principale de {{ $stock['stockable_name'] }}" loading="lazy" class="inventory-product-image">
                                     @else
-                                        <span class="inventory-product-image-placeholder" aria-label="Aucune photo disponible">—</span>
+                                        <span class="inventory-product-image-placeholder" aria-label="{{ __('operations.no_photo') }}">—</span>
                                     @endif
                                 </td>
                                 <td><strong>{{ $stock['stockable_name'] }}</strong></td>
@@ -87,7 +87,7 @@
                                     <td>
                                         @if($canManageStock)
                                         <details>
-                                            <summary>Entrée de stock</summary>
+                                            <summary>{{ __('operations.stock_entry') }}</summary>
                                             <form method="POST"
                                                   action="{{ route('backoffice.inventory.stocks.receive', ['cooperativeId' => $stock['cooperative_id']]) }}"
                                                   data-inventory-stock-operation>
@@ -95,38 +95,38 @@
                                                 <input type="hidden" name="stockable_type" value="{{ $stock['stockable_type'] }}">
                                                 <input type="hidden" name="stockable_id" value="{{ $stock['stockable_id'] }}">
                                                 <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
-                                                <label>Quantité reçue</label>
-                                                <input name="quantity" type="number" min="1" step="1" inputmode="numeric" required placeholder="Ex. 2">
-                                                <label>Nature de l’entrée</label>
+                                                <label>{{ __('operations.quantity_received') }}</label>
+                                                <input name="quantity" type="number" min="1" step="1" inputmode="numeric" required placeholder="{{ __('operations.example_two') }}">
+                                                <label>{{ __('operations.entry_type') }}</label>
                                                 <select name="movement_type">
-                                                    <option value="purchase_receipt">Réception</option>
-                                                    <option value="production_entry">Production</option>
+                                                    <option value="purchase_receipt">{{ __('operations.receipt') }}</option>
+                                                    <option value="production_entry">{{ __('operations.production') }}</option>
                                                 </select>
-                                                <label>Motif obligatoire</label>
+                                                <label>{{ __('operations.required_reason') }}</label>
                                                 <input name="reason" type="text" maxlength="500" required>
-                                                <button class="button button-small" type="submit">Enregistrer l’entrée</button>
+                                                <button class="button button-small" type="submit">{{ __('operations.save_entry') }}</button>
                                             </form>
                                         </details>
                                         @endif
                                         @if($canManageThreshold)
                                         <details>
-                                            <summary>Seuil de stock faible</summary>
+                                            <summary>{{ __('operations.low_stock_threshold') }}</summary>
                                             <form method="POST"
                                                   action="{{ route('backoffice.inventory.stocks.threshold.update', ['stockId' => $stock['id']]) }}"
                                                   data-inventory-stock-operation>
                                                 @csrf
                                                 <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
-                                                <label>Seuil de stock faible (pièces)</label>
-                                                <input name="threshold" type="number" min="0" step="1" inputmode="numeric" required placeholder="Seuil souhaité">
-                                                <label>Motif obligatoire</label>
+                                                <label>{{ __('operations.low_stock_threshold_pieces') }}</label>
+                                                <input name="threshold" type="number" min="0" step="1" inputmode="numeric" required placeholder="{{ __('operations.desired_threshold') }}">
+                                                <label>{{ __('operations.required_reason') }}</label>
                                                 <input name="reason" type="text" maxlength="500" required>
-                                                <button class="button button-small" type="submit">Enregistrer le seuil</button>
+                                                <button class="button button-small" type="submit">{{ __('operations.save_threshold') }}</button>
                                             </form>
                                         </details>
                                         @endif
                                         @if($canManageStock)
                                         <details>
-                                            <summary>Ajustement manuel</summary>
+                                            <summary>{{ __('operations.manual_adjustment') }}</summary>
                                             <form method="POST"
                                                   action="{{ route('backoffice.inventory.stocks.adjust', ['cooperativeId' => $stock['cooperative_id']]) }}"
                                                   data-inventory-stock-operation>
@@ -134,11 +134,11 @@
                                                 <input type="hidden" name="stockable_type" value="{{ $stock['stockable_type'] }}">
                                                 <input type="hidden" name="stockable_id" value="{{ $stock['stockable_id'] }}">
                                                 <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
-                                                <label>Quantité signée</label>
-                                                <input name="signed_quantity" type="number" step="1" inputmode="numeric" required placeholder="Ex. 1 ou -1">
-                                                <label>Motif obligatoire</label>
+                                                <label>{{ __('operations.signed_quantity') }}</label>
+                                                <input name="signed_quantity" type="number" step="1" inputmode="numeric" required placeholder="{{ __('operations.example_signed_quantity') }}">
+                                                <label>{{ __('operations.required_reason') }}</label>
                                                 <input name="reason" type="text" maxlength="500" required>
-                                                <button class="button button-small" type="submit">Appliquer l’ajustement</button>
+                                                <button class="button button-small" type="submit">{{ __('operations.apply_adjustment') }}</button>
                                             </form>
                                         </details>
                                         @endif
@@ -154,8 +154,8 @@
 
     @if($canInitializeStock)
         <section class="card" id="initialize-stock">
-            <h2>Initialiser un stock</h2>
-            <p class="muted">Créez le suivi de stock d’un produit simple ou d’une variante. Le stock est toujours initialisé en pièces ; le conditionnement commercial du produit reste une information distincte.</p>
+            <h2>{{ __('operations.initialize_stock') }}</h2>
+            <p class="muted">{{ __('operations.initialize_stock_help') }}</p>
             <form method="POST"
                   action="{{ route('backoffice.inventory.stocks.initialize', ['cooperativeId' => '__COOP__']) }}"
                   data-inventory-initialize-stock
@@ -164,9 +164,9 @@
                 @if($defaultCooperativeId !== '')
                     <input type="hidden" name="cooperative_id" value="{{ $defaultCooperativeId }}">
                     <div class="field">
-                        <label>Produit ou variante</label>
+                        <label>{{ __('operations.product_variant') }}</label>
                         <select name="stockable_id" required>
-                            <option value="">Sélectionner un produit</option>
+                            <option value="">{{ __('operations.select_product') }}</option>
                             @foreach($inventoryOptions as $option)
                                 <option value="{{ $option['id'] }}" data-stockable-type="{{ $option['type'] }}" data-unit-code="{{ $option['unit_code'] }}">{{ $option['label'] }} · {{ $option['unit_code'] }}</option>
                             @endforeach
@@ -175,45 +175,45 @@
                     </div>
                 @else
                     <div class="field">
-                        <label>Coopérative</label>
+                        <label>{{ __('operations.cooperative') }}</label>
                         <select name="cooperative_id" required data-root-inventory-cooperative>
-                            <option value="">Sélectionner une coopérative</option>
+                            <option value="">{{ __('operations.select_cooperative') }}</option>
                             @foreach($rootCooperatives as $cooperative)
                                 <option value="{{ $cooperative->getKey() }}">{{ $cooperative->name }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="field">
-                        <label>Produit ou variante</label>
+                        <label>{{ __('operations.product_variant') }}</label>
                         <select name="stockable_id" required disabled data-root-inventory-stockable>
-                            <option value="">Sélectionner d’abord une coopérative</option>
+                            <option value="">{{ __('operations.select_cooperative_first') }}</option>
                         </select>
                         <input type="hidden" name="stockable_type" value="product" data-inventory-stockable-type>
                     </div>
                 @endif
                 <div class="field">
-                    <label>Unité de stock</label>
+                    <label>{{ __('operations.stock_unit') }}</label>
                     <input type="hidden" name="unit_code" value="u">
-                    <p class="muted">Pièce (u). Le stock compte toujours le nombre d’articles, indépendamment du conditionnement commercial (ex. une bouteille de 500 ml = 1 pièce).</p>
+                    <p class="muted">{{ __('operations.stock_unit_help') }}</p>
                 </div>
                 <div class="field">
-                    <label>Quantité initiale</label>
-                    <input name="quantity" type="number" min="0" step="1" inputmode="numeric" required placeholder="Ex. 0 ou 5">
+                    <label>{{ __('operations.initial_quantity') }}</label>
+                    <input name="quantity" type="number" min="0" step="1" inputmode="numeric" required placeholder="{{ __('operations.example_initial_quantity') }}">
                 </div>
                 <div class="field">
-                    <label>Motif obligatoire</label>
+                    <label>{{ __('operations.required_reason') }}</label>
                     <input name="reason" type="text" maxlength="500" required>
                 </div>
                 <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
-                <button class="button" type="submit">Initialiser le stock</button>
+                <button class="button" type="submit">{{ __('operations.initialize_stock') }}</button>
             </form>
         </section>
     @endif
 
     @if($canCreateCount)
         <section class="card">
-            <h2>Créer une session de comptage</h2>
-            <p class="muted">Sélectionnez les produits ou variantes à compter. Les éléments sélectionnés seront temporairement verrouillés.</p>
+            <h2>{{ __('operations.create_count_session') }}</h2>
+            <p class="muted">{{ __('operations.count_session_help') }}</p>
             @foreach($stocksByCooperative as $cooperativeId => $cooperativeStocks)
                 <form method="POST"
                       action="{{ route('backoffice.inventory.count-sessions.create', ['cooperativeId' => $cooperativeId]) }}"
@@ -224,12 +224,12 @@
                     <h3>{{ $cooperativeStocks->first()['cooperative_name'] ?? 'Coopérative' }}</h3>
                     <div class="table-wrap">
                         <table>
-                            <thead><tr><th>Sélection</th><th>Type</th><th>Produit / variante</th><th>Unité</th><th>État</th></tr></thead>
+                            <thead><tr><th>Sélection</th><th>Type</th><th>{{ __('operations.product_variant') }}</th><th>{{ __('operations.unit') }}</th><th>État</th></tr></thead>
                             <tbody>
                                 @foreach($cooperativeStocks as $stock)
                                     <tr>
                                         <td><input type="checkbox" name="stock_ids[]" value="{{ $stock['id'] }}"></td>
-                                        <td>{{ $stock['stockable_type'] === 'variant' ? 'Variante' : 'Produit' }}</td>
+                                        <td>{{ $stock['stockable_type'] === 'variant' ? __('operations.variant') : __('operations.product') }}</td>
                                         <td>{{ $stock['stockable_name'] }}</td>
                                         <td>{{ $stock['unit_code'] }}</td>
                                         <td>{{ $stock['status'] }}</td>
@@ -238,7 +238,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <button class="button" type="submit">Créer et ouvrir la session</button>
+                    <button class="button" type="submit">{{ __('operations.create_open_session') }}</button>
                 </form>
             @endforeach
         </section>
@@ -258,15 +258,15 @@
                         <label>Type</label>
                         <select name="stockable_type" data-inventory-stockable-type><option value="product">Produit</option><option value="variant">Variante</option></select>
                         @if($defaultCooperativeId !== '')
-                            <label>Produit ou variante</label>
+                            <label>{{ __('operations.product_variant') }}</label>
                             <select name="stockable_id" required>
-                                <option value="">Sélectionner un produit</option>
+                                <option value="">{{ __('operations.select_product') }}</option>
                                 @foreach($inventoryOptions as $option)
                                     <option value="{{ $option['id'] }}" data-stockable-type="{{ $option['type'] }}" data-unit-code="{{ $option['unit_code'] }}">{{ $option['label'] }} · {{ $option['unit_code'] }}</option>
                                 @endforeach
                             </select>
                         @else
-                            <label>Produit ou variante</label>
+                            <label>{{ __('operations.product_variant') }}</label>
                             <select name="stockable_id" required>
                                 <option value="">Sélectionner un produit ou une variante</option>
                                 @foreach(($inventoryOptionsByCooperative[$cooperativeId] ?? []) as $option)
@@ -274,7 +274,7 @@
                                 @endforeach
                             </select>
                         @endif
-                        <label>Quantité reçue</label>
+                        <label>{{ __('operations.quantity_received') }}</label>
                         <input name="quantity" type="number" min="1" step="1" inputmode="numeric" required>
                         <label>Type de source</label>
                         <input name="source_type" type="text" maxlength="60" value="customer_return" required>
@@ -293,13 +293,13 @@
                 <div class="table-wrap">
                     <table>
                         <thead>
-                            <tr><th>Produit / variante</th><th>Reçu</th><th>Restant</th><th>Autorisé</th><th>État</th><th>Inspection</th><th>Motif</th><th>Actions</th></tr>
+                            <tr><th>{{ __('operations.product_variant') }}</th><th>Reçu</th><th>Restant</th><th>Autorisé</th><th>État</th><th>Inspection</th><th>Motif</th><th>Actions</th></tr>
                         </thead>
                         <tbody>
                             @foreach($quarantines as $quarantine)
                                 <tr>
                                     <td>
-                                        {{ $quarantine['stockable_type'] === 'variant' ? 'Variante' : 'Produit' }}
+                                        {{ $quarantine['stockable_type'] === 'variant' ? __('operations.variant') : __('operations.product') }}
                                         <div>{{ $quarantine['stockable_name'] }}</div>
                                     </td>
                                     <td>{{ mahline_quantity($quarantine['quantity_received'], $quarantine['unit_code']) }} {{ $quarantine['unit_code'] }}</td>
@@ -322,7 +322,7 @@
                                                         <option value="compliant">Conforme · réintégrer au stock normal</option>
                                                         <option value="non_compliant">Non conforme · rester en quarantaine</option>
                                                     </select>
-                                                    <label>Motif obligatoire</label>
+                                                    <label>{{ __('operations.required_reason') }}</label>
                                                     <input name="reason" type="text" maxlength="500" required>
                                                     <button class="button button-small" type="submit">Enregistrer l’inspection</button>
                                                 </form>
@@ -353,7 +353,7 @@
                                                           data-inventory-quarantine-operation>
                                                         @csrf
                                                         <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::ulid() }}">
-                                                        <label>Motif obligatoire</label>
+                                                        <label>{{ __('operations.required_reason') }}</label>
                                                         <input name="reason" type="text" maxlength="500" required>
                                                         <button class="button button-danger button-small" type="submit">Révoquer</button>
                                                     </form>
@@ -386,7 +386,7 @@
                     @else
                         <label for="security-report-cooperative">Coopérative</label>
                         <select id="security-report-cooperative" name="cooperative_id" required>
-                            <option value="">Sélectionner une coopérative</option>
+                            <option value="">{{ __('operations.select_cooperative') }}</option>
                             @foreach($rootCooperatives as $cooperative)
                                 <option value="{{ $cooperative->getKey() }}">{{ $cooperative->name }}</option>
                             @endforeach
@@ -415,7 +415,7 @@
         @else
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Coopérative</th><th>Catégorie</th><th>Urgence</th><th>Statut</th><th>Créé le</th><th>Description</th><th>Action</th></tr></thead>
+                    <thead><tr><th>{{ __('operations.cooperative') }}</th><th>Catégorie</th><th>Urgence</th><th>Statut</th><th>Créé le</th><th>Description</th><th>Action</th></tr></thead>
                     <tbody>
                         @foreach($securityReports as $report)
                             <tr>
@@ -467,7 +467,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Coopérative</th>
+                            <th>{{ __('operations.cooperative') }}</th>
                             <th>Session</th>
                             <th>Statut</th>
                             <th>Éléments comptés</th>
