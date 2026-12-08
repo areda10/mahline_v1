@@ -346,4 +346,6 @@ return [
     'inspection_pending' => 'قيد الانتظار',
     'inspection_compliant' => 'مطابقة',
     'inspection_non_compliant' => 'غير مطابقة',
+    'status_counters' => 'عدادات حسب الحالة',
+    'parent_order_status_counters' => 'عدادات الطلبات الرئيسية حسب الحالة',
 ];
