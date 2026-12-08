@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Finance;
 
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Finance\Models\CodReceipt;
 use App\Domains\Finance\Models\Invoice;
 use App\Domains\Finance\Models\InvoiceLine;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
@@ -154,6 +155,37 @@ final class FinanceDocumentAccessTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_customer_receipt_list_contains_only_their_own_receipts(): void
+    {
+        $customer = $this->userWithRole('customer');
+        $otherCustomer = $this->userWithRole('customer');
+        $ownReceipt = $this->receiptFor($customer);
+        $this->receiptFor($otherCustomer);
+
+        $this->actingAs($customer)
+            ->get(route('customer.finance.receipts.index'))
+            ->assertOk()
+            ->assertSee($ownReceipt->number)
+            ->assertDontSee('REC-OTHER');
+    }
+
+    public function test_customer_can_view_only_their_own_cod_receipt(): void
+    {
+        $customer = $this->userWithRole('customer');
+        $otherCustomer = $this->userWithRole('customer');
+        $ownReceipt = $this->receiptFor($customer);
+        $otherReceipt = $this->receiptFor($otherCustomer, 'REC-OTHER');
+
+        $this->actingAs($customer)
+            ->get(route('customer.finance.receipts.show', $ownReceipt))
+            ->assertOk()
+            ->assertSee($ownReceipt->number);
+
+        $this->actingAs($customer)
+            ->get(route('customer.finance.receipts.show', $otherReceipt))
+            ->assertNotFound();
+    }
+
     private function userWithRole(string $roleSlug, ?Cooperative $cooperative = null): User
     {
         $user = User::factory()->create([
@@ -183,6 +215,21 @@ final class FinanceDocumentAccessTest extends TestCase
         $user->roles()->syncWithoutDetaching([$role->getKey()]);
 
         return $user;
+    }
+
+    private function receiptFor(User $customer, ?string $number = null): CodReceipt
+    {
+        return CodReceipt::query()->create([
+            'order_id' => (string) Str::ulid(),
+            'cooperative_order_id' => (string) Str::ulid(),
+            'customer_id' => (string) $customer->getKey(),
+            'receipt_type' => 'partial',
+            'number' => $number ?? 'REC-'.substr((string) Str::ulid(), -8),
+            'currency' => 'MAD',
+            'amount' => '125.00',
+            'snapshot' => ['order_reference' => 'CMD-TEST'],
+            'issued_at' => now(),
+        ]);
     }
 
     private function invoiceFor(User $customer, ?Cooperative $cooperative = null): Invoice
