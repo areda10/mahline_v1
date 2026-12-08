@@ -436,3 +436,17 @@ Le service filtre désormais `OrderItemStatus::ACTIVE` avant de comparer les lig
 - Le test d'intégration existant `SalesCheckoutServiceTest::test_confirmation_creates_partial_order_for_stock_available_cooperatives_and_preserves_excluded_lines` exerce le parcours Sales réel → Orders et doit être exécuté après synchronisation.
 
 **Priorité haute :** exécuter ce test et les suites Sales/Orders ensemble avant de considérer le contrat quantité validé.
+
+## 24. Harmonisation des verrous Root — 8 décembre 2026
+
+### Défaut de concurrence confirmé
+Les workflows client et coopératif verrouillent la sous-commande avant la commande parent. L'annulation globale Root verrouillait auparavant la commande parent puis les sous-commandes : cette inversion créait un risque de deadlock lorsque deux transactions concurrentes se croisaient.
+
+### Correction publiée
+- `RootOrderStatusOverrideService::updateOrder` verrouille maintenant toutes les sous-commandes de la commande dans un ordre stable (`id` croissant), puis verrouille la commande parent.
+- L'ordre d'acquisition devient cohérent avec les workflows client et coopératif : sous-commande(s) → commande parent.
+- Commit : `6816eb67cbce5cbd6a582d079c83b1bab914d528`.
+- Le test existant `RootOrderStatusOverrideServiceTest::test_root_cancellation_updates_active_lines_totals_and_finance_lifecycle` couvre l'annulation Root, les lignes, les totaux, l'événement Finance et la notification. Il doit être exécuté après synchronisation.
+
+**Limite de validation :** la correction élimine l'inversion identifiée par lecture des chemins transactionnels ; un test multi-connexion MySQL sous concurrence reste nécessaire pour démontrer le comportement réel en charge. Les retries transactionnels ne remplacent pas ce test.
+
