@@ -108,4 +108,9 @@ return [
     'status_inactive' => 'غير نشط',
     'status_suspended' => 'موقوف',
     'status_archived' => 'مؤرشف',
+    'scope_indicators' => 'مؤشرات نطاقك',
+    'view' => 'عرض',
+    'view_catalogues' => 'عرض الكتالوجات',
+    'view_products' => 'عرض المنتجات',
+    'view_categories' => 'عرض الفئات',
 ]; 
