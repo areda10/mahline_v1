@@ -84,26 +84,26 @@ final class CooperativeOrderEscalationService
                     ));
 
                     if ($suborder->response_overdue_at === null) {
-                    $suborder->response_overdue_at = now();
-                }
-                $suborder->super_admin_notified_at = now();
-                $suborder->forceFill(['updated_by' => null])->save();
+                        $suborder->response_overdue_at = now();
+                    }
+                    $suborder->super_admin_notified_at = now();
+                    $suborder->forceFill(['updated_by' => null])->save();
 
-                OrderStatusHistory::query()->create([
-                    'subject_type' => 'cooperative_order',
-                    'subject_id' => (string) $suborder->getKey(),
-                    'from_status' => CooperativeOrderStatus::AWAITING_COOPERATIVE->value,
-                    'to_status' => CooperativeOrderStatus::AWAITING_COOPERATIVE->value,
-                    'actor_id' => null,
-                    'actor_role' => 'system',
-                    'reason' => 'Délai de réponse de la coopérative dépassé : notification du super_admin affecté.',
-                    'metadata' => [
-                        'action' => 'super_admin_escalation',
-                        'recipient_count' => $recipients->count(),
-                        'deadline_at' => $suborder->response_deadline_at?->toIso8601String(),
-                    ],
-                    'occurred_at' => now(),
-                ]);
+                    OrderStatusHistory::query()->create([
+                        'subject_type' => 'cooperative_order',
+                        'subject_id' => (string) $suborder->getKey(),
+                        'from_status' => CooperativeOrderStatus::AWAITING_COOPERATIVE->value,
+                        'to_status' => CooperativeOrderStatus::AWAITING_COOPERATIVE->value,
+                        'actor_id' => null,
+                        'actor_role' => 'system',
+                        'reason' => 'Délai de réponse de la coopérative dépassé : notification du super_admin affecté.',
+                        'metadata' => [
+                            'action' => 'super_admin_escalation',
+                            'recipient_count' => $recipients->count(),
+                            'deadline_at' => $suborder->response_deadline_at?->toIso8601String(),
+                        ],
+                        'occurred_at' => now(),
+                    ]);
 
                     $changed = true;
                 }
@@ -130,23 +130,23 @@ final class CooperativeOrderEscalationService
                     ));
 
                     $suborder->root_escalated_at = now();
-                $suborder->forceFill(['updated_by' => null])->save();
+                    $suborder->forceFill(['updated_by' => null])->save();
 
-                OrderStatusHistory::query()->create([
-                    'subject_type' => 'cooperative_order',
-                    'subject_id' => (string) $suborder->getKey(),
-                    'from_status' => CooperativeOrderStatus::AWAITING_COOPERATIVE->value,
-                    'to_status' => CooperativeOrderStatus::AWAITING_COOPERATIVE->value,
-                    'actor_id' => null,
-                    'actor_role' => 'system',
-                    'reason' => 'Absence de décision à H+24 : escalade vers le super_admin_root.',
-                    'metadata' => [
-                        'action' => 'root_escalation',
-                        'recipient_count' => $recipients->count(),
-                        'original_deadline_at' => $suborder->created_at->copy()->addHours(24)->toIso8601String(),
-                    ],
-                    'occurred_at' => now(),
-                ]);
+                    OrderStatusHistory::query()->create([
+                        'subject_type' => 'cooperative_order',
+                        'subject_id' => (string) $suborder->getKey(),
+                        'from_status' => CooperativeOrderStatus::AWAITING_COOPERATIVE->value,
+                        'to_status' => CooperativeOrderStatus::AWAITING_COOPERATIVE->value,
+                        'actor_id' => null,
+                        'actor_role' => 'system',
+                        'reason' => 'Absence de décision à H+24 : escalade vers le super_admin_root.',
+                        'metadata' => [
+                            'action' => 'root_escalation',
+                            'recipient_count' => $recipients->count(),
+                            'original_deadline_at' => $suborder->created_at->copy()->addHours(24)->toIso8601String(),
+                        ],
+                        'occurred_at' => now(),
+                    ]);
 
                     $changed = true;
                 }
