@@ -348,4 +348,5 @@ return [
     'inspection_non_compliant' => 'غير مطابقة',
     'status_counters' => 'عدادات حسب الحالة',
     'parent_order_status_counters' => 'عدادات الطلبات الرئيسية حسب الحالة',
-];
+    'deadline_until' => 'الموعد النهائي حتى',
+]; 
