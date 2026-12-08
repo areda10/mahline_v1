@@ -90,6 +90,33 @@ final class CooperativeOrderControllerTest extends TestCase
             ->assertDontSee("{{ __('operations.undefined') }}");
     }
 
+    public function test_cooperative_order_filters_use_the_account_locale(): void
+    {
+        $customer = $this->userWithRole('customer');
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperative->forceFill([
+            'translations' => ['en' => ['name' => 'Cooperative English']],
+        ])->save();
+        $admin = $this->userWithRole('cooperative_admin', ['cooperative_id' => $cooperative->getKey()]);
+        $admin->forceFill(['locale' => 'en'])->save();
+        $this->makeOrder($customer, $cooperative, 'INBOX-LOCALE-001');
+
+        app()->setLocale('en');
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.orders.cooperative.index'))
+            ->assertOk()
+            ->assertSee('Order')
+            ->assertSee('Customer')
+            ->assertSee('Cooperative')
+            ->assertSee('Status')
+            ->assertSee('Deadline from')
+            ->assertSee('Deadline until')
+            ->assertSee('Response deadline')
+            ->assertSee('Cooperative English')
+            ->assertDontSee('Commande');
+    }
+
     public function test_cooperative_admin_can_confirm_and_refuse_own_suborders_with_a_required_reason(): void
     {
         Notification::fake();
