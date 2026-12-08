@@ -316,6 +316,8 @@ final class BackOfficeDashboardControllerTest extends TestCase
     {
         $root = $this->userWithRole('super_admin_root');
         $root->forceFill(['locale' => 'en'])->save();
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->userWithRole('cooperative_admin', ['cooperative_id' => $cooperative->getKey()]);
 
         $this->actingAs($root)
             ->get(route('root.backoffice.dashboard'))
@@ -330,6 +332,9 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('Active cooperatives')
             ->assertSee('Quick access')
             ->assertSee('Recent activity')
+            ->assertSee('Cooperative administrator')
+            ->assertSee('Active')
+            ->assertDontSee('Administrateur coopératif')
             ->assertDontSee('Gestion de la plateforme')
             ->assertDontSee('PILOTAGE GLOBAL');
     }
