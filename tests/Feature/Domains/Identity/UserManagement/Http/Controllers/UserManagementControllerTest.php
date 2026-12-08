@@ -192,7 +192,8 @@ final class UserManagementControllerTest extends TestCase
             ->get(route('backoffice.users.index'))
             ->assertOk()
             ->assertSee('member-in-scope@example.test')
-            ->assertDontSee('member-outside-scope@example.test');
+            ->assertDontSee('member-outside-scope@example.test')
+            ->assertSee('Voir les utilisateurs de ma coopérative');
 
         $this->actingAs($actor)
             ->get(route('backoffice.users.show', $target))
