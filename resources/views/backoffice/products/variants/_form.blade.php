@@ -25,7 +25,7 @@
     @error('reference_value') <div class="error">{{ $message }}</div> @enderror
 </div>
 <div class="field">
-    <small class="muted">Vous pouvez modifier l’unité même si un stock existe. Le nombre de pièces, les réservations et les mouvements de stock ne seront pas convertis. Les anciennes commandes conservent leur unité d’origine.</small>
+    <small class="muted">Vous pouvez modifier l’unité même si un stock existe. Le nombre de pièces, les réservations et les mouvements de stock ne seront pas convertis. Les anciennes commandes conservent leur unité d’origine. La valeur de référence reste modifiable tant que le stock n’est pas initialisé ; elle est ensuite verrouillée.</small>
 </div>
 <div class="field">
     <label for="sku">SKU (facultatif)</label>
