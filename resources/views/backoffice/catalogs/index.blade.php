@@ -1,17 +1,17 @@
 @extends('layouts.admin')
 
-@section('title', 'Catalogues')
+@section('title', __('catalogue.catalog_list'))
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1>Catalogues</h1>
-        <p class="muted">Les catalogues de {{ $cooperative->name }}.</p>
+        <h1>{{ __('catalogue.catalog_list') }}</h1>
+        <p class="muted">{{ __('catalogue.catalog_for', ['name' => $cooperative->name]) }}</p>
     </div>
 
     @can('create', [\App\Domains\Catalog\Models\Catalog::class, (string) $cooperative->getKey()])
         <a class="button" href="{{ route('backoffice.catalogs.create', ['cooperative' => $cooperative->getKey()]) }}">
-            Créer un catalogue
+            {{ __('catalogue.catalog_create') }}
         </a>
     @endcan
 </div>
@@ -19,18 +19,18 @@
 <div class="card">
     @if($catalogs->isEmpty())
         <div class="empty">
-            Aucun catalogue pour le moment.
+            {{ __('catalogue.catalog_none') }}
         </div>
     @else
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>Nom</th>
-                        <th>Slug</th>
-                        <th>Produits</th>
-                        <th>État</th>
-                        <th>Actions</th>
+                        <th>{{ __('catalogue.catalog_name') }}</th>
+                        <th>{{ __('catalogue.catalog_slug') }}</th>
+                        <th>{{ __('catalogue.catalog_products') }}</th>
+                        <th>{{ __('catalogue.catalog_state') }}</th>
+                        <th>{{ __('catalogue.catalog_actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -46,7 +46,7 @@
                             <td>{{ $catalog->products()->count() }}</td>
                             <td>
                                 <span class="badge {{ $catalog->is_active ? '' : 'badge-inactive' }}">
-                                    {{ $catalog->is_active ? 'Actif' : 'Inactif' }}
+                                    {{ $catalog->is_active ? __('catalogue.catalog_active') : __('catalogue.catalog_inactive') }}
                                 </span>
                             </td>
                             <td>
@@ -54,14 +54,14 @@
                                     @can('view', $catalog)
                                         <a class="button button-secondary button-small"
                                            href="{{ route('backoffice.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">
-                                            Voir
+                                            {{ __('catalogue.catalog_view') }}
                                         </a>
                                     @endcan
 
                                     @can('update', $catalog)
                                         <a class="button button-secondary button-small"
                                            href="{{ route('backoffice.catalogs.edit', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">
-                                            Modifier
+                                            {{ __('catalogue.catalog_edit') }}
                                         </a>
                                     @endcan
 
@@ -69,11 +69,11 @@
                                         <form class="inline-form"
                                               method="POST"
                                               action="{{ route('backoffice.catalogs.destroy', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}"
-                                              onsubmit="return confirm('Supprimer ce catalogue ? Les produits seront conservés.');">
+                                              onsubmit="return confirm(__('catalogue.catalog_delete_confirm'));">
                                             @csrf
                                             @method('DELETE')
                                             <button class="button button-danger button-small" type="submit">
-                                                Supprimer
+                                                {{ __('catalogue.catalog_delete') }}
                                             </button>
                                         </form>
                                     @endcan
