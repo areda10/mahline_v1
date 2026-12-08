@@ -225,6 +225,26 @@ final class FinanceIssuanceTest extends TestCase
         $this->assertStringContainsString('Référence : 500 ml', $html);
     }
 
+    public function test_invoice_pdf_html_uses_requested_locale_and_arabic_direction(): void
+    {
+        $invoice = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
+        app()->setLocale('fr');
+
+        $english = app(InvoicePdfService::class)->renderHtml($invoice, 'en');
+
+        $this->assertStringContainsString('<html lang="en" dir="ltr">', $english);
+        $this->assertStringContainsString('INVOICE '.$invoice->number, $english);
+        $this->assertStringContainsString('Customer', $english);
+        $this->assertStringContainsString('Items total', $english);
+
+        $arabic = app(InvoicePdfService::class)->renderHtml($invoice, 'ar');
+
+        $this->assertStringContainsString('<html lang="ar" dir="rtl">', $arabic);
+        $this->assertStringContainsString('فاتورة '.$invoice->number, $arabic);
+        $this->assertStringContainsString('العميل', $arabic);
+        $this->assertSame('fr', app()->getLocale());
+    }
+
     public function test_issued_invoice_can_be_rendered_as_a_pdf_document(): void
     {
         $invoice = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
