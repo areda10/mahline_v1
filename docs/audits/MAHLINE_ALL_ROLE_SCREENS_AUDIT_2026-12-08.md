@@ -333,3 +333,15 @@ Correction PDF localisée :
 - `e3f15905af89eaff0befa82d468287e7b750971f` — génération PDF effective dans les trois locales.
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Finance/FinanceIssuanceTest.php` et `php artisan test tests/Feature/Domains/Finance/FinanceDocumentAccessTest.php`.
+
+### 4.26 Dashboard cooperative_admin — message de périmètre utilisateurs clarifié
+
+La matrice de permissions `config/authorization.php` attribue déjà `users.view` et `users.update` à `cooperative_admin`, sans `users.create` ni `users.invite`. Le lien du répertoire utilisateur est affiché lorsque la permission est présente ; le contrôleur conserve le filtrage à la coopérative propre et au rôle `user`.
+
+Le tableau de bord affichait toutefois « La gestion des comptes utilisateurs n’est pas disponible dans cet espace », ce qui contredisait l'accès de consultation nouvellement autorisé. Le texte indique maintenant que la consultation des utilisateurs de la coopérative est possible, tandis que création et invitations restent réservées aux administrateurs habilités.
+
+Un test vérifie explicitement la matrice : `users.view` et `users.update` autorisés, `users.create` et `users.invite` absents.
+
+Commits :
+- `f28312b3cd0846b12c099b01d2be66f109048dfd` — texte du dashboard.
+- `e51fc5ee67f96e2bacfcbaee50d4315e43523161` — test de la matrice.
