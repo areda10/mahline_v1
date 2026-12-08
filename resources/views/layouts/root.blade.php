@@ -19,7 +19,7 @@
         .root-nav-link.is-active{background:var(--root-green);color:#fff;font-weight:650;box-shadow:0 3px 8px rgba(0,0,0,.13)}
         .root-nav-icon{width:19px;flex:none;text-align:center;color:#b9c5cf;font-size:16px}.root-nav-link.is-active .root-nav-icon{color:#fff}
         .root-nav-chevron{margin-inline-start:auto;color:#9ba8b4;font-size:12px;transition:transform .15s}.root-nav-group[open] .root-nav-chevron{transform:rotate(90deg)}
-        .root-nav-group{margin:2px 0}.root-nav-submenu{display:grid;gap:2px;padding:4px 0 7px 25px}.root-nav-submenu .root-nav-link{min-height:36px;padding:7px 10px;font-size:12px}.root-nav-submenu .root-nav-icon{font-size:13px;width:16px}
+        .root-nav-group{margin:2px 0}.root-nav-submenu{display:grid;gap:2px;padding:4px 0 7px 25px}.root-nav-submenu .root-nav-link{min-height:36px;padding:7px 10px;font-size:12px}.root-nav-submenu .root-nav-icon{font-size:13px;width:16px}.root-nav-link-copy{display:grid;gap:2px;min-width:0}.root-nav-link-copy>span{line-height:1.3}.root-nav-link-copy small{color:#aebbc5;font-size:10px;line-height:1.3;white-space:normal}.root-nav-link.is-active .root-nav-link-copy small{color:#e4eee8}
         .root-sidebar-footer{flex:none;padding:12px 16px;border-top:1px solid rgba(255,255,255,.1);color:#aeb9c3;font-size:11px}
         .root-main{min-height:100vh;margin-left:252px;display:flex;flex-direction:column;min-width:0}.root-topbar{height:66px;position:sticky;top:0;z-index:80;display:flex;align-items:center;gap:15px;padding:0 24px;background:#fff;border-bottom:1px solid var(--root-border);box-shadow:0 1px 4px rgba(0,0,0,.025)}
         .root-toggle{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:7px;background:transparent;color:#697681;font-size:21px;cursor:pointer}.root-toggle:hover{background:#f0f3f5}
@@ -67,7 +67,7 @@
                 <summary class="root-nav-summary"><span class="root-nav-icon">♙</span><span>Identités et utilisateurs</span><span class="root-nav-chevron">›</span></summary>
                 <div class="root-nav-submenu">
                     <a class="root-nav-link {{ request()->routeIs('root.backoffice.users.*') && !request()->routeIs('root.backoffice.users.cooperatives.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.users.index') }}"><span class="root-nav-icon">♧</span>Comptes utilisateurs</a>
-                    <a class="root-nav-link" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}"><span class="root-nav-icon">♙</span>Affectations des super administrateurs</a>
+                    <a class="root-nav-link" href="{{ route('root.backoffice.users.index', ['role' => 'super_admin']) }}"><span class="root-nav-icon">♙</span><span class="root-nav-link-copy"><span>Affectations des super administrateurs</span><small>Gérer les super administrateurs et leurs affectations</small></span></a>
                     <a class="root-nav-link" href="{{ route('root.backoffice.users.index', ['status' => 'pending']) }}"><span class="root-nav-icon">◷</span>Comptes en attente</a>
                 </div>
             </details>
