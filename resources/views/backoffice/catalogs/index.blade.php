@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h1>{{ __('catalogue.catalog_list') }}</h1>
-        <p class="muted">{{ __('catalogue.catalog_for', ['name' => $cooperative->name]) }}</p>
+        <p class="muted">{{ __('catalogue.catalog_for', ['name' => $cooperative->localized_name]) }}</p>
     </div>
 
     @can('create', [\App\Domains\Catalog\Models\Catalog::class, (string) $cooperative->getKey()])
