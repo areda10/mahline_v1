@@ -183,4 +183,5 @@ return [
     'js_select_count_items' => 'Sélectionnez au moins un élément à compter.',
     'js_count_session_failed' => 'La création de la session a échoué.',
 
+    'revoke_authorization' => 'Révoquer l’autorisation',
 ];
