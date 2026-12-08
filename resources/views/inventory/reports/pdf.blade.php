@@ -63,7 +63,7 @@ h1 { font-size: 18px; margin-bottom: 4px; }
             <tbody>
                 @forelse($movements as $movement)
                     <tr>
-                        <td>{{ $movement->occurred_at?->format('d/m/Y H:i') }}</td>
+                        <td>{{ $movement->occurred_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</td>
                         <td>{{ $movement->movement_type }}</td>
                         <td>{{ mahline_quantity($movement->quantity_delta, $movement->unit_code) }} {{ $movement->unit_code }}</td>
                         <td>{{ $movement->reason }}</td>
@@ -78,10 +78,10 @@ h1 { font-size: 18px; margin-bottom: 4px; }
 
         <h2>{{ __('operations.stock_report_alerts') }}</h2>
         <table>
-            <thead><tr><th>{{ __('operations.stock_report_type') }}</th><th>{{ __('operations.stock_report_triggered') }}</th><th>{{ __('operations.stock_report_availability_trigger') }}</th><th>Seuil</th><th>{{ __('operations.stock_report_cleared') }}</th></tr></thead>
+            <thead><tr><th>{{ __('operations.stock_report_type') }}</th><th>{{ __('operations.stock_report_triggered') }}</th><th>{{ __('operations.stock_report_availability_trigger') }}</th><th>{{ __('operations.stock_report_threshold_short') }}</th><th>{{ __('operations.stock_report_cleared') }}</th></tr></thead>
             <tbody>
                 @forelse($alerts as $alert)
-                    <tr><td>{{ $alert->alert_type }}</td><td>{{ $alert->triggered_at?->format('d/m/Y H:i') }}</td><td>{{ mahline_quantity($alert->available_quantity_at_trigger, $alert->stock?->unit_code) }}</td><td>{{ $alert->threshold_at_trigger !== null ? mahline_quantity($alert->threshold_at_trigger, $alert->stock?->unit_code) : '—' }}</td><td>{{ $alert->cleared_at?->format('d/m/Y H:i') ?? __('operations.stock_report_active') }}</td></tr>
+                    <tr><td>{{ $alert->alert_type }}</td><td>{{ $alert->triggered_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</td><td>{{ mahline_quantity($alert->available_quantity_at_trigger, $alert->stock?->unit_code) }}</td><td>{{ $alert->threshold_at_trigger !== null ? mahline_quantity($alert->threshold_at_trigger, $alert->stock?->unit_code) : '—' }}</td><td>{{ $alert->cleared_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? __('operations.stock_report_active') }}</td></tr>
                 @empty
                     <tr><td colspan="5">{{ __('operations.stock_report_no_alert') }}</td></tr>
                 @endforelse
@@ -90,11 +90,11 @@ h1 { font-size: 18px; margin-bottom: 4px; }
 
         <h2>{{ __('operations.stock_report_physical_inventories') }}</h2>
         <table>
-            <thead><tr><th>Session</th><th>{{ __('operations.stock_report_start') }}</th><th>{{ __('operations.stock_report_status') }}</th><th>Stock</th><th>{{ __('operations.stock_report_expected') }}</th><th>{{ __('operations.stock_report_counted') }}</th><th>{{ __('operations.stock_report_difference') }}</th><th>{{ __('operations.stock_report_reason') }}</th></tr></thead>
+            <thead><tr><th>{{ __('operations.stock_report_session') }}</th><th>{{ __('operations.stock_report_start') }}</th><th>{{ __('operations.stock_report_status') }}</th><th>{{ __('operations.stock_report_stock_column') }}</th><th>{{ __('operations.stock_report_expected') }}</th><th>{{ __('operations.stock_report_counted') }}</th><th>{{ __('operations.stock_report_difference') }}</th><th>{{ __('operations.stock_report_reason') }}</th></tr></thead>
             <tbody>
                 @forelse($countSessions as $session)
                     @foreach($session->items as $item)
-                        <tr><td>Session</td><td>{{ $session->started_at?->format('d/m/Y H:i') }}</td><td>{{ $session->status }}</td><td>{{ $item->stockable_name ?? __('operations.no_products') }}</td><td>{{ mahline_quantity($item->expected_quantity, $item->stock?->unit_code) }}</td><td>{{ $item->counted_quantity !== null ? mahline_quantity($item->counted_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_quantity !== null ? mahline_quantity($item->difference_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_reason }}</td></tr>
+                        <tr><td>{{ __('operations.stock_report_session') }}</td><td>{{ $session->started_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</td><td>{{ match($session->status) { 'in_progress' => __('operations.count_status_in_progress'), 'partially_validated' => __('operations.count_status_partially_validated'), 'completed' => __('operations.count_status_completed'), 'cancelled' => __('operations.count_status_cancelled'), default => $session->status } }}</td><td>{{ $item->stockable_name ?? __('operations.no_products') }}</td><td>{{ mahline_quantity($item->expected_quantity, $item->stock?->unit_code) }}</td><td>{{ $item->counted_quantity !== null ? mahline_quantity($item->counted_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_quantity !== null ? mahline_quantity($item->difference_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_reason }}</td></tr>
                     @endforeach
                 @empty
                     <tr><td colspan="8">{{ __('operations.stock_report_no_session') }}</td></tr>
@@ -104,10 +104,10 @@ h1 { font-size: 18px; margin-bottom: 4px; }
 
         <h2>{{ __('operations.stock_report_quarantines') }}</h2>
         <table>
-            <thead><tr><th>{{ __('operations.stock_report_received') }}</th><th>Stock</th><th>{{ __('operations.stock_report_quantity_received') }}</th><th>{{ __('operations.stock_report_remaining') }}</th><th>{{ __('operations.stock_report_authorized') }}</th><th>{{ __('operations.stock_report_status') }}</th><th>{{ __('operations.stock_report_inspection') }}</th><th>{{ __('operations.stock_report_reason') }}</th></tr></thead>
+            <thead><tr><th>{{ __('operations.stock_report_received') }}</th><th>{{ __('operations.stock_report_stock_column') }}</th><th>{{ __('operations.stock_report_quantity_received') }}</th><th>{{ __('operations.stock_report_remaining') }}</th><th>{{ __('operations.stock_report_authorized') }}</th><th>{{ __('operations.stock_report_status') }}</th><th>{{ __('operations.stock_report_inspection') }}</th><th>{{ __('operations.stock_report_reason') }}</th></tr></thead>
             <tbody>
                 @forelse($quarantines as $quarantine)
-                    <tr><td>{{ $quarantine->received_at?->format('d/m/Y H:i') }}</td><td>{{ $quarantine->stockable_name ?? __('operations.no_products') }}</td><td>{{ mahline_quantity($quarantine->quantity_received, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_remaining, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_authorized, $quarantine->stock?->unit_code) }}</td><td>{{ $quarantine->status }}</td><td>{{ $quarantine->inspection_result }}</td><td>{{ $quarantine->inspection_reason ?? $quarantine->reason }}</td></tr>
+                    <tr><td>{{ $quarantine->received_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</td><td>{{ $quarantine->stockable_name ?? __('operations.no_products') }}</td><td>{{ mahline_quantity($quarantine->quantity_received, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_remaining, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_authorized, $quarantine->stock?->unit_code) }}</td><td>{{ $quarantine->status }}</td><td>{{ $quarantine->inspection_result }}</td><td>{{ $quarantine->inspection_reason ?? $quarantine->reason }}</td></tr>
                 @empty
                     <tr><td colspan="8">{{ __('operations.stock_report_no_quarantine') }}</td></tr>
                 @endforelse
