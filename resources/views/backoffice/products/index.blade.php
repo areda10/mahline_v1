@@ -14,7 +14,7 @@
     @can('create', [\App\Domains\Products\Models\Product::class, (string) $cooperative->getKey()])
         <a class="button"
            href="{{ route('backoffice.products.create', ['cooperative' => $cooperative->getKey()]) }}">
-            Créer un produit
+            {{ __('operations.create_product') }}
         </a>
     @endcan
 </div>
