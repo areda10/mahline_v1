@@ -59,7 +59,7 @@ final class CooperativeController
         $cooperativeData = array_diff_key($data, $addressData);
         $cooperative = $this->cooperativeService->create((string) $request->user()->getKey(), $cooperativeData, $addressData);
 
-        return redirect()->route('root.backoffice.cooperatives.show', $cooperative)->with('success', 'La coopérative a été créée.');
+        return redirect()->route('root.backoffice.cooperatives.show', $cooperative)->with('success', __('catalogue.coop_created'));
     }
 
     public function show(Request $request, string $cooperative): View
@@ -127,7 +127,7 @@ final class CooperativeController
             return back()->withInput()->with('error', $exception->getMessage());
         }
 
-        return redirect()->route('root.backoffice.cooperatives.show', $model)->with('success', 'La coopérative a été mise à jour.');
+        return redirect()->route('root.backoffice.cooperatives.show', $model)->with('success', __('catalogue.coop_updated'));
     }
 
     public function activate(Request $request, string $cooperative): RedirectResponse
@@ -164,7 +164,7 @@ final class CooperativeController
         $model = Cooperative::query()->withTrashed()->findOrFail($cooperative);
         $this->cooperativeService->delete((string) $request->user()->getKey(), $model);
 
-        return redirect()->route('root.backoffice.cooperatives.index')->with('success', 'La coopérative a été supprimée.');
+        return redirect()->route('root.backoffice.cooperatives.index')->with('success', __('catalogue.coop_deleted'));
     }
 
     public function restoreDeleted(Request $request, string $cooperative): RedirectResponse
@@ -175,7 +175,7 @@ final class CooperativeController
 
         return redirect()
             ->route('root.backoffice.cooperatives.index')
-            ->with('success', 'La coopérative et son adresse ont été restaurées.');
+            ->with('success', __('catalogue.coop_restored'));
     }
 
     private function changeStatus(Request $request, string $id, string $action): RedirectResponse
@@ -183,7 +183,7 @@ final class CooperativeController
         $model = $this->resolveCooperative($id);
         $this->cooperativeService->{$action}((string) $request->user()->getKey(), $model);
 
-        return redirect()->route('root.backoffice.cooperatives.show', $model)->with('success', 'Le statut de la coopérative a été mis à jour.');
+        return redirect()->route('root.backoffice.cooperatives.show', $model)->with('success', __('catalogue.coop_status_updated'));
     }
 
     private function addressRules(string $presence = ''): array
