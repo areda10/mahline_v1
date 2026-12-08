@@ -400,4 +400,6 @@ return [
     'security_report_event_safety_hold_raised' => 'Blocage de sécurité déclenché',
     'security_report_event_closed' => 'Signalement clôturé',
     'security_report_event_reopened' => 'Signalement rouvert',
+    'security_report_cancel' => 'Annuler',
+    'security_report_event_escalated' => 'Signalement transmis en escalade',
 ];
