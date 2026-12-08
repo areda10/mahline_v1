@@ -22,7 +22,7 @@
 @else
 <div class="field">
     <label>{{ __('catalogue.prod_type') }}</label>
-    <p class="muted">{{ ($product->product_type ?? 'simple') === 'variant' ? '{{ __('catalogue.prod_variant') }}' : '{{ __('catalogue.prod_simple') }}' }} — {{ __('catalogue.prod_type_locked') }}</p>
+    <p class="muted">{{ ($product->product_type ?? 'simple') === 'variant' ? __('catalogue.prod_variant') : __('catalogue.prod_simple') }} — {{ __('catalogue.prod_type_locked') }}</p>
 </div>
 @endif
 
@@ -87,7 +87,7 @@
     <div id="variant-rows">
         @foreach($variantRows as $index => $variant)
             <fieldset class="card variant-row" style="margin-bottom:12px">
-                <legend>{{ __('catalogue.prod_variant') }} <span class="variant-number">{{ $index + 1 }}</span></legend>
+                <legend>{{ __('catalogue.prod_variant_column') }} <span class="variant-number">{{ $index + 1 }}</span></legend>
                 <div class="field">
                     <label>{{ __('catalogue.prod_variant_label') }} *</label>
                     <input name="variants[{{ $index }}][name]" value="{{ $variant['name'] ?? '' }}" maxlength="180">
