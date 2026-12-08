@@ -731,10 +731,10 @@ Les traitements mobiles ne sont pas uniformes :
 Écarts PDF confirmés :
 - inventory/reports/pdf.blade.php : libellés techniques encore présents (types, statuts, sessions, seuils) et plusieurs dates ne sont pas formatées avec la locale du document ; les trois fallbacks Blade littéraux sont corrigés, mais la localisation métier du PDF reste à faire.
 - delivery/missions/pdf.blade.php : libellés fixes en français (mission, livraison effectuée, référence, contenance/valeur) et formatage date à harmoniser avec la locale.
-- backoffice/catalogs/pdf.blade.php : date de génération et textes d'en-tête encore en français fixe.
+- backoffice/catalogs/pdf.blade.php : correction effectuée depuis cette première observation ; date, libellés FR/EN/AR et direction RTL sont maintenant gérés, avec en-têtes privés/no-store sur les deux endpoints Root et back-office.
 - finance/invoices/pdf.blade.php : base de localisation FR/EN/AR et direction RTL déjà présente ; contrôle visuel des tableaux longs, totaux, logo et pagination encore nécessaire.
 
-Statut : audit statique transversal avancé, mais pas terminé ni certifié responsive. Il reste à parcourir les formulaires et listes non couverts, localiser les vues Root/Catalogs/Categories/Cooperatives et les PDF cités, ajouter les tests de rendu/validation/états vides, puis faire une recette navigateur réelle à 320, 360, 375, 390, 430, 768, 1024 et 1440 px pour chaque rôle et chaque langue.
+Statut : audit statique transversal avancé, mais pas terminé ni certifié responsive. Il reste à parcourir les formulaires et listes non couverts, achever la localisation des vues Root/Categories/Cooperatives et des PDF inventaire/livraison, ajouter les tests de rendu/validation/états vides, puis faire une recette navigateur réelle à 320, 360, 375, 390, 430, 768, 1024 et 1440 px pour chaque rôle et chaque langue.
 
 ### 4.37 Root — reçus COD localisés et adaptés au mobile
 
