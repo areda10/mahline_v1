@@ -216,6 +216,24 @@ final class ProductControllerTest extends TestCase
             ->assertSessionHasErrors(['variants']);
     }
 
+    public function test_root_product_edit_form_renders_the_translated_variant_type_label(): void
+    {
+        $root = $this->actor(['cooperatives.view', 'products.update']);
+        $cooperative = Cooperative::factory()->active()->create();
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'product_type' => 'variant',
+        ]);
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.cooperatives.products.edit', [
+                'cooperative' => $cooperative->getKey(),
+                'product' => $product->getKey(),
+            ]))
+            ->assertOk()
+            ->assertSee('Produit avec variantes — Le type ne peut pas être modifié.')
+            ->assertDontSee("{{ __('catalogue.prod_variant') }}");
+    }
+
     public function test_root_product_creation_rejects_fractional_reference_values_for_gram_unit(): void
     {
         $root = $this->actor(['cooperatives.view', 'products.create']);
