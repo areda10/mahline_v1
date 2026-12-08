@@ -262,6 +262,18 @@ final class OrderCreationServiceTest extends TestCase
 
         foreach (['1.0', '1.000', '1.250', 1.0, 1.25] as $index => $quantity) {
             try {
+                app(OrderCreationService::class)->previewFromCheckout([
+                    'items' => [[
+                        'product_id' => (string) $product->getKey(),
+                        'quantity' => $quantity,
+                    ]],
+                ]);
+                $this->fail('Decimal quantity inputs must be rejected by the stock preview too.');
+            } catch (ValidationException) {
+                $this->assertDatabaseCount('orders', 0);
+            }
+
+            try {
                 app(OrderCreationService::class)->createFromCheckout($customer, $this->withDeliveryQuotes([
                     'idempotency_key' => 'test-order-decimal-quantity-'.$index,
                     'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
