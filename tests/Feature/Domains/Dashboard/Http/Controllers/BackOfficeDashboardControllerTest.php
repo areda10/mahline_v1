@@ -266,6 +266,23 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertRedirect(route('authentication.login'));
     }
 
+    public function test_root_navigation_uses_the_root_account_locale(): void
+    {
+        $root = $this->userWithRole('super_admin_root');
+        $root->forceFill(['locale' => 'en'])->save();
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.dashboard'))
+            ->assertOk()
+            ->assertSee('Control center')
+            ->assertSee('Platform management')
+            ->assertSee('Cooperative directory')
+            ->assertSee('User accounts')
+            ->assertSee('Access security')
+            ->assertSee('Notifications center')
+            ->assertDontSee('Gestion de la plateforme');
+    }
+
     public function test_root_dashboard_returns_global_statistics(): void
     {
         $root = $this->userWithRole('super_admin_root');
