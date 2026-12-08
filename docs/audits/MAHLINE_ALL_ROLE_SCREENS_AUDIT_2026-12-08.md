@@ -623,3 +623,7 @@ Commits livraison : 7bffa11775f9066bcc8de9d234643a3c3b35ea03 (FR), a7bbe83d8d883
 Commits inventaire : 3323fba4e5a4a12e418210f654c752b5ce1a50f0 (FR), 424c779369ed55d23605c597a11396ae7e742471 (EN), cf8bdea00f919478d96c48fcdc4d6609751a7f29 (AR), dec2e7f449fa63883adf93401ac905330650ff3a (service), dc3b03caa88afadb6ae70e506d09b83d58676b31 (fallbacks), a478720f16f898116609eb571856aa1de46e1630 (vue).
 
 Restant : certains codes de mouvement, d'alerte et de quarantaine proviennent encore de valeurs métier non traduites ; contrôle visuel des PDF A4 paysage, longues tables, coupures, pied de page, signature et rendu RTL à effectuer. Les PDF catalogue et facture gardent leur base de traduction, mais nécessitent encore une recette visuelle multi-page.
+
+Complément PDF inventaire : les types de mouvements sont désormais traduits à partir de la liste de valeurs de InventoryMovementType dans les dictionnaires FR/EN/AR ; le rapport n'affiche plus directement les identifiants techniques des mouvements.
+
+Commits : cdc2c47bb1d6028237ab6c76b0b5beccaac8c86f (FR), 6a1146d94e7f4b54ff34d71fe7d82cad49228741 (EN), 087da8cdf0349d95b6728e05bd52dea9ed7f017f (AR), a169ccf2192d5fcded97000db64cb346c2aca9d6 (vue).
