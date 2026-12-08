@@ -90,7 +90,7 @@ final class ProductViewsTest extends TestCase
             ->assertSee('Unité de contenu / conditionnement *')
             ->assertSee('Kilogramme (kg)')
             ->assertSee('Unité / pièce (u)')
-            ->assertSee('name="unit_id"', false)
+            ->assertSee('name="unit_id" required', false)
             ->assertSee('name="reference_value"', false);
     }
 
