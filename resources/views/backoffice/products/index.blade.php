@@ -1,14 +1,14 @@
 @extends(auth()->user()?->hasRole('user') ? 'layouts.user' : 'layouts.admin')
 
-@section('breadcrumb', 'Produits')
+@section('breadcrumb', __('operations.products'))
 
-@section('title', 'Produits')
+@section('title', __('operations.products'))
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1>Produits</h1>
-        <p class="muted">Produits de {{ $cooperative->name }}.</p>
+        <h1>{{ __('operations.products') }}</h1>
+        <p class="muted">{{ __('operations.products_of') }} {{ $cooperative->name }}.</p>
     </div>
 
     @can('create', [\App\Domains\Products\Models\Product::class, (string) $cooperative->getKey()])
@@ -21,20 +21,20 @@
 
 <div class="card">
     @if($products->isEmpty())
-        <div class="empty">Aucun produit pour le moment.</div>
+        <div class="empty">{{ __('operations.no_products') }}</div>
     @else
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>Image</th>
-                        <th>Nom</th>
-                        <th>Prix (MAD)</th>
-                        <th>Catégories</th>
-                        <th>Catalogues</th>
-                        <th>État</th>
-                        <th>Quantité</th>
-                        <th>Actions</th>
+                        <th>{{ __('operations.image') }}</th>
+                        <th>{{ __('operations.name') }}</th>
+                        <th>{{ __('operations.price_mad') }}</th>
+                        <th>{{ __('operations.categories') }}</th>
+                        <th>{{ __('operations.catalogues') }}</th>
+                        <th>{{ __('operations.status') }}</th>
+                        <th>{{ __('operations.quantity') }}</th>
+                        <th>{{ __('operations.actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -43,19 +43,19 @@
                             <td>
                                 @if($product->primaryImage)
                                     <img src="{{ route('media.variant', ['media' => $product->primaryImage, 'variant' => 'medium']) }}"
-                                         alt="Image de {{ $product->name }}"
+                                         alt="{{ __('operations.image_of') }} {{ $product->name }}"
                                          loading="lazy"
                                          style="width:64px;height:64px;object-fit:cover;border-radius:8px">
                                 @else
-                                    <span class="muted">Aucune image</span>
+                                    <span class="muted">{{ __('operations.no_image') }}</span>
                                 @endif
                             </td>
                             <td>
                                 <strong>{{ $product->name }}</strong>
                                 @if($product->unit && $product->reference_value !== null)
-                                    <div class="muted">Référence : {{ mahline_quantity($product->reference_value, $product->unit->code) }} {{ $product->unit->code }}</div>
+                                    <div class="muted">{{ __('operations.reference') }} : {{ mahline_quantity($product->reference_value, $product->unit->code) }} {{ $product->unit->code }}</div>
                                 @elseif(($product->product_type ?? 'simple') === 'variant')
-                                    <div class="muted">Produit avec variantes</div>
+                                    <div class="muted">{{ __('operations.product_with_variants') }}</div>
                                 @endif
                                 @if($product->description)
                                     <div class="muted">{{ $product->description }}</div>
@@ -79,7 +79,7 @@
                             <td>{{ $product->catalogs->pluck('name')->join(', ') ?: '—' }}</td>
                             <td>
                                 <span class="badge {{ $product->is_active ? '' : 'badge-inactive' }}">
-                                    {{ $product->is_active ? 'Actif' : 'Inactif' }}
+                                    {{ $product->is_active ? __('operations.active') : __('operations.inactive') }}
                                 </span>
                             </td>
                             <td>{{ $stockQuantities[(string) $product->getKey()] ?? '0' }} pièce(s)</td>
