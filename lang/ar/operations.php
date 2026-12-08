@@ -332,4 +332,5 @@ return [
         'disposal' => 'إتلاف',
         'safety_cancellation_return' => 'إرجاع بعد إلغاء آمن',
     ],
+    'stock_report_simplified' => 'تقرير موجز',
 ];
