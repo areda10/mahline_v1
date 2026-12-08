@@ -76,7 +76,7 @@
                                 @endif
                             </td>
                             <td>{{ $product->categories->map(fn ($category) => $category->localized_name)->join(', ') ?: '—' }}</td>
-                            <td>{{ $product->catalogs->pluck('name')->join(', ') ?: '—' }}</td>
+                            <td>{{ $product->catalogs->map(fn ($catalog) => $catalog->localized_name)->join(', ') ?: '—' }}</td>
                             <td>
                                 <span class="badge {{ $product->is_active ? '' : 'badge-inactive' }}">
                                     {{ $product->is_active ? __('operations.active') : __('operations.inactive') }}
