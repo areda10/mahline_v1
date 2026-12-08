@@ -178,4 +178,5 @@ return [
     'api_token_limit_reached_user' => 'This user\\'s active API key limit has been reached (:limit).',
     'api_token_create_requires_active' => 'An API key can only be created for an active and verified account.',
     'api_token_none_user' => 'No API keys have been created for this user.',
+    'user_sessions_intro' => 'Only sessions still active under this user\\'s role-specific inactivity timeout are shown. You can revoke each device individually.',
 ];
