@@ -50,7 +50,7 @@ final class UserProfileController
 
         return redirect()
             ->route('backoffice.profile.edit')
-            ->with('success', 'Vos informations personnelles ont été mises à jour.');
+            ->with('success', __('identity.personal_info_updated'));
     }
 
     public function storePhoto(Request $request): RedirectResponse
@@ -79,7 +79,7 @@ final class UserProfileController
 
         return redirect()
             ->route('backoffice.profile.edit')
-            ->with('success', 'Votre photo de profil a été mise à jour.');
+            ->with('success', __('identity.profile_photo_updated'));
     }
 
     public function deletePhoto(Request $request): RedirectResponse
@@ -97,6 +97,6 @@ final class UserProfileController
 
         return redirect()
             ->route('backoffice.profile.edit')
-            ->with('success', 'Votre photo de profil a été supprimée.');
+            ->with('success', __('identity.profile_photo_removed'));
     }
 }
