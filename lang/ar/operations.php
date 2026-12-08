@@ -349,4 +349,16 @@ return [
     'status_counters' => 'عدادات حسب الحالة',
     'parent_order_status_counters' => 'عدادات الطلبات الرئيسية حسب الحالة',
     'deadline_until' => 'الموعد النهائي حتى',
-]; 
+    'suborder_confirmed_stock_reserved' => 'تم تأكيد الطلب الفرعي وحجز المخزون.',
+    'suborder_refused' => 'تم رفض الطلب الفرعي.',
+    'admin_decision_recorded' => 'تم تسجيل القرار الإداري.',
+    'response_deadline_extended' => 'تم تمديد مهلة الرد.',
+    'order_preparation_started' => 'بدأ تجهيز الطلب.',
+    'order_ready_for_shipping_notified' => 'أصبح الطلب جاهزاً للإرسال وتم إخطار العميل.',
+    'parent_order_status_changed_by_root' => 'قام Root بتغيير حالة الطلب الرئيسي.',
+    'root_decision_stock_notification_recorded' => 'تم تسجيل قرار Root مع عمليات المخزون والإشعارات المرتبطة به.',
+    'root_preparation_started' => 'بدأ Root التحضير عبر سير عمل الطلبات.',
+    'root_suborder_ready_delivery_mission_created' => 'أصبح الطلب الفرعي جاهزاً للإرسال؛ وسيتم إنشاء مهمة التوصيل عبر سير العمل.',
+    'delivery_confirmed_cod_finance' => 'تم تأكيد التسليم بعد التحقق من شركة النقل، وتحويل تحصيل الدفع عند الاستلام إلى الإدارة المالية.',
+    'suborder_cancelled_root_safety' => 'تم إلغاء الطلب الفرعي عبر سير عمل السلامة الخاص بـ Root.',
+];
