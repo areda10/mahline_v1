@@ -34,7 +34,7 @@
         @foreach($securityNotifications as $notification)
             <p>
                 {{ __('identity.revoke') }} : {{ $notification->data['device'] ?? __('identity.unknown_device') }}
-                — {{ isset($notification->data['revoked_at']) ? \Illuminate\Support\Carbon::parse($notification->data['revoked_at'])->format('d/m/Y H:i') : '—' }}
+                — {{ isset($notification->data['revoked_at']) ? \Illuminate\Support\Carbon::parse($notification->data['revoked_at'])->locale(app()->getLocale())->translatedFormat('d M Y H:i') : '—' }}
             </p>
         @endforeach
     </section>
@@ -65,17 +65,17 @@
                         @endphp
                         <tr>
                             <td>
-                                {{ $device->device ?: 'Appareil inconnu' }}
-                                @if($isCurrent) <strong>(cet appareil)</strong> @endif
+                                {{ $device->device ?: __('identity.unknown_device') }}
+                                @if($isCurrent) <strong>({{ __('identity.this_device') }})</strong> @endif
                             </td>
                             <td>{{ $device->browser ?: '—' }}</td>
                             <td>{{ $device->last_ip_address ?: '—' }}</td>
-                            <td>{{ $device->last_seen_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                            <td>{{ $device->last_seen_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</td>
                             <td>
                                 @if($status === 'trusted')
                                     {{ __('identity.trusted') }}
                                 @elseif($status === 'pending')
-                                    {{ __('identity.pending_until', ['date' => $device->pending_until?->format('d/m/Y H:i') ?? '—']) }}
+                                    {{ __('identity.pending_until', ['date' => $device->pending_until?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—']) }}
                                 @else
                                     {{ __('identity.untrusted_revoked') }}
                                 @endif
