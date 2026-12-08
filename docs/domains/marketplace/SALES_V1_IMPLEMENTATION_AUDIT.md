@@ -217,3 +217,8 @@ Ce correctif ne change pas les droits de checkout ; il empêche une mutation de 
 - SALES_V1_SPECIFICATION.md reste la spécification fonctionnelle, sans recopier la liste des classes et routes.
 - SALES_DEPENDENCY_AUDIT.md est conservé comme photographie de dépendances historique ; la carte inter-domaines actuelle est `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`.
 - Les règles Inventory, Orders, Localization et Delivery restent dans leurs domaines propriétaires.
+
+
+## 8 décembre 2026 — entrée quantité strictement entière
+
+Les endpoints et le service panier refusent les chaînes décimales (`1.0`, `1.000`, `1.5`) ainsi que les floats, y compris `1.0`. Les anciennes valeurs SQL DECIMAL(15,3) de type `1.000` restent un détail de stockage uniquement : après validation de cette représentation héritée, `SalesCheckoutService` transmet désormais à Orders la chaîne entière canonique `1`. Le contrat Orders refuse toute notation décimale. Tests de non-régression ajoutés ; exécution PHPUnit locale à confirmer.
