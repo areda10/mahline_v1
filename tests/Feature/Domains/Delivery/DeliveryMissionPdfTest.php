@@ -237,7 +237,7 @@ final class DeliveryMissionPdfTest extends TestCase
             ->assertOk()
             ->assertSee(__('delivery.cancelled'))
             ->assertSee(__('delivery.event_cancelled'))
-            ->assertSee('Commande annulée avant la prise en charge.')
+            ->assertSeeText('Commande annulée avant la prise en charge.')
             ->assertDontSee(__('delivery.validate_picking'))
             ->assertDontSee(__('delivery.confirm_cod_delivery'));
     }
