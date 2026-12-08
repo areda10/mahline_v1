@@ -400,4 +400,6 @@ return [
     'security_report_event_safety_hold_raised' => 'تم تفعيل إجراء حظر السلامة',
     'security_report_event_closed' => 'تم إغلاق البلاغ',
     'security_report_event_reopened' => 'تمت إعادة فتح البلاغ',
+    'security_report_cancel' => 'إلغاء',
+    'security_report_event_escalated' => 'تم تصعيد البلاغ',
 ];
