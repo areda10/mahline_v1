@@ -36,7 +36,7 @@
     <table class="meta">
         <tr>
             <td><strong>{{ __('finance.cooperative') }}</strong><br>{{ $invoice->snapshot['cooperative_name'] ?? '—' }}</td>
-            <td><strong>{{ __('finance.pdf_customer') }}</strong><br>{{ $invoice->snapshot['customer_name'] ?? 'Client' }}<br>{{ $invoice->snapshot['customer_email'] ?? '' }}<br>{{ $invoice->snapshot['customer_telephone'] ?? $invoice->snapshot['customer_phone'] ?? '' }}</td>
+            <td><strong>{{ __('finance.pdf_customer') }}</strong><br>{{ $invoice->snapshot['customer_name'] ?? __('finance.pdf_customer') }}<br>{{ $invoice->snapshot['customer_email'] ?? '' }}<br>{{ $invoice->snapshot['customer_telephone'] ?? $invoice->snapshot['customer_phone'] ?? '' }}</td>
         </tr>
         <tr>
             <td><strong>{{ __('finance.order') }}</strong><br>{{ $invoice->snapshot['order_reference'] ?? '—' }}</td>
