@@ -360,3 +360,21 @@ Commits :
 - `bb68052e7983d7410ebdd5722590d3ff753b6c8a`, `843c83c8a1bfcc5e090f52a3a09f44c0761b1cc1`, `c208b75d66399dada20bfdf53547dc0ee37912fc` — clarification des textes d'aide et du lien de connexion.
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Delivery/DeliveryCarrierManagementTest.php`.
+
+### 4.28 Back-office Root — dette de localisation sur les écrans de gestion
+
+Contrôle comparatif de huit vues Root : plusieurs écrans de gestion n'utilisent aucune clé de traduction alors que `layouts.root` expose le sélecteur FR/AR/EN et que `ApplyUserLocale` applique la langue du compte.
+
+Vues sans appel de traduction relevé :
+- `super-admin-root/users/index.blade.php` et `users/show.blade.php` ;
+- `super-admin-root/cooperatives/index.blade.php` et `cooperatives/show.blade.php` ;
+- `super-admin-root/cod-receipts.blade.php` ;
+- `super-admin-root/categories/index.blade.php`.
+
+Vues partiellement localisées :
+- `super-admin-root/cooperative-publications/index.blade.php` ;
+- `super-admin-root/delivery-missions.blade.php`.
+
+Conséquence : le changement de langue Root ne traduit pas uniformément les écrans de gestion ; plusieurs restent en français et les écrans partiels mélangent traductions et textes codés en dur. Cette lacune est distincte de la localisation de la navigation et du dashboard.
+
+Statut : **dette de localisation Root confirmée — P1**. À traiter en lot par domaine avec clés FR/EN/AR, RTL, erreurs de validation, états vides, boutons de confirmation et tests de rendu par locale. La configuration du transporteur a été localisée séparément (section 4.27) ; cela ne signifie pas que les autres écrans Root sont désormais traduits.
