@@ -170,7 +170,10 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('View catalogs')
             ->assertSee('View products')
             ->assertSee('Cooperative English')
+            ->assertSee('Cooperative user count, informational indicator')
+            ->assertSee('You can view users in your cooperative.')
             ->assertSee('Active')
+            ->assertDontSee('Vous pouvez consulter les utilisateurs de votre coopérative.')
             ->assertDontSee('Indicateurs de votre périmètre');
     }
 
