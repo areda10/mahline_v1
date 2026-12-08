@@ -138,7 +138,7 @@ final class ProductController
                 'cooperative' => $cooperativeId,
                 'product' => $product->getKey(),
             ])
-            ->with('success', 'Le produit a été créé.');
+            ->with('success', __('catalogue.product_created'));
     }
 
     public function show(
@@ -285,7 +285,7 @@ final class ProductController
                 'cooperative' => $cooperativeId,
                 'product' => $productModel->getKey(),
             ])
-            ->with('success', 'Le produit a été mis à jour.');
+            ->with('success', __('catalogue.product_updated'));
     }
 
     public function destroy(
@@ -308,7 +308,7 @@ final class ProductController
             ->route('backoffice.products.index', [
                 'cooperative' => $cooperativeId,
             ])
-            ->with('success', 'Le produit a été supprimé.');
+            ->with('success', __('catalogue.product_deleted'));
     }
 
     public function restore(
@@ -331,7 +331,7 @@ final class ProductController
                 'cooperative' => $cooperativeId,
                 'product' => $productModel->getKey(),
             ])
-            ->with('success', 'Le produit a été restauré.');
+            ->with('success', __('catalogue.product_restored'));
 
     }
 
@@ -393,6 +393,6 @@ final class ProductController
                 'cooperative' => $cooperativeId,
                 'product' => $productModel->getKey(),
             ])
-            ->with('success', 'Le produit a été réactivé avec succès.');
+            ->with('success', __('catalogue.product_reactivated'));
     }
 }
