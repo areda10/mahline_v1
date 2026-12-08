@@ -7,7 +7,7 @@
 
 @if(!$product->exists)
 <div class="field">
-    <label>Type de produit *</label>
+    <label>{{ __('catalogue.prod_form_type_label') }}</label>
     <div class="check">
         <input id="type_simple" type="radio" name="product_type" value="simple" @checked($selectedType === 'simple')>
         <label for="type_simple">{{ __('catalogue.prod_simple') }}</label>
@@ -22,7 +22,7 @@
 @else
 <div class="field">
     <label>{{ __('catalogue.prod_type') }}</label>
-    <p class="muted">{{ ($product->product_type ?? 'simple') === 'variant' ? 'Produit avec variantes' : 'Produit simple' }} — le type ne peut pas être modifié.</p>
+    <p class="muted">{{ ($product->product_type ?? 'simple') === 'variant' ? __('catalogue.prod_variant') : __('catalogue.prod_simple') }} — {{ __('catalogue.prod_form_type_locked') }}</p>
 </div>
 @endif
 
@@ -86,13 +86,13 @@
     <div id="variant-rows">
         @foreach($variantRows as $index => $variant)
             <fieldset class="card variant-row" style="margin-bottom:12px">
-                <legend>Variante <span class="variant-number">{{ $index + 1 }}</span></legend>
+                <legend>{{ __('catalogue.prod_variant_row') }} <span class="variant-number">{{ $index + 1 }}</span></legend>
                 <div class="field">
                     <label>{{ __('catalogue.prod_variant_label') }}</label>
                     <input name="variants[{{ $index }}][name]" value="{{ $variant['name'] ?? '' }}" maxlength="180">
                 </div>
                 <div class="field">
-                    <label>Prix (MAD) *</label>
+                    <label>{{ __('catalogue.prod_variant_price_required') }}</label>
                     <input type="number" min="0.01" step="0.01" name="variants[{{ $index }}][price]" value="{{ $variant['price'] ?? '' }}">
                 </div>
                 <div class="field">
@@ -110,7 +110,7 @@
                     @error('variants.'.$index.'.reference_value') <div class="error">{{ $message }}</div> @enderror
                 </div>
                 <div class="field">
-                    <label>SKU (facultatif)</label>
+                    <label>{{ __('catalogue.prod_sku_optional') }}</label>
                     <input name="variants[{{ $index }}][sku]" maxlength="100" value="{{ $variant['sku'] ?? '' }}">
                 </div>
                 @if(!$product->exists)
