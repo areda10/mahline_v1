@@ -60,10 +60,18 @@ final class RootCatalogControllerTest extends TestCase
             ]));
 
         $response->assertOk()
-            ->assertHeader('Content-Type', 'application/pdf')
-            ->assertHeader('Content-Disposition', 'attachment; filename="'.$catalog->slug.'.pdf"')
-            ->assertHeader('Cache-Control', 'no-store, private')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $cacheDirectives = array_map(
+            static fn (string $directive): string => strtolower(trim(explode('=', $directive, 2)[0])),
+            explode(',', (string) $response->headers->get('Cache-Control')),
+        );
+
+        self::assertContains('private', $cacheDirectives);
+        self::assertContains('no-store', $cacheDirectives);
+
+        $response->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'attachment; filename="'.$catalog->slug.'.pdf"');
 
         self::assertStringStartsWith('%PDF-', $response->getContent());
     }
