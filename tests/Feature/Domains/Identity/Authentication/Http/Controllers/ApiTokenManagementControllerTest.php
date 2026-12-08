@@ -41,6 +41,19 @@ final class ApiTokenManagementControllerTest extends TestCase
         }
     }
 
+    public function test_api_token_validity_period_is_localized(): void
+    {
+        $user = $this->actor('user');
+        app()->setLocale('en');
+
+        $this->actingAs($user)
+            ->get(route('backoffice.security.api-tokens.index'))
+            ->assertOk()
+            ->assertSee('Validity period')
+            ->assertSee('90 days')
+            ->assertDontSee('90 jours');
+    }
+
     public function test_owner_can_create_and_revoke_a_token_from_personal_backoffice(): void
     {
         $user = $this->actor('user');
