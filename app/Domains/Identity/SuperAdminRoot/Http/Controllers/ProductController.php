@@ -40,7 +40,7 @@ final class ProductController
             'products' => $products = $this->productRepository->paginateForCooperative(
                 (string) $coop->getKey(),
                 status: $status,
-            ),
+            )->appends($request->query()),
             'stockQuantities' => $this->stockQuantitiesForProducts($products->getCollection(), (string) $coop->getKey()),
         ]);
     }
