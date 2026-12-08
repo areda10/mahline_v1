@@ -130,4 +130,8 @@ return [
     'user_cooperative_assignment_conflict' => 'منع تعارض في قاعدة البيانات إتمام الإسناد. لم يتم حفظ أي تغييرات جزئية.',
     'user_cooperative_assigned' => 'تم إسناد التعاونية إلى المشرف العام.',
     'user_cooperative_unassigned' => 'تمت إزالة إسناد التعاونية.',
+    'profile_updated_email_changed' => 'تم تحديث الملف. يجب التحقق من العنوان الجديد؛ وتم إرسال دعوة. أُلغيت وسائل الوصول السابقة.',
+    'profile_updated' => 'تم تحديث ملف المستخدم.',
+    'user_cooperative_unassignment_stale' => 'لم يعد إلغاء هذا الإسناد مسموحاً. حدّث الصفحة وتحقق من حالة المشرف العام.',
+    'user_cooperative_unassignment_conflict' => 'منع تعارض في قاعدة البيانات إلغاء الإسناد. لم يتم حفظ أي تغييرات جزئية.',
 ];
