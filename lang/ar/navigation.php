@@ -53,4 +53,11 @@ return [
     'staff_profile' => 'ملفي الشخصي',
     'staff_footer' => 'MAHLINE — فضاء الموظف',
     'carrier_footer' => 'MAHLINE — فضاء شركة التوصيل',
+    'super_admin_role_label' => 'مشرف فائق',
+    'cooperative_admin_role_label' => 'مسؤول التعاونية',
+    'search_menu_placeholder' => 'البحث في القائمة…',
+    'search_menu_label' => 'البحث في القائمة',
+    'view_cooperative_users' => 'عرض مستخدمي تعاونياتي',
+    'account_menu' => 'فتح قائمة الحساب',
+    'profile_photo' => 'الصورة الشخصية',
 ];
