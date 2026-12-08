@@ -130,4 +130,8 @@ return [
     'user_cooperative_assignment_conflict' => 'A database conflict prevented the assignment. No partial changes were saved.',
     'user_cooperative_assigned' => 'The cooperative was assigned to the super administrator.',
     'user_cooperative_unassigned' => 'The cooperative assignment was removed.',
+    'profile_updated_email_changed' => 'The profile was updated. The new address must be verified; an invitation was sent. Previous access was revoked.',
+    'profile_updated' => 'The user profile has been updated.',
+    'user_cooperative_unassignment_stale' => 'This unassignment is no longer allowed. Refresh the page and check the super administrator\\'s status.',
+    'user_cooperative_unassignment_conflict' => 'A database conflict prevented the unassignment. No partial changes were saved.',
 ];
