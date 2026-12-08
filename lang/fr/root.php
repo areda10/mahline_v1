@@ -207,4 +207,5 @@ return [
     'order_item' => 'Article',
     'variant' => 'Variante',
     'orders_dashboard_nav' => 'Tableau de bord Root',
+    'assignment_intro' => 'Gestion des coopératives accessibles à',
 ];
