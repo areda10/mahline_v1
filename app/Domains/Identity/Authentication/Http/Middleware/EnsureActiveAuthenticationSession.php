@@ -9,6 +9,7 @@ use App\Domains\Identity\Authentication\Services\DeviceTrustService;
 use App\Domains\Identity\Authentication\Services\SessionService;
 use App\Domains\Identity\Authentication\Support\DeviceTrustCookie;
 use App\Domains\Identity\Authentication\Workflows\AuthenticationWorkflowHook;
+use App\Domains\Identity\Users\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,14 +25,14 @@ final class EnsureActiveAuthenticationSession
         private readonly AuthenticationWorkflowHook $deviceHook,
     ) {}
 
-    private function loginUrl(Request $request, $user): string
+    private function loginUrl(Request $request, User $user): string
     {
         return $user->hasRole('customer')
             ? route('customer.login', ['locale' => $this->locale($request, $user)])
             : route('authentication.login');
     }
 
-    private function locale(Request $request, $user): string
+    private function locale(Request $request, User $user): string
     {
         $locale = $request->route('locale') ?? $user->locale ?? config('app.locale', 'fr');
 
@@ -155,7 +156,7 @@ final class EnsureActiveAuthenticationSession
             'customer.logout',
         )) {
             return redirect()->to($user->hasRole('customer')
-                ? route('customer.password.force-change.edit', ['locale' => $this->locale($request, $user)])
+                ? route('customer.password.force-change.edit')
                 : route('password.force-change.edit'));
         }
 
