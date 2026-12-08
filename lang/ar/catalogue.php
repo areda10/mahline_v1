@@ -275,4 +275,5 @@ return [
     'unit_l' => 'لتر (L)',
     'unit_ml' => 'مليلتر (ml)',
     'unit_u' => 'وحدة / قطعة (u)',
+    'variant_inactive_preserved' => '(غير نشطة — محفوظة)',
 ]; 
