@@ -1,10 +1,10 @@
 @extends('layouts.root')
 
-@section('title', $product->name)
+@section('title', $product->localized_name)
 
 @section('content')
 <div class="page-header">
-    <div><h1>{{ $product->name }}</h1><p class="muted">{{ $product->description }}</p></div>
+    <div><h1>{{ $product->localized_name }}</h1><p class="muted">{{ $product->localized_description }}</p></div>
     <div class="actions">
         <a class="button button-secondary" href="{{ route('root.backoffice.cooperatives.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.prod_back') }}</a>
         @can('update', $product)
@@ -14,7 +14,7 @@
 </div>
 
 <div class="card">
-    <p><strong>{{ __('catalogue.prod_cooperative') }} :</strong> {{ $cooperative->name }}</p>
+    <p><strong>{{ __('catalogue.prod_cooperative') }} :</strong> {{ $cooperative->localized_name }}</p>
     <p><strong>{{ __('catalogue.prod_type_label') }} :</strong> {{ ($product->product_type ?? 'simple') === 'variant' ? __('catalogue.prod_variant') : __('catalogue.prod_simple') }}</p>
     @if(($product->product_type ?? 'simple') === 'simple')
         <p><strong>{{ __('catalogue.prod_price_short') }} :</strong> {{ $product->price !== null ? mahline_money($product->price) : __('catalogue.prod_not_defined') }}</p>
