@@ -43,6 +43,19 @@ final class CustomerProfileTest extends TestCase
         );
     }
 
+    public function test_customer_dashboard_email_label_uses_the_selected_locale(): void
+    {
+        $customer = $this->customer();
+        app()->setLocale('en');
+
+        $this->actingAs($customer)
+            ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->get(route('customer.dashboard'))
+            ->assertOk()
+            ->assertSee('Email address')
+            ->assertDontSee('E-mail</strong>');
+    }
+
     public function test_customer_can_view_their_own_profile(): void
     {
         $customer = $this->customer();
