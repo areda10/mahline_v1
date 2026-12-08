@@ -33,6 +33,7 @@ final class InventoryNotificationRoutingTest extends TestCase
 
         $cooperative = Cooperative::factory()->active()->create();
         $cooperativeAdmin = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $cooperativeAdmin->forceFill(['locale' => 'en'])->save();
         $cooperativeUser = $this->userWithRole('user', (string) $cooperative->getKey());
         $assignedSuperAdmin = $this->userWithRole('super_admin');
         $assignedSuperAdmin->cooperatives()->attach($cooperative->getKey());
@@ -57,7 +58,8 @@ final class InventoryNotificationRoutingTest extends TestCase
             $cooperativeAdmin,
             InventoryStockAlertNotification::class,
             static fn (InventoryStockAlertNotification $notification, array $channels): bool => $channels === ['database']
-                && $notification->toDatabase($cooperativeAdmin)['title'] === 'Alerte de stock'
+                && $notification->toDatabase($cooperativeAdmin)['title'] === 'Stock alert'
+                && $notification->toDatabase($cooperativeAdmin)['message'] === 'A product in your cooperative has reached its configured stock threshold. Open the Inventory module.'
                 && $notification->toDatabase($cooperativeAdmin)['url'] === route('backoffice.inventory.index'),
         );
         Notification::assertSentTo($cooperativeUser, InventoryStockAlertNotification::class);
@@ -75,6 +77,7 @@ final class InventoryNotificationRoutingTest extends TestCase
 
         $cooperative = Cooperative::factory()->active()->create();
         $cooperativeAdmin = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $cooperativeAdmin->forceFill(['locale' => 'en'])->save();
         $cooperativeUser = $this->userWithRole('user', (string) $cooperative->getKey());
         $assignedSuperAdmin = $this->userWithRole('super_admin');
         $assignedSuperAdmin->cooperatives()->attach($cooperative->getKey());
@@ -99,7 +102,8 @@ final class InventoryNotificationRoutingTest extends TestCase
         Notification::assertSentTo(
             $cooperativeAdmin,
             InventorySecurityReportNotification::class,
-            static fn (InventorySecurityReportNotification $notification): bool => $notification->toDatabase($cooperativeAdmin)['title'] === 'Nouveau signalement de sécurité'
+            static fn (InventorySecurityReportNotification $notification): bool => $notification->toDatabase($cooperativeAdmin)['title'] === 'New security report'
+                && $notification->toDatabase($cooperativeAdmin)['message'] === 'A security report concerning your cooperative has been updated.'
                 && $notification->toDatabase($cooperativeAdmin)['url'] === route('inventory.security-reports.index'),
         );
         Notification::assertSentTo($assignedSuperAdmin, InventorySecurityReportNotification::class);
