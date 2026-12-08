@@ -31,15 +31,15 @@
         <td>{{ $suborder?->order?->customer?->display_name ?: '—' }}<div class="muted">{{ $suborder?->order?->customer?->email ?? '' }}</div></td>
         <td>{{ $suborder?->cooperative?->name ?? '—' }}</td>
         <td>{{ $mission->carrier?->name ?? '—' }}</td>
-        <td><span class="badge">{{ ucfirst(str_replace('_', ' ', $mission->status)) }}</span></td>
+        <td><span class="badge">{{ match($mission->status) {'awaiting_pickup' => __('delivery.state.awaiting_pickup'), 'picking' => __('delivery.state.picking'), 'delivered' => __('delivery.state.delivered'), 'cancelled' => __('delivery.state.cancelled'), default => $mission->status} }}</span></td>
         <td>{{ mahline_money($mission->cod_expected_amount) }}</td>
         <td>{{ $mission->cod_collected_amount !== null ? mahline_money($mission->cod_collected_amount) : '—' }}</td>
         <td><small>{{ __('operations.picked_at') }} : {{ $mission->picked_at?->format('d/m/Y H:i') ?? '—' }}<br>{{ __('operations.delivered_at') }} : {{ $mission->delivered_at?->format('d/m/Y H:i') ?? '—' }}</small></td>
         <td>
             <details>
-                <summary>{{ $mission->events->count() }} événement(s)</summary>
+                <summary>{{ $mission->events->count() }} {{ __('operations.events') }}</summary>
                 @forelse($mission->events as $event)
-                    <p><strong>{{ ucfirst(str_replace('_', ' ', $event->event_type)) }}</strong><br>
+                    <p><strong>{{ match($event->event_type) {'picking' => __('delivery.picking_validated'), 'delivered' => __('delivery.delivery_validated'), 'cancelled' => __('delivery.event_cancelled'), default => $event->event_type} }}</strong><br>
                         <small>{{ $event->occurred_at?->format('d/m/Y H:i') ?? '—' }}</small>
                     </p>
                     @if(!empty($event->metadata['reason']))
