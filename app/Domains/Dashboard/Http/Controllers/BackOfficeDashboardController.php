@@ -39,7 +39,15 @@ final class BackOfficeDashboardController
         $cooperativeIds = $cooperatives->modelKeys();
 
         $cooperativeQuery = Cooperative::query()->whereIn('id', $cooperativeIds);
-        $userQuery = User::query()->whereIn('cooperative_id', $cooperativeIds);
+        $userQuery = User::query()
+            ->whereIn('cooperative_id', $cooperativeIds)
+            ->when(
+                $user->hasRole('cooperative_admin'),
+                static fn (Builder $query) => $query->whereHas(
+                    'roles',
+                    static fn (Builder $roles) => $roles->where('slug', 'user'),
+                ),
+            );
         $catalogQuery = Catalog::query()->whereIn('cooperative_id', $cooperativeIds);
         $productQuery = Product::query()->whereIn('cooperative_id', $cooperativeIds);
         $categoryQuery = Category::query()->where(function ($query) use ($cooperativeIds): void {
