@@ -10,7 +10,7 @@
     $primaryImage = $product->primaryImage;
     $simpleStock = $stockBalances->get('product|'.$product->getKey());
     $formatReference = fn ($value, $unit) => $value !== null
-        ? mahline_quantity($value, $unit?->code).' '.($unit?->label ?? $unit?->code ?? '')
+        ? mahline_quantity($value, $unit?->code).' '.($unit?->localized_label ?? $unit?->code ?? '')
         : __('catalogue.coop_not_provided');
 @endphp
 
