@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('layouts.partials.branding')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Mon espace client') — MAHLINE</title>
+    <title>@yield('title', __('customer.dashboard')) — MAHLINE</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         body{margin:0;background:#f4f7f5;color:#20332d;font-family:Arial,sans-serif}

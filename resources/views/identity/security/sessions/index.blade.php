@@ -33,8 +33,8 @@
                             <td>{{ $session->device ?: __('identity.unknown_device') }}</td>
                             <td>{{ $session->browser ?: '—' }}</td>
                             <td>{{ $session->ip_address ?: '—' }}</td>
-                            <td>{{ $session->authenticated_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                            <td>{{ $session->last_activity_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                            <td>{{ $session->authenticated_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</td>
+                            <td>{{ $session->last_activity_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</td>
                             <td>{{ $session->is_current ? __('identity.current_device') : __('identity.connected') }}</td>
                             <td>
                                 <form method="POST" action="{{ route(auth()->user()->hasRole('super_admin_root') ? 'root.backoffice.security.sessions.destroy' : 'backoffice.security.sessions.destroy', $session) }}" onsubmit="return confirm(__('identity.revoke_session_confirm'));">
