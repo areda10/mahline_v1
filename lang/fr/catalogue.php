@@ -275,4 +275,12 @@ return [
     'unit_ml' => 'Millilitre (ml)',
     'unit_u' => 'Unité / pièce (u)',
     'variant_inactive_preserved' => '(inactive — conservée)',
-]; 
+    'coop_name_ar' => 'Nom en arabe',
+    'coop_name_en' => 'Nom en anglais',
+    'catalog_name_required' => 'Nom du catalogue *',
+    'catalog_slug_optional' => 'Slug (facultatif)',
+    'catalog_description' => 'Description',
+    'catalog_active_label' => 'Catalogue actif',
+    'catalog_cancel' => 'Annuler',
+    'catalog_create_submit' => 'Créer le catalogue',
+];
