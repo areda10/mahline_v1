@@ -231,4 +231,5 @@ return [
     'pdf_variants' => 'Variants:',
     'pdf_empty' => 'No active products in this catalog.',
     'pdf_footer' => 'MAHLINE — Product catalog',
-]; 
+    'prod_delete_action' => 'Delete product',
+];
