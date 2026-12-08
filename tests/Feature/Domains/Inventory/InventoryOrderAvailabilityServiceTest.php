@@ -83,7 +83,7 @@ final class InventoryOrderAvailabilityServiceTest extends TestCase
                 'issued_at' => now()->toIso8601String(),
                 'expires_at' => now()->addMinutes(30)->toIso8601String(),
             ]],
-            'items' => [['product_id' => (string) $product->getKey(), 'quantity' => '1.000']],
+            'items' => [['product_id' => (string) $product->getKey(), 'quantity' => '1']],
         ]);
         $suborder = $order->cooperativeOrders->firstOrFail();
 

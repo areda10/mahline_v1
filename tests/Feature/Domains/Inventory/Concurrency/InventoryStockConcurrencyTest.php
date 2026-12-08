@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Inventory\Concurrency;
 
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Audit\Contracts\AuditWriter;
+use App\Shared\DTOs\AuditEntryDTO;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
@@ -32,6 +34,18 @@ final class InventoryStockConcurrencyTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // This test isolates concurrent stock writes; Audit has its own append-only
+        // integration tests and must never be cleaned up with DELETE statements.
+        $this->app->instance(AuditWriter::class, new class implements AuditWriter {
+            public function record(AuditEntryDTO $entry): void {}
+
+            public function verifyIntegrity(): bool
+            {
+                return true;
+            }
+        });
+
         $this->seed([RoleSeeder::class, PermissionSeeder::class, RolePermissionSeeder::class]);
     }
 
@@ -169,7 +183,7 @@ final class InventoryStockConcurrencyTest extends TestCase
             InventoryMovement::query()->where('stock_id', $stockId)->delete();
             InventoryStock::query()->whereKey($stockId)->delete();
 
-            foreach (['audit_logs', 'audit_entries', 'audit_events'] as $table) {
+            foreach (['audit_logs', 'audit_entries'] as $table) {
                 if (Schema::hasTable($table)) {
                     $query = DB::table($table);
                     if (Schema::hasColumn($table, 'subject_id')) {
