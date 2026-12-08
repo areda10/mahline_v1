@@ -207,4 +207,5 @@ return [
     'orders_dashboard_nav' => 'لوحة المسؤول الجذري',
     'assignment_intro' => 'إدارة التعاونيات المتاحة لـ',
     'delivered_suborders_title' => 'الطلبات الفرعية المسلّمة',
+    'cod_delivery_confirmed' => 'أكد Root التسليم وتم تحويل تحصيل الدفع عند الاستلام إلى الإدارة المالية.',
 ];
