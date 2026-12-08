@@ -186,7 +186,7 @@ final class InventorySecurityReportService extends BaseService implements Invent
     public function visibleReport(string $reportId, string $actorId): InventorySecurityReport
     {
         $report = InventorySecurityReport::query()
-            ->with(['events', 'attachments'])
+            ->with(['events', 'attachments.media'])
             ->findOrFail($reportId);
         $actor = $this->actors->forUserId($actorId);
 
