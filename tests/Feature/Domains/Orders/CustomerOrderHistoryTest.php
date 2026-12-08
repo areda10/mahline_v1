@@ -99,6 +99,21 @@ final class CustomerOrderHistoryTest extends TestCase
             ->assertSee($suborder->reference);
     }
 
+    public function test_order_detail_labels_follow_the_customer_locale(): void
+    {
+        $customer = $this->customer();
+        $order = $this->order($customer, OrderStatus::CONFIRMED, 'MH-DETAIL-EN-001');
+
+        app()->setLocale('en');
+
+        $this->actingAs($customer)
+            ->get(route('customer.orders.show', $order))
+            ->assertOk()
+            ->assertSee('Reference')
+            ->assertSee('Cooperative total')
+            ->assertDontSee('Total de cette coopérative');
+    }
+
     public function test_ready_for_shipment_notification_targets_the_exact_cooperative_suborder(): void
     {
         $customer = $this->customer();
