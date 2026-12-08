@@ -238,4 +238,5 @@ return [
     'global_cat_none' => 'Aucune catégorie globale.',
     'global_cat_create_note' => 'Cette catégorie sera disponible pour toutes les coopératives.',
     'global_cat_edit' => 'Modifier la catégorie globale',
+    'catalog_back' => 'Retour',
 ];
