@@ -407,3 +407,18 @@ Le service filtre désormais `OrderItemStatus::ACTIVE` avant de comparer les lig
 - Décider du sort du paramètre `acceptedInventoryFingerprint` et retirer tout contrat devenu inutile après vérification de tous ses appelants.
 
 **Statut de cet audit au 8 décembre :** flux principal et dépendances métier cartographiés ; les points ci-dessus sont des contrôles ouverts, pas des fonctionnalités déclarées terminées. Les limites V2 (remplacement, retours, remboursements, avoirs) restent hors V1.
+
+
+## 22. Correctif du snapshot Delivery/COD — 8 décembre 2026
+
+### Défaut confirmé
+`OrderDeliveryDetailsQueryService` chargeait toutes les lignes d'une sous-commande, y compris celles dont le statut est `cancelled` ou `replaced`. Ce DTO alimente les détails transmis à Delivery et le snapshot d'allocation du reçu COD dans Finance. Une ligne inactive pouvait donc réapparaître dans le détail logistique/financier même si elle n'est plus une ligne active de commande.
+
+### Correction publiée
+- Le chargement Eloquent des lignes est désormais filtré sur `OrderItemStatus::ACTIVE`.
+- Ajout de `OrderDeliveryDetailsQueryServiceTest::test_delivery_snapshot_contains_only_active_order_items`, qui crée une ligne active et une ligne annulée et vérifie que seule la ligne active est transmise.
+- Commits : correctif `915b0ac3b2abcb93b0a4e37f771ec4fafe55c64d`, test `e8183b2610a932ac924ca631155a87bee3f94eaf`.
+- Test non exécuté depuis cet audit ; à lancer localement avant validation.
+
+### Point de concurrence supplémentaire
+`CustomerOrderCancellationService` et `CooperativeOrderResponseService` verrouillent la sous-commande puis la commande parent. `RootOrderStatusOverrideService::updateOrder` verrouille d'abord la commande parent puis ses sous-commandes. Cette différence d'ordre peut provoquer un deadlock sous concurrence entre annulation client/décision coopérative et annulation globale Root. Les transactions Laravel retentent jusqu'à trois fois, mais il faut harmoniser l'ordre des verrous et ajouter un test multi-connexion plutôt que dépendre uniquement des retries.
