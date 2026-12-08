@@ -182,4 +182,5 @@ return [
     'js_stock_operation_failed' => 'فشلت عملية المخزون.',
     'js_select_count_items' => 'حدد عنصراً واحداً على الأقل للجرد.',
     'js_count_session_failed' => 'تعذر إنشاء الجلسة.',
+
 ];
