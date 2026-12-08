@@ -600,6 +600,18 @@ Passe de revue statique complémentaire :
 
 Cette passe statique n'établit pas le bon fonctionnement de tous les navigateurs, emails, files de traitement, ni l'ensemble des scénarios concurrents. Les tests Feature concernés et la recette FR/AR/EN restent à exécuter.
 
+### 4.35 Corrections issues des tests remontés — droits utilisateurs et formulaires produits
+
+Trois échecs locaux ont été remontés et reproduits par inspection des sources sur la branche :
+
+1. **Périmètre cooperative_admin** : la policy autorisait encore `update` sur les comptes `user` de sa coopérative, alors que la règle validée pour ce rôle est la consultation de l'annuaire uniquement. La branche d'autorisation a été retirée. Les tests de policy existants vérifient maintenant le refus d'édition des profils internes, y compris dans la coopérative propre. Le rôle conserve `viewAny` et `view` sur les utilisateurs de son périmètre.
+2. **Formulaire produit** : le sélecteur d'unité était obligatoire côté validation serveur mais sans indicateur visuel ni attribut HTML `required`. Le label affiche maintenant l'astérisque et les sélecteurs unité simple/variante sont obligatoires dans le navigateur. Le test de vue vérifie l'attribut.
+3. **Descriptions traduites** : les listes produits conditionnaient l'affichage de la description sur la présence de la description source, ce qui masquait une traduction valide quand le champ source était vide. Le test vérifiant « Natural mountain honey » a révélé ce défaut. Les vues backoffice et Root conditionnent désormais l'affichage sur `localized_description`.
+
+Commits correctifs : `7a2c6a591e42b6f855110829d02d3ed06f57b6dd` (policy), `74f043fed98e31c4722425c44e485ccf63f33b19` (formulaire), `252324460790da21fba1a7446fc5e1157d793e73` et `731665683efabd10917dcbbd52e8f5324beefed0` (listes), `847e25b8feb86dbdb268ab707e954fefad6d12ac` (test HTML).
+
+**Validation locale encore requise** : les trois tests signalés n'ont pas été exécutés depuis cet environnement après les corrections. Leur statut est donc « correction publiée, test à relancer », pas « vert ».
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
