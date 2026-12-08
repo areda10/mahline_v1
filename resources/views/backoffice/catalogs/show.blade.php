@@ -15,20 +15,20 @@
         @endcan
         <a class="button button-secondary"
            href="{{ route('backoffice.dashboard') }}">
-            Retour
+            {{ __('catalogue.catalog_back') }}
         </a>
 
         @can('update', $catalog)
             <a class="button"
                href="{{ route('backoffice.catalogs.edit', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">
-                Modifier
+                {{ __('catalogue.catalog_edit') }}
             </a>
         @endcan
     </div>
 </div>
 
 <div class="card">
-    <p><strong>Slug :</strong> {{ $catalog->slug }}</p>
+    <p><strong>{{ __('catalogue.catalog_slug') }} :</strong> {{ $catalog->slug }}</p>
     <p><strong>{{ __('catalogue.catalog_state') }} :</strong> {{ $catalog->is_active ? __('catalogue.catalog_active') : __('catalogue.catalog_inactive') }}</p>
 </div>
 
@@ -67,7 +67,7 @@
                     <tr>
                         <td>
                             <a href="{{ route('backoffice.products.show', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">
-                                {{ $product->name }}
+                                {{ $product->localized_name }}
                             </a>
                         </td>
                         <td>{{ $product->is_active ? __('catalogue.catalog_active') : __('catalogue.catalog_inactive') }}</td>
