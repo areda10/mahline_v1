@@ -214,8 +214,8 @@ final class UserManagementController
         return redirect()
             ->route('backoffice.users.show', $updatedUser)
             ->with('success', $emailChanged
-                ? 'La fiche a été mise à jour. La nouvelle adresse doit être vérifiée ; une invitation a été envoyée. Les anciens accès ont été révoqués.'
-                : 'La fiche utilisateur a été mise à jour.');
+                ? __('user_management.profile_updated_email_changed')
+                : __('user_management.profile_updated'));
     }
 
     public function show(Request $request, User $user): View
