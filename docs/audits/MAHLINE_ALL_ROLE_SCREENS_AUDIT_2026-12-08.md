@@ -564,7 +564,7 @@ Commits : `51cc904f04b6d32b42fc7a1a94e60508fd187164`, `e644bffc0faca583c1658ae01
 
 Tests à exécuter : `php artisan test tests/Feature/Domains/Orders/Services/OrderCreationServiceTest.php`, `php artisan test tests/Feature/Domains/Orders/Services/CooperativeOrderResponseServiceTest.php`, `php artisan test tests/Feature/Domains/Orders/CooperativeOrderControllerTest.php`.
 
-### 4.35 Catalogue PDF — libellés FR/EN/AR et direction RTL
+### 4.46 Catalogue PDF — libellés FR/EN/AR et direction RTL
 
 Le téléchargement PDF du catalogue utilisait auparavant une page HTML déclarée en français, avec les libellés de date, variantes, catalogue vide et pied de page en dur. Le service ne recevait pas la locale de la requête.
 
@@ -572,23 +572,23 @@ Correction : le contrôleur transmet la locale validée (FR/EN/AR), le service a
 
 Tests ajoutés : génération PDF pour les trois locales et vérification HTML de la langue, des libellés, du contenu produit et de la restauration de la locale. Exécution locale non vérifiée dans cette session.
 
-### 4.35 bis PDF catalogue Root — alignement de sécurité
+### 4.47 PDF catalogue Root — alignement de sécurité
 
 La première correction du PDF catalogue avait transmis la locale et ajouté `private, no-store` au contrôleur coopératif, mais le contrôleur Root utilisait encore l'ancienne signature sans locale et n'empêchait pas la mise en cache. Les deux endpoints utilisent maintenant la locale active et renvoient `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`. Un test Feature Root vérifie le téléchargement PDF et ses en-têtes.
 
-### 4.36 Écrans produits — correction de libellés et de Blade
+### 4.48 Écrans produits — correction de libellés et de Blade
 
 La vue produit de back-office référence désormais une clé dédiée `prod_variant_column` pour l'en-tête de colonne, distincte du type « Produit avec variantes ». Le formulaire produit Root a été corrigé : une expression Blade imbriquait des directives de traduction comme texte dans une expression ternaire, ce qui empêchait le rendu de la bonne valeur. Les clés catalogue dupliquées `prod_variant` et `prod_delete_confirm` ont été supprimées dans les trois langues.
 
 Un test Feature vérifie l'affichage séparé du type et de l'en-tête de variante. À exécuter sur l'environnement local.
 
-### 4.36 bis Formulaires produit — catégories localisées
+### 4.49 Formulaires produit — catégories localisées
 
 Les formulaires de création/édition de produit des rôles back-office et Root affichaient le nom brut des catégories alors que le modèle `Category` fournit `localized_name`. Les deux formulaires utilisent maintenant cette propriété. Deux tests Feature vérifient l'option catégorie en anglais dans les formulaires coopératif et Root.
 
 Limite restante : le modèle `Catalog` ne porte pas actuellement de contenu traduit ; les noms de catalogues restent donc dans leur langue source. La traduction du contenu des catalogues doit être traitée comme une évolution distincte (modèle, validation, formulaire, listes et PDF), pas comme une simple substitution de vue.
 
-### 4.37 Contrôles complémentaires — profil client, notifications, sécurité et facturation
+### 4.50 Contrôles complémentaires — profil client, notifications, sécurité et facturation
 
 Passe de revue statique complémentaire :
 - Profil client : l'autorisation du formulaire personnel est portée par `UpdateCustomerProfileRequest`; les adresses passent par le gestionnaire de cycle de vie avec l'identifiant du client comme propriétaire et acteur.
