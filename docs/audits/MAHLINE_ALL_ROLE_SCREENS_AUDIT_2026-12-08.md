@@ -603,3 +603,15 @@ Le test DeliveryRootCodEventTest couvre maintenant le rendu du tableau et vérif
 Commits : 38aec773ec30b048f2e64818c6a0dd3b728558eb (vue), 4fc6d7de880585446f290420d2865e2de19858f4 (test).
 
 Test à exécuter : php artisan test tests/Feature/Domains/Delivery/DeliveryRootCodEventTest.php.
+
+### 4.41 PDF livraison et inventaire — localisation complémentaire
+
+Le bon de livraison utilisait déjà un dictionnaire delivery.pdf.* pour l'essentiel du document, mais conservait le bandeau LOGISTIQUE, le libellé Client et des dates non localisées. Correction : ajout des clés FR/EN/AR pour ces deux libellés, direction RTL explicite pour l'arabe et dates formatées selon la locale du document.
+
+Le rapport PDF d'inventaire avait des valeurs de statut et de remplacement françaises fournies par InventoryReportService, en plus de quelques en-têtes codés en dur et de dates non localisées. Correction : clés FR/EN/AR pour les statuts de stock, les types produit/variante et les libellés de remplacement ; traduction des statuts de session de comptage ; libellés Session/Stock/Seuil et dates localisés dans la vue.
+
+Commits livraison : 7bffa11775f9066bcc8de9d234643a3c3b35ea03 (FR), a7bbe83d8d883b483a9903ef9f4de7807fa9b3f1 (EN), 134841ce57a3bdd3a5dd7831c2272bbb12363bb0 (AR), 039ad46797b84f16cdab85fe59804099aae01fc4 (vue).
+
+Commits inventaire : 3323fba4e5a4a12e418210f654c752b5ce1a50f0 (FR), 424c779369ed55d23605c597a11396ae7e742471 (EN), cf8bdea00f919478d96c48fcdc4d6609751a7f29 (AR), dec2e7f449fa63883adf93401ac905330650ff3a (service), dc3b03caa88afadb6ae70e506d09b83d58676b31 (fallbacks), a478720f16f898116609eb571856aa1de46e1630 (vue).
+
+Restant : certains codes de mouvement, d'alerte et de quarantaine proviennent encore de valeurs métier non traduites ; contrôle visuel des PDF A4 paysage, longues tables, coupures, pied de page, signature et rendu RTL à effectuer. Les PDF catalogue et facture gardent leur base de traduction, mais nécessitent encore une recette visuelle multi-page.
