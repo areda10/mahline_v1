@@ -113,4 +113,6 @@ return [
     'pdf_customer_signature' => 'Signature du client :',
     'pdf_carrier_signature' => 'Signature du transporteur :',
     'pdf_footer_note' => 'Bon de livraison opérationnel. Ce document ne constitue pas une facture et ne remplace aucun document financier MAHLINE.',
+    'pdf_logistics' => 'LOGISTIQUE',
+    'pdf_customer' => 'Client',
 ];
