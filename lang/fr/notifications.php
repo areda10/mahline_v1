@@ -55,4 +55,5 @@ return [
     'inventory_security_report_message' => 'Un signalement de sécurité concernant votre coopérative a été mis à jour.',
     'inventory_stock_alert_title' => 'Alerte de stock',
     'inventory_stock_alert_message' => 'Un produit de votre coopérative a atteint le seuil de stock configuré. Consultez le module Inventaire.',
-]; 
+    'notification_marked_read' => 'Notification marquée comme lue.',
+];
