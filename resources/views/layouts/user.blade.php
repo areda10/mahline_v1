@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('layouts.partials.branding')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Mon espace de travail') — MAHLINE</title>
+    <title>@yield('title', __('user.layout_title')) — MAHLINE</title>
     <style>
         :root {
             color-scheme: light;
@@ -149,28 +149,28 @@
     @php($currentUser = auth()->user())
     @php($profileImage = $currentUser?->profileImage)
     <aside class="user-sidebar" aria-label="{{ __('navigation.staff_space') }}">
-        <a class="user-brand" href="{{ route('user.dashboard') }}" aria-label="MAHLINE — tableau de bord">
+        <a class="user-brand" href="{{ route('user.dashboard') }}" aria-label="{{ __('user.dashboard_home') }}">
             <x-branding.logo height="50" class="user-brand-logo" />
-            <span class="user-brand-caption">Espace collaborateur</span>
+            <span class="user-brand-caption">{{ __('navigation.staff_space') }}</span>
         </a>
 
-        <div class="user-sidebar-label">Espace de travail</div>
-        <nav class="user-side-nav" aria-label="Navigation principale">
+        <div class="user-sidebar-label">{{ __('user.workspace') }}</div>
+        <nav class="user-side-nav" aria-label="{{ __('user.primary_navigation') }}">
             <a href="{{ route('user.dashboard') }}" @if(request()->routeIs('user.dashboard')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">▦</span>{{ __('navigation.dashboard') }}</a>
         </nav>
 
-        <div class="user-sidebar-label">Opérations</div>
-        <nav class="user-side-nav" aria-label="Opérations">
+        <div class="user-sidebar-label">{{ __('user.operations') }}</div>
+        <nav class="user-side-nav" aria-label="{{ __('user.operations') }}">
             <a href="{{ route('backoffice.orders.cooperative.index') }}" @if(request()->routeIs('backoffice.orders.cooperative.*')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">▤</span>{{ __('navigation.preparation_orders') }}</a>
             @if($currentUser?->cooperative_id && $currentUser->hasPermission('products.view'))
-                <a href="{{ route('backoffice.products.index', ['cooperative' => $currentUser->cooperative_id]) }}" @if(request()->routeIs('backoffice.products.*')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">▧</span>Produits</a>
+                <a href="{{ route('backoffice.products.index', ['cooperative' => $currentUser->cooperative_id]) }}" @if(request()->routeIs('backoffice.products.*')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">▧</span>{{ __('navigation.products') }}</a>
             @endif
             <a href="{{ route('backoffice.inventory.index') }}" @if(request()->routeIs('backoffice.inventory.*')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">▣</span>{{ __('navigation.stock') }}</a>
             <a href="{{ route('inventory.security-reports.index') }}" @if(request()->routeIs('inventory.security-reports.*')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">⌕</span>{{ __('dashboard.stock_security_reports') }}</a>
         </nav>
 
-        <div class="user-sidebar-label">Mon compte</div>
-        <nav class="user-side-nav" aria-label="Mon compte">
+        <div class="user-sidebar-label">{{ __('user.account') }}</div>
+        <nav class="user-side-nav" aria-label="{{ __('user.account') }}">
             <a href="{{ route('backoffice.profile.edit') }}" @if(request()->routeIs('backoffice.profile.*')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">◉</span>{{ __('navigation.staff_profile') }}</a>
             <a href="{{ route('security.password.edit') }}" @if(request()->routeIs('security.password.*')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">⌑</span>{{ __('dashboard.change_password') }}</a>
             <a href="{{ route('backoffice.security.sessions.index') }}" @if(request()->routeIs('backoffice.security.sessions.*')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">◷</span>{{ __('dashboard.my_sessions') }}</a>
@@ -187,7 +187,7 @@
                 @endif
                 <div style="min-width:0">
                     <div class="user-account-name">{{ $currentUser?->display_name ?: trim(($currentUser?->first_name ?? '').' '.($currentUser?->last_name ?? '')) }}</div>
-                    <div class="user-account-role">Utilisateur coopérative</div>
+                    <div class="user-account-role">{{ __('user.cooperative_member') }}</div>
                 </div>
             </div>
         </div>
