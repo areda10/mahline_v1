@@ -339,4 +339,12 @@ return [
     'security_report_reopened' => 'Reopened',
     'security_report_closed' => 'Closed',
     'view_report_json' => 'JSON details',
+    'quarantine_pending_inspection' => 'Awaiting inspection',
+    'quarantine_released' => 'Released',
+    'quarantine_non_compliant' => 'Non-compliant',
+    'quarantine_partially_authorized' => 'Partially authorized',
+    'quarantine_authorized_for_sale' => 'Authorized for sale',
+    'inspection_pending' => 'Pending',
+    'inspection_compliant' => 'Compliant',
+    'inspection_non_compliant' => 'Non-compliant',
 ];
