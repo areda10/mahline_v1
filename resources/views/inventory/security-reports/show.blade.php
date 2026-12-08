@@ -27,6 +27,16 @@
         </dl>
         <h3>{{ __('operations.security_report_description') }}</h3>
         <p class="security-report-long-text">{{ $report->description }}</p>
+        @if($report->attachments->isNotEmpty())
+            <h3>{{ __('operations.security_report_evidence') }}</h3>
+            <ul class="security-report-evidence-list">
+                @foreach($report->attachments as $attachment)
+                    @if($attachment->media)
+                        <li><a href="{{ route('media.private', $attachment->media) }}" target="_blank" rel="noopener">{{ __('operations.security_report_attachment') }} #{{ $loop->iteration }}</a></li>
+                    @endif
+                @endforeach
+            </ul>
+        @endif
         @if($report->status === 'closed' && $report->closure_reason)
             <h3>{{ __('operations.security_report_closure_reason') }}</h3><p>{{ $report->closure_reason }}</p>
         @endif
@@ -77,7 +87,7 @@
 .security-report-facts>div{min-width:0;padding:12px;border:1px solid #e5e9e7;border-radius:9px;background:#fafcfb}
 .security-report-facts dt{font-size:12px;color:#68756f;margin-bottom:5px}
 .security-report-facts dd{margin:0;font-weight:650;overflow-wrap:anywhere}
-.security-report-long-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.security-report-long-text{white-space:pre-wrap;overflow-wrap:anywhere}\n.security-report-evidence-list{display:grid;gap:8px;padding-inline-start:22px;overflow-wrap:anywhere}
 .security-report-transition-form{display:grid;gap:10px}
 .security-report-transition-form textarea{width:100%;min-width:0;box-sizing:border-box}
 .security-report-event{padding:13px 0;border-bottom:1px solid #e8eeea}
