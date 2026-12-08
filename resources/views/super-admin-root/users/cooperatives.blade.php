@@ -1,39 +1,39 @@
 @extends('layouts.root')
 
-@section('title', 'Affectations des coopératives')
+@section('title', __('root.assignment_title'))
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1>Affectations des coopératives</h1>
+        <h1>{{ __('root.assignment_title') }}</h1>
         <p class="muted">
-            Gestion des coopératives accessibles à
+            {{ __('root.assignment_title') }} —
             <strong>{{ $superAdmin->display_name }}</strong>
             ({{ $superAdmin->email }})
         </p>
     </div>
-    <a class="button button-secondary" href="{{ route('root.backoffice.dashboard') }}">Retour au tableau de bord</a>
+    <a class="button button-secondary" href="{{ route('root.backoffice.dashboard') }}">{{ __('root.back_dashboard') }}</a>
 </div>
 
 @if($superAdmin->status)
-    <p class="muted">Statut du compte : {{ $superAdmin->status->value }}</p>
+    <p class="muted">{{ __('identity.statuses.'.$superAdmin->status->value) }} : {{ $superAdmin->status->value }}</p>
 @endif
 
 <section class="card" aria-labelledby="assigned-cooperatives-heading">
-    <h2 id="assigned-cooperatives-heading">Coopératives affectées</h2>
+    <h2 id="assigned-cooperatives-heading">{{ __('root.assigned_coops') }}</h2>
 
     @if($cooperatives->isEmpty())
-        <div class="empty">Aucune coopérative n'est actuellement affectée à ce super administrateur.</div>
+        <div class="empty">{{ __('root.none_assigned') }}</div>
     @else
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>Coopérative</th>
-                        <th>Adresse</th>
-                        <th>Email</th>
-                        <th>Téléphone</th>
-                        <th>Action</th>
+                        <th>{{ __('root.cooperative_label') }}</th>
+                        <th>{{ __('root.address') }}</th>
+                        <th>{{ __('root.email') }}</th>
+                        <th>{{ __('root.telephone') }}</th>
+                        <th>{{ __('root.action') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -60,15 +60,15 @@
                                 @can('unassignCooperative', [$superAdmin, (string) $cooperative->getKey()])
                                     <form method="POST"
                                           action="{{ route('root.backoffice.users.cooperatives.destroy', ['superAdmin' => $superAdmin, 'cooperative' => $cooperative]) }}"
-                                          onsubmit="return confirm('Retirer cette affectation ?');">
+                                          onsubmit="return confirm(__('root.remove_assignment_confirm'));">
                                         @csrf
                                         @method('DELETE')
                                         <button class="button button-danger button-small" type="submit">
-                                            Retirer
+                                            {{ __('root.remove') }}
                                         </button>
                                     </form>
                                 @else
-                                    <span class="muted">Non autorisé</span>
+                                    <span class="muted">{{ __('root.not_authorized') }}</span>
                                 @endcan
                             </td>
                         </tr>
@@ -84,21 +84,21 @@
 </section>
 
 <section class="card" aria-labelledby="available-cooperatives-heading">
-    <h2 id="available-cooperatives-heading">Coopératives disponibles</h2>
-    <p class="muted">Ces coopératives ne sont pas encore affectées à ce super administrateur.</p>
+    <h2 id="available-cooperatives-heading">{{ __('root.available_coops') }}</h2>
+    <p class="muted">{{ __('root.available_coops_note') }}</p>
 
     @if($availableCooperatives->isEmpty())
-        <div class="empty">Aucune coopérative disponible pour une nouvelle affectation.</div>
+        <div class="empty">{{ __('root.none_available') }}</div>
     @else
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>Coopérative</th>
-                        <th>Adresse</th>
-                        <th>Email</th>
-                        <th>Téléphone</th>
-                        <th>Action</th>
+                        <th>{{ __('root.cooperative_label') }}</th>
+                        <th>{{ __('root.address') }}</th>
+                        <th>{{ __('root.email') }}</th>
+                        <th>{{ __('root.telephone') }}</th>
+                        <th>{{ __('root.action') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -127,11 +127,11 @@
                                           action="{{ route('root.backoffice.users.cooperatives.store', ['superAdmin' => $superAdmin, 'cooperative' => $cooperative]) }}">
                                         @csrf
                                         <button class="button button-small" type="submit">
-                                            Affecter
+                                            {{ __('root.assign') }}
                                         </button>
                                     </form>
                                 @else
-                                    <span class="muted">Non autorisé</span>
+                                    <span class="muted">{{ __('root.not_authorized') }}</span>
                                 @endcan
                             </td>
                         </tr>
