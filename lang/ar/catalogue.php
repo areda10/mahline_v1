@@ -295,4 +295,6 @@ return [
     'region_guelmim_oued_noun' => 'كلميم-واد نون',
     'region_laayoune_sakia_el_hamra' => 'العيون-الساقية الحمراء',
     'region_dakhla_oued_ed_dahab' => 'الداخلة-وادي الذهب',
+    'catalog_edit_title' => 'تعديل الفهرس',
+    'catalog_save_label' => 'حفظ',
 ];
