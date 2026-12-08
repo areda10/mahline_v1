@@ -17,9 +17,16 @@ final class ProductReferenceValueTest extends TestCase
         }
     }
 
-    public function test_all_supported_units_reject_fractional_reference_values(): void
+    public function test_gram_and_millilitre_units_accept_up_to_three_decimal_places(): void
     {
-        foreach (['kg', 'g', 'l', 'ml', 'u'] as $unit) {
+        self::assertSame('0.500', ProductReferenceValue::normalize('0.5', 'g'));
+        self::assertSame('125.250', ProductReferenceValue::normalize('125.25', 'ml'));
+        self::assertSame('1.000', ProductReferenceValue::normalize('1.000', 'g'));
+    }
+
+    public function test_kilogram_litre_and_piece_units_reject_fractional_reference_values(): void
+    {
+        foreach (['kg', 'l', 'u'] as $unit) {
             try {
                 ProductReferenceValue::normalize('1.5', $unit);
                 self::fail('A fractional reference value should be rejected for '.$unit.'.');
@@ -29,12 +36,12 @@ final class ProductReferenceValueTest extends TestCase
         }
     }
 
-    public function test_decimal_zero_suffix_is_not_accepted_as_integer_input(): void
+    public function test_gram_and_millilitre_units_reject_more_than_three_decimal_places(): void
     {
-        foreach (['kg', 'g', 'l', 'ml', 'u'] as $unit) {
+        foreach (['g', 'ml'] as $unit) {
             try {
-                ProductReferenceValue::normalize('1.000', $unit);
-                self::fail('A decimal-formatted reference value should be rejected for '.$unit.'.');
+                ProductReferenceValue::normalize('1.1234', $unit);
+                self::fail('More than three decimal places should be rejected for '.$unit.'.');
             } catch (ValidationException) {
                 self::assertTrue(true);
             }
@@ -43,7 +50,7 @@ final class ProductReferenceValueTest extends TestCase
 
     public function test_zero_negative_values_and_unknown_units_are_rejected(): void
     {
-        foreach (['0', '-1', '0.5'] as $value) {
+        foreach (['0', '-1', '0.000'] as $value) {
             try {
                 ProductReferenceValue::normalize($value, 'g');
                 self::fail('Invalid reference value was accepted.');
