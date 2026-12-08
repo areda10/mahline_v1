@@ -11,8 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Resolve the UI locale without changing route parameters or authorization.
  *
- * Explicit public locale routes take precedence. Private authenticated areas
- * use the locale stored on the account, with the application default as fallback.
+ * Authenticated back-office pages follow the language saved on the account.
+ * Guests follow an explicit localized route or query-string preference.
  */
 final class ApplyUserLocale
 {
@@ -20,6 +20,14 @@ final class ApplyUserLocale
 
     public function handle(Request $request, Closure $next): Response
     {
+        $userLocale = $request->user()?->locale;
+
+        if (is_string($userLocale) && in_array($userLocale, self::SUPPORTED_LOCALES, true)) {
+            app()->setLocale($userLocale);
+
+            return $next($request);
+        }
+
         $routeLocale = $request->route('locale');
 
         if (is_string($routeLocale) && in_array($routeLocale, self::SUPPORTED_LOCALES, true)) {
@@ -30,18 +38,13 @@ final class ApplyUserLocale
 
         $queryLocale = $request->query('locale');
 
-        if (! $request->user() && is_string($queryLocale) && in_array($queryLocale, self::SUPPORTED_LOCALES, true)) {
+        if (is_string($queryLocale) && in_array($queryLocale, self::SUPPORTED_LOCALES, true)) {
             app()->setLocale($queryLocale);
 
             return $next($request);
         }
 
-        $userLocale = $request->user()?->locale;
-        $locale = is_string($userLocale) && in_array($userLocale, self::SUPPORTED_LOCALES, true)
-            ? $userLocale
-            : (string) config('app.locale', 'fr');
-
-        app()->setLocale(in_array($locale, self::SUPPORTED_LOCALES, true) ? $locale : 'fr');
+        app()->setLocale((string) config('app.locale', 'fr'));
 
         return $next($request);
     }
