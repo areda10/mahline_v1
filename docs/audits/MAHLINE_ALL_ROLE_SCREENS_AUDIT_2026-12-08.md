@@ -325,22 +325,18 @@ Commits :
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Delivery/DeliveryCarrierManagementTest.php`.
 
-### 4.28 Back-office Root — dette de localisation sur les écrans de gestion
+### 4.28 Back-office Root — vérification de la localisation des vues
 
-Contrôle comparatif de huit vues Root : plusieurs écrans de gestion n'utilisent aucune clé de traduction alors que `layouts.root` expose le sélecteur FR/AR/EN et que `ApplyUserLocale` applique la langue du compte.
+Rectification après relecture directe des fichiers sur la branche courante : le premier comptage des appels de traduction était erroné (résultats incomplets/stales). Les vues Root sélectionnées contiennent déjà un volume significatif de clés de traduction :
+- `users/index` : 59 appels ; `users/show` : 100 ;
+- `cooperatives/index` : 17 ; `cooperatives/show` : 27 ;
+- `cooperative-publications/index` : 31 ;
+- `delivery-missions` : 56 ; `cod-receipts` : 22 ;
+- `categories/index` : 14 ; `orders-dashboard` : 90.
 
-Vues sans appel de traduction relevé :
-- `super-admin-root/users/index.blade.php` et `users/show.blade.php` ;
-- `super-admin-root/cooperatives/index.blade.php` et `cooperatives/show.blade.php` ;
-- `super-admin-root/cod-receipts.blade.php`.
+Un contrôle des libellés HTML/ARIA statiques de ces vues n'a pas relevé de texte français codé en dur dans les pages listées. Les catégories globales et leur formulaire ont aussi été explicitement localisés (section 4.38), tout comme le dashboard Root et sa navigation (sections 4.30 et 4.32). La page de configuration du transporteur et son layout sont traités en section 4.27 et complément.
 
-Vues partiellement localisées :
-- `super-admin-root/cooperative-publications/index.blade.php` ;
-- `super-admin-root/delivery-missions.blade.php`.
-
-Conséquence : le changement de langue Root ne traduit pas uniformément les écrans de gestion ; plusieurs restent en français et les écrans partiels mélangent traductions et textes codés en dur. Cette lacune est distincte de la localisation de la navigation et du dashboard.
-
-Statut : **dette de localisation Root confirmée — P1**. À traiter en lot par domaine avec clés FR/EN/AR, RTL, erreurs de validation, états vides, boutons de confirmation et tests de rendu par locale. La configuration du transporteur a été localisée séparément (section 4.27) ; cela ne signifie pas que les autres écrans Root sont désormais traduits.
+Le point restant n'est donc pas une absence générale de traductions dans les vues Root : il faut continuer à vérifier les valeurs métier dynamiques (noms de coopératives, noms de produits, statuts et champs sans modèle de traduction), les états d'erreur et la recette visuelle RTL. Le modèle Catalogue ne porte toujours pas de traductions pour son nom/description.
 
 ### 4.29 Back-office super_admin / cooperative_admin — contenu dynamique localisé
 
@@ -496,7 +492,7 @@ Test navigateur/route dédié à ajouter lors de la recette Root ; la correction
 | Identity / Security | Profil, adresses, sessions, appareils, jetons et verrouillages cartographiés | Revue détaillée de chaque formulaire, erreurs, confirmations et accès directs |
 | Notifications | Centre/cloche et redirections sûres relus pour les six rôles | Recette des payloads historiques, focus/clavier, mobile et destinations par domaine |
 | Interface Root incidents médias | API serveur présente, écran de gestion absent et lien menu vers JSON identifié | Développer la vraie interface Root liste/détail/actions |
-| FR/AR/EN et RTL | Plusieurs corrections localisées faites ; dettes Root et back-office Catalogs/Categories/Cooperatives identifiées | Localiser les vues restantes et faire la recette complète de chaque rôle |
+| FR/AR/EN et RTL | Plusieurs corrections localisées faites ; dettes Root et back-office Catalogs/Categories/Cooperatives identifiées | Vérifier les valeurs métier dynamiques restantes, localiser les champs Catalogue non traduisibles si le périmètre V1 le requiert et faire la recette complète de chaque rôle |
 | Responsive / accessibilité | Non certifié | Recette 320/375/430/768/1024/1440 px, clavier, focus et lecteur d'écran |
 | Tests | Aucun résultat nouveau revendiqué ; tests de régression ajoutés mais non exécutés ici | Exécuter les commandes ciblées puis la suite complète dans Laragon/MySQL |
 
