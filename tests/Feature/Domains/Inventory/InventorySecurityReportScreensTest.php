@@ -78,7 +78,10 @@ final class InventorySecurityReportScreensTest extends TestCase
     private function userWithRole(string $roleSlug, array $attributes = []): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
-        $user = User::factory()->create(array_merge([\n            'status' => UserStatus::Active,\n            'email_verified_at' => now(),\n        ], $attributes));
+        $user = User::factory()->create(array_merge([
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+        ], $attributes));
         $user->roles()->attach($role->getKey());
 
         return $user;
