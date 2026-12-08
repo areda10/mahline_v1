@@ -586,7 +586,7 @@ Passe de revue statique complémentaire :
 - Sessions : révocation personnelle recherche la session active appartenant au compte ; la révocation Root d'une session tierce est explicitement séparée.
 - Appareils de confiance : les opérations de révocation vérifient le propriétaire dans le service, même si le modèle est résolu par route.
 - Factures : filtrage client, coopérative, affectations du super_admin et Root global vérifiés dans le contrôleur ; les PDF sont privés/no-store et les tests d'accès dédiés existent.
-- Reçus COD : détail et liste filtrés sur le customer_id connecté.
+- Reçus COD : détail et liste filtrés sur le customer_id connecté ; deux tests Feature ajoutés pour vérifier la liste et le 404 d'un reçu appartenant à un autre client. La vue détail est lisible et localisée, mais aucun téléchargement PDF du reçu n'est exposé à ce stade : à arbitrer comme complément fonctionnel V1/V1.1.
 
 Cette passe statique n'établit pas le bon fonctionnement de tous les navigateurs, emails, files de traitement, ni l'ensemble des scénarios concurrents. Les tests Feature concernés et la recette FR/AR/EN restent à exécuter.
 
