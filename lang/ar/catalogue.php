@@ -228,4 +228,8 @@ return [
     'prod_parent_reactivate_note' => 'أعد تفعيل المنتج الرئيسي لإضافة متغيرات جديدة.',
     'prod_unit_unavailable' => 'الوحدة غير متاحة',
     'prod_type_label' => 'النوع',
-];
+    'pdf_generated_on' => 'تم إنشاء الكتالوج بتاريخ :date',
+    'pdf_variants' => 'المتغيرات:',
+    'pdf_empty' => 'لا توجد منتجات نشطة في هذا الكتالوج.',
+    'pdf_footer' => 'MAHLINE — كتالوج المنتجات',
+]; 
