@@ -141,7 +141,7 @@ final class EnsureActiveAuthenticationSession
 
             $request->session()->regenerateToken();
 
-            return redirect()->route($user->hasRole('customer') ? 'customer.login' : 'authentication.login');
+            return redirect()->to($this->loginUrl($request, $user));
         }
 
         if ($user->must_change_password && ! $request->routeIs(
