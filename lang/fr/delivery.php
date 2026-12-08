@@ -66,4 +66,8 @@ return [
     'delivery_validated' => 'Livraison validée',
     'carrier' => 'Transporteur',
     'no_events' => 'Aucun événement enregistré.',
+    'pieces' => 'pièce(s)',
+    'amount_collected' => 'Montant encaissé',
+    'pickup_recorded' => 'Prise en charge enregistrée.',
+    'delivery_cod_recorded' => 'Livraison et encaissement COD enregistrés.',
 ];
