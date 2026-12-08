@@ -6,7 +6,7 @@
     <div class="page-header">
         <div>
             <h2 id="product-images-heading">{{ __('catalogue.product_images') }}</h2>
-            <p class="muted">{{ $productImages->count() }} / 10 image(s) active(s). JPG, PNG ou WebP — 5 Mo maximum par image.</p>
+            <p class="muted">{{ __('catalogue.product_image_count', ['count' => $productImages->count()]) }} {{ __('catalogue.product_image_types_note') }}</p>
         </div>
     </div>
 
@@ -16,7 +16,7 @@
                 <article style="border:1px solid #d8dee8;border-radius:10px;padding:10px">
                     <img
                         src="{{ route('media.variant', ['media' => $image, 'variant' => 'medium']) }}"
-                        alt="{{ __('catalogue.product_image_alt', ['number' => $loop->iteration, 'name' => $product->name]) }}"
+                        alt="{{ __('catalogue.product_image_alt', ['number' => $loop->iteration, 'name' => $product->localized_name]) }}"
                         loading="lazy"
                         style="width:100%;height:130px;object-fit:contain;background:#f4f6f8;border-radius:6px"
                     >
