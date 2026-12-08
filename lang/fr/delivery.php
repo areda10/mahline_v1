@@ -5,6 +5,7 @@ return [
     'intro' => 'Suivez séparément les commandes à récupérer, celles en cours d’acheminement et les livraisons terminées.',
     'awaiting_pickup' => 'À traiter',
     'picking' => 'En cours de livraison',
+    'cancelled' => 'Annulée',
     'delivered' => 'Déjà livrées',
     'cancelled' => 'Annulées',
     'cancelled_desc' => 'Missions annulées avant la prise en charge',
