@@ -19,7 +19,12 @@ trait HasLocalizedContent
     protected function localizedValue(string $attribute): ?string
     {
         $translations = $this->getAttribute('translations');
-        $locale = app()->getLocale();
+        $routeLocale = request()->route('locale');
+        $userLocale = auth()->user()?->locale;
+        $locale = is_string($routeLocale) && $routeLocale !== ''
+            ? $routeLocale
+            : (is_string($userLocale) && $userLocale !== '' ? $userLocale : app()->getLocale());
+
         $translated = data_get($translations, $locale.'.'.$attribute);
 
         if (is_string($translated) && trim($translated) !== '') {
