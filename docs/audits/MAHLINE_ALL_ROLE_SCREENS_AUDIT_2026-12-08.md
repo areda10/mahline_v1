@@ -345,3 +345,17 @@ Un test vérifie explicitement la matrice : `users.view` et `users.update` autor
 Commits :
 - `f28312b3cd0846b12c099b01d2be66f109048dfd` — texte du dashboard.
 - `e51fc5ee67f96e2bacfcbaee50d4315e43523161` — test de la matrice.
+
+### 4.27 Root — configuration du transporteur global non localisée
+
+La page `delivery/carrier/create.blade.php` était entièrement rédigée en français en dur, alors que le layout Root expose le sélecteur de langue et applique `ApplyUserLocale`. Les écrans de création et de consultation du transporteur n'étaient donc pas cohérents avec la langue choisie.
+
+Correction : ajout des libellés FR/EN/AR dans `lang/*/delivery.php` et remplacement des textes de la page par les clés de traduction. Un test Feature crée un Root en locale anglaise et vérifie les principaux libellés du formulaire.
+
+Commits :
+- `efc984a007d6f5758b3b0633b3c99957bc260168`, `c5ce3457dbabbc96d28f0b3cefce9acbab1aa058`, `060bcaeef5e0770a56ef8125b037b538eeaa6ac4` — traductions principales.
+- `53707644e70b07ac401a719ec77431d7c4a3fe42`, `aab6f9d7e88e2510ed0cd293b60271fec34d0c72`, `3db571a5cde6e0448be5e84e95b5b923f821e046` — libellé de connexion professionnelle FR/EN/AR.
+- `1db6d45f84916e85e706f63b50ab461e1eff00ae`, `fb2fd324d115cf8b0d8b35db16cfbe95996a301d` — page Root localisée.
+- `26cd2a15d1b66299dab47a631393aa5448d65653` — test Feature.
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Delivery/DeliveryCarrierManagementTest.php`.
