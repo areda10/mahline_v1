@@ -332,4 +332,5 @@ return [
         'disposal' => 'Disposal',
         'safety_cancellation_return' => 'Safety cancellation return',
     ],
+    'stock_report_simplified' => 'Summary report',
 ];
