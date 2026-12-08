@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="page-header">
-    <div><h1>{{ __('catalogue.catalog_list') }}</h1><p class="muted">{{ __('catalogue.catalog_for', ['name' => $cooperative->name]) }}</p></div>
+    <div><h1>{{ __('catalogue.catalog_list') }}</h1><p class="muted">{{ __('catalogue.catalog_for', ['name' => $cooperative->localized_name]) }}</p></div>
     @can('create', [\App\Domains\Catalog\Models\Catalog::class, (string) $cooperative->getKey()])
         <a class="button" href="{{ route('root.backoffice.cooperatives.catalogs.create', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.catalog_create') }}</a>
     @endcan
