@@ -375,7 +375,7 @@ return [
     'security_report_urgency_urgent' => 'Urgente',
     'security_report_status_open' => 'Ouvert',
     'security_report_status_closed' => 'Clôturé',
-    'security_report_status_reopened' => 'R rouvert',
+    'security_report_status_reopened' => 'Rouvert',
     'security_report_status_under_review' => 'En cours d’examen',
     'security_report_created_at' => 'Créé le',
     'security_report_detail' => 'Détail du signalement',
