@@ -60,4 +60,4 @@ return [
     'view_cooperative_users' => 'Voir les utilisateurs de ma coopérative',
     'account_menu' => 'Ouvrir le menu du compte',
     'profile_photo' => 'Photo de profil',
-]; 
+];

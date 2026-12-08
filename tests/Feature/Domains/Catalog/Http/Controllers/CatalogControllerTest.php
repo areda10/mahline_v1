@@ -6,8 +6,8 @@ namespace Tests\Feature\Domains\Catalog\Http\Controllers;
 
 use App\Domains\Catalog\Models\Catalog;
 use App\Domains\Cooperatives\Models\Cooperative;
-use App\Domains\Products\Models\Product;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
+use App\Domains\Products\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\Concerns\CreatesAuthorizedCooperativeAdmin;
 use Tests\TestCase;

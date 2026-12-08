@@ -45,7 +45,9 @@ final class InventoryReportService extends BaseService
                 $threshold = InventoryStockThreshold::query()->where('stock_id', $stock->getKey())->value('low_stock_threshold');
 
                 $row = [
-                    'stockable_type' => match ((string) $stock->stockable_type) { 'product' => __('operations.stock_report_product_type'), 'variant' => __('operations.stock_report_variant_type'), default => (string) $stock->stockable_type },
+                    'stockable_type' => match ((string) $stock->stockable_type) {
+                        'product' => __('operations.stock_report_product_type'), 'variant' => __('operations.stock_report_variant_type'), default => (string) $stock->stockable_type
+                    },
                     'stockable_id' => $stock->stockable_id,
                     'stockable_name' => $this->stockableName((string) $stock->stockable_type, (string) $stock->stockable_id),
                     'unit_code' => 'u',
