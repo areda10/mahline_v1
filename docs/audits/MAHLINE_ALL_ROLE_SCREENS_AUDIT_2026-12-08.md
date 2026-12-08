@@ -415,3 +415,13 @@ Correction : ajout de `notifications.recent` et `notifications.empty_preview` da
 Commits : `5f13ddeec8f8ec8b6dd2acf3e494519dce967dd9`, `ddf4bce22b7a47cc9f707186da0753a7cee9d86b`, `8ea270e498e5b11cea95a127944092aa0cb9e3a3` (traductions), `e0a7e10da3c6d1870d39c04d910b6693b0720828` (vue), `4d959015f9c9e1b882d7ed02602d6d6a198f30cd` (test).
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Notifications/NotificationCenterTest.php`.
+
+### 4.31 Espace client — libellé e-mail résiduel dans le tableau de bord
+
+Le contrôle des vues Client (connexion, inscription, vérification, tableau de bord, commandes, détail, profil) montre une localisation déjà largement fondée sur `customer.*`. Un libellé restait toutefois codé en dur dans le tableau de bord : « E-mail ».
+
+Correction : remplacement par `customer.email`, clé déjà présente dans les trois dictionnaires. Test Feature ajouté : en locale anglaise, le dashboard doit afficher « Email address » et ne plus afficher le libellé français.
+
+Commit vue : `20d534f84c61946519ed79a173ce051130d66135`. Commit test : `e806e692a18ea6e42f63720cc6e2327266cf3fed`.
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Identity/Customer/CustomerProfileTest.php`.
