@@ -273,4 +273,10 @@ return [
     'cat_edit' => 'تعديل',
     'cat_delete' => 'حذف',
     'global_cat_delete_confirm' => 'هل تريد حذف هذه الفئة وفرعها العام؟ سيتم الاحتفاظ بالفئات المحلية.',
+    'cat_slug_optional' => 'المعرّف النصي (اختياري)',
+    'cat_description' => 'الوصف',
+    'cat_no_parent' => 'لا شيء (جذر)',
+    'cat_display_order' => 'ترتيب العرض',
+    'cat_create_submit' => 'إنشاء الفئة',
+    'cat_save_submit' => 'حفظ',
 ]; 
