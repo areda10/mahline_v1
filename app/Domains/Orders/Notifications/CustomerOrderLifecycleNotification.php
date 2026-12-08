@@ -37,10 +37,10 @@ final class CustomerOrderLifecycleNotification extends Notification implements S
 
         return [
             'event' => $this->event,
-            'title' => $this->title,
+            'title' => Lang::get($this->title, [], $locale),
             'message' => $this->cooperativeOrder === null
-                ? $this->message
-                : $this->message.' '.Lang::get('notifications.suborder_reference', [], $locale).' '.$this->cooperativeOrder->reference.'.',
+                ? Lang::get($this->message, [], $locale)
+                : Lang::get($this->message, [], $locale).' '.Lang::get('notifications.suborder_reference', [], $locale).' '.$this->cooperativeOrder->reference.'.',
             'order_id' => (string) $this->order->getKey(),
             'order_reference' => (string) $this->order->reference,
             'cooperative_order_id' => $this->cooperativeOrder === null ? null : (string) $this->cooperativeOrder->getKey(),
@@ -56,9 +56,9 @@ final class CustomerOrderLifecycleNotification extends Notification implements S
     {
         $locale = $this->recipientLocale($notifiable);
         $mail = (new MailMessage)
-            ->subject($this->title.' — MAHLINE')
+            ->subject(Lang::get($this->title, [], $locale).' — MAHLINE')
             ->greeting(Lang::get('notifications.mail_greeting', [], $locale))
-            ->line($this->message)
+            ->line(Lang::get($this->message, [], $locale))
             ->line(Lang::get('notifications.order_reference', [], $locale).' '.$this->order->reference);
 
         if ($this->cooperativeOrder !== null) {
