@@ -12,41 +12,57 @@ use Illuminate\Support\Facades\Storage;
 
 final class CatalogPdfService
 {
-    public function generate(Catalog $catalog): string
+    public function generate(Catalog $catalog, ?string $locale = null): string
     {
-        $products = $catalog->products()
-            ->where('products.is_active', true)
-            ->with(['primaryImage', 'activeVariants'])
-            ->orderBy('products.name')
-            ->get()
-            ->map(function ($product): array {
-                $media = $product->primaryImage;
-
-                return [
-                    'name' => $product->name,
-                    'description' => $product->description,
-                    'image' => $media instanceof Media ? $this->imageDataUri($media) : null,
-                    'variants' => $product->activeVariants
-                        ->map(static fn ($variant): string => $variant->label)
-                        ->all(),
-                ];
-            });
-
         $options = new Options;
         $options->set('isRemoteEnabled', false);
         $options->set('isHtml5ParserEnabled', true);
         $options->set('defaultFont', 'DejaVu Sans');
 
         $dompdf = new Dompdf($options);
-        $dompdf->loadHtml(view('backoffice.catalogs.pdf', [
-            'catalog' => $catalog,
-            'products' => $products,
-            'generatedAt' => now(),
-        ])->render(), 'UTF-8');
+        $dompdf->loadHtml($this->renderHtml($catalog, $locale), 'UTF-8');
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
 
         return $dompdf->output();
+    }
+
+    public function renderHtml(Catalog $catalog, ?string $locale = null): string
+    {
+        $previousLocale = app()->getLocale();
+        $targetLocale = is_string($locale) && in_array($locale, ['fr', 'ar', 'en'], true)
+            ? $locale
+            : $previousLocale;
+
+        try {
+            app()->setLocale($targetLocale);
+
+            $products = $catalog->products()
+                ->where('products.is_active', true)
+                ->with(['primaryImage', 'activeVariants'])
+                ->orderBy('products.name')
+                ->get()
+                ->map(function ($product): array {
+                    $media = $product->primaryImage;
+
+                    return [
+                        'name' => $product->localized_name,
+                        'description' => $product->localized_description,
+                        'image' => $media instanceof Media ? $this->imageDataUri($media) : null,
+                        'variants' => $product->activeVariants
+                            ->map(static fn ($variant): string => $variant->label)
+                            ->all(),
+                    ];
+                });
+
+            return view('backoffice.catalogs.pdf', [
+                'catalog' => $catalog,
+                'products' => $products,
+                'generatedAt' => now(),
+            ])->render();
+        } finally {
+            app()->setLocale($previousLocale);
+        }
     }
 
     private function imageDataUri(Media $media): ?string
