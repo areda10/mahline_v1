@@ -32,7 +32,7 @@
                                 <span class="muted">{{ __('catalogue.prod_no_image') }}</span>
                             @endif
                         </td>
-                        <td><strong>{{ $product->localized_name }}</strong>@if($product->unit && $product->reference_value !== null)<div class="muted">{{ __('catalogue.prod_reference_label') }} : {{ mahline_quantity($product->reference_value, $product->unit->code) }} {{ $product->unit->code }}</div>@elseif(($product->product_type ?? 'simple') === 'variant')<div class="muted">{{ __('catalogue.prod_variant') }}</div>@endif @if($product->description)<div class="muted">{{ $product->localized_description }}</div>@endif</td>
+                        <td><strong>{{ $product->localized_name }}</strong>@if($product->unit && $product->reference_value !== null)<div class="muted">{{ __('catalogue.prod_reference_label') }} : {{ mahline_quantity($product->reference_value, $product->unit->code) }} {{ $product->unit->code }}</div>@elseif(($product->product_type ?? 'simple') === 'variant')<div class="muted">{{ __('catalogue.prod_variant') }}</div>@endif @if(filled($product->localized_description))<div class="muted">{{ $product->localized_description }}</div>@endif</td>
                         <td>
                             @if($product->price !== null)
                                 {{ mahline_money($product->price) }}
