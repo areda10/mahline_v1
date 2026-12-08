@@ -291,3 +291,34 @@ Le flux d'annulation Root publie `CooperativeOrderCancelled` après commit, apr�
 
 Limites à conserver dans la roadmap : le reçu COD et son rapprochement relèvent de Finance ; la mission et son état physique relèvent de Delivery ; les réservations/mouvements relèvent d'Inventory. Un échec Finance après commit de livraison ne doit pas faire revenir le statut Orders ; la reprise repose aujourd'hui sur le replay idempotent du fait COD, pas sur un outbox durable.
 
+
+
+## 17. Relecture technique complémentaire — 8 décembre 2026
+
+### Contrôles confirmés dans le code
+
+- `OrderCreationService::quantityToMilli()` n'accepte que des quantités entières positives. La représentation `2.000` reste acceptée pour la colonne DECIMAL(15,3), mais `2.500` et `2.001` sont rejetées.
+- Les prix, unités, variantes et propriétaires sont relus depuis le contrat Products ; le client ne peut pas imposer un prix ou une unité via le payload.
+- Les devis livraison sont contrôlés (référence, devise MAD, montant positif, expiration) et un devis est exigé pour chaque coopérative effectivement retenue.
+- La création multi-coopératives, les lignes, snapshots, historiques et clé/hash d'idempotence sont persistés dans une transaction. Les notifications de création sont envoyées après la transaction et uniquement lors de la première création ; un replay idempotent ne renvoie pas les notifications.
+- La confirmation coopérative verrouille la sous-commande, réserve toutes les lignes actives avec Inventory dans la même transaction, puis enregistre la décision et l'historique. Une insuffisance ou un conflit Inventory empêche la confirmation.
+- Le refus coopératif est motivé ; il n'effectue pas de réservation. Le rôle `user` ne peut pas confirmer/refuser.
+- Le super_admin affecté ne peut décider qu'après l'échéance effective ; Root peut décider immédiatement. La prolongation reste bornée à H+24 depuis la création.
+- La préparation est limitée aux transitions confirmed → preparing → ready_for_shipment. Les notifications client et l'événement Delivery sont enregistrés après commit.
+- Les transitions carrier shipped/delivered contrôlent un hold actif dans la transaction et s'appuient sur la validation de mission/affectation effectuée par Delivery avant l'appel du contrat Orders.
+- Les annulations client, Root et safety réutilisent les services canoniques de mise à jour des lignes, de recalcul des totaux et d'agrégation du statut parent. Root ne peut pas annuler une commande parent contenant une sous-commande déjà expédiée/livrée/en retour.
+- Les lectures client sont filtrées par customer_id ; le back-office coopératif est filtré par coopérative ; le super_admin est limité à ses affectations ; Root a la portée globale.
+- Les propositions de réduction/remplacement et les retours ne sont toujours pas des workflows livrés : les modèles et enums ne suffisent pas à annoncer leur disponibilité.
+
+### Points de vigilance à clarifier ou tester
+
+1. `OrderCheckoutData::acceptedInventoryFingerprint` est transmis à `OrderCreationService::createFromCheckout()`, mais le paramètre `$acceptedInventoryFingerprint` n'est pas consommé. Le comportement actuel est cohérent avec la règle documentée selon laquelle le stock est recalculé au dernier moment et le preview est informatif ; le contrat conserve néanmoins un paramètre sans effet qui devra être supprimé ou réellement exploité après décision fonctionnelle explicite.
+2. `OrderAvailabilityQueryService` construit ses lignes depuis toutes les lignes chargées de la sous-commande sans filtrer explicitement `OrderItemStatus::ACTIVE`. Le lecteur Inventory renvoie les lignes de réservation ou, avant décision, les lignes de la sous-commande. Ajouter un test couvrant une ligne annulée et déterminer le comportement attendu avant toute modification : ne pas afficher une ligne annulée comme indisponible.
+3. Les notifications et événements Finance déclenchés pendant la transaction de décision sont synchrones au niveau du dispatch. Les écritures Finance observées utilisent la même transaction DB et les envois mail sont after-commit ; ajouter néanmoins un test de rollback de la décision pour garantir qu'aucune facture, reçu COD ou notification ne subsiste si la transaction Orders échoue.
+4. L'idempotence checkout est protégée par une contrainte unique et une lecture verrouillée. La concurrence de deux premières requêtes simultanées portant la même clé (aucune ligne encore existante) mérite un test multi-connexion : le second insert peut rencontrer la contrainte unique plutôt que retourner le résultat du premier.
+5. Vérifier par tests les combinaisons de statuts parent (livré + refusé, expédié + annulé, préparation + expiré, toutes annulées) et les notifications de transition, en particulier lors d'une annulation Root globale composée de plusieurs sous-commandes.
+6. Vérifier le comportement de l'escalade si aucun super_admin/root actif et vérifié n'est disponible : les timestamps sont actuellement marqués après l'envoi, même si la collection de destinataires est vide. Cela empêche une notification ultérieure automatique à un administrateur nouvellement activé ; décision produit à prendre sur la stratégie de rattrapage.
+
+### Portée et validation
+
+Cette relecture est une analyse statique du HEAD de `feature/Marketplace`. Les 8 tests Feature Orders présents dans l'arbre ont été recensés, mais aucun test PHPUnit n'a été exécuté par cette session. Les tests ciblés, les scénarios de concurrence, le navigateur et les flux réels de queue/cron restent à valider localement.
