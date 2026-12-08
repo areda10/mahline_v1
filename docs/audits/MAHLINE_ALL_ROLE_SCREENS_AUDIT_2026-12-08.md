@@ -540,6 +540,18 @@ Commits : `5dc4040bc9383391942f1eab2807e00dc0c4d608`, `94b21a2086e91697ae526beee
 
 Tests à exécuter : `php artisan test tests/Feature/Domains/Notifications/NotificationCenterTest.php`, `php artisan test tests/Feature/Domains/Delivery/DeliveryNotificationRoutingTest.php`, `php artisan test tests/Feature/Domains/Inventory/InventoryNotificationRoutingTest.php`, `php artisan test tests/Framework/Domains/Identity/Authentication/Services/DeviceTrustServiceTest.php`.
 
+### 4.44 Inbox commandes cooperative_admin / super_admin — filtres localisés
+
+La liste commune des sous-commandes affichait encore les libellés des filtres « Commande », « Client », « Coopérative », « Statut » et les deux bornes d'échéance en français, malgré les clés `operations.*` disponibles. Le filtre coopérative affichait aussi le nom source au lieu de `localized_name`.
+
+Correction : réutilisation des clés `operations.order`, `customer`, `cooperative`, `status`, `deadline_from`, `deadline_until` et `response_deadline`, puis affichage du nom coopératif localisé. Le contrôle statique des dictionnaires Operations donne 344 clés dans chaque langue, sans doublon et avec parité FR/EN/AR.
+
+Test ajouté : ouverture de l'inbox en anglais avec vérification des libellés et du nom anglais de la coopérative. Test non exécuté ici.
+
+Commits : `5051fafa29b5f72563b32fe01cdce309bed712ca`, `24f32693905689526a1e81622bcc5455bbdf8707`, `55e28c3922332d3184f9cdef0d5c8c915b3f4899` (clé échéance), `9a620cf67361ffca3da9294f085376b324fb62eb` (vue), `bdfae8202750e0c3a77010689b73d05ab1f66875` (test).
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Orders/CooperativeOrderControllerTest.php`.
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
@@ -550,7 +562,7 @@ Tests à exécuter : `php artisan test tests/Feature/Domains/Notifications/Notif
 | Gestion utilisateurs | Policy, controller, scope par rôle et menus relus ; filtre de rôle et raccourci coopératif contrôlés | Exécuter les tests Identity/UserManagement et vérifier les six rôles en navigateur |
 | Storefront / Customer | Boutique, fiche produit, panier, checkout, commandes, profil et adresses relus ; corrections de titre localisé, libellés et conservation des saisies | Tests ciblés, parcours réseau/double clic et recette mobile/RTL |
 | Catalog / Products / Categories | Formulaires produits/variantes, stock, unités localisées kg/g/l/ml/u, listes/fiches, images et PDF catalogue contrôlés ; clés catalogue FR/EN/AR sans doublons et parité vérifiée | Évaluer l'ajout de traductions au modèle Catalogue, puis exécuter les tests ciblés et recette complète des formulaires/exports |
-| Orders / Delivery | Historique client, transitions, missions, COD, PDF de livraison et portée des contrôleurs relus | Recette de toutes les transitions, rejouabilité COD et tests multi-comptes |
+| Orders / Delivery | Inbox cooperative_admin/super_admin, historique client, transitions, missions, COD et PDF relus ; filtres de commandes localisés | Recette de toutes les transitions, rejouabilité COD, tests multi-comptes et payloads de notification Orders |
 | Inventory | Workspace, comptages, stock, seuils, quarantaines et rapports relus ; layout comptage corrigé pour user/Root | Exécuter tests Inventory et vérifier chaque permission/état en navigateur |
 | Finance | Scopes facture/reçu vérifiés ; détail facture et PDF FR/EN/AR localisés, RTL et libellés résiduels corrigés | Exécuter tests Finance, vérifier PDF visuellement et couvrir réconciliation concurrente |
 | Identity / Security | Profil/adresses, sessions, appareils, jetons et déverrouillage revus en détail ; dates et textes résiduels localisés | Exécuter tests ciblés, vérifier mobile/RTL, formulaires d'erreurs et accès directs par rôle |
