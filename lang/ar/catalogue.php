@@ -267,4 +267,5 @@ return [
     'cat_no_parent' => 'لا شيء (جذر)',
     'cat_display_order' => 'ترتيب العرض',
     'cat_save_submit' => 'حفظ',
+    'prod_price_mad' => 'السعر (درهم)',
 ]; 
