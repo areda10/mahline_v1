@@ -267,4 +267,5 @@ return [
     'cat_no_parent' => 'Aucune (racine)',
     'cat_display_order' => 'Ordre d’affichage',
     'cat_save_submit' => 'Enregistrer',
+    'prod_price_mad' => 'Prix (MAD)',
 ]; 
