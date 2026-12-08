@@ -400,4 +400,6 @@ return [
     'security_report_event_safety_hold_raised' => 'Safety hold raised',
     'security_report_event_closed' => 'Report closed',
     'security_report_event_reopened' => 'Report reopened',
+    'security_report_cancel' => 'Cancel',
+    'security_report_event_escalated' => 'Report escalated',
 ];
