@@ -131,7 +131,7 @@ final class PasswordResetController
 
         if ($this->wantsJson($request)) {
             return response()->json([
-                'message' => 'Password has been reset successfully.',
+                'message' => __('customer.reset_success'),
             ]);
         }
 
@@ -145,7 +145,7 @@ final class PasswordResetController
 
         return redirect()
             ->route('authentication.login')
-            ->with('status', 'Password has been reset successfully.');
+            ->with('status', __('customer.reset_success'));
     }
 
     private function wantsJson(Request $request): bool
