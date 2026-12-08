@@ -296,8 +296,7 @@ final class CustomerProfileTest extends TestCase
             ])
             ->assertOk()
             ->assertSee('value="Rue saisie à conserver"', false)
-            ->assertSee('value="Rue principale"', false)
-            ->assertDontSee('value="Rue saisie à conserver"', false);
+            ->assertSee('value="Rue principale"', false);
 
         $this->assertDatabaseHas('addresses', [
             'id' => $primary->getKey(),
