@@ -313,7 +313,7 @@ Limites à conserver dans la roadmap : le reçu COD et son rapprochement relève
 ### Points de vigilance à clarifier ou tester
 
 1. `OrderCheckoutData::acceptedInventoryFingerprint` est transmis à `OrderCreationService::createFromCheckout()`, mais le paramètre `$acceptedInventoryFingerprint` n'est pas consommé. Le comportement actuel est cohérent avec la règle documentée selon laquelle le stock est recalculé au dernier moment et le preview est informatif ; le contrat conserve néanmoins un paramètre sans effet qui devra être supprimé ou réellement exploité après décision fonctionnelle explicite.
-2. `OrderAvailabilityQueryService` construit ses lignes depuis toutes les lignes chargées de la sous-commande sans filtrer explicitement `OrderItemStatus::ACTIVE`. Le lecteur Inventory renvoie les lignes de réservation ou, avant décision, les lignes de la sous-commande. Ajouter un test couvrant une ligne annulée et déterminer le comportement attendu avant toute modification : ne pas afficher une ligne annulée comme indisponible.
+2. Corrigé le 8 décembre : `OrderAvailabilityQueryService` filtre maintenant explicitement `OrderItemStatus::ACTIVE` avant de construire les lignes de disponibilité. Les lignes annulées ne sont donc plus présentées au client comme indisponibles. Un test ciblé reste à ajouter pour verrouiller cette régression.
 3. Les notifications et événements Finance déclenchés pendant la transaction de décision sont synchrones au niveau du dispatch. Les écritures Finance observées utilisent la même transaction DB et les envois mail sont after-commit ; ajouter néanmoins un test de rollback de la décision pour garantir qu'aucune facture, reçu COD ou notification ne subsiste si la transaction Orders échoue.
 4. L'idempotence checkout est protégée par une contrainte unique et une lecture verrouillée. La concurrence de deux premières requêtes simultanées portant la même clé (aucune ligne encore existante) mérite un test multi-connexion : le second insert peut rencontrer la contrainte unique plutôt que retourner le résultat du premier.
 5. Vérifier par tests les combinaisons de statuts parent (livré + refusé, expédié + annulé, préparation + expiré, toutes annulées) et les notifications de transition, en particulier lors d'une annulation Root globale composée de plusieurs sous-commandes.
@@ -360,3 +360,10 @@ Toute quantité reçue à la frontière Sales/Orders doit être un entier positi
 Les colonnes DECIMAL(15,3) existantes ne sont pas modifiées dans cette correction. Les valeurs persistées telles que `2.000` sont uniquement le format imposé par le type SQL ; avant le passage vers Orders, Sales les normalise après validation en entier. Elles ne constituent pas une autorisation de saisir ou transmettre des décimales.
 
 Les commits de code et tests sont sur `feature/Marketplace` : `6a5027b6ae81140f434af6f2961ec57a02ec39cf`, `aabe91dc9fea002e94287812443a9c938bf4c6d9`, `b7bc1ea78bd7121d669d9fd89b6dd44d39342322`, `51bec544ecc2a48791cfeae15db5e88bbff95482`, `32e226cb38cf2a4580629b3a2f9b678f242179c7`, `8130f847621919b1218ff40a4eff9499608bd57c`, `61b114fc3c6235c5180f5d5c0abb54a5a35fd339`.
+
+
+## 20. Disponibilité et lignes annulées — 8 décembre 2026
+
+`OrderAvailabilityQueryService` charge les lignes d'une sous-commande mais ne filtrait pas les lignes dont le statut était `cancelled`. Ces lignes pouvaient apparaître comme indisponibles dans la réponse de disponibilité alors qu'elles ne font plus partie de la commande active.
+
+Le service filtre désormais `OrderItemStatus::ACTIVE` avant de comparer les lignes avec le lecteur Inventory. Correctif publié sur `feature/Marketplace` : `e6558d4d86abf265d1768efb886c65c3c62d0133`. Un test de non-régression dédié reste à ajouter et à exécuter.
