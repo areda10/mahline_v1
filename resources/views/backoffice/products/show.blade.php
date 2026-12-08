@@ -48,8 +48,8 @@
                     <tr><th>{{ __('catalogue.prod_name') }}</th><td>{{ $product->localized_name }}</td></tr>
                     <tr><th>{{ __('catalogue.prod_internal_ref') }}</th><td>{{ $product->slug }}</td></tr>
                     <tr><th>{{ __('catalogue.prod_cooperative') }}</th><td>{{ $cooperative->localized_name }}</td></tr>
-                    <tr><th>{{ __('catalogue.prod_categories') }}</th><td>@forelse($product->categories as $category)<span class="badge">{{ $category->name }}</span> @empty Aucun @endforelse</td></tr>
-                    <tr><th>{{ __('catalogue.prod_catalogues') }}</th><td>@forelse($product->catalogs as $catalog)<a href="{{ route('backoffice.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">{{ $catalog->name }}</a>@if(!$loop->last), @endif @empty Aucun @endforelse</td></tr>
+                    <tr><th>{{ __('catalogue.prod_categories') }}</th><td>@forelse($product->categories as $category)<span class="badge">{{ $category->name }}</span> @empty {{ __('catalogue.prod_none') }} @endforelse</td></tr>
+                    <tr><th>{{ __('catalogue.prod_catalogues') }}</th><td>@forelse($product->catalogs as $catalog)<a href="{{ route('backoffice.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">{{ $catalog->name }}</a>@if(!$loop->last), @endif @empty {{ __('catalogue.prod_none') }} @endforelse</td></tr>
                 </tbody>
             </table>
         </div>
@@ -57,12 +57,12 @@
             <div class="table-wrap" style="margin-top:14px">
                 <table class="data-table">
                     <tbody>
-                        <tr><th>{{ __('catalogue.prod_price_label') }}</th><td>{{ $product->price !== null ? mahline_money($product->price) : 'Non défini' }}</td></tr>
+                        <tr><th>{{ __('catalogue.prod_price_label') }}</th><td>{{ $product->price !== null ? mahline_money($product->price) : __('catalogue.prod_not_defined') }}</td></tr>
                         <tr><th>{{ __('catalogue.prod_content_piece') }}</th><td>{{ $formatReference($product->reference_value, $product->unit) }}</td></tr>
                         <tr><th>{{ __('catalogue.prod_stock_unit') }}</th><td>{{ __('catalogue.prod_piece') }}</td></tr>
                         <tr><th>{{ __('catalogue.prod_stock_available') }}</th><td>
                             @if(!$simpleStock)
-                                Non initialisé
+                                {{ __('catalogue.prod_stock_not_initialized') }}
                             @elseif($simpleStock['has_fractional_legacy_value'])
                                 <span class="badge badge-inactive">{{ __('catalogue.prod_legacy_check') }}</span>
                             @else
@@ -103,7 +103,7 @@
                         @if($variant->trashed())
                             —
                         @elseif(!$variantStock)
-                            Non initialisé
+                            {{ __('catalogue.prod_stock_not_initialized') }}
                         @elseif($variantStock['has_fractional_legacy_value'])
                             <span class="badge badge-inactive">{{ __('catalogue.prod_check') }}</span>
                         @else
