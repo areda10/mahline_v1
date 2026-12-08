@@ -58,7 +58,7 @@ final class GlobalCategoryController
         $this->categoryService->createGlobal($data, $request->user());
 
         return redirect()->route('root.backoffice.categories.index')
-            ->with('success', 'La catégorie globale a été créée.');
+            ->with('success', __('catalogue.global_category_created'));
     }
 
     public function edit(Request $request, string $category): View
@@ -93,7 +93,7 @@ final class GlobalCategoryController
         $this->categoryService->update($categoryModel, $data, $request->user());
 
         return redirect()->route('root.backoffice.categories.index')
-            ->with('success', 'La catégorie globale a été mise à jour.');
+            ->with('success', __('catalogue.global_category_updated'));
     }
 
     public function destroy(Request $request, string $category): RedirectResponse
@@ -105,7 +105,7 @@ final class GlobalCategoryController
         $this->categoryService->delete($categoryModel, $request->user());
 
         return redirect()->route('root.backoffice.categories.index')
-            ->with('success', 'La branche globale a été supprimée selon les règles MAHLINE.');
+            ->with('success', __('catalogue.global_category_branch_deleted'));
     }
 
     private function findGlobalCategory(string $id): Category
