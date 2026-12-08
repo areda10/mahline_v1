@@ -37,7 +37,7 @@ final class ProductController
         $products = $this->productRepository->paginateForCooperative(
             (string) $cooperativeModel->getKey(),
             status: $status,
-        );
+        )->appends($request->query());
 
         return view('backoffice.products.index', [
             'cooperative' => $cooperativeModel,
