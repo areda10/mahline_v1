@@ -564,6 +564,32 @@ Commits : `51cc904f04b6d32b42fc7a1a94e60508fd187164`, `e644bffc0faca583c1658ae01
 
 Tests à exécuter : `php artisan test tests/Feature/Domains/Orders/Services/OrderCreationServiceTest.php`, `php artisan test tests/Feature/Domains/Orders/Services/CooperativeOrderResponseServiceTest.php`, `php artisan test tests/Feature/Domains/Orders/CooperativeOrderControllerTest.php`.
 
+### 4.35 Catalogue PDF — libellés FR/EN/AR et direction RTL
+
+Le téléchargement PDF du catalogue utilisait auparavant une page HTML déclarée en français, avec les libellés de date, variantes, catalogue vide et pied de page en dur. Le service ne recevait pas la locale de la requête.
+
+Correction : le contrôleur transmet la locale validée (FR/EN/AR), le service applique temporairement cette locale pendant le rendu puis restaure celle de l'application, et le template expose `lang`/direction RTL. Les produits utilisent désormais `localized_name` et `localized_description`. Les dictionnaires catalogue ont été vérifiés : 325 clés par langue, sans doublon.
+
+Tests ajoutés : génération PDF pour les trois locales et vérification HTML de la langue, des libellés, du contenu produit et de la restauration de la locale. Exécution locale non vérifiée dans cette session.
+
+### 4.36 Écrans produits — correction de libellés et de Blade
+
+La vue produit de back-office référence désormais une clé dédiée `prod_variant_column` pour l'en-tête de colonne, distincte du type « Produit avec variantes ». Le formulaire produit Root a été corrigé : une expression Blade imbriquait des directives de traduction comme texte dans une expression ternaire, ce qui empêchait le rendu de la bonne valeur. Les clés catalogue dupliquées `prod_variant` et `prod_delete_confirm` ont été supprimées dans les trois langues.
+
+Un test Feature vérifie l'affichage séparé du type et de l'en-tête de variante. À exécuter sur l'environnement local.
+
+### 4.37 Contrôles complémentaires — profil client, notifications, sécurité et facturation
+
+Passe de revue statique complémentaire :
+- Profil client : l'autorisation du formulaire personnel est portée par `UpdateCustomerProfileRequest`; les adresses passent par le gestionnaire de cycle de vie avec l'identifiant du client comme propriétaire et acteur.
+- Notifications : lecture et ouverture sont toujours interrogées via la relation du compte connecté ; les URLs externes non fiables sont rejetées et les anciennes notifications de sous-commandes reconstruisent le lien exact.
+- Sessions : révocation personnelle recherche la session active appartenant au compte ; la révocation Root d'une session tierce est explicitement séparée.
+- Appareils de confiance : les opérations de révocation vérifient le propriétaire dans le service, même si le modèle est résolu par route.
+- Factures : filtrage client, coopérative, affectations du super_admin et Root global vérifiés dans le contrôleur ; les PDF sont privés/no-store et les tests d'accès dédiés existent.
+- Reçus COD : détail et liste filtrés sur le customer_id connecté.
+
+Cette passe statique n'établit pas le bon fonctionnement de tous les navigateurs, emails, files de traitement, ni l'ensemble des scénarios concurrents. Les tests Feature concernés et la recette FR/AR/EN restent à exécuter.
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
