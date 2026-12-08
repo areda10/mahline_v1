@@ -18,8 +18,8 @@
     <p><strong>{{ __('catalogue.prod_type_label') }} :</strong> {{ ($product->product_type ?? 'simple') === 'variant' ? __('catalogue.prod_variant') : __('catalogue.prod_simple') }}</p>
     @if(($product->product_type ?? 'simple') === 'simple')
         <p><strong>{{ __('catalogue.prod_price_short') }} :</strong> {{ $product->price !== null ? mahline_money($product->price) : __('catalogue.prod_not_defined') }}</p>
-        <p><strong>{{ __('catalogue.prod_reference') }} :</strong> {{ $product->reference_value !== null ? mahline_quantity($product->reference_value, $product->unit?->code) : __('catalogue.prod_not_defined') }} {{ $product->unit?->label }}</p>
-        <p><strong>{{ __('catalogue.prod_stock_unit') }} :</strong> {{ $product->unit?->label ?? __('catalogue.prod_not_defined') }}</p>
+        <p><strong>{{ __('catalogue.prod_reference') }} :</strong> {{ $product->reference_value !== null ? mahline_quantity($product->reference_value, $product->unit?->code) : __('catalogue.prod_not_defined') }} {{ $product->unit?->localized_label }}</p>
+        <p><strong>{{ __('catalogue.prod_stock_unit') }} :</strong> {{ $product->unit?->localized_label ?? __('catalogue.prod_not_defined') }}</p>
     @endif
     <p><strong>{{ __('catalogue.catalog_slug') }} :</strong> {{ $product->slug }}</p>
     <p><strong>{{ __('catalogue.prod_state') }} :</strong> <span class="badge {{ $product->is_active ? '' : 'badge-inactive' }}">{{ $product->is_active ? __('catalogue.prod_active_state') : __('catalogue.prod_inactive') }}</span></p>
@@ -65,7 +65,7 @@
                     <strong>{{ $variant->label }}</strong>
                     @if($variant->sku)<p class="muted">SKU : {{ $variant->sku }}</p>@endif
                     <p>{{ __('catalogue.prod_price_label_short') }} {{ $variant->effectivePrice() !== null ? mahline_money($variant->effectivePrice()) : __('catalogue.prod_not_defined') }}</p>
-                    <p>{{ __('catalogue.prod_reference_value_label') }} {{ $variant->reference_value !== null ? mahline_quantity($variant->reference_value, $variant->unit?->code) : __('catalogue.prod_not_defined') }} {{ $variant->unit?->label ?? __('catalogue.prod_unit_unavailable') }}</p>
+                    <p>{{ __('catalogue.prod_reference_value_label') }} {{ $variant->reference_value !== null ? mahline_quantity($variant->reference_value, $variant->unit?->code) : __('catalogue.prod_not_defined') }} {{ $variant->unit?->localized_label ?? __('catalogue.prod_unit_unavailable') }}</p>
                     <p>{{ __('catalogue.prod_state_label') }}
                         @if($variant->trashed())
                             <span class="badge badge-inactive">{{ __('catalogue.prod_deleted') }}</span>
