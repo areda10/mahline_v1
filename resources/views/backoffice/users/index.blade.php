@@ -1,37 +1,37 @@
 @extends(auth()->user()?->hasRole('super_admin_root') ? 'layouts.root' : 'layouts.admin')
 
-@section('title', 'Utilisateurs')
+@section('title', __('user_management.title'))
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1>Utilisateurs</h1>
-        <p class="muted">Comptes utilisateurs accessibles selon votre périmètre d’autorisation.</p>
+        <h1>{{ __('user_management.title') }}</h1>
+        <p class="muted">{{ __('user_management.index_intro') }}</p>
     </div>
     @can('create', \App\Domains\Identity\Users\Models\User::class)
-        <a class="button" href="{{ route('backoffice.users.create') }}">Créer un utilisateur</a>
+        <a class="button" href="{{ route('backoffice.users.create') }}">{{ __('user_management.create_user') }}</a>
     @endcan
 </div>
 
 <section class="card" aria-labelledby="users-filters-heading">
-    <h2 id="users-filters-heading">Recherche et filtres</h2>
+    <h2 id="users-filters-heading">{{ __('user_management.search_filters') }}</h2>
 
     <form method="GET" action="{{ route('backoffice.users.index') }}">
         <div class="field">
-            <label for="search">Recherche</label>
+            <label for="search">{{ __('user_management.search') }}</label>
             <input
                 id="search"
                 type="text"
                 name="search"
                 value="{{ $filters['search'] }}"
-                placeholder="Nom, prénom, email ou téléphone"
+                placeholder="{{ __('user_management.search_placeholder') }}"
             >
         </div>
 
         <div class="field">
-            <label for="role">Rôle</label>
+            <label for="role">{{ __('user_management.role') }}</label>
             <select id="role" name="role">
-                <option value="">Tous les rôles</option>
+                <option value="">{{ __('user_management.all_roles') }}</option>
                 @foreach($roles as $role)
                     <option value="{{ $role->slug }}" @selected($filters['role'] === $role->slug)>
                         {{ $role->name }}
@@ -42,9 +42,9 @@
 
 
         <div class="field">
-            <label for="status">Statut</label>
+            <label for="status">{{ __('user_management.status') }}</label>
             <select id="status" name="status">
-                <option value="">Tous les statuts</option>
+                <option value="">{{ __('user_management.all_statuses') }}</option>
                 @foreach($statuses as $status)
                     <option value="{{ $status->value }}" @selected($filters['status'] === $status->value)>
                         {{ $status->label() }}
@@ -54,33 +54,33 @@
         </div>
 
         <div class="actions">
-            <button class="button" type="submit">Filtrer</button>
-            <a class="button button-secondary" href="{{ route('backoffice.users.index') }}">Réinitialiser</a>
+            <button class="button" type="submit">{{ __('user_management.filter') }}</button>
+            <a class="button button-secondary" href="{{ route('backoffice.users.index') }}">{{ __('user_management.reset') }}</a>
         </div>
     </form>
 </section>
 
 <section class="card" aria-labelledby="users-list-heading">
     <div class="page-header">
-        <h2 id="users-list-heading">{{ $filters['deleted'] === '1' ? 'Comptes supprimés logiquement' : 'Utilisateurs accessibles' }}</h2>
-        <span class="muted">{{ $users->total() }} résultat(s)</span>
+        <h2 id="users-list-heading">{{ $filters['deleted'] === '1' ? __('user_management.deleted_accounts') : __('user_management.accessible_users') }}</h2>
+        <span class="muted">{{ trans_choice('user_management.results', $users->total(), ['count' => $users->total()]) }}</span>
     </div>
 
     @if($users->isEmpty())
-        <div class="empty">Aucun utilisateur ne correspond à votre recherche.</div>
+        <div class="empty">{{ __('user_management.no_results') }}</div>
     @else
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>Utilisateur</th>
-                        <th>Email</th>
-                        <th>Vérification email</th>
-                        <th>Téléphone</th>
-                        <th>Rôle(s)</th>
-                        <th>Coopérative</th>
-                        <th>Statut</th>
-                        <th>Action</th>
+                        <th>{{ __('user_management.user') }}</th>
+                        <th>{{ __('user_management.email') }}</th>
+                        <th>{{ __('user_management.email_verification') }}</th>
+                        <th>{{ __('user_management.telephone') }}</th>
+                        <th>{{ __('user_management.roles') }}</th>
+                        <th>{{ __('user_management.cooperative') }}</th>
+                        <th>{{ __('user_management.status') }}</th>
+                        <th>{{ __('user_management.action') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -90,7 +90,7 @@
                                 @if($user->trashed())
                                     <strong>{{ $user->display_name }}</strong>
                                     <div class="muted">{{ $user->first_name }} {{ $user->last_name }}</div>
-                                    <div class="muted">Supprimé le {{ $user->deleted_at?->format('d/m/Y H:i') }}</div>
+                                    <div class="muted">{{ __('user_management.deleted_at') }} {{ $user->deleted_at?->format('d/m/Y H:i') }}</div>
                                 @else
                                     <a href="{{ route('backoffice.users.show', $user) }}">
                                         <strong>{{ $user->display_name }}</strong>
@@ -101,9 +101,9 @@
                             <td>{{ $user->email }}</td>
                             <td>
                                 @if($user->email_verified_at !== null)
-                                    <span class="badge">Vérifié</span>
+                                    <span class="badge">{{ __('user_management.verified') }}</span>
                                 @else
-                                    <span class="badge">À vérifier</span>
+                                    <span class="badge">{{ __('user_management.unverified') }}</span>
                                 @endif
                             </td>
                             <td>{{ $user->telephone }}</td>
@@ -114,20 +114,20 @@
                                     —
                                 @endforelse
                             </td>
-                            <td>{{ $user->cooperative?->name ?? 'Aucune coopérative' }}</td>
+                            <td>{{ $user->cooperative?->name ?? __('user_management.no_cooperative') }}</td>
                             <td><span class="badge">{{ $user->status->label() }}</span></td>
                             <td>
                                 @if($user->trashed())
                                     @can('restoreDeleted', $user)
                                         <form method="POST" action="{{ route('backoffice.users.restore-deleted', $user->getKey()) }}"
-                                              onsubmit="return confirm('Restaurer ce compte supprimé en attente ? Une nouvelle activation sera nécessaire. Les anciennes sessions et les anciens jetons resteront révoqués.');">
+                                              onsubmit="return confirm(@json(__('user_management.restore_confirmation')));">
                                             @csrf
                                             @method('PATCH')
-                                            <button class="button" type="submit">Restaurer</button>
+                                            <button class="button" type="submit">{{ __('user_management.restore') }}</button>
                                         </form>
                                     @endcan
                                 @else
-                                    <a class="button button-secondary" href="{{ route('backoffice.users.show', $user) }}">Consulter</a>
+                                    <a class="button button-secondary" href="{{ route('backoffice.users.show', $user) }}">{{ __('user_management.view') }}</a>
                                 @endif
                             </td>
                         </tr>
