@@ -924,6 +924,7 @@ Route::prefix('cooperatives/{cooperativeId}/inventory/security-reports')
     ])
     ->where(['cooperativeId' => '[0-9A-HJKMNP-TV-Z]{26}'])
     ->group(function (): void {
+        Route::get('/create', [InventorySecurityReportController::class, 'create'])->name('create');
         Route::post('/', [InventorySecurityReportController::class, 'store'])->name('store');
     });
 
