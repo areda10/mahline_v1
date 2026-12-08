@@ -67,7 +67,7 @@ h1 { font-size: 18px; margin-bottom: 4px; }
                         <td>{{ $movement->movement_type }}</td>
                         <td>{{ mahline_quantity($movement->quantity_delta, $movement->unit_code) }} {{ $movement->unit_code }}</td>
                         <td>{{ $movement->reason }}</td>
-                        <td>{{ $movement->stockable_name ?? '{{ __('operations.no_products') }}' }}</td>
+                        <td>{{ $movement->stockable_name ?? __('operations.no_products') }}</td>
                         <td>{{ $movement->actor_id }}</td>
                     </tr>
                 @empty
@@ -94,7 +94,7 @@ h1 { font-size: 18px; margin-bottom: 4px; }
             <tbody>
                 @forelse($countSessions as $session)
                     @foreach($session->items as $item)
-                        <tr><td>Session</td><td>{{ $session->started_at?->format('d/m/Y H:i') }}</td><td>{{ $session->status }}</td><td>{{ $item->stockable_name ?? '{{ __('operations.no_products') }}' }}</td><td>{{ mahline_quantity($item->expected_quantity, $item->stock?->unit_code) }}</td><td>{{ $item->counted_quantity !== null ? mahline_quantity($item->counted_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_quantity !== null ? mahline_quantity($item->difference_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_reason }}</td></tr>
+                        <tr><td>Session</td><td>{{ $session->started_at?->format('d/m/Y H:i') }}</td><td>{{ $session->status }}</td><td>{{ $item->stockable_name ?? __('operations.no_products') }}</td><td>{{ mahline_quantity($item->expected_quantity, $item->stock?->unit_code) }}</td><td>{{ $item->counted_quantity !== null ? mahline_quantity($item->counted_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_quantity !== null ? mahline_quantity($item->difference_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_reason }}</td></tr>
                     @endforeach
                 @empty
                     <tr><td colspan="8">{{ __('operations.stock_report_no_session') }}</td></tr>
@@ -107,7 +107,7 @@ h1 { font-size: 18px; margin-bottom: 4px; }
             <thead><tr><th>{{ __('operations.stock_report_received') }}</th><th>Stock</th><th>{{ __('operations.stock_report_quantity_received') }}</th><th>{{ __('operations.stock_report_remaining') }}</th><th>{{ __('operations.stock_report_authorized') }}</th><th>{{ __('operations.stock_report_status') }}</th><th>{{ __('operations.stock_report_inspection') }}</th><th>{{ __('operations.stock_report_reason') }}</th></tr></thead>
             <tbody>
                 @forelse($quarantines as $quarantine)
-                    <tr><td>{{ $quarantine->received_at?->format('d/m/Y H:i') }}</td><td>{{ $quarantine->stockable_name ?? '{{ __('operations.no_products') }}' }}</td><td>{{ mahline_quantity($quarantine->quantity_received, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_remaining, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_authorized, $quarantine->stock?->unit_code) }}</td><td>{{ $quarantine->status }}</td><td>{{ $quarantine->inspection_result }}</td><td>{{ $quarantine->inspection_reason ?? $quarantine->reason }}</td></tr>
+                    <tr><td>{{ $quarantine->received_at?->format('d/m/Y H:i') }}</td><td>{{ $quarantine->stockable_name ?? __('operations.no_products') }}</td><td>{{ mahline_quantity($quarantine->quantity_received, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_remaining, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_authorized, $quarantine->stock?->unit_code) }}</td><td>{{ $quarantine->status }}</td><td>{{ $quarantine->inspection_result }}</td><td>{{ $quarantine->inspection_reason ?? $quarantine->reason }}</td></tr>
                 @empty
                     <tr><td colspan="8">{{ __('operations.stock_report_no_quarantine') }}</td></tr>
                 @endforelse
