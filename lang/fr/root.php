@@ -21,7 +21,7 @@ return [
     'orders_sales' => 'Commandes et ventes',
     'orders_view' => 'Vue des commandes',
     'orders_management' => 'Gestion des commandes',
-    'inventory' => 'Stocks et inventaire',
+    'inventory' => 'Inventaire',
     'stock_security_reports' => 'Rapports de sécurité stock',
     'finance_delivery' => 'Finance et livraison',
     'invoices' => 'Factures',
