@@ -270,4 +270,9 @@ return [
     'prod_price_mad' => 'Price (MAD)',
     'product_image_count' => ':count / 10 active image(s).',
     'product_image_types_note' => 'JPG, PNG or WebP — 5 MB maximum per image.',
+    'unit_kg' => 'Kilogram (kg)',
+    'unit_g' => 'Gram (g)',
+    'unit_l' => 'Litre (L)',
+    'unit_ml' => 'Millilitre (ml)',
+    'unit_u' => 'Unit / piece (u)',
 ]; 
