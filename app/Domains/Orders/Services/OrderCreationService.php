@@ -39,7 +39,7 @@ final class OrderCreationService
      * Return the stock preview that must be shown to the customer before finalization.
      * The preview never exposes physical or reserved quantities.
      *
-     * @param  array{items: array<int, array{product_id: string, product_variant_id?: string|null, quantity: string|int|float}>}  $checkout
+     * @param  array{items: array<int, array{product_id: string, product_variant_id?: string|null, quantity: string|int}>}  $checkout
      */
     public function previewFromCheckout(array $checkout): InventoryCheckoutPreview
     {
@@ -96,7 +96,7 @@ final class OrderCreationService
      *
      * @param array{
      *     delivery_address_snapshot: array<string, mixed>,
-     *     items: array<int, array{product_id: string, product_variant_id?: string|null, quantity: string|int|float}>
+     *     items: array<int, array{product_id: string, product_variant_id?: string|null, quantity: string|int}>
      * } $checkout
      */
     public function createFromCheckout(
@@ -548,16 +548,20 @@ final class OrderCreationService
 
     private function quantityToMilli(mixed $quantity, int $index): int
     {
-        $value = (string) $quantity;
-        if (! preg_match('/^[1-9][0-9]{0,10}(?:\.0{1,3})?$/', $value)) {
+        if (! is_int($quantity) && ! is_string($quantity)) {
             throw ValidationException::withMessages([
-                "items.{$index}.quantity" => ['La quantité commandée doit être un nombre entier strictement positif.'],
+                "items.{$index}.quantity" => ['La quantité commandée doit être un nombre entier strictement positif, sans décimales.'],
             ]);
         }
 
-        [$whole] = explode('.', $value, 2);
+        $value = trim((string) $quantity);
+        if (! preg_match('/^[1-9][0-9]{0,10}$/', $value)) {
+            throw ValidationException::withMessages([
+                "items.{$index}.quantity" => ['La quantité commandée doit être un nombre entier strictement positif, sans décimales.'],
+            ]);
+        }
 
-        return (int) $whole * 1000;
+        return (int) $value * 1000;
     }
 
     private function formatMoney(int $cents): string
