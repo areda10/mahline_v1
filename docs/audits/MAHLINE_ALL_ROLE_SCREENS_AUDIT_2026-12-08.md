@@ -330,7 +330,6 @@ Test à exécuter : `php artisan test tests/Feature/Domains/Delivery/DeliveryCar
 Contrôle comparatif de huit vues Root : plusieurs écrans de gestion n'utilisent aucune clé de traduction alors que `layouts.root` expose le sélecteur FR/AR/EN et que `ApplyUserLocale` applique la langue du compte.
 
 Vues sans appel de traduction relevé :
-- `super-admin-root/dashboard.blade.php` ;
 - `super-admin-root/users/index.blade.php` et `users/show.blade.php` ;
 - `super-admin-root/cooperatives/index.blade.php` et `cooperatives/show.blade.php` ;
 - `super-admin-root/cod-receipts.blade.php` ;
@@ -387,13 +386,21 @@ Commits :
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDashboardControllerTest.php`.
 
+### 4.32 Dashboard Root — contenu localisé FR/EN/AR
+
+Le dashboard Root avait initialement zéro appel de traduction, même après la localisation de son layout. Ses indicateurs, raccourcis, titres de panneaux, états vides et colonnes d'activité restaient en français.
+
+Correction : ajout des clés de contenu dans les trois dictionnaires `root.php` et remplacement des textes fixes de `super-admin-root/dashboard.blade.php`. Les valeurs dynamiques de statut/rôle restent des données calculées ; vérifier leur libellé localisé si de nouveaux états sont ajoutés. Le test Root anglais couvre maintenant le layout et plusieurs libellés du dashboard.
+
+Commits : `a4b7726d7ed1c3afe0f9b4058ccc11258575abe0` (FR), `551b2a50d7d0cc51ffb106e53c5acd9b330f4009` (EN), `83a794db2a0d69ba01766ce8f01d34c35712e302` (AR), `dced0479ad7b27f02ec54b7a8f906ee3cffd35bd` (vue), `72c4b50b145e7ec8e7bc9840ddf8921fcc7719d0` (test).
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
 |---|---|---|
 | Inventaire des vues | 125 vues recensées et espaces des six rôles cartographiés ; contrôles détaillés par lots | Relier les vues restantes à chaque action et recette navigateur complète |
 | Routes et groupes de rôles | Routes web/api/console, middlewares et layouts comparés en première passe ; plusieurs liens/actions vérifiés | Vérifier chaque lien direct, méthode, paramètre, permission et cas 403/404 |
-| Dashboards et layouts | Root, super_admin, cooperative_admin, user, customer, carrier relus ; navigation Root et layouts user/back-office/carrier localisés ; corrections sur ancre Root, layout comptage Inventory et message users cooperative_admin | Recette responsive et navigation clavier de tous les layouts |
+| Dashboards et layouts | Root, super_admin, cooperative_admin, user, customer, carrier relus ; navigation Root et layouts user/back-office/carrier localisés, dashboard Root FR/EN/AR ; corrections sur ancre Root, layout comptage Inventory et message users cooperative_admin | Recette responsive et navigation clavier de tous les layouts |
 | Gestion utilisateurs | Policy, controller, scope par rôle et menus relus ; filtre de rôle et raccourci coopératif contrôlés | Exécuter les tests Identity/UserManagement et vérifier les six rôles en navigateur |
 | Storefront / Customer | Boutique, fiche produit, panier, checkout, commandes, profil et adresses relus ; corrections de titre localisé, libellés et conservation des saisies | Tests ciblés, parcours réseau/double clic et recette mobile/RTL |
 | Catalog / Products / Categories | Formulaires produits/variantes, stock, règles d'unité et fiche publique contrôlés ; UX de verrouillage clarifiée | Localiser les écrans Catalogs/Categories/Cooperatives et finir chaque index/show/create/edit |
