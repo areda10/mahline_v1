@@ -556,4 +556,47 @@ final class ProductControllerTest extends TestCase
             'deleted_at' => null,
         ]);
     }
+
+    public function test_simple_product_creation_requires_at_least_one_category(): void
+    {
+        $this->from(route('backoffice.products.create', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]))->post(route('backoffice.products.store', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]), [
+            'name' => 'Produit sans catégorie',
+            'price' => '20.00',
+            'unit_id' => $this->unitId,
+            'reference_value' => '1',
+            'is_active' => true,
+            'category_ids' => [],
+        ])->assertRedirect()->assertSessionHasErrors(['category_ids']);
+
+        $this->assertDatabaseMissing('products', [
+            'cooperative_id' => $this->cooperative->getKey(),
+            'name' => 'Produit sans catégorie',
+        ]);
+    }
+
+    public function test_product_index_can_filter_active_and_inactive_products(): void
+    {
+        $active = Product::factory()->forCooperative($this->cooperative)->create([
+            'name' => 'Produit actif filtré',
+            'is_active' => true,
+        ]);
+        $inactive = Product::factory()->forCooperative($this->cooperative)->inactive()->create([
+            'name' => 'Produit inactif filtré',
+        ]);
+
+        $this->get(route('backoffice.products.index', [
+            'cooperative' => $this->cooperative->getKey(),
+            'status' => 'active',
+        ]))->assertOk()->assertSee('Produit actif filtré')->assertDontSee('Produit inactif filtré');
+
+        $this->get(route('backoffice.products.index', [
+            'cooperative' => $this->cooperative->getKey(),
+            'status' => 'inactive',
+        ]))->assertOk()->assertSee('Produit inactif filtré')->assertDontSee('Produit actif filtré');
+    }
+
 }
