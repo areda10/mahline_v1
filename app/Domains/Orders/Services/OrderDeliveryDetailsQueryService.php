@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domains\Orders\Services;
 
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
-use App\Domains\Orders\Enums\OrderItemStatus;
 use App\Domains\Orders\DTOs\DeliveryOrderDetails;
+use App\Domains\Orders\Enums\OrderItemStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
 
 final class OrderDeliveryDetailsQueryService implements OrderDeliveryDetailsReader
