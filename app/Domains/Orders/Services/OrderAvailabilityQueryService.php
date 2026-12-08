@@ -6,6 +6,7 @@ namespace App\Domains\Orders\Services;
 
 use App\Core\Foundation\Services\BaseService;
 use App\Domains\Inventory\Contracts\InventoryOrderAvailabilityReader;
+use App\Domains\Orders\Enums\OrderItemStatus;
 use App\Domains\Orders\Models\Order;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
@@ -48,7 +49,11 @@ final class OrderAvailabilityQueryService extends BaseService
             $inventory = $this->inventory->forSuborder((string) $suborder->getKey());
             $lineAvailability = collect($inventory->lines)->keyBy('orderItemId');
 
-            $lines = $suborder->items->map(function ($item) use ($lineAvailability): array {
+            $activeItems = $suborder->items
+                ->where('status', OrderItemStatus::ACTIVE)
+                ->values();
+
+            $lines = $activeItems->map(function ($item) use ($lineAvailability): array {
                 $reservationLine = $lineAvailability->get((string) $item->getKey());
                 $lineAvailable = $reservationLine !== null
                     && $reservationLine->available
