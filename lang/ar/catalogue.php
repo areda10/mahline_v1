@@ -238,4 +238,5 @@ return [
     'global_cat_none' => 'لا توجد فئات عامة.',
     'global_cat_create_note' => 'ستكون هذه الفئة متاحة لجميع التعاونيات.',
     'global_cat_edit' => 'تعديل الفئة العامة',
+    'catalog_back' => 'رجوع',
 ];
