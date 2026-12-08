@@ -599,4 +599,27 @@ final class ProductControllerTest extends TestCase
         ]))->assertOk()->assertSee('Produit inactif filtré')->assertDontSee('Produit actif filtré');
     }
 
+
+    public function test_uncategorized_legacy_product_must_receive_a_category_before_update(): void
+    {
+        $product = Product::factory()->forCooperative($this->cooperative)->create([
+            'unit_id' => $this->unitId,
+            'reference_value' => '1.000',
+        ]);
+
+        $this->patch(route('backoffice.products.update', [
+            'cooperative' => $this->cooperative->getKey(),
+            'product' => $product->getKey(),
+        ]), [
+            'name' => 'Produit à catégoriser',
+            'unit_id' => $this->unitId,
+            'reference_value' => '1',
+        ])->assertRedirect()->assertSessionHasErrors(['category_ids']);
+
+        $this->assertDatabaseHas('products', [
+            'id' => $product->getKey(),
+            'name' => $product->name,
+        ]);
+    }
+
 }
