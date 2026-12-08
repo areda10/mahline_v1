@@ -388,3 +388,7 @@ Statut : **dette de localisation back-office confirmée — P1**. La correction 
 Un écran est « audité » seulement lorsque sa route, son contrôleur, son scope, ses Policies/Gates, ses données Blade, ses actions, ses états, ses traductions et son rendu sont vérifiés. Un rôle est « validé » lorsque tous ses écrans et parcours critiques ont passé les tests et la recette manuelle. L'audit global reste **EN COURS** : plusieurs dettes de localisation et une interface Root manquante sont encore identifiées, et aucune recette navigateur complète n'a été effectuée.
 
 Aucun changement n'est envoyé vers `main`.
+
+Complément transporteur : le layout `layouts/carrier.blade.php` conservait aussi « Espace livraison » et « LIVRAISON » en français dans le titre par défaut et le bandeau. Ces libellés utilisent désormais les clés FR/EN/AR. Un test vérifie le bandeau du transporteur en anglais.
+
+Commits : `d571ef7d780e37b4566b2a5819e20e614dd2d463`, `0b3fcfce2714ea4572a77d6f3173128b677805db`, `231857316d0b4c01fb7f9c78e2a5cd2983a93dfe` (traductions), `ed339cbc577ad2b7aec06f0953aac8138f8230b6` (layout), `f92d0d3fc6d10abadbb2072d35379ad235e46469` (test).
