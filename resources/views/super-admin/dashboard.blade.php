@@ -38,7 +38,7 @@
         <div class="executive-secondary-metrics">
             <article><span class="secondary-icon">▦</span><div><span>{{ __('dashboard.accessible_categories') }}</span><strong>{{ number_format($categoryTotal, 0, ',', ' ') }}</strong></div><small>{{ __('dashboard.active_categories_count', ['count' => number_format($activeCategoryTotal, 0, ',', ' ')]) }}</small></article>
             @foreach($cooperativeStatuses as $status => $count)
-                <article><span class="secondary-icon">●</span><div><span>Coopératives · {{ ucfirst(str_replace('_', ' ', $status)) }}</span><strong>{{ number_format($count, 0, ',', ' ') }}</strong></div></article>
+                <article><span class="secondary-icon">●</span><div><span>{{ __('dashboard.cooperative') }} · {{ __('dashboard.status_'.$status) }}</span><strong>{{ number_format($count, 0, ',', ' ') }}</strong></div></article>
             @endforeach
         </div>
     </section>
@@ -75,8 +75,8 @@
                     <tbody>
                         @foreach($cooperatives as $cooperative)
                             <tr>
-                                <td><strong>{{ $cooperative->name }}</strong></td>
-                                <td><span class="badge">{{ $cooperative->status->value }}</span></td>
+                                <td><strong>{{ $cooperative->localized_name }}</strong></td>
+                                <td><span class="badge">{{ __('dashboard.status_'.$cooperative->status->value) }}</span></td>
                                 <td>
                                     <div class="cooperative-row-actions">
                                         <a class="cooperative-open-link" href="{{ route('backoffice.cooperatives.show', $cooperative) }}">{{ __('dashboard.cooperative_profile') }}</a>
