@@ -231,4 +231,5 @@ return [
     'pdf_variants' => 'المتغيرات:',
     'pdf_empty' => 'لا توجد منتجات نشطة في هذا الكتالوج.',
     'pdf_footer' => 'MAHLINE — كتالوج المنتجات',
-]; 
+    'prod_delete_action' => 'حذف المنتج',
+];
