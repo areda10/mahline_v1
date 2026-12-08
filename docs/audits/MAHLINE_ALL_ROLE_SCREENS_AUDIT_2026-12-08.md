@@ -408,7 +408,7 @@ Le dashboard cooperative_admin utilisait déjà de nombreuses clés `dashboard.*
 
 Correction : ajout des clés FR/EN/AR nécessaires, traduction du statut coopératif par valeur et remplacement des libellés des raccourcis et affichage du nom coopératif via `localized_name`. Le texte de périmètre utilisateurs reste cohérent avec la consultation autorisée et la création/invitation restreinte (section 4.26). Un test Feature vérifie le dashboard en anglais.
 
-Commits : `1354b92e2d2ebc638d942ef65d2b5ecb3a21fe17`, `39d3692dd0dbf0412ed8e7524d28167c8403b3ec`, `ec0661a3434fabf0d4f9bc9391673775f9c84d13` (dictionnaires), `2a3a7a2f408e3c97ef4e8a58466f3306f4b296d9` (vue), `75fb5a79e2b2f1cfafb682c673a2e8c9a2fb1a65` (test), `f386f4c0d7a896aceb03c55e85d3d64a59b8a476` (test de nom coopératif localisé).
+Commits : `1354b92e2d2ebc638d942ef65d2b5ecb3a21fe17`, `39d3692dd0dbf0412ed8e7524d28167c8403b3ec`, `ec0661a3434fabf0d4f9bc9391673775f9c84d13` (dictionnaires), `2a3a7a2f408e3c97ef4e8a58466f3306f4b296d9` (vue), `75fb5a79e2b2f1cfafb682c673a2e8c9a2fb1a65` (test), `f386f4c0d7a896aceb03c55e85d3d64a59b8a476` (test de nom coopératif localisé), `cee09a1b5ef7a535b35d262e11ad3eb01b51d961`, `e4089a009236e7cd3aa3a02e40bf4d00c85117a1`, `aebc2f7b0c53c8bcbedf7baf3204bb4b8f58b500` (message de périmètre FR/EN/AR), `96b0c2bb33e0a8759dfe13e1cdd1105224ce61e8` (vue), `6dc6a4486e6dd4c5743fafc0d78042f63b32e3d4` (test).
 
 ## 5. État des contrôles
 
