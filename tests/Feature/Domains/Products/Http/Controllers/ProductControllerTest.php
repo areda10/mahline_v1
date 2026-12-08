@@ -213,6 +213,29 @@ final class ProductControllerTest extends TestCase
         }
     }
 
+    public function test_gram_and_millilitre_products_accept_decimal_reference_values(): void
+    {
+        foreach (['g' => '500.5', 'ml' => '250.125'] as $unitCode => $referenceValue) {
+            $unitId = (string) ProductUnit::query()->where('code', $unitCode)->value('id');
+
+            $this->post(route('backoffice.products.store', [
+                'cooperative' => $this->cooperative->getKey(),
+            ]), [
+                'name' => 'Produit decimal '.$unitCode,
+                'price' => '25.00',
+                'unit_id' => $unitId,
+                'reference_value' => $referenceValue,
+                'category_ids' => [$this->category->getKey()],
+            ])->assertRedirect();
+
+            $this->assertDatabaseHas('products', [
+                'cooperative_id' => $this->cooperative->getKey(),
+                'name' => 'Produit decimal '.$unitCode,
+                'reference_value' => $unitCode === 'g' ? '500.500' : '250.125',
+            ]);
+        }
+    }
+
     public function test_product_creation_requires_an_active_registered_unit(): void
     {
         $response = $this->from(route(
