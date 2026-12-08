@@ -16,7 +16,7 @@
         <p><strong>{{ __('delivery.carrier_company_label') }} :</strong> {{ $carrier->name }}</p>
         <p><strong>{{ __('delivery.carrier_login_account') }} :</strong> {{ $carrier->contact_email }}</p>
         <p><strong>{{ __('delivery.carrier_state') }} :</strong> {{ $carrier->is_active ? __('delivery.carrier_active') : __('delivery.carrier_disabled') }}</p>
-        <p class="muted">{{ __('delivery.carrier_login_help') }} <a href="{{ route('authentication.login') }}">{{ __('navigation.professional_login') }}</a></p>
+        <p class="muted">{{ __('delivery.carrier_login_help') }} <a href="{{ route('authentication.login') }}">{{ __('delivery.carrier_professional_login') }}</a></p>
     </div>
 @else
     <div class="card">
