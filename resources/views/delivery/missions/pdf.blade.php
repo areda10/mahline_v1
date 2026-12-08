@@ -31,29 +31,29 @@
 <body>
     <div class="header">
         <div class="pdf-brand"><img class="mahline-pdf-logo" src="{{ public_path('images/branding/mahline-logo.jpg') }}" alt="MAHLINE"><span class="muted">LOGISTIQUE</span></div>
-        <h1>BON DE LIVRAISON</h1>
-        <div>Mission {{ $mission->getKey() }} — généré le {{ now()->format('d/m/Y H:i') }}</div>
-        <div class="muted">Livraison effectuée le {{ $mission->delivered_at?->format('d/m/Y H:i') ?? '—' }}</div>
+        <h1>{{ __('delivery.pdf_delivery_note') }}</h1>
+        <div>{{ __('delivery.pdf_mission') }} {{ $mission->getKey() }} — {{ __('delivery.pdf_generated') }} {{ now()->format('d/m/Y H:i') }}</div>
+        <div class="muted">{{ __('delivery.pdf_delivered_on') }} {{ $mission->delivered_at?->format('d/m/Y H:i') ?? '—' }}</div>
     </div>
 
     <table class="meta">
         <tr>
             <td>
-                <strong>Commande client</strong><br>{{ $details->orderReference }}<br>
-                <strong>Sous-commande</strong><br>{{ $details->cooperativeOrderReference }}
+                <strong>{{ __('delivery.pdf_customer_order') }}</strong><br>{{ $details->orderReference }}<br>
+                <strong>{{ __('delivery.pdf_suborder') }}</strong><br>{{ $details->cooperativeOrderReference }}
             </td>
             <td>
-                <strong>Coopérative expéditrice</strong><br>{{ $details->cooperativeName }}<br>
-                <strong>Statut</strong><br>Livrée
+                <strong>{{ __('delivery.pdf_sender_coop') }}</strong><br>{{ $details->cooperativeName }}<br>
+                <strong>{{ __('delivery.status_column') }}</strong><br>{{ __('delivery.pdf_delivered_status') }}
             </td>
         </tr>
         <tr>
             <td>
                 <strong>Client</strong><br>{{ $details->customerName }}<br>
-                <strong>Téléphone</strong><br>{{ $details->customerTelephone ?? '—' }}
+                <strong>{{ __('delivery.phone') }}</strong><br>{{ $details->customerTelephone ?? '—' }}
             </td>
             <td>
-                <strong>Adresse de livraison</strong><br>
+                <strong>{{ __('delivery.pdf_delivery_address') }}</strong><br>
                 {{ trim(implode(', ', array_filter([
                     trim(($details->address['number'] ?? '').' '.($details->address['street'] ?? '')),
                     $details->address['floor'] ?? null,
@@ -66,10 +66,10 @@
         </tr>
     </table>
 
-    <h2>Articles livrés</h2>
+    <h2>{{ __('delivery.pdf_delivered_items') }}</h2>
     <table class="items">
         <thead>
-            <tr><th>Article / référence</th><th>Quantité</th><th class="num">Prix unitaire</th><th class="num">Total</th></tr>
+            <tr><th>{{ __('delivery.pdf_article_reference') }}</th><th>{{ __('delivery.quantity') }}</th><th class="num">{{ __('delivery.pdf_unit_price') }}</th><th class="num">{{ __('delivery.pdf_line_total') }}</th></tr>
         </thead>
         <tbody>
         @foreach($details->items as $item)
@@ -77,10 +77,10 @@
                 <td>
                     <strong>{{ $item['name'] }}</strong>
                     @if(!empty($item['variant']))<div class="muted">{{ $item['variant'] }}</div>@endif
-                    @if(!empty($item['reference']))<div class="muted">Référence : {{ $item['reference'] }}</div>@endif
-                    @if(!empty($item['reference_value']))<div class="muted">Contenance / valeur : {{ mahline_quantity($item['reference_value'], $item['unit_code'] ?? $item['unit']) }} {{ $item['unit'] }}</div>@endif
+                    @if(!empty($item['reference']))<div class="muted">{{ __('delivery.pdf_reference') }} : {{ $item['reference'] }}</div>@endif
+                    @if(!empty($item['reference_value']))<div class="muted">{{ __('delivery.pdf_content_value') }} : {{ mahline_quantity($item['reference_value'], $item['unit_code'] ?? $item['unit']) }} {{ $item['unit'] }}</div>@endif
                 </td>
-                <td>{{ mahline_quantity($item['quantity'], 'u') }} pièce(s)</td>
+                <td>{{ mahline_quantity($item['quantity'], 'u') }} {{ __('delivery.pdf_piece') }}</td>
                 <td class="num">{{ mahline_money($item['unit_price'], 'MAD') }}</td>
                 <td class="num">{{ mahline_money($item['line_total'], 'MAD') }}</td>
             </tr>
@@ -89,15 +89,15 @@
     </table>
 
     <table class="totals">
-        <tr><td>Total articles</td><td class="num">{{ mahline_money($details->itemsSubtotal, 'MAD') }}</td></tr>
-        <tr><td>Prix de livraison</td><td class="num">{{ mahline_money($details->deliveryFee, 'MAD') }}</td></tr>
-        <tr class="grand"><td>Total sous-commande</td><td class="num">{{ mahline_money($details->grandTotal, 'MAD') }}</td></tr>
-        <tr><td>COD encaissé</td><td class="num">{{ mahline_money($mission->cod_collected_amount, 'MAD') }}</td></tr>
+        <tr><td>{{ __('delivery.pdf_items_total') }}</td><td class="num">{{ mahline_money($details->itemsSubtotal, 'MAD') }}</td></tr>
+        <tr><td>{{ __('delivery.pdf_delivery_price') }}</td><td class="num">{{ mahline_money($details->deliveryFee, 'MAD') }}</td></tr>
+        <tr class="grand"><td>{{ __('delivery.pdf_suborder_total') }}</td><td class="num">{{ mahline_money($details->grandTotal, 'MAD') }}</td></tr>
+        <tr><td>{{ __('delivery.pdf_cod_collected') }}</td><td class="num">{{ mahline_money($mission->cod_collected_amount, 'MAD') }}</td></tr>
     </table>
 
     <table class="signature">
-        <tr><td>Signature du client :<br><br>____________________________</td><td>Signature du transporteur :<br><br>____________________________</td></tr>
+        <tr><td>{{ __('delivery.pdf_customer_signature') }}<br><br>____________________________</td><td>{{ __('delivery.pdf_carrier_signature') }}<br><br>____________________________</td></tr>
     </table>
-    <footer>Bon de livraison opérationnel. Ce document ne constitue pas une facture et ne remplace aucun document financier MAHLINE.</footer>
+    <footer>{{ __('delivery.pdf_footer_note') }}</footer>
 </body>
 </html>
