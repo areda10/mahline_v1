@@ -187,9 +187,9 @@ final class OrderCreationServiceTest extends TestCase
             'idempotency_key' => 'test-order-creation-partial-stock-01',
             'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
             'items' => [
-                ['product_id' => (string) $availableProduct->getKey(), 'quantity' => '1.000'],
-                ['product_id' => (string) $unavailableProduct->getKey(), 'quantity' => '1.000'],
-                ['product_id' => (string) $otherProductFromUnavailableCooperative->getKey(), 'quantity' => '1.000'],
+                ['product_id' => (string) $availableProduct->getKey(), 'quantity' => '1'],
+                ['product_id' => (string) $unavailableProduct->getKey(), 'quantity' => '1'],
+                ['product_id' => (string) $otherProductFromUnavailableCooperative->getKey(), 'quantity' => '1'],
             ],
         ]));
 
@@ -232,12 +232,12 @@ final class OrderCreationServiceTest extends TestCase
                     [
                         'product_id' => (string) $availableProduct->getKey(),
                         'cooperative_id' => (string) $availableCooperative->getKey(),
-                        'quantity' => '1.000',
+                        'quantity' => '1',
                     ],
                     [
                         'product_id' => (string) $inactiveProduct->getKey(),
                         'cooperative_id' => (string) $changedCooperative->getKey(),
-                        'quantity' => '1.000',
+                        'quantity' => '1',
                     ],
                 ],
             ]));
@@ -343,7 +343,7 @@ final class OrderCreationServiceTest extends TestCase
                     'product_id' => (string) $product->getKey(),
                     'cooperative_id' => (string) $cooperative->getKey(),
                     'accepted_unit_price' => '20.00',
-                    'quantity' => '1.000',
+                    'quantity' => '1',
                 ]],
             ]));
             $this->fail('An inactive product must not be ordered.');
@@ -362,7 +362,7 @@ final class OrderCreationServiceTest extends TestCase
                     'cooperative_id' => (string) $cooperative->getKey(),
                     'accepted_unit_price' => '20.00',
                     'accepted_commercial_fingerprint' => str_repeat('0', 64),
-                    'quantity' => '1.000',
+                    'quantity' => '1',
                 ]],
             ]));
             $this->fail('A changed commercial identity must require renewed acceptance.');
