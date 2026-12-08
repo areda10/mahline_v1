@@ -354,6 +354,18 @@ Les pages Catalogue et Catégories sont utilisées par les administrateurs Root/
 
 Statut : **dette de localisation back-office confirmée — P1**. La correction doit se faire par domaine (Catalogs, Categories, Cooperatives), avec traduction des titres, champs, actions, états vides, statuts, erreurs et confirmations. Contrôler également le PDF catalogue et les libellés des exports.
 
+### 4.30 Layout Root — navigation partiellement non localisée
+
+Le layout Root lui-même conservait de nombreux libellés français en dur dans la navigation latérale, les catégories de menu, les liens rapides, les textes accessibles et le pied de page. Le sélecteur de langue modifiait donc la langue des vues compatibles sans traduire la structure principale du back-office.
+
+Correction : création des dictionnaires `lang/fr/root.php`, `lang/en/root.php` et `lang/ar/root.php`, puis remplacement des libellés statiques du layout par des clés `root.*`. Les intitulés des modules sont maintenant localisés dans la navigation et les textes accessibles. Les vues Root métier restent à localiser séparément (section 4.28).
+
+Un test Feature passe le compte Root en anglais et vérifie les catégories et liens principaux de la navigation.
+
+Commits : `e873e7b5bff981af43b71e51f3e8850b7a47def0`, `bf10458cd7e27cf7c6d893ea24c4a6bff2f3abc9`, `7f882d1763249b60a03ba16e418f086459de5814` (dictionnaires), `7392c5f976b73a0250ee74a2ef6631c992d6c284` (layout), `4ef6a8d1c79268d1384e448de67db04327208269` (test).
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDashboardControllerTest.php`.
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
