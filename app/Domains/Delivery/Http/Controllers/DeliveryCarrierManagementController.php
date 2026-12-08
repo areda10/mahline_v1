@@ -40,7 +40,7 @@ final class DeliveryCarrierManagementController
 
         $actorId = (string) $request->user()->getKey();
 
-        DB::transaction(function () use ($data, $actorId, $accounts): void {
+        DB::transaction(function () use ($data, $actorId, $accounts, $notifier): void {
             $userId = $accounts->create(
                 name: $data['name'],
                 email: $data['email'],
