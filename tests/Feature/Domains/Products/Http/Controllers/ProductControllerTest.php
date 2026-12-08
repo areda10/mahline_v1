@@ -66,6 +66,25 @@ final class ProductControllerTest extends TestCase
         self::assertSame('Kilogramme (kg)', $unit->localized_label);
     }
 
+    public function test_product_form_displays_category_names_in_the_selected_locale(): void
+    {
+        $this->category->forceFill([
+            'translations' => [
+                'en' => ['name' => 'Global Honey'],
+                'ar' => ['name' => 'عسل عالمي'],
+            ],
+        ])->save();
+
+        app()->setLocale('en');
+
+        $this->get(route('backoffice.products.create', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('Global Honey')
+            ->assertDontSee('— '.$this->category->name.'</option>', false);
+    }
+
     public function test_product_index_returns_successful_response(): void
     {
         $response = $this->get(route(
