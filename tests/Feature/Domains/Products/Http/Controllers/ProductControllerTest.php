@@ -184,6 +184,23 @@ final class ProductControllerTest extends TestCase
             ->assertSee('Produit avec variantes');
     }
 
+    public function test_product_detail_translates_missing_stock_and_product_deletion_action(): void
+    {
+        $product = Product::factory()->forCooperative($this->cooperative)->create([
+            'unit_id' => $this->unitId,
+            'reference_value' => '1.000',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('backoffice.products.show', [
+            'cooperative' => $this->cooperative->getKey(),
+            'product' => $product->getKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('Non initialisé')
+            ->assertSee('Supprimer le produit');
+    }
+
     public function test_product_can_be_created_with_a_category(): void
     {
         $response = $this->post(route(
