@@ -108,4 +108,9 @@ return [
     'status_inactive' => 'Inactif',
     'status_suspended' => 'Suspendu',
     'status_archived' => 'Archivé',
+    'scope_indicators' => 'Indicateurs de votre périmètre',
+    'view' => 'Voir',
+    'view_catalogues' => 'Voir les catalogues',
+    'view_products' => 'Voir les produits',
+    'view_categories' => 'Voir les catégories',
 ]; 
