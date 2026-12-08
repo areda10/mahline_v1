@@ -384,7 +384,7 @@
                     @if($defaultCooperativeId !== '')
                         <input type="hidden" name="cooperative_id" value="{{ $defaultCooperativeId }}">
                     @else
-                        <label for="security-report-cooperative">Coopérative</label>
+                        <label for="security-report-cooperative">{{ __('operations.cooperative') }}</label>
                         <select id="security-report-cooperative" name="cooperative_id" required>
                             <option value="">{{ __('operations.select_cooperative') }}</option>
                             @foreach($rootCooperatives as $cooperative)
@@ -469,7 +469,7 @@
                         <tr>
                             <th>{{ __('operations.cooperative') }}</th>
                             <th>{{ __('operations.session') }}</th>
-                            <th>Statut</th>
+                            <th>{{ __('operations.status') }}</th>
                             <th>{{ __('operations.items_counted') }}</th>
                             <th>{{ __('operations.total_items') }}</th>
                             <th>{{ __('operations.started_at') }}</th>
