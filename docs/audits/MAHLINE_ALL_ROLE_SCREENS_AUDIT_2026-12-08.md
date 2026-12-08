@@ -312,3 +312,13 @@ Commits :
 - `43abb6be0c423fb8699e7aa536dc197776bead5b` — test de régression.
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Products/ProductStorefrontTest.php`.
+
+### 4.25 Historique client — libellés non localisés dans le détail de commande
+
+Défaut confirmé : la fiche détail de commande utilisait les traductions pour la plupart des champs, mais gardait « Référence » et « Total de cette coopérative » en français en dur. Les clients anglophones et arabophones voyaient donc des libellés mélangés.
+
+Correction : ajout des clés `customer.reference` et `customer.cooperative_total` en FR/EN/AR, puis remplacement des textes fixes dans la vue. Un test Feature vérifie les libellés anglais et l'absence du libellé français.
+
+Commits : `86b980f9cf553bdd369ecfb65a997a782b109c93` (FR), `0e119f413e3935782490aec90faeb51e78f13787` (EN), `e2f6521b9c2adf63928e0093675a7a1d08fe93c5` (AR), `bbc2adef5865a0c2d1b156c63ca85b48a5fdfd48` (vue), `29b101915ced934335c1a6f86f9b6469e8bc8036` (test).
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Orders/CustomerOrderHistoryTest.php`.
