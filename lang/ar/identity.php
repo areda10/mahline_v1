@@ -12,4 +12,19 @@ return [
     'confirm_new_password' => 'تأكيد كلمة المرور الجديدة',
     'save_new_password' => 'حفظ كلمة المرور الجديدة',
     'logout' => 'تسجيل الخروج',
+    'roles' => [
+        'super_admin_root' => 'المدير الرئيسي',
+        'super_admin' => 'المشرف العام',
+        'cooperative_admin' => 'مسؤول التعاونية',
+        'user' => 'موظف',
+        'customer' => 'زبون',
+        'delivery_carrier' => 'شركة التوصيل',
+    ],
+    'statuses' => [
+        'active' => 'نشط',
+        'pending' => 'قيد الانتظار',
+        'inactive' => 'غير نشط',
+        'suspended' => 'موقوف مؤقتاً',
+        'archived' => 'مؤرشف',
+    ],
 ];

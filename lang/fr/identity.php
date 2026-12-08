@@ -12,4 +12,19 @@ return [
     'confirm_new_password' => 'Confirmer le nouveau mot de passe',
     'save_new_password' => 'Enregistrer le nouveau mot de passe',
     'logout' => 'Se déconnecter',
+    'roles' => [
+        'super_admin_root' => 'Super administrateur Root',
+        'super_admin' => 'Super administrateur',
+        'cooperative_admin' => 'Administrateur de coopérative',
+        'user' => 'Collaborateur',
+        'customer' => 'Client',
+        'delivery_carrier' => 'Transporteur',
+    ],
+    'statuses' => [
+        'active' => 'Actif',
+        'pending' => 'En attente',
+        'inactive' => 'Inactif',
+        'suspended' => 'Suspendu',
+        'archived' => 'Archivé',
+    ],
 ];

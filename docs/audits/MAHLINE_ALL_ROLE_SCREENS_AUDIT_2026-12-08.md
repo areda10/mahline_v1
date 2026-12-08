@@ -333,3 +333,48 @@ Correction PDF localisée :
 - `e3f15905af89eaff0befa82d468287e7b750971f` — génération PDF effective dans les trois locales.
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Finance/FinanceIssuanceTest.php` et `php artisan test tests/Feature/Domains/Finance/FinanceDocumentAccessTest.php`.
+
+### 4.26 Dashboard cooperative_admin — message de périmètre utilisateurs clarifié
+
+La matrice de permissions `config/authorization.php` attribue déjà `users.view` et `users.update` à `cooperative_admin`, sans `users.create` ni `users.invite`. Le lien du répertoire utilisateur est affiché lorsque la permission est présente ; le contrôleur conserve le filtrage à la coopérative propre et au rôle `user`.
+
+Le tableau de bord affichait toutefois « La gestion des comptes utilisateurs n’est pas disponible dans cet espace », ce qui contredisait l'accès de consultation nouvellement autorisé. Le texte indique maintenant que la consultation des utilisateurs de la coopérative est possible, tandis que création et invitations restent réservées aux administrateurs habilités.
+
+Un test vérifie explicitement la matrice : `users.view` et `users.update` autorisés, `users.create` et `users.invite` absents.
+
+Commits :
+- `f28312b3cd0846b12c099b01d2be66f109048dfd` — texte du dashboard.
+- `e51fc5ee67f96e2bacfcbaee50d4315e43523161` — test de la matrice.
+
+### 4.27 Root — configuration du transporteur global non localisée
+
+La page `delivery/carrier/create.blade.php` était entièrement rédigée en français en dur, alors que le layout Root expose le sélecteur de langue et applique `ApplyUserLocale`. Les écrans de création et de consultation du transporteur n'étaient donc pas cohérents avec la langue choisie.
+
+Correction : ajout des libellés FR/EN/AR dans `lang/*/delivery.php` et remplacement des textes de la page par les clés de traduction. Un test Feature crée un Root en locale anglaise et vérifie les principaux libellés du formulaire.
+
+Commits :
+- `efc984a007d6f5758b3b0633b3c99957bc260168`, `c5ce3457dbabbc96d28f0b3cefce9acbab1aa058`, `060bcaeef5e0770a56ef8125b037b538eeaa6ac4` — traductions principales.
+- `53707644e70b07ac401a719ec77431d7c4a3fe42`, `aab6f9d7e88e2510ed0cd293b60271fec34d0c72`, `3db571a5cde6e0448be5e84e95b5b923f821e046` — libellé de connexion professionnelle FR/EN/AR.
+- `1db6d45f84916e85e706f63b50ab461e1eff00ae`, `fb2fd324d115cf8b0d8b35db16cfbe95996a301d` — page Root localisée.
+- `26cd2a15d1b66299dab47a631393aa5448d65653` — test Feature.
+- `bb68052e7983d7410ebdd5722590d3ff753b6c8a`, `843c83c8a1bfcc5e090f52a3a09f44c0761b1cc1`, `c208b75d66399dada20bfdf53547dc0ee37912fc` — clarification des textes d'aide et du lien de connexion.
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Delivery/DeliveryCarrierManagementTest.php`.
+
+### 4.28 Back-office Root — dette de localisation sur les écrans de gestion
+
+Contrôle comparatif de huit vues Root : plusieurs écrans de gestion n'utilisent aucune clé de traduction alors que `layouts.root` expose le sélecteur FR/AR/EN et que `ApplyUserLocale` applique la langue du compte.
+
+Vues sans appel de traduction relevé :
+- `super-admin-root/users/index.blade.php` et `users/show.blade.php` ;
+- `super-admin-root/cooperatives/index.blade.php` et `cooperatives/show.blade.php` ;
+- `super-admin-root/cod-receipts.blade.php` ;
+- `super-admin-root/categories/index.blade.php`.
+
+Vues partiellement localisées :
+- `super-admin-root/cooperative-publications/index.blade.php` ;
+- `super-admin-root/delivery-missions.blade.php`.
+
+Conséquence : le changement de langue Root ne traduit pas uniformément les écrans de gestion ; plusieurs restent en français et les écrans partiels mélangent traductions et textes codés en dur. Cette lacune est distincte de la localisation de la navigation et du dashboard.
+
+Statut : **dette de localisation Root confirmée — P1**. À traiter en lot par domaine avec clés FR/EN/AR, RTL, erreurs de validation, états vides, boutons de confirmation et tests de rendu par locale. La configuration du transporteur a été localisée séparément (section 4.27) ; cela ne signifie pas que les autres écrans Root sont désormais traduits.

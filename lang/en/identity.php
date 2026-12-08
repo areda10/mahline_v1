@@ -12,4 +12,19 @@ return [
     'confirm_new_password' => 'Confirm new password',
     'save_new_password' => 'Save new password',
     'logout' => 'Log out',
+    'roles' => [
+        'super_admin_root' => 'Root super administrator',
+        'super_admin' => 'Super administrator',
+        'cooperative_admin' => 'Cooperative administrator',
+        'user' => 'Staff member',
+        'customer' => 'Customer',
+        'delivery_carrier' => 'Delivery carrier',
+    ],
+    'statuses' => [
+        'active' => 'Active',
+        'pending' => 'Pending',
+        'inactive' => 'Inactive',
+        'suspended' => 'Suspended',
+        'archived' => 'Archived',
+    ],
 ];

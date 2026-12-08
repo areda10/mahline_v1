@@ -32,6 +32,21 @@ final class DeliveryCarrierManagementTest extends TestCase
         $this->seed(RoleSeeder::class);
     }
 
+    public function test_root_carrier_setup_screen_uses_the_account_locale(): void
+    {
+        $root = User::factory()->create(['locale' => 'en']);
+        $root->roles()->attach(Role::query()->where('slug', 'super_admin_root')->value('id'));
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->actingAs($root)
+            ->get(route('root.backoffice.delivery-carrier.create'))
+            ->assertOk()
+            ->assertSee('Delivery company')
+            ->assertSee('Create the V1 carrier')
+            ->assertSee('Company name')
+            ->assertSee('Temporary password');
+    }
+
     public function test_initial_carrier_assignment_includes_only_missions_awaiting_pickup(): void
     {
         $root = User::factory()->create();

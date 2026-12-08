@@ -64,7 +64,7 @@
                 <option value="">{{ __('operations.all_statuses') }}</option>
                 @foreach($statuses as $status)
                     <option value="{{ $status->value }}" @selected(request('status') === $status->value)>
-                        {{ ucfirst(str_replace('_', ' ', $status->value)) }}
+                        {{ __('customer.statuses.'.$status->value) }}
                     </option>
                 @endforeach
             </select>
@@ -129,7 +129,7 @@
                                 <div class="muted">{{ $suborder->order?->customer?->email }}</div>
                             </td>
                             <td data-label="{{ __('operations.cooperative') }}">{{ $suborder->cooperative?->name }}</td>
-                            <td data-label="{{ __('operations.status') }}"><span class="badge">{{ ucfirst(str_replace('_', ' ', $suborder->status->value)) }}</span></td>
+                            <td data-label="{{ __('operations.status') }}"><span class="badge">{{ __('customer.statuses.'.$suborder->status->value) }}</span></td>
                             <td data-label="{{ __('operations.deadline') }}">
                                 {{ $suborder->response_deadline_at?->format('d/m/Y H:i') ?? '{{ __('operations.undefined') }}' }}
                                 @if($suborder->response_overdue_at)

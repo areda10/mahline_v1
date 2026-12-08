@@ -154,6 +154,16 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertDontSee('Consulter les utilisateurs');
     }
 
+    public function test_cooperative_admin_role_matrix_allows_viewing_users_without_user_creation_or_invitations(): void
+    {
+        $permissions = config('authorization.role_permissions.cooperative_admin');
+
+        $this->assertContains('users.view', $permissions);
+        $this->assertContains('users.update', $permissions);
+        $this->assertNotContains('users.create', $permissions);
+        $this->assertNotContains('users.invite', $permissions);
+    }
+
     public function test_cooperative_admin_with_users_view_permission_gets_scoped_team_navigation(): void
     {
         $cooperativeAdmin = $this->userWithRole('cooperative_admin');

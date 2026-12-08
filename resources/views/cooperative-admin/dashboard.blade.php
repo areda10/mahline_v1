@@ -35,7 +35,7 @@
             <span class="coop-stat-label">{{ __('navigation.users') }}</span>
             <strong>{{ $userTotal }}</strong>
             <small>{{ __('dashboard.unverified_emails') }} : {{ $unverifiedUsers }}</small>
-            <small>La gestion des comptes utilisateurs n’est pas disponible dans cet espace.</small>
+            <small>Vous pouvez consulter les utilisateurs de votre coopérative. La création et les invitations restent réservées aux administrateurs habilités.</small>
         </article>
         <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.catalogs.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
             <span class="coop-stat-icon" aria-hidden="true">▤</span>
