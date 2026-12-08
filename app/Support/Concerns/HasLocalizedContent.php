@@ -19,11 +19,15 @@ trait HasLocalizedContent
     protected function localizedValue(string $attribute): ?string
     {
         $translations = $this->getAttribute('translations');
-        $routeLocale = request()->route('locale');
         $userLocale = auth()->user()?->locale;
-        $locale = is_string($routeLocale) && $routeLocale !== ''
-            ? $routeLocale
-            : (is_string($userLocale) && $userLocale !== '' ? $userLocale : app()->getLocale());
+        $routeLocale = request()->route('locale');
+
+        // An authenticated user's saved language takes precedence over the
+        // route's default locale; explicit locale switching remains available
+        // to guests and users without a saved preference.
+        $locale = is_string($userLocale) && $userLocale !== ''
+            ? $userLocale
+            : (is_string($routeLocale) && $routeLocale !== '' ? $routeLocale : app()->getLocale());
 
         $translated = data_get($translations, $locale.'.'.$attribute);
 
