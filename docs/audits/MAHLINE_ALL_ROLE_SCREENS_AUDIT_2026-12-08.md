@@ -94,7 +94,17 @@ Commits :
 
 Le test doit encore être exécuté dans Laragon.
 
-### 4.5 Vues legacy
+### 4.5 Dashboard Root — ancre de raccourci des commandes en attente
+
+La carte « Commandes en attente » pointait vers `#pending-cooperative-orders`, identifiant absent de la page des statistiques de commandes. Le raccourci arrivait donc en haut de page au lieu du centre de suivi. Correction : le lien cible maintenant la section existante `#order-lifecycle`. Une assertion a été ajoutée à `BackOfficeDashboardControllerTest`.
+
+Commits :
+- `30b7818c59e3203d8e8b7d51985aaa123bd007dc` — correction du lien.
+- `2df172411d3b01618515e2c6a4d286b18167a5f1` — test de navigation.
+
+Le test doit encore être exécuté dans Laragon.
+
+### 4.6 Vues legacy
 
 `resources/views/backoffice/dashboard.blade.php` est recensée comme template legacy : le contrôleur BackOfficeDashboard actuel rend les vues `super-admin.dashboard` ou `cooperative-admin.dashboard`. Ne pas supprimer le template avant recherche exhaustive des références.
 
