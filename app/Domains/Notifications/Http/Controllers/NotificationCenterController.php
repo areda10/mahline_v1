@@ -67,7 +67,7 @@ final class NotificationCenterController extends BaseController
 
         if ($hasUntrustedHost || ! is_string($path) || $path === '' || ! str_starts_with($path, '/') || str_starts_with($path, '//')) {
             return redirect()->route('notifications.index')
-                ->with('success', 'Notification marquée comme lue.');
+                ->with('success', __('notifications.marked_read'));
         }
 
         $target = $path;
@@ -100,6 +100,6 @@ final class NotificationCenterController extends BaseController
             'read_at' => now(),
         ]);
 
-        return back()->with('success', 'Toutes les notifications ont été marquées comme lues.');
+        return back()->with('success', __('notifications.all_marked_read'));
     }
 }
