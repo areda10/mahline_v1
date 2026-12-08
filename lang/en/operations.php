@@ -305,4 +305,13 @@ return [
     'order_system' => 'system',
     'order_article_default' => 'Item',
     'order_line_total' => 'Line total',
+    'stock_report_in_stock' => 'In stock',
+    'stock_report_out_of_stock' => 'Out of stock',
+    'stock_report_product_unavailable' => 'Product unavailable',
+    'stock_report_cooperative_unavailable' => 'Cooperative unavailable',
+    'stock_report_product_type' => 'Product',
+    'stock_report_variant_type' => 'Variant',
+    'stock_report_stock_column' => 'Stock item',
+    'stock_report_session' => 'Session',
+    'stock_report_threshold_short' => 'Threshold',
 ];
