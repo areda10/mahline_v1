@@ -192,7 +192,7 @@ final class CatalogController
         $catalogModel = $this->catalogService->findForCooperativeOrFail($catalog, (string) $cooperativeModel->getKey());
         Gate::authorize('downloadPdf', $catalogModel);
 
-        return response($pdf->generate($catalogModel), 200, [
+        return response($pdf->generate($catalogModel, app()->getLocale()), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="'.$catalogModel->slug.'.pdf"',
             'X-Content-Type-Options' => 'nosniff',
