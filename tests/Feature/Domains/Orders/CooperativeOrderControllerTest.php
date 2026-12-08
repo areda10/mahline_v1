@@ -124,6 +124,7 @@ final class CooperativeOrderControllerTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create();
         $admin = $this->userWithRole('cooperative_admin', ['cooperative_id' => $cooperative->getKey()]);
         $employee = $this->userWithRole('user', ['cooperative_id' => $cooperative->getKey()]);
+        $employee->forceFill(['locale' => 'en'])->save();
         $confirmOrder = $this->makeOrder($customer, $cooperative, 'INBOX-CONFIRM-001');
         $refuseOrder = $this->makeOrder($customer, $cooperative, 'INBOX-REFUSE-001');
         $toConfirm = $confirmOrder->cooperativeOrders->firstOrFail();
@@ -134,7 +135,12 @@ final class CooperativeOrderControllerTest extends TestCase
             ->assertRedirect();
 
         $this->assertSame(CooperativeOrderStatus::CONFIRMED, $toConfirm->fresh()->status);
-        Notification::assertSentTo($employee, CooperativeOrderWorkflowNotification::class);
+        Notification::assertSentTo(
+            $employee,
+            CooperativeOrderWorkflowNotification::class,
+            static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($employee)['title'] === 'Order to prepare'
+                && $notification->toDatabase($employee)['message'] === 'An order has been confirmed and is awaiting preparation.',
+        );
         $this->assertDatabaseHas('inventory_reservations', [
             'cooperative_order_id' => $toConfirm->getKey(),
             'status' => 'active',
