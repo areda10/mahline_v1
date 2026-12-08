@@ -297,4 +297,9 @@ return [
     'region_dakhla_oued_ed_dahab' => 'الداخلة-وادي الذهب',
     'catalog_edit_title' => 'تعديل الفهرس',
     'catalog_save_label' => 'حفظ',
+    'coop_created' => 'تم إنشاء التعاونية.',
+    'coop_updated' => 'تم تحديث التعاونية.',
+    'coop_deleted' => 'تم حذف التعاونية.',
+    'coop_restored' => 'تمت استعادة التعاونية وعنوانها.',
+    'coop_status_updated' => 'تم تحديث حالة التعاونية.',
 ];
