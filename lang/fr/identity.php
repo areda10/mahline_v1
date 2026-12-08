@@ -153,4 +153,10 @@ return [
     'session_error' => 'La prolongation n’a pas abouti. Veuillez réessayer.',
     'session_logout' => 'Me déconnecter',
     'session_continue' => 'Continuer ma session',
+    'login_title' => 'Connexion',
+    'login_meta' => 'Connectez-vous à votre espace professionnel MAHLINE.',
+    'login_customer_prompt' => 'Vous êtes client ?',
+    'login_customer_register' => 'Créer un compte client',
+    'login_language' => 'Langue',
+    'login_home_aria' => 'MAHLINE, accueil',
 ];
