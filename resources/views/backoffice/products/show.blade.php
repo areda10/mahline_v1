@@ -1,7 +1,7 @@
 @extends(auth()->user()?->hasRole('user') ? 'layouts.user' : 'layouts.admin')
 
-@section('title', $product->name)
-@section('breadcrumb', $product->name)
+@section('title', $product->localized_name)
+@section('breadcrumb', $product->localized_name)
 
 @section('content')
 @php
@@ -16,9 +16,9 @@
 
 <div class="page-header">
     <div>
-        <p class="muted" style="margin:0 0 6px">{{ $cooperative->name }}</p>
-        <h1>{{ $product->name }}</h1>
-        <p class="muted">{{ $product->description ?: __('catalogue.prod_no_description') }}</p>
+        <p class="muted" style="margin:0 0 6px">{{ $cooperative->localized_name }}</p>
+        <h1>{{ $product->localized_name }}</h1>
+        <p class="muted">{{ $product->localized_description ?: __('catalogue.prod_no_description') }}</p>
     </div>
     <div class="actions">
         <a class="button button-secondary" href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.prod_back') }}</a>
@@ -31,7 +31,7 @@
 <section class="card" style="display:grid;grid-template-columns:minmax(180px,300px) minmax(0,1fr);gap:24px;align-items:start">
     <div>
         @if($primaryImage)
-            <img src="{{ route('media.variant', ['media' => $primaryImage, 'variant' => 'large']) }}" alt="{{ __('catalogue.prod_main_photo', ['name' => $product->name]) }}" style="display:block;width:100%;max-height:320px;object-fit:contain;background:#f5f7f8;border:1px solid #e2e8ec;border-radius:12px">
+            <img src="{{ route('media.variant', ['media' => $primaryImage, 'variant' => 'large']) }}" alt="{{ __('catalogue.prod_main_photo', ['name' => $product->localized_name]) }}" style="display:block;width:100%;max-height:320px;object-fit:contain;background:#f5f7f8;border:1px solid #e2e8ec;border-radius:12px">
         @else
             <div style="display:grid;place-items:center;min-height:220px;background:#f5f7f8;border:1px dashed #cbd5dc;border-radius:12px;color:#65737e">{{ __('catalogue.prod_no_photo') }}</div>
         @endif
@@ -45,9 +45,9 @@
         <div class="table-wrap">
             <table class="data-table">
                 <tbody>
-                    <tr><th>{{ __('catalogue.prod_name') }}</th><td>{{ $product->name }}</td></tr>
+                    <tr><th>{{ __('catalogue.prod_name') }}</th><td>{{ $product->localized_name }}</td></tr>
                     <tr><th>{{ __('catalogue.prod_internal_ref') }}</th><td>{{ $product->slug }}</td></tr>
-                    <tr><th>{{ __('catalogue.prod_cooperative') }}</th><td>{{ $cooperative->name }}</td></tr>
+                    <tr><th>{{ __('catalogue.prod_cooperative') }}</th><td>{{ $cooperative->localized_name }}</td></tr>
                     <tr><th>{{ __('catalogue.prod_categories') }}</th><td>@forelse($product->categories as $category)<span class="badge">{{ $category->name }}</span> @empty Aucun @endforelse</td></tr>
                     <tr><th>{{ __('catalogue.prod_catalogues') }}</th><td>@forelse($product->catalogs as $catalog)<a href="{{ route('backoffice.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">{{ $catalog->name }}</a>@if(!$loop->last), @endif @empty Aucun @endforelse</td></tr>
                 </tbody>
@@ -82,7 +82,7 @@
 @if($isVariantProduct)
 <section class="card">
     <div class="page-header">
-        <div><h2>{{ __('catalogue.prod_variants_title') }}</h2><p class="muted">Chaque variante est un article commercial distinct ; son stock est compté en {{ __('catalogue.prod_pieces') }}.</p></div>
+        <div><h2>{{ __('catalogue.prod_variants_title') }}</h2><p class="muted">{{ __('catalogue.prod_variant_description') }}</p></div>
         @can('update', $product)
             @if($product->is_active)
                 <a class="button" href="{{ route('backoffice.products.variants.create', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">{{ __('catalogue.prod_add_variant_action') }}</a>
@@ -154,7 +154,7 @@
         @endif
     @endcan
     @can('delete', $product)
-        <form method="POST" style="margin-top:12px" action="{{ route('backoffice.products.destroy', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}" onsubmit="return confirm('{{ __('catalogue.prod_delete_confirm') }}');">@csrf @method('DELETE')<button class="button button-danger" type="submit">Supprimer le produit</button></form>
+        <form method="POST" style="margin-top:12px" action="{{ route('backoffice.products.destroy', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}" onsubmit="return confirm('{{ __('catalogue.prod_delete_confirm') }}');">@csrf @method('DELETE')<button class="button button-danger" type="submit">{{ __('operations.delete') }}</button></form>
     @endcan
 </section>
 @endif
