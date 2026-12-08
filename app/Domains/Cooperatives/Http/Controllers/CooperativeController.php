@@ -66,7 +66,7 @@ final class CooperativeController
         $attributes = array_diff_key($data, $address);
         $cooperative = $this->cooperativeService->create((string) $request->user()->getKey(), $attributes, $address);
 
-        return redirect()->route('backoffice.cooperatives.show', $cooperative)->with('success', 'La coopérative a été créée.');
+        return redirect()->route('backoffice.cooperatives.show', $cooperative)->with('success', __('catalogue.coop_created'));
     }
 
     public function show(string $cooperative): View
@@ -128,7 +128,7 @@ final class CooperativeController
             }
         });
 
-        return redirect()->route('backoffice.cooperatives.show', $model)->with('success', 'La coopérative a été mise à jour.');
+        return redirect()->route('backoffice.cooperatives.show', $model)->with('success', __('catalogue.coop_updated'));
     }
 
     public function activate(Request $request, string $cooperative): RedirectResponse
@@ -156,7 +156,7 @@ final class CooperativeController
         $model = Cooperative::query()->withTrashed()->findOrFail($cooperative);
         $this->cooperativeService->delete((string) $request->user()->getKey(), $model);
 
-        return redirect()->route('backoffice.cooperatives.index')->with('success', 'La coopérative a été supprimée.');
+        return redirect()->route('backoffice.cooperatives.index')->with('success', __('catalogue.coop_deleted'));
     }
 
     private function changeStatus(Request $request, string $id, string $action): RedirectResponse
@@ -164,7 +164,7 @@ final class CooperativeController
         $model = $this->resolveCooperative($id);
         $this->cooperativeService->{$action}((string) $request->user()->getKey(), $model);
 
-        return redirect()->route('backoffice.cooperatives.show', $model)->with('success', 'Le statut de la coopérative a été mis à jour.');
+        return redirect()->route('backoffice.cooperatives.show', $model)->with('success', __('catalogue.coop_status_updated'));
     }
 
     private function resolveCooperative(string $id): Cooperative
