@@ -339,4 +339,12 @@ return [
     'security_report_reopened' => 'أعيد فتحه',
     'security_report_closed' => 'مغلق',
     'view_report_json' => 'تفاصيل JSON',
+    'quarantine_pending_inspection' => 'بانتظار التفتيش',
+    'quarantine_released' => 'مفرج عنها',
+    'quarantine_non_compliant' => 'غير مطابقة',
+    'quarantine_partially_authorized' => 'مصرح بها جزئياً',
+    'quarantine_authorized_for_sale' => 'مصرح ببيعها',
+    'inspection_pending' => 'قيد الانتظار',
+    'inspection_compliant' => 'مطابقة',
+    'inspection_non_compliant' => 'غير مطابقة',
 ];
