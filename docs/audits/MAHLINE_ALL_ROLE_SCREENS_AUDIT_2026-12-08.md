@@ -466,3 +466,13 @@ Le premier contrôle statique des vues suivantes relève des libellés français
 - `identity/security/session-warning.blade.php`.
 
 Ces écrans sont partagés par plusieurs rôles, et certains contiennent des confirmations destructives ou des informations de sécurité. Statut : **P1 confirmé**. À traiter avec priorité sur les libellés de confirmation, l'accessibilité, les états vides, les tableaux et la direction RTL ; vérifier que la locale du mail/notification est cohérente avec celle de l'utilisateur.
+
+### 4.34 Super Admin — tableau de bord exécutif non localisé
+
+Défaut confirmé : contrairement aux dashboards Root, cooperative_admin, user et customer, le dashboard `super-admin/dashboard.blade.php` était quasi entièrement codé en français. Seul le titre de page utilisait une clé `dashboard.*`. Les indicateurs, raccourcis, tableau des coopératives affectées, états vides et libellés d'accès ne suivaient donc pas la locale du compte.
+
+Correction : ajout des clés FR/EN/AR au dictionnaire `dashboard.php` et remplacement des libellés de la vue. Le périmètre métier, les liens et les contrôles `@can` restent inchangés. Test Feature ajouté pour vérifier le rendu anglais et l'absence du titre français.
+
+Commits : `b765a3bb28355e5fb8b9621bcea170f3ff9d7dbd`, `c3f48f996b975cc83386ff7fcf13ff8a71dbf10e`, `f40b1ca400c4347aba32e93a6825747d1fda2ac4` (dictionnaires), `ed9671257d66f7d499641f5bb4bfa96eba1a4e10` (vue), `d18e1e80d15b52280ac1c049b25c68e7c54be047` (test).
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDashboardControllerTest.php`.
