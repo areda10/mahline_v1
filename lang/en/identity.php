@@ -181,4 +181,6 @@ return [
     'user_sessions_intro' => 'Only sessions still active under this user\\'s role-specific inactivity timeout are shown. You can revoke each device individually.',
     'shared_ip_lockout_warning' => 'Warning: clearing the shared IP counter unlocks this IP address for every account using it. A reason is required and the action is recorded in the audit log.',
     'api_token_validity_days' => ':days days',
-]; 
+    'shared_ip_warning' => 'Warning: clearing the shared IP counter unlocks this IP address for every account using it. A reason is required and the action is recorded in the audit log.',
+    'ip_placeholder' => 'e.g. 203.0.113.10',
+];
