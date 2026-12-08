@@ -26,6 +26,11 @@
         <strong>{{ (int) ($counts['delivered'] ?? 0) }}</strong>
         <span class="muted">{{ __('delivery.delivered_desc') }}</span>
     </a>
+    <a class="mission-stat" href="{{ route('delivery.missions.index', ['status' => 'cancelled']) }}">
+        <span class="mission-stat-label">{{ __('delivery.cancelled') }}</span>
+        <strong>{{ (int) ($counts['cancelled'] ?? 0) }}</strong>
+        <span class="muted">{{ __('delivery.cancelled_desc') }}</span>
+    </a>
 </div>
 
 <nav class="mission-tabs" aria-label="{{ __('delivery.categories') }}">
@@ -85,8 +90,10 @@
                 {{ __('delivery.no_awaiting') }}
             @elseif($status === 'picking')
                 {{ __('delivery.no_picking') }}
-            @else
+            @elseif($status === 'delivered')
                 {{ __('delivery.no_delivered') }}
+            @else
+                {{ __('delivery.no_cancelled') }}
             @endif
         </div>
     @else
@@ -111,7 +118,7 @@
                         <td>{{ $suborder?->orderReference }}</td>
                         <td>{{ $suborder?->customerName }}<div class="muted">{{ $suborder?->customerTelephone }}</div></td>
                         <td>{{ $suborder?->cooperativeName }}</td>
-                        <td><span class="badge">{{ match($mission->status) {'awaiting_pickup' => __('delivery.retrieve'), 'picking' => __('delivery.picking'), 'delivered' => __('delivery.delivered'), default => $mission->status} }}</span></td>
+                        <td><span class="badge">{{ match($mission->status) {'awaiting_pickup' => __('delivery.retrieve'), 'picking' => __('delivery.picking'), 'delivered' => __('delivery.delivered'), 'cancelled' => __('delivery.cancelled'), default => $mission->status} }}</span></td>
                         <td>
                             @if($status === 'delivered' && $mission->cod_collected_amount !== null)
                                 {{ mahline_money($mission->cod_collected_amount) }}

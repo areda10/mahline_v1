@@ -29,6 +29,7 @@ final class DeliveryMissionController
             'awaiting_pickup' => __('delivery.status.awaiting_pickup'),
             'picking' => __('delivery.status.picking'),
             'delivered' => __('delivery.status.delivered'),
+            'cancelled' => __('delivery.status.cancelled'),
         ];
         $status = (string) $request->query('status', 'awaiting_pickup');
         if (! array_key_exists($status, $statusLabels)) {

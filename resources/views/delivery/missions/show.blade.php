@@ -84,7 +84,7 @@
 <div class="card">
     <h2>{{ __('delivery.mission_history') }}</h2>
     @forelse($mission->events as $event)
-        <p><strong>{{ $event->event_type === 'picking' ? __('delivery.picking_validated') : __('delivery.delivery_validated') }}</strong>
+        <p><strong>{{ match($event->event_type) {'picking' => __('delivery.picking_validated'), 'delivered' => __('delivery.delivery_validated'), 'cancelled' => __('delivery.event_cancelled'), default => $event->event_type} }}</strong>
             — {{ $event->occurred_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}
             — {{ __('delivery.carrier') }}</p>
         @if(isset($event->metadata['cod_collected_amount']))

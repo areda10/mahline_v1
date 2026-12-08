@@ -22,7 +22,7 @@
     </form>
 </div>
 <div class="card table-wrap">
-<table><thead><tr><th>Mission</th><th>Commande</th><th>Client</th><th>Coopérative</th><th>Transporteur</th><th>Statut</th><th>COD attendu</th><th>COD encaissé</th><th>Dates</th><th>Action Root</th></tr></thead><tbody>
+<table><thead><tr><th>Mission</th><th>Commande</th><th>Client</th><th>Coopérative</th><th>Transporteur</th><th>Statut</th><th>COD attendu</th><th>COD encaissé</th><th>Dates</th><th>Historique</th><th>Action Root</th></tr></thead><tbody>
 @forelse($missions as $mission)
     @php($suborder = $mission->cooperativeOrder)
     <tr>
@@ -35,6 +35,24 @@
         <td>{{ mahline_money($mission->cod_expected_amount) }}</td>
         <td>{{ $mission->cod_collected_amount !== null ? mahline_money($mission->cod_collected_amount) : '—' }}</td>
         <td><small>Prise : {{ $mission->picked_at?->format('d/m/Y H:i') ?? '—' }}<br>Livrée : {{ $mission->delivered_at?->format('d/m/Y H:i') ?? '—' }}</small></td>
+        <td>
+            <details>
+                <summary>{{ $mission->events->count() }} événement(s)</summary>
+                @forelse($mission->events as $event)
+                    <p><strong>{{ ucfirst(str_replace('_', ' ', $event->event_type)) }}</strong><br>
+                        <small>{{ $event->occurred_at?->format('d/m/Y H:i') ?? '—' }}</small>
+                    </p>
+                    @if(!empty($event->metadata['reason']))
+                        <p class="muted">{{ $event->metadata['reason'] }}</p>
+                    @endif
+                    @if(!empty($event->metadata['root_reason']))
+                        <p class="muted">Motif Root : {{ $event->metadata['root_reason'] }}</p>
+                    @endif
+                @empty
+                    <span class="muted">Aucun événement enregistré.</span>
+                @endforelse
+            </details>
+        </td>
         <td>
             @if(in_array($mission->status, ['awaiting_pickup', 'picking'], true))
                 <form method="POST" action="{{ route('root.backoffice.delivery-missions.delivered', $mission) }}" class="form-grid">
@@ -53,7 +71,7 @@
         </td>
     </tr>
 @empty
-    <tr><td colspan="10" class="empty">Aucune mission ne correspond aux filtres.</td></tr>
+    <tr><td colspan="11" class="empty">Aucune mission ne correspond aux filtres.</td></tr>
 @endforelse
 </tbody></table>
 {{ $missions->links() }}
