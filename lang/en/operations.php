@@ -346,4 +346,6 @@ return [
     'inspection_pending' => 'Pending',
     'inspection_compliant' => 'Compliant',
     'inspection_non_compliant' => 'Non-compliant',
+    'status_counters' => 'Status counters',
+    'parent_order_status_counters' => 'Parent order status counters',
 ];
