@@ -1,12 +1,12 @@
 @extends('layouts.root')
 
-@section('title', 'Catégories')
+@section('title', __('catalogue.cat_title'))
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1>Catégories</h1>
-        <p class="muted">Catégories globales et catégories disponibles pour {{ $cooperative->name }}.</p>
+        <h1>{{ __('catalogue.cat_title') }}</h1>
+        <p class="muted">{{ __('catalogue.cat_scope_note', ['name' => $cooperative->name]) }}</p>
     </div>
 
     @can('create', \App\Domains\Categories\Models\Category::class)
@@ -19,17 +19,17 @@
 
 <div class="card">
     @if($categories->isEmpty())
-        <div class="empty">Aucune catégorie disponible.</div>
+        <div class="empty">{{ __('catalogue.cat_none') }}</div>
     @else
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>Nom</th>
-                        <th>Portée</th>
-                        <th>Parent</th>
-                        <th>État</th>
-                        <th>Actions</th>
+                        <th>{{ __('catalogue.cat_name') }}</th>
+                        <th>{{ __('catalogue.cat_scope') }}</th>
+                        <th>{{ __('catalogue.cat_parent') }}</th>
+                        <th>{{ __('catalogue.cat_state') }}</th>
+                        <th>{{ __('catalogue.cat_actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -43,15 +43,15 @@
                             </td>
                             <td>
                                 @if($category->isGlobal())
-                                    <span class="badge">Globale MAHLINE</span>
+                                    <span class="badge">{{ __('catalogue.cat_global') }}</span>
                                 @else
-                                    <span class="badge">Locale</span>
+                                    <span class="badge">{{ __('catalogue.cat_local') }}</span>
                                 @endif
                             </td>
                             <td>{{ $category->parent?->name ?? '—' }}</td>
                             <td>
                                 <span class="badge {{ $category->is_active ? '' : 'badge-inactive' }}">
-                                    {{ $category->is_active ? 'Active' : 'Inactive' }}
+                                    {{ $category->is_active ? __('catalogue.cat_active') : __('catalogue.cat_inactive') }}
                                 </span>
                             </td>
                             <td>
@@ -59,18 +59,18 @@
                                     @can('update', $category)
                                         <a class="button button-secondary button-small"
                                            href="{{ route('root.backoffice.cooperatives.categories.edit', ['cooperative' => $cooperative->getKey(), 'category' => $category->getKey()]) }}">
-                                            Modifier
+                                            {{ __('catalogue.cat_edit') }}
                                         </a>
                                     @endcan
 
                                     @can('delete', $category)
                                         <form method="POST" class="inline-form"
                                               action="{{ route('root.backoffice.cooperatives.categories.destroy', ['cooperative' => $cooperative->getKey(), 'category' => $category->getKey()]) }}"
-                                              onsubmit="return confirm('Supprimer cette catégorie et gérer sa branche selon les règles MAHLINE ?');">
+                                              onsubmit="return confirm(__('catalogue.cat_delete_confirm'));">
                                             @csrf
                                             @method('DELETE')
                                             <button class="button button-danger button-small" type="submit">
-                                                Supprimer
+                                                {{ __('catalogue.cat_delete') }}
                                             </button>
                                         </form>
                                     @endcan
