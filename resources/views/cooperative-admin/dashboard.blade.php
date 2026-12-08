@@ -115,7 +115,7 @@
                     <tbody>
                         @foreach($cooperatives as $cooperative)
                             <tr>
-                                <td><strong>{{ $cooperative->name }}</strong></td>
+                                <td><strong>{{ $cooperative->localized_name }}</strong></td>
                                 <td><span class="badge">{{ __('dashboard.status_'.$cooperative->status->value) }}</span></td>
                                 <td><a class="coop-text-link" href="{{ route('backoffice.cooperatives.show', $cooperative) }}">{{ __('dashboard.open_profile') }} →</a></td>
                             </tr>
