@@ -474,6 +474,12 @@ Correction : ajout des clés FR/EN/AR, affichage de `localized_name` / `localize
 Commits : `1807963084e08c00dedf773d468f94e448b0a30f`, `ad92c541ab6723ac8083e8e9d43ba15da0045e4a`, `619b01d7082c5af05f3abc8050c838432514a8ea` (traductions index), `23c7444cebda53ba31b6cfe06869deee59bd3377` (index), `c2802cbf803bfa79c1b325f91a447ff96964f800` (test index), `d9ddc0d6b7f164eca7dcd70e9ccb0a968042e025`, `762cc5883c9fe221552de478b2d3e32300c22237`, `4131f71c6696e6386859efa9aa56328f67386ef2` (traductions formulaire), `6973ea0111985e68f8f8a5b7d604825423e926dd`, `031b4195970b5d7f4ccc27ae5fe430f179e8b085`, `50694da8d6c97561557062166822ea7e9a0479b1` (formulaires), `4b6b0a05a53df962b60b6e05886b92c4a9a844c7` (test formulaire).
 
 Tests à exécuter : `php artisan test tests/Feature/Domains/Categories/Http/Controllers/GlobalCategoryControllerTest.php`.
+### 4.39 Dashboard commandes Root — libellés accessibles
+
+Le dashboard des commandes Root était déjà largement traduit, mais ses deux graphiques exposaient des libellés ARIA en français en dur. Ajout des clés FR/EN/AR `operations.status_counters` et `operations.parent_order_status_counters`, puis remplacement des attributs accessibles.
+
+Test navigateur/route dédié à ajouter lors de la recette Root ; la correction porte uniquement sur les libellés accessibles des deux graphiques.
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
