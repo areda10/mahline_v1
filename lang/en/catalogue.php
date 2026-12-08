@@ -264,4 +264,13 @@ return [
     'prod_reference_value_label' => 'Reference value:',
     'prod_state_label' => 'Status:',
     'prod_delete_product_button' => 'Delete product',
+    'global_cat_title' => 'MAHLINE global categories',
+    'cat_name' => 'Name',
+    'cat_parent' => 'Parent',
+    'cat_actions' => 'Actions',
+    'cat_active' => 'Active',
+    'cat_inactive' => 'Inactive',
+    'cat_edit' => 'Edit',
+    'cat_delete' => 'Delete',
+    'global_cat_delete_confirm' => 'Delete this category and its global branch? Local categories will be preserved.',
 ]; 
