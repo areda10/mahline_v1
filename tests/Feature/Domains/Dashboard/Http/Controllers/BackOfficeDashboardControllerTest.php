@@ -157,6 +157,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
     public function test_cooperative_admin_dashboard_uses_the_account_locale(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
+        $cooperative->forceFill(['translations' => ['en' => ['name' => 'Cooperative English']]])->save();
         $admin = $this->userWithRole('cooperative_admin', [
             'cooperative_id' => $cooperative->getKey(),
             'locale' => 'en',
@@ -168,6 +169,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('Indicators for your scope')
             ->assertSee('View catalogs')
             ->assertSee('View products')
+            ->assertSee('Cooperative English')
             ->assertSee('Active')
             ->assertDontSee('Indicateurs de votre périmètre');
     }
