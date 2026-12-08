@@ -1,27 +1,27 @@
 @extends('layouts.root')
 
-@section('title', 'Produits')
+@section('title', __('catalogue.prod_name'))
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1>Produits</h1>
-        <p class="muted">Produits de {{ $cooperative->name }}.</p>
+        <h1>{{ __('catalogue.prod_name') }}</h1>
+        <p class="muted">{{ __('catalogue.catalog_for', ['name' => $cooperative->name]) }}</p>
     </div>
 
     @can('create', [\App\Domains\Products\Models\Product::class, (string) $cooperative->getKey()])
-        <a class="button" href="{{ route('root.backoffice.cooperatives.products.create', ['cooperative' => $cooperative->getKey()]) }}">Créer un produit</a>
+        <a class="button" href="{{ route('root.backoffice.cooperatives.products.create', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.prod_create') }}</a>
     @endcan
 </div>
 
 <div class="card">
     @if($products->isEmpty())
-        <div class="empty">Aucun produit pour le moment.</div>
+        <div class="empty">{{ __('catalogue.catalog_no_product') }}</div>
     @else
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Image</th><th>Nom</th><th>Prix (MAD)</th>
-                        <th>Catégories</th><th>Catalogues</th><th>État</th><th>Quantité</th><th>Actions</th></tr></thead>
+                <thead><tr><th>{{ __('catalogue.prod_image') }}</th><th>{{ __('catalogue.prod_name') }}</th><th>Prix (MAD)</th>
+                        <th>{{ __('catalogue.prod_categories') }}</th><th>{{ __('catalogue.prod_catalogues') }}</th><th>{{ __('catalogue.prod_state') }}</th><th>{{ __('catalogue.prod_quantity') }}</th><th>{{ __('catalogue.prod_operations') }}</th></tr></thead>
                 <tbody>
                 @foreach($products as $product)
                     <tr>
@@ -29,10 +29,10 @@
                             @if($product->primaryImage)
                                 <img src="{{ route('media.variant', ['media' => $product->primaryImage, 'variant' => 'medium']) }}" alt="Image de {{ $product->name }}" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:8px">
                             @else
-                                <span class="muted">Aucune image</span>
+                                <span class="muted">{{ __('catalogue.prod_no_image') }}</span>
                             @endif
                         </td>
-                        <td><strong>{{ $product->name }}</strong>@if($product->unit && $product->reference_value !== null)<div class="muted">Référence : {{ mahline_quantity($product->reference_value, $product->unit->code) }} {{ $product->unit->code }}</div>@elseif(($product->product_type ?? 'simple') === 'variant')<div class="muted">Produit avec variantes</div>@endif @if($product->description)<div class="muted">{{ $product->description }}</div>@endif</td>
+                        <td><strong>{{ $product->name }}</strong>@if($product->unit && $product->reference_value !== null)<div class="muted">Référence : {{ mahline_quantity($product->reference_value, $product->unit->code) }} {{ $product->unit->code }}</div>@elseif(($product->product_type ?? 'simple') === 'variant')<div class="muted">{{ __('catalogue.prod_variant') }}</div>@endif @if($product->description)<div class="muted">{{ $product->description }}</div>@endif</td>
                         <td>
                             @if($product->price !== null)
                                 {{ mahline_money($product->price) }}
@@ -49,14 +49,14 @@
                         </td>
                             <td>{{ $product->categories->pluck('name')->join(', ') ?: '—' }}</td>
                         <td>{{ $product->catalogs->pluck('name')->join(', ') ?: '—' }}</td>
-                        <td><span class="badge {{ $product->is_active ? '' : 'badge-inactive' }}">{{ $product->is_active ? 'Actif' : 'Inactif' }}</span></td>
-                        <td>{{ $stockQuantities[(string) $product->getKey()] ?? '0' }} pièce(s)</td>
+                        <td><span class="badge {{ $product->is_active ? '' : 'badge-inactive' }}">{{ $product->is_active ? __('catalogue.prod_active_state') : __('catalogue.prod_inactive') }}</span></td>
+                        <td>{{ $stockQuantities[(string) $product->getKey()] ?? '0' }} {{ __('catalogue.prod_stock_pieces') }}</td>
                         <td><div class="actions">
                             @can('view', $product)
-                                <a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.products.show', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">Voir</a>
+                                <a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.products.show', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">{{ __('catalogue.prod_view') }}</a>
                             @endcan
                             @can('update', $product)
-                                <a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.products.edit', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">Modifier</a>
+                                <a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.products.edit', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">{{ __('catalogue.prod_modify') }}</a>
                             @endcan
                         </div></td>
                     </tr>
