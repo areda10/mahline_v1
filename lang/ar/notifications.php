@@ -55,4 +55,5 @@ return [
     'inventory_security_report_message' => 'تم تحديث بلاغ أمني يتعلق بتعاونيتك.',
     'inventory_stock_alert_title' => 'تنبيه المخزون',
     'inventory_stock_alert_message' => 'وصل أحد منتجات تعاونيتك إلى حد المخزون المحدد. افتح وحدة المخزون.',
-]; 
+    'notification_marked_read' => 'تم وضع علامة مقروء على الإشعار.',
+];
