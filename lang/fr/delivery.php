@@ -87,4 +87,7 @@ return [
     'carrier_temporary_password' => 'Mot de passe temporaire',
     'carrier_create_submit' => 'Créer la société et le compte transporteur',
     'carrier_professional_login' => 'la page de connexion professionnelle',
+    'carrier_workspace' => 'Espace livraison',
+    'carrier_workspace_aria' => 'MAHLINE — espace livraison',
+    'carrier_brand_context' => 'LIVRAISON',
 ]; 
