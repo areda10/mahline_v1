@@ -44,6 +44,7 @@ final class ApiTokenManagementControllerTest extends TestCase
     public function test_api_token_validity_period_is_localized(): void
     {
         $user = $this->actor('user');
+        $user->forceFill(['locale' => 'en'])->save();
         app()->setLocale('en');
 
         $this->actingAs($user)
