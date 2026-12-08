@@ -247,11 +247,11 @@
     <div class="card">
         <h2>{{ __('operations.order_coop_response') }}</h2>
         @if($deadlineOpen)
-            <p>{{ __('operations.order_response_due', ['date' => {{ $suborder->response_deadline_at->format('d/m/Y à H:i') }}.</p>
+            <p>{{ __('operations.order_response_due', ['date' => $suborder->response_deadline_at->format('d/m/Y à H:i')]) }}</p>
             <div class="form-grid">
                 <form method="POST" action="{{ route($routeBase.'.confirm', $suborder) }}">
                     @csrf
-                    <button class="button" type="submit">Confirmer et réserver le stock</button>
+                    <button class="button" type="submit">{{ __('operations.order_reserve_stock') }}</button>
                 </form>
                 <form method="POST" action="{{ route($routeBase.'.refuse', $suborder) }}">
                     @csrf
