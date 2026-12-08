@@ -293,8 +293,8 @@ final class CooperativeOrderResponseService
                     ->each(fn (User $recipient) => $recipient->notify(new CooperativeOrderWorkflowNotification(
                         $locked,
                         'order.confirmed_for_preparation',
-                        'Commande à préparer',
-                        'Une commande a été confirmée et attend sa préparation.',
+                        'notifications.order_confirmed_for_preparation_title',
+                        'notifications.order_confirmed_for_preparation_message',
                     )));
 
                 $locked->loadMissing(['order.customer', 'cooperative', 'items']);
