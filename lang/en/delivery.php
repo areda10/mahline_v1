@@ -66,4 +66,8 @@ return [
     'delivery_validated' => 'Delivery confirmed',
     'carrier' => 'Carrier',
     'no_events' => 'No events recorded.',
+    'pieces' => 'piece(s)',
+    'amount_collected' => 'Amount collected',
+    'pickup_recorded' => 'Pickup recorded.',
+    'delivery_cod_recorded' => 'Delivery and COD collection recorded.',
 ];
