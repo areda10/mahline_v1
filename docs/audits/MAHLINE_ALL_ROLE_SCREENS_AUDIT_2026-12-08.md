@@ -390,9 +390,9 @@ Test à exécuter : `php artisan test tests/Feature/Domains/Dashboard/Http/Contr
 
 Le dashboard Root avait initialement zéro appel de traduction, même après la localisation de son layout. Ses indicateurs, raccourcis, titres de panneaux, états vides et colonnes d'activité restaient en français.
 
-Correction : ajout des clés de contenu dans les trois dictionnaires `root.php` et remplacement des textes fixes de `super-admin-root/dashboard.blade.php`. Les valeurs dynamiques de statut/rôle restent des données calculées ; vérifier leur libellé localisé si de nouveaux états sont ajoutés. Le test Root anglais couvre maintenant le layout et plusieurs libellés du dashboard.
+Correction : ajout des clés de contenu dans les trois dictionnaires `root.php` et remplacement des textes fixes de `super-admin-root/dashboard.blade.php`. Les valeurs dynamiques de statut et de rôle utilisent maintenant des clés dédiées FR/EN/AR ; tout nouvel état ou rôle devra ajouter sa traduction correspondante. Le test Root anglais couvre maintenant le layout et plusieurs libellés du dashboard.
 
-Commits : `a4b7726d7ed1c3afe0f9b4058ccc11258575abe0` (FR), `551b2a50d7d0cc51ffb106e53c5acd9b330f4009` (EN), `83a794db2a0d69ba01766ce8f01d34c35712e302` (AR), `dced0479ad7b27f02ec54b7a8f906ee3cffd35bd` (vue), `72c4b50b145e7ec8e7bc9840ddf8921fcc7719d0` (test).
+Commits : `a4b7726d7ed1c3afe0f9b4058ccc11258575abe0` (FR), `551b2a50d7d0cc51ffb106e53c5acd9b330f4009` (EN), `83a794db2a0d69ba01766ce8f01d34c35712e302` (AR), `dced0479ad7b27f02ec54b7a8f906ee3cffd35bd` (vue), `965836a294f3291b5b25784f6f1cd310af7e162d`, `2cabefa2dd72346346a7e4f202d56d4e54fa4fef`, `bc039299309c6cf6c3c4d2323a9fd6ac6259de03` (traductions des statuts/rôles), `23a0b4c3ab3f910a3ee79525fa3ea987d4749d43` (vue), `72c4b50b145e7ec8e7bc9840ddf8921fcc7719d0` (test).
 
 ## 5. État des contrôles
 
