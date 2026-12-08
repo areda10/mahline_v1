@@ -627,3 +627,9 @@ Restant : certains codes de mouvement, d'alerte et de quarantaine proviennent en
 Complément PDF inventaire : les types de mouvements sont désormais traduits à partir de la liste de valeurs de InventoryMovementType dans les dictionnaires FR/EN/AR ; le rapport n'affiche plus directement les identifiants techniques des mouvements.
 
 Commits : cdc2c47bb1d6028237ab6c76b0b5beccaac8c86f (FR), 6a1146d94e7f4b54ff34d71fe7d82cad49228741 (EN), 087da8cdf0349d95b6728e05bd52dea9ed7f017f (AR), a169ccf2192d5fcded97000db64cb346c2aca9d6 (vue).
+
+### 4.42 Typographie et zones tactiles — ajustement mobile partagé
+
+Le système responsive partagé définissait déjà une base de texte de tableau à 13 px et des boutons compacts de tableau à 40 px sur mobile, malgré une cible tactile générale de 44 px. Ajustement : texte de tableau à 14 px sous 680 px et boutons compacts à 44 px avec taille de texte 14 px. Les contrôles de saisie restent à 16 px sur mobile pour éviter le zoom automatique des navigateurs mobiles ; les titres et espacements de cartes restent fluides via clamp().
+
+Commit : bd029d8dfd67a3c595e1be2085af8a57ae825199.
