@@ -264,4 +264,13 @@ return [
     'prod_reference_value_label' => 'القيمة المرجعية:',
     'prod_state_label' => 'الحالة:',
     'prod_delete_product_button' => 'حذف المنتج',
+    'global_cat_title' => 'الفئات العامة لمنصة MAHLINE',
+    'cat_name' => 'الاسم',
+    'cat_parent' => 'الفئة الأم',
+    'cat_actions' => 'الإجراءات',
+    'cat_active' => 'نشطة',
+    'cat_inactive' => 'غير نشطة',
+    'cat_edit' => 'تعديل',
+    'cat_delete' => 'حذف',
+    'global_cat_delete_confirm' => 'هل تريد حذف هذه الفئة وفرعها العام؟ سيتم الاحتفاظ بالفئات المحلية.',
 ]; 
