@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
-    <title>Rapport Inventory MAHLINE</title>
+    <title>{{ __('operations.stock_report_title') }} — MAHLINE</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 9px; color: #202124; }
         .mahline-pdf-logo { width: 170px; height: auto; display: block; margin: 0 0 8px; }
@@ -18,19 +18,19 @@ h1 { font-size: 18px; margin-bottom: 4px; }
 </head>
 <body>
     <div class="pdf-brand"><img class="mahline-pdf-logo" src="{{ public_path('images/branding/mahline-logo.jpg') }}" alt="MAHLINE"></div>
-    <h1>Rapport de stock</h1>
+    <h1>{{ __('operations.stock_report_title') }}</h1>
     <div class="meta">
-        Coopérative : {{ $cooperativeName }} · Généré le {{ $generatedAt->format('d/m/Y H:i') }}
-        @if($simplified) · Rapport simplifié @endif
+        {{ __('operations.cooperative') }} : {{ $cooperativeName }} · {{ __('operations.created_at') }} {{ $generatedAt->format('d/m/Y H:i') }}
+        @if($simplified) · {{ __('operations.stock_report_title') }} — {{ __('operations.description') }} @endif
     </div>
 
-    <h2>État des stocks</h2>
+    <h2>{{ __('operations.stock_report_state') }}</h2>
     <table>
         <thead>
             <tr>
-                <th>Type</th><th>Produit / variante</th><th>Unité</th><th>Disponibilité</th>
+                <th>{{ __('operations.stock_report_type') }}</th><th>{{ __('operations.stock_report_item') }}</th><th>{{ __('operations.stock_report_unit') }}</th><th>{{ __('operations.stock_report_availability') }}</th>
                 @unless($simplified)
-                    <th>Physique</th><th>Réservé</th><th>Quarantaine</th><th>Quarantaine autorisée</th><th>Disponible</th><th>Seuil bas</th>
+                    <th>{{ __('operations.stock_report_physical') }}</th><th>{{ __('operations.stock_report_reserved') }}</th><th>{{ __('operations.stock_report_quarantine') }}</th><th>{{ __('operations.stock_report_authorized_quarantine') }}</th><th>{{ __('operations.stock_report_available') }}</th><th>{{ __('operations.stock_report_threshold') }}</th>
                 @endunless
             </tr>
         </thead>
@@ -51,15 +51,15 @@ h1 { font-size: 18px; margin-bottom: 4px; }
                     @endunless
                 </tr>
             @empty
-                <tr><td colspan="{{ $simplified ? 4 : 10 }}">Aucun stock enregistré.</td></tr>
+                <tr><td colspan="{{ $simplified ? 4 : 10 }}">{{ __('operations.stock_report_no_stock') }}</td></tr>
             @endforelse
         </tbody>
     </table>
 
     @unless($simplified)
-        <h2>Historique des mouvements (5000 maximum)</h2>
+        <h2>{{ __('operations.stock_report_movements') }}</h2>
         <table>
-            <thead><tr><th>Date</th><th>Type</th><th>Variation</th><th>Motif</th><th>Produit / variante</th><th>Auteur</th></tr></thead>
+            <thead><tr><th>{{ __('operations.stock_report_date') }}</th><th>{{ __('operations.stock_report_type') }}</th><th>{{ __('operations.stock_report_change') }}</th><th>{{ __('operations.stock_report_reason') }}</th><th>{{ __('operations.stock_report_item') }}</th><th>{{ __('operations.stock_report_author') }}</th></tr></thead>
             <tbody>
                 @forelse($movements as $movement)
                     <tr>
@@ -67,53 +67,53 @@ h1 { font-size: 18px; margin-bottom: 4px; }
                         <td>{{ $movement->movement_type }}</td>
                         <td>{{ mahline_quantity($movement->quantity_delta, $movement->unit_code) }} {{ $movement->unit_code }}</td>
                         <td>{{ $movement->reason }}</td>
-                        <td>{{ $movement->stockable_name ?? 'Produit indisponible' }}</td>
+                        <td>{{ $movement->stockable_name ?? '{{ __('operations.no_products') }}' }}</td>
                         <td>{{ $movement->actor_id }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6">Aucun mouvement.</td></tr>
+                    <tr><td colspan="6">{{ __('operations.stock_report_no_movements') }}</td></tr>
                 @endforelse
             </tbody>
         </table>
 
-        <h2>Alertes de stock</h2>
+        <h2>{{ __('operations.stock_report_alerts') }}</h2>
         <table>
-            <thead><tr><th>Type</th><th>Déclenchée le</th><th>Disponibilité au déclenchement</th><th>Seuil</th><th>Clôturée le</th></tr></thead>
+            <thead><tr><th>{{ __('operations.stock_report_type') }}</th><th>{{ __('operations.stock_report_triggered') }}</th><th>{{ __('operations.stock_report_availability_trigger') }}</th><th>Seuil</th><th>{{ __('operations.stock_report_cleared') }}</th></tr></thead>
             <tbody>
                 @forelse($alerts as $alert)
-                    <tr><td>{{ $alert->alert_type }}</td><td>{{ $alert->triggered_at?->format('d/m/Y H:i') }}</td><td>{{ mahline_quantity($alert->available_quantity_at_trigger, $alert->stock?->unit_code) }}</td><td>{{ $alert->threshold_at_trigger !== null ? mahline_quantity($alert->threshold_at_trigger, $alert->stock?->unit_code) : '—' }}</td><td>{{ $alert->cleared_at?->format('d/m/Y H:i') ?? 'Active' }}</td></tr>
+                    <tr><td>{{ $alert->alert_type }}</td><td>{{ $alert->triggered_at?->format('d/m/Y H:i') }}</td><td>{{ mahline_quantity($alert->available_quantity_at_trigger, $alert->stock?->unit_code) }}</td><td>{{ $alert->threshold_at_trigger !== null ? mahline_quantity($alert->threshold_at_trigger, $alert->stock?->unit_code) : '—' }}</td><td>{{ $alert->cleared_at?->format('d/m/Y H:i') ?? __('operations.stock_report_active') }}</td></tr>
                 @empty
-                    <tr><td colspan="5">Aucune alerte.</td></tr>
+                    <tr><td colspan="5">{{ __('operations.stock_report_no_alert') }}</td></tr>
                 @endforelse
             </tbody>
         </table>
 
-        <h2>Inventaires physiques</h2>
+        <h2>{{ __('operations.stock_report_physical_inventories') }}</h2>
         <table>
-            <thead><tr><th>Session</th><th>Début</th><th>Statut</th><th>Stock</th><th>Théorique</th><th>Compté</th><th>Écart</th><th>Motif</th></tr></thead>
+            <thead><tr><th>Session</th><th>{{ __('operations.stock_report_start') }}</th><th>{{ __('operations.stock_report_status') }}</th><th>Stock</th><th>{{ __('operations.stock_report_expected') }}</th><th>{{ __('operations.stock_report_counted') }}</th><th>{{ __('operations.stock_report_difference') }}</th><th>{{ __('operations.stock_report_reason') }}</th></tr></thead>
             <tbody>
                 @forelse($countSessions as $session)
                     @foreach($session->items as $item)
-                        <tr><td>Session</td><td>{{ $session->started_at?->format('d/m/Y H:i') }}</td><td>{{ $session->status }}</td><td>{{ $item->stockable_name ?? 'Produit indisponible' }}</td><td>{{ mahline_quantity($item->expected_quantity, $item->stock?->unit_code) }}</td><td>{{ $item->counted_quantity !== null ? mahline_quantity($item->counted_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_quantity !== null ? mahline_quantity($item->difference_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_reason }}</td></tr>
+                        <tr><td>Session</td><td>{{ $session->started_at?->format('d/m/Y H:i') }}</td><td>{{ $session->status }}</td><td>{{ $item->stockable_name ?? '{{ __('operations.no_products') }}' }}</td><td>{{ mahline_quantity($item->expected_quantity, $item->stock?->unit_code) }}</td><td>{{ $item->counted_quantity !== null ? mahline_quantity($item->counted_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_quantity !== null ? mahline_quantity($item->difference_quantity, $item->stock?->unit_code) : '—' }}</td><td>{{ $item->difference_reason }}</td></tr>
                     @endforeach
                 @empty
-                    <tr><td colspan="8">Aucune session d’inventaire.</td></tr>
+                    <tr><td colspan="8">{{ __('operations.stock_report_no_session') }}</td></tr>
                 @endforelse
             </tbody>
         </table>
 
-        <h2>Quarantaines et inspections</h2>
+        <h2>{{ __('operations.stock_report_quarantines') }}</h2>
         <table>
-            <thead><tr><th>Reçue le</th><th>Stock</th><th>Quantité reçue</th><th>Restante</th><th>Autorisée</th><th>Statut</th><th>Inspection</th><th>Motif</th></tr></thead>
+            <thead><tr><th>{{ __('operations.stock_report_received') }}</th><th>Stock</th><th>{{ __('operations.stock_report_quantity_received') }}</th><th>{{ __('operations.stock_report_remaining') }}</th><th>{{ __('operations.stock_report_authorized') }}</th><th>{{ __('operations.stock_report_status') }}</th><th>{{ __('operations.stock_report_inspection') }}</th><th>{{ __('operations.stock_report_reason') }}</th></tr></thead>
             <tbody>
                 @forelse($quarantines as $quarantine)
-                    <tr><td>{{ $quarantine->received_at?->format('d/m/Y H:i') }}</td><td>{{ $quarantine->stockable_name ?? 'Produit indisponible' }}</td><td>{{ mahline_quantity($quarantine->quantity_received, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_remaining, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_authorized, $quarantine->stock?->unit_code) }}</td><td>{{ $quarantine->status }}</td><td>{{ $quarantine->inspection_result }}</td><td>{{ $quarantine->inspection_reason ?? $quarantine->reason }}</td></tr>
+                    <tr><td>{{ $quarantine->received_at?->format('d/m/Y H:i') }}</td><td>{{ $quarantine->stockable_name ?? '{{ __('operations.no_products') }}' }}</td><td>{{ mahline_quantity($quarantine->quantity_received, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_remaining, $quarantine->stock?->unit_code) }}</td><td>{{ mahline_quantity($quarantine->quantity_authorized, $quarantine->stock?->unit_code) }}</td><td>{{ $quarantine->status }}</td><td>{{ $quarantine->inspection_result }}</td><td>{{ $quarantine->inspection_reason ?? $quarantine->reason }}</td></tr>
                 @empty
-                    <tr><td colspan="8">Aucune quarantaine.</td></tr>
+                    <tr><td colspan="8">{{ __('operations.stock_report_no_quarantine') }}</td></tr>
                 @endforelse
             </tbody>
         </table>
     @endunless
-    <p class="muted">Document confidentiel — MAHLINE</p>
+    <p class="muted">{{ __('operations.stock_report_confidential') }}</p>
 </body>
 </html>
