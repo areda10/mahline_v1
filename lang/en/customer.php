@@ -200,4 +200,6 @@ return [
     'email_already_used' => 'This email address is already in use.',
     'email_change_only_verified' => 'Only an active, verified customer account can change its email address.',
     'current_password_invalid' => 'The current password is incorrect.',
-];
+    'reference' => 'Reference',
+    'cooperative_total' => 'Cooperative total',
+]; 
