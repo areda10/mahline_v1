@@ -223,7 +223,7 @@ return [
     'prod_delete_zone' => 'Deletion area',
     'prod_delete_note' => 'Soft deletion preserves the product history.',
     'prod_delete_confirm' => 'Confirm deletion of this product?',
-    'prod_variant_management_note' => 'Manage each variant\\'s label, price, unit, SKU reference and status.',
+    'prod_variant_management_note' => 'Manage each variant\'s label, price, unit, SKU reference and status.',
     'prod_parent_reactivate_note' => 'Reactivate the parent product to add new variants.',
     'prod_unit_unavailable' => 'Unit unavailable',
     'prod_type_label' => 'Type',
