@@ -79,18 +79,18 @@ final class SuperAdminCooperativeAssignmentController
         } catch (\DomainException) {
             return redirect()
                 ->route($this->assignmentRouteName($request), $superAdmin)
-                ->with('error', 'Cette affectation n’est plus autorisée. Actualisez la page et vérifiez le statut du super administrateur.');
+                ->with('error', __('user_management.user_cooperative_assignment_stale'));
         } catch (QueryException $exception) {
             report($exception);
 
             return redirect()
                 ->route($this->assignmentRouteName($request), $superAdmin)
-                ->with('error', 'Un conflit de base de données a empêché l’affectation. Aucune modification partielle n’a été conservée.');
+                ->with('error', __('user_management.user_cooperative_assignment_conflict'));
         }
 
         return redirect()
             ->route($this->assignmentRouteName($request), $superAdmin)
-            ->with('success', 'La coopérative a été affectée au super administrateur.');
+            ->with('success', __('user_management.user_cooperative_assigned'));
     }
 
     public function destroy(
@@ -120,7 +120,7 @@ final class SuperAdminCooperativeAssignmentController
 
         return redirect()
             ->route($this->assignmentRouteName($request), $superAdmin)
-            ->with('success', 'L’affectation de la coopérative a été retirée.');
+            ->with('success', __('user_management.user_cooperative_unassigned'));
     }
 
     private function assignmentRouteName(Request $request): string
