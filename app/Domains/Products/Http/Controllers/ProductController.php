@@ -110,12 +110,12 @@ final class ProductController
                 'nullable', 'string', 'size:26',
                 Rule::exists('product_units', 'id')->where('is_active', true)->whereIn('code', ProductUnit::V1_CODES),
             ],
-            'reference_value' => ['required_if:product_type,simple', 'nullable', 'numeric', 'min:0.001', 'max:999999999'],
+            'reference_value' => ['required_if:product_type,simple', 'nullable', 'integer', 'min:1', 'max:999999999'],
             'variants' => ['required_if:product_type,variant', 'array', 'min:1'],
             'variants.*.name' => ['required_if:product_type,variant', 'string', 'max:180'],
             'variants.*.price' => ['required_if:product_type,variant', 'numeric', 'gt:0', 'decimal:0,2'],
             'variants.*.unit_id' => ['required_if:product_type,variant', 'string', 'size:26', Rule::exists('product_units', 'id')->where('is_active', true)->whereIn('code', ProductUnit::V1_CODES)],
-            'variants.*.reference_value' => ['required_if:product_type,variant', 'numeric', 'min:0.001', 'max:999999999'],
+            'variants.*.reference_value' => ['required_if:product_type,variant', 'integer', 'min:1', 'max:999999999'],
             'variants.*.sku' => ['nullable', 'string', 'max:100'],
             'is_active' => ['sometimes', 'boolean'],
             'category_ids' => ['required_if:product_type,variant', 'array', 'min:1'],
@@ -265,7 +265,7 @@ final class ProductController
                 : ['required', 'string', 'size:26'],
             'reference_value' => $isVariantProduct
                 ? ['prohibited']
-                : ['sometimes', 'required', 'numeric', 'min:0.001', 'max:999999999'],
+                : ['sometimes', 'required', 'integer', 'min:1', 'max:999999999'],
             'is_active' => ['sometimes', 'boolean'],
             'category_ids' => ['sometimes', 'array'],
             'category_ids.*' => ['required', 'string', 'max:26', 'distinct'],
