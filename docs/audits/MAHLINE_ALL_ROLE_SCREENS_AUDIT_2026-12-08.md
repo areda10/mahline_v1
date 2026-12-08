@@ -438,6 +438,21 @@ Correction : affichage de `localized_name` et traduction du statut via les clés
 
 Commits : `645ea5bfe22585ca308d6970c1dc53f7c327c9ca` (vue), `cd0e84c71a9275aeb6c080251a3d89a8da919f6c` (test).
 
+### 4.37 Listes et fiches produits — contenu métier localisé
+
+Le contrôle des écrans catalogue produits a révélé que les listes et fiches back-office/Root affichaient encore `name`, `description`, le nom de coopérative ou les noms de catégories source, alors que ces modèles exposent `localized_name` et `localized_description`. La liste back-office contenait également les actions « Voir »/« Modifier » en dur et le libellé « pièce(s) ».
+
+Correction : listes et fiches produit back-office/Root utilisent maintenant les noms/descriptions localisés, les catégories utilisent `localized_name`, les noms de coopérative sont localisés et les libellés des actions/quantités utilisent les dictionnaires. Le catalogue reste affiché dans sa langue source car son modèle n'expose pas de contenu traduit. Le test back-office vérifie les noms anglais du produit, de la coopérative et de la catégorie.
+
+Commits :
+- `579e713ee4fcce5aedae324e4bc9ef635bff7149` — liste produits back-office.
+- `61daec45b57bcd6d562d1a46081835a3505478fa` — fiche produit back-office.
+- `c68c852717fed44e04915e533ea838625e27446f` — libellé de suppression.
+- `d47b5a18578b1df59f0a6ea4398206d6be00d7c7` — liste produits Root.
+- `bf48c396ecca5cee30444a5c50d71c8e7d083ce9` — fiche produit Root.
+- `a7460c9f51b5148c23a6078afebc158e8690f532` — test de liste localisée.
+
+Test à exécuter : `php artisan test tests/Feature/Domains/Products/Http/Controllers/ProductControllerTest.php`.
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
