@@ -237,3 +237,19 @@ Recette restante : tenter de modifier/supprimer une adresse appartenant à un au
 Le contrôleur charge les jetons du propriétaire authentifié, crée un jeton pour ce même propriétaire et révoque via `ApiTokenService` avec contrôle du propriétaire. Le secret en clair est flashé uniquement après création et le message indique qu'il ne sera plus affiché. Les suppressions de jetons utilisent POST + méthode DELETE et confirmation dans la vue.
 
 Recette restante : vérifier que le secret n'est jamais réaffiché après actualisation, qu'un jeton d'un autre compte retourne 404, que les permissions proposées varient selon le rôle, que la limite de jetons est appliquée au serveur et que la révocation de tous les jetons n'interrompt pas les sessions Web. L'écran est distinct du parcours utilisateur final ; son exposition à chaque rôle doit être vérifiée sur les groupes de routes réels.
+
+### 4.18 Référence commerciale produit — règle normative vérifiée
+
+Le contrôle croisé du code, des tests et de `docs/domains/products/PRODUCT_REFERENCE_VALUES_V1.md` confirme la règle normative la plus récente : les cinq unités V1 (`kg`, `g`, `l/L`, `ml`, `u`) acceptent uniquement une valeur de référence entière strictement positive. La colonne SQL `DECIMAL(12,3)` conserve une représentation technique en `.000`, sans autoriser de fraction métier. Les formulaires produits/variantes et leurs contrôleurs sont donc cohérents sur ce point ; le premier signalement d'une prétendue anomalie décimale était erroné et a été annulé. Ne pas modifier cette règle sans décision métier explicite plus récente que l'addendum du 7 décembre 2026.
+
+### 4.19 Espace Inventory — mauvais layout de la session de comptage
+
+Défaut confirmé : `backoffice/inventory/count-sessions/show.blade.php` étendait systématiquement `layouts.admin`, alors que le groupe de routes `backoffice/inventory` accepte aussi `super_admin_root` et `user`. Le même espace Inventory utilise déjà un layout conditionnel pour son écran principal. Un membre pouvait donc afficher la session de comptage dans le shell administrateur au lieu de son espace de travail, et Root dans le shell back-office ordinaire.
+
+Correction appliquée : la vue de session choisit désormais `layouts.root` pour Root, `layouts.user` pour le membre, et `layouts.admin` pour les administrateurs de coopérative/super_admin. Une assertion Feature vérifie le shell `user` sur l'espace de comptage.
+
+Commits :
+- `9bc355c6a2623669e309178d07fbaab6eb020509` — correction du layout.
+- `c7eee0b9b0607c4ac8a34634167e59605af36fa0` — test Feature.
+
+Test à exécuter dans Laragon : `php artisan test tests/Feature/Domains/Inventory/InventoryCountQueryServiceTest.php`.
