@@ -15,7 +15,7 @@
 </div>
 
 <div class="actions" style="margin-bottom:14px">
-    <a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.prod_all') }}</a>
+    <a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('operations.all') }}</a>
     <a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.products.index', ['cooperative' => $cooperative->getKey(), 'status' => 'active']) }}">{{ __('catalogue.prod_active_state') }}</a>
     <a class="button button-secondary button-small" href="{{ route('root.backoffice.cooperatives.products.index', ['cooperative' => $cooperative->getKey(), 'status' => 'inactive']) }}">{{ __('catalogue.prod_inactive') }}</a>
 </div>
