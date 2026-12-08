@@ -514,6 +514,18 @@ Commits : `87fff09731108b7a5504e15d5c6124dc1ded7eac` (détail facture), `a68ad1d
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Finance/FinanceDocumentAccessTest.php`. Le PDF multi-langues est déjà couvert dans `FinanceIssuanceTest` et doit être rejoué avec ce lot.
 
+### 4.42 Identity / Security — sessions, appareils, jetons et déverrouillage
+
+Passe détaillée sur les écrans Root de déverrouillage, les appareils de confiance, les sessions actives et les jetons API. Les formulaires et actions restent protégés par les routes/middlewares existants ; les confirmations et erreurs utilisent les clés Identity. Les écrans profil, adresse, changement de mot de passe et réinitialisation n'ont pas révélé de texte utilisateur en dur dans la passe statique ciblée.
+
+Défauts UI corrigés : avertissement Root sur l'impact global du compteur IP partagé encore en français ; « Appareil inconnu » et « cet appareil » codés en dur ; dates d'activité, révocation, attente, connexion et utilisation formatées sans locale ; durée « 90 jours » codée en dur dans la page des jetons. Les dates utilisent maintenant le format traduit selon la locale active et les textes ont des clés FR/EN/AR.
+
+Tests ajoutés : avertissement de déverrouillage en anglais et durée de validité API en anglais. Contrôle statique des dictionnaires : 179 clés par langue, sans doublon et avec parité FR/EN/AR. Aucun test n'a été exécuté ici.
+
+Commits : `53ce7be18be12ca17346abdac70aa4a92e70e862`, `a17f23209fa2d8bcc9e6f0e4962ee1fafb6679e7`, `72643ef18e6b5e7cdcba0a2b374ae4fd2f4837fa` (clés), `c0519a09c82b967f01fb2ac3354bbd6c1c7f36bc`, `6188dbd491cd641bc3b845f200befaebbf849c7b`, `0b8cb09953fafb42f19246e7444c75d55f714226`, `94805af493a36b26b5306b6cd2e7ee8db9c81a18` (vues), `defb3d0f7f3780e5cc21dab684d8742f353e6394`, `fd80757147d6c9aaed01fd5dd5c664da40e9bcbd` (tests).
+
+Tests à exécuter : `php artisan test tests/Feature/Domains/Identity/Authentication/Http/Controllers/AuthenticationLockoutControllerTest.php` et `php artisan test tests/Feature/Domains/Identity/Authentication/Http/Controllers/ApiTokenManagementControllerTest.php`.
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
@@ -527,7 +539,7 @@ Test à exécuter : `php artisan test tests/Feature/Domains/Finance/FinanceDocum
 | Orders / Delivery | Historique client, transitions, missions, COD, PDF de livraison et portée des contrôleurs relus | Recette de toutes les transitions, rejouabilité COD et tests multi-comptes |
 | Inventory | Workspace, comptages, stock, seuils, quarantaines et rapports relus ; layout comptage corrigé pour user/Root | Exécuter tests Inventory et vérifier chaque permission/état en navigateur |
 | Finance | Scopes facture/reçu vérifiés ; détail facture et PDF FR/EN/AR localisés, RTL et libellés résiduels corrigés | Exécuter tests Finance, vérifier PDF visuellement et couvrir réconciliation concurrente |
-| Identity / Security | Profil, adresses, sessions, appareils, jetons et verrouillages cartographiés | Revue détaillée de chaque formulaire, erreurs, confirmations et accès directs |
+| Identity / Security | Profil/adresses, sessions, appareils, jetons et déverrouillage revus en détail ; dates et textes résiduels localisés | Exécuter tests ciblés, vérifier mobile/RTL, formulaires d'erreurs et accès directs par rôle |
 | Notifications | Centre/cloche et redirections sûres relus pour les six rôles | Recette des payloads historiques, focus/clavier, mobile et destinations par domaine |
 | Interface Root incidents médias | API serveur présente, écran de gestion absent et lien menu vers JSON identifié | Développer la vraie interface Root liste/détail/actions |
 | FR/AR/EN et RTL | Layouts et dashboards des six rôles, PDF facture/catalogue et plusieurs vues Root/back-office localisés ; contenu Catalogue non traduisible dans le schéma actuel | Vérifier les valeurs métier dynamiques restantes, localiser les champs Catalogue non traduisibles si le périmètre V1 le requiert et faire la recette complète de chaque rôle |

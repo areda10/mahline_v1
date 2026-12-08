@@ -12,7 +12,7 @@
     @can('create', \App\Domains\Categories\Models\Category::class)
         <a class="button"
            href="{{ route('root.backoffice.cooperatives.categories.create', ['cooperative' => $cooperative->getKey()]) }}">
-            Créer une catégorie
+            {{ __('catalogue.cat_create') }}
         </a>
     @endcan
 </div>
@@ -36,7 +36,7 @@
                     @foreach($categories as $category)
                         <tr>
                             <td>
-                                <strong>{{ $category->name }}</strong>
+                                <strong>{{ $category->localized_name }}</strong>
                                 @if($category->description)
                                     <div class="muted">{{ $category->description }}</div>
                                 @endif
@@ -48,7 +48,7 @@
                                     <span class="badge">{{ __('catalogue.cat_local') }}</span>
                                 @endif
                             </td>
-                            <td>{{ $category->parent?->name ?? '—' }}</td>
+                            <td>{{ $category->parent?->localized_name ?? '—' }}</td>
                             <td>
                                 <span class="badge {{ $category->is_active ? '' : 'badge-inactive' }}">
                                     {{ $category->is_active ? __('catalogue.cat_active') : __('catalogue.cat_inactive') }}
