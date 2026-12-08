@@ -34,11 +34,11 @@ final class DeliveryMissionAssignedNotification extends Notification
             'url' => route('delivery.missions.show', (string) $this->mission->getKey(), absolute: false),
         ];
     }
+
     private function recipientLocale(object $notifiable): string
     {
         $locale = $notifiable->locale ?? config('app.locale', 'fr');
 
         return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
     }
-
 }
