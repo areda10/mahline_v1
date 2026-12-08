@@ -27,6 +27,20 @@ final class FinanceDocumentAccessTest extends TestCase
         $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
     }
 
+    public function test_customer_invoice_detail_uses_localized_customer_label(): void
+    {
+        $customer = $this->userWithRole('customer');
+        $invoice = $this->invoiceFor($customer);
+
+        app()->setLocale('en');
+
+        $this->actingAs($customer)
+            ->get(route('customer.finance.invoices.show', $invoice))
+            ->assertOk()
+            ->assertSee('Customer')
+            ->assertDontSee('<span>Client</span>', false);
+    }
+
     public function test_customer_can_download_only_their_own_invoice_as_a_private_pdf(): void
     {
         $customer = $this->userWithRole('customer');
