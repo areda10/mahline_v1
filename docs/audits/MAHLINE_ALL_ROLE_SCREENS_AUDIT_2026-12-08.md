@@ -224,3 +224,16 @@ Le contrôleur Finance scope les factures par client propriétaire, coopérative
 
 Recette restante : vérifier l'isolement des factures et reçus entre clients/coops, le PDF d'une facture hors périmètre (404), les longues désignations, la pagination et les trois langues. La présence d'une facture/reçu ne signifie pas que le grand livre, la TVA calculée, les remboursements ou le rapprochement bancaire/COD sont implémentés.
 
+### 4.16 Profil personnel et carnet d'adresses — formulaires
+
+Les vues client et back-office ont été rapprochées de leurs contrôleurs. Le client ne modifie pas son e-mail directement : la vue le rend en lecture seule et renvoie vers le processus distinct de vérification. La photo est envoyée avec multipart, limitée côté contrôleur à 5 Mo et aux types JPG/JPEG/PNG/WebP ; les médias sont servis via la route privée. Les actions de création, modification, choix de l'adresse principale et suppression transmettent l'identité du client comme propriétaire et acteur au contrat Localization, qui doit vérifier l'appartenance de l'adresse. Les adresses personnelles des utilisateurs back-office sont enregistrées pour l'utilisateur authentifié ; l'édition d'adresse d'un autre compte refuse explicitement cooperative_admin.
+
+**Lacune de localisation confirmée :** les vues `identity/profile/address.blade.php`, `identity/profile/edit.blade.php` et plusieurs libellés du formulaire de changement de mot de passe contiennent des textes français en dur. Le formulaire d'adresse fixe le pays à « Maroc », conformément à la portée V1, mais ni les libellés ni les messages ne sont adaptés à la langue sélectionnée. La localisation complète des écrans de profil back-office n'est donc pas démontrée. La vue client `customer/profile/edit.blade.php` utilise en revanche les clés `customer.*` pour ses principaux libellés.
+
+Recette restante : tenter de modifier/supprimer une adresse appartenant à un autre client, définir une adresse principale, supprimer l'adresse principale, soumettre une région invalide, réessayer après erreur de validation, remplacer/supprimer une photo, vérifier les en-têtes privés du média et contrôler les textes FR/AR/EN avec RTL. Pour les formulaires inline du carnet d'adresses, vérifier également que les erreurs de validation sont clairement rattachées à la carte concernée.
+
+### 4.17 Jetons API — portée et exposition du secret
+
+Le contrôleur charge les jetons du propriétaire authentifié, crée un jeton pour ce même propriétaire et révoque via `ApiTokenService` avec contrôle du propriétaire. Le secret en clair est flashé uniquement après création et le message indique qu'il ne sera plus affiché. Les suppressions de jetons utilisent POST + méthode DELETE et confirmation dans la vue.
+
+Recette restante : vérifier que le secret n'est jamais réaffiché après actualisation, qu'un jeton d'un autre compte retourne 404, que les permissions proposées varient selon le rôle, que la limite de jetons est appliquée au serveur et que la révocation de tous les jetons n'interrompt pas les sessions Web. L'écran est distinct du parcours utilisateur final ; son exposition à chaque rôle doit être vérifiée sur les groupes de routes réels.
