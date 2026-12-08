@@ -224,7 +224,7 @@ final class DeliveryMissionPdfTest extends TestCase
             cooperativeId: (string) $cooperative->getKey(),
             cooperativeOrderCount: 1,
         );
-        $reader = \\Mockery::mock(OrderDeliveryDetailsReader::class);
+        $reader = \Mockery::mock(OrderDeliveryDetailsReader::class);
         $reader->shouldReceive('forSuborders')
             ->once()
             ->with([(string) $suborder->getKey()])
