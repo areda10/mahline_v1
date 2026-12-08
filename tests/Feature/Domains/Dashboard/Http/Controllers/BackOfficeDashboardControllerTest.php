@@ -153,6 +153,25 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertDontSee('Consulter les utilisateurs');
     }
 
+    public function test_cooperative_admin_with_users_view_permission_gets_scoped_team_navigation(): void
+    {
+        $cooperativeAdmin = $this->userWithRole('cooperative_admin');
+        $role = $cooperativeAdmin->roles()->firstOrFail();
+        $permission = \\App\\Domains\\Identity\\Authorization\\Models\\Permission::query()->create([
+            'name' => 'View users',
+            'slug' => 'users.view',
+            'is_active' => true,
+        ]);
+        $role->permissions()->attach($permission->getKey());
+
+        $this->actingAs($cooperativeAdmin)
+            ->get(route('backoffice.dashboard'))
+            ->assertOk()
+            ->assertSee(route('backoffice.users.index'))
+            ->assertSee(__('navigation.users'))
+            ->assertDontSee(route('backoffice.users.create'));
+    }
+
     public function test_non_user_role_cannot_view_regular_user_dashboard(): void
     {
         $superAdmin = $this->userWithRole('super_admin');

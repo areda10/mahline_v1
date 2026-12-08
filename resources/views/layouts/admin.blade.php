@@ -534,6 +534,14 @@
                         @endif
                     </div>
                 </details>
+                @can('viewAny', \\App\\Domains\\Identity\\Users\\Models\\User::class)
+                    <details class="role-menu-group">
+                        <summary>{{ __('navigation.users') }}</summary>
+                        <div class="role-menu-dropdown">
+                            <a href="{{ route('backoffice.users.index') }}">{{ __('navigation.users') }}</a>
+                        </div>
+                    </details>
+                @endcan
                 <details class="role-menu-group" open>
                     <summary>{{ __('navigation.operations') }}</summary>
                     <div class="role-menu-dropdown">
