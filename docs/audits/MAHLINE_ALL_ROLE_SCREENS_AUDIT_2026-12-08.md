@@ -492,7 +492,7 @@ Test navigateur/route dédié à ajouter lors de la recette Root ; la correction
 | Identity / Security | Profil, adresses, sessions, appareils, jetons et verrouillages cartographiés | Revue détaillée de chaque formulaire, erreurs, confirmations et accès directs |
 | Notifications | Centre/cloche et redirections sûres relus pour les six rôles | Recette des payloads historiques, focus/clavier, mobile et destinations par domaine |
 | Interface Root incidents médias | API serveur présente, écran de gestion absent et lien menu vers JSON identifié | Développer la vraie interface Root liste/détail/actions |
-| FR/AR/EN et RTL | Plusieurs corrections localisées faites ; dettes Root et back-office Catalogs/Categories/Cooperatives identifiées | Vérifier les valeurs métier dynamiques restantes, localiser les champs Catalogue non traduisibles si le périmètre V1 le requiert et faire la recette complète de chaque rôle |
+| FR/AR/EN et RTL | Layouts et dashboards des six rôles, PDF facture/catalogue et plusieurs vues Root/back-office localisés ; contenu Catalogue non traduisible dans le schéma actuel | Vérifier les valeurs métier dynamiques restantes, localiser les champs Catalogue non traduisibles si le périmètre V1 le requiert et faire la recette complète de chaque rôle |
 | Responsive / accessibilité | Non certifié | Recette 320/375/430/768/1024/1440 px, clavier, focus et lecteur d'écran |
 | Tests | Aucun résultat nouveau revendiqué ; tests de régression ajoutés mais non exécutés ici | Exécuter les commandes ciblées puis la suite complète dans Laragon/MySQL |
 
