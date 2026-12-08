@@ -545,3 +545,13 @@ Les traitements mobiles ne sont pas uniformes :
 - finance/invoices/pdf.blade.php : base de localisation FR/EN/AR et direction RTL déjà présente ; contrôle visuel des tableaux longs, totaux, logo et pagination encore nécessaire.
 
 Statut : audit statique transversal avancé, mais pas terminé ni certifié responsive. Il reste à parcourir les formulaires et listes non couverts, localiser les vues Root/Catalogs/Categories/Cooperatives et les PDF cités, ajouter les tests de rendu/validation/états vides, puis faire une recette navigateur réelle à 320, 360, 375, 390, 430, 768, 1024 et 1440 px pour chaque rôle et chaque langue.
+
+### 4.37 Root — reçus COD localisés et adaptés au mobile
+
+Le tableau des encaissements COD était entièrement en français, ses libellés étaient fixes, et il utilisait uniquement le défilement horizontal générique. Les filtres et l'état vide n'étaient pas localisés.
+
+Correction : ajout des clés root.* FR/EN/AR, remplacement des textes fixes, formatage de la date selon la locale et transformation du tableau en cartes sur les écrans de moins de 680 px. Les filtres utilisent une grille fluide et leurs actions passent en colonne sur mobile. Les données et permissions restent inchangées.
+
+Commits : e5513eababf639eef2d99dd62b7470a84ebaf540 (FR), 13af4874e6646a6c9bbdfa33deb1c5edf569dfb5 (EN), 9cbdf4d133d56f57c8256fde59c859b8a9cb2e4f (AR), 262c348da9b755696757f4cc6c814c64e8f6dae8 (vue).
+
+Test automatisé de rendu multi-locale et test navigateur mobile : à ajouter/exécuter ; aucune validation runtime n'est revendiquée.
