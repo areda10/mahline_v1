@@ -159,4 +159,5 @@ return [
     'login_customer_register' => 'Create a customer account',
     'login_language' => 'Language',
     'login_home_aria' => 'MAHLINE home',
+    'login_brand_footer' => 'Building together, going further.',
 ];
