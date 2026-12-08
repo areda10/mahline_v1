@@ -7,7 +7,7 @@
 <div class="card">
     <form method="POST" action="{{ route('root.backoffice.categories.update', $category) }}">
         @csrf @method('PUT')
-        @include('super-admin-root.categories._form', ['submitLabel' => 'Enregistrer'])
+        @include('super-admin-root.categories._form', ['submitLabel' => __('catalogue.cat_save_submit')])
     </form>
 </div>
 @endsection
