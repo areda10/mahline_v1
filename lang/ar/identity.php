@@ -153,4 +153,10 @@ return [
     'session_error' => 'تعذر تمديد الجلسة. يرجى المحاولة مرة أخرى.',
     'session_logout' => 'تسجيل الخروج',
     'session_continue' => 'متابعة الجلسة',
+    'login_title' => 'تسجيل الدخول',
+    'login_meta' => 'سجّل الدخول إلى مساحة MAHLINE المهنية الخاصة بك.',
+    'login_customer_prompt' => 'هل أنت عميل؟',
+    'login_customer_register' => 'إنشاء حساب عميل',
+    'login_language' => 'اللغة',
+    'login_home_aria' => 'الصفحة الرئيسية MAHLINE',
 ];
