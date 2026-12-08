@@ -1,100 +1,100 @@
 @extends(auth()->user()->hasRole('user') ? 'layouts.user' : 'layouts.admin')
-@section('title', 'Mon profil')
+@section('title', __('identity.profile_title'))
 @section('content')
-<div class="page-header"><div><h1>Mon profil</h1><p class="muted">Gérez votre photo, vos informations personnelles et votre adresse personnelle.</p></div></div>
+<div class="page-header"><div><h1>{{ __('identity.profile_title') }}</h1><p class="muted">{{ __('identity.profile_intro') }}</p></div></div>
 <section class="card profile-photo-card">
-    <h2>Photo de profil</h2>
+    <h2>{{ __('identity.profile_photo') }}</h2>
     <div class="profile-photo-layout">
         @if ($user->profileImage)
-            <img class="profile-photo-preview" src="{{ route('media.private', $user->profileImage) }}?variant=thumbnail" alt="Votre photo de profil" width="120" height="120">
+            <img class="profile-photo-preview" src="{{ route('media.private', $user->profileImage) }}?variant=thumbnail" alt="{{ __('identity.profile_photo') }}" width="120" height="120">
         @else
-            <div class="profile-photo-placeholder" aria-label="Aucune photo de profil">{{ mb_strtoupper(mb_substr($user->first_name ?: 'U', 0, 1)) }}</div>
+            <div class="profile-photo-placeholder" aria-label="{{ __('identity.no_profile_photo') }}">{{ mb_strtoupper(mb_substr($user->first_name ?: 'U', 0, 1)) }}</div>
         @endif
         <div>
             <form method="POST" action="{{ route('backoffice.profile.photo.store') }}" enctype="multipart/form-data">
                 @csrf
                 <div class="field">
-                    <label for="profile-photo-file">Choisir une photo (JPG, PNG ou WebP — 5 Mo maximum)</label>
+                    <label for="profile-photo-file">{{ __('identity.choose_photo') }}</label>
                     <input id="profile-photo-file" type="file" name="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
                     @error('file') <p class="error">{{ $message }}</p> @enderror
                 </div>
-                <button class="button" type="submit">{{ $user->profileImage ? 'Remplacer la photo' : 'Ajouter une photo' }}</button>
+                <button class="button" type="submit">{{ $user->profileImage ? __('identity.replace_photo') : __('identity.add_photo') }}</button>
             </form>
             @if ($user->profileImage)
                 <form method="POST" action="{{ route('backoffice.profile.photo.destroy') }}" class="profile-photo-delete">
                     @csrf
                     @method('DELETE')
-                    <button class="button button-danger" type="submit">Supprimer la photo</button>
+                    <button class="button button-danger" type="submit">{{ __('identity.remove_photo') }}</button>
                 </form>
             @endif
         </div>
     </div>
 </section>
 <section class="card">
-    <h2>Informations personnelles</h2>
+    <h2>{{ __('identity.personal_information') }}</h2>
     <form method="POST" action="{{ route('backoffice.profile.update') }}">
         @csrf
         @method('PUT')
         <div class="form-grid">
-            <label for="first_name">Prénom
+            <label for="first_name">{{ __('identity.first_name') }}
                 <input id="first_name" name="first_name" type="text" maxlength="100" autocomplete="given-name" required value="{{ old('first_name', $user->first_name) }}">
                 @error('first_name') <span class="error">{{ $message }}</span> @enderror
             </label>
-            <label for="last_name">Nom
+            <label for="last_name">{{ __('identity.last_name') }}
                 <input id="last_name" name="last_name" type="text" maxlength="100" autocomplete="family-name" required value="{{ old('last_name', $user->last_name) }}">
                 @error('last_name') <span class="error">{{ $message }}</span> @enderror
             </label>
-            <label for="telephone">Téléphone
+            <label for="telephone">{{ __('identity.telephone') }}
                 <input id="telephone" name="telephone" type="tel" maxlength="30" autocomplete="tel" required value="{{ old('telephone', $user->telephone) }}">
                 @error('telephone') <span class="error">{{ $message }}</span> @enderror
             </label>
-            <label for="email">Adresse e-mail
+            <label for="email">{{ __('identity.email') }}
                 <input id="email" type="email" value="{{ $user->email }}" readonly>
-                <small class="muted">Le changement d’e-mail suit une procédure de vérification distincte.</small>
+                <small class="muted">{{ __('identity.email_change_note') }}</small>
             </label>
         </div>
-        <div class="actions"><button class="button" type="submit">Enregistrer mes informations</button></div>
+        <div class="actions"><button class="button" type="submit">{{ __('identity.save_information') }}</button></div>
     </form>
 </section>
 <section class="card">
-    <h2>Adresse personnelle</h2>
-    <p class="muted">Cette adresse est personnelle et indépendante de l’adresse de votre coopérative. Le pays est fixé à Maroc pour la V1.</p>
+    <h2>{{ __('identity.personal_address') }}</h2>
+    <p class="muted">{{ __('identity.personal_address_note') }}</p>
     <form method="POST" action="{{ route('backoffice.profile.address.update') }}">
         @csrf
         @method('PUT')
         <div class="form-grid">
-            <label for="number">Numéro
+            <label for="number">{{ __('identity.number') }}
                 <input id="number" name="number" maxlength="50" value="{{ old('number', $address?->number) }}">
                 @error('number') <span class="error">{{ $message }}</span> @enderror
             </label>
-            <label for="street">Rue
+            <label for="street">{{ __('identity.street') }}
                 <input id="street" name="street" maxlength="255" required value="{{ old('street', $address?->street) }}">
                 @error('street') <span class="error">{{ $message }}</span> @enderror
             </label>
-            <label for="floor">Étage / Complément
+            <label for="floor">{{ __('identity.floor') }}
                 <input id="floor" name="floor" maxlength="50" value="{{ old('floor', $address?->floor) }}">
                 @error('floor') <span class="error">{{ $message }}</span> @enderror
             </label>
-            <label for="city">Ville
+            <label for="city">{{ __('identity.city') }}
                 <input id="city" name="city" maxlength="120" required value="{{ old('city', $address?->city) }}">
                 @error('city') <span class="error">{{ $message }}</span> @enderror
             </label>
-            <label for="region">Région
+            <label for="region">{{ __('identity.region') }}
                 <select id="region" name="region" required>
-                    <option value="">Sélectionner une région</option>
+                    <option value="">{{ __('identity.select_region') }}</option>
                     @foreach ($regions as $region)
                         <option value="{{ $region }}" @selected(old('region', $address?->region) === $region)>{{ $region }}</option>
                     @endforeach
                 </select>
                 @error('region') <span class="error">{{ $message }}</span> @enderror
             </label>
-            <label for="postal_code">Code postal
+            <label for="postal_code">{{ __('identity.postal_code') }}
                 <input id="postal_code" name="postal_code" maxlength="20" value="{{ old('postal_code', $address?->postal_code) }}">
                 @error('postal_code') <span class="error">{{ $message }}</span> @enderror
             </label>
-            <label for="country">Pays<input id="country" type="text" value="Maroc" readonly></label>
+            <label for="country">{{ __('identity.country') }}<input id="country" type="text" value="{{ __('identity.morocco') }}" readonly></label>
         </div>
-        <div class="actions"><button class="button" type="submit">Enregistrer mon adresse</button></div>
+        <div class="actions"><button class="button" type="submit">{{ __('identity.save_address') }}</button></div>
     </form>
 </section>
 @endsection
