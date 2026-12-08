@@ -178,6 +178,16 @@ final class ProductVariantService
             // Le stock de la variante reste compté en pièces : aucune quantité
             // de stock, réservation ou mouvement n’est converti ici.
 
+            $hasStockRecordForUnit = $this->stockUnitGuard->hasStockRecord(
+                'variant',
+                (string) $variant->getKey(),
+            );
+            if ($unitId !== (string) $variant->unit_id && $hasStockRecordForUnit) {
+                throw ValidationException::withMessages([
+                    'unit_id' => ['L’unité de cette variante ne peut plus être modifiée après l’initialisation du stock.'],
+                ]);
+            }
+
             $variant->unit_id = $unitId;
 
             if (array_key_exists('reference_value', $attributes)) {

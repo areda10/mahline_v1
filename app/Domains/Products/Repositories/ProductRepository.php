@@ -12,9 +12,12 @@ final class ProductRepository
     public function paginateForCooperative(
         string $cooperativeId,
         int $perPage = 20,
+        ?string $status = null,
     ): LengthAwarePaginator {
         return Product::query()
             ->forCooperative($cooperativeId)
+            ->when($status === 'active', fn ($query) => $query->where('is_active', true))
+            ->when($status === 'inactive', fn ($query) => $query->where('is_active', false))
             ->with(['categories', 'catalogs', 'unit', 'primaryImage', 'variants.unit'])
             ->orderBy('name')
             ->paginate($perPage);

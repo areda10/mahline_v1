@@ -19,6 +19,11 @@
     @endcan
 </div>
 
+<div class="actions" style="margin-bottom:14px">
+    <a class="button button-secondary button-small" href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('operations.all') }}</a>
+    <a class="button button-secondary button-small" href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey(), 'status' => 'active']) }}">{{ __('operations.active') }}</a>
+    <a class="button button-secondary button-small" href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey(), 'status' => 'inactive']) }}">{{ __('operations.inactive') }}</a>
+</div>
 <div class="card">
     @if($products->isEmpty())
         <div class="empty">{{ __('operations.no_products') }}</div>

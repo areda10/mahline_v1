@@ -9,6 +9,7 @@ use App\Domains\Identity\Authentication\Services\DeviceTrustService;
 use App\Domains\Identity\Authentication\Services\SessionService;
 use App\Domains\Identity\Authentication\Support\DeviceTrustCookie;
 use App\Domains\Identity\Authentication\Workflows\AuthenticationWorkflowHook;
+use App\Domains\Identity\Users\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,6 +24,20 @@ final class EnsureActiveAuthenticationSession
         private readonly DeviceTrustService $devices,
         private readonly AuthenticationWorkflowHook $deviceHook,
     ) {}
+
+    private function loginUrl(Request $request, User $user): string
+    {
+        return $user->hasRole('customer')
+            ? route('customer.login', ['locale' => $this->locale($request, $user)])
+            : route('authentication.login');
+    }
+
+    private function locale(Request $request, User $user): string
+    {
+        $locale = $request->route('locale') ?? $user->locale ?? config('app.locale', 'fr');
+
+        return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
+    }
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -57,7 +72,7 @@ final class EnsureActiveAuthenticationSession
 
             $request->session()->regenerateToken();
 
-            return redirect()->route($user->hasRole('customer') ? 'customer.login' : 'authentication.login');
+            return redirect()->to($this->loginUrl($request, $user));
         }
 
         if ($this->sessions->expireIfInactive($user, $authenticationSession)) {
@@ -68,7 +83,7 @@ final class EnsureActiveAuthenticationSession
             $request->session()->regenerateToken();
 
             return redirect()
-                ->route($user->hasRole('customer') ? 'customer.login' : 'authentication.login')
+                ->to($this->loginUrl($request, $user))
                 ->withErrors([
                     'email' => 'Votre session a expiré après une période d’inactivité.',
                 ]);
@@ -89,9 +104,7 @@ final class EnsureActiveAuthenticationSession
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route(
-                $user->hasRole('customer') ? 'customer.login' : 'authentication.login',
-            );
+            return redirect()->to($this->loginUrl($request, $user));
         }
 
         if ($deviceResolution !== null) {
@@ -129,7 +142,7 @@ final class EnsureActiveAuthenticationSession
 
             $request->session()->regenerateToken();
 
-            return redirect()->route($user->hasRole('customer') ? 'customer.login' : 'authentication.login');
+            return redirect()->to($this->loginUrl($request, $user));
         }
 
         if ($user->must_change_password && ! $request->routeIs(
@@ -142,7 +155,9 @@ final class EnsureActiveAuthenticationSession
             'customer.security.password.update',
             'customer.logout',
         )) {
-            return redirect()->route($user->hasRole('customer') ? 'customer.password.force-change.edit' : 'password.force-change.edit');
+            return redirect()->to($user->hasRole('customer')
+                ? route('customer.password.force-change.edit')
+                : route('password.force-change.edit'));
         }
 
         return $next($request);

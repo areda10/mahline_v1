@@ -15,8 +15,10 @@ use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
 use App\Domains\Products\Models\ProductVariant;
 use App\Domains\Products\Services\ProductVariantService;
+use App\Shared\Contracts\StockUnitChangeGuard;
 use Database\Seeders\ProductUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 final class ProductVariantManagementTest extends TestCase
@@ -278,4 +280,32 @@ final class ProductVariantManagementTest extends TestCase
 
         return $user;
     }
+
+    public function test_variant_unit_cannot_change_after_stock_initialization(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $product = $this->variantProduct($cooperative);
+        $kg = ProductUnit::query()->where('code', 'kg')->firstOrFail();
+        $g = ProductUnit::query()->where('code', 'g')->firstOrFail();
+        $variant = app(ProductVariantService::class)->create($product, [
+            'name' => 'Format verrouillé',
+            'price' => '15.00',
+            'unit_id' => (string) $kg->getKey(),
+            'reference_value' => '1',
+        ]);
+
+        $this->instance(StockUnitChangeGuard::class, new class implements StockUnitChangeGuard {
+            public function hasStockRecord(string $stockableType, string $stockableId): bool
+            {
+                return $stockableType === 'variant';
+            }
+        });
+
+        $this->expectException(ValidationException::class);
+        app(ProductVariantService::class)->update($variant, [
+            'unit_id' => (string) $g->getKey(),
+            'reference_value' => '1000',
+        ]);
+    }
+
 }
