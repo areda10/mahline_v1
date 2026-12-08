@@ -134,7 +134,7 @@ final class DeliveryMissionController
         $mission = $this->missionFor($request, $missionId);
         $service->markPicked($mission, (string) $request->user()->getKey());
 
-        return redirect()->route('delivery.missions.show', $mission)->with('success', 'Prise en charge enregistrée.');
+        return redirect()->route('delivery.missions.show', $mission)->with('success', __('delivery.pickup_recorded'));
     }
 
     public function delivered(Request $request, string $missionId, DeliveryMissionService $service): RedirectResponse
@@ -146,7 +146,7 @@ final class DeliveryMissionController
         $mission = $this->missionFor($request, $missionId);
         $service->markDelivered($mission, (string) $request->user()->getKey(), (string) $data['collected_amount']);
 
-        return redirect()->route('delivery.missions.show', $mission)->with('success', 'Livraison et encaissement COD enregistrés.');
+        return redirect()->route('delivery.missions.show', $mission)->with('success', __('delivery.delivery_cod_recorded'));
     }
 
     private function carrierFor(Request $request): DeliveryCarrier
