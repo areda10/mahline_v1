@@ -430,6 +430,14 @@ Commits de test et de correction UI :
 - `fcaa9febe4bd54b04e2523a4bad5f6e943fcc1be` — test du formulaire Root.
 
 Tests à exécuter : `php artisan test tests/Framework/Domains/Catalog/Services/CatalogPdfServiceTest.php`, `php artisan test tests/Feature/Domains/Products/Http/Controllers/ProductControllerTest.php`, `php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php`.
+### 4.36 Dashboard super_admin — noms et statuts de coopératives
+
+Le dashboard super_admin localisait ses libellés fixes, mais affichait encore le nom source et le code brut du statut des coopératives affectées. Les statuts de répartition utilisaient aussi un `ucfirst` sur la valeur technique.
+
+Correction : affichage de `localized_name` et traduction du statut via les clés FR/EN/AR `dashboard.status_*`. Un test crée une coopérative avec un nom anglais et vérifie que le dashboard anglais n'affiche plus le nom source français.
+
+Commits : `645ea5bfe22585ca308d6970c1dc53f7c327c9ca` (vue), `cd0e84c71a9275aeb6c080251a3d89a8da919f6c` (test).
+
 ## 5. État des contrôles
 
 | Lot | État de l'audit statique | Restant avant validation |
