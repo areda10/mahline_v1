@@ -87,4 +87,7 @@ return [
     'carrier_temporary_password' => 'Temporary password',
     'carrier_create_submit' => 'Create the company and carrier account',
     'carrier_professional_login' => 'the professional sign-in page',
-];
+    'carrier_workspace' => 'Delivery workspace',
+    'carrier_workspace_aria' => 'MAHLINE — delivery workspace',
+    'carrier_brand_context' => 'DELIVERY',
+]; 
