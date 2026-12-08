@@ -271,6 +271,44 @@ final class CustomerProfileTest extends TestCase
         ]);
     }
 
+    public function test_invalid_address_update_preserves_only_the_selected_address_input(): void
+    {
+        $customer = $this->customer();
+        $primary = app(UserAddressLifecycleManager::class)->createForUser(
+            (string) $customer->getKey(),
+            (string) $customer->getKey(),
+            ['street' => 'Rue principale', 'city' => 'Casablanca', 'region' => 'Casablanca-Settat'],
+        );
+        $secondary = app(UserAddressLifecycleManager::class)->createForUser(
+            (string) $customer->getKey(),
+            (string) $customer->getKey(),
+            ['street' => 'Rue secondaire', 'city' => 'Rabat', 'region' => 'Rabat-Salé-Kénitra'],
+        );
+
+        $this->actingAs($customer)
+            ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->followingRedirects()
+            ->from(route('customer.profile.edit'))
+            ->patch(route('customer.profile.addresses.update', $secondary), [
+                'street' => 'Rue saisie à conserver',
+                'city' => 'Rabat',
+                'region' => 'Région invalide',
+            ])
+            ->assertOk()
+            ->assertSee('value="Rue saisie à conserver"', false)
+            ->assertSee('value="Rue principale"', false)
+            ->assertDontSee('value="Rue saisie à conserver"', false);
+
+        $this->assertDatabaseHas('addresses', [
+            'id' => $primary->getKey(),
+            'street' => 'Rue principale',
+        ]);
+        $this->assertDatabaseHas('addresses', [
+            'id' => $secondary->getKey(),
+            'street' => 'Rue secondaire',
+        ]);
+    }
+
     public function test_customer_cannot_update_another_customers_address(): void
     {
         $customer = $this->customer();
