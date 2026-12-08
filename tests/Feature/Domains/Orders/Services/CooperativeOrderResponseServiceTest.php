@@ -319,12 +319,12 @@ final class CooperativeOrderResponseServiceTest extends TestCase
         $firstOrder = app(OrderCreationService::class)->createFromCheckout($customer, $this->withDeliveryQuotes([
             'idempotency_key' => 'test-reservation-race-first-01',
             'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
-            'items' => [['product_id' => (string) $product->getKey(), 'quantity' => '7.000']],
+            'items' => [['product_id' => (string) $product->getKey(), 'quantity' => '7']],
         ]));
         $secondOrder = app(OrderCreationService::class)->createFromCheckout($customer, $this->withDeliveryQuotes([
             'idempotency_key' => 'test-reservation-race-second-01',
             'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
-            'items' => [['product_id' => (string) $product->getKey(), 'quantity' => '7.000']],
+            'items' => [['product_id' => (string) $product->getKey(), 'quantity' => '7']],
         ]));
 
         // Checkout is intentionally non-reserving; the first cooperative confirmation
