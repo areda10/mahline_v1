@@ -166,7 +166,13 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('Workspace')
             ->assertSee('Operations')
             ->assertSee('Cooperative member')
-            ->assertDontSee('Espace de travail');
+            ->assertSee('Operational workspace')
+            ->assertSee('Account information')
+            ->assertSee('Quick access')
+            ->assertSee('Orders and inventory for your cooperative')
+            ->assertSee('Active')
+            ->assertDontSee('Espace de travail')
+            ->assertDontSee('Espace opérationnel');
     }
 
     public function test_cooperative_admin_dashboard_does_not_link_to_forbidden_user_directory(): void
