@@ -59,7 +59,7 @@
                 <div>
                     <h2>{{ $suborder->cooperative?->name ?? __('customer.cooperative') }}</h2>
                     <p class="muted">{{ __('customer.suborder') }}</p>
-                    <p class="muted">Référence : <strong>{{ $suborder->reference }}</strong></p>
+                    <p class="muted">{{ __('customer.reference') }} : <strong>{{ $suborder->reference }}</strong></p>
                 </div>
                 <span class="status-pill">{{ $statusLabels[$suborder->status->value] ?? $suborder->status->value }}</span>
             </div>
@@ -78,7 +78,7 @@
                 </div>
             @endforeach
             <div class="total-row">
-                <span>Total de cette coopérative</span>
+                <span>{{ __('customer.cooperative_total') }}</span>
                 <strong>{{ mahline_money($suborder->grand_total, $order->currency) }}</strong>
             </div>
 
