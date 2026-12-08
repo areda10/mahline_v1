@@ -95,7 +95,7 @@ return [
     'variant_unit' => 'Content / packaging unit',
     'variant_reference' => 'Reference value',
     'variant_reference_help' => 'This value describes the content of one piece (e.g. 500 ml per bottle). Variant stock is always counted in pieces.',
-    'variant_unit_change' => 'This variant's unit and reference value are locked after its stock is initialized.',
+    'variant_unit_change' => "This variant's unit and reference value are locked after its stock is initialized.",
     'variant_sku' => 'SKU (optional)',
     'variant_active' => 'Active variant',
     'variant_cancel' => 'Cancel',
