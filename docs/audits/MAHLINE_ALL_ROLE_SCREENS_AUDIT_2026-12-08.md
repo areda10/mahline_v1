@@ -330,5 +330,6 @@ Correction PDF localisée :
 - `b43cee2ec0ff977e2fdd3debbff946857d35b418` — locale client du snapshot pour la pièce jointe e-mail.
 - `79f2beb1dbb1f31518da89665ed0946b159184ba`, `68c65e4b443b12cfcc0c3f4f8d377c7cba3c0629`, `c2df96547fe67183b1333521dbbbfbc3299a6b5f` — dictionnaires FR/EN/AR.
 - `fb98659261e8b66154c5399daa1648bc67cff201` — test du HTML anglais et arabe, du RTL et de la restauration de locale.
+- `e3f15905af89eaff0befa82d468287e7b750971f` — génération PDF effective dans les trois locales.
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Finance/FinanceIssuanceTest.php` et `php artisan test tests/Feature/Domains/Finance/FinanceDocumentAccessTest.php`.
