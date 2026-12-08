@@ -151,6 +151,24 @@ final class CooperativeControllerTest extends TestCase
             ->assertDontSee($unassigned->name);
     }
 
+    public function test_super_admin_cooperative_index_uses_localized_names_and_statuses(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create([
+            'name' => 'Coopérative source',
+            'translations' => ['en' => ['name' => 'Cooperative English']],
+        ]);
+        $actor = $this->actor('super_admin', ['cooperatives.view']);
+        $actor->forceFill(['locale' => 'en'])->save();
+        $actor->cooperatives()->attach($cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.cooperatives.index'))
+            ->assertOk()
+            ->assertSee('Cooperative English')
+            ->assertSee('Active')
+            ->assertDontSee('Coopérative source');
+    }
+
     public function test_super_admin_can_create_and_is_automatically_assigned(): void
     {
         $actor = $this->actor('super_admin', ['cooperatives.view', 'cooperatives.create']);
