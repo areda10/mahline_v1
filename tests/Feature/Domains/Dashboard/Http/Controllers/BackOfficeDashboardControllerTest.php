@@ -154,6 +154,24 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee($user->email);
     }
 
+    public function test_super_admin_dashboard_uses_localized_cooperative_name_and_status(): void
+    {
+        $superAdmin = $this->userWithRole('super_admin');
+        $superAdmin->forceFill(['locale' => 'en'])->save();
+        $cooperative = Cooperative::factory()->active()->create([
+            'name' => 'Coopérative source',
+            'translations' => ['en' => ['name' => 'Cooperative English']],
+        ]);
+        $superAdmin->cooperatives()->attach($cooperative->getKey());
+
+        $this->actingAs($superAdmin)
+            ->get(route('backoffice.dashboard'))
+            ->assertOk()
+            ->assertSee('Cooperative English')
+            ->assertSee('Active')
+            ->assertDontSee('Coopérative source');
+    }
+
     public function test_cooperative_admin_dashboard_uses_the_account_locale(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
