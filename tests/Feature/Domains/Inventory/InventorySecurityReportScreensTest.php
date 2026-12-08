@@ -10,6 +10,9 @@ use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventorySecurityReportManager;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RolePermissionSeeder;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -23,9 +26,9 @@ final class InventorySecurityReportScreensTest extends TestCase
         parent::setUp();
 
         $this->seed([
-            \Database\Seeders\RoleSeeder::class,
-            \Database\Seeders\PermissionSeeder::class,
-            \Database\Seeders\RolePermissionSeeder::class,
+            RoleSeeder::class,
+            PermissionSeeder::class,
+            RolePermissionSeeder::class,
         ]);
 
         $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
@@ -40,7 +43,7 @@ final class InventorySecurityReportScreensTest extends TestCase
             ->shouldReceive('visibleReports')
             ->once()
             ->with((string) $root->getKey())
-            ->andReturn(new Collection());
+            ->andReturn(new Collection);
 
         $this->actingAs($root)
             ->get(route('inventory.security-reports.index'))
