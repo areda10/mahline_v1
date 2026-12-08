@@ -97,8 +97,8 @@ final class CustomerOrderCancellationService
             ->each(fn (User $recipient) => $recipient->notify(new CooperativeOrderWorkflowNotification(
                 $cancelledSuborder,
                 'order.cancelled_by_customer',
-                'Sous-commande annulée par le client',
-                'Le client a annulé cette sous-commande avant votre décision.',
+                'notifications.order_cancelled_by_customer_title',
+                'notifications.order_cancelled_by_customer_message',
             )));
 
         return $cancelledSuborder;
