@@ -324,4 +324,6 @@ return [
     'variant_restored' => 'The variant has been restored.',
     'catalog_product_added' => 'The product has been added to the catalogue.',
     'catalog_product_removed' => 'The product has been removed from the catalogue.',
+    'variant_wrong_parent' => 'This product was not created with variants.',
+    'variant_inactive_parent' => 'An inactive product cannot receive a new variant.',
 ];
