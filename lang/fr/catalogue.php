@@ -253,4 +253,15 @@ return [
     'product_image_delete_confirm' => 'Supprimer cette image du produit ?',
     'product_image_error' => 'Une erreur est survenue.',
     'product_image_alt' => 'Image :number de :name',
-];
+    'prod_form_type_label' => 'Type de produit *',
+    'prod_form_type_locked' => 'Le type ne peut pas être modifié.',
+    'prod_variant_row' => 'Variante',
+    'prod_variant_price_required' => 'Prix (MAD) *',
+    'prod_sku_optional' => 'SKU (facultatif)',
+    'prod_stock_not_initialized' => 'Non initialisé',
+    'prod_none' => 'Aucun',
+    'prod_price_label_short' => 'Prix :',
+    'prod_reference_value_label' => 'Valeur de référence :',
+    'prod_state_label' => 'État :',
+    'prod_delete_product_button' => 'Supprimer le produit',
+]; 
