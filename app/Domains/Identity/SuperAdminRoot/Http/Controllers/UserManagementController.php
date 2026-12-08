@@ -121,7 +121,7 @@ final class UserManagementController
         } catch (UserInvitationDeliveryException) {
             return redirect()
                 ->route('root.backoffice.users.show', $user)
-                ->with('error', 'Le compte a été modifié, mais le nouvel e-mail de vérification n’a pas pu être envoyé.');
+                ->with('error', __('user_management.account_update_verification_failed'));
         } catch (\DomainException $exception) {
             return back()->withInput()->with('error', $exception->getMessage());
         }
@@ -129,8 +129,8 @@ final class UserManagementController
         return redirect()
             ->route('root.backoffice.users.show', $user)
             ->with('success', $emailChanged
-                ? 'Le compte a été mis à jour. La nouvelle adresse doit être vérifiée ; une invitation a été envoyée si le statut du compte le permet. Les anciens accès ont été révoqués.'
-                : 'Le compte et son rôle ont été mis à jour. Les anciennes sessions et les anciens jetons API ont été révoqués.');
+                ? __('user_management.account_updated_email_changed')
+                : __('user_management.account_updated'));
     }
 
     public function store(
@@ -160,7 +160,7 @@ final class UserManagementController
         } catch (UserInvitationDeliveryException) {
             return back()->with(
                 'error',
-                'Le compte a été créé, mais l’invitation n’a pas pu être envoyée. Le compte reste en attente ; vous pourrez renvoyer l’invitation.',
+                __('user_management.account_created_invitation_failed'),
             );
         } catch (\DomainException $exception) {
             return back()
@@ -172,7 +172,7 @@ final class UserManagementController
             ->route('root.backoffice.users.index')
             ->with(
                 'success',
-                'Le compte a été créé. Une invitation a été envoyée à son adresse e-mail.',
+                __('user_management.account_created_invitation_sent'),
             );
     }
 
@@ -201,7 +201,7 @@ final class UserManagementController
                 ->route('root.backoffice.users.show', $user)
                 ->with(
                     'error',
-                    'L’invitation n’a pas pu être renvoyée : le compte est déjà vérifié, indisponible ou son statut ne permet plus l’invitation.',
+                    __('user_management.invitation_not_allowed'),
                 );
         }
 
@@ -209,7 +209,7 @@ final class UserManagementController
             ->route('root.backoffice.users.show', $user)
             ->with(
                 'success',
-                'Une nouvelle invitation a été envoyée à l’adresse e-mail de cet utilisateur.',
+                __('user_management.invitation_resent'),
             );
     }
 
@@ -227,12 +227,12 @@ final class UserManagementController
         } catch (\Throwable) {
             return redirect()
                 ->route('root.backoffice.users.show', $user)
-                ->with('error', 'Le lien de réinitialisation n’a pas pu être envoyé. Vous pourrez réessayer.');
+                ->with('error', __('user_management.password_reset_failed'));
         }
 
         return redirect()
             ->route('root.backoffice.users.show', $user)
-            ->with('success', 'Un lien sécurisé de réinitialisation du mot de passe a été envoyé par e-mail.');
+            ->with('success', __('user_management.password_reset_sent'));
     }
 
     public function show(Request $request, User $user, SessionService $sessionService, ApiTokenService $apiTokenService): View
@@ -300,12 +300,12 @@ final class UserManagementController
         } catch (\Throwable) {
             return redirect()
                 ->route('root.backoffice.users.show', $activatedUser)
-                ->with('error', 'Compte activé et adresse email validée, mais le lien sécurisé n’a pas pu être envoyé. Renvoyez un lien de réinitialisation depuis la fiche du compte.');
+                ->with('error', __('user_management.account_activated_invitation_failed'));
         }
 
         return redirect()
             ->route('root.backoffice.users.index')
-            ->with('success', 'Compte activé, adresse email validée et lien sécurisé de définition du mot de passe envoyé.');
+            ->with('success', __('user_management.account_activated_invitation_sent'));
     }
 
     public function activate(
@@ -333,7 +333,7 @@ final class UserManagementController
 
             return redirect()
                 ->route('root.backoffice.users.index')
-                ->with('success', 'Le compte client a été réactivé. Les anciennes sessions et les anciens jetons restent révoqués.');
+                ->with('success', __('user_management.customer_account_reactivated'));
         }
 
         try {
@@ -342,7 +342,7 @@ final class UserManagementController
         } catch (UserInvitationDeliveryException) {
             return redirect()
                 ->route('root.backoffice.users.show', $user)
-                ->with('error', 'Le compte est actif, mais l’e-mail de vérification n’a pas pu être envoyé. Vous pourrez réessayer.');
+                ->with('error', __('user_management.account_activation_verification_failed'));
         } catch (\DomainException $exception) {
             return redirect()
                 ->route('root.backoffice.users.show', $user)
@@ -351,7 +351,7 @@ final class UserManagementController
 
         return redirect()
             ->route('root.backoffice.users.show', $user)
-            ->with('success', 'Le compte est actif, mais la connexion reste bloquée jusqu’à la vérification de l’adresse e-mail. Une invitation a été envoyée.');
+            ->with('success', __('user_management.account_activation_pending_verification'));
     }
 
     public function deactivate(
@@ -371,14 +371,14 @@ final class UserManagementController
                 ->route($redirectToList
                     ? 'root.backoffice.users.index'
                     : 'root.backoffice.users.show', $redirectToList ? [] : $user)
-                ->with('error', 'Le statut du compte a changé ou cette transition n’est plus autorisée.');
+                ->with('error', __('user_management.account_transition_unavailable'));
         }
 
         return redirect()
             ->route($redirectToList
                     ? 'root.backoffice.users.index'
                     : 'root.backoffice.users.show', $redirectToList ? [] : $user)
-            ->with('success', 'Le compte utilisateur a été désactivé. Ses sessions et jetons API ont été révoqués.');
+            ->with('success', __('user_management.account_deactivated'));
     }
 
     public function suspend(
@@ -398,14 +398,14 @@ final class UserManagementController
                 ->route($redirectToList
                     ? 'root.backoffice.users.index'
                     : 'root.backoffice.users.show', $redirectToList ? [] : $user)
-                ->with('error', 'Le statut du compte a changé ou cette transition n’est plus autorisée.');
+                ->with('error', __('user_management.account_transition_unavailable'));
         }
 
         return redirect()
             ->route($redirectToList
                     ? 'root.backoffice.users.index'
                     : 'root.backoffice.users.show', $redirectToList ? [] : $user)
-            ->with('success', 'Le compte utilisateur a été suspendu. Ses sessions et jetons API ont été révoqués.');
+            ->with('success', __('user_management.account_suspended'));
     }
 
     public function archive(
@@ -425,12 +425,12 @@ final class UserManagementController
         } catch (\DomainException) {
             return redirect()
                 ->to($destination)
-                ->with('error', 'Le compte ne peut plus être archivé : son état a changé ou cette action n’est plus autorisée.');
+                ->with('error', __('user_management.account_transition_unavailable'));
         }
 
         return redirect()
             ->to($destination)
-            ->with('success', 'Le compte a été archivé. Ses sessions et jetons API ont été révoqués.');
+            ->with('success', __('user_management.account_archived'));
     }
 
     public function restore(
@@ -456,8 +456,8 @@ final class UserManagementController
         return redirect()
             ->to($destination)
             ->with('success', $isCustomer
-                ? 'Le compte client a été restauré au statut inactif. Le Root peut le réactiver explicitement ; les anciens accès restent révoqués.'
-                : 'Le compte a été restauré en attente. Choisissez ensuite l’une des deux méthodes d’activation. Les anciens accès restent révoqués.');
+                ? __('user_management.customer_account_restored_inactive')
+                : __('user_management.account_restored_activation_choice'));
     }
 
     public function destroy(Request $request, User $user, UserManagementService $service): RedirectResponse
@@ -469,11 +469,11 @@ final class UserManagementController
             $service->deleteUser($request->user(), $user);
         } catch (\DomainException) {
             return redirect()->route('root.backoffice.users.index')
-                ->with('error', 'Le compte ne peut pas être supprimé : son état a changé ou cette action n’est plus autorisée.');
+                ->with('error', __('user_management.account_transition_unavailable'));
         }
 
         return redirect()->route('root.backoffice.users.index')
-            ->with('success', 'Le compte a été supprimé logiquement. Ses sessions et jetons API ont été révoqués.');
+            ->with('success', __('user_management.account_deleted'));
     }
 
     public function restoreDeleted(
@@ -493,7 +493,7 @@ final class UserManagementController
         }
 
         return redirect()->route('root.backoffice.users.show', $restoredUser)
-            ->with('success', 'Le compte a été restauré en attente. Choisissez maintenant une méthode d’activation. Les anciens accès restent révoqués.');
+            ->with('success', __('user_management.account_restored_pending'));
     }
 
     public function index(Request $request): View
