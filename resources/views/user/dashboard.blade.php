@@ -22,7 +22,7 @@
         </article>
         <article class="dashboard-card">
             <span class="dashboard-card-label"><span aria-hidden="true">⌂</span> {{ __('dashboard.my_cooperative') }}</span>
-            <strong class="dashboard-card-value">{{ $user->cooperative?->name ?? __('dashboard.no_cooperative') }}</strong>
+            <strong class="dashboard-card-value">{{ $user->cooperative?->localized_name ?? __('dashboard.no_cooperative') }}</strong>
             <span class="dashboard-card-note">{{ __('dashboard.authorized_scope') }}</span>
         </article>
         <article class="dashboard-card">
@@ -91,7 +91,7 @@
                 <div class="user-panel-body">
                     <div class="user-info-row"><span>{{ __('dashboard.name') }}</span><strong>{{ $user->display_name ?: trim($user->first_name.' '.$user->last_name) }}</strong></div>
                     <div class="user-info-row"><span>{{ __('dashboard.email') }}</span><strong>{{ $user->email }}</strong></div>
-                    <div class="user-info-row"><span>{{ __('dashboard.cooperative') }}</span><strong>{{ $user->cooperative?->name ?? __('dashboard.no_cooperative') }}</strong></div>
+                    <div class="user-info-row"><span>{{ __('dashboard.cooperative') }}</span><strong>{{ $user->cooperative?->localized_name ?? __('dashboard.no_cooperative') }}</strong></div>
                     <div class="user-info-row"><span>{{ __('dashboard.status') }}</span><strong><span class="badge">{{ __('dashboard.status_'.$user->status->value) }}</span></strong></div>
                 </div>
             </section>
