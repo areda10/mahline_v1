@@ -398,9 +398,9 @@ Commits : `a4b7726d7ed1c3afe0f9b4058ccc11258575abe0` (FR), `551b2a50d7d0cc51ffb1
 
 Le layout membre était localisé après la passe précédente, mais `user/dashboard.blade.php` conservait encore des libellés français en dur (espace opérationnel, raccourcis, informations du compte) et affichait le code brut du statut de compte.
 
-Correction : ajout de clés FR/EN/AR dans `lang/*/dashboard.php`, remplacement des libellés statiques et traduction du statut à partir de sa valeur d'énumération. Un test Feature vérifie le dashboard membre en anglais, y compris son statut.
+Correction : ajout de clés FR/EN/AR dans `lang/*/dashboard.php`, remplacement des libellés statiques et traduction du statut à partir de sa valeur d'énumération. Un test Feature vérifie le dashboard membre en anglais, y compris son statut. Le contrôle des dictionnaires a également révélé six clés dupliquées dans chacun des trois fichiers dashboard ; les doublons ont été retirés, et la parité des clés FR/EN/AR est maintenant vérifiée.
 
-Commits : `eefd6e40992bfcc09ec06c039d2cd0053ad38847`, `5e12f1f793fa5450baa2f0d5fac7d4faeab89a67`, `52ec41a87494e51cb94b97815106ecd04e5d7e0d` (dictionnaires), `063155d19c871095bdf935c309e1e5a821b55cf3` (vue), `233834119ed0c5c92da59b7c8e0b941bb00a27e9` (test).
+Commits : `eefd6e40992bfcc09ec06c039d2cd0053ad38847`, `5e12f1f793fa5450baa2f0d5fac7d4faeab89a67`, `52ec41a87494e51cb94b97815106ecd04e5d7e0d` (dictionnaires), `063155d19c871095bdf935c309e1e5a821b55cf3` (vue), `233834119ed0c5c92da59b7c8e0b941bb00a27e9` (test), `cf4a8f202c9dc926dc87ede8dd27eb80f5449eb2`, `bbcfff38bd9133696447513d6455bc8524035e3d`, `e33b183c9e3122b99922bd94e52915e05033b5dc` (suppression des doublons FR/EN/AR).
 
 ## 5. État des contrôles
 
