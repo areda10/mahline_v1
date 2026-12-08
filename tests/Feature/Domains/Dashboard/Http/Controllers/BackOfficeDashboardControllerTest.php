@@ -326,7 +326,12 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('User accounts')
             ->assertSee('Access security')
             ->assertSee('Notifications center')
-            ->assertDontSee('Gestion de la plateforme');
+            ->assertSee('GLOBAL OVERVIEW')
+            ->assertSee('Active cooperatives')
+            ->assertSee('Quick access')
+            ->assertSee('Recent activity')
+            ->assertDontSee('Gestion de la plateforme')
+            ->assertDontSee('PILOTAGE GLOBAL');
     }
 
     public function test_root_dashboard_returns_global_statistics(): void
