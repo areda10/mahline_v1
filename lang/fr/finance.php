@@ -71,4 +71,11 @@ return [
     'invoice_email_access' => 'Vous pouvez également retrouver vos factures dans votre espace client MAHLINE.',
     'invoice_email_thanks' => 'Merci pour votre confiance,',
     'invoice_email_signature' => 'L’équipe MAHLINE',
-];
+    'pdf_billing' => 'FACTURATION',
+    'pdf_invoice_title' => 'FACTURE :number',
+    'pdf_issued_on' => 'Émise le :date',
+    'pdf_customer' => 'Client',
+    'pdf_delivery_address' => 'Adresse de livraison',
+    'pdf_reference' => 'Référence',
+    'pdf_footer' => 'Document généré automatiquement par MAHLINE. Les montants et désignations reproduisent l’instantané enregistré lors de l’émission.',
+]; 
