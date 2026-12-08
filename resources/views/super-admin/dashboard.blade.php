@@ -5,38 +5,38 @@
 @section('content')
     <header class="executive-heading">
         <div>
-            <span class="executive-eyebrow"><span></span> TABLEAU DE BORD EXÉCUTIF</span>
-            <h1>Vue d’ensemble des coopératives</h1>
-            <p>Suivez les coopératives qui vous sont affectées, leurs équipes, leurs catalogues et leurs activités depuis un espace centralisé.</p>
+            <span class="executive-eyebrow"><span></span> {{ __('dashboard.executive_eyebrow') }}</span>
+            <h1>{{ __('dashboard.coops_overview') }}</h1>
+            <p>{{ __('dashboard.coops_intro') }}</p>
         </div>
-        <a class="button" href="{{ route('backoffice.cooperatives.index') }}">Voir mes coopératives</a>
+        <a class="button" href="{{ route('backoffice.cooperatives.index') }}">{{ __('dashboard.view_my_coops') }}</a>
     </header>
 
     <section class="executive-section" aria-labelledby="executive-metrics-title">
         <div class="executive-section-heading">
-            <h2 id="executive-metrics-title">Indicateurs principaux</h2>
-            <span>Votre périmètre d’affectation</span>
+            <h2 id="executive-metrics-title">{{ __('dashboard.main_indicators') }}</h2>
+            <span>{{ __('dashboard.assignment_scope') }}</span>
         </div>
         <div class="executive-metrics">
             <article class="executive-metric metric-indigo">
                 <span class="metric-icon" aria-hidden="true">♙</span>
-                <div><span class="metric-label">Coopératives affectées</span><strong>{{ number_format($cooperativeTotal, 0, ',', ' ') }}</strong><small>Dans votre périmètre</small></div>
+                <div><span class="metric-label">{{ __('dashboard.assigned_coops') }}</span><strong>{{ number_format($cooperativeTotal, 0, ',', ' ') }}</strong><small>{{ __('dashboard.within_scope') }}</small></div>
             </article>
             <article class="executive-metric metric-green">
                 <span class="metric-icon" aria-hidden="true">♧</span>
-                <div><span class="metric-label">Utilisateurs</span><strong>{{ number_format($userTotal, 0, ',', ' ') }}</strong><small>{{ number_format($unverifiedUsers, 0, ',', ' ') }} e-mails non vérifiés</small></div>
+                <div><span class="metric-label">{{ __('dashboard.users') }}</span><strong>{{ number_format($userTotal, 0, ',', ' ') }}</strong><small>{{ __('dashboard.unverified_count', ['count' => number_format($unverifiedUsers, 0, ',', ' ')]) }}</small></div>
             </article>
             <article class="executive-metric metric-orange">
                 <span class="metric-icon" aria-hidden="true">▤</span>
-                <div><span class="metric-label">Catalogues</span><strong>{{ number_format($catalogTotal, 0, ',', ' ') }}</strong><small>{{ number_format($activeCatalogTotal, 0, ',', ' ') }} actifs</small></div>
+                <div><span class="metric-label">{{ __('dashboard.catalogues') }}</span><strong>{{ number_format($catalogTotal, 0, ',', ' ') }}</strong><small>{{ __('dashboard.active_count', ['count' => number_format($activeCatalogTotal, 0, ',', ' ')]) }}</small></div>
             </article>
             <article class="executive-metric metric-purple">
                 <span class="metric-icon" aria-hidden="true">◇</span>
-                <div><span class="metric-label">Produits</span><strong>{{ number_format($productTotal, 0, ',', ' ') }}</strong><small>{{ number_format($activeProductTotal, 0, ',', ' ') }} actifs</small></div>
+                <div><span class="metric-label">{{ __('dashboard.products') }}</span><strong>{{ number_format($productTotal, 0, ',', ' ') }}</strong><small>{{ __('dashboard.active_count', ['count' => number_format($activeProductTotal, 0, ',', ' ')]) }}</small></div>
             </article>
         </div>
         <div class="executive-secondary-metrics">
-            <article><span class="secondary-icon">▦</span><div><span>Catégories accessibles</span><strong>{{ number_format($categoryTotal, 0, ',', ' ') }}</strong></div><small>{{ number_format($activeCategoryTotal, 0, ',', ' ') }} actives</small></article>
+            <article><span class="secondary-icon">▦</span><div><span>{{ __('dashboard.accessible_categories') }}</span><strong>{{ number_format($categoryTotal, 0, ',', ' ') }}</strong></div><small>{{ __('dashboard.active_categories_count', ['count' => number_format($activeCategoryTotal, 0, ',', ' ')]) }}</small></article>
             @foreach($cooperativeStatuses as $status => $count)
                 <article><span class="secondary-icon">●</span><div><span>Coopératives · {{ ucfirst(str_replace('_', ' ', $status)) }}</span><strong>{{ number_format($count, 0, ',', ' ') }}</strong></div></article>
             @endforeach
@@ -45,33 +45,33 @@
 
     <section class="executive-section" aria-labelledby="executive-actions-title">
         <div class="executive-section-heading">
-            <h2 id="executive-actions-title">Accès opérationnels rapides</h2>
-            <span>Raccourcis vers vos espaces autorisés</span>
+            <h2 id="executive-actions-title">{{ __('dashboard.quick_operational_access') }}</h2>
+            <span>{{ __('dashboard.authorized_shortcuts') }}</span>
         </div>
         <div class="executive-actions">
-            <a href="{{ route('backoffice.cooperatives.index') }}"><span class="action-icon action-blue">♧</span><span><strong>Mes coopératives</strong><small>Consulter les coopératives affectées</small></span><b>›</b></a>
-            <a href="{{ route('backoffice.users.index') }}"><span class="action-icon action-green">♙</span><span><strong>Utilisateurs</strong><small>Suivre les équipes de votre périmètre</small></span><b>›</b></a>
-            <a href="{{ route('backoffice.orders.cooperative.index') }}"><span class="action-icon action-orange">▣</span><span><strong>Commandes</strong><small>Consulter les commandes coopératives</small></span><b>›</b></a>
-            <a href="{{ route('backoffice.inventory.index') }}"><span class="action-icon action-cyan">▤</span><span><strong>Inventaire</strong><small>Suivre les stocks autorisés</small></span><b>›</b></a>
-            <a href="{{ route('inventory.security-reports.index') }}"><span class="action-icon action-orange">⌁</span><span><strong>Sécurité du stock</strong><small>Consulter les rapports et incidents d’inventaire</small></span><b>›</b></a>
-            <a href="{{ route('notifications.index') }}"><span class="action-icon action-blue">♧</span><span><strong>Notifications</strong><small>Consulter les alertes de votre espace</small></span><b>›</b></a>
+            <a href="{{ route('backoffice.cooperatives.index') }}"><span class="action-icon action-blue">♧</span><span><strong>{{ __('dashboard.my_cooperatives') }}</strong><small>{{ __('dashboard.consult_assigned_coops') }}</small></span><b>›</b></a>
+            <a href="{{ route('backoffice.users.index') }}"><span class="action-icon action-green">♙</span><span><strong>{{ __('dashboard.users') }}</strong><small>{{ __('dashboard.follow_team') }}</small></span><b>›</b></a>
+            <a href="{{ route('backoffice.orders.cooperative.index') }}"><span class="action-icon action-orange">▣</span><span><strong>{{ __('dashboard.cooperative_orders') }}</strong><small>{{ __('dashboard.follow_orders') }}</small></span><b>›</b></a>
+            <a href="{{ route('backoffice.inventory.index') }}"><span class="action-icon action-cyan">▤</span><span><strong>{{ __('navigation.inventory') }}</strong><small>{{ __('dashboard.authorized_stock') }}</small></span><b>›</b></a>
+            <a href="{{ route('inventory.security-reports.index') }}"><span class="action-icon action-orange">⌁</span><span><strong>{{ __('dashboard.stock_security') }}</strong><small>{{ __('dashboard.stock_incidents') }}</small></span><b>›</b></a>
+            <a href="{{ route('notifications.index') }}"><span class="action-icon action-blue">♧</span><span><strong>{{ __('dashboard.notifications') }}</strong><small>{{ __('dashboard.workspace_alerts') }}</small></span><b>›</b></a>
             @can('finance.invoices.view')
-                <a href="{{ route('backoffice.finance.invoices.index') }}"><span class="action-icon action-purple">▧</span><span><strong>Factures</strong><small>Consulter les documents financiers autorisés</small></span><b>›</b></a>
+                <a href="{{ route('backoffice.finance.invoices.index') }}"><span class="action-icon action-purple">▧</span><span><strong>{{ __('dashboard.invoices') }}</strong><small>{{ __('dashboard.financial_documents') }}</small></span><b>›</b></a>
             @endcan
         </div>
     </section>
 
     <section class="card executive-cooperatives" aria-labelledby="assigned-cooperatives-title">
         <div class="executive-section-heading">
-            <h2 id="assigned-cooperatives-title">Mes coopératives affectées</h2>
-            <a href="{{ route('backoffice.cooperatives.index') }}">Tout afficher <span aria-hidden="true">›</span></a>
+            <h2 id="assigned-cooperatives-title">{{ __('dashboard.assigned_coops_section') }}</h2>
+            <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('dashboard.show_all') }} <span aria-hidden="true">›</span></a>
         </div>
         @if($cooperatives->isEmpty())
-            <p class="empty">Aucune coopérative ne vous est actuellement affectée.</p>
+            <p class="empty">{{ __('dashboard.no_assigned_coops') }}</p>
         @else
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Coopérative</th><th>Statut</th><th>Accès</th></tr></thead>
+                    <thead><tr><th>{{ __('dashboard.cooperative') }}</th><th>{{ __('dashboard.cooperative_status') }}</th><th>{{ __('dashboard.access') }}</th></tr></thead>
                     <tbody>
                         @foreach($cooperatives as $cooperative)
                             <tr>
@@ -79,15 +79,15 @@
                                 <td><span class="badge">{{ $cooperative->status->value }}</span></td>
                                 <td>
                                     <div class="cooperative-row-actions">
-                                        <a class="cooperative-open-link" href="{{ route('backoffice.cooperatives.show', $cooperative) }}">Fiche</a>
+                                        <a class="cooperative-open-link" href="{{ route('backoffice.cooperatives.show', $cooperative) }}">{{ __('dashboard.cooperative_profile') }}</a>
                                         @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)
-                                            <a href="{{ route('backoffice.catalogs.index', ['cooperative' => $cooperative->getKey()]) }}">Catalogues</a>
+                                            <a href="{{ route('backoffice.catalogs.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('dashboard.catalogues_link') }}</a>
                                         @endcan
                                         @can('viewAny', \App\Domains\Categories\Models\Category::class)
-                                            <a href="{{ route('backoffice.categories.index', ['cooperative' => $cooperative->getKey()]) }}">Catégories</a>
+                                            <a href="{{ route('backoffice.categories.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('dashboard.categories_link') }}</a>
                                         @endcan
                                         @can('viewAny', \App\Domains\Products\Models\Product::class)
-                                            <a href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">Produits</a>
+                                            <a href="{{ route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('dashboard.products_link') }}</a>
                                         @endcan
                                     </div>
                                 </td>
