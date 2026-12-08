@@ -198,7 +198,9 @@ final class ProductControllerTest extends TestCase
         ]))
             ->assertOk()
             ->assertSee('Non initialisé')
-            ->assertSee('Supprimer le produit');
+            ->assertSee('Supprimer le produit')
+            ->assertSee('0 / 10 image(s) active(s).')
+            ->assertSee('JPG, PNG ou WebP');
     }
 
     public function test_product_can_be_created_with_a_category(): void
