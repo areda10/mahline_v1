@@ -573,3 +573,13 @@ Le suivi global Root des missions de livraison affichait onze colonnes dans un t
 Commits : d7084851217e49c5169a2ab15b163c958527c32b (Root), 90b695b67f53bf8da7c214557dba515d6567529a (transporteur).
 
 Tests de rendu responsive dédiés et recette navigateur : restant à faire. La conversion CSS ne remplace pas une vérification réelle des détails déroulants, du formulaire de confirmation COD et de la navigation au clavier.
+
+### 4.40 Root — formulaire de confirmation de livraison : erreurs de validation visibles
+
+Le formulaire Root de confirmation de livraison COD exige un montant encaissé et un motif, mais ne rendait pas les erreurs Laravel à proximité des champs et ne conservait pas les anciennes valeurs après validation. Correction : affichage des erreurs avec role=alert et aria-describedby propre à chaque mission, conservation de old() pour le montant et le motif. Le tableau responsive conserve les libellés par cellule.
+
+Le test DeliveryRootCodEventTest couvre maintenant le rendu du tableau et vérifie qu'un motif vide déclenche l'erreur de validation avant l'exécution du service de livraison.
+
+Commits : 38aec773ec30b048f2e64818c6a0dd3b728558eb (vue), 4fc6d7de880585446f290420d2865e2de19858f4 (test).
+
+Test à exécuter : php artisan test tests/Feature/Domains/Delivery/DeliveryRootCodEventTest.php.
