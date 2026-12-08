@@ -261,7 +261,6 @@ return [
     'prod_price_label_short' => 'Price:',
     'prod_reference_value_label' => 'Reference value:',
     'prod_state_label' => 'Status:',
-    'prod_delete_product_button' => 'Delete product',
     'global_cat_title_mahline' => 'MAHLINE global categories',
     'global_cat_delete_confirm' => 'Delete this category and its global branch? Local categories will be preserved.',
     'cat_no_parent' => 'None (root)',
