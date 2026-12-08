@@ -62,7 +62,7 @@ final class RootOperationsController
 
         return redirect()
             ->route('root.backoffice.delivery-missions.index')
-            ->with('success', 'Livraison confirmée par Root et encaissement COD transmis à Finance.');
+            ->with('success', __('root.cod_delivery_confirmed'));
     }
 
     public function codReceipts(Request $request): View
