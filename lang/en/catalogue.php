@@ -297,4 +297,9 @@ return [
     'region_dakhla_oued_ed_dahab' => 'Dakhla-Oued Ed-Dahab',
     'catalog_edit_title' => 'Edit catalogue',
     'catalog_save_label' => 'Save',
+    'coop_created' => 'The cooperative has been created.',
+    'coop_updated' => 'The cooperative has been updated.',
+    'coop_deleted' => 'The cooperative has been deleted.',
+    'coop_restored' => 'The cooperative and its address have been restored.',
+    'coop_status_updated' => 'The cooperative status has been updated.',
 ];
