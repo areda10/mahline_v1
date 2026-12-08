@@ -142,7 +142,7 @@
     <label for="category_ids">{{ __('catalogue.prod_categories') }} *</label>
     <select id="category_ids" name="category_ids[]" multiple>
         @foreach($categories as $category)
-            <option value="{{ $category->getKey() }}" @selected(in_array((string) $category->getKey(), $selectedCategories, true))>{{ $category->isGlobal() ? __('catalogue.cat_global').' — ' : __('catalogue.cat_local').' — ' }}{{ $category->name }}</option>
+            <option value="{{ $category->getKey() }}" @selected(in_array((string) $category->getKey(), $selectedCategories, true))>{{ $category->isGlobal() ? __('catalogue.cat_global').' — ' : __('catalogue.cat_local').' — ' }}{{ $category->localized_name }}</option>
         @endforeach
     </select>
     <small class="muted">{{ __('catalogue.prod_select_multiple') }}</small>
