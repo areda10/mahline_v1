@@ -8,7 +8,7 @@
 <div class="page-header">
     <div>
         <h1>{{ __('operations.products') }}</h1>
-        <p class="muted">{{ __('operations.products_of') }} {{ $cooperative->name }}.</p>
+        <p class="muted">{{ __('operations.products_of') }} {{ $cooperative->localized_name }}.</p>
     </div>
 
     @can('create', [\App\Domains\Products\Models\Product::class, (string) $cooperative->getKey()])
@@ -43,7 +43,7 @@
                             <td>
                                 @if($product->primaryImage)
                                     <img src="{{ route('media.variant', ['media' => $product->primaryImage, 'variant' => 'medium']) }}"
-                                         alt="{{ __('operations.image_of') }} {{ $product->name }}"
+                                         alt="{{ __('operations.image_of') }} {{ $product->localized_name }}"
                                          loading="lazy"
                                          style="width:64px;height:64px;object-fit:cover;border-radius:8px">
                                 @else
@@ -51,14 +51,14 @@
                                 @endif
                             </td>
                             <td>
-                                <strong>{{ $product->name }}</strong>
+                                <strong>{{ $product->localized_name }}</strong>
                                 @if($product->unit && $product->reference_value !== null)
                                     <div class="muted">{{ __('operations.reference') }} : {{ mahline_quantity($product->reference_value, $product->unit->code) }} {{ $product->unit->code }}</div>
                                 @elseif(($product->product_type ?? 'simple') === 'variant')
                                     <div class="muted">{{ __('operations.product_with_variants') }}</div>
                                 @endif
                                 @if($product->description)
-                                    <div class="muted">{{ $product->description }}</div>
+                                    <div class="muted">{{ $product->localized_description }}</div>
                                 @endif
                             </td>
                             <td>
@@ -75,27 +75,27 @@
                                     —
                                 @endif
                             </td>
-                            <td>{{ $product->categories->pluck('name')->join(', ') ?: '—' }}</td>
+                            <td>{{ $product->categories->map(fn ($category) => $category->localized_name)->join(', ') ?: '—' }}</td>
                             <td>{{ $product->catalogs->pluck('name')->join(', ') ?: '—' }}</td>
                             <td>
                                 <span class="badge {{ $product->is_active ? '' : 'badge-inactive' }}">
                                     {{ $product->is_active ? __('operations.active') : __('operations.inactive') }}
                                 </span>
                             </td>
-                            <td>{{ $stockQuantities[(string) $product->getKey()] ?? '0' }} pièce(s)</td>
+                            <td>{{ $stockQuantities[(string) $product->getKey()] ?? '0' }} {{ __('operations.pieces') }}</td>
                             <td>
                                 <div class="actions">
                                     @can('view', $product)
                                         <a class="button button-secondary button-small"
                                            href="{{ route('backoffice.products.show', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">
-                                            Voir
+                                            {{ __('operations.view') }}
                                         </a>
                                     @endcan
 
                                     @can('update', $product)
                                         <a class="button button-secondary button-small"
                                            href="{{ route('backoffice.products.edit', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">
-                                            Modifier
+                                            {{ __('operations.edit') }}
                                         </a>
                                     @endcan
 
