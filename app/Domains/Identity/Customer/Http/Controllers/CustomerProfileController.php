@@ -189,7 +189,7 @@ final class CustomerProfileController
             ], 201);
         }
 
-        return redirect()->route('customer.profile.edit')->with('success', 'Adresse ajoutée à votre carnet.');
+        return redirect()->route('customer.profile.edit')->with('success', __('customer.address_added'));
     }
 
     public function updateAddress(Request $request, Address $address): RedirectResponse
