@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('layouts.partials.branding')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Espace livraison') — MAHLINE</title>
+    <title>@yield('title', __('delivery.carrier_workspace')) — MAHLINE</title>
     <style>
         :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#20332d;background:#f4f7f5;font-synthesis:none}
         *{box-sizing:border-box}
@@ -85,7 +85,7 @@
 <div class="carrier-shell">
     <header class="carrier-topbar">
         <div class="carrier-topbar-inner">
-            <a class="carrier-brand mahline-brand-link" href="{{ route('delivery.missions.index') }}" aria-label="MAHLINE — livraison"><x-branding.logo height="42" /><span class="carrier-brand-context">LIVRAISON</span></a>
+            <a class="carrier-brand mahline-brand-link" href="{{ route('delivery.missions.index') }}" aria-label="{{ __('delivery.carrier_workspace_aria') }}"><x-branding.logo height="42" /><span class="carrier-brand-context">{{ __('delivery.carrier_brand_context') }}</span></a>
             <nav class="carrier-nav" aria-label="{{ __('navigation.carrier_space') }}">
                 @include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'preferenceAction' => route('preferences.locale.update'), 'dark' => true])@include('notifications._bell')
                 <a href="{{ route('delivery.missions.index') }}" @if(request()->routeIs('delivery.missions.index')) aria-current="page" @endif>{{ __('navigation.missions') }}</a>
