@@ -510,7 +510,7 @@ Deux textes résiduels ont été corrigés dans le détail facture : « Client �
 
 Un test Feature vérifie le libellé client anglais sur la page détail. Les dictionnaires Finance contiennent 77 clés chacun, sans doublon et avec parité FR/EN/AR (contrôle statique).
 
-Commits : `87fff09731108b7a5504e15d5c6124dc1ded7eac` (détail facture), `a68ad1dc4c8bf3f1dbf30deecf11bc04ca4ef892` (fallback PDF), `b5ca91ae8a5335a5572aa0faabcde8049d449178` (test).
+Commits : `87fff09731108b7a5504e15d5c6124dc1ded7eac` (détail facture), `a68ad1dc4c8bf3f1dbf30deecf11bc04ca4ef892` (fallback PDF), `b5ca91ae8a5335a5572aa0faabcde8049d449178`, `28277d45c3dbf53638c238d59b92722be6c25f71` (test, locale explicite).
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Finance/FinanceDocumentAccessTest.php`. Le PDF multi-langues est déjà couvert dans `FinanceIssuanceTest` et doit être rejoué avec ce lot.
 
@@ -522,7 +522,7 @@ Défauts UI corrigés : avertissement Root sur l'impact global du compteur IP pa
 
 Tests ajoutés : avertissement de déverrouillage en anglais et durée de validité API en anglais. Contrôle statique des dictionnaires : 179 clés par langue, sans doublon et avec parité FR/EN/AR. Aucun test n'a été exécuté ici.
 
-Commits : `53ce7be18be12ca17346abdac70aa4a92e70e862`, `a17f23209fa2d8bcc9e6f0e4962ee1fafb6679e7`, `72643ef18e6b5e7cdcba0a2b374ae4fd2f4837fa` (clés), `c0519a09c82b967f01fb2ac3354bbd6c1c7f36bc`, `6188dbd491cd641bc3b845f200befaebbf849c7b`, `0b8cb09953fafb42f19246e7444c75d55f714226`, `94805af493a36b26b5306b6cd2e7ee8db9c81a18` (vues), `defb3d0f7f3780e5cc21dab684d8742f353e6394`, `fd80757147d6c9aaed01fd5dd5c664da40e9bcbd` (tests).
+Commits : `53ce7be18be12ca17346abdac70aa4a92e70e862`, `a17f23209fa2d8bcc9e6f0e4962ee1fafb6679e7`, `72643ef18e6b5e7cdcba0a2b374ae4fd2f4837fa` (clés), `c0519a09c82b967f01fb2ac3354bbd6c1c7f36bc`, `6188dbd491cd641bc3b845f200befaebbf849c7b`, `0b8cb09953fafb42f19246e7444c75d55f714226`, `94805af493a36b26b5306b6cd2e7ee8db9c81a18` (vues), `defb3d0f7f3780e5cc21dab684d8742f353e6394`, `fd80757147d6c9aaed01fd5dd5c664da40e9bcbd`, `3c1ec78c599ea2991692dd0b2caf512679107071`, `ac6e447fa71a6293af94a4976fe6145b7d6bd5b5` (tests, locale explicite).
 
 Tests à exécuter : `php artisan test tests/Feature/Domains/Identity/Authentication/Http/Controllers/AuthenticationLockoutControllerTest.php` et `php artisan test tests/Feature/Domains/Identity/Authentication/Http/Controllers/ApiTokenManagementControllerTest.php`.
 
