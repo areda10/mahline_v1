@@ -180,3 +180,8 @@ Cette mise à jour est une revue statique du code de `feature/Marketplace`. Elle
 ### Correctif H+12/H+24 — 8 décembre 2026
 
 L'escalade ne consomme plus son marqueur si aucun destinataire éligible n'est disponible. Le passage planifié retente l'envoi jusqu'à ce qu'un super_admin affecté ou un super_admin_root actif, vérifié et déverrouillé puisse recevoir la notification. Correctif et test de non-régression publiés sur `feature/Marketplace` ; exécution PHPUnit locale encore requise. Détail : `ORDERS_V1_IMPLEMENTATION_AUDIT.md`, section 18.
+
+
+### Quantités de commande
+
+Les entrées de quantité sont strictement des entiers positifs sans décimales. `1` est valide ; `1.0`, `1.000`, les fractions et les floats sont refusés, y compris pour la prévisualisation du stock. Sales convertit les quantités validées issues du stockage DECIMAL en chaîne entière avant l'appel Orders. Les colonnes SQL DECIMAL(15,3) sont conservées pour compatibilité et ne définissent pas le format d'entrée.
