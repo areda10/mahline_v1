@@ -37,6 +37,18 @@ final class AuthenticationLockoutControllerTest extends TestCase
             ->assertSee('compteur partagé');
     }
 
+    public function test_lockout_management_warning_is_localized(): void
+    {
+        $root = $this->actor('super_admin_root');
+        app()->setLocale('en');
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.security.authentication-lockouts.index'))
+            ->assertOk()
+            ->assertSee('Warning: clearing the shared IP counter')
+            ->assertDontSee('Attention : effacer le compteur IP partagé');
+    }
+
     public function test_root_can_unlock_account_ip_and_ip_email_counters_and_audit_the_action(): void
     {
         $root = $this->actor('super_admin_root');
