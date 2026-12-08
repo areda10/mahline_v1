@@ -1,6 +1,6 @@
 @extends(auth()->user()->hasRole('super_admin_root') ? 'layouts.root' : (auth()->user()->hasRole('user') ? 'layouts.user' : 'layouts.admin'))
 
-@section('title', 'Détail de la sous-commande')
+@section('title', __('operations.suborder'))
 
 @section('content')
 <style>
@@ -38,10 +38,10 @@
 
 <div class="page-header">
     <div>
-        <h1>Sous-commande {{ $suborder->reference }}</h1>
-        <p class="muted">Commande {{ $suborder->order?->reference }} — {{ $suborder->cooperative?->name }}</p>
+        <h1>{{ __('operations.suborder') }} {{ $suborder->reference }}</h1>
+        <p class="muted">{{ __('operations.order') }} {{ $suborder->order?->reference }} — {{ $suborder->cooperative?->name }}</p>
     </div>
-    <a class="button button-secondary" href="{{ route($routeBase.'.index') }}">Retour à la boîte de réception</a>
+    <a class="button button-secondary" href="{{ route($routeBase.'.index') }}">{{ __('operations.order_inbox') }}</a>
 </div>
 
 @if($errors->any())
@@ -51,57 +51,57 @@
 @endif
 
 <div class="card">
-    <h2>Résumé de la sous-commande</h2>
+    <h2>{{ __('operations.order_summary') }}</h2>
     <dl>
-        <dt>Statut</dt><dd>{{ ucfirst(str_replace('_', ' ', $suborder->status->value)) }}</dd>
-        <dt>Client</dt><dd>{{ $suborder->order?->customer?->display_name ?: trim(($suborder->order?->customer?->first_name ?? '').' '.($suborder->order?->customer?->last_name ?? '')) ?: 'Client' }} — {{ $suborder->order?->customer?->email ?? '—' }}</dd>
-        <dt>Créée le</dt><dd>{{ $suborder->created_at?->format('d/m/Y H:i') }}</dd>
-        <dt>Réponse attendue avant</dt><dd>{{ $suborder->response_deadline_at?->format('d/m/Y H:i') ?? 'Non définie' }}</dd>
-        <dt>Réponse enregistrée le</dt><dd>{{ $suborder->responded_at?->format('d/m/Y H:i') ?? 'En attente' }}</dd>
-        <dt>Sous-total produits</dt><dd>{{ mahline_money($suborder->items_subtotal) }}</dd>
-        <dt>Frais de livraison enregistrés</dt><dd>{{ mahline_money($suborder->delivery_fee) }}</dd>
-        <dt>Total enregistré</dt><dd>{{ mahline_money($suborder->grand_total) }}</dd>
+        <dt>{{ __('operations.status') }}</dt><dd>{{ __('customer.statuses.'.$suborder->status->value) }}</dd>
+        <dt>{{ __('operations.order_client') }}</dt><dd>{{ $suborder->order?->customer?->display_name ?: trim(($suborder->order?->customer?->first_name ?? '').' '.($suborder->order?->customer?->last_name ?? '')) ?: __('operations.order_client') }} — {{ $suborder->order?->customer?->email ?? '—' }}</dd>
+        <dt>{{ __('operations.created_at') }}</dt><dd>{{ $suborder->created_at?->format('d/m/Y H:i') }}</dd>
+        <dt>{{ __('operations.response_deadline') }}</dt><dd>{{ $suborder->response_deadline_at?->format('d/m/Y H:i') ?? __('operations.undefined') }}</dd>
+        <dt>{{ __('operations.order_response_recorded') }}</dt><dd>{{ $suborder->responded_at?->format('d/m/Y H:i') ?? __('operations.order_waiting') }}</dd>
+        <dt>{{ __('finance.items_amount') }}</dt><dd>{{ mahline_money($suborder->items_subtotal) }}</dd>
+        <dt>{{ __('operations.order_delivery_fee') }}</dt><dd>{{ mahline_money($suborder->delivery_fee) }}</dd>
+        <dt>{{ __('operations.order_total_recorded') }}</dt><dd>{{ mahline_money($suborder->grand_total) }}</dd>
         @if($suborder->refusal_reason)
-            <dt>Motif du refus</dt><dd>{{ $suborder->refusal_reason }}</dd>
+            <dt>{{ __('operations.reason') }}</dt><dd>{{ $suborder->refusal_reason }}</dd>
         @endif
         @if($suborder->substituted_by_admin_id)
-            <dt>Intervention administrative</dt><dd>{{ $suborder->substitutedByAdmin?->display_name ?? 'Administrateur' }} — {{ $suborder->substitution_reason }}</dd>
+            <dt>{{ __('operations.order_admin_intervention') }}</dt><dd>{{ $suborder->substitutedByAdmin?->display_name ?? __('operations.order_admin_actor') }} — {{ $suborder->substitution_reason }}</dd>
         @endif
     </dl>
 </div>
 
 @if($isRoot)
 <div class="card">
-    <h2>Suivi opérationnel Delivery</h2>
+    <h2>{{ __('operations.delivery_tracking') }}</h2>
     @if($deliveryMission)
         <dl>
-            <dt>Mission</dt><dd>{{ $deliveryMission->getKey() }}</dd>
-            <dt>Transporteur</dt><dd>{{ $deliveryMission->carrier?->name ?? 'Transporteur non affecté' }}</dd>
-            <dt>Statut de la mission</dt><dd>{{ ucfirst(str_replace('_', ' ', $deliveryMission->status)) }}</dd>
-            <dt>COD attendu</dt><dd>{{ mahline_money($deliveryMission->cod_expected_amount) }}</dd>
-            <dt>COD encaissé</dt><dd>{{ $deliveryMission->cod_collected_amount !== null ? mahline_money($deliveryMission->cod_collected_amount) : 'Pas encore encaissé' }}</dd>
-            <dt>Prise en charge</dt><dd>{{ $deliveryMission->picked_at?->format('d/m/Y H:i') ?? 'Non enregistrée' }}</dd>
-            <dt>Livraison</dt><dd>{{ $deliveryMission->delivered_at?->format('d/m/Y H:i') ?? 'Non enregistrée' }}</dd>
+            <dt>{{ __('operations.mission') }}</dt><dd>{{ $deliveryMission->getKey() }}</dd>
+            <dt>Transporteur</dt><dd>{{ $deliveryMission->carrier?->name ?? __('operations.order_carrier_unassigned') }}</dd>
+            <dt>{{ __('operations.status') }}</dt><dd>{{ __('delivery.state.'.$deliveryMission->status) }}</dd>
+            <dt>{{ __('operations.cod_expected') }}</dt><dd>{{ mahline_money($deliveryMission->cod_expected_amount) }}</dd>
+            <dt>{{ __('operations.cod_collected') }}</dt><dd>{{ $deliveryMission->cod_collected_amount !== null ? mahline_money($deliveryMission->cod_collected_amount) : __('operations.order_cod_not_collected') }}</dd>
+            <dt>{{ __('operations.picked_at') }}</dt><dd>{{ $deliveryMission->picked_at?->format('d/m/Y H:i') ?? __('operations.undefined') }}</dd>
+            <dt>{{ __('operations.delivered_at') }}</dt><dd>{{ $deliveryMission->delivered_at?->format('d/m/Y H:i') ?? __('operations.undefined') }}</dd>
         </dl>
         @if($deliveryMission->events->isNotEmpty())
-            <h3>Événements transporteur</h3>
+            <h3>{{ __('operations.events') }}</h3>
             @foreach($deliveryMission->events as $deliveryEvent)
                 <div class="muted" class="delivery-event">
-                    {{ ucfirst(str_replace('_', ' ', $deliveryEvent->event_type)) }}
+                    {{ __('delivery.'.$deliveryEvent->event_type) }}
                     — {{ $deliveryEvent->occurred_at?->format('d/m/Y H:i') }}
                     @if($deliveryEvent->metadata['root_reason'] ?? false)
-                        <div>Motif Root : {{ $deliveryEvent->metadata['root_reason'] }}</div>
+                        <div>{{ __('operations.root_reason') }} : {{ $deliveryEvent->metadata['root_reason'] }}</div>
                     @endif
                 </div>
             @endforeach
         @endif
     @else
-        <p class="muted">Aucune mission Delivery n’est encore liée à cette sous-commande.</p>
+        <p class="muted">{{ __('operations.order_no_mission') }}</p>
         @if(in_array($suborder->status, [
             \App\Domains\Orders\Enums\CooperativeOrderStatus::READY_FOR_SHIPMENT,
             \App\Domains\Orders\Enums\CooperativeOrderStatus::SHIPPED,
         ], true))
-            <p class="muted">Attention : le statut Orders indique une expédition, mais la mission Delivery est absente. Ne confirmez pas une livraison sans mission.</p>
+            <p class="muted">{{ __('operations.order_delivery_warning') }}</p>
         @endif
     @endif
 </div>
@@ -109,45 +109,45 @@
 
 @if($isAwaiting && $adminDecisionAvailable)
 <div class="card" class="status-panel admin">
-    <h2>Intervention administrative</h2>
+    <h2>{{ __('operations.order_admin_intervention') }}</h2>
     @if(auth()->user()->hasRole('super_admin_root'))
-        <p class="muted">Décidez au nom de la coopérative pour cette sous-commande. Cette décision est historisée et déclenche la réservation du stock ou les opérations de refus nécessaires.</p>
+        <p class="muted">{{ __('operations.order_admin_decision_note') }}</p>
     @else
-        <p class="muted">Le délai de réponse de la coopérative est dépassé. En tant que super administrateur affecté, vous pouvez intervenir sur cette sous-commande. Un motif est obligatoire.</p>
+        <p class="muted">{{ __('operations.order_admin_deadline_note') }}</p>
     @endif
     <div class="form-grid">
         <form method="POST" action="{{ route($routeBase.'.administrative-decision', $suborder) }}">
             @csrf
             <input type="hidden" name="accept" value="1">
-            <label>Motif de la confirmation administrative
+            <label>{{ __('operations.order_confirm_admin_reason') }}
                 <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
             </label>
-            <button class="button" type="submit">Confirmer administrativement</button>
+            <button class="button" type="submit">{{ __('operations.order_confirm_admin') }}</button>
         </form>
         <form method="POST" action="{{ route($routeBase.'.administrative-decision', $suborder) }}">
             @csrf
             <input type="hidden" name="accept" value="0">
-            <label>Motif du refus administratif
+            <label>{{ __('operations.order_refuse_admin_reason') }}
                 <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
             </label>
-            <button class="button button-danger" type="submit">Refuser administrativement</button>
+            <button class="button button-danger" type="submit">{{ __('operations.order_refuse_admin') }}</button>
         </form>
     </div>
 </div>
 @endif
 @if($isRoot)
 <div class="card" class="status-panel root">
-    <h2>Intervention Root — sous-commande</h2>
-    <p class="muted">Pilotage opérationnel de cette sous-commande uniquement. Les actions passent par les services métier Orders, Delivery et Inventory ; les statuts ne peuvent pas être forcés arbitrairement.</p>
+    <h2>{{ __('operations.order_root_title') }}</h2>
+    <p class="muted">{{ __('operations.order_root_note') }}</p>
     @if($suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::AWAITING_COOPERATIVE)
         <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
             @csrf
             @method('PATCH')
             <input type="hidden" name="status" value="{{ \App\Domains\Orders\Enums\CooperativeOrderStatus::CONFIRMED->value }}">
-            <label>Motif de validation de la sous-commande
+            <label>{{ __('operations.order_validation_reason') }}
                 <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
             </label>
-            <button class="button" type="submit">Valider la sous-commande et réserver le stock</button>
+            <button class="button" type="submit">{{ __('operations.order_reserve_stock') }}</button>
         </form>
     @endif
     @if($suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::CONFIRMED)
@@ -155,34 +155,34 @@
             @csrf
             @method('PATCH')
             <input type="hidden" name="status" value="{{ \App\Domains\Orders\Enums\CooperativeOrderStatus::PREPARING->value }}">
-            <label>Motif de démarrage de préparation
+            <label>{{ __('operations.order_prep_start_reason') }}
                 <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
             </label>
-            <button class="button" type="submit">Commencer la préparation</button>
+            <button class="button" type="submit">{{ __('operations.order_start_prep') }}</button>
         </form>
     @elseif($suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::PREPARING)
         <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
             @csrf
             @method('PATCH')
             <input type="hidden" name="status" value="{{ \App\Domains\Orders\Enums\CooperativeOrderStatus::READY_FOR_SHIPMENT->value }}">
-            <label>Motif de validation de préparation
+            <label>{{ __('operations.order_prep_validation_reason') }}
                 <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
             </label>
-            <button class="button" type="submit">Marquer comme prête à l’envoi</button>
+            <button class="button" type="submit">{{ __('operations.order_ready_ship') }}</button>
         </form>
     @elseif(in_array($suborder->status, [\App\Domains\Orders\Enums\CooperativeOrderStatus::READY_FOR_SHIPMENT, \App\Domains\Orders\Enums\CooperativeOrderStatus::SHIPPED], true) && $deliveryMission !== null)
-        <p class="muted">La mission est prête ou prise en charge. Confirmez la livraison uniquement après vérification auprès du transporteur et saisissez le montant COD réellement encaissé.</p>
+        <p class="muted">{{ __('operations.order_delivery_check_note') }}</p>
         <form method="POST" action="{{ route('root.backoffice.orders.cooperative.suborder-status', $suborder) }}" class="form-grid">
             @csrf
             @method('PATCH')
             <input type="hidden" name="status" value="{{ \App\Domains\Orders\Enums\CooperativeOrderStatus::DELIVERED->value }}">
-            <label>Montant COD réellement encaissé (MAD)
+            <label>{{ __('operations.order_cod_actual') }}
                 <input type="number" name="collected_amount" min="0" step="0.01" required value="{{ old('collected_amount') }}" placeholder="Ex. 250.00">
             </label>
-            <label>Confirmation du transporteur et motif obligatoire
+            <label>{{ __('operations.order_carrier_confirmation') }}
                 <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
             </label>
-            <button class="button" type="submit">Confirmer la livraison et l’encaissement</button>
+            <button class="button" type="submit">{{ __('operations.order_confirm_delivery_cod') }}</button>
         </form>
     @endif
     @if(in_array($suborder->status, [
@@ -195,31 +195,31 @@
             @csrf
             @method('PATCH')
             <input type="hidden" name="status" value="{{ \App\Domains\Orders\Enums\CooperativeOrderStatus::CANCELLED->value }}">
-            <label>Motif obligatoire de l’annulation
+            <label>{{ __('operations.order_cancel_reason') }}
                 <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
             </label>
-            <button class="button button-danger" type="submit">Annuler cette sous-commande</button>
+            <button class="button button-danger" type="submit">{{ __('operations.order_cancel_suborder') }}</button>
         </form>
     @endif
 </div>
 @endif
 
 <div class="card">
-    <h2>Articles</h2>
+    <h2>{{ __('operations.products') }}</h2>
     <div class="table-wrap">
         <table>
-            <thead><tr><th>Article</th><th>Quantité</th><th>Prix unitaire</th><th>Total ligne</th></tr></thead>
+            <thead><tr><th>{{ __('finance.item') }}</th><th>{{ __('finance.quantity') }}</th><th>{{ __('finance.unit_price') }}</th><th>{{ __('operations.order_line_total') }}</th></tr></thead>
             <tbody>
                 @foreach($suborder->items as $item)
                     @php($snapshot = $item->product_snapshot ?? [])
                     <tr>
                         <td>
-                            {{ $snapshot['product_name'] ?? 'Article' }}
+                            {{ $snapshot['product_name'] ?? __('operations.order_article_default') }}
                             @if(!empty($snapshot['variant_label']))
                                 <div class="muted">{{ $snapshot['variant_label'] }}</div>
                             @endif
                             @if(!empty($snapshot['reference_value']))
-                                <div class="muted">Référence : {{ mahline_quantity($snapshot['reference_value'], $item->unit) }} {{ $item->unit }}</div>
+                                <div class="muted">{{ __('catalogue.prod_reference') }} : {{ mahline_quantity($snapshot['reference_value'], $item->unit) }} {{ $item->unit }}</div>
                             @endif
                         </td>
                         <td>{{ mahline_quantity($item->quantity, $item->unit) }} {{ $snapshot['unit_label'] ?? $item->unit }}</td>
@@ -233,7 +233,7 @@
 </div>
 
 <div class="card">
-    <h2>Adresse de livraison enregistrée</h2>
+    <h2>{{ __('operations.order_saved_address') }}</h2>
     <div class="address-panel">
         {{ $address['address'] ?? '' }}
         {{ $address['address_line_2'] ?? '' }}<br>
@@ -245,9 +245,9 @@
 @if($isAwaiting)
     @if($isCooperativeAdmin)
     <div class="card">
-        <h2>Réponse de la coopérative</h2>
+        <h2>{{ __('operations.order_coop_response') }}</h2>
         @if($deadlineOpen)
-            <p>La réponse doit être enregistrée avant le {{ $suborder->response_deadline_at->format('d/m/Y à H:i') }}.</p>
+            <p>{{ __('operations.order_response_due', ['date' => {{ $suborder->response_deadline_at->format('d/m/Y à H:i') }}.</p>
             <div class="form-grid">
                 <form method="POST" action="{{ route($routeBase.'.confirm', $suborder) }}">
                     @csrf
@@ -255,36 +255,36 @@
                 </form>
                 <form method="POST" action="{{ route($routeBase.'.refuse', $suborder) }}">
                     @csrf
-                    <label>Motif obligatoire du refus
+                    <label>{{ __('operations.order_refusal_required') }}
                         <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
                     </label>
-                    <button class="button button-danger" type="submit">Refuser la sous-commande</button>
+                    <button class="button button-danger" type="submit">{{ __('operations.order_refuse_suborder') }}</button>
                 </form>
             </div>
         @else
-            <p class="muted">Le délai de réponse est dépassé. La confirmation ou le refus par la coopérative n'est plus disponible.</p>
+            <p class="muted">{{ __('operations.order_deadline_passed') }}</p>
         @endif
     </div>
     @endif
 
     @if($isAdmin && $fixedMaximum && $fixedMaximum->isFuture())
         <div class="card">
-            <h2>Prolonger le délai</h2>
+            <h2>{{ __('operations.order_extend_deadline') }}</h2>
             <p class="muted">La nouvelle échéance doit être postérieure à l'échéance actuelle et ne peut pas dépasser {{ $fixedMaximum->format('d/m/Y H:i') }} (fenêtre maximale de 24 heures à compter de la création).</p>
             <form method="POST" action="{{ route($routeBase.'.extend-deadline', $suborder) }}">
                 @csrf
                 <div class="form-grid">
-                    <label>Nouvelle échéance
+                    <label>{{ __('operations.order_new_deadline') }}
                         <input type="datetime-local" name="response_deadline_at" required
                             min="{{ now()->format('Y-m-d\TH:i') }}"
                             max="{{ $fixedMaximum->format('Y-m-d\TH:i') }}"
                             value="{{ old('response_deadline_at') }}">
                     </label>
-                    <label>Motif obligatoire
+                    <label>{{ __('operations.order_required_reason') }}
                         <textarea name="reason" required minlength="3" maxlength="2000">{{ old('reason') }}</textarea>
                     </label>
                 </div>
-                <button class="button" type="submit">Enregistrer la prolongation</button>
+                <button class="button" type="submit">{{ __('operations.order_save_extension') }}</button>
             </form>
         </div>
     @endif
@@ -292,36 +292,36 @@
 
 @if($canFulfill && $suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::CONFIRMED)
     <div class="card">
-        <h2>Préparation de la commande</h2>
-        <p>La commande a été confirmée par le responsable de la coopérative. Vous pouvez commencer sa préparation.</p>
+        <h2>{{ __('operations.order_preparation') }}</h2>
+        <p>{{ __('operations.order_confirmed_note') }}</p>
         <form method="POST" action="{{ route($routeBase.'.start-preparation', $suborder) }}">
             @csrf
-            <button class="button" type="submit">Commencer la préparation</button>
+            <button class="button" type="submit">{{ __('operations.order_start_prep') }}</button>
         </form>
     </div>
 @endif
 
 @if($canFulfill && $suborder->status === \App\Domains\Orders\Enums\CooperativeOrderStatus::PREPARING)
     <div class="card">
-        <h2>Préparation en cours</h2>
-        <p>Lorsque tous les articles sont préparés, indiquez que la commande est prête à être envoyée au client.</p>
+        <h2>{{ __('operations.order_preparing') }}</h2>
+        <p>{{ __('operations.order_ready_note') }}</p>
         <form method="POST" action="{{ route($routeBase.'.ready-for-shipment', $suborder) }}">
             @csrf
-            <button class="button" type="submit">Marquer comme prête à l’envoi</button>
+            <button class="button" type="submit">{{ __('operations.order_ready_ship') }}</button>
         </form>
     </div>
 @endif
 
 <div class="card">
-    <h2>Historique des décisions</h2>
+    <h2>{{ __('operations.history') }}</h2>
     @forelse($suborder->statusHistories as $history)
         <div class="history-entry">
-            <strong>{{ $history->from_status ?? 'Création' }} → {{ $history->to_status }}</strong>
-            <div class="muted">{{ $history->occurred_at?->format('d/m/Y H:i') }} — {{ $history->actor_role ?? 'système' }}</div>
+            <strong>{{ $history->from_status ? __('customer.statuses.'.$history->from_status) : __('operations.order_creation') }} → {{ __('customer.statuses.'.$history->to_status) }}</strong>
+            <div class="muted">{{ $history->occurred_at?->format('d/m/Y H:i') }} — {{ $history->actor_role ? __('identity.roles.'.$history->actor_role) : __('operations.order_system') }}</div>
             @if($history->reason)<p>{{ $history->reason }}</p>@endif
         </div>
     @empty
-        <p class="muted">Aucun événement historisé.</p>
+        <p class="muted">{{ __('operations.order_no_history') }}</p>
     @endforelse
 </div>
 </div>
