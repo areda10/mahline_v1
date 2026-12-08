@@ -275,4 +275,12 @@ return [
     'unit_ml' => 'مليلتر (ml)',
     'unit_u' => 'وحدة / قطعة (u)',
     'variant_inactive_preserved' => '(غير نشطة — محفوظة)',
-]; 
+    'coop_name_ar' => 'الاسم باللغة العربية',
+    'coop_name_en' => 'الاسم باللغة الإنجليزية',
+    'catalog_name_required' => 'اسم الفهرس *',
+    'catalog_slug_optional' => 'الرابط المختصر (اختياري)',
+    'catalog_description' => 'الوصف',
+    'catalog_active_label' => 'فهرس نشط',
+    'catalog_cancel' => 'إلغاء',
+    'catalog_create_submit' => 'إنشاء الفهرس',
+];
