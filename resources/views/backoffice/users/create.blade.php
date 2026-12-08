@@ -97,7 +97,7 @@
                         value="{{ $role->slug }}"
                         @selected(old('role_slug') === $role->slug)
                     >
-                        {{ $role->name }}
+                        {{ __('identity.roles.'.$role->slug) }}
                     </option>
                 @endforeach
             </select>
