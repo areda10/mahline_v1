@@ -320,9 +320,9 @@ final class UserPolicyTest extends TestCase
     {
         $own = $this->createCooperative();
         $other = $this->createCooperative();
-        $superAdmin = $this->userWithRoleAndPermissions('super_admin', ['users.invite']);
+        $superAdmin = $this->userWithRoleAndPermissions('super_admin', ['users.password_reset']);
         $superAdmin->cooperatives()->attach($own->getKey());
-        $cooperativeAdmin = $this->userWithRoleAndPermissions('cooperative_admin', ['users.invite'], [
+        $cooperativeAdmin = $this->userWithRoleAndPermissions('cooperative_admin', ['users.password_reset'], [
             'cooperative_id' => $own->getKey(),
         ]);
         $ownUser = $this->userWithRoleAndPermissions('user', [], [
