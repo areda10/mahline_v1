@@ -4,7 +4,22 @@
 
 @section('content')
     @push('styles')
-        <style>.cooperative-publications-card th,.cooperative-publications-card td{text-align:start}</style>
+        <style>
+            .cooperative-publications-card th,.cooperative-publications-card td{text-align:start}
+            .cooperative-publications-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
+            .cooperative-publications-filter>label{display:grid;gap:7px;min-width:0}
+            .cooperative-publications-filter select{width:100%;min-width:0}
+            .cooperative-publications-filter .actions{display:flex;flex-wrap:wrap;gap:9px;margin:0}
+            .cooperative-publications-card .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+            .cooperative-publications-card table{min-width:900px}
+            .cooperative-publications-card td form{margin:0}
+            .cooperative-publications-card .button{white-space:normal}
+            @media(max-width:700px){
+                .cooperative-publications-filter{grid-template-columns:minmax(0,1fr);gap:12px}
+                .cooperative-publications-filter .actions>*{flex:1 1 130px}
+                .cooperative-publications-card{padding:14px}
+            }
+        </style>
     @endpush
     <div class="page-header">
         <div>
@@ -15,7 +30,7 @@
     </div>
 
     <section class="card">
-        <form method="GET" action="{{ route('root.backoffice.cooperative-publications.index') }}" class="form-grid">
+        <form method="GET" action="{{ route('root.backoffice.cooperative-publications.index') }}" class="cooperative-publications-filter">
             <label>
                 {{ __('cooperative_publications.visibility') }}
                 <select name="visibility">
