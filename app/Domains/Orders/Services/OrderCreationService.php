@@ -470,8 +470,8 @@ final class OrderCreationService
             Notification::send($customer, new CustomerOrderLifecycleNotification(
                 $order,
                 'order.created',
-                'Votre commande a été créée',
-                'Votre commande a bien été enregistrée et attend la décision des coopératives.',
+                'notifications.order_created_title',
+                'notifications.order_created_message',
             ));
 
             // Notify operational members only after the order transaction commits.
@@ -488,8 +488,8 @@ final class OrderCreationService
                     ->each(fn (User $recipient) => Notification::send($recipient, new CooperativeOrderWorkflowNotification(
                         $cooperativeOrder,
                         'order.awaiting_cooperative',
-                        'Nouvelle commande à valider',
-                        'Une nouvelle commande attend la décision de votre coopérative.',
+                        'notifications.order_awaiting_cooperative_title',
+                        'notifications.order_awaiting_cooperative_message',
                     )));
             }
 
