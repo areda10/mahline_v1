@@ -378,3 +378,14 @@ Vues partiellement localisées :
 Conséquence : le changement de langue Root ne traduit pas uniformément les écrans de gestion ; plusieurs restent en français et les écrans partiels mélangent traductions et textes codés en dur. Cette lacune est distincte de la localisation de la navigation et du dashboard.
 
 Statut : **dette de localisation Root confirmée — P1**. À traiter en lot par domaine avec clés FR/EN/AR, RTL, erreurs de validation, états vides, boutons de confirmation et tests de rendu par locale. La configuration du transporteur a été localisée séparément (section 4.27) ; cela ne signifie pas que les autres écrans Root sont désormais traduits.
+
+### 4.29 Back-office super_admin / cooperative_admin — localisation inégale des écrans de gestion
+
+Un contrôle ciblé de dix vues back-office confirme que la localisation est très inégale entre les domaines :
+- Sans appel de traduction : `backoffice/catalogs/index.blade.php`, `catalogs/show.blade.php`, `categories/index.blade.php`, `cooperatives/show.blade.php`.
+- Localisation partielle : `backoffice/cooperatives/index.blade.php`.
+- Localisation plus avancée sur ce lot : les vues `backoffice/users/index/show/create/edit` et `backoffice/products/index` utilisent plusieurs clés de traduction.
+
+Les pages Catalogue et Catégories sont utilisées par les administrateurs Root/Super Admin/Cooperative Admin selon leurs routes et permissions ; le détail Coopérative est également un écran central d'administration. Le sélecteur de langue du layout ne suffit donc pas à garantir que le contenu de ces pages suit FR/AR/EN.
+
+Statut : **dette de localisation back-office confirmée — P1**. La correction doit se faire par domaine (Catalogs, Categories, Cooperatives), avec traduction des titres, champs, actions, états vides, statuts, erreurs et confirmations. Contrôler également le PDF catalogue et les libellés des exports.
