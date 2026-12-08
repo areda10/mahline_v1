@@ -1,11 +1,11 @@
 @extends('layouts.root')
 
-@section('title', 'Créer une catégorie globale')
+@section('title', __('catalogue.global_cat_create'))
 
 @section('content')
-<div class="page-header"><h1>Créer une catégorie globale</h1></div>
+<div class="page-header"><h1>{{ __('catalogue.global_cat_create') }}</h1></div>
 <div class="card">
-    <p class="muted">Cette catégorie sera disponible pour toutes les coopératives.</p>
+    <p class="muted">{{ __('catalogue.global_cat_create_note') }}</p>
     <form method="POST" action="{{ route('root.backoffice.categories.store') }}">
         @csrf
         @include('super-admin-root.categories._form', ['submitLabel' => 'Créer la catégorie'])
