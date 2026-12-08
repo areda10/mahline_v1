@@ -79,8 +79,8 @@ final class CooperativeOrderEscalationService
                     Notification::send($recipients, new CooperativeOrderWorkflowNotification(
                         $suborder,
                         'order.cooperative_response_overdue',
-                        'Réponse coopérative en retard',
-                        'La coopérative n’a pas répondu à l’échéance convenue (12 heures par défaut, prolongation possible jusqu’à 24 heures). Vous pouvez confirmer ou refuser cette sous-commande avec un motif obligatoire tant qu’aucune décision n’est enregistrée.',
+                        'notifications.order_cooperative_response_overdue_title',
+                        'notifications.order_cooperative_response_overdue_message',
                     ));
 
                     if ($suborder->response_overdue_at === null) {
@@ -125,8 +125,8 @@ final class CooperativeOrderEscalationService
                     Notification::send($recipients, new CooperativeOrderWorkflowNotification(
                         $suborder,
                         'order.cooperative_response_escalated_to_root',
-                        'Intervention root requise',
-                        'Aucune décision n’a été prise dans les 24 heures. Vous pouvez maintenant confirmer ou refuser cette sous-commande avec un motif obligatoire.',
+                        'notifications.order_cooperative_response_escalated_to_root_title',
+                        'notifications.order_cooperative_response_escalated_to_root_message',
                     ));
 
                     $suborder->root_escalated_at = now();
