@@ -64,9 +64,9 @@
                 <div>
                     <strong>{{ $variant->label }}</strong>
                     @if($variant->sku)<p class="muted">SKU : {{ $variant->sku }}</p>@endif
-                    <p>Prix : {{ $variant->effectivePrice() !== null ? mahline_money($variant->effectivePrice()) : __('catalogue.prod_not_defined') }}</p>
-                    <p>Valeur de référence : {{ $variant->reference_value !== null ? mahline_quantity($variant->reference_value, $variant->unit?->code) : __('catalogue.prod_not_defined') }} {{ $variant->unit?->label ?? __('catalogue.prod_unit_unavailable') }}</p>
-                    <p>État :
+                    <p>{{ __('catalogue.prod_price_label_short') }} {{ $variant->effectivePrice() !== null ? mahline_money($variant->effectivePrice()) : __('catalogue.prod_not_defined') }}</p>
+                    <p>{{ __('catalogue.prod_reference_value_label') }} {{ $variant->reference_value !== null ? mahline_quantity($variant->reference_value, $variant->unit?->code) : __('catalogue.prod_not_defined') }} {{ $variant->unit?->label ?? __('catalogue.prod_unit_unavailable') }}</p>
+                    <p>{{ __('catalogue.prod_state_label') }}
                         @if($variant->trashed())
                             <span class="badge badge-inactive">{{ __('catalogue.prod_deleted') }}</span>
                         @else
