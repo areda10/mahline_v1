@@ -6,6 +6,7 @@ namespace App\Domains\Identity\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Lang;
 
 final class InventorySecurityReportNotification extends Notification
 {
@@ -28,14 +29,14 @@ final class InventorySecurityReportNotification extends Notification
         return [
             'domain' => 'inventory',
             'event' => $this->eventKey,
-            'title' => match ($this->eventKey) {
-                'inventory.security_report.created' => 'Nouveau signalement de sécurité',
-                'inventory.security_report.escalated' => 'Signalement de sécurité escaladé',
-                'inventory.security_report.closed' => 'Signalement de sécurité clôturé',
-                'inventory.security_report.reopened' => 'Signalement de sécurité réouvert',
-                default => 'Mise à jour d’un signalement de sécurité',
-            },
-            'message' => 'Un signalement de sécurité concernant votre coopérative a été mis à jour.',
+            'title' => Lang::get(match ($this->eventKey) {
+                'inventory.security_report.created' => 'notifications.inventory_security_report_created_title',
+                'inventory.security_report.escalated' => 'notifications.inventory_security_report_escalated_title',
+                'inventory.security_report.closed' => 'notifications.inventory_security_report_closed_title',
+                'inventory.security_report.reopened' => 'notifications.inventory_security_report_reopened_title',
+                default => 'notifications.inventory_security_report_updated_title',
+            }, [], $this->recipientLocale($notifiable)),
+            'message' => Lang::get('notifications.inventory_security_report_message', [], $this->recipientLocale($notifiable)),
             'url' => route('inventory.security-reports.index'),
             'report_id' => $this->payload['report_id'] ?? null,
             'cooperative_id' => $this->payload['cooperative_id'] ?? null,
@@ -45,4 +46,11 @@ final class InventorySecurityReportNotification extends Notification
             'occurred_at' => now()->toIso8601String(),
         ];
     }
+    private function recipientLocale(object $notifiable): string
+    {
+        $locale = $notifiable->locale ?? config('app.locale', 'fr');
+
+        return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
+    }
+
 }
