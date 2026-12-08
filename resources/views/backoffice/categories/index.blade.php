@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h1>{{ __('catalogue.cat_title') }}</h1>
-        <p class="muted">{{ __('catalogue.cat_scope_note', ['name' => $cooperative->name]) }}</p>
+        <p class="muted">{{ __('catalogue.cat_scope_note', ['name' => $cooperative->localized_name]) }}</p>
     </div>
 
     @can('create', \App\Domains\Categories\Models\Category::class)
@@ -36,9 +36,9 @@
                     @foreach($categories as $category)
                         <tr>
                             <td>
-                                <strong>{{ $category->name }}</strong>
+                                <strong>{{ $category->localized_name }}</strong>
                                 @if($category->description)
-                                    <div class="muted">{{ $category->description }}</div>
+                                    <div class="muted">{{ $category->localized_description }}</div>
                                 @endif
                             </td>
                             <td>
@@ -48,7 +48,7 @@
                                     <span class="badge">{{ __('catalogue.cat_local') }}</span>
                                 @endif
                             </td>
-                            <td>{{ $category->parent?->name ?? '—' }}</td>
+                            <td>{{ $category->parent?->localized_name ?? '—' }}</td>
                             <td>
                                 <span class="badge {{ $category->is_active ? '' : 'badge-inactive' }}">
                                     {{ $category->is_active ? __('catalogue.cat_active') : __('catalogue.cat_inactive') }}
