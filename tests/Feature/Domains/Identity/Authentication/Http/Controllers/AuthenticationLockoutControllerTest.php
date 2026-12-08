@@ -40,6 +40,7 @@ final class AuthenticationLockoutControllerTest extends TestCase
     public function test_lockout_management_warning_is_localized(): void
     {
         $root = $this->actor('super_admin_root');
+        $root->forceFill(['locale' => 'en'])->save();
         app()->setLocale('en');
 
         $this->actingAs($root)
