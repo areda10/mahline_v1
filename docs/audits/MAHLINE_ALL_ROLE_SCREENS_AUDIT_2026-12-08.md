@@ -572,6 +572,10 @@ Correction : le contrôleur transmet la locale validée (FR/EN/AR), le service a
 
 Tests ajoutés : génération PDF pour les trois locales et vérification HTML de la langue, des libellés, du contenu produit et de la restauration de la locale. Exécution locale non vérifiée dans cette session.
 
+### 4.35 bis PDF catalogue Root — alignement de sécurité
+
+La première correction du PDF catalogue avait transmis la locale et ajouté `private, no-store` au contrôleur coopératif, mais le contrôleur Root utilisait encore l'ancienne signature sans locale et n'empêchait pas la mise en cache. Les deux endpoints utilisent maintenant la locale active et renvoient `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`. Un test Feature Root vérifie le téléchargement PDF et ses en-têtes.
+
 ### 4.36 Écrans produits — correction de libellés et de Blade
 
 La vue produit de back-office référence désormais une clé dédiée `prod_variant_column` pour l'en-tête de colonne, distincte du type « Produit avec variantes ». Le formulaire produit Root a été corrigé : une expression Blade imbriquait des directives de traduction comme texte dans une expression ternaire, ce qui empêchait le rendu de la bonne valeur. Les clés catalogue dupliquées `prod_variant` et `prod_delete_confirm` ont été supprimées dans les trois langues.
