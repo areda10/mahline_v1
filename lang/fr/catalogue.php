@@ -295,4 +295,6 @@ return [
     'region_guelmim_oued_noun' => 'Guelmim-Oued Noun',
     'region_laayoune_sakia_el_hamra' => 'Laâyoune-Sakia El Hamra',
     'region_dakhla_oued_ed_dahab' => 'Dakhla-Oued Ed-Dahab',
+    'catalog_edit_title' => 'Modifier le catalogue',
+    'catalog_save_label' => 'Enregistrer',
 ];
