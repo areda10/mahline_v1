@@ -32,6 +32,29 @@ final class DeliveryMissionPdfTest extends TestCase
         $this->seed(RoleSeeder::class);
     }
 
+    public function test_carrier_workspace_header_uses_the_account_locale(): void
+    {
+        $role = Role::query()->where('slug', 'delivery_carrier')->firstOrFail();
+        $carrierUser = $this->carrierUser($role);
+        $carrierUser->forceFill(['locale' => 'en'])->save();
+
+        DeliveryCarrier::query()->create([
+            'name' => 'Transporteur anglais',
+            'user_id' => (string) $carrierUser->getKey(),
+            'contact_email' => (string) $carrierUser->email,
+            'is_global' => true,
+            'is_active' => true,
+        ]);
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->actingAs($carrierUser)
+            ->get(route('delivery.missions.index'))
+            ->assertOk()
+            ->assertSee('Delivery missions')
+            ->assertSee('DELIVERY')
+            ->assertSee('MAHLINE — delivery workspace');
+    }
+
     public function test_carrier_can_download_only_its_own_completed_mission_delivery_note(): void
     {
         $role = Role::query()->where('slug', 'delivery_carrier')->firstOrFail();
