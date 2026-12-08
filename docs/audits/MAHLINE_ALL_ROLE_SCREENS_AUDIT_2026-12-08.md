@@ -287,7 +287,7 @@ Statut : **lacune fonctionnelle d'interface confirmée — à planifier avant va
 
 Défaut confirmé : les formulaires d'édition inline de plusieurs adresses partageaient les mêmes noms de champs, mais réaffichaient toujours les valeurs de la base. Après une erreur de validation, le client voyait le résumé d'erreur mais perdait les valeurs saisies dans la carte concernée. Réutiliser simplement `old('street')` dans chaque carte aurait été incorrect, car la même valeur aurait été réinjectée dans toutes les adresses.
 
-Correction : chaque formulaire d'édition transmet désormais un identifiant caché `_address_form_id`. La vue ne réinjecte les anciennes valeurs que dans la carte correspondant à cet identifiant ; les autres cartes gardent leurs propres valeurs. Le formulaire d'ajout continue d'utiliser ses propres anciennes valeurs sans contaminer les cartes d'édition.
+Correction : chaque formulaire d'édition transmet désormais un identifiant caché `_address_form_id`. La vue ne réinjecte les anciennes valeurs que dans la carte correspondant à cet identifiant ; les autres cartes gardent leurs propres valeurs. Le formulaire d'ajout continue d'utiliser ses propres anciennes valeurs sans contaminer les cartes d'édition ; après une erreur d'édition, la carte concernée reste ouverte et affiche l'erreur du champ.
 
 Un test Feature couvre la soumission d'une région invalide, la conservation de la rue saisie dans la bonne carte et l'absence de modification des deux adresses persistées.
 
@@ -295,5 +295,8 @@ Commits :
 - `163e7398cfe8b450254ddbddeac8ae48b0405d8f` — conservation ciblée des valeurs dans la vue.
 - `00ef88f3eb1f7ecb2ffa23cf5123ac16efe7ef29` — ajout du test.
 - `bedf01c7aaa1ee78f160ead865478032547791be` — ajustement de l'assertion.
+- `a275111eb8865f9a0d1c92133be050c8c7adc058` — isolation du formulaire d'ajout.
+- `1b8831bf9fb23a66e013607be6008022fe560b12` — réouverture de la carte et erreur de champ.
+- `b7ac1821dbc59b0796e7e40b9ff0b9c5d35530d3` — assertion sur la carte ouverte.
 
 Test à exécuter : `php artisan test tests/Feature/Domains/Identity/Customer/CustomerProfileTest.php`.
