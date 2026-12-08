@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Inventory\Concurrency;
 
-use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Audit\Contracts\AuditWriter;
-use App\Shared\DTOs\AuditEntryDTO;
+use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
@@ -18,6 +17,7 @@ use App\Domains\Inventory\Models\InventoryOutboxMessage;
 use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
+use App\Shared\DTOs\AuditEntryDTO;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
@@ -37,7 +37,8 @@ final class InventoryStockConcurrencyTest extends TestCase
 
         // This test isolates concurrent stock writes; Audit has its own append-only
         // integration tests and must never be cleaned up with DELETE statements.
-        $this->app->instance(AuditWriter::class, new class implements AuditWriter {
+        $this->app->instance(AuditWriter::class, new class implements AuditWriter
+        {
             public function record(AuditEntryDTO $entry): void {}
 
             public function verifyIntegrity(): bool

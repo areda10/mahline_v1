@@ -7,6 +7,7 @@ namespace Tests\Feature\Domains\Dashboard\Http\Controllers;
 use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
+use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
@@ -157,7 +158,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
     {
         $cooperativeAdmin = $this->userWithRole('cooperative_admin');
         $role = $cooperativeAdmin->roles()->firstOrFail();
-        $permission = \App\Domains\Identity\Authorization\Models\Permission::query()->create([
+        $permission = Permission::query()->create([
             'name' => 'View users',
             'slug' => 'users.view',
             'is_active' => true,
