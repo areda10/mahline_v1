@@ -30,6 +30,7 @@ final class FinanceDocumentAccessTest extends TestCase
     public function test_customer_invoice_detail_uses_localized_customer_label(): void
     {
         $customer = $this->userWithRole('customer');
+        $customer->forceFill(['locale' => 'en'])->save();
         $invoice = $this->invoiceFor($customer);
 
         app()->setLocale('en');
