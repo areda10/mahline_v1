@@ -56,4 +56,16 @@ return [
     'inventory_stock_alert_title' => 'Stock alert',
     'inventory_stock_alert_message' => 'A product in your cooperative has reached its configured stock threshold. Open the Inventory module.',
     'notification_marked_read' => 'Notification marked as read.',
-];
+    'order_created_title' => 'Your order has been created',
+    'order_created_message' => 'Your order has been recorded and is awaiting the cooperatives’ decisions.',
+    'order_awaiting_cooperative_title' => 'New order awaiting review',
+    'order_awaiting_cooperative_message' => 'A new order is awaiting your cooperative’s decision.',
+    'order_confirmed_for_preparation_title' => 'Order to prepare',
+    'order_confirmed_for_preparation_message' => 'An order has been confirmed and is awaiting preparation.',
+    'order_cancelled_by_customer_title' => 'Sub-order cancelled by the customer',
+    'order_cancelled_by_customer_message' => 'The customer cancelled this sub-order before your decision.',
+    'order_cooperative_response_overdue_title' => 'Cooperative response overdue',
+    'order_cooperative_response_overdue_message' => 'The cooperative did not respond by the agreed deadline (12 hours by default, extendable to 24 hours). You can confirm or refuse this sub-order with a required reason while no decision has been recorded.',
+    'order_cooperative_response_escalated_to_root_title' => 'Root intervention required',
+    'order_cooperative_response_escalated_to_root_message' => 'No decision was recorded within 24 hours. You can now confirm or refuse this sub-order with a required reason.',
+]; 
