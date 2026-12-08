@@ -181,6 +181,5 @@ return [
     'user_sessions_intro' => 'Seules les sessions encore actives selon le délai d’inactivité propre aux rôles de cet utilisateur sont affichées. Vous pouvez révoquer chaque appareil individuellement.',
     'shared_ip_lockout_warning' => 'Attention : effacer le compteur IP partagé déverrouille cette adresse IP pour tous les comptes qui l’utilisent. Le motif est obligatoire et l’action est inscrite au journal d’audit.',
     'api_token_validity_days' => ':days jours',
-    'shared_ip_warning' => 'Attention : effacer le compteur IP partagé déverrouille cette adresse IP pour tous les comptes qui l\\'utilisent. Le motif est obligatoire et l\\'action est inscrite au journal d\\'audit.',
     'ip_placeholder' => 'Ex. : 203.0.113.10',
 ];
