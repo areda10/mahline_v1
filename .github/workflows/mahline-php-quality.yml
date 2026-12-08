@@ -95,6 +95,9 @@ jobs:
       - name: Run Orders integration tests
         run: php artisan test tests/Feature/Domains/Orders
 
+      - name: Run Delivery integration tests
+        run: php artisan test tests/Feature/Domains/Delivery
+
       - name: Run Inventory integration tests
         run: php artisan test tests/Feature/Domains/Inventory
 
