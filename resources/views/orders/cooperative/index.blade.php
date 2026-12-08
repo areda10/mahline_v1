@@ -42,24 +42,24 @@
             <input type="search" name="suborder" value="{{ request('suborder') }}" placeholder="{{ __('operations.suborder_reference') }}" maxlength="100">
         </label>
         <label>
-            Commande
+            {{ __('operations.order') }}
             <input type="search" name="order" value="{{ request('order') }}" placeholder="{{ __('operations.order_reference') }}" maxlength="100">
         </label>
         <label>
-            Client
+            {{ __('operations.customer') }}
             <input type="search" name="customer" value="{{ request('customer') }}" placeholder="{{ __('operations.name_or_email') }}" maxlength="150">
         </label>
         <label>
-            Coopérative
+            {{ __('operations.cooperative') }}
             <select name="cooperative">
                 <option value="">{{ __('operations.all_accessible_cooperatives') }}</option>
                 @foreach($cooperatives as $cooperative)
-                    <option value="{{ $cooperative->id }}" @selected(request('cooperative') === (string) $cooperative->id)>{{ $cooperative->name }}</option>
+                    <option value="{{ $cooperative->id }}" @selected(request('cooperative') === (string) $cooperative->id)>{{ $cooperative->localized_name }}</option>
                 @endforeach
             </select>
         </label>
         <label>
-            Statut
+            {{ __('operations.status') }}
             <select name="status">
                 <option value="">{{ __('operations.all_statuses') }}</option>
                 @foreach($statuses as $status)
@@ -79,11 +79,11 @@
             </select>
         </label>
         <label>
-            {{ __('operations.deadline') }} à partir du
+            {{ __('operations.deadline_from') }}
             <input type="date" name="deadline_from" value="{{ request('deadline_from') }}">
         </label>
         <label>
-            {{ __('operations.deadline') }} jusqu'au
+            {{ __('operations.deadline_until') }}
             <input type="date" name="deadline_to" value="{{ request('deadline_to') }}">
         </label>
         <label>
@@ -114,7 +114,7 @@
                         <th>{{ __('operations.customer') }}</th>
                         <th>{{ __('operations.cooperative') }}</th>
                         <th>{{ __('operations.status') }}</th>
-                        <th>{{ __('operations.deadline') }} de réponse</th>
+                        <th>{{ __('operations.response_deadline') }}</th>
                         <th>{{ __('operations.products_total') }}</th>
                         <th></th>
                     </tr>
