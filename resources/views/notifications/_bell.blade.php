@@ -4,7 +4,7 @@
         $notificationUnreadCount = $notificationUser->unreadNotifications()->count();
         $notificationPreview = $notificationUser->notifications()->latest()->limit(5)->get();
     @endphp
-    <div class="mahline-notification" aria-label="Notifications du compte">
+    <div class="mahline-notification" aria-label="{{ __('notifications.page_title') }}">
         <a class="mahline-notification-trigger" href="{{ route('notifications.index') }}" aria-label="{{ __('notifications.aria_label', ['count' => $notificationUnreadCount]) }}" title="{{ __('notifications.page_title') }}">
             <svg class="mahline-notification-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -16,7 +16,7 @@
         </a>
         <div class="mahline-notification-preview">
             <div class="mahline-notification-heading">
-                <strong>Notifications récentes</strong>
+                <strong>{{ __('notifications.recent') }}</strong>
                 <a href="{{ route('notifications.index') }}">{{ __('notifications.all') }}</a>
             </div>
             @forelse($notificationPreview as $notification)
@@ -33,7 +33,7 @@
                     </div>
                 </div>
             @empty
-                <p class="mahline-notification-empty">Aucune notification pour le moment.</p>
+                <p class="mahline-notification-empty">{{ __('notifications.empty_preview') }}</p>
             @endforelse
         </div>
     </div>
@@ -43,7 +43,7 @@
         .mahline-notification-trigger:hover,.mahline-notification-trigger:focus-visible{background:rgba(255,255,255,.12);outline:2px solid rgba(255,255,255,.65);outline-offset:2px}
         .mahline-notification-icon{width:22px;height:22px;display:block}
         .mahline-notification-count{position:absolute;top:-5px;right:-5px;display:inline-flex;min-width:19px;height:19px;align-items:center;justify-content:center;padding:0 5px;border:2px solid #153d34;border-radius:20px;background:#c83b45;color:#fff;font-size:11px;font-weight:700;line-height:1}
-        .mahline-notification-preview{display:none;position:absolute;right:0;top:calc(100% + 8px);width:min(360px,calc(100vw - 24px));max-height:420px;overflow:auto;background:#fff;color:#20332d;border:1px solid #dce5e0;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.16)}
+        .mahline-notification-preview{display:none;position:absolute;inset-inline-end:0;top:calc(100% + 8px);width:min(360px,calc(100vw - 24px));max-height:420px;overflow:auto;background:#fff;color:#20332d;border:1px solid #dce5e0;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.16)}
         .mahline-notification:hover .mahline-notification-preview,.mahline-notification:focus-within .mahline-notification-preview{display:block}
         .mahline-notification-heading{display:flex;justify-content:space-between;gap:12px;padding:14px;border-bottom:1px solid #e8eeeb}
         .mahline-notification-heading a,.mahline-notification-item a{color:#176b57!important}
