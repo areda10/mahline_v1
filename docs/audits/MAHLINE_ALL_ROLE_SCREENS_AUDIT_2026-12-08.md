@@ -139,13 +139,26 @@ Points de recette importants :
 - cooperative_admin : une seule coopérative ; l'annuaire est limité aux comptes `user` de cette coopérative ; aucun bouton de création/invitation, changement de rôle ou d'affectation ;
 - user : aucune route de confirmation/refus, de gestion d'utilisateur ou de gestion de coopérative ne doit être accessible même en URL directe.
 
+### 4.11 Administration Root — écrans détaillés relus
+
+Première revue des vues Root :
+- `users/index` : recherche/liste, actions d'activation, archivage, restauration et affectations super_admin ; actions conditionnées par Policies.
+- `users/show` : invitation, réinitialisation mot de passe, états du compte, adresse, sessions et jetons API ; actions conditionnées par Gates/Policies.
+- `cooperatives/index/show` : liste, création, modification, transitions de statut et suppression logique ; les formulaires de mutation incluent CSRF et méthodes HTTP explicites.
+- `cooperative-publications/index` : filtre et publication/dépublication avec confirmation.
+- `delivery-missions` : suivi des missions et confirmation Root avec motif.
+- `cod-receipts` : suivi des reçus COD et accès au module factures.
+- `categories/index` : gestion des catégories globales avec confirmation de suppression.
+
+Aucun défaut de route/formulaire n'a été confirmé sur ce lot statique. Cela ne remplace pas les tests d'autorisation serveur, les scénarios de concurrence ni la recette visuelle. La suppression des catégories globales doit notamment être vérifiée sur les catégories locales liées, conformément au comportement métier attendu.
+
 ## 5. État des contrôles
 
 | Lot | État au 8 décembre | Reste à faire |
 |---|---|---|
 | Inventaire des vues | Fait : 125 vues recensées | Relier individuellement chaque vue à route, contrôleur et rôle |
-| Routes et groupes de rôles | Première passe faite sur `routes/web.php` | Contrôler les noms, méthodes, paramètres et middlewares de chaque action |
-| Dashboards et layouts | Première passe partielle | Examiner chaque raccourci et chaque état responsive |
+| Routes et groupes de rôles | Routes web/api/console cartographiées ; groupes de rôles comparés aux layouts | Contrôler les noms, méthodes, paramètres et middlewares de chaque action et tester les accès directs |
+| Dashboards et layouts | Les cinq layouts et dashboards principaux relus en première passe ; ancre Root corrigée | Examiner chaque raccourci et chaque état responsive en navigateur |
 | Gestion utilisateurs | Code Policy/Controller/menu relu | Exécuter les tests et vérifier les parcours navigateur des trois rôles |
 | Storefront / Customer | Première passe des routes, pages checkout/profil/commandes et contrôleurs | Recette navigateur, scénarios réseau et tests de parcours complets |
 | Catalog / Products / Categories | Cartographie connue | Revue de chaque index/show/create/edit, formulaires, variantes et publication |
