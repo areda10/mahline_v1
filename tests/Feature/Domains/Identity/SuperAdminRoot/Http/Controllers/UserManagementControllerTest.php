@@ -746,7 +746,10 @@ final class UserManagementControllerTest extends TestCase
             ->assertSee('Navigation Root')
             ->assertDontSee('Navigation principale')
             ->assertSee('Utilisateur Root')
-            ->assertSee('Déconnexion');
+            ->assertSee('Déconnexion')
+            ->assertSee('root-users-filter-grid', false)
+            ->assertSee('root-users-table', false)
+            ->assertSee('data-label="Actions"', false);
     }
 
     public function test_root_user_list_includes_internal_accounts_with_inactive_roles_and_non_active_statuses(): void
