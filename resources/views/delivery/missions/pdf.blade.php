@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <title>Bon de livraison {{ $details->cooperativeOrderReference }}</title>
     <style>
         @page { margin: 32px 36px; }
-        body { font-family: DejaVu Sans, sans-serif; color: #202938; font-size: 10px; }
+        body { font-family: DejaVu Sans, sans-serif; color: #202938; font-size: 10px; direction: {{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}; }
         h1 { font-size: 22px; margin: 0 0 6px; }
         h2 { font-size: 13px; margin: 18px 0 8px; }
         .muted { color: #667085; }
@@ -17,8 +17,8 @@
         table.items { width: 100%; border-collapse: collapse; margin-top: 12px; }
         .items thead { display: table-header-group; }
         .items tr { page-break-inside: avoid; }
-        .items th { background: #eef2f6; text-align: left; }
-        .items th, .items td { border-bottom: 1px solid #d9e0e8; padding: 8px 6px; }
+        .items th { background: #eef2f6; text-align: start; }
+        .items th, .items td { border-bottom: 1px solid #d9e0e8; padding: 8px 6px; text-align: start; }
         .num { text-align: right; }
         .totals { width: 48%; margin: 16px 0 0 auto; border-collapse: collapse; }
         .totals td { padding: 6px; border-bottom: 1px solid #e4e7ec; }
@@ -30,10 +30,10 @@
 </head>
 <body>
     <div class="header">
-        <div class="pdf-brand"><img class="mahline-pdf-logo" src="{{ public_path('images/branding/mahline-logo.jpg') }}" alt="MAHLINE"><span class="muted">LOGISTIQUE</span></div>
+        <div class="pdf-brand"><img class="mahline-pdf-logo" src="{{ public_path('images/branding/mahline-logo.jpg') }}" alt="MAHLINE"><span class="muted">{{ __('delivery.pdf_logistics') }}</span></div>
         <h1>{{ __('delivery.pdf_delivery_note') }}</h1>
-        <div>{{ __('delivery.pdf_mission') }} {{ $mission->getKey() }} — {{ __('delivery.pdf_generated') }} {{ now()->format('d/m/Y H:i') }}</div>
-        <div class="muted">{{ __('delivery.pdf_delivered_on') }} {{ $mission->delivered_at?->format('d/m/Y H:i') ?? '—' }}</div>
+        <div>{{ __('delivery.pdf_mission') }} {{ $mission->getKey() }} — {{ __('delivery.pdf_generated') }} {{ now()->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</div>
+        <div class="muted">{{ __('delivery.pdf_delivered_on') }} {{ $mission->delivered_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</div>
     </div>
 
     <table class="meta">
@@ -49,7 +49,7 @@
         </tr>
         <tr>
             <td>
-                <strong>Client</strong><br>{{ $details->customerName }}<br>
+                <strong>{{ __('delivery.pdf_customer') }}</strong><br>{{ $details->customerName }}<br>
                 <strong>{{ __('delivery.phone') }}</strong><br>{{ $details->customerTelephone ?? '—' }}
             </td>
             <td>
