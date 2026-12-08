@@ -86,4 +86,5 @@ return [
     'carrier_telephone' => 'الهاتف',
     'carrier_temporary_password' => 'كلمة مرور مؤقتة',
     'carrier_create_submit' => 'إنشاء الشركة وحساب شركة التوصيل',
-]; 
+    'carrier_professional_login' => 'صفحة الدخول المهنية',
+];
