@@ -33,7 +33,7 @@
 
     <h2>{{ __('catalogue.prod_catalogues') }}</h2>
     @forelse($product->catalogs as $catalog)
-        <p><a href="{{ route('root.backoffice.cooperatives.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">{{ $catalog->localized_name }}</a></p>
+        <p><a href="{{ route('root.backoffice.cooperatives.catalogs.show', ['cooperative' => $cooperative->getKey(), 'catalog' => $catalog->getKey()]) }}">{{ $catalog->name }}</a></p>
     @empty
         <p class="muted">{{ __('catalogue.catalog_none') }}</p>
     @endforelse
