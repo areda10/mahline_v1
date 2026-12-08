@@ -42,6 +42,7 @@ return [
     'coop_details' => 'معلومات التعاونية',
     'coop_details_note' => 'معلومات الاتصال والعنوان والمعلومات الإدارية',
     'coop_status' => 'الحالة',
+    'coop_status_label' => 'حالة التعاونية',
     'coop_pending' => 'قيد الانتظار',
     'coop_active' => 'نشطة',
     'coop_inactive' => 'غير نشطة',
