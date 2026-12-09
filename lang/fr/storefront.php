@@ -5,6 +5,7 @@ return [
     'categories' => 'Catégories',
     'cooperatives' => 'Coopératives',
     'cooperative_showcase' => 'Vitrine de la coopérative',
+    'manage_cooperative_storefront' => 'Modifier la vitrine',
     'cooperative_sections' => 'Rubriques de la coopérative',
     'coop_products' => 'Produits',
     'coop_categories' => 'Catégories',
