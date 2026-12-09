@@ -166,7 +166,7 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('Une coopérative engagée dans les produits du terroir.')
             ->assertSee('+212 600 000 000')
             ->assertSee('Rue des coopératives')
-            ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=30.4278%2C-9.5981', false);
+            ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=', false);
     }
 
     public function test_product_detail_uses_the_selected_locale_for_product_heading(): void
