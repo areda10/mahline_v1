@@ -1170,9 +1170,9 @@ php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/
 
 ## 16. Test des raccourcis de vitrine — alignement sur les traductions — 2026-12-09
 
-Le test du tableau de bord super_admin attendait un ancien libellé (« Gérer une vitrine coopérative »), alors que la vue utilise la clé dashboard.manage_storefront et que le dictionnaire français définit « Gérer la vitrine de la coopérative ». Le test Root avait la même assertion littérale obsolète.
+Le libellé « Gérer une vitrine coopérative » est réservé au raccourci du super_admin, qui choisit ensuite une coopérative affectée. Le cooperative_admin dispose d'une clé distincte (`dashboard.manage_own_storefront`) affichant « Gérer la vitrine de la coopérative », car son raccourci ouvre directement la fiche de sa propre coopérative. Cette séparation évite qu'une correction de libellé pour un rôle modifie involontairement l'interface d'un autre rôle.
 
-Les assertions vérifient désormais les clés de traduction effectivement consommées par chaque vue (dashboard.* et root.*). Le libellé produit n'est pas modifié ; les règles de navigation, le périmètre des coopératives affectées et les policies restent inchangés.
+Les parcours, le périmètre des coopératives affectées et les policies restent inchangés.
 
 Test ciblé :
 
