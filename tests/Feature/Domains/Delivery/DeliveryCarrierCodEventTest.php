@@ -156,7 +156,7 @@ final class DeliveryCarrierCodEventTest extends TestCase
         $order = Order::query()->create([
             'customer_id' => (string) $customer->getKey(),
             'reference' => 'CMD-CARRIER-LOCK-001',
-            'status' => OrderStatus::SHIPPED,
+            'status' => OrderStatus::CONFIRMED,
             'currency' => 'MAD',
             'items_subtotal' => '60.00',
             'delivery_total' => '0.00',
@@ -168,7 +168,7 @@ final class DeliveryCarrierCodEventTest extends TestCase
             'order_id' => (string) $order->getKey(),
             'cooperative_id' => (string) $cooperative->getKey(),
             'reference' => 'CMD-CARRIER-LOCK-001-C1',
-            'status' => CooperativeOrderStatus::SHIPPED,
+            'status' => CooperativeOrderStatus::READY_FOR_SHIPMENT,
             'items_subtotal' => '60.00',
             'delivery_fee' => '0.00',
             'grand_total' => '60.00',
