@@ -46,7 +46,7 @@ return [
     'invitation_help' => 'The user will receive a secure link valid for 60 minutes to set their password and verify their email address. The account will remain pending until the invitation is accepted. No temporary password will be shared with the administrator.',
     'create_send_invitation' => 'Create account and send invitation',
     'cancel' => 'Cancel',
-    'edit_title' => 'Edit user profile',
+    'edit_title' => 'Edit a user',
     'edit_intro' => 'Only authorized contact details can be changed. The role and cooperative remain unchanged.',
     'back_profile' => 'Back to profile',
     'identity_contact' => 'Identity and contact details',
