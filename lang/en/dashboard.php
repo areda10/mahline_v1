@@ -6,6 +6,7 @@ return [
     'assigned_coops_intro' => 'Monitor the activities of cooperatives assigned to you. Displayed data remains limited to this scope.',
     'quick_access' => 'Quick access',
     'manage_storefront' => 'Manage cooperative storefront',
+    'manage_own_storefront' => 'Manage the cooperative storefront',
     'edit_storefront_information' => 'Edit public information, introduction and contact details',
     'choose_cooperative_to_edit_storefront' => 'Choose an assigned cooperative, then edit its storefront',
     'supervision_intro' => 'Access supervision and tracking operations.',
