@@ -36,6 +36,17 @@ final class UserManagementControllerTest extends TestCase
         $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
     }
 
+
+    public function test_root_user_index_hides_create_action_without_create_permission(): void
+    {
+        $root = $this->actor('super_admin_root', ['users.view']);
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.users.index'))
+            ->assertOk()
+            ->assertDontSee(route('root.backoffice.users.create'));
+    }
+
     public function test_root_can_create_super_admin_without_cooperative_and_send_invitation(): void
     {
         Notification::fake();
