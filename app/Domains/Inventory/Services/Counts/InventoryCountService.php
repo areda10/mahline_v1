@@ -58,6 +58,7 @@ final class InventoryCountService extends BaseService implements InventoryCountM
         }
 
         return DB::transaction(function () use ($cooperativeId, $stockIds, $actor, $idempotencyKey, $inventoryType): string {
+            Cooperative::query()->whereKey($cooperativeId)->lockForUpdate()->firstOrFail();
             $requestHash = $this->hash([$cooperativeId, $inventoryType, $stockIds]);
             $existing = $this->existing(
                 $cooperativeId,
