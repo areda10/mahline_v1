@@ -75,6 +75,22 @@ final class CategoryControllerTest extends TestCase
             ->assertDontSee('Fruits secs');
     }
 
+    public function test_cooperative_category_form_localizes_parent_category_names(): void
+    {
+        $parent = Category::factory()->forCooperative($this->cooperative)->create([
+            'name' => 'Miel locale',
+            'translations' => ['en' => ['name' => 'Local Honey']],
+        ]);
+        auth()->user()->forceFill(['locale' => 'en'])->save();
+
+        $this->get(route('backoffice.categories.create', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('Local Honey')
+            ->assertDontSeeText('Miel locale');
+    }
+
     public function test_local_category_can_be_created(): void
     {
         $response = $this->post(route(
