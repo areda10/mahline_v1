@@ -27,7 +27,7 @@
         @php($seoRoute = request()->route()->getName())
         @php($seoRouteParameters = $storefrontRouteParameters)
         {{-- Route::view() stores its view name as a default parameter; it must never leak into public URLs. --}}
-        @php($seoQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : [])
+        @php($seoQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : (request()->routeIs('storefront.cooperatives.show') ? request()->only(['section']) : []))
         @foreach (['fr' => 'fr-MA', 'ar' => 'ar-MA', 'en' => 'en-MA'] as $seoLocale => $hreflang)
             <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ route($seoRoute, array_merge($seoRouteParameters, $seoQuery, ['locale' => $seoLocale])) }}">
         @endforeach
