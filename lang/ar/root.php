@@ -67,6 +67,8 @@ return [
     'process_pending' => 'معالجة الطلبات المعلقة',
     'track_deliveries' => 'متابعة عمليات التوصيل',
     'quick_access' => 'وصول سريع',
+    'manage_storefront' => 'إدارة واجهة تعاونية',
+    'choose_cooperative_to_edit_storefront' => 'اختر تعاونية ثم عدّل واجهتها العامة',
     'open_management_domains' => 'فتح مجالات الإدارة الرئيسية مباشرة',
     'accounts_and_statuses' => 'الحسابات والحالات والملفات',
     'roles_and_access' => 'الأدوار والصلاحيات',
