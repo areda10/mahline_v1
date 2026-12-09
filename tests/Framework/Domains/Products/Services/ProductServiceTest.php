@@ -45,7 +45,7 @@ final class ProductServiceTest extends TestCase
             ->create();
         $actor = User::factory()->create();
 
-        $product = $this->service->create(
+        $product = $this->createProduct(
             (string) $cooperative->getKey(),
             [
                 'name' => 'Miel naturel',
@@ -89,7 +89,7 @@ final class ProductServiceTest extends TestCase
     {
         $cooperative = Cooperative::factory()->create();
 
-        $product = $this->service->create((string) $cooperative->getKey(), [
+        $product = $this->createProduct((string) $cooperative->getKey(), [
             'product_type' => 'variant',
             'name' => 'Produit en préparation',
             'is_active' => false,
@@ -112,7 +112,7 @@ final class ProductServiceTest extends TestCase
     public function test_it_allows_changing_product_unit_after_stock_initialization_without_changing_reference_value(): void
     {
         $cooperative = Cooperative::factory()->create();
-        $product = $this->service->create((string) $cooperative->getKey(), [
+        $product = $this->createProduct((string) $cooperative->getKey(), [
             'name' => 'Huile 500 ml',
             'unit_id' => $this->unitId,
             'reference_value' => '1',
@@ -140,7 +140,7 @@ final class ProductServiceTest extends TestCase
     public function test_it_preserves_an_inactive_current_unit_when_updating_a_product(): void
     {
         $cooperative = Cooperative::factory()->create();
-        $product = $this->service->create((string) $cooperative->getKey(), [
+        $product = $this->createProduct((string) $cooperative->getKey(), [
             'name' => 'Produit avec unité conservée',
             'unit_id' => $this->unitId,
             'reference_value' => '1',
@@ -161,7 +161,7 @@ final class ProductServiceTest extends TestCase
     public function test_variant_product_remains_editable_after_all_variants_are_soft_deleted(): void
     {
         $cooperative = Cooperative::factory()->create();
-        $product = $this->service->create((string) $cooperative->getKey(), [
+        $product = $this->createProduct((string) $cooperative->getKey(), [
             'product_type' => 'variant',
             'name' => 'Produit à variantes',
             'is_active' => true,
@@ -191,7 +191,7 @@ final class ProductServiceTest extends TestCase
     public function test_checkout_does_not_fall_back_to_parent_price_for_a_variant(): void
     {
         $cooperative = Cooperative::factory()->create();
-        $product = $this->service->create((string) $cooperative->getKey(), [
+        $product = $this->createProduct((string) $cooperative->getKey(), [
             'product_type' => 'variant',
             'name' => 'Produit sans prix parent',
             'is_active' => true,
@@ -220,7 +220,7 @@ final class ProductServiceTest extends TestCase
         $cooperative = Cooperative::factory()->create();
         $pieceUnit = ProductUnit::query()->where('code', 'u')->firstOrFail();
 
-        $product = $this->service->create(
+        $product = $this->createProduct(
             (string) $cooperative->getKey(),
             [
                 'name' => 'Produit vendu à la pièce',
@@ -238,7 +238,7 @@ final class ProductServiceTest extends TestCase
 
         $this->expectException(ValidationException::class);
 
-        $this->service->create(
+        $this->createProduct(
             (string) $cooperative->getKey(),
             ['name' => 'Produit sans unité'],
         );
@@ -249,7 +249,7 @@ final class ProductServiceTest extends TestCase
         $firstCooperative = Cooperative::factory()->create();
         $secondCooperative = Cooperative::factory()->create();
 
-        $product = $this->service->create(
+        $product = $this->createProduct(
             (string) $firstCooperative->getKey(),
             [
                 'name' => 'Miel naturel',
@@ -285,7 +285,7 @@ final class ProductServiceTest extends TestCase
     {
         $cooperative = Cooperative::factory()->create();
 
-        $product = $this->service->create(
+        $product = $this->createProduct(
             (string) $cooperative->getKey(),
             [
                 'name' => 'Amlou traditionnel',
@@ -308,7 +308,7 @@ final class ProductServiceTest extends TestCase
     public function test_restoring_product_without_an_active_category_keeps_it_inactive(): void
     {
         $cooperative = Cooperative::factory()->create();
-        $product = $this->service->create((string) $cooperative->getKey(), [
+        $product = $this->createProduct((string) $cooperative->getKey(), [
             'name' => 'Produit sans catégorie',
             'unit_id' => $this->unitId,
             'reference_value' => '1',
@@ -316,7 +316,9 @@ final class ProductServiceTest extends TestCase
             'category_ids' => [],
         ]);
 
-        $this->assertFalse($product->is_active);
+        $this->assertTrue($product->is_active);
+        $product->categories()->firstOrFail()->update(['is_active' => false]);
+
         $this->service->delete($product);
         $restored = $this->service->restore($product);
 
@@ -332,7 +334,7 @@ final class ProductServiceTest extends TestCase
     {
         $cooperative = Cooperative::factory()->create();
 
-        $product = $this->service->create(
+        $product = $this->createProduct(
             (string) $cooperative->getKey(),
             [
                 'name' => 'Huile d'.'argan',
@@ -349,4 +351,26 @@ final class ProductServiceTest extends TestCase
             'id' => $product->getKey(),
         ]);
     }
+    /**
+     * Les scénarios de service utilisent une catégorie active par défaut,
+     * conformément à la règle métier de création des produits.
+     *
+     * @param array<string, mixed> $attributes
+     */
+    private function createProduct(
+        string $cooperativeId,
+        array $attributes,
+        ?User $actor = null,
+    ): Product {
+        if (($attributes['category_ids'] ?? []) === []) {
+            $category = Category::factory()
+                ->forCooperative($cooperativeId)
+                ->create();
+
+            $attributes['category_ids'] = [(string) $category->getKey()];
+        }
+
+        return $this->service->create($cooperativeId, $attributes, $actor);
+    }
+
 }
