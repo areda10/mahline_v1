@@ -3,6 +3,7 @@
     $isCooperativeAdmin = auth()->user()->hasRole('cooperative_admin');
     $isCreating = ! $cooperative->exists;
     $address = $cooperative->address;
+    $contentTranslations = old('translations', $cooperative->translations ?? []);
 @endphp
 <div class="form-grid">
     @if($cooperative->exists && auth()->user()->hasRole('super_admin_root'))
@@ -21,6 +22,13 @@
         <label>{{ __('catalogue.coop_rc') }} <input name="rc" maxlength="255" value="{{ old('rc', $cooperative->rc) }}"></label>
         <label>{{ __('catalogue.coop_ice') }} <input name="ice" required maxlength="255" value="{{ old('ice', $cooperative->ice) }}"></label>
     @endunless
+    <fieldset class="form-fieldset">
+        <legend>{{ __('storefront.coop_about_heading') }}</legend>
+        <p>{{ __('storefront.coop_intro_help') }}</p>
+        <label>{{ __('storefront.intro_fr') }} <textarea name="translations[fr][introduction]" maxlength="2000">{{ old('translations.fr.introduction', data_get($contentTranslations, 'fr.introduction')) }}</textarea></label>
+        <label>{{ __('storefront.intro_ar') }} <textarea name="translations[ar][introduction]" maxlength="2000">{{ old('translations.ar.introduction', data_get($contentTranslations, 'ar.introduction')) }}</textarea></label>
+        <label>{{ __('storefront.intro_en') }} <textarea name="translations[en][introduction]" maxlength="2000">{{ old('translations.en.introduction', data_get($contentTranslations, 'en.introduction')) }}</textarea></label>
+    </fieldset>
     <label>{{ __('catalogue.coop_phone') }} <input name="phone" required maxlength="255" value="{{ old('phone', $cooperative->phone) }}"></label>
     <label>{{ __('catalogue.coop_email') }} <input type="email" name="email" required maxlength="255" value="{{ old('email', $cooperative->email) }}"></label>
     @if($isCreating)
