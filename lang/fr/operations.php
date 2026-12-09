@@ -181,6 +181,7 @@ return [
     'js_report_failed' => 'Le signalement n’a pas pu être envoyé.',
     'js_quarantine_failed' => 'L’opération de quarantaine a échoué.',
     'js_stock_operation_failed' => 'L’opération de stock a échoué.',
+    'inventory_stock_conflict' => 'Cette opération est bloquée par un conflit de stock ou un inventaire physique actif. Terminez ou régularisez l’inventaire, puis réessayez.',
     'js_select_count_items' => 'Sélectionnez au moins un élément à compter.',
     'js_count_session_failed' => 'La création de la session a échoué.',
 
