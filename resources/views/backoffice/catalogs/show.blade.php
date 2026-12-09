@@ -66,9 +66,13 @@
                 @forelse($catalog->products as $product)
                     <tr>
                         <td>
-                            <a href="{{ route('backoffice.products.show', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">
+                            @can('view', $product)
+                                <a href="{{ route('backoffice.products.show', ['cooperative' => $cooperative->getKey(), 'product' => $product->getKey()]) }}">
+                                    {{ $product->localized_name }}
+                                </a>
+                            @else
                                 {{ $product->localized_name }}
-                            </a>
+                            @endcan
                         </td>
                         <td>{{ $product->is_active ? __('catalogue.catalog_active') : __('catalogue.catalog_inactive') }}</td>
                         <td>
