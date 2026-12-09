@@ -27,7 +27,6 @@ final class RootCooperativeCategoryControllerTest extends TestCase
         $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
     }
 
-
     public function test_root_global_category_index_hides_mutations_without_matching_permissions(): void
     {
         $category = Category::factory()->global()->create(['name' => 'Lecture seule']);

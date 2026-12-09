@@ -394,7 +394,6 @@ final class CooperativeControllerTest extends TestCase
         }
     }
 
-
     public function test_root_cooperative_index_exposes_catalogs_per_cooperative_only_with_catalog_view_permission(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
