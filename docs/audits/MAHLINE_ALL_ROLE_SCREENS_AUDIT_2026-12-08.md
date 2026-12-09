@@ -1659,3 +1659,13 @@ Les contrôles ci-dessus sont des tests à exécuter dans Laragon ; aucun résul
 - Portée : les deux clés sont utilisées par le rendu serveur du formulaire de connexion général ; le correctif est centralisé dans le fichier de langue et s'applique à chaque rendu de cette page, quel que soit le navigateur.
 - Test renforcé : vérifie les deux libellés attendus et l'absence des anciennes variantes « عميل ».
 - À exécuter dans Laragon : `php artisan optimize:clear && php artisan test tests/Feature/Domains/Identity/Authentication/Http/Controllers/AuthenticationControllerTest.php`.
+
+
+## 29. Suivi visuel des commandes pour les rôles opérationnels — 9 décembre 2026
+
+- La page de détail d'une sous-commande utilisée par `cooperative_admin`, `super_admin`, `super_admin_root` et `user` intègre désormais une frise de progression commune, alignée sur celle du customer.
+- Les étapes représentées sont : commande validée, préparation, prête à expédier, expédiée et livrée. L'étape active est mise en évidence ; les étapes déjà franchies sont cochées et affichent leur date lorsqu'un historique existe.
+- Une commande en attente de validation affiche explicitement l'attente de décision. Les états refusé, expiré, retourné ou annulé utilisent un état visuel distinct avec le motif lorsqu'il est disponible.
+- Le composant est partagé dans `resources/views/orders/cooperative/_visual-progress.blade.php` et inclus dans `resources/views/orders/cooperative/show.blade.php`. Il ne modifie ni les politiques, ni les routes, ni les transitions métier.
+- Couverture ajoutée dans `tests/Feature/Domains/Orders/CooperativeOrderControllerTest.php` pour la vue Root, la vue User et les vues cooperative_admin / super_admin.
+- Vérification locale à exécuter : `php artisan view:clear && php artisan test tests/Feature/Domains/Orders/CooperativeOrderControllerTest.php`.
