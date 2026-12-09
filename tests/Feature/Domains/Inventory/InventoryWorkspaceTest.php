@@ -8,7 +8,9 @@ use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Inventory\Contracts\InventoryStockManager;
 use App\Domains\Inventory\Enums\InventoryStockableType;
+use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Inventory\Models\InventoryStockThreshold;
 use App\Domains\Products\Models\Product;
@@ -227,4 +229,33 @@ final class InventoryWorkspaceTest extends TestCase
             ->assertSee('pièces')
             ->assertDontSee('200 ml');
     }
+
+    public function test_stock_receipt_returns_http_409_when_physical_inventory_locks_the_stock(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->createCooperativeAdminFor($cooperative);
+        $this->actingAs($admin);
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+
+        $manager = $this->mock(InventoryStockManager::class);
+        $manager->shouldReceive('receive')
+            ->once()
+            ->andThrow(new InventoryReservationConflict(
+                'This stock is locked by an active physical inventory count.',
+            ));
+
+        $this->postJson(route('backoffice.inventory.stocks.receive', [
+            'cooperativeId' => $cooperative->getKey(),
+        ]), [
+            'stockable_type' => 'product',
+            'stockable_id' => (string) str()->ulid(),
+            'quantity' => '10',
+            'reason' => 'Réception de 10 pièces',
+            'movement_type' => 'purchase_receipt',
+            'idempotency_key' => 'inventory-receipt-conflict-001',
+        ])
+            ->assertStatus(409)
+            ->assertJsonPath('message', __('operations.inventory_stock_conflict'));
+    }
+
 }
