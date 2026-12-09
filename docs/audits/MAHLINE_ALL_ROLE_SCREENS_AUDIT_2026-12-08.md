@@ -1669,3 +1669,13 @@ Les contrôles ci-dessus sont des tests à exécuter dans Laragon ; aucun résul
 - Le composant est partagé dans `resources/views/orders/cooperative/_visual-progress.blade.php` et inclus dans `resources/views/orders/cooperative/show.blade.php`. Il ne modifie ni les politiques, ni les routes, ni les transitions métier.
 - Couverture ajoutée dans `tests/Feature/Domains/Orders/CooperativeOrderControllerTest.php` pour la vue Root, la vue User et les vues cooperative_admin / super_admin.
 - Vérification locale à exécuter : `php artisan view:clear && php artisan test tests/Feature/Domains/Orders/CooperativeOrderControllerTest.php`.
+
+
+## 30. Livraison — conflit de réservation pendant un inventaire physique — 9 décembre 2026
+
+- Incident observé sur `POST /delivery/missions/{missionId}/picking` : `DeliveryMissionService::markPicked()` appelle `InventoryReservationManager::consumeForSuborder()`. Le service Inventory verrouille correctement la consommation lorsqu'un stock possède un `active_count_session_id`, puis lève `InventoryReservationConflict`.
+- Le défaut était à la frontière HTTP : cette exception métier n'était pas convertie en retour utilisateur et provoquait une réponse 500.
+- Correction : le contrôleur transporteur et le contrôleur Root interceptent explicitement `InventoryReservationConflict`, journalisent l'exception, redirigent vers l'écran de mission/board et exposent une erreur de validation localisée FR/EN/AR. La page Root affiche aussi l'erreur dans la ligne de mission.
+- La protection Inventory n'est pas désactivée : aucune consommation de stock, transition de mission ou création d'événement de picking n'est effectuée lorsque l'inventaire physique bloque le stock. Le transporteur doit attendre la clôture/régularisation de l'inventaire puis réessayer.
+- Couverture ajoutée : refus contrôlé de prise en charge transporteur et refus contrôlé de confirmation Root lorsque le gestionnaire de réservation lève le conflit.
+- Vérification locale : `php artisan view:clear && php artisan test tests/Feature/Domains/Delivery/DeliveryCarrierCodEventTest.php tests/Feature/Domains/Delivery/DeliveryRootCodEventTest.php`.
