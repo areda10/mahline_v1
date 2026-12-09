@@ -6,10 +6,10 @@ namespace App\Domains\Inventory\Http\Controllers;
 
 use App\Domains\Inventory\Contracts\InventoryCountManager;
 use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
-use Illuminate\Support\Facades\Log;
 use App\Domains\Inventory\Services\Counts\InventoryCountQueryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 
 final class InventoryCountController

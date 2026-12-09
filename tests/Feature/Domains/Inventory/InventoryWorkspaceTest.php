@@ -8,6 +8,7 @@ use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Inventory\Contracts\InventoryCountManager;
 use App\Domains\Inventory\Contracts\InventoryStockManager;
 use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
@@ -184,7 +185,7 @@ final class InventoryWorkspaceTest extends TestCase
         $admin = $this->createCooperativeAdminFor($cooperative);
         $this->actingAs($admin);
 
-        $this->mock(\App\Domains\Inventory\Contracts\InventoryCountManager::class)
+        $this->mock(InventoryCountManager::class)
             ->shouldReceive('createSession')
             ->once()
             ->andThrow(new InventoryReservationConflict('A selected stock item is already locked.'));
