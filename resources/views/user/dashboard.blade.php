@@ -51,14 +51,18 @@
                             <span class="user-quick-icon" aria-hidden="true">▤</span>
                             <span><span class="user-quick-title">{{ __('dashboard.prepare_orders') }}</span><span class="user-quick-note">{{ __('dashboard.view_orders_to_process') }}</span></span>
                         </a>
-                        <a class="user-quick-link" href="{{ route('backoffice.inventory.index') }}">
-                            <span class="user-quick-icon" aria-hidden="true">▣</span>
-                            <span><span class="user-quick-title">{{ __('dashboard.view_stock') }}</span><span class="user-quick-note">{{ __('dashboard.open_inventory_workspace') }}</span></span>
-                        </a>
-                        <a class="user-quick-link" href="{{ route('inventory.security-reports.index') }}">
-                            <span class="user-quick-icon" aria-hidden="true">⌕</span>
-                            <span><span class="user-quick-title">{{ __('dashboard.stock_security_reports') }}</span><span class="user-quick-note">{{ __('dashboard.view_available_reports') }}</span></span>
-                        </a>
+                        @if($user->hasPermission('inventory.stock.view'))
+                            <a class="user-quick-link" href="{{ route('backoffice.inventory.index') }}">
+                                <span class="user-quick-icon" aria-hidden="true">▣</span>
+                                <span><span class="user-quick-title">{{ __('dashboard.view_stock') }}</span><span class="user-quick-note">{{ __('dashboard.open_inventory_workspace') }}</span></span>
+                            </a>
+                        @endif
+                        @if($user->hasPermission('inventory.security_reports.view_own'))
+                            <a class="user-quick-link" href="{{ route('inventory.security-reports.index') }}">
+                                <span class="user-quick-icon" aria-hidden="true">⌕</span>
+                                <span><span class="user-quick-title">{{ __('dashboard.stock_security_reports') }}</span><span class="user-quick-note">{{ __('dashboard.view_available_reports') }}</span></span>
+                            </a>
+                        @endif
                         <a class="user-quick-link" href="{{ route('notifications.index') }}">
                             <span class="user-quick-icon" aria-hidden="true">♧</span>
                             <span><span class="user-quick-title">{{ __('dashboard.my_notifications') }}</span><span class="user-quick-note">{{ __('dashboard.view_account_alerts') }}</span></span>
@@ -102,7 +106,9 @@
                 </div>
                 <div class="user-panel-body" style="display:grid;gap:10px">
                     <a href="{{ route('backoffice.orders.cooperative.index') }}">→ {{ __('navigation.preparation_orders') }}</a>
-                    <a href="{{ route('backoffice.inventory.index') }}">→ {{ __('navigation.stock') }}</a>
+                    @if($user->hasPermission('inventory.stock.view'))
+                        <a href="{{ route('backoffice.inventory.index') }}">→ {{ __('navigation.stock') }}</a>
+                    @endif
                     <a href="{{ route('backoffice.profile.edit') }}">→ {{ __('navigation.staff_profile') }}</a>
                     <a href="{{ route('notifications.index') }}">→ {{ __('dashboard.my_notifications') }}</a>
                 </div>
