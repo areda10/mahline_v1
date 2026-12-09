@@ -503,6 +503,22 @@
 @if($canCreateCount || $canManageStock || $canManageThreshold || $canInitializeStock || $canCreateSecurityReport)
     @push('scripts')
     <script>
+    async function readInventoryJsonResponse(response) {
+        if (response.redirected) {
+            window.location.assign(response.url);
+            return null;
+        }
+
+        const responseText = await response.text();
+        try {
+            return responseText.trim() === '' ? {} : JSON.parse(responseText);
+        } catch {
+            throw new Error(response.status === 419
+                ? @json(__('operations.js_session_expired'))
+                : @json(__('operations.js_invalid_server_response')));
+        }
+    }
+
     document.querySelectorAll('[data-root-inventory-cooperative]').forEach((cooperativeSelect) => {
         const form = cooperativeSelect.closest('form');
         const stockableSelect = form.querySelector('[data-root-inventory-stockable]');
@@ -571,7 +587,8 @@
                     },
                     body: JSON.stringify(payload),
                 });
-                const result = await response.json();
+                const result = await readInventoryJsonResponse(response);
+                if (result === null) return;
 
                 if (!response.ok) {
                     const message = result.errors
@@ -609,7 +626,8 @@
                 });
 
                 if (!response.ok) {
-                    const result = await response.json();
+                    const result = await readInventoryJsonResponse(response);
+                if (result === null) return;
                     const message = result.errors
                         ? Object.values(result.errors).flat().join(' ')
                         : (result.message || @json(__('operations.js_security_decision_failed')));
@@ -647,7 +665,8 @@
                         body: formData,
                     },
                 );
-                const result = await response.json();
+                const result = await readInventoryJsonResponse(response);
+                if (result === null) return;
 
                 if (!response.ok) {
                     const message = result.errors
@@ -684,7 +703,8 @@
                     },
                     body: JSON.stringify(payload),
                 });
-                const result = await response.json();
+                const result = await readInventoryJsonResponse(response);
+                if (result === null) return;
 
                 if (!response.ok) {
                     const message = result.errors
@@ -721,23 +741,8 @@
                     },
                     body: JSON.stringify(payload),
                 });
-                // An expired web session can be redirected to the HTML login page.
-                // Do not parse that page as JSON: send the browser to the final URL.
-                if (response.redirected) {
-                    window.location.assign(response.url);
-                    return;
-                }
-
-                const responseText = await response.text();
-                let result = null;
-                try {
-                    result = responseText === '' ? {} : JSON.parse(responseText);
-                } catch {
-                    const message = response.status === 419
-                        ? @json(__('operations.js_session_expired'))
-                        : @json(__('operations.js_invalid_server_response'));
-                    throw new Error(message);
-                }
+                const result = await readInventoryJsonResponse(response);
+                if (result === null) return;
 
                 if (!response.ok) {
                     const message = result.errors
@@ -780,7 +785,8 @@
                     },
                     body: JSON.stringify(payload),
                 });
-                const result = await response.json();
+                const result = await readInventoryJsonResponse(response);
+                if (result === null) return;
 
                 if (!response.ok) {
                     const message = result.errors
