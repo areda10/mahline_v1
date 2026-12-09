@@ -108,6 +108,76 @@ final class InventoryCountServiceTest extends TestCase
         $this->assertNull($second->active_count_session_id);
     }
 
+    public function test_full_inventory_session_snapshots_every_stock_line_in_its_cooperative(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $first = $this->stock($cooperative, '10.000');
+        $second = $this->stock($cooperative, '20.000');
+        $outside = $this->stock($otherCooperative, '30.000');
+
+        $manager = app(InventoryCountManager::class);
+        $sessionId = $manager->createSession(
+            (string) $cooperative->getKey(),
+            [],
+            (string) $admin->getKey(),
+            'full-count-session-create-001',
+            'full',
+        );
+
+        $session = InventoryCountSession::query()->with('items')->findOrFail($sessionId);
+        $this->assertSame('full', $session->inventory_type);
+        $this->assertCount(2, $session->items);
+        $this->assertEqualsCanonicalizing(
+            [(string) $first->getKey(), (string) $second->getKey()],
+            $session->items->pluck('stock_id')->map(static fn ($id): string => (string) $id)->all(),
+        );
+        $this->assertSame($sessionId, $first->fresh()->active_count_session_id);
+        $this->assertSame($sessionId, $second->fresh()->active_count_session_id);
+        $this->assertNull($outside->fresh()->active_count_session_id);
+
+        $listing = app(InventoryCountQueryService::class)->sessionsForCooperative(
+            (string) $cooperative->getKey(),
+            (string) $admin->getKey(),
+        );
+        $this->assertSame('full', $listing[0]['inventory_type']);
+        $this->assertSame(2, $listing[0]['items_count']);
+    }
+
+    public function test_full_inventory_session_cannot_silently_skip_stock_locked_by_another_session(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $first = $this->stock($cooperative, '10.000');
+        $second = $this->stock($cooperative, '20.000');
+        $manager = app(InventoryCountManager::class);
+        $existingSession = $manager->createSession(
+            (string) $cooperative->getKey(),
+            [(string) $first->getKey()],
+            (string) $admin->getKey(),
+            'partial-count-lock-existing-001',
+        );
+
+        try {
+            $manager->createSession(
+                (string) $cooperative->getKey(),
+                [],
+                (string) $admin->getKey(),
+                'full-count-lock-conflict-001',
+                'full',
+            );
+            $this->fail('A full inventory must not silently omit a stock line locked by another session.');
+        } catch (InventoryReservationConflict) {
+            $this->assertSame($existingSession, $first->fresh()->active_count_session_id);
+            $this->assertNull($second->fresh()->active_count_session_id);
+        }
+    }
+
     public function test_count_discrepancy_cannot_adjust_a_product_that_became_inactive(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
@@ -229,6 +299,7 @@ final class InventoryCountServiceTest extends TestCase
         $this->assertCount(1, $sessions);
         $this->assertSame($sessionId, $sessions[0]['id']);
         $this->assertSame(1, $sessions[0]['items_count']);
+        $this->assertSame('partial', $sessions[0]['inventory_type']);
         $product = Product::query()->findOrFail($stock->stockable_id);
         $this->assertSame([$product->name], $sessions[0]['product_names']);
         $this->assertArrayNotHasKey('cooperative_name', $sessions[0]);
