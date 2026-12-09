@@ -717,13 +717,20 @@ final class CooperativeControllerTest extends TestCase
             ['name' => str($roleSlug)->replace('_', ' ')->title()->toString(), 'is_active' => true],
         );
 
+        $permissionIds = [];
+
         foreach ($permissions as $slug) {
             $permission = Permission::query()->firstOrCreate(
                 ['slug' => $slug],
                 ['name' => str($slug)->replace('.', ' ')->title()->toString(), 'is_active' => true],
             );
-            $role->permissions()->syncWithoutDetaching([$permission->getKey()]);
+            $permissionIds[] = $permission->getKey();
         }
+
+        // Les permissions sont portées par le rôle, pas par l'utilisateur.
+        // Remplacer l'ensemble évite qu'un acteur créé plus tôt dans le test
+        // transmette ses permissions au suivant via le même rôle partagé.
+        $role->permissions()->sync($permissionIds);
 
         $actor->roles()->syncWithoutDetaching([$role->getKey()]);
 
