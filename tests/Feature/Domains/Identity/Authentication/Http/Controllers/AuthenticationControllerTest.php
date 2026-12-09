@@ -78,6 +78,24 @@ final class AuthenticationControllerTest extends TestCase
             ->assertDontSee('Are you a customer?');
     }
 
+    public function test_internal_password_recovery_pages_preserve_selected_locale(): void
+    {
+        $this->get('/password/forgot?locale=en')
+            ->assertOk()
+            ->assertSee('<html lang="en"', false)
+            ->assertSee('password-language')
+            ->assertSee('action="'.route('password.email', ['locale' => 'en']).'"', false)
+            ->assertSee(route('authentication.localized.login', ['locale' => 'en']));
+
+        $this->get('/password/reset?token=sample-token&email=staff%40example.com&locale=ar')
+            ->assertOk()
+            ->assertSee('<html lang="ar"', false)
+            ->assertSee('password-language')
+            ->assertSee('action="'.route('password.update', ['locale' => 'ar']).'"', false)
+            ->assertSee('sample-token')
+            ->assertSee('staff@example.com');
+    }
+
     public function test_guest_cannot_logout(): void
     {
         $response = $this->postJson($this->logoutUrl);
