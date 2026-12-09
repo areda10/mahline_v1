@@ -106,7 +106,7 @@ Les règles doivent être configurables et traçables par contrat. Chaque calcul
 ### 4.2 Picking, livraison et preuve COD
 1. La coopérative valide, prépare et marque la sous-commande prête à l'envoi.
 2. La mission devient visible dans l'espace de la société de livraison.
-3. Le livreur ouvre la mission et valide le picking lors de la prise en charge physique auprès de la coopérative.
+3. Dès que la coopérative marque la sous-commande prête à livrer, Orders consomme atomiquement la réservation et déduit le stock physique avant de créer la mission. Le livreur ouvre ensuite la mission et valide le picking lors de la prise en charge physique ; cette confirmation ne crée aucune seconde sortie de stock.
 4. Après remise effective au client, il valide delivered en confirmant le montant COD exact attendu affiché dans la mission. Tout montant différent est refusé ; aucune transition « livrée » ni aucun reçu normal ne sont émis avec un écart.
 5. Les actions, dates, heures et acteurs sont historisés par Delivery. Delivery demande à Orders, via son contrat public, d'actualiser le suivi commercial ; Orders conserve l'historique de la sous-commande et notifie le client. Après encaissement exact, Delivery publie un événement métier consommé par Finance pour émettre le reçu partiel idempotent.
 6. Le client règle le total des articles et de la livraison à la société de livraison.
@@ -148,4 +148,4 @@ Les règles Delivery déjà validées dans ce document et dans le registre fonct
 
 ## Rectification de l'état du code Delivery — 7 décembre 2026
 
-Le code courant n'expose qu'une société de livraison globale unique. Les règles antérieures de sélection multi-transporteurs, première acceptation ou choix du tarif le moins cher sont remplacées pour V1. Les missions sont créées automatiquement par sous-commande prête, puis affectées au carrier global. La prise en charge consomme la réservation Inventory ; la livraison exige COD exact ; le fait est transmis à Finance après commit. Les preuves photo/signature, retours, refus à livraison et rapprochements avancés restent à spécifier/livrer. Référence technique : DELIVERY_V1_IMPLEMENTATION_AUDIT.md.
+Le code courant n'expose qu'une société de livraison globale unique. Les règles antérieures de sélection multi-transporteurs, première acceptation ou choix du tarif le moins cher sont remplacées pour V1. Les missions sont créées automatiquement par sous-commande prête, puis affectées au carrier global. Le passage Orders à `ready_for_shipment` consomme la réservation Inventory ; le picking est une confirmation logistique avec replay idempotent uniquement pour les anciennes missions ; la livraison exige COD exact ; le fait est transmis à Finance après commit. Les preuves photo/signature, retours, refus à livraison et rapprochements avancés restent à spécifier/livrer. Référence technique : DELIVERY_V1_IMPLEMENTATION_AUDIT.md.
