@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'select_working_cooperative' => 'اختر التعاونية للعمل عليها',
+    'context_applies_to_session' => 'يظل اختيارك فعالاً خلال هذه الجلسة',
+    'choose_cooperative' => 'اختر تعاونية',
+    'access_cooperative' => 'الدخول إلى التعاونية',
+    'active_cooperative_context' => 'التعاونية النشطة',
+    'cooperative_context_selected' => 'تم اختيار التعاونية التي ستعمل عليها.',
     'super_admin_title' => 'لوحة التحكم — المشرف العام',
     'assigned_coops_title' => 'الإشراف على التعاونيات المخصصة',
     'assigned_coops_intro' => 'تابع أنشطة التعاونيات المخصصة لك. تظل البيانات المعروضة محصورة في نطاق صلاحياتك.',
