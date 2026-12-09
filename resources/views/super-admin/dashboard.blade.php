@@ -49,6 +49,7 @@
             <span>{{ __('dashboard.authorized_shortcuts') }}</span>
         </div>
         <div class="executive-actions">
+            <a href="{{ route('backoffice.cooperatives.index') }}"><span class="action-icon action-blue">✎</span><span><strong>{{ __('dashboard.manage_storefront') }}</strong><small>{{ __('dashboard.choose_cooperative_to_edit_storefront') }}</small></span><b>›</b></a>
             <a href="{{ route('backoffice.cooperatives.index') }}"><span class="action-icon action-blue">♧</span><span><strong>{{ __('dashboard.my_cooperatives') }}</strong><small>{{ __('dashboard.consult_assigned_coops') }}</small></span><b>›</b></a>
             <a href="{{ route('backoffice.users.index') }}"><span class="action-icon action-green">♙</span><span><strong>{{ __('dashboard.users') }}</strong><small>{{ __('dashboard.follow_team') }}</small></span><b>›</b></a>
             <a href="{{ route('backoffice.orders.cooperative.index') }}"><span class="action-icon action-orange">▣</span><span><strong>{{ __('dashboard.cooperative_orders') }}</strong><small>{{ __('dashboard.follow_orders') }}</small></span><b>›</b></a>
