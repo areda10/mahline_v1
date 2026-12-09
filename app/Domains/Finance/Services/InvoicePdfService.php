@@ -46,6 +46,7 @@ final class InvoicePdfService
             app()->setLocale($previousLocale);
         }
     }
+
     private function logoDataUri(): ?string
     {
         $path = public_path('images/branding/mahline-logo.jpg');
