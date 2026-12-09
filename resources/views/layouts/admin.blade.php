@@ -517,9 +517,9 @@
                     <details class="role-menu-group" open>
                         <summary>{{ __('dashboard.active_cooperative_context') }} · {{ $activeCooperativeContext->localized_name }}</summary>
                         <div class="role-menu-dropdown">
-                            @can('viewAny', \\App\\Domains\\Catalog\\Models\\Catalog::class)<a href="{{ route('backoffice.catalogs.index', ['cooperative' => $activeCooperativeContext->getKey()]) }}">{{ __('dashboard.catalogues_link') }}</a>@endcan
-                            @can('viewAny', \\App\\Domains\\Categories\\Models\\Category::class)<a href="{{ route('backoffice.categories.index', ['cooperative' => $activeCooperativeContext->getKey()]) }}">{{ __('dashboard.categories_link') }}</a>@endcan
-                            @can('viewAny', \\App\\Domains\\Products\\Models\\Product::class)<a href="{{ route('backoffice.products.index', ['cooperative' => $activeCooperativeContext->getKey()]) }}">{{ __('dashboard.products_link') }}</a>@endcan
+                            @can('viewAny', \App\Domains\\Catalog\\Models\\Catalog::class)<a href="{{ route('backoffice.catalogs.index', ['cooperative' => $activeCooperativeContext->getKey()]) }}">{{ __('dashboard.catalogues_link') }}</a>@endcan
+                            @can('viewAny', \App\Domains\\Categories\\Models\\Category::class)<a href="{{ route('backoffice.categories.index', ['cooperative' => $activeCooperativeContext->getKey()]) }}">{{ __('dashboard.categories_link') }}</a>@endcan
+                            @can('viewAny', \App\Domains\\Products\\Models\\Product::class)<a href="{{ route('backoffice.products.index', ['cooperative' => $activeCooperativeContext->getKey()]) }}">{{ __('dashboard.products_link') }}</a>@endcan
                         </div>
                     </details>
                 @endif
