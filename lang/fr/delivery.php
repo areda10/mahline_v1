@@ -117,4 +117,5 @@ return [
     'pdf_customer' => 'Client',
     'carrier_created' => 'La société de livraison et son compte de connexion ont été créés. Le transporteur devra changer son mot de passe à la première connexion.',
     'pickup_inventory_conflict' => 'La prise en charge est bloquée par une opération d’inventaire ou une réservation de stock non disponible. Terminez l’inventaire physique ou régularisez la réservation avant de réessayer.',
+    'stock_already_deducted_note' => "Le stock de la commande a déjà été déduit lors de son passage à « prête à livrer ». Cette étape confirme uniquement la récupération physique des articles.",
 ];
