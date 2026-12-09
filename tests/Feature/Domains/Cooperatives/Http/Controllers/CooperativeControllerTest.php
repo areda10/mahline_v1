@@ -134,7 +134,8 @@ final class CooperativeControllerTest extends TestCase
 
     public function test_super_admin_index_lists_only_assigned_cooperatives(): void
     {
-        $assigned = Cooperative::factory()->create();
+        $assigned = Cooperative::factory()->active()->create();
+        $assigned->forceFill(['marketplace_published_at' => now()])->save();
         $unassigned = Cooperative::factory()->create();
         $actor = $this->actor('super_admin', [
             'cooperatives.view',
@@ -150,6 +151,8 @@ final class CooperativeControllerTest extends TestCase
             ->assertSee($assigned->name)
             ->assertSee(route('backoffice.cooperatives.edit', $assigned))
             ->assertSee('Modifier la vitrine')
+            ->assertSee(route('storefront.cooperatives.show', ['locale' => 'fr', 'cooperative' => $assigned]))
+            ->assertSee('Voir la vitrine')
             ->assertDontSee($unassigned->name);
     }
 
@@ -394,14 +397,17 @@ final class CooperativeControllerTest extends TestCase
     public function test_root_can_access_its_independent_cooperative_index_and_create_views(): void
     {
         $actor = $this->actor('super_admin_root', ['cooperatives.view', 'cooperatives.create', 'cooperatives.update']);
-        $cooperative = Cooperative::factory()->create();
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
 
         $this->actingAs($actor)
             ->get(route('root.backoffice.cooperatives.index'))
             ->assertOk()
             ->assertViewIs('super-admin-root.cooperatives.index')
             ->assertSee(route('root.backoffice.cooperatives.edit', $cooperative))
-            ->assertSee('Modifier la vitrine');
+            ->assertSee('Modifier la vitrine')
+            ->assertSee(route('storefront.cooperatives.show', ['locale' => 'fr', 'cooperative' => $cooperative]))
+            ->assertSee('Voir la vitrine');
 
         $this->morocco();
 
