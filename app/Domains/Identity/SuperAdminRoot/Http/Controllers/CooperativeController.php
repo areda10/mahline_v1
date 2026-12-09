@@ -50,7 +50,15 @@ final class CooperativeController
         $this->authorizeRoot($request);
         Gate::authorize('create', Cooperative::class);
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'], 'rib' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
+            'translations' => ['sometimes', 'array'],
+            'translations.fr' => ['sometimes', 'array'],
+            'translations.fr.introduction' => ['nullable', 'string', 'max:2000'],
+            'translations.ar' => ['sometimes', 'array'],
+            'translations.ar.introduction' => ['nullable', 'string', 'max:2000'],
+            'translations.en' => ['sometimes', 'array'],
+            'translations.en.introduction' => ['nullable', 'string', 'max:2000'],
+            'rib' => ['required', 'string', 'max:255'],
             'tax_id' => ['nullable', 'string', 'max:255'], 'phone' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'], 'rc' => ['nullable', 'string', 'max:255'],
             'ice' => ['required', 'string', 'max:255'], 'country_id' => ['prohibited'], ...$this->addressRules(),
@@ -84,11 +92,18 @@ final class CooperativeController
         $model = $this->resolveCooperative($cooperative);
         Gate::authorize('update', $model);
         $addressFields = ['number', 'street', 'floor', 'postal_code', 'city', 'region'];
-        $allowed = ['phone', 'email', ...$addressFields, '_token', '_method'];
+        $allowed = ['phone', 'email', 'translations', ...$addressFields, '_token', '_method'];
         if ($request->user()->hasRole('cooperative_admin')) {
             abort_if(array_diff(array_keys($request->all()), $allowed) !== [], 403);
         }
         $rules = [
+            'translations' => ['sometimes', 'array'],
+            'translations.fr' => ['sometimes', 'array'],
+            'translations.fr.introduction' => ['nullable', 'string', 'max:2000'],
+            'translations.ar' => ['sometimes', 'array'],
+            'translations.ar.introduction' => ['nullable', 'string', 'max:2000'],
+            'translations.en' => ['sometimes', 'array'],
+            'translations.en.introduction' => ['nullable', 'string', 'max:2000'],
             ...($request->user()->hasRole('cooperative_admin') ? [] : [
                 'name' => ['sometimes', 'required', 'string', 'max:255'],
                 'rib' => ['sometimes', 'required', 'string', 'max:255'],
