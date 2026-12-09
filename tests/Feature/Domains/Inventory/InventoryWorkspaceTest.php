@@ -124,6 +124,27 @@ final class InventoryWorkspaceTest extends TestCase
         }
     }
 
+    public function test_full_inventory_creation_returns_http_409_when_any_stock_is_already_locked(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->createCooperativeAdminFor($cooperative);
+        $this->actingAs($admin);
+
+        $this->mock(\App\Domains\Inventory\Contracts\InventoryCountManager::class)
+            ->shouldReceive('createSession')
+            ->once()
+            ->andThrow(new InventoryReservationConflict('A selected stock item is already locked.'));
+
+        $this->postJson(route('backoffice.inventory.count-sessions.create', [
+            'cooperativeId' => $cooperative->getKey(),
+        ]), [
+            'inventory_type' => 'full',
+            'idempotency_key' => 'full-inventory-conflict-001',
+        ])
+            ->assertStatus(409)
+            ->assertJsonPath('message', __('operations.inventory_stock_conflict'));
+    }
+
     public function test_inventory_initialization_options_exclude_products_that_already_have_a_stock_record(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
