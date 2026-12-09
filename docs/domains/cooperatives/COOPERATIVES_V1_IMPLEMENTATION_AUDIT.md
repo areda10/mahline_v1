@@ -85,7 +85,7 @@ Suppression logique : le service retire la publication, révoque les accès des 
 |---|---|
 | super_admin_root | Consultation globale, création, modification, suppression/restauration et approbation marketplace selon permissions/workflows Root |
 | super_admin | Consultation des coopératives affectées, création dans son périmètre, modification et transitions de statut dans son périmètre ; la création déclenche l'affectation via l'événement CooperativeCreatedV1 |
-| cooperative_admin | Consultation et modification de sa propre coopérative ; le service limite les champs à phone/email et l'adresse est traitée via Localization |
+| cooperative_admin | Consultation et modification de sa propre coopérative ; le service limite les champs à phone/email, aux introductions publiques traduites et l'adresse est traitée via Localization |
 | user | Consultation de sa propre coopérative si autorisé ; pas de création, suppression ou transition de statut |
 | customer / delivery_carrier | Pas de portée de gestion coopérative définie dans CooperativePolicy |
 
@@ -167,3 +167,8 @@ La relation est volontairement inversée par contrat : Cooperatives décide du m
 ## Addendum de frontière des adresses — 7 décembre 2026
 
 Le droit de cooperative_admin de mettre à jour l'adresse de sa propre coopérative via CooperativeAddressManager est distinct de l'accès aux adresses personnelles des membres. La policy propriétaire Localization refuse désormais à cooperative_admin et super_admin l'administration d'une adresse personnelle tierce ; seule l'adresse personnelle du compte lui-même reste modifiable par self-service. L'administration Root d'une adresse personnelle tierce reste soumise à users.update. Cette séparation évite qu'une permission de gestion de coopérative soit interprétée comme un droit sur les données privées des membres.
+
+
+## Addendum — vitrine publique (2026-12-09)
+
+Le domaine Cooperatives expose désormais une vitrine publique localisée par coopérative publiée. Le rôle `cooperative_admin` peut modifier uniquement les introductions publiques FR/AR/EN en plus de phone/email et de l'adresse ; les noms et les champs d'identité restent protégés. Voir `COOPERATIVE_PUBLIC_STOREFRONT_V1.md`.
