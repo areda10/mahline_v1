@@ -62,7 +62,7 @@ final class CooperativeStorefrontController
         $selectedCategory = null;
         $productsQuery = clone $visibleProducts;
         if ($categoryId !== null) {
-            $selectedCategory = $categories->firstWhere(fn (Category $item) => (string) $item->getKey() === $categoryId);
+            $selectedCategory = $categories->first(fn (Category $item) => (string) $item->getKey() === $categoryId);
             abort_if($selectedCategory === null, 404);
             $productsQuery->whereHas('categories', fn (Builder $query) => $query
                 ->whereKey($selectedCategory->getKey())
