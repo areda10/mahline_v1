@@ -136,6 +136,7 @@ final class PersonalAddressControllerTest extends TestCase
             ->get(route('backoffice.profile.address.edit'))
             ->assertOk()
             ->assertSee('Tangier-Tétouan-Al Hoceima')
+            ->assertSee('value="Tanger-Tétouan-Al Hoceïma"', false)
             ->assertDontSee('Tanger-Tétouan-Al Hoceïma');
 
         $user->forceFill(['locale' => 'ar'])->save();
@@ -144,6 +145,7 @@ final class PersonalAddressControllerTest extends TestCase
             ->get(route('backoffice.profile.address.edit'))
             ->assertOk()
             ->assertSee('طنجة تطوان الحسيمة')
+            ->assertSee('value="Tanger-Tétouan-Al Hoceïma"', false)
             ->assertDontSee('Tanger-Tétouan-Al Hoceima');
     }
 
