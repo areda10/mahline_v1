@@ -67,6 +67,8 @@ return [
     'process_pending' => 'Traiter les attentes',
     'track_deliveries' => 'Suivre les livraisons',
     'quick_access' => 'Accès rapides',
+    'manage_storefront' => 'Gérer une vitrine coopérative',
+    'choose_cooperative_to_edit_storefront' => 'Choisir une coopérative puis modifier sa vitrine publique',
     'open_management_domains' => 'Ouvrir directement les principaux domaines de gestion',
     'accounts_and_statuses' => 'Comptes, statuts et fiches',
     'roles_and_access' => 'Rôles et accès',
