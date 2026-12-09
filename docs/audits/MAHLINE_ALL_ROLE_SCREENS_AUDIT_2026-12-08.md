@@ -1608,3 +1608,38 @@ php artisan test tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDash
 php artisan route:list --name=backoffice.cooperative-context.select
 ```
 
+## 26. Audit transversal des écrans d'authentification et de changement de langue — 9 décembre 2026
+
+### Cause racine
+- La page `resources/views/auth/login.blade.php` rendait la question et le lien d'inscription client directement avec les traductions PHP, alors que le sélecteur actualisait aussi les éléments `data-i18n` côté JavaScript. Ces deux mécanismes n'étaient pas reliés : le formulaire changeait de langue, mais ce bloc restait dans la langue du rendu initial.
+- Les pages client (connexion, inscription, vérification) utilisent le composant `layouts.partials.language-select` avec des URL localisées ; leur rendu serveur et leurs liens sont cohérents.
+- Les écrans de récupération de mot de passe étaient moins homogènes : le sélecteur n'était affiché que sur les routes client, et le retour depuis la récupération interne utilisait la route de connexion non localisée.
+
+### Corrections
+- Le bloc « client » de la connexion générale utilise maintenant les clés `data-i18n` `customerPrompt` et `customerRegister`, avec les dictionnaires FR/EN/AR dans `resources/js/app.js`. Le lien est régénéré par Laravel après rechargement avec la locale sélectionnée.
+- Les écrans `auth/forgot-password` et `auth/reset-password` proposent maintenant le sélecteur de langue pour les parcours internes et clients.
+- La locale est conservée dans les URL de soumission de récupération/réinitialisation et dans le lien de retour vers la connexion localisée.
+- Les écrans d'invitation et de changement de mot de passe forcé conservent leur mécanisme de sélection existant ; le changement de langue du back-office authentifié continue d'utiliser la préférence de compte.
+
+### Couverture de tests ajoutée
+- Connexion générale : vérification du bloc client et du lien en français, anglais et arabe.
+- Parcours client : vérification du rendu de connexion, inscription, avis de vérification, mot de passe oublié et réinitialisation dans les trois langues.
+
+### Fichiers concernés
+- `resources/js/app.js`
+- `resources/views/auth/login.blade.php`
+- `resources/views/auth/forgot-password.blade.php`
+- `resources/views/auth/reset-password.blade.php`
+- `tests/Feature/Domains/Identity/Authentication/Http/Controllers/AuthenticationControllerTest.php`
+- `tests/Feature/Domains/Identity/Customer/CustomerRegistrationTest.php`
+
+### Recette locale
+```bash
+php artisan view:clear
+php artisan optimize:clear
+npm run build
+php artisan test tests/Feature/Domains/Identity/Authentication/Http/Controllers/AuthenticationControllerTest.php
+php artisan test tests/Feature/Domains/Identity/Customer/CustomerRegistrationTest.php
+```
+
+Les contrôles ci-dessus sont des tests à exécuter dans Laragon ; aucun résultat d'exécution n'est revendiqué dans cet audit de sources.
