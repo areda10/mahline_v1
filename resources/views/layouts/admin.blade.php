@@ -550,6 +550,9 @@
                         @if($currentUser->hasPermission('inventory.stock.view'))
                             <a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>
                         @endif
+                        @if($currentUser->hasPermission('inventory.security_reports.view'))
+                            <a href="{{ route('inventory.security-reports.index') }}">{{ __('dashboard.stock_security_reports') }}</a>
+                        @endif
                         <a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>
                         @can('finance.invoices.view')
                             <a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>
