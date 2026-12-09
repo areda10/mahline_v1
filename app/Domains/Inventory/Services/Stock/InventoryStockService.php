@@ -75,6 +75,16 @@ final class InventoryStockService extends BaseService implements InventoryStockM
                 $requestHash,
                 $legacyRequestHash,
             ): string {
+                Cooperative::query()->whereKey($cooperativeId)->lockForUpdate()->firstOrFail();
+
+                if (InventoryCountSession::query()
+                    ->where('cooperative_id', $cooperativeId)
+                    ->where('inventory_type', 'full')
+                    ->whereIn('status', ['in_progress', 'partially_validated'])
+                    ->exists()) {
+                    throw new InventoryReservationConflict('New stock initialization is blocked by an active full physical inventory.');
+                }
+
                 $stockable = $this->resolveStockable($cooperativeId, $stockableType, $stockableId, requireOperational: false);
                 if ($unitCode !== 'u' && $stockable->unitCode !== $unitCode) {
                     throw new InvalidArgumentException('The stock unit must be a piece or match the legacy Products unit.');
