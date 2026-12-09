@@ -307,7 +307,7 @@ return [
     'order_preparation' => 'Order preparation',
     'order_confirmed_note' => 'The order was confirmed by the cooperative manager. You can begin preparing it.',
     'order_preparing' => 'Preparation in progress',
-    'order_ready_note' => 'When all items are prepared, mark the order as ready to be sent to the customer.',
+    'order_ready_note' => "When all items are prepared, mark the order as ready for shipment. At this stage the reservation is consumed and physical stock is deducted; carrier pickup will not deduct it a second time.",
     'order_no_history' => 'No events have been recorded.',
     'order_client' => 'Customer',
     'order_waiting' => 'Pending',
