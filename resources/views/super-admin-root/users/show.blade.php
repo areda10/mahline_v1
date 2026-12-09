@@ -20,7 +20,9 @@
     <div class="actions">
         <a class="button button-secondary" href="{{ route('root.backoffice.dashboard') }}">{{ __('user_management.back_dashboard') }}</a>
         @unless($user->roles->contains(fn ($role) => in_array($role->slug, ['super_admin_root', 'customer'], true)))
-            <a class="button" href="{{ route('root.backoffice.users.edit', $user) }}">{{ __('user_management.edit_profile') }}</a>
+            @can('update', $user)
+                <a class="button" href="{{ route('root.backoffice.users.edit', $user) }}">{{ __('user_management.edit_profile') }}</a>
+            @endcan
         @endunless
         @if($canViewAssignments)
             <a class="button" href="{{ route('root.backoffice.users.cooperatives.index', $user) }}">{{ __('user_management.manage_assignments') }}</a>
