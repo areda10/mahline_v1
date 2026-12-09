@@ -45,6 +45,8 @@ final class AuthenticationControllerTest extends TestCase
             ->assertSee('<html lang="fr"', false)
             ->assertSee('Vous êtes client ?')
             ->assertSee('Créer un compte client')
+            ->assertSee('data-i18n="customerPrompt"', false)
+            ->assertSee('data-i18n="customerRegister"', false)
             ->assertSee('/fr/customer/register')
             ->assertDontSee('Are you a customer?')
             ->assertDontSee('/en/customer/register');
@@ -57,6 +59,8 @@ final class AuthenticationControllerTest extends TestCase
             ->assertSee('<html lang="en"', false)
             ->assertSee('Are you a customer?')
             ->assertSee('Create a customer account')
+            ->assertSee('data-i18n="customerPrompt"', false)
+            ->assertSee('data-i18n="customerRegister"', false)
             ->assertSee('/en/customer/register')
             ->assertDontSee('/fr/customer/register');
     }
