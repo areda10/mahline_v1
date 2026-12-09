@@ -405,4 +405,6 @@ return [
     'security_report_event_escalated' => 'Signalement transmis en escalade',
     'security_report_evidence' => 'Éléments de preuve',
     'security_report_attachment' => 'Pièce jointe',
+    'js_session_expired' => 'Votre session a expiré. Vous allez être redirigé vers la connexion.',
+    'js_invalid_server_response' => 'Le serveur a renvoyé une réponse inattendue. Rechargez la page et réessayez ; si le problème persiste, consultez les journaux Laravel.',
 ];
