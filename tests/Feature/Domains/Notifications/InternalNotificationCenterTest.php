@@ -68,7 +68,9 @@ final class InternalNotificationCenterTest extends TestCase
             'en' => 'Account notifications',
             'ar' => 'إشعارات الحساب',
         ] as $locale => $expectedTitle) {
-            app()->setLocale($locale);
+            // Authenticated pages intentionally follow the locale saved on the account.
+            // Updating only app()->setLocale() is overridden by ApplyUserLocale middleware.
+            $user->forceFill(['locale' => $locale])->save();
 
             $this->actingAs($user)
                 ->get(route('notifications.index'))
