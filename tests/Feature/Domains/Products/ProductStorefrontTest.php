@@ -156,9 +156,17 @@ final class ProductStorefrontTest extends TestCase
             'translations' => ['fr' => ['introduction' => 'Une coopérative engagée dans les produits du terroir.']],
             'phone' => '+212 600 000 000',
         ])->save();
-        Address::factory()
-            ->forCooperative($cooperative)
-            ->create(['street' => 'Rue des coopératives', 'city' => 'Agadir', 'latitude' => '30.4278', 'longitude' => '-9.5981']);
+        // CooperativeFactory already creates the cooperative's single active address.
+        // Update that fixture instead of inserting a second primary address.
+        $cooperativeAddress = Address::query()
+            ->where('cooperative_id', $cooperative->getKey())
+            ->firstOrFail();
+        $cooperativeAddress->forceFill([
+            'street' => 'Rue des coopératives',
+            'city' => 'Agadir',
+            'latitude' => '30.4278',
+            'longitude' => '-9.5981',
+        ])->save();
 
         $this->get(route('storefront.cooperatives.show', [
             'locale' => 'fr', 'cooperative' => $cooperative, 'section' => 'about',
