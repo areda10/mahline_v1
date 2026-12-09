@@ -223,6 +223,7 @@ return [
 
             'inventory.stock.view',
             'inventory.count.perform',
+            'inventory.reservations.consume',
             'inventory.reports.view',
             'inventory.security_reports.create',
             'inventory.security_reports.view_own',
