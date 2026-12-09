@@ -1687,3 +1687,12 @@ Les contrôles ci-dessus sont des tests à exécuter dans Laragon ; aucun résul
 - Correction : détection des réponses redirigées et navigation vers leur URL finale ; lecture du corps texte puis parsing JSON contrôlé ; message localisé si le serveur renvoie une réponse non JSON ou un statut 419. Aucun changement à la validation métier des quantités entières ni aux services de stock.
 - Traductions ajoutées en FR/EN/AR dans `lang/*/operations.php`.
 - Vérification locale : vider les caches puis refaire une réception de 10 pièces. Si une erreur serveur non JSON subsiste, consulter `storage/logs/laravel.log` pour identifier l'exception HTTP sous-jacente ; le parse error ne la masquera plus.
+
+## 32. Extension de la correction JSON à tous les écrans Inventaire — 9 décembre 2026
+
+- Audit complémentaire des vues Inventaire et de leurs contrôleurs : `backoffice/inventory/index`, espace de session de comptage, listes/détails/création des rapports de sécurité, ainsi que les endpoints Stock, Count, Quarantine, Threshold et SecurityReport.
+- Défaut étendu : la page principale contenait encore plusieurs appels directs à `response.json()` (initialisation, décision de signalement, création de signalement, quarantaine et création de session de comptage). La page de comptage physique avait le même risque.
+- Correction : fonctions de lecture JSON communes à tous les formulaires AJAX de chaque vue ; gestion des redirections HTML, des réponses vides, des statuts 419 et des réponses non JSON. Les erreurs de validation JSON continuent d'afficher les messages Laravel.
+- Les pages de rapport de sécurité sans JavaScript AJAX et le rapport PDF utilisent leurs réponses HTML/PDF normales ; aucune conversion artificielle en JSON n'a été ajoutée.
+- Tests renforcés : `InventoryWorkspaceTest` vérifie le gestionnaire de réponse de l'espace principal ; `InventoryCountServiceTest` vérifie celui du workspace de comptage et l'absence d'appel direct à `response.json()`.
+- Commandes locales : `php artisan optimize:clear`, puis `php artisan test tests/Feature/Domains/Inventory/InventoryWorkspaceTest.php` et `php artisan test tests/Feature/Domains/Inventory/InventoryCountServiceTest.php`.
