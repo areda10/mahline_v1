@@ -119,6 +119,7 @@ return [
     'connected' => 'Connecté',
     'revoke_session_confirm' => 'Révoquer cette session ?',
     'personal_address' => 'Mon adresse personnelle',
+    'personal_address_section' => 'Adresse personnelle',
     'personal_address_intro' => 'Votre adresse est indépendante de celle de votre coopérative. Le pays est fixé à Maroc pour la version V1.',
     'check_fields' => 'Veuillez vérifier les informations saisies.',
     'number' => 'Numéro',
