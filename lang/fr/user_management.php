@@ -21,7 +21,7 @@ return [
     'no_results' => 'Aucun utilisateur ne correspond à votre recherche.',
     'user' => 'Utilisateur',
     'email' => 'Adresse e-mail',
-    'email_verification' => 'Vérification de l’e-mail',
+    'email_verification' => 'Vérification email',
     'telephone' => 'Téléphone',
     'roles' => 'Rôle(s)',
     'cooperative' => 'Coopérative',
