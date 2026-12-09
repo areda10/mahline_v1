@@ -8,7 +8,6 @@
             <h1>{{ __('operations.count_session_title') }}</h1>
             <p class="muted">
                 {{ __('operations.cooperative') }} : {{ $session['cooperative_name'] }} ·
-                {{ __('operations.inventory_type') }} : {{ ($session['inventory_type'] ?? 'partial') === 'full' ? __('operations.inventory_full') : __('operations.inventory_partial') }} ·
                 {{ __('operations.count_started') }} {{ $session['started_at'] ? \Illuminate\Support\Carbon::parse($session['started_at'])->format('d/m/Y H:i') : '—' }}
             </p>
         </div>
