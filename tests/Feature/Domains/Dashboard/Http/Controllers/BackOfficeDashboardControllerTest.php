@@ -292,6 +292,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertDontSee(route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]))
             ->assertDontSee(route('backoffice.categories.index', ['cooperative' => $cooperative->getKey()]))
             ->assertDontSee(route('backoffice.inventory.index'))
+            ->assertDontSee(route('inventory.security-reports.index'))
             ->assertDontSee(route('backoffice.users.index'))
             ->assertSee(route('backoffice.orders.cooperative.index'));
     }
