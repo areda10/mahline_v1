@@ -53,6 +53,30 @@ final class CustomerProfileTest extends TestCase
             ->assertOk()
             ->assertSee('Email address')
             ->assertDontSee('E-mail</strong>');
+
+        $this->get(route('customer.profile.edit'))
+            ->assertOk()
+            ->assertSee('Email address');
+    }
+
+    public function test_customer_email_labels_follow_saved_french_and_arabic_locales(): void
+    {
+        foreach ([
+            'fr' => 'Adresse e-mail',
+            'ar' => 'البريد الإلكتروني',
+        ] as $locale => $expectedLabel) {
+            $customer = $this->customer($locale.'-client@example.com', $locale);
+
+            $this->actingAs($customer)
+                ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+                ->get(route('customer.dashboard'))
+                ->assertOk()
+                ->assertSee($expectedLabel);
+
+            $this->get(route('customer.profile.edit'))
+                ->assertOk()
+                ->assertSee($expectedLabel);
+        }
     }
 
     public function test_customer_can_view_their_own_profile(): void
