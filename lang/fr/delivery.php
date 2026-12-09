@@ -14,7 +14,7 @@ return [
     'awaiting_pickup_desc' => 'À récupérer auprès des coopératives',
     'picking_desc' => 'Prises en charge par le transporteur',
     'delivered_desc' => 'Livraisons finalisées',
-    'awaiting_pickup_help' => 'Filtrez les nouvelles missions avant de confirmer leur prise en charge.',
+    'awaiting_pickup_help' => "Les articles sont déjà déduits du stock lorsque la coopérative marque la commande prête à livrer. Confirmez ici uniquement leur récupération physique.",
     'picking_help' => 'Retrouvez les commandes récupérées et à remettre aux clients.',
     'delivered_help' => 'Consultez l’historique des livraisons et des montants COD encaissés.',
     'categories' => 'Catégories de commandes',
