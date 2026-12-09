@@ -184,7 +184,6 @@ final class ProductInventoryUnitGuardTest extends TestCase
         $this->assertSame('250.000', $resolved->referenceValue);
     }
 
-
     private function attachActiveCategory(Product $product, Cooperative $cooperative): void
     {
         $category = Category::factory()->forCooperative($cooperative)->create();
