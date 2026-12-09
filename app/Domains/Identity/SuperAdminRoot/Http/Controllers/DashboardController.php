@@ -113,7 +113,13 @@ final class DashboardController
 
     public function orders(Request $request): View
     {
-        abort_unless($request->user()?->hasRole('super_admin_root'), 403);
+        $user = $request->user();
+
+        abort_unless($user?->hasRole('super_admin_root'), 403);
+
+        if (is_string($user->locale) && in_array($user->locale, ['fr', 'ar', 'en'], true)) {
+            app()->setLocale($user->locale);
+        }
 
         $suborders = CooperativeOrder::query()
             ->with('cooperative')
