@@ -261,6 +261,30 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertDontSee('Consulter les utilisateurs');
     }
 
+    public function test_cooperative_admin_dashboard_hides_shortcuts_without_the_matching_permissions(): void
+    {
+        $cooperativeAdmin = $this->userWithRole('cooperative_admin');
+        $cooperative = Cooperative::query()->findOrFail($cooperativeAdmin->cooperative_id);
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+
+        // Remove the role's permissions to verify that the dashboard and sidebar
+        // do not advertise destinations that the current account cannot open.
+        $cooperativeAdmin->roles()->firstOrFail()->permissions()->detach();
+
+        $this->actingAs($cooperativeAdmin)
+            ->get(route('backoffice.dashboard'))
+            ->assertOk()
+            ->assertDontSee(route('backoffice.cooperatives.index'))
+            ->assertDontSee(route('backoffice.cooperatives.show', $cooperative))
+            ->assertDontSee(route('backoffice.cooperatives.edit', $cooperative))
+            ->assertDontSee(route('backoffice.catalogs.index', ['cooperative' => $cooperative->getKey()]))
+            ->assertDontSee(route('backoffice.products.index', ['cooperative' => $cooperative->getKey()]))
+            ->assertDontSee(route('backoffice.categories.index', ['cooperative' => $cooperative->getKey()]))
+            ->assertDontSee(route('backoffice.inventory.index'))
+            ->assertDontSee(route('backoffice.users.index'))
+            ->assertSee(route('backoffice.orders.cooperative.index'));
+    }
+
     public function test_cooperative_admin_role_matrix_allows_viewing_users_without_user_creation_or_invitations(): void
     {
         $permissions = config('authorization.role_permissions.cooperative_admin');
