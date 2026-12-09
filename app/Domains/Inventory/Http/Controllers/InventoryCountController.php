@@ -31,16 +31,18 @@ final class InventoryCountController
     public function create(Request $request, string $cooperativeId, InventoryCountManager $counts): JsonResponse
     {
         $data = $request->validate([
-            'stock_ids' => ['required', 'array', 'min:1'],
+            'inventory_type' => ['required', 'string', 'in:full,partial'],
+            'stock_ids' => ['required_if:inventory_type,partial', 'array', 'min:1'],
             'stock_ids.*' => ['required', 'ulid', 'distinct'],
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
 
         $sessionId = $counts->createSession(
             $cooperativeId,
-            $data['stock_ids'],
+            $data['stock_ids'] ?? [],
             (string) $request->user()->getKey(),
             trim((string) $request->header('Idempotency-Key', $data['idempotency_key'])),
+            $data['inventory_type'],
         );
 
         return response()->json(['session_id' => $sessionId], 201);
