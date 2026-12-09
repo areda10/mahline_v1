@@ -154,6 +154,13 @@ final class UserPolicy extends BasePolicy
             return $this->targetHasActiveRole($target, 'user');
         }
 
+        // A cooperative administrator may correct contact details for an
+        // ordinary user in their own cooperative. The controller and domain
+        // service restrict this scope to email and telephone only.
+        if ($actor->hasRole(self::ROLE_COOPERATIVE_ADMIN)) {
+            return $this->targetHasActiveRole($target, 'user');
+        }
+
         return false;
     }
 
