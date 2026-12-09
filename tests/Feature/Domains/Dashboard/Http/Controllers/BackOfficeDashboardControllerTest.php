@@ -47,8 +47,8 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('executive-metrics', false)
             ->assertSee('executive-actions', false)
             ->assertSee(route('backoffice.cooperatives.index'))
-            ->assertSee('Gérer une vitrine coopérative')
-            ->assertSee('Choisir une coopérative affectée puis modifier sa vitrine')
+            ->assertSee(__('dashboard.manage_storefront'))
+            ->assertSee(__('dashboard.choose_cooperative_to_edit_storefront'))
             ->assertSee(route('backoffice.users.index'))
             ->assertSee(route('backoffice.orders.cooperative.index'))
             ->assertSee(route('backoffice.inventory.index'))
@@ -143,7 +143,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('Choisir un super administrateur à affecter')
             ->assertSee(route('root.backoffice.users.index', ['role' => 'super_admin']))
             ->assertSee(route('root.backoffice.cooperatives.index'))
-            ->assertSee('Gérer une vitrine coopérative');
+            ->assertSee(__('root.manage_storefront'));
     }
 
     public function test_regular_user_can_view_its_personal_dashboard(): void
