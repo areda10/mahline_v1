@@ -236,7 +236,7 @@ final class CooperativeServiceTest extends TestCase
         ]);
     }
 
-    public function test_cooperative_admin_can_update_only_phone_email_and_address(): void
+    public function test_cooperative_admin_can_update_contact_and_public_introduction_but_not_identity(): void
     {
         $cooperative = Cooperative::factory()->create([
             'name' => 'Nom protégé',
@@ -248,11 +248,13 @@ final class CooperativeServiceTest extends TestCase
         $updated = $this->service->update((string) $actor->getKey(), $cooperative, [
             'phone' => '+212611111111',
             'email' => 'new@example.test',
+            'translations' => ['fr' => ['introduction' => 'Notre coopérative']],
         ]);
 
         $this->assertSame('+212611111111', $updated->phone);
         $this->assertSame('new@example.test', $updated->email);
         $this->assertSame('Nom protégé', $updated->name);
+        $this->assertSame('Notre coopérative', data_get($updated->translations, 'fr.introduction'));
 
         try {
             $this->service->update((string) $actor->getKey(), $cooperative, ['name' => 'Nom modifié']);
