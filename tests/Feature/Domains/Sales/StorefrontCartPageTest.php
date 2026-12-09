@@ -33,7 +33,8 @@ final class StorefrontCartPageTest extends TestCase
             ->assertViewIs('storefront.cart')
             ->assertSee('Mon panier')
             ->assertSee('Votre panier est vide')
-            ->assertSee('Continuer mes achats');
+            ->assertSee('Continuer mes achats')
+            ->assertSee('type="number" min="1" max="100" step="1"', false);
     }
 
     public function test_guest_cart_endpoint_creates_a_guest_cart_and_returns_a_versioned_snapshot(): void
