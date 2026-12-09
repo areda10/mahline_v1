@@ -257,5 +257,4 @@ final class InventoryWorkspaceTest extends TestCase
             ->assertStatus(409)
             ->assertJsonPath('message', __('operations.inventory_stock_conflict'));
     }
-
 }
