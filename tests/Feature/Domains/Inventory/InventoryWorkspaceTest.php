@@ -12,6 +12,7 @@ use App\Domains\Inventory\Contracts\InventoryStockManager;
 use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Inventory\Models\InventoryStock;
+use App\Domains\Inventory\Models\InventoryCountSession;
 use App\Domains\Inventory\Models\InventoryStockThreshold;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
@@ -57,6 +58,71 @@ final class InventoryWorkspaceTest extends TestCase
             ->assertDontSee('Identifiant ULID du produit ou de la variante')
             ->assertSee('readInventoryJsonResponse', false)
             ->assertDontSee('response.json()', false);
+    }
+
+    public function test_cooperative_admin_super_admin_and_root_can_create_full_inventory_within_their_scope(): void
+    {
+        $this->seed([RoleSeeder::class, PermissionSeeder::class, RolePermissionSeeder::class]);
+
+        $cooperativeAdminCoop = Cooperative::factory()->active()->create();
+        $superAdminCoop = Cooperative::factory()->active()->create();
+        $rootCoop = Cooperative::factory()->active()->create();
+
+        $cooperativeAdmin = $this->createCooperativeAdminFor($cooperativeAdminCoop);
+
+        $superAdmin = User::factory()->create();
+        $superAdmin->roles()->attach(Role::query()->where('slug', 'super_admin')->value('id'));
+        $superAdmin->cooperatives()->attach($superAdminCoop->getKey());
+
+        $root = User::factory()->create();
+        $root->roles()->attach(Role::query()->where('slug', 'super_admin_root')->value('id'));
+
+        $actors = [
+            [$cooperativeAdmin, $cooperativeAdminCoop, 'coop-admin-full-count-001'],
+            [$superAdmin, $superAdminCoop, 'super-admin-full-count-001'],
+            [$root, $rootCoop, 'root-full-count-001'],
+        ];
+
+        foreach ($actors as [$actor, $cooperative, $key]) {
+            $unit = ProductUnit::query()->firstOrCreate(
+                ['code' => 'kg'],
+                ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 1, 'is_active' => true],
+            );
+            $product = Product::factory()->forCooperative($cooperative)->create([
+                'name' => 'Stock '.$key,
+                'unit_id' => $unit->getKey(),
+                'is_active' => true,
+            ]);
+            InventoryStock::query()->create([
+                'cooperative_id' => (string) $cooperative->getKey(),
+                'stockable_type' => InventoryStockableType::PRODUCT->value,
+                'stockable_id' => (string) $product->getKey(),
+                'unit_code' => 'u',
+                'quantity_on_hand' => '12.000',
+            ]);
+
+            $this->actingAs($actor)
+                ->get(route('backoffice.inventory.index'))
+                ->assertOk()
+                ->assertSee(__('operations.create_full_inventory'))
+                ->assertSee(__('operations.create_partial_inventory'));
+
+            $this->actingAs($actor)
+                ->postJson(route('backoffice.inventory.count-sessions.create', [
+                    'cooperativeId' => $cooperative->getKey(),
+                ]), [
+                    'inventory_type' => 'full',
+                    'idempotency_key' => $key,
+                ])
+                ->assertCreated()
+                ->assertJsonStructure(['session_id']);
+
+            $this->assertDatabaseHas('inventory_count_sessions', [
+                'cooperative_id' => $cooperative->getKey(),
+                'inventory_type' => 'full',
+                'status' => 'in_progress',
+            ]);
+        }
     }
 
     public function test_inventory_initialization_options_exclude_products_that_already_have_a_stock_record(): void
