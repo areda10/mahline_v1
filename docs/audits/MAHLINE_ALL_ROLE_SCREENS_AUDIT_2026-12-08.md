@@ -1552,7 +1552,7 @@ Revue complémentaire de la matrice des domaines, des dashboards et des layouts 
 
 ### Défauts confirmés et corrections
 
-- **Cooperative Admin — Inventaire / sécurité stock :** le rôle possède `inventory.security_reports.view` et la route d'index du domaine est intégrée au back-office, mais le menu Opérations n'exposait pas le raccourci. Ajout du lien conditionné à cette permission dans `resources/views/layouts/admin.blade.php`.
+- **Cooperative Admin — Inventaire / sécurité stock :** le rôle possède `inventory.security_reports.view` et la route d'index du domaine est intégrée au back-office, mais le menu Opérations n'exposait pas le raccourci. Ajout du raccourci conditionné à cette permission dans le menu Opérations de `resources/views/layouts/admin.blade.php` et dans le dashboard `resources/views/cooperative-admin/dashboard.blade.php`.
 - **User — Produits :** le rôle possède `products.view` et le layout membre proposait déjà l'accès aux produits, mais le bloc « Accès rapide » du dashboard ne le proposait pas. Ajout du raccourci avec contrôle simultané de l'affectation coopérative et de la permission.
 - **User — Signalements de sécurité stock :** le dashboard affichait déjà le raccourci dans la zone de travail, mais pas dans le bloc secondaire « Accès rapide ». Ajout de ce raccourci conditionné à `inventory.security_reports.view_own`.
 
