@@ -40,18 +40,25 @@ final class InventoryCountService extends BaseService implements InventoryCountM
         array $stockIds,
         string $actorId,
         string $idempotencyKey,
+        string $inventoryType = 'partial',
     ): string {
         $actor = $this->actors->forUserId($actorId);
         $this->authorizeManager($actor, $cooperativeId, 'inventory.count.create');
+        if (! in_array($inventoryType, ['full', 'partial'], true)) {
+            throw new InvalidArgumentException('The inventory type must be full or partial.');
+        }
         $stockIds = array_values(array_unique(array_map('strval', $stockIds)));
         sort($stockIds);
+        if ($inventoryType === 'full') {
+            $stockIds = [];
+        }
 
-        if ($stockIds === [] || trim($idempotencyKey) === '' || strlen($idempotencyKey) > 100) {
+        if (($inventoryType === 'partial' && $stockIds === []) || trim($idempotencyKey) === '' || strlen($idempotencyKey) > 100) {
             throw new InvalidArgumentException('A count session requires stock items and a valid idempotency key.');
         }
 
-        return DB::transaction(function () use ($cooperativeId, $stockIds, $actor, $idempotencyKey): string {
-            $requestHash = $this->hash([$cooperativeId, $stockIds]);
+        return DB::transaction(function () use ($cooperativeId, $stockIds, $actor, $idempotencyKey, $inventoryType): string {
+            $requestHash = $this->hash([$cooperativeId, $inventoryType, $stockIds]);
             $existing = $this->existing(
                 $cooperativeId,
                 'create_session',
@@ -62,14 +69,19 @@ final class InventoryCountService extends BaseService implements InventoryCountM
                 return (string) $existing->result['session_id'];
             }
 
-            $stocks = InventoryStock::query()
+            $stockQuery = InventoryStock::query()
                 ->where('cooperative_id', $cooperativeId)
-                ->whereIn('id', $stockIds)
                 ->orderBy('id')
-                ->lockForUpdate()
-                ->get();
+                ->lockForUpdate();
+            if ($inventoryType === 'partial') {
+                $stockQuery->whereIn('id', $stockIds);
+            }
+            $stocks = $stockQuery->get();
 
-            if ($stocks->count() !== count($stockIds)) {
+            if ($stocks->isEmpty()) {
+                throw new InvalidArgumentException('A count session requires at least one stock item.');
+            }
+            if ($inventoryType === 'partial' && $stocks->count() !== count($stockIds)) {
                 throw new InventoryReservationConflict('One or more selected stock balances do not belong to this cooperative.');
             }
 
@@ -81,6 +93,7 @@ final class InventoryCountService extends BaseService implements InventoryCountM
 
             $session = InventoryCountSession::query()->create([
                 'cooperative_id' => $cooperativeId,
+                'inventory_type' => $inventoryType,
                 'status' => 'in_progress',
                 'created_by' => $actor->id,
                 'started_at' => now(),
@@ -118,6 +131,7 @@ final class InventoryCountService extends BaseService implements InventoryCountM
                 subjectId: (string) $session->getKey(),
                 newValues: [
                     'stock_count' => $stocks->count(),
+                    'inventory_type' => $inventoryType,
                     'status' => 'in_progress',
                 ],
             ));
@@ -125,6 +139,7 @@ final class InventoryCountService extends BaseService implements InventoryCountM
             $this->outbox('inventory.count_session.created', [
                 'session_id' => (string) $session->getKey(),
                 'cooperative_id' => $cooperativeId,
+                'inventory_type' => $inventoryType,
             ]);
 
             return (string) $session->getKey();
