@@ -513,9 +513,10 @@
         try {
             return responseText.trim() === '' ? {} : JSON.parse(responseText);
         } catch {
-            throw new Error(response.status === 419
+            const message = response.status === 419
                 ? @json(__('operations.js_session_expired'))
-                : @json(__('operations.js_invalid_server_response')));
+                : @json(__('operations.js_invalid_server_response'));
+            throw new Error(message + ' (HTTP ' + response.status + ', ' + (response.headers.get('content-type') || 'type inconnu') + ')');
         }
     }
 
