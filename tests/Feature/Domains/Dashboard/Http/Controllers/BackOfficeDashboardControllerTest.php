@@ -47,6 +47,8 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('executive-metrics', false)
             ->assertSee('executive-actions', false)
             ->assertSee(route('backoffice.cooperatives.index'))
+            ->assertSee('Manage cooperative storefront')
+            ->assertSee('Choose an assigned cooperative, then edit its storefront')
             ->assertSee(route('backoffice.users.index'))
             ->assertSee(route('backoffice.orders.cooperative.index'))
             ->assertSee(route('backoffice.inventory.index'))
@@ -139,7 +141,9 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertViewIs('super-admin-root.dashboard')
             ->assertSee('Vue globale de la plateforme MAHLINE')
             ->assertSee('Choisir un super administrateur à affecter')
-            ->assertSee(route('root.backoffice.users.index', ['role' => 'super_admin']));
+            ->assertSee(route('root.backoffice.users.index', ['role' => 'super_admin']))
+            ->assertSee(route('root.backoffice.cooperatives.index'))
+            ->assertSee('Gérer une vitrine coopérative');
     }
 
     public function test_regular_user_can_view_its_personal_dashboard(): void
@@ -240,6 +244,8 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee(route('authentication.logout'))
             ->assertSee(route('backoffice.cooperatives.index'))
             ->assertSee(route('backoffice.cooperatives.show', $cooperativeAdmin->cooperative_id))
+            ->assertSee(route('backoffice.cooperatives.edit', $cooperativeAdmin->cooperative_id))
+            ->assertSee('Gérer la vitrine de la coopérative')
             ->assertSee(route('backoffice.catalogs.index', ['cooperative' => $cooperativeAdmin->cooperative_id]))
             ->assertSee(route('backoffice.products.index', ['cooperative' => $cooperativeAdmin->cooperative_id]))
             ->assertSee(route('backoffice.categories.index', ['cooperative' => $cooperativeAdmin->cooperative_id]))
