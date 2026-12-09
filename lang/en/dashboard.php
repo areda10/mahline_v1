@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'select_working_cooperative' => 'Choose your working cooperative',
+    'context_applies_to_session' => 'Your choice remains active for this session',
+    'choose_cooperative' => 'Select a cooperative',
+    'access_cooperative' => 'Open cooperative workspace',
+    'active_cooperative_context' => 'Active cooperative',
+    'cooperative_context_selected' => 'Your working cooperative has been selected.',
     'super_admin_title' => 'Dashboard — Super Admin',
     'assigned_coops_title' => 'Assigned cooperative oversight',
     'assigned_coops_intro' => 'Monitor the activities of cooperatives assigned to you. Displayed data remains limited to this scope.',
