@@ -41,7 +41,7 @@ final class BackOfficeDashboardController
         $cooperatives = Cooperative::query()
             ->visibleTo($user, $assignedCooperativeIds)
             // Keep translations selected: dashboard views render localized_name.
-            ->get(['id', 'name', 'translations', 'status']);
+            ->get(['id', 'name', 'translations', 'status', 'marketplace_published_at']);
 
         $cooperativeIds = $cooperatives->modelKeys();
 
