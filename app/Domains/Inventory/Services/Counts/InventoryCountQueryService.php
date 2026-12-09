@@ -36,6 +36,7 @@ final class InventoryCountQueryService extends BaseService
             ->map(fn (InventoryCountSession $session): array => [
                 'id' => (string) $session->getKey(),
                 'cooperative_id' => (string) $session->cooperative_id,
+                'inventory_type' => (string) ($session->inventory_type ?: 'partial'),
                 'product_names' => $session->items
                     ->map(fn ($item): string => $this->stockableName((string) $item->stock->stockable_type, (string) $item->stock->stockable_id))
                     ->unique()
@@ -67,6 +68,7 @@ final class InventoryCountQueryService extends BaseService
         return [
             'id' => (string) $session->getKey(),
             'cooperative_id' => (string) $session->cooperative_id,
+            'inventory_type' => (string) ($session->inventory_type ?: 'partial'),
             'cooperative_name' => $this->cooperatives->displayName((string) $session->cooperative_id) ?? 'Coopérative indisponible',
             'status' => (string) $session->status,
             'started_at' => $session->started_at?->toISOString(),
