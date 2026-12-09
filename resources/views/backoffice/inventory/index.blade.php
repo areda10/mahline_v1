@@ -721,7 +721,23 @@
                     },
                     body: JSON.stringify(payload),
                 });
-                const result = await response.json();
+                // An expired web session can be redirected to the HTML login page.
+                // Do not parse that page as JSON: send the browser to the final URL.
+                if (response.redirected) {
+                    window.location.assign(response.url);
+                    return;
+                }
+
+                const responseText = await response.text();
+                let result = null;
+                try {
+                    result = responseText === '' ? {} : JSON.parse(responseText);
+                } catch {
+                    const message = response.status === 419
+                        ? @json(__('operations.js_session_expired'))
+                        : @json(__('operations.js_invalid_server_response'));
+                    throw new Error(message);
+                }
 
                 if (!response.ok) {
                     const message = result.errors
