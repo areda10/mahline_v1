@@ -307,7 +307,7 @@ return [
     'order_preparation' => 'Préparation de la commande',
     'order_confirmed_note' => 'La commande a été confirmée par le responsable de la coopérative. Vous pouvez commencer sa préparation.',
     'order_preparing' => 'Préparation en cours',
-    'order_ready_note' => 'Lorsque tous les articles sont préparés, indiquez que la commande est prête à être envoyée au client.',
+    'order_ready_note' => "Quand tous les articles sont préparés, marquez la commande comme prête à être envoyée. À cette étape, la réservation est consommée et le stock physique est déduit ; la prise en charge du transporteur ne le déduira pas une seconde fois.",
     'order_no_history' => 'Aucun événement historisé.',
     'order_client' => 'Client',
     'order_waiting' => 'En attente',
