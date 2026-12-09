@@ -520,7 +520,9 @@
                 <details class="role-menu-group" open>
                     <summary>{{ __('navigation.catalogue') }}</summary>
                     <div class="role-menu-dropdown">
-                        <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.cooperative_sheet') }}</a>
+                        @can('viewAny', \App\Domains\Cooperatives\Models\Cooperative::class)
+                            <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.cooperative_sheet') }}</a>
+                        @endcan
                         @if ($currentUser->cooperative_id)
                             @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)
                                 <a href="{{ route('backoffice.catalogs.index', ['cooperative' => $currentUser->cooperative_id]) }}">{{ __('navigation.catalogues') }}</a>
@@ -545,7 +547,9 @@
                 <details class="role-menu-group" open>
                     <summary>{{ __('navigation.operations') }}</summary>
                     <div class="role-menu-dropdown">
-                        <a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>
+                        @if($currentUser->hasPermission('inventory.stock.view'))
+                            <a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>
+                        @endif
                         <a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>
                         @can('finance.invoices.view')
                             <a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>
