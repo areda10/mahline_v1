@@ -70,6 +70,8 @@
     </dl>
 </div>
 
+@include('orders.cooperative._visual-progress', ['suborder' => $suborder])
+
 @if($isRoot)
 <div class="card">
     <h2>{{ __('operations.delivery_tracking') }}</h2>
