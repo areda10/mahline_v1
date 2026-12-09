@@ -1315,3 +1315,94 @@ php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/
 ```
 
 Tests non exécutés depuis cette intervention ; vérifier dans Laragon.
+
+## 21. Contrat des valeurs de référence et des quantités panier — 9 décembre 2026
+
+### Règle métier confirmée
+
+Pour toutes les unités V1 (`kg`, `g`, `l`, `ml`, `u`), la valeur de référence est un entier strictement positif. La quantité panier est également un nombre entier strictement positif, borné par la règle V1 de 1 à 100 pièces.
+
+### Résultat du contrôle de source
+
+Le contrôle croisé a confirmé que les contraintes étaient déjà présentes dans les sources :
+- Formulaire Root produit simple : `min="1"`, `max="999999999"`, `step="1"`.
+- Formulaire Root création initiale des variantes : mêmes contraintes.
+- Formulaire Root édition d'une variante : mêmes contraintes.
+- Formulaires back-office partagés produit et variante : mêmes contraintes.
+- Panier dynamique : champ numérique `min="1"`, `max="100"`, `step="1"` ; boutons +/− bornés entre 1 et 100.
+- API panier : règles `integer|min:1|max:100` pour ajout et modification.
+- Checkout direct : règle serveur `integer|min:1|max:100`.
+- Création Root produit simple et variantes : validation entière et positive, puis normalisation métier via `ProductReferenceValue`.
+- `ProductReferenceValue` rejette les décimales pour les cinq unités V1 et stocke une représentation décimale à trois zéros uniquement pour compatibilité de schéma.
+
+Aucun changement de règle métier n'était nécessaire : les attributs et validations étaient déjà conformes. Le risque constaté était l'absence d'assertions Feature ciblant précisément les attributs HTML des formulaires Root et du champ généré par JavaScript dans le panier.
+
+### Renforcement de la non-régression
+
+Tests ajoutés :
+- Le formulaire Root du produit simple et le formulaire Root d'édition de variante doivent rendre `min=1`, `max=999999999`, `step=1`.
+- La création Root d'un produit avec variante rejette une référence fractionnaire.
+- La page panier doit rendre le champ quantité avec `min=1`, `max=100`, `step=1`.
+- Les tests unitaires existants couvrent les cinq unités : acceptation des entiers positifs, rejet des fractions, des valeurs nulles/négatives et des unités inconnues.
+
+Fichiers de tests :
+- `tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php`
+- `tests/Feature/Domains/Sales/StorefrontCartPageTest.php`
+- `tests/Unit/Domains/Products/ProductReferenceValueTest.php` (couverture existante conservée)
+
+### Vérifications Laragon
+
+```bash
+php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php
+php artisan test tests/Feature/Domains/Sales/StorefrontCartPageTest.php
+php artisan test tests/Feature/Domains/Sales/Services/SalesCartServiceTest.php
+php artisan test tests/Unit/Domains/Products/ProductReferenceValueTest.php
+```
+
+Ces commandes n'ont pas été exécutées dans l'environnement Laragon pendant l'audit GitHub.
+
+
+## 22. Ré-audit Root — liens d'action conditionnés par les permissions — 9 décembre 2026
+
+### Défauts confirmés à partir des contrôleurs
+
+Deux fiches Root exposaient des liens vers des écrans dont les contrôleurs vérifient une permission dédiée :
+
+1. `super-admin-root/cooperatives/show.blade.php` affichait sans condition les accès Catégories, Catalogues et Produits. Les contrôleurs correspondants exigent respectivement `categories.view`, `catalogs.view` et `products.view` via leurs Policies/Gates. Un Root ayant seulement `cooperatives.view` voyait donc des liens conduisant à une réponse 403.
+2. `super-admin-root/users/show.blade.php` affichait le lien « Modifier le profil » pour les comptes gérés, sans vérifier `UserPolicy::update`, alors que `UserManagementController::edit` et `update` autorisent l'accès via `Gate::authorize('update', $user)`.
+
+### Corrections appliquées
+
+- Les liens Catégories, Catalogues et Produits sont maintenant affichés uniquement si le `viewAny` de la ressource correspondante est autorisé.
+- Le lien de modification d'un utilisateur est maintenant conditionné par `@can('update', $user)`. Les exclusions métier existantes pour les comptes Root et Customer sont conservées.
+- Les contrôles d'autorisation côté serveur n'ont pas été modifiés ni affaiblis.
+
+### Tests de régression ajoutés
+
+- `CooperativeControllerTest` : un Root avec uniquement `cooperatives.view` consulte la fiche mais ne voit aucun lien vers catégories, catalogues ou produits.
+- `UserManagementControllerTest` : un Root avec uniquement `users.view` consulte une fiche utilisateur mais ne voit pas le lien d'édition.
+- `ProductControllerTest` : contraintes HTML entières Root et rejet d'une référence fractionnaire pour une variante.
+- `StorefrontCartPageTest` : contrainte entière du champ de quantité généré dans le panier.
+
+### Ré-audit après correction
+
+Le contrôle statique des vues Root et de leurs routes confirme les principes suivants :
+- les routes Root sont dans le groupe protégé par authentification, session active et rôle `super_admin_root` ;
+- les listes et fiches coopératives, utilisateurs, catégories, catalogues et produits passent par les Gates/Policies correspondants ;
+- les actions de mutation visibles dans les listes catégories globales et utilisateurs sont désormais conditionnées aux permissions ;
+- les actions de variantes sur la fiche produit restent conditionnées aux Policies `update`, `delete` et `restore` ;
+- les publications, missions de livraison, reçus COD et opérations de compte disposent de contrôleurs Root dédiés et de routes sous le middleware Root ;
+- les formulaires de décision/mutation doivent encore être testés en navigateur avec les permissions réelles, les états métier et les erreurs de validation.
+
+### Fichiers modifiés dans ce lot
+
+- `resources/views/super-admin-root/cooperatives/show.blade.php`
+- `resources/views/super-admin-root/users/show.blade.php`
+- `tests/Feature/Domains/Cooperatives/Http/Controllers/CooperativeControllerTest.php`
+- `tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/UserManagementControllerTest.php`
+- `tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php`
+- `tests/Feature/Domains/Sales/StorefrontCartPageTest.php`
+
+### Statut de clôture
+
+**Audit statique Root : lot de navigation, permissions et produits/quantités corrigé et ré-audité.** La clôture globale de recette Root reste conditionnée à l'exécution des tests dans Laragon et à la vérification navigateur des écrans Root, notamment commandes, inventaire, facturation, sécurité, publications et opérations de livraison. Aucun résultat de test local n'est revendiqué ici.
