@@ -107,6 +107,68 @@ final class ProductStorefrontTest extends TestCase
         $this->assertNotSame((string) $first->getKey(), (string) $second->getKey());
     }
 
+    public function test_cooperative_storefront_shows_only_its_own_published_products(): void
+    {
+        [$ownProduct, , $cooperative] = $this->publishedProduct('Produit de la coopérative A');
+        [$otherProduct] = $this->publishedProduct('Produit de la coopérative B');
+
+        $this->get(route('storefront.cooperatives.show', ['locale' => 'fr', 'cooperative' => $cooperative]))
+            ->assertOk()
+            ->assertViewIs('storefront.cooperatives.show')
+            ->assertSee('Produit de la coopérative A')
+            ->assertDontSee('Produit de la coopérative B')
+            ->assertSee(route('storefront.products.show', ['locale' => 'fr', 'product' => $ownProduct]), false);
+
+        $this->assertNotSame((string) $ownProduct->getKey(), (string) $otherProduct->getKey());
+    }
+
+    public function test_cooperative_storefront_categories_and_category_products_are_scoped_to_that_cooperative(): void
+    {
+        [$ownProduct, , $cooperative] = $this->publishedProduct('Miel de la coopérative A');
+        [$otherProduct, , $otherCooperative] = $this->publishedProduct('Savon de la coopérative B');
+        $ownCategory = Category::factory()->global()->create(['name' => 'Miels']);
+        $otherCategory = Category::factory()->global()->create(['name' => 'Savons']);
+        $ownProduct->categories()->attach($ownCategory);
+        $otherProduct->categories()->attach($otherCategory);
+
+        $this->get(route('storefront.cooperatives.show', [
+            'locale' => 'fr', 'cooperative' => $cooperative, 'section' => 'categories',
+        ]))
+            ->assertOk()
+            ->assertSee('Miels')
+            ->assertDontSee('Savons');
+
+        $this->get(route('storefront.cooperatives.categories.show', [
+            'locale' => 'fr', 'cooperative' => $cooperative, 'category' => $ownCategory,
+        ]))
+            ->assertOk()
+            ->assertSee('Miel de la coopérative A')
+            ->assertDontSee('Savon de la coopérative B');
+
+        $this->assertNotSame((string) $cooperative->getKey(), (string) $otherCooperative->getKey());
+    }
+
+    public function test_cooperative_storefront_about_section_shows_intro_phone_address_and_google_maps_link(): void
+    {
+        [, , $cooperative] = $this->publishedProduct('Produit vitrine');
+        $cooperative->forceFill([
+            'translations' => ['fr' => ['introduction' => 'Une coopérative engagée dans les produits du terroir.']],
+            'phone' => '+212 600 000 000',
+        ])->save();
+        \\App\\Domains\\Localization\\Models\\Address::factory()
+            ->forCooperative($cooperative)
+            ->create(['street' => 'Rue des coopératives', 'city' => 'Agadir', 'latitude' => '30.4278', 'longitude' => '-9.5981']);
+
+        $this->get(route('storefront.cooperatives.show', [
+            'locale' => 'fr', 'cooperative' => $cooperative, 'section' => 'about',
+        ]))
+            ->assertOk()
+            ->assertSee('Une coopérative engagée dans les produits du terroir.')
+            ->assertSee('+212 600 000 000')
+            ->assertSee('Rue des coopératives')
+            ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=30.4278%2C-9.5981', false);
+    }
+
     public function test_product_detail_uses_the_selected_locale_for_product_heading(): void
     {
         [$product] = $this->publishedProduct('Miel de montagne');
