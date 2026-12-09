@@ -48,7 +48,7 @@ Le transporteur reçoit donc automatiquement toutes les missions éligibles ; V1
 - cancelled : mission annulée avant prise en charge par un événement Orders.
 
 DeliveryMissionService :
-- markPicked : vérifie que le transporteur connecté est bien l'affectataire ; consomme la réservation Inventory via InventoryReservationManager ; passe la mission picking ; met la sous-commande Orders à shipped et écrit l'événement de suivi ;
+- markPicked : vérifie que le transporteur connecté est bien l'affectataire ; rejoue la consommation Inventory de façon idempotente (no-op pour les nouvelles commandes déjà consommées par Orders au passage ready_for_shipment, rattrapage des anciennes missions si leur réservation est encore active) ; passe la mission picking ; met la sous-commande Orders à shipped et écrit l'événement de suivi ;
 - markDelivered : exige l'état picking et un montant collecté exactement égal au COD attendu ; stocke le montant et la date, écrit l'événement, marque la sous-commande Orders delivered ; le service publie le fait DeliveryCodCollected via DB::afterCommit ;
 - markDeliveredByRoot : Root peut confirmer la livraison après confirmation téléphonique du transporteur, motif obligatoire, montant COD exact ; le service publie DeliveryCodCollected après commit.
 
@@ -69,7 +69,8 @@ CancelDeliveryMissionForCooperativeOrder écoute CooperativeOrderCancelled. La m
 | Delivery → Orders | OrderDeliveryStatusUpdater | Marquer shipped puis delivered, historique et agrégation |
 | Orders → Delivery | ReadyForShipmentSuborderReader | Réconcilier les missions manquantes |
 | Orders → Delivery | OrderDeliveryDetailsReader | Lire snapshots, client, coopérative et lignes sans faire d'Orders le propriétaire de mission |
-| Delivery → Inventory | InventoryReservationManager | Consommer la réservation à la prise en charge réelle |
+| Orders → Inventory | InventoryReservationManager | Consommer la réservation avant création de mission, au passage ready_for_shipment |
+| Delivery → Inventory | InventoryReservationManager | Rejouer idempotemment la consommation au picking pour les missions historiques ; aucune seconde sortie si déjà consommée |
 | Delivery → Finance | DeliveryCodCollected | Émettre le fait d'encaissement COD après commit |
 | Delivery → Identity | DeliveryCarrierAccountProvisioner | Créer le compte transporteur et lui attribuer le rôle |
 | Delivery → Notifications | DeliveryMissionAssignedNotification | Alerter le transporteur de ses missions |
@@ -96,7 +97,7 @@ Les tests doivent couvrir l'affectation, la réconciliation, l'isolation carrier
 1. Recetter le transporteur global, la création du compte Identity, la première connexion/changement de mot de passe et la notification.
 2. Vérifier la réconciliation de toutes les missions prêtes quand le transporteur est créé après les premières commandes.
 3. Vérifier l'idempotence de la notification et l'absence de double mission lors d'un événement rejoué.
-4. Vérifier les transactions imbriquées Delivery → Inventory consume → Orders shipped et Delivery → Orders delivered ; simuler un échec Finance après commit.
+4. Vérifier la consommation Inventory atomique dans Orders avant ready_for_shipment, le replay idempotent Delivery → Inventory pour les anciennes missions, puis Delivery → Orders shipped/delivered ; simuler un échec Finance après commit.
 5. Vérifier la collecte COD exacte, les replays et la non-duplication du reçu Finance, y compris le parcours Root.
 6. Vérifier qu'une mission déjà picking ne peut pas être annulée par un simple événement d'annulation Orders ; documenter le traitement V1/V2.
 7. Confirmer le calendrier et l'exploitation de DeliveryMissionReconciliationService : l'index le déclenche actuellement en ouvrant le workspace transporteur ; la supervision hors connexion doit être examinée.
