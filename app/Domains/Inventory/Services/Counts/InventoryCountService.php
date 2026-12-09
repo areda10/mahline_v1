@@ -6,6 +6,7 @@ namespace App\Domains\Inventory\Services\Counts;
 
 use App\Core\Foundation\Services\BaseService;
 use App\Domains\Audit\Contracts\AuditWriter;
+use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Inventory\Contracts\InventoryCountManager;
 use App\Domains\Inventory\Enums\InventoryMovementType;
 use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
