@@ -32,7 +32,7 @@ final class InventoryCountController
     {
         $data = $request->validate([
             'inventory_type' => ['required', 'string', 'in:full,partial'],
-            'stock_ids' => ['required_if:inventory_type,partial', 'array', 'min:1'],
+            'stock_ids' => ['exclude_unless:inventory_type,partial', 'required', 'array', 'min:1'],
             'stock_ids.*' => ['required', 'ulid', 'distinct'],
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
