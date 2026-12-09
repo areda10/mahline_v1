@@ -262,6 +262,16 @@ final class CooperativeServiceTest extends TestCase
         } catch (AuthorizationException) {
             $this->assertSame('Nom protégé', $cooperative->fresh()->name);
         }
+
+        try {
+            $this->service->update((string) $actor->getKey(), $cooperative, [
+                'translations' => ['fr' => ['name' => 'Nom traduit interdit']],
+            ]);
+            $this->fail('A cooperative_admin must not change translated cooperative names.');
+        } catch (AuthorizationException) {
+            $this->assertSame('Nom protégé', $cooperative->fresh()->name);
+            $this->assertSame('Notre coopérative', data_get($cooperative->fresh()->translations, 'fr.introduction'));
+        }
     }
 
     public function test_update_with_same_values_does_not_record_event(): void
