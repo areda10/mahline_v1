@@ -5,7 +5,9 @@
 @section('content')
 <div class="page-header">
     <div><h1>{{ __('catalogue.global_cat_title') }}</h1><p class="muted">{{ __('catalogue.global_cat_intro') }}</p></div>
-    <a class="button" href="{{ route('root.backoffice.categories.create') }}">{{ __('catalogue.global_cat_create') }}</a>
+    @can('create', \\App\\Domains\\Categories\\Models\\Category::class)
+        <a class="button" href="{{ route('root.backoffice.categories.create') }}">{{ __('catalogue.global_cat_create') }}</a>
+    @endcan
 </div>
 <div class="card">
     @if($categories->isEmpty())
@@ -20,11 +22,15 @@
                     <td>{{ $category->parent?->localized_name ?? '—' }}</td>
                     <td><span class="badge {{ $category->is_active ? '' : 'badge-inactive' }}">{{ $category->is_active ? __('catalogue.cat_active') : __('catalogue.cat_inactive') }}</span></td>
                     <td><div class="actions">
-                        <a class="button button-secondary button-small" href="{{ route('root.backoffice.categories.edit', $category) }}">{{ __('catalogue.cat_edit') }}</a>
-                        <form method="POST" class="inline-form" action="{{ route('root.backoffice.categories.destroy', $category) }}" onsubmit="return confirm(@json(__('catalogue.global_cat_delete_confirm')));">
-                            @csrf @method('DELETE')
-                            <button class="button button-danger button-small" type="submit">{{ __('catalogue.cat_delete') }}</button>
-                        </form>
+                        @can('update', $category)
+                            <a class="button button-secondary button-small" href="{{ route('root.backoffice.categories.edit', $category) }}">{{ __('catalogue.cat_edit') }}</a>
+                        @endcan
+                        @can('delete', $category)
+                            <form method="POST" class="inline-form" action="{{ route('root.backoffice.categories.destroy', $category) }}" onsubmit="return confirm(@json(__('catalogue.global_cat_delete_confirm')));">
+                                @csrf @method('DELETE')
+                                <button class="button button-danger button-small" type="submit">{{ __('catalogue.cat_delete') }}</button>
+                            </form>
+                        @endcan
                     </div></td>
                 </tr>
             @endforeach
