@@ -3,7 +3,7 @@
 return [
     'all' => 'عرض الكل',
     'aria_label' => 'الإشعارات، :count غير مقروء',
-    'page_title' => 'إشعاراتي',
+    'page_title' => 'إشعارات الحساب',
     'unread_count' => ':count إشعار غير مقروء',
     'mark_all_read' => 'تحديد الكل كمقروء',
     'view' => 'عرض',
