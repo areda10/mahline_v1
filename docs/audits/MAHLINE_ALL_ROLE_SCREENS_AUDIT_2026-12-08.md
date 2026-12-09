@@ -1577,3 +1577,34 @@ Revue complémentaire de la matrice des domaines, des dashboards et des layouts 
 - Un test vérifie que le dashboard User expose les liens Produits et Signalements uniquement lorsque les permissions existent.
 
 Les changements ont été faits sur `feature/Marketplace`. Tests Laravel et recette navigateur restent à exécuter dans Laragon ; cet audit GitHub demeure une revue statique des sources.
+
+
+## 25. Contexte coopératif du Super Admin — 9 décembre 2026
+
+### Comportement implémenté
+- Le dashboard Super Admin affiche la liste déroulante des seules coopératives affectées au compte, avec un bouton de confirmation.
+- La sélection est enregistrée dans la session sous `backoffice.selected_cooperative_id` ; elle reste disponible pendant la navigation et peut être changée depuis le sélecteur de l'en-tête.
+- Le menu latéral affiche le contexte actif et les raccourcis autorisés vers Catalogues, Catégories et Produits.
+- Le dashboard confirme le nom et le statut de la coopérative active et expose les mêmes raccourcis conditionnés par les policies.
+- Les libellés sont traduits en français, anglais et arabe.
+
+### Contrôles d'accès
+- La route de sélection est réservée au rôle `super_admin` et protégée par authentification, session active et limitation de débit.
+- Le contrôleur résout la coopérative via la relation d'affectation du Super Admin ; un identifiant forgé ou une affectation révoquée ne peut pas être sélectionné.
+- Le contexte devenu invalide est supprimé de la session lorsqu'il n'appartient plus à la liste des coopératives visibles.
+- Le contexte est limité à la session courante ; aucune sélection n'est imposée à la prochaine connexion.
+
+### Vérifications automatisées ajoutées
+- Sélection possible d'une coopérative affectée et conservation du contexte en session.
+- Refus (404) d'une coopérative non affectée.
+- Refus (403) de la sélection par un rôle autre que Super Admin.
+- Présence des sélecteurs du dashboard et de l'en-tête et du raccourci catalogue contextualisé.
+
+**À exécuter dans l'environnement Laragon :**
+
+```bash
+php artisan view:clear
+php artisan test tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDashboardControllerTest.php
+php artisan route:list --name=backoffice.cooperative-context.select
+```
+
