@@ -35,6 +35,13 @@ interface InventoryReservationManager
         bool $expired = false,
     ): ?InventoryReservationResult;
 
+    public function cancelForSafety(
+        string $cooperativeOrderId,
+        string $idempotencyKey,
+        string $reason,
+        string $actorId,
+    ): ?InventoryReservationResult;
+
     public function restoreAfterSafetyCancellation(
         string $cooperativeOrderId,
         string $idempotencyKey,
