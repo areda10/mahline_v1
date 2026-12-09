@@ -135,7 +135,7 @@ final class DeliveryCarrierCodEventTest extends TestCase
         );
     }
 
-    public function test_carrier_pickup_returns_a_validation_error_when_physical_inventory_locks_the_reserved_stock(): void
+    public function test_carrier_pickup_does_not_consume_stock_a_second_time_even_during_a_physical_count(): void
     {
         $role = Role::query()->where('slug', 'delivery_carrier')->firstOrFail();
         $carrierUser = User::factory()->create([
@@ -156,7 +156,7 @@ final class DeliveryCarrierCodEventTest extends TestCase
         $order = Order::query()->create([
             'customer_id' => (string) $customer->getKey(),
             'reference' => 'CMD-CARRIER-LOCK-001',
-            'status' => OrderStatus::CONFIRMED,
+            'status' => OrderStatus::SHIPPED,
             'currency' => 'MAD',
             'items_subtotal' => '60.00',
             'delivery_total' => '0.00',
@@ -168,7 +168,7 @@ final class DeliveryCarrierCodEventTest extends TestCase
             'order_id' => (string) $order->getKey(),
             'cooperative_id' => (string) $cooperative->getKey(),
             'reference' => 'CMD-CARRIER-LOCK-001-C1',
-            'status' => CooperativeOrderStatus::READY_FOR_SHIPMENT,
+            'status' => CooperativeOrderStatus::SHIPPED,
             'items_subtotal' => '60.00',
             'delivery_fee' => '0.00',
             'grand_total' => '60.00',
@@ -180,20 +180,24 @@ final class DeliveryCarrierCodEventTest extends TestCase
             'cod_expected_amount' => '60.00',
         ]);
 
-        $inventory = \Mockery::mock(InventoryReservationManager::class);
-        $inventory->shouldReceive('consumeForSuborder')
+        $inventory = \\Mockery::mock(InventoryReservationManager::class);
+        $inventory->shouldNotReceive('consumeForSuborder');
+
+        $statusUpdater = \\Mockery::mock(OrderDeliveryStatusUpdater::class);
+        $statusUpdater->shouldReceive('markShipped')
             ->once()
-            ->andThrow(new InventoryReservationConflict('This stock is locked by an active physical inventory count.'));
+            ->with((string) $suborder->getKey(), (string) $carrierUser->getKey());
         $this->app->instance(InventoryReservationManager::class, $inventory);
+        $this->app->instance(OrderDeliveryStatusUpdater::class, $statusUpdater);
 
         $this->actingAs($carrierUser)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
             ->post(route('delivery.missions.picking', $mission))
             ->assertRedirect(route('delivery.missions.show', $mission))
-            ->assertSessionHasErrors('mission');
+            ->assertSessionHas('success', __('delivery.pickup_recorded'));
 
-        $this->assertSame('awaiting_pickup', $mission->fresh()->status);
-        $this->assertDatabaseMissing('delivery_shipment_events', [
+        $this->assertSame('picking', $mission->fresh()->status);
+        $this->assertDatabaseHas('delivery_shipment_events', [
             'delivery_mission_id' => (string) $mission->getKey(),
             'event_type' => 'picking',
         ]);
