@@ -1776,3 +1776,12 @@ php artisan test tests/Feature/Domains/Inventory/InventoryWorkspaceTest.php
 ```
 
 Les tests n'ont pas été exécutés depuis cet environnement GitHub ; leur résultat doit être confirmé dans Laragon.
+
+
+## 35. Inventaire physique — afficher le nom des participants (9 décembre 2026)
+
+- Dans le détail d'une session de comptage, la colonne Participant affiche désormais le nom d'affichage du compte utilisateur au lieu de son ULID.
+- Résolution du nom : `display_name`, puis prénom + nom, puis adresse e-mail en dernier recours ; un libellé localisé est utilisé si le compte n'est plus disponible.
+- La relation participant-utilisateur est chargée en eager loading pour éviter une requête par participant.
+- Le rôle et la date de participation restent affichés. L'identifiant technique n'est plus envoyé dans le DTO de la page de détail.
+- Couverture ajoutée dans `InventoryCountServiceTest` pour vérifier le nom et l'absence de `user_id` dans le DTO.
