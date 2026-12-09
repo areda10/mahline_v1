@@ -84,6 +84,40 @@ final class ProductControllerTest extends TestCase
             ->assertDontSee('Miel</option>', false);
     }
 
+    public function test_root_product_create_and_edit_forms_use_the_account_locale_for_categories(): void
+    {
+        $root = $this->actor(['cooperatives.view', 'products.create', 'products.update']);
+        $root->forceFill(['locale' => 'ar'])->save();
+        $cooperative = Cooperative::factory()->active()->create();
+        $category = Category::factory()->forCooperative($cooperative)->create([
+            'name' => 'Miel',
+            'translations' => [
+                'en' => ['name' => 'Honey'],
+                'ar' => ['name' => 'عسل'],
+            ],
+        ]);
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.cooperatives.products.create', [
+                'cooperative' => $cooperative->getKey(),
+            ]))
+            ->assertOk()
+            ->assertSee('عسل')
+            ->assertDontSeeText('Miel');
+
+        $product = Product::factory()->forCooperative($cooperative)->create();
+        $product->categories()->attach($category->getKey());
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.cooperatives.products.edit', [
+                'cooperative' => $cooperative->getKey(),
+                'product' => $product->getKey(),
+            ]))
+            ->assertOk()
+            ->assertSee('عسل')
+            ->assertDontSeeText('Miel');
+    }
+
     public function test_root_product_index_displays_available_stock_as_integer_pieces(): void
     {
         $root = $this->actor(['cooperatives.view', 'products.view']);
