@@ -3,7 +3,7 @@
 - Date de démarrage : 8 décembre 2026
 - Branche de référence : `feature/Marketplace`
 - Référentiel : `areda10/mahline_v1`
-- Inventaire Git au démarrage : 125 vues Blade sous `resources/views`, 3 fichiers de routes, 87 contrôleurs HTTP.
+- Inventaire Git actualisé au 9 décembre 2026 : 130 vues Blade sous `resources/views`, 3 fichiers de routes, 63 contrôleurs HTTP, 247 fichiers de tests (`Feature`, `Framework`, `Unit`).
 - Statut : **EN COURS — audit statique par lots, recette navigateur non effectuée**.
 - Périmètre : tous les écrans accessibles par rôle, layouts, navigation, formulaires, actions, données affichées, états vides/erreurs, autorisations, liens, responsive et cohérence FR/AR/EN.
 
@@ -1190,3 +1190,61 @@ Test non exécuté dans Laragon depuis cette intervention ; confirmer le résult
 - `cooperative_admin` : le tableau des coopératives accessibles sur son tableau de bord affiche l'accès à la vitrine de sa coopérative. L'index commun reprend également le bouton.
 - Le lien réutilise `storefront.cooperatives.show` et la langue active. Les coopératives inactives ou non publiées affichent « Vitrine non publiée » plutôt qu'un lien menant à une page publique indisponible.
 - Aucun droit de publication, de modification ou d'accès à une autre coopérative n'est ajouté.
+
+
+## 18. Réconciliation de l'audit avec le code courant — 9 décembre 2026
+
+### Inventaire vérifié sur `feature/Marketplace`
+
+- 130 vues Blade sous `resources/views`.
+- 3 fichiers de routes (`web.php`, `api.php`, `console.php`).
+- 63 contrôleurs HTTP.
+- 247 fichiers de tests : 100 Feature, 144 Framework et 3 Unit.
+- Les espaces présents dans l'arborescence sont : Auth, Back-office, Root, Super Admin, Cooperative Admin, User, Customer, Delivery Carrier, Storefront public, Finance, Orders, Inventory, Identity/Security et Notifications.
+
+Cet inventaire décrit les fichiers actuels du dépôt, pas 130 écrans tous certifiés. Les vues PDF, e-mail, composants et layouts sont comptés dans les 130 fichiers, mais ne sont pas des écrans de navigation autonomes.
+
+### Contrôle croisé des shells et des frontières de routes
+
+| Espace | Shell / routes | Frontière à préserver |
+|---|---|---|
+| Root | `layouts.root`, groupe `root.backoffice.*` réservé à `super_admin_root` | Accès global ; mutations administratives Root et décisions de cycle de vie avec motif |
+| Super Admin | `layouts.admin`, groupe `backoffice.*` réservé à `super_admin,cooperative_admin`, contrôles Policy/service | Coopératives affectées uniquement |
+| Cooperative Admin | `layouts.admin`, mêmes routes partagées mais scope Policy/service propre | Sa coopérative ; consultation des utilisateurs `user` internes ; aucune création/invitation |
+| User | `layouts.user`, routes de préparation et d'inventaire | Sa coopérative ; préparation uniquement, pas de décision de confirmation/refus |
+| Customer | `layouts.customer`, routes `customer.*` et checkout sous middleware Customer | Ses données et achats uniquement ; panier/checkout réservés à Customer |
+| Delivery Carrier | `layouts.carrier`, routes `delivery.*` | Missions attribuées au transporteur connecté ; séquence picking puis delivered ; COD exact |
+
+Les routes de commandes restent séparées par rôle : décisions cooperative_admin, décisions déléguées super_admin, préparation user/super_admin/cooperative_admin et décisions Root ont des endpoints distincts. La visibilité Blade n'est jamais considérée comme une autorisation serveur.
+
+### Réconciliation d'un constat de localisation devenu obsolète
+
+Le constat de la section 4.16 signalait des textes français en dur dans les formulaires de profil et d'adresse. Le contrôle du code courant montre que `identity/profile/edit.blade.php` et `identity/profile/address.blade.php` utilisent maintenant les clés `identity.*`, notamment pour les titres, champs, régions, pays et actions. Les trois dictionnaires `lang/fr/identity.php`, `lang/en/identity.php` et `lang/ar/identity.php` contiennent les clés correspondantes.
+
+**Statut actualisé :** la lacune de traduction signalée dans cette ancienne section n'est plus confirmée sur ces deux vues. Il reste à vérifier en recette le rendu RTL réel, les messages de validation provenant des Requests et les formats région/date dans les trois langues. Ne pas réintroduire une correction de traduction en dur sur ces vues.
+
+### Lacunes fonctionnelles visibles à arbitrer — non assimilées à des bugs
+
+- Root dispose d'une adresse personnelle et d'une sécurité centrale, mais aucun formulaire autonome de profil personnel/photo n'a été identifié dans son espace.
+- Le transporteur dispose des missions, notifications et changement de mot de passe ; aucun écran autonome de profil, liste de sessions ou gestion des appareils n'est exposé dans son shell actuel.
+- Customer dispose de la gestion des appareils et de l'extension de session, mais pas du même écran de liste/révocation de sessions que les rôles back-office.
+- Les KPI des dashboards ne constituent pas un module autonome de statistiques historiques ou d'exports.
+
+Ces écarts doivent être validés comme décisions de périmètre V1 avant toute création de route ou de menu.
+
+### État réel de la passe
+
+- Inventaire des vues, shells et groupes de routes : contrôlé statiquement.
+- Matrice des rôles et frontières : rapprochée des middlewares, routes et règles documentées.
+- Domaines métiers : les sections précédentes de ce rapport recensent les lots contrôlés et les corrections déjà apportées.
+- **Non certifié :** rendu navigateur réel, parcours complets sur données réelles, clavier/focus/lecteur d'écran, responsive sur appareils physiques et exécution locale de la suite Laravel. Ces vérifications nécessitent l'environnement Laragon du projet.
+
+### Prochaine séquence d'audit
+
+1. Root : parcourir chaque liste, fiche, formulaire et action globale, puis vérifier les URL directes et les motifs de décision.
+2. Super Admin : rejouer les mêmes écrans avec deux coopératives affectées et une non affectée ; vérifier chaque détail, filtre, PDF et mutation.
+3. Cooperative Admin : vérifier le cloisonnement strict, l'annuaire des seuls utilisateurs `user`, les formulaires de vitrine et les décisions de commandes.
+4. User : vérifier les commandes préparables, stock, comptages et signalements personnels ; tenter les routes manager directement.
+5. Customer : dérouler boutique, variante, panier multi-coopératives, checkout, annulation, documents, profil et adresses.
+6. Delivery Carrier : vérifier l'isolation des missions, picking, confirmation COD, rejeu idempotent et PDF.
+7. Pour chaque lot : consigner défaut, cause racine, fichiers corrigés, test de régression et commande de vérification ; ne clôturer qu'après résultat local.
