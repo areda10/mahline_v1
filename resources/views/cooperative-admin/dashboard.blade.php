@@ -139,7 +139,7 @@
                                     @if($cooperative->status->value === 'active' && $cooperative->marketplace_published_at)
                                         <a class="coop-text-link" href="{{ route('storefront.cooperatives.show', ['locale' => app()->getLocale(), 'cooperative' => $cooperative]) }}">{{ __('storefront.view_cooperative_storefront') }} →</a>
                                     @else
-                                        <span class="muted">—</span>
+                                        <span class="muted">{{ __('storefront.storefront_not_published') }}</span>
                                     @endif
                                 </td>
                             </tr>
