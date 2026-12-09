@@ -30,6 +30,7 @@
     <section class="root-shortcuts-section">
         <div class="root-section-heading"><div><h2>{{ __('root.quick_access') }}</h2><p class="muted">{{ __('root.open_management_domains') }}</p></div></div>
         <div class="root-shortcuts-grid">
+            <a href="{{ route('root.backoffice.cooperatives.index') }}"><span>✎</span><b>{{ __('root.manage_storefront') }}</b><small>{{ __('root.choose_cooperative_to_edit_storefront') }}</small></a>
             <a href="{{ route('root.backoffice.cooperatives.index') }}"><span>◈</span><b>{{ __('root.cooperatives') }}</b><small>{{ __('root.accounts_and_statuses') }}</small></a>
             <a href="{{ route('root.backoffice.users.index') }}"><span>♙</span><b>{{ __('root.user_accounts') }}</b><small>{{ __('root.roles_and_access') }}</small></a>
             <a href="{{ route('root.backoffice.categories.index') }}"><span>▧</span><b>{{ __('root.global_categories') }}</b><small>{{ __('root.global_reference') }}</small></a>
