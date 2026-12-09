@@ -100,6 +100,11 @@ final class BackOfficeDashboardControllerTest extends TestCase
         $assigned = Cooperative::factory()->active()->create(['name' => 'Coopérative choisie']);
         $unassigned = Cooperative::factory()->active()->create(['name' => 'Coopérative interdite']);
         $superAdmin->cooperatives()->attach($assigned->getKey());
+        $this->grantPermissions($superAdmin, [
+            'catalogs.view',
+            'categories.view',
+            'products.view',
+        ]);
 
         $this->actingAs($superAdmin)
             ->from(route('backoffice.dashboard'))
@@ -114,6 +119,8 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('cooperative-context-id', false)
             ->assertSee('header-cooperative-context-id', false)
             ->assertSee(route('backoffice.catalogs.index', ['cooperative' => $assigned->getKey()]))
+            ->assertSee(route('backoffice.categories.index', ['cooperative' => $assigned->getKey()]))
+            ->assertSee(route('backoffice.products.index', ['cooperative' => $assigned->getKey()]))
             ->assertDontSee('Coopérative interdite');
 
         $this->post(route('backoffice.cooperative-context.select'), ['cooperative_id' => $unassigned->getKey()])
