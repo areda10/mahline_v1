@@ -58,6 +58,8 @@ final class InventorySecurityReportScreensTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create();
         $root = $this->userWithRole('super_admin_root');
 
+        $this->assertMatchesRegularExpression('/^[0-9A-HJKMNP-TV-Z]{26}$/i', (string) $cooperative->getKey());
+
         $this->actingAs($root)
             ->get(route('inventory.security-reports.create', ['cooperativeId' => $cooperative->getKey()]))
             ->assertOk()
