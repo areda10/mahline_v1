@@ -14,7 +14,7 @@ return [
     'awaiting_pickup_desc' => 'To be collected from cooperatives',
     'picking_desc' => 'Collected by the carrier',
     'delivered_desc' => 'Completed deliveries',
-    'awaiting_pickup_help' => 'Review new missions before confirming pickup.',
+    'awaiting_pickup_help' => "Items are already deducted from stock when the cooperative marks the order ready for shipment. Confirm only their physical collection here.",
     'picking_help' => 'Find collected orders that must be handed to customers.',
     'delivered_help' => 'Review delivery history and COD amounts collected.',
     'categories' => 'Order categories',
