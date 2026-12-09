@@ -179,7 +179,7 @@ final class DeliveryCarrierCodEventTest extends TestCase
             'cod_expected_amount' => '60.00',
         ]);
 
-        $inventory = \\Mockery::mock(InventoryReservationManager::class);
+        $inventory = \Mockery::mock(InventoryReservationManager::class);
         $inventory->shouldReceive('consumeForSuborder')
             ->once()
             ->andThrow(new InventoryReservationConflict('This stock is locked by an active physical inventory count.'));
