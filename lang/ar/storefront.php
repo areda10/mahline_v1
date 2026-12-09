@@ -6,6 +6,7 @@ return [
     'cooperatives' => 'التعاونيات',
     'cooperative_showcase' => 'واجهة التعاونية',
     'manage_cooperative_storefront' => 'تعديل الواجهة',
+    'view_cooperative_storefront' => 'عرض الواجهة',
     'cooperative_sections' => 'أقسام التعاونية',
     'coop_products' => 'المنتجات',
     'coop_categories' => 'التصنيفات',
