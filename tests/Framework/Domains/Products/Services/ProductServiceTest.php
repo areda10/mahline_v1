@@ -368,11 +368,12 @@ final class ProductServiceTest extends TestCase
             'id' => $product->getKey(),
         ]);
     }
+
     /**
      * Les scénarios de service utilisent une catégorie active par défaut,
      * conformément à la règle métier de création des produits.
      *
-     * @param array<string, mixed> $attributes
+     * @param  array<string, mixed>  $attributes
      */
     private function createProduct(
         string $cooperativeId,
@@ -389,5 +390,4 @@ final class ProductServiceTest extends TestCase
 
         return $this->service->create($cooperativeId, $attributes, $actor);
     }
-
 }

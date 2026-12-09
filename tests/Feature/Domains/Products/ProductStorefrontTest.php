@@ -11,6 +11,7 @@ use App\Domains\Identity\Authentication\Support\DeviceTrustCookie;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Localization\Models\Address;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
 use App\Domains\Products\Models\ProductVariant;
@@ -155,7 +156,7 @@ final class ProductStorefrontTest extends TestCase
             'translations' => ['fr' => ['introduction' => 'Une coopérative engagée dans les produits du terroir.']],
             'phone' => '+212 600 000 000',
         ])->save();
-        \App\Domains\Localization\Models\Address::factory()
+        Address::factory()
             ->forCooperative($cooperative)
             ->create(['street' => 'Rue des coopératives', 'city' => 'Agadir', 'latitude' => '30.4278', 'longitude' => '-9.5981']);
 
