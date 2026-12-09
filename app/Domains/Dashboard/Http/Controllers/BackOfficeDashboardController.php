@@ -36,7 +36,7 @@ final class BackOfficeDashboardController
         $request->session()->put('backoffice.selected_cooperative_id', (string) $cooperative->getKey());
 
         return redirect()->route('backoffice.dashboard')
-            ->with('status', __('dashboard.cooperative_context_selected'));
+            ->with('success', __('dashboard.cooperative_context_selected'));
     }
 
     public function __invoke(Request $request): View
