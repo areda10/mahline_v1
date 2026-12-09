@@ -22,6 +22,8 @@
             @can('update', $cooperative)<a class="button button-secondary button-small" href="{{ route('backoffice.cooperatives.edit', $cooperative) }}">{{ __('storefront.manage_cooperative_storefront') }}</a>@endcan
             @if($cooperative->status->value === 'active' && $cooperative->marketplace_published_at)
                 <a class="button button-secondary button-small" href="{{ route('storefront.cooperatives.show', ['locale' => app()->getLocale(), 'cooperative' => $cooperative]) }}">{{ __('storefront.view_cooperative_storefront') }}</a>
+            @else
+                <span class="muted">{{ __('storefront.storefront_not_published') }}</span>
             @endif</td>
         </tr>
     @endforeach
