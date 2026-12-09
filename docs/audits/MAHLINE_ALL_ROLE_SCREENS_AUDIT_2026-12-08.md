@@ -1034,3 +1034,34 @@ php artisan test tests/Feature/Domains/Identity/UserManagement/Http/Controllers/
 ```
 
 Tests non exécutés dans Laragon depuis cette intervention ; confirmer les résultats dans l'environnement local.
+
+
+## 12. Inventory — routes des signalements de sécurité — 2026-12-09
+
+### Diagnostic depuis la source
+
+L'écran de création est déclaré sous `/cooperatives/{cooperativeId}/inventory/security-reports/create`, tandis que le contrôleur reçoit l'identifiant ULID sous forme de chaîne et vérifie ensuite le périmètre. Les routes de création et de détail utilisaient une expression régulière ULID personnalisée. Cette validation manuelle était redondante et pouvait diverger du format reconnu par Laravel.
+
+### Correction
+
+- Remplacement des contraintes régulières manuelles par `whereUlid('cooperativeId')` et `whereUlid('reportId')`, le validateur de route Laravel canonique.
+- Conservation du middleware d'authentification, de session active et de rôles autorisés.
+- Conservation du contrôle de permission `inventory.security_reports.create` et du contrôle de périmètre dans le contrôleur.
+- Ajout d'une assertion sur le format de l'identifiant dans le test de création Root.
+- Les vues liste, création et détail utilisent les noms de routes cohérents ; aucune modification de leur action ou de leurs règles métier n'est nécessaire.
+
+### Fichiers modifiés
+
+- `routes/web.php`
+- `tests/Feature/Domains/Inventory/InventorySecurityReportScreensTest.php`
+
+### Vérification locale demandée
+
+```bash
+php artisan route:clear
+php artisan route:list --name=inventory.security-reports
+php artisan test tests/Feature/Domains/Inventory/InventorySecurityReportScreensTest.php
+php artisan test tests/Feature/Domains/Inventory/InventorySecurityReportServiceTest.php
+```
+
+Tests non exécutés dans Laragon depuis cette intervention. Si le 404 persiste, relever l'URL générée et l'exception Laravel complète : le contrôleur renvoie aussi 404 si la coopérative n'est pas trouvée, ce que seul le test exécuté permettra de départager avec certitude.
