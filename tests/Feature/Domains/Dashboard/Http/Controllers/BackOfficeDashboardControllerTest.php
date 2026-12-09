@@ -337,6 +337,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertDontSee(route('backoffice.inventory.index'))
             ->assertDontSee(route('inventory.security-reports.index'))
             ->assertDontSee(route('backoffice.users.index'))
+            ->assertSee('coop-stat-card-static', false)
             ->assertSee(route('backoffice.orders.cooperative.index'));
     }
 
@@ -366,6 +367,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertOk()
             ->assertSee(route('backoffice.users.index'))
             ->assertSee(__('navigation.users'))
+            ->assertSee('coop-stat-link', false)
             ->assertDontSee(route('backoffice.users.create'));
     }
 
