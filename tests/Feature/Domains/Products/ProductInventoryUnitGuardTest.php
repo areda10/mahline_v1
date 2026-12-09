@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Products;
 
+use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Models\InventoryStock;
@@ -29,6 +30,7 @@ final class ProductInventoryUnitGuardTest extends TestCase
             'unit_id' => $unitKg->getKey(),
             'reference_value' => '1.000',
         ]);
+        $this->attachActiveCategory($product, $cooperative);
 
         $stock = InventoryStock::query()->create([
             'cooperative_id' => (string) $cooperative->getKey(),
@@ -90,6 +92,7 @@ final class ProductInventoryUnitGuardTest extends TestCase
             'unit_id' => $unitKg->getKey(),
             'reference_value' => '1.000',
         ]);
+        $this->attachActiveCategory($product, $cooperative);
 
         InventoryStock::query()->create([
             'cooperative_id' => (string) $cooperative->getKey(),
@@ -179,6 +182,13 @@ final class ProductInventoryUnitGuardTest extends TestCase
         $resolved = app(ProductService::class)->resolveForInventory('variant', (string) $variant->getKey());
         $this->assertNotNull($resolved);
         $this->assertSame('250.000', $resolved->referenceValue);
+    }
+
+
+    private function attachActiveCategory(Product $product, Cooperative $cooperative): void
+    {
+        $category = Category::factory()->forCooperative($cooperative)->create();
+        $product->categories()->attach($category->getKey());
     }
 
     private function unit(string $code): ProductUnit
