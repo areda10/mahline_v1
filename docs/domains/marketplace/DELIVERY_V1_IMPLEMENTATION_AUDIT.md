@@ -288,7 +288,7 @@ Correction sur `feature/Marketplace` :
 - la réservation reste créée à la confirmation de la sous-commande ;
 - la réservation est consommée dans la même transaction que le passage `preparing → ready_for_shipment` ; si le stock ou le comptage bloque cette opération, le statut reste `preparing` et une erreur métier localisée est affichée ;
 - la création de mission reste déclenchée après commit du statut prêt à livrer ;
-- le picking transporteur ne modifie plus le ledger Inventory : il enregistre uniquement la récupération physique et le passage commercial à `shipped` ;
+- le picking transporteur rejoue la consommation avec une clé idempotente : sur les nouvelles commandes déjà consommées à l'étape précédente, c'est un no-op sans nouveau mouvement ; ce garde-fou ne consomme réellement que les anciennes missions dont la réservation était encore active ; le picking enregistre ensuite la récupération physique et le passage commercial à `shipped` ;
 - la confirmation Root directe conserve un appel idempotent de compatibilité : si la réservation a déjà été consommée au passage prêt à livrer, aucune seconde sortie n'est enregistrée ;
 - l'annulation de sécurité distingue maintenant une réservation active (libération) d'une réservation consommée (retour de stock), sans contourner un verrou de comptage.
 
