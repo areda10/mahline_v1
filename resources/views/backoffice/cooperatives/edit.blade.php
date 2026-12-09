@@ -5,4 +5,5 @@
 <div class="card"><form method="POST" action="{{ route('backoffice.cooperatives.update', $cooperative) }}">@csrf @method('PUT')
 @include('backoffice.cooperatives._form', ['submitLabel' => __('catalogue.coop_save')])
 </form></div>
+@include('backoffice.cooperatives._storefront-gallery', ['cooperative' => $cooperative])
 @endsection
