@@ -224,7 +224,7 @@
                     <h3>{{ $cooperativeStocks->first()['cooperative_name'] ?? 'Coopérative' }}</h3>
                     <div class="table-wrap">
                         <table>
-                            <thead><tr><th>Sélection</th><th>Type</th><th>{{ __('operations.product_variant') }}</th><th>{{ __('operations.unit') }}</th><th>{{ __('operations.status') }}</th></tr></thead>
+                            <thead><tr><th>{{ __('operations.selection') }}</th><th>{{ __('operations.type') }}</th><th>{{ __('operations.product_variant') }}</th><th>{{ __('operations.unit') }}</th><th>{{ __('operations.status') }}</th></tr></thead>
                             <tbody>
                                 @foreach($cooperativeStocks as $stock)
                                     <tr>
