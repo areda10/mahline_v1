@@ -115,7 +115,7 @@ final class OrderSafetyHoldServiceTest extends TestCase
         Notification::fake();
 
         $reservations = Mockery::mock(InventoryReservationManager::class);
-        $reservations->shouldReceive('releaseForSuborder')
+        $reservations->shouldReceive('cancelForSafety')
             ->once()
             ->with(
                 (string) $preparingSuborder->getKey(),
