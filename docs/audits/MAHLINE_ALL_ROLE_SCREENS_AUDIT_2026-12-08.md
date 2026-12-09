@@ -1406,3 +1406,86 @@ Le contrôle statique des vues Root et de leurs routes confirme les principes su
 ### Statut de clôture
 
 **Audit statique Root : lot de navigation, permissions et produits/quantités corrigé et ré-audité.** La clôture globale de recette Root reste conditionnée à l'exécution des tests dans Laragon et à la vérification navigateur des écrans Root, notamment commandes, inventaire, facturation, sécurité, publications et opérations de livraison. Aucun résultat de test local n'est revendiqué ici.
+
+## 23. Audit des écrans cooperative_admin — 9 décembre 2026
+
+### Périmètre contrôlé depuis les sources
+
+Audit statique du rôle `cooperative_admin`, de ses routes et des vues partagées qu'il utilise :
+
+- Tableau de bord coopératif : indicateurs, raccourcis, fiche de la coopérative et vitrine publique.
+- Navigation `layouts.admin` : catalogue, utilisateurs, opérations, inventaire, commandes, factures et compte personnel.
+- Coopérative : liste, fiche, édition des coordonnées, adresse, introductions FR/AR/EN et galerie publique.
+- Utilisateurs : liste filtrée sur les comptes `user` de la coopérative, fiche, modification des coordonnées, adresse et actions de cycle de vie.
+- Produits : liste, filtres actifs/inactifs, fiche, variantes, images et liens vers les catalogues.
+- Catalogues : liste, fiche, association des produits et PDF.
+- Catégories : liste et formulaires, avec contrôle particulier des catégories globales.
+- Inventaire : stocks, initialisation, mouvements, seuils, comptages, quarantaines et signalements de sécurité.
+- Commandes : boîte de réception, détail, décision coopérative, préparation et passage « prête à expédier ».
+- Factures : liste, détail et PDF.
+- Sécurité et compte : profil, adresse, sessions, appareils de confiance, jetons API, mot de passe et notifications.
+
+### Défauts confirmés et corrections appliquées
+
+1. **Tableau de bord — liens non conditionnés aux permissions**
+   - Les cartes Catalogue, Produits et Catégories étaient des liens directs même si l'utilisateur ne possédait pas la permission de consultation correspondante.
+   - Les raccourcis vers les produits, l'inventaire et la fiche coopérative pouvaient également être affichés sans vérifier le droit associé.
+   - Correction : les cartes et raccourcis sont maintenant conditionnés par les Policies/Gates `viewAny`, `view`, `update` ou la permission `inventory.stock.view`. En l'absence du droit, les indicateurs restent informatifs sans lien interdit.
+   - Le raccourci de consultation de l'annuaire utilisateurs reste conditionné par `UserPolicy::viewAny`.
+
+2. **Navigation latérale — destinations sans droit**
+   - Le lien vers la fiche coopérative était affiché sans vérifier `cooperatives.view`.
+   - Le lien Inventaire était affiché sans vérifier `inventory.stock.view`.
+   - Correction : masquage de ces destinations lorsque la permission manque. La boîte de réception des commandes reste disponible au rôle coopératif, avec filtrage serveur sur sa propre coopérative.
+
+3. **Fiche produit — liens vers les catalogues**
+   - La fiche produit pouvait afficher des liens vers des catalogues sans vérifier `CatalogPolicy::view`.
+   - Correction : chaque lien catalogue est désormais conditionné par `@can('view', $catalog)`.
+
+4. **Fiche catalogue — liens vers les produits**
+   - La fiche catalogue pouvait afficher un lien de détail vers un produit sans vérifier `ProductPolicy::view`.
+   - Correction : le nom du produit reste lisible, mais le lien de navigation n'est rendu que si la consultation du produit est autorisée.
+
+### Contrôles source confirmés
+
+- Les routes back-office communes sont protégées par authentification, session MAHLINE active et middleware de rôle.
+- Les écrans coopératifs résolvent la coopérative puis appliquent `CooperativePolicy::view`; les opérations produits/catalogues/catégories utilisent leurs Policies et contrôles de portée.
+- `CooperativeOrderController::visibleSuborders()` limite les commandes du rôle `cooperative_admin` à son `cooperative_id`. Les décisions coopératives et les transitions de préparation passent par les services métier.
+- `FinanceDocumentController::scopeInvoices()` limite les factures du rôle à son `cooperative_id`.
+- `UserManagementController::index()` limite l'annuaire coopératif aux comptes ayant le rôle `user` et au `cooperative_id` de l'acteur. La Policy n'autorise pas la création, l'invitation, la suppression ou la gestion des statuts par le rôle coopératif.
+- `UserManagementController::update()` n'accepte que l'e-mail et le téléphone pour le rôle coopératif. Le formulaire partagé masque déjà les champs prénom/nom pour ce rôle.
+- Le formulaire coopérative partagé masque déjà les champs d'identité et légaux pour le rôle coopératif ; l'API refuse également ces attributs. Le rôle peut modifier les coordonnées, l'adresse et les introductions de vitrine autorisées.
+- L'inventaire et les signalements s'appuient sur des services qui reçoivent l'identifiant de l'acteur et appliquent leur propre périmètre. Les écrans ne constituent pas la seule barrière d'accès.
+- Les factures et notifications sont chargées dans un périmètre utilisateur/coopérative côté serveur.
+
+### Tests de non-régression ajoutés ou renforcés
+
+- `BackOfficeDashboardControllerTest` : les liens du tableau de bord et de la navigation sont absents lorsque le rôle n'a aucune des permissions correspondantes ; les destinations autorisées restent présentes dans les tests avec permissions explicites.
+- `ProductViewsTest` : la fiche produit ne rend pas de lien catalogue sans `catalogs.view`.
+- `CatalogViewsTest` : la fiche catalogue ne rend pas de lien produit sans `products.view`.
+
+### Fichiers modifiés dans ce lot
+
+- `resources/views/cooperative-admin/dashboard.blade.php`
+- `resources/views/layouts/admin.blade.php`
+- `resources/views/backoffice/products/show.blade.php`
+- `resources/views/backoffice/catalogs/show.blade.php`
+- `tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDashboardControllerTest.php`
+- `tests/Feature/Domains/Products/Views/ProductViewsTest.php`
+- `tests/Feature/Domains/Catalog/Views/CatalogViewsTest.php`
+
+### Vérifications à exécuter dans Laragon
+
+```bash
+php artisan view:clear
+php artisan test tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDashboardControllerTest.php
+php artisan test tests/Feature/Domains/Cooperatives/Http/Controllers/CooperativeControllerTest.php
+php artisan test tests/Feature/Domains/Identity/UserManagement/Http/Controllers/UserManagementControllerTest.php
+php artisan test tests/Feature/Domains/Products/Views/ProductViewsTest.php
+php artisan test tests/Feature/Domains/Catalog/Views/CatalogViewsTest.php
+php artisan test tests/Feature/Domains/Inventory
+php artisan test tests/Feature/Domains/Orders/CooperativeOrderControllerTest.php
+php artisan test tests/Feature/Domains/Finance
+```
+
+Les tests et le parcours navigateur n'ont pas été exécutés dans l'environnement Laragon pendant cette intervention. Cet audit est une revue statique des routes, vues, contrôleurs, policies et services disponibles sur la branche ; il ne doit pas être présenté comme une recette fonctionnelle exécutée.
