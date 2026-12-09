@@ -57,7 +57,7 @@ Delivery ne possède pas :
 
 ### 2.4 Parcours de mission avec transporteur unique
 1. La coopérative prépare sa sous-commande.
-2. Elle la marque « prête à l'envoi ».
+2. Elle la marque « prête à l'envoi » ; Orders consomme alors atomiquement la réservation Inventory et déduit le stock physique.
 3. Delivery crée ou active une mission rattachée à cette sous-commande pour l'unique société de livraison configurée.
 4. La société de livraison consulte ses missions dans son espace MAHLINE et ouvre chaque commande/sous-commande depuis une ligne cliquable.
 5. Le transporteur valide la prise en charge (*picking*) au moment où il récupère physiquement le colis auprès de la coopérative.
