@@ -195,7 +195,9 @@ Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetStoref
     Route::view('/partenaires', 'storefront.institutional', ['page' => 'partners'])->name('storefront.partners');
     Route::post('/contact', [StorefrontContactController::class, 'store'])->middleware('throttle:3,10')->name('storefront.contact.store');
     Route::get('/boutique', [ProductStorefrontController::class, 'index'])->name('storefront.products.index');
-    Route::get('/boutique/produits/{product}', [ProductStorefrontController::class, 'show'])->whereUlid('product')->name('storefront.products.show');\n    Route::get('/cooperatives/{cooperative}', [CooperativeStorefrontController::class, 'show'])->whereUlid('cooperative')->name('storefront.cooperatives.show');\n    Route::get('/cooperatives/{cooperative}/categories/{category}', [CooperativeStorefrontController::class, 'category'])->whereUlid('cooperative')->whereUlid('category')->name('storefront.cooperatives.categories.show');
+    Route::get('/boutique/produits/{product}', [ProductStorefrontController::class, 'show'])->whereUlid('product')->name('storefront.products.show');
+    Route::get('/cooperatives/{cooperative}', [CooperativeStorefrontController::class, 'show'])->whereUlid('cooperative')->name('storefront.cooperatives.show');
+    Route::get('/cooperatives/{cooperative}/categories/{category}', [CooperativeStorefrontController::class, 'category'])->whereUlid('cooperative')->whereUlid('category')->name('storefront.cooperatives.categories.show');
     Route::get('/panier', [SalesCartPageController::class, 'show'])->name('sales.cart.page');
 
     Route::prefix('cart')->name('sales.cart.')->group(function (): void {
