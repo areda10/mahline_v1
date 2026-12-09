@@ -74,7 +74,7 @@
             @if(auth()->user()->cooperative_id)
             <a class="coop-shortcut" href="{{ route('backoffice.cooperatives.edit', auth()->user()->cooperative_id) }}">
                 <span class="coop-shortcut-icon" aria-hidden="true">✎</span>
-                <span><strong>{{ __('dashboard.manage_storefront') }}</strong><small>{{ __('dashboard.edit_storefront_information') }}</small></span>
+                <span><strong>{{ __('dashboard.manage_own_storefront') }}</strong><small>{{ __('dashboard.edit_storefront_information') }}</small></span>
                 <span class="coop-arrow" aria-hidden="true">→</span>
             </a>
             @endif
