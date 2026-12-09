@@ -875,6 +875,14 @@ final class InventoryReservationService extends BaseService implements Inventory
             return;
         }
 
+        // Cooperative users may post the reserved stock consumption only as part
+        // of the authorized preparation -> ready-for-shipment workflow.
+        if ($permission === 'inventory.reservations.consume'
+            && $actor->hasRole('user')
+            && $actor->cooperativeId === $cooperativeId) {
+            return;
+        }
+
         if ($actor->hasRole('super_admin') && $this->assignments->isAssigned($actor->id, $cooperativeId)) {
             return;
         }
