@@ -145,6 +145,13 @@ final class InventoryCountServiceTest extends TestCase
         );
         $this->assertSame('full', $listing[0]['inventory_type']);
         $this->assertSame(2, $listing[0]['items_count']);
+
+        $detail = app(InventoryCountQueryService::class)->show(
+            $sessionId,
+            (string) $admin->getKey(),
+        );
+        $this->assertSame($admin->display_name, $detail['participants'][0]['name']);
+        $this->assertArrayNotHasKey('user_id', $detail['participants'][0]);
     }
 
     public function test_full_inventory_session_cannot_silently_skip_stock_locked_by_another_session(): void
