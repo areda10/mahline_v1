@@ -809,3 +809,45 @@ Commits : cdc2c47bb1d6028237ab6c76b0b5beccaac8c86f (FR), 6a1146d94e7f4b54ff34d71
 Le système responsive partagé définissait déjà une base de texte de tableau à 13 px et des boutons compacts de tableau à 40 px sur mobile, malgré une cible tactile générale de 44 px. Ajustement : texte de tableau à 14 px sous 680 px et boutons compacts à 44 px avec taille de texte 14 px. Les contrôles de saisie restent à 16 px sur mobile pour éviter le zoom automatique des navigateurs mobiles ; les titres et espacements de cartes restent fluides via clamp().
 
 Commit : bd029d8dfd67a3c595e1be2085af8a57ae825199.
+
+
+## 5. Mise à jour de l'audit des pages — reprise au HEAD du 9 décembre 2026
+
+### Inventaire vérifié
+- Branche : `feature/Marketplace`.
+- HEAD de départ de cette reprise : `8d3b0cc830aa3c80518ad011df1e5ab883665f37`.
+- Vues Blade présentes dans l'arbre Git : **128** (le relevé initial de 125 est dépassé).
+- Fichiers de routes : `routes/web.php`, `routes/api.php`, `routes/console.php`.
+- Les 128 vues incluent les pages interactives, layouts, composants, emails et rendus PDF ; elles ne correspondent donc pas à 128 écrans accessibles directement.
+- La relecture des vues Identity confirme que les libellés statiques du profil et de l'adresse utilisent déjà `identity.*`. L'affirmation historique de la section 4.16 selon laquelle ces vues garderaient des textes français en dur est trop générale et doit être lue avec cette rectification.
+
+### Défaut corrigé dans cette reprise — noms des régions marocaines
+Les écrans `identity/profile/address.blade.php` et `identity/profile/edit.blade.php` présentaient les valeurs brutes de `MoroccanRegion::values()`. La validation et la persistance doivent conserver les libellés canoniques français, mais leur affichage ne doit pas imposer le français aux comptes EN/AR.
+
+Correction :
+- ajout de `identity.region_names` dans les dictionnaires FR/EN/AR ;
+- traduction des douze noms de régions à l'affichage dans les deux formulaires d'adresse ;
+- conservation inchangée des valeurs d'option HTML, de la validation `MoroccanRegion::values()` et des données stockées ;
+- ajout d'un test Feature qui contrôle les libellés anglais et arabes et l'absence de fuite des libellés d'une autre langue.
+
+Fichiers :
+- `lang/fr/identity.php`, `lang/en/identity.php`, `lang/ar/identity.php`
+- `resources/views/identity/profile/address.blade.php`
+- `resources/views/identity/profile/edit.blade.php`
+- `tests/Feature/Domains/Identity/Users/PersonalAddressControllerTest.php`
+
+Commits de cette correction :
+- `4b58ec1` — dictionnaire FR ;
+- `db48527` — dictionnaire EN ;
+- `4cf1874` — dictionnaire AR ;
+- `62d8bd1` — formulaire d'adresse ;
+- `4082da3` — formulaire profil ;
+- `d154b98` — test Feature.
+
+Test à exécuter dans Laragon :
+```bash
+php artisan test tests/Feature/Domains/Identity/Users/PersonalAddressControllerTest.php
+```
+
+### État de cette reprise
+Cette correction est poussée sur `feature/Marketplace`. Elle ne clôt pas l'audit global : les tests ne sont pas exécutés dans l'environnement Laragon depuis cette session et la recette navigateur n'a pas été réalisée. Les contrôles restants doivent être clôturés par lots avec une preuve route + contrôleur + Policy/service + vue + test, en particulier les écrans Root incidents médias (lien actuel vers endpoints JSON), les écrans profil/sécurité selon rôle, les flux de documents Finance, les pages de comptage Inventory et les formulaires multi-coopératives.
