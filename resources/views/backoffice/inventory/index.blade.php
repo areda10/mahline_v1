@@ -467,7 +467,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>{{ __('operations.cooperative') }}</th>
+                            <th>{{ __('operations.products') }} / {{ __('operations.variant') }}</th>
                             <th>{{ __('operations.session') }}</th>
                             <th>{{ __('operations.status') }}</th>
                             <th>{{ __('operations.items_counted') }}</th>
