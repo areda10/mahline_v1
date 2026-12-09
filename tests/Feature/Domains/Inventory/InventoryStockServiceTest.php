@@ -9,9 +9,11 @@ use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryStockManager;
+use App\Domains\Inventory\Contracts\InventoryCountManager;
 use App\Domains\Inventory\DTOs\InventoryCheckoutLineData;
 use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
+use App\Domains\Inventory\Models\InventoryCountSession;
 use App\Domains\Inventory\Models\InventoryIdempotencyRecord;
 use App\Domains\Inventory\Models\InventoryMovement;
 use App\Domains\Inventory\Models\InventoryStock;
@@ -83,6 +85,64 @@ final class InventoryStockServiceTest extends TestCase
 
         $this->assertSame('4.000', InventoryStock::query()->findOrFail($stockId)->quantity_on_hand);
         $this->assertSame(2, InventoryMovement::query()->where('stock_id', $stockId)->count());
+    }
+
+    public function test_new_stock_initialization_is_blocked_during_an_active_full_inventory(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 10, 'is_active' => true],
+        );
+        $existingProduct = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unit->getKey(),
+            'price' => '10.00',
+            'currency' => 'MAD',
+        ]);
+        $newProduct = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unit->getKey(),
+            'price' => '10.00',
+            'currency' => 'MAD',
+        ]);
+        $stock = InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) $existingProduct->getKey(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '5.000',
+        ]);
+
+        $sessionId = app(InventoryCountManager::class)->createSession(
+            (string) $cooperative->getKey(),
+            [],
+            (string) $admin->getKey(),
+            'full-inventory-lock-stock-init-001',
+            'full',
+        );
+
+        try {
+            app(InventoryStockManager::class)->initialize(
+                (string) $cooperative->getKey(),
+                InventoryStockableType::PRODUCT,
+                (string) $newProduct->getKey(),
+                'u',
+                '1.000',
+                'Initialisation interdite pendant le comptage complet.',
+                (string) $admin->getKey(),
+                'full-inventory-block-new-stock-001',
+            );
+            $this->fail('New stock lines must not be created during a full physical inventory.');
+        } catch (InventoryReservationConflict) {
+            $this->assertSame($sessionId, $stock->fresh()->active_count_session_id);
+            $this->assertDatabaseMissing('inventory_stocks', [
+                'cooperative_id' => $cooperative->getKey(),
+                'stockable_id' => $newProduct->getKey(),
+            ]);
+            $this->assertSame('in_progress', InventoryCountSession::query()->findOrFail($sessionId)->status);
+        }
     }
 
     public function test_new_stock_initialization_is_blocked_for_an_inactive_product(): void
