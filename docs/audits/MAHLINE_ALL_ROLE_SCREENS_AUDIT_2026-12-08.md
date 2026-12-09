@@ -1726,3 +1726,11 @@ Vérification locale :
 php artisan view:clear
 php artisan test tests/Feature/Domains/Inventory/InventoryCountServiceTest.php
 ```
+
+
+### Correctif complémentaire — rendu de la liste des inventaires physiques
+
+- Une ancienne cellule Blade référençait encore `$session['cooperative_name']`, alors que le contrat de données de `InventoryCountQueryService::sessionsForCooperative()` avait été remplacé par `product_names`. Cette désynchronisation provoquait l’exception « Undefined array key cooperative_name » sur `GET /backoffice/inventory`.
+- La ligne de la liste utilise désormais `product_names` (avec une protection si la liste est vide), affiche un identifiant court de session, puis le statut, les compteurs, la date et l’action.
+- La coopérative n’est plus affichée dans cette liste récapitulative. Son contexte reste disponible dans les pages de détail et les autres opérations où il est nécessaire.
+- Contrôle source : le tableau « Inventaires physiques » ne lit plus `cooperative_name`; les autres références à cette clé concernent les stocks, rapports et formulaires distincts, dont le contrat de données reste inchangé.
