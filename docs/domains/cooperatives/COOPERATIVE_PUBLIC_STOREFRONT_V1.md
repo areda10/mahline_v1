@@ -37,3 +37,11 @@ php artisan test tests/Feature/Domains/Products/ProductStorefrontTest.php
 php artisan test tests/Feature/Domains/Cooperatives
 php artisan test tests/Feature/Domains/Media
 ```
+
+
+## Role shortcuts and editing entry points
+
+- `cooperative_admin`: a dashboard shortcut opens the edit form for the administrator's own cooperative directly. The existing service and controller restrictions remain in force; only public introduction translations, contact details and address can be changed.
+- `super_admin`: a dashboard shortcut opens the assigned-cooperatives directory. Each accessible cooperative row has a direct **Manage cooperative storefront** action to open its edit form.
+- `super_admin_root`: a dashboard shortcut opens the global cooperative directory. Each cooperative row has a direct **Manage cooperative storefront** action to open its edit form.
+- Dashboard and directory labels are translated in French, Arabic and English. No new permission is granted by these shortcuts; existing policies authorize the edit action.
