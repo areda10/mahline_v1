@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'select_working_cooperative' => 'Choisir la coopérative de travail',
+    'context_applies_to_session' => 'Le choix reste actif pendant cette session',
+    'choose_cooperative' => 'Sélectionner une coopérative',
+    'access_cooperative' => 'Accéder à la coopérative',
+    'active_cooperative_context' => 'Coopérative active',
+    'cooperative_context_selected' => 'La coopérative de travail a été sélectionnée.',
     'super_admin_title' => 'Tableau de bord — Super Admin',
     'assigned_coops_title' => 'Supervision des coopératives affectées',
     'assigned_coops_intro' => 'Suivez les activités des coopératives qui vous sont attribuées. Les données affichées restent limitées à ce périmètre.',
