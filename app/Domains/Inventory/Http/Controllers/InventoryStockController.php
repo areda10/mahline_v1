@@ -6,6 +6,7 @@ namespace App\Domains\Inventory\Http\Controllers;
 
 use App\Domains\Inventory\Contracts\InventoryStockManager;
 use App\Domains\Inventory\Enums\InventoryStockableType;
+use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Inventory\Services\Stock\InventoryStockQueryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,16 +38,20 @@ final class InventoryStockController
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
 
-        $stockId = $stocks->initialize(
-            $cooperativeId,
-            InventoryStockableType::from($data['stockable_type']),
-            $data['stockable_id'],
-            $data['unit_code'],
-            $data['quantity'],
-            $data['reason'],
-            (string) $request->user()->getKey(),
-            $this->idempotencyKey($request, $data['idempotency_key']),
-        );
+        try {
+            $stockId = $stocks->initialize(
+                $cooperativeId,
+                InventoryStockableType::from($data['stockable_type']),
+                $data['stockable_id'],
+                $data['unit_code'],
+                $data['quantity'],
+                $data['reason'],
+                (string) $request->user()->getKey(),
+                $this->idempotencyKey($request, $data['idempotency_key']),
+            );
+        } catch (InventoryReservationConflict $exception) {
+            return $this->stockConflictResponse($exception);
+        }
 
         return response()->json(['stock_id' => $stockId], 201);
     }
@@ -62,16 +67,20 @@ final class InventoryStockController
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
 
-        $stockId = $stocks->receive(
-            $cooperativeId,
-            InventoryStockableType::from($data['stockable_type']),
-            $data['stockable_id'],
-            $data['quantity'],
-            $data['reason'],
-            (string) $request->user()->getKey(),
-            $this->idempotencyKey($request, $data['idempotency_key']),
-            $data['movement_type'] ?? 'purchase_receipt',
-        );
+        try {
+            $stockId = $stocks->receive(
+                $cooperativeId,
+                InventoryStockableType::from($data['stockable_type']),
+                $data['stockable_id'],
+                $data['quantity'],
+                $data['reason'],
+                (string) $request->user()->getKey(),
+                $this->idempotencyKey($request, $data['idempotency_key']),
+                $data['movement_type'] ?? 'purchase_receipt',
+            );
+        } catch (InventoryReservationConflict $exception) {
+            return $this->stockConflictResponse($exception);
+        }
 
         return response()->json(['stock_id' => $stockId], 200);
     }
@@ -86,17 +95,30 @@ final class InventoryStockController
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
 
-        $stockId = $stocks->adjust(
-            $cooperativeId,
-            InventoryStockableType::from($data['stockable_type']),
-            $data['stockable_id'],
-            $data['signed_quantity'],
-            $data['reason'],
-            (string) $request->user()->getKey(),
-            $this->idempotencyKey($request, $data['idempotency_key']),
-        );
+        try {
+            $stockId = $stocks->adjust(
+                $cooperativeId,
+                InventoryStockableType::from($data['stockable_type']),
+                $data['stockable_id'],
+                $data['signed_quantity'],
+                $data['reason'],
+                (string) $request->user()->getKey(),
+                $this->idempotencyKey($request, $data['idempotency_key']),
+            );
+        } catch (InventoryReservationConflict $exception) {
+            return $this->stockConflictResponse($exception);
+        }
 
         return response()->json(['stock_id' => $stockId], 200);
+    }
+
+    private function stockConflictResponse(InventoryReservationConflict $exception): JsonResponse
+    {
+        report($exception);
+
+        return response()->json([
+            'message' => __('operations.inventory_stock_conflict'),
+        ], 409);
     }
 
     private function idempotencyKey(Request $request, string $validatedKey): string
