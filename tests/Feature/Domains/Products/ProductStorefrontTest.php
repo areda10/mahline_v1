@@ -155,7 +155,7 @@ final class ProductStorefrontTest extends TestCase
             'translations' => ['fr' => ['introduction' => 'Une coopérative engagée dans les produits du terroir.']],
             'phone' => '+212 600 000 000',
         ])->save();
-        \\App\\Domains\\Localization\\Models\\Address::factory()
+        \App\Domains\Localization\Models\Address::factory()
             ->forCooperative($cooperative)
             ->create(['street' => 'Rue des coopératives', 'city' => 'Agadir', 'latitude' => '30.4278', 'longitude' => '-9.5981']);
 
