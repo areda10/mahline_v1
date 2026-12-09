@@ -941,3 +941,33 @@ php artisan test tests/Feature/Domains/Products/Http/Controllers/ProductControll
 ```
 
 Tests non exécutés dans l'environnement GitHub de cette intervention ; confirmer le résultat dans Laragon.
+
+
+## 9. Titre de modification des utilisateurs — 2026-12-09
+
+### Diagnostic
+
+Le test Root attendait « Modifier un utilisateur », alors que la clé commune `user_management.edit_title` affichait « Modifier la fiche utilisateur ». Les deux vues d'édition (Root et Backoffice coopérative) consomment cette même clé ; la divergence provenait donc du libellé partagé, pas du contrôleur, de la route ou des permissions.
+
+### Correction et couverture
+
+- Harmonisation du titre FR sur « Modifier un utilisateur ».
+- Traductions correspondantes EN (« Edit a user ») et AR (« تعديل مستخدم »).
+- Le test Root vérifie le titre demandé ; le test Backoffice vérifie également ce même titre pour éviter une régression entre les deux périmètres.
+- Le bouton « Modifier la fiche » de la fiche utilisateur reste distinct et inchangé : il utilise la clé `user_management.edit_profile`.
+
+### Fichiers modifiés
+
+- `lang/fr/user_management.php`
+- `lang/en/user_management.php`
+- `lang/ar/user_management.php`
+- `tests/Feature/Domains/Identity/UserManagement/Http/Controllers/UserManagementControllerTest.php`
+
+### Vérification locale demandée
+
+```bash
+php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/UserManagementControllerTest.php
+php artisan test tests/Feature/Domains/Identity/UserManagement/Http/Controllers/UserManagementControllerTest.php
+```
+
+Tests non exécutés dans Laragon depuis cette intervention ; confirmer leur résultat localement.
