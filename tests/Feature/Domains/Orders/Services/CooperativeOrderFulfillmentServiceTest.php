@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Orders\Services;
 
 use App\Domains\Cooperatives\Models\Cooperative;
-use App\Domains\Delivery\Events\DeliveryCodCollected;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryReservationManager;
