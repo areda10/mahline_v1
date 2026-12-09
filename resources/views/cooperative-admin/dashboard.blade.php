@@ -15,7 +15,7 @@
     <section class="coop-stats-section" aria-labelledby="coop-stats-heading">
         <h2 id="coop-stats-heading" class="coop-stats-heading">{{ __('dashboard.scope_indicators') }}</h2>
         <div class="coop-stats" aria-label="{{ __('dashboard.scope_indicators') }}">
-        @if(auth()->user()->cooperative_id && auth()->user()->can('view', auth()->user()->cooperative))
+        @if($user->cooperative && $user->can('view', $user->cooperative))
             <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.cooperatives.show', auth()->user()->cooperative_id) }}" aria-label="{{ __('dashboard.my_coop') }} — {{ __('dashboard.open_profile') }}">
                 <span class="coop-stat-icon" aria-hidden="true">⌂</span>
                 <span class="coop-stat-label">{{ __('dashboard.my_coop') }}</span>
@@ -79,7 +79,7 @@
             </div>
         </div>
         <div class="coop-shortcuts">
-            @if(auth()->user()->cooperative_id && auth()->user()->can('update', auth()->user()->cooperative))
+            @if($user->cooperative && $user->can('update', $user->cooperative))
             <a class="coop-shortcut" href="{{ route('backoffice.cooperatives.edit', auth()->user()->cooperative_id) }}">
                 <span class="coop-shortcut-icon" aria-hidden="true">✎</span>
                 <span><strong>{{ __('dashboard.manage_own_storefront') }}</strong><small>{{ __('dashboard.edit_storefront_information') }}</small></span>
