@@ -81,6 +81,24 @@
         </section>
     @endunless
 
+    <section class="cooperative-edit-section" aria-labelledby="cooperative-public-intro">
+        <div class="cooperative-edit-section-heading">
+            <div>
+                <h2 id="cooperative-public-intro">{{ __('storefront.coop_about_heading') }}</h2>
+                <p>{{ __('storefront.coop_intro_help') }}</p>
+            </div>
+        </div>
+        <div class="cooperative-edit-table-wrap">
+            <table class="cooperative-edit-table">
+                <tbody>
+                    <tr><th scope="row"><label for="cooperative-intro-fr">{{ __('storefront.intro_fr') }}</label></th><td><textarea id="cooperative-intro-fr" name="translations[fr][introduction]" maxlength="2000">{{ old('translations.fr.introduction', data_get($contentTranslations, 'fr.introduction')) }}</textarea></td></tr>
+                    <tr><th scope="row"><label for="cooperative-intro-ar">{{ __('storefront.intro_ar') }}</label></th><td><textarea id="cooperative-intro-ar" name="translations[ar][introduction]" maxlength="2000">{{ old('translations.ar.introduction', data_get($contentTranslations, 'ar.introduction')) }}</textarea></td></tr>
+                    <tr><th scope="row"><label for="cooperative-intro-en">{{ __('storefront.intro_en') }}</label></th><td><textarea id="cooperative-intro-en" name="translations[en][introduction]" maxlength="2000">{{ old('translations.en.introduction', data_get($contentTranslations, 'en.introduction')) }}</textarea></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
     <section class="cooperative-edit-section" aria-labelledby="cooperative-edit-contact">
         <div class="cooperative-edit-section-heading">
             <div>
