@@ -51,6 +51,7 @@
 <div class="card">
     <h2>{{ __('delivery.pickup') }}</h2>
     <p>{{ __('delivery.pickup_instructions') }}</p>
+    <p class="muted">{{ __('delivery.stock_already_deducted_note') }}</p>
     @error('mission')<p class="error" role="alert">{{ $message }}</p>@enderror
     <form method="POST" action="{{ route('delivery.missions.picking', $mission) }}">@csrf
         <button class="button" type="submit">{{ __('delivery.validate_picking') }}</button>
