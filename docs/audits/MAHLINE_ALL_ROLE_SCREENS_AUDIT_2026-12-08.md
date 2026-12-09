@@ -1651,3 +1651,11 @@ Les contrôles ci-dessus sont des tests à exécuter dans Laragon ; aucun résul
 - Couverture : les téléchargements de factures client/back-office et les pièces PDF jointes aux e-mails utilisent le même service ; la correction s'applique donc à toutes ces factures.
 - Test ajouté : contrôle le logo embarqué dans le HTML et la génération d'un PDF valide.
 - Vérification locale requise : `php artisan test tests/Feature/Domains/Finance/FinanceDocumentAccessTest.php`.
+
+## 28. Harmonisation des libellés arabes du bloc client sur la connexion — 9 décembre 2026
+
+- Cause confirmée par le test : les clés serveur `identity.login_customer_prompt` et `identity.login_customer_register` dans `lang/ar/identity.php` utilisaient « عميل », alors que le dictionnaire JavaScript et le test de régression utilisent « زبون ». Le HTML initial rendu par Laravel ne pouvait donc pas contenir le texte attendu avant exécution du JavaScript.
+- Correction : harmonisation des deux clés arabes sur « هل أنت زبون؟ » et « إنشاء حساب زبون ». Les dictionnaires FR/EN et le JavaScript FR/AR/EN sont déjà cohérents ; aucune modification inutile de ces textes n'est requise.
+- Portée : les deux clés sont utilisées par le rendu serveur du formulaire de connexion général ; le correctif est centralisé dans le fichier de langue et s'applique à chaque rendu de cette page, quel que soit le navigateur.
+- Test renforcé : vérifie les deux libellés attendus et l'absence des anciennes variantes « عميل ».
+- À exécuter dans Laragon : `php artisan optimize:clear && php artisan test tests/Feature/Domains/Identity/Authentication/Http/Controllers/AuthenticationControllerTest.php`.
