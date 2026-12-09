@@ -59,6 +59,28 @@ final class InternalNotificationCenterTest extends TestCase
         }
     }
 
+    public function test_account_notification_title_is_shared_by_center_and_bell_in_all_locales(): void
+    {
+        $user = $this->userWithRole('user');
+
+        foreach ([
+            'fr' => 'Notifications du compte',
+            'en' => 'Account notifications',
+            'ar' => 'إشعارات الحساب',
+        ] as $locale => $expectedTitle) {
+            app()->setLocale($locale);
+
+            $this->actingAs($user)
+                ->get(route('notifications.index'))
+                ->assertOk()
+                ->assertSee($expectedTitle);
+
+            $bell = view('notifications._bell')->render();
+
+            $this->assertStringContainsString($expectedTitle, $bell);
+        }
+    }
+
     public function test_internal_notification_center_never_exposes_another_users_notifications(): void
     {
         $owner = $this->userWithRole('user');
