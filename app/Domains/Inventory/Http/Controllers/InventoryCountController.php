@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use App\Domains\Inventory\Services\Counts\InventoryCountQueryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use InvalidArgumentException;
 
 final class InventoryCountController
 {
