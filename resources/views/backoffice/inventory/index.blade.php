@@ -238,7 +238,10 @@
                             </tbody>
                         </table>
                     </div>
-                    <button class="button" type="submit">{{ __('operations.create_open_session') }}</button>
+                    <div class="actions">
+                        <button class="button button-secondary" type="submit" data-inventory-mode="partial">{{ __('operations.create_partial_inventory') }}</button>
+                        <button class="button" type="submit" data-inventory-mode="full">{{ __('operations.create_full_inventory') }}</button>
+                    </div>
                 </form>
             @endforeach
         </section>
@@ -467,6 +470,7 @@
                 <table>
                     <thead>
                         <tr>
+                            <th>{{ __('operations.inventory_type') }}</th>
                             <th>{{ __('operations.products') }} / {{ __('operations.variant') }}</th>
                             <th>{{ __('operations.session') }}</th>
                             <th>{{ __('operations.status') }}</th>
@@ -479,6 +483,7 @@
                     <tbody>
                         @foreach($countSessions as $session)
                             <tr>
+                                <td>{{ ($session['inventory_type'] ?? 'partial') === 'full' ? __('operations.inventory_full') : __('operations.inventory_partial') }}</td>
                                 <td>
                                     @forelse($session['product_names'] ?? [] as $productName)
                                         <div>{{ $productName }}</div>
@@ -575,7 +580,7 @@
     document.querySelectorAll('[data-inventory-initialize-stock]').forEach((form) => {
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
-            const button = form.querySelector('button[type="submit"]');
+            const button = event.submitter || form.querySelector('button[type="submit"]');
             button.disabled = true;
 
             try {
@@ -775,11 +780,13 @@
 
             try {
                 const formData = new FormData(form);
+                const inventoryType = event.submitter?.dataset.inventoryMode || 'partial';
                 const payload = {
                     idempotency_key: formData.get('idempotency_key'),
-                    stock_ids: formData.getAll('stock_ids[]'),
+                    inventory_type: inventoryType,
+                    stock_ids: inventoryType === 'full' ? [] : formData.getAll('stock_ids[]'),
                 };
-                if (payload.stock_ids.length === 0) {
+                if (inventoryType === 'partial' && payload.stock_ids.length === 0) {
                     throw new Error(@json(__('operations.js_select_count_items')));
                 }
 
