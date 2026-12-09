@@ -14,6 +14,7 @@ final class InventoryCountSession extends BaseModel
 
     protected $fillable = [
         'cooperative_id',
+        'inventory_type',
         'status',
         'created_by',
         'validated_by',
