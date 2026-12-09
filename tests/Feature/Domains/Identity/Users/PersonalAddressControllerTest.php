@@ -137,7 +137,7 @@ final class PersonalAddressControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Tangier-Tétouan-Al Hoceima')
             ->assertSee('value="Tanger-Tétouan-Al Hoceïma"', false)
-            ->assertDontSee('Tanger-Tétouan-Al Hoceïma');
+            ->assertDontSeeText('Tanger-Tétouan-Al Hoceïma');
 
         $user->forceFill(['locale' => 'ar'])->save();
 
@@ -146,7 +146,7 @@ final class PersonalAddressControllerTest extends TestCase
             ->assertOk()
             ->assertSee('طنجة تطوان الحسيمة')
             ->assertSee('value="Tanger-Tétouan-Al Hoceïma"', false)
-            ->assertDontSee('Tanger-Tétouan-Al Hoceima');
+            ->assertDontSeeText('Tanger-Tétouan-Al Hoceima');
     }
 
     /** @return array<string, string> */
