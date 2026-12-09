@@ -1711,3 +1711,18 @@ php artisan test tests/Feature/Domains/Inventory/InventoryWorkspaceTest.php
 php artisan test tests/Feature/Domains/Inventory/InventoryStockServiceTest.php
 ```
 - Les tests n'ont pas été exécutés dans l'environnement Laragon pendant cette correction.
+
+
+## 33. Liste des inventaires physiques — affichage des produits (9 décembre 2026)
+
+- La colonne « Coopérative » a été retirée de la liste « Inventaires physiques » de l'espace Inventaire.
+- Elle est remplacée par « Produits / variantes » : chaque session affiche les noms des produits et variantes inclus dans le comptage.
+- La requête de liste charge les articles et leurs stocks, puis réutilise la résolution de nom du catalogue. Les noms sont dédupliqués lorsqu'un même produit apparaît plusieurs fois.
+- La page de détail d'une session conserve son contexte de coopérative et le détail ligne par ligne ; seule la liste récapitulative demandée est modifiée.
+- Test de régression : `InventoryCountServiceTest::test_count_session_listing_is_scoped_and_does_not_expose_counted_quantities` vérifie les noms de produits et l'absence du nom de coopérative dans les données de liste.
+
+Vérification locale :
+```bash
+php artisan view:clear
+php artisan test tests/Feature/Domains/Inventory/InventoryCountServiceTest.php
+```
