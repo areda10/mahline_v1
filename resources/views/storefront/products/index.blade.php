@@ -93,7 +93,7 @@
                     @endif
                 </a>
                 <div class="shop-product-body">
-                    <span class="shop-pill">{{ $product->cooperative->localized_name }}</span>
+                    <a class="shop-pill" href="{{ route('storefront.cooperatives.show', $product->cooperative) }}" style="text-decoration:none">{{ $product->cooperative->localized_name }}</a>
                     <h3 style="font-size:15px;line-height:1.35;margin:10px 0 7px">
                         <a href="{{ route('storefront.products.show', $product) }}" style="text-decoration:none">{{ $product->localized_name }}</a>
                     </h3>
