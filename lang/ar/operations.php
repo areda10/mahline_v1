@@ -181,6 +181,7 @@ return [
     'js_report_failed' => 'تعذر إرسال البلاغ.',
     'js_quarantine_failed' => 'فشلت عملية الحجر الصحي.',
     'js_stock_operation_failed' => 'فشلت عملية المخزون.',
+    'inventory_stock_conflict' => 'تم إيقاف هذه العملية بسبب تعارض في المخزون أو وجود جرد فعلي نشط. أكمل الجرد أو عالج التعارض ثم حاول مرة أخرى.',
     'js_select_count_items' => 'حدد عنصراً واحداً على الأقل للجرد.',
     'js_count_session_failed' => 'تعذر إنشاء الجلسة.',
 
