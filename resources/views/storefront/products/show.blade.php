@@ -27,7 +27,7 @@
     </section>
 
     <section class="shop-card" style="padding:clamp(20px,4vw,34px)">
-        <span class="shop-eyebrow">{{ $product->cooperative->localized_name }}</span>
+        <a class="shop-eyebrow" href="{{ route('storefront.cooperatives.show', $product->cooperative) }}" style="text-decoration:none">{{ $product->cooperative->localized_name }}</a>
         <h1 class="shop-title" style="font-size:clamp(26px,3vw,36px)">{{ $product->localized_name }}</h1>
         <div class="shop-price" id="selected-price" style="font-size:26px">
             @if ($hasVariants)
