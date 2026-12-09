@@ -26,6 +26,12 @@ final class BackOfficeDashboardController
             403,
         );
 
+        // Resolve the saved account locale after the authenticated user is available.
+        // This keeps every role dashboard section and its shared navigation in sync.
+        if (is_string($user->locale) && in_array($user->locale, ['fr', 'ar', 'en'], true)) {
+            app()->setLocale($user->locale);
+        }
+
         // The visibility scope intentionally receives the assigned IDs explicitly.
         // Without them, a super_admin gets an empty set even when pivot assignments exist.
         $assignedCooperativeIds = $user->hasRole('super_admin')
