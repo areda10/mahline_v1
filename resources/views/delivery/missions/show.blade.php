@@ -51,6 +51,7 @@
 <div class="card">
     <h2>{{ __('delivery.pickup') }}</h2>
     <p>{{ __('delivery.pickup_instructions') }}</p>
+    @error('mission')<p class="error" role="alert">{{ $message }}</p>@enderror
     <form method="POST" action="{{ route('delivery.missions.picking', $mission) }}">@csrf
         <button class="button" type="submit">{{ __('delivery.validate_picking') }}</button>
     </form>
@@ -59,11 +60,12 @@
 <div class="card">
     <h2>{{ __('delivery.handover_collect') }}</h2>
     <p>{{ __('delivery.exact_cod_note') }}</p>
+    @error('mission')<p class="error" role="alert">{{ $message }}</p>@enderror
     <form method="POST" action="{{ route('delivery.missions.delivered', $mission) }}">
         @csrf
         <label for="collected_amount">{{ __('delivery.exact_amount') }}</label>
         <input id="collected_amount" type="number" name="collected_amount" min="0" step="0.01" required readonly value="{{ $mission->cod_expected_amount }}">
-        @error('collected_amount')<p class="error">{{ $message }}</p>@enderror
+        @error('collected_amount')<p class="error" role="alert">{{ $message }}</p>@enderror
         <button class="button" type="submit">{{ __('delivery.confirm_cod_delivery') }}</button>
     </form>
 </div>
