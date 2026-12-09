@@ -165,8 +165,12 @@
             @if($currentUser?->cooperative_id && $currentUser->hasPermission('products.view'))
                 <a href="{{ route('backoffice.products.index', ['cooperative' => $currentUser->cooperative_id]) }}" @if(request()->routeIs('backoffice.products.*')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">▧</span>{{ __('navigation.products') }}</a>
             @endif
-            <a href="{{ route('backoffice.inventory.index') }}" @if(request()->routeIs('backoffice.inventory.*')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">▣</span>{{ __('navigation.stock') }}</a>
-            <a href="{{ route('inventory.security-reports.index') }}" @if(request()->routeIs('inventory.security-reports.*')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">⌕</span>{{ __('dashboard.stock_security_reports') }}</a>
+            @if($currentUser?->hasPermission('inventory.stock.view'))
+                <a href="{{ route('backoffice.inventory.index') }}" @if(request()->routeIs('backoffice.inventory.*')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">▣</span>{{ __('navigation.stock') }}</a>
+            @endif
+            @if($currentUser?->hasPermission('inventory.security_reports.view_own'))
+                <a href="{{ route('inventory.security-reports.index') }}" @if(request()->routeIs('inventory.security-reports.*')) aria-current="page" @endif><span class="user-side-icon" aria-hidden="true">⌕</span>{{ __('dashboard.stock_security_reports') }}</a>
+            @endif
         </nav>
 
         <div class="user-sidebar-label">{{ __('user.account') }}</div>
