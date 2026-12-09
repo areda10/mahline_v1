@@ -436,6 +436,10 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee(route('inventory.security-reports.index'));
 
         $userWithoutPermissions = $this->userWithRole('user');
+        // Permissions are attached to shared RBAC roles, not individual users.
+        // Remove the role grants after the positive assertion so this second
+        // account genuinely exercises the no-permission navigation state.
+        $userWithoutPermissions->roles()->firstOrFail()->permissions()->detach();
 
         $this->actingAs($userWithoutPermissions)
             ->get(route('user.dashboard'))
