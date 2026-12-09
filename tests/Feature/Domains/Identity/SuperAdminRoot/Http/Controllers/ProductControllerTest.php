@@ -224,7 +224,7 @@ final class ProductControllerTest extends TestCase
                 'variant' => $variant->getKey(),
             ]))
             ->assertOk()
-            ->assertSee('Vous pouvez modifier l’unité même après l’initialisation du stock');
+            ->assertSee(__('catalogue.variant_unit_change'));
 
     }
 
@@ -232,6 +232,7 @@ final class ProductControllerTest extends TestCase
     {
         $root = $this->actor(['cooperatives.view', 'products.create']);
         $cooperative = Cooperative::factory()->active()->create();
+        $category = Category::factory()->forCooperative($cooperative)->create();
         $unitId = (string) ProductUnit::query()->where('code', 'ml')->value('id');
 
         $this->actingAs($root)
@@ -244,6 +245,7 @@ final class ProductControllerTest extends TestCase
                 'price' => '120.00',
                 'unit_id' => $unitId,
                 'reference_value' => '500',
+                'category_ids' => [$category->getKey()],
                 'translations' => [
                     'ar' => ['name' => 'زيت الأركان', 'description' => 'زيت طبيعي'],
                     'en' => ['name' => 'Argan oil', 'description' => 'Natural oil'],
