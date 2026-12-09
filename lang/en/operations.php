@@ -189,6 +189,7 @@ return [
     'inventory_stock_conflict' => 'This operation is blocked by a stock conflict or an active physical inventory count. Complete or resolve the inventory count, then try again.',
     'js_select_count_items' => 'Select at least one item to count.',
     'js_count_session_failed' => 'The session could not be created.',
+    'count_no_stock_to_inventory' => 'There are no stock lines to include in this cooperative inventory.',
 
     'revoke_authorization' => 'Revoke authorization',
     'count_session_title' => 'Inventory session',
