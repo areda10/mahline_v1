@@ -107,7 +107,7 @@ final class InventoryWorkspaceTest extends TestCase
                 ->assertSee(__('operations.create_full_inventory'))
                 ->assertSee(__('operations.create_partial_inventory'));
 
-            $this->actingAs($actor)
+            $created = $this->actingAs($actor)
                 ->postJson(route('backoffice.inventory.count-sessions.create', [
                     'cooperativeId' => $cooperative->getKey(),
                 ]), [
@@ -117,12 +117,63 @@ final class InventoryWorkspaceTest extends TestCase
                 ->assertCreated()
                 ->assertJsonStructure(['session_id']);
 
+            $sessionId = (string) $created->json('session_id');
+            $this->get(route('backoffice.inventory.count-sessions.workspace', ['sessionId' => $sessionId]))
+                ->assertOk()
+                ->assertSee(__('operations.inventory_full'));
+            $this->get(route('backoffice.inventory.index'))
+                ->assertOk()
+                ->assertSee(__('operations.inventory_full'));
+
             $this->assertDatabaseHas('inventory_count_sessions', [
                 'cooperative_id' => $cooperative->getKey(),
                 'inventory_type' => 'full',
                 'status' => 'in_progress',
             ]);
         }
+    }
+
+    public function test_partial_inventory_route_uses_only_selected_stock_lines(): void
+    {
+        $this->seed([RoleSeeder::class, PermissionSeeder::class, RolePermissionSeeder::class]);
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->createCooperativeAdminFor($cooperative);
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 1, 'is_active' => true],
+        );
+        $firstProduct = Product::factory()->forCooperative($cooperative)->create(['unit_id' => $unit->getKey()]);
+        $secondProduct = Product::factory()->forCooperative($cooperative)->create(['unit_id' => $unit->getKey()]);
+        $first = InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) $firstProduct->getKey(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '4.000',
+        ]);
+        $second = InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) $secondProduct->getKey(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '8.000',
+        ]);
+
+        $response = $this->actingAs($admin)->postJson(route('backoffice.inventory.count-sessions.create', [
+            'cooperativeId' => $cooperative->getKey(),
+        ]), [
+            'inventory_type' => 'partial',
+            'stock_ids' => [(string) $first->getKey()],
+            'idempotency_key' => 'partial-inventory-route-001',
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('inventory_count_sessions', [
+            'id' => $response->json('session_id'),
+            'inventory_type' => 'partial',
+        ]);
+        $this->assertSame($response->json('session_id'), $first->fresh()->active_count_session_id);
+        $this->assertNull($second->fresh()->active_count_session_id);
     }
 
     public function test_full_inventory_creation_returns_http_409_when_any_stock_is_already_locked(): void
