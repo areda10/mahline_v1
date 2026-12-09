@@ -405,4 +405,6 @@ return [
     'security_report_event_escalated' => 'تم تصعيد البلاغ',
     'security_report_evidence' => 'الأدلة',
     'security_report_attachment' => 'مرفق',
+    'js_session_expired' => 'انتهت جلستك. سيتم توجيهك إلى صفحة تسجيل الدخول.',
+    'js_invalid_server_response' => 'أعاد الخادم استجابة غير متوقعة. أعد تحميل الصفحة وحاول مرة أخرى؛ وإذا استمرت المشكلة، فتحقق من سجلات Laravel.',
 ];
