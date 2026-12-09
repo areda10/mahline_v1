@@ -1119,3 +1119,27 @@ php artisan test tests/Feature/Domains/Notifications/NotificationCenterTest.php
 ```
 
 Tests non exécutés dans Laragon depuis cette intervention.
+
+
+## 15. Products / Inventory — cohérence du changement d'unité — 9 décembre 2026
+
+### Défauts confirmés
+
+- `ProductService::update()` impose une catégorie active pour toute modification d'un produit actif. Les tests d'unité/référence qui omettaient cette association échouaient avant d'atteindre le contrôle `reference_value`.
+- `ProductVariantService::update()` contenait un garde supplémentaire interdisant `unit_id` après initialisation du stock, contrairement au contrat Products documenté et au ledger Inventory en pièces. Le test de changement d'unité de variante échouait donc sur une règle incohérente.
+
+### Correction transversale
+
+- `ProductVariantService` autorise maintenant le changement d'unité commerciale de la variante, sans convertir le stock : `quantity_on_hand`, réservations et mouvements restent des quantités entières de pièces (`unit_code = u`).
+- Le garde sur `reference_value` reste strict : la valeur de référence ne peut pas changer après initialisation du stock.
+- Les fixtures des tests de mise à jour des produits simples associent désormais une catégorie active au produit, conformément au prérequis de publication existant.
+- Root, super_admin et cooperative_admin utilisent les mêmes services ; cette correction s'applique à leurs formulaires sans changer leurs permissions ni leurs scopes.
+
+### Tests à exécuter
+
+```bash
+php artisan test tests/Feature/Domains/Products/ProductInventoryUnitGuardTest.php
+php artisan test tests/Feature/Domains/Products/ProductVariantManagementTest.php
+php artisan test tests/Feature/Domains/Products/Http/Controllers/ProductControllerTest.php
+php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php
+```
