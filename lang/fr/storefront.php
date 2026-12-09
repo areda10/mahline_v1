@@ -7,6 +7,7 @@ return [
     'cooperative_showcase' => 'Vitrine de la coopérative',
     'manage_cooperative_storefront' => 'Modifier la vitrine',
     'view_cooperative_storefront' => 'Voir la vitrine',
+    'storefront_not_published' => 'Vitrine non publiée',
     'cooperative_sections' => 'Rubriques de la coopérative',
     'coop_products' => 'Produits',
     'coop_categories' => 'Catégories',
