@@ -5,7 +5,7 @@ return [
     'assigned_coops_title' => 'Supervision des coopératives affectées',
     'assigned_coops_intro' => 'Suivez les activités des coopératives qui vous sont attribuées. Les données affichées restent limitées à ce périmètre.',
     'quick_access' => 'Accès rapides',
-    'manage_storefront' => 'Gérer la vitrine de la coopérative',
+    'manage_storefront' => 'Gérer une vitrine coopérative',
     'edit_storefront_information' => 'Modifier les informations publiques, la présentation et les coordonnées',
     'choose_cooperative_to_edit_storefront' => 'Choisir une coopérative affectée puis modifier sa vitrine',
     'supervision_intro' => 'Accédez aux opérations de supervision et de suivi.',
