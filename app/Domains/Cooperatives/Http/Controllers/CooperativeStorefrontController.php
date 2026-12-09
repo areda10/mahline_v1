@@ -40,6 +40,7 @@ final class CooperativeStorefrontController
         $visibleProducts = $this->visibleProducts($cooperative);
         $categories = Category::query()
             ->where('is_active', true)
+            ->where(fn (Builder $query) => $query->whereNull('cooperative_id')->orWhere('cooperative_id', $cooperative->getKey()))
             ->whereHas('products', fn (Builder $products) => $products
                 ->where('cooperative_id', $cooperative->getKey())
                 ->where('is_active', true)
