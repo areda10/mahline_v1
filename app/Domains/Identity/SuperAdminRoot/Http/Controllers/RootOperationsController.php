@@ -65,7 +65,7 @@ final class RootOperationsController
             report($exception);
 
             return redirect()->back()
-                ->withErrors(['mission' => __('delivery.pickup_inventory_conflict')])
+                ->withErrors(['mission' => __('delivery.root_delivery_inventory_conflict')])
                 ->withInput();
         }
 
