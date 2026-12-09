@@ -1,6 +1,6 @@
 @extends(auth()->user()?->hasRole('super_admin_root') ? 'layouts.root' : (auth()->user()?->hasRole('user') ? 'layouts.user' : 'layouts.admin'))
 
-@section('title', 'Inventaire')
+@section('title', __('operations.inventory_title'))
 
 @section('content')
     <style>
