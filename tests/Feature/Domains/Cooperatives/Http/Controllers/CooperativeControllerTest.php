@@ -394,6 +394,26 @@ final class CooperativeControllerTest extends TestCase
         }
     }
 
+
+    public function test_root_cooperative_index_exposes_catalogs_per_cooperative_only_with_catalog_view_permission(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $root = $this->actor('super_admin_root', ['cooperatives.view', 'catalogs.view']);
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.cooperatives.index'))
+            ->assertOk()
+            ->assertSee(__('catalogue.coop_catalogs'))
+            ->assertSee(route('root.backoffice.cooperatives.catalogs.index', $cooperative));
+
+        $rootWithoutCatalogPermission = $this->actor('super_admin_root', ['cooperatives.view']);
+
+        $this->actingAs($rootWithoutCatalogPermission)
+            ->get(route('root.backoffice.cooperatives.index'))
+            ->assertOk()
+            ->assertDontSee(route('root.backoffice.cooperatives.catalogs.index', $cooperative));
+    }
+
     public function test_root_can_access_its_independent_cooperative_index_and_create_views(): void
     {
         $actor = $this->actor('super_admin_root', ['cooperatives.view', 'cooperatives.create', 'cooperatives.update']);
