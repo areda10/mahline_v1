@@ -90,7 +90,7 @@ final class DeliveryRootCodEventTest extends TestCase
             ])
             ->assertSessionHasErrors('reason');
 
-        $blockedInventory = \\Mockery::mock(InventoryReservationManager::class);
+        $blockedInventory = \Mockery::mock(InventoryReservationManager::class);
         $blockedInventory->shouldReceive('consumeForSuborder')
             ->once()
             ->andThrow(new InventoryReservationConflict('This stock is locked by an active physical inventory count.'));
