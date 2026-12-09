@@ -255,3 +255,9 @@ La revue complémentaire des frontières Products/Sales/Orders/Delivery confirme
 - Les commandes Inventory d'expiration et de publication outbox sont bien enregistrées dans `routes/console.php` avec exécution périodique.
 
 Aucun nouveau défaut bloquant n'a été confirmé par cette revue statique. Les lacunes de tests Console listées ci-dessus restent ouvertes ; la présence d'un scheduler ne prouve pas le fonctionnement du planificateur système en production.
+
+## Synchronisation du moment de consommation avec le picking Delivery — 9 décembre 2026
+
+La réservation est créée à la confirmation de la sous-commande, mais la sortie physique du stock est désormais comptabilisée au passage `preparing → ready_for_shipment`, dans la transaction Orders. Le transporteur n'effectue aucune écriture Inventory lorsqu'il valide le picking. Un comptage démarré après le passage prêt à livrer porte donc sur le stock restant après sortie des articles préparés ; le picking ultérieur peut être enregistré sans toucher au stock verrouillé.
+
+Un comptage actif avant le passage prêt à livrer continue de bloquer la consommation : le système ne doit pas modifier le stock pendant qu'un comptage physique est en cours. Les annulations de sécurité libèrent une réservation encore active ou restaurent une réservation déjà consommée via `cancelForSafety`.
