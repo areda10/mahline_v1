@@ -98,7 +98,6 @@ final class ProductServiceTest extends TestCase
                 'name' => 'Format 250 g',
                 'unit_id' => $this->unitId,
                 'reference_value' => '1',
-                'reference_value' => '1',
                 'price' => '15.00',
                 'is_active' => true,
             ]],
@@ -169,7 +168,6 @@ final class ProductServiceTest extends TestCase
             'variants' => [[
                 'name' => 'Format initial',
                 'unit_id' => $this->unitId,
-                'reference_value' => '1',
                 'reference_value' => '1',
                 'price' => '12.00',
             ]],
@@ -242,6 +240,25 @@ final class ProductServiceTest extends TestCase
             (string) $cooperative->getKey(),
             ['name' => 'Produit sans unité'],
         );
+    }
+
+    public function test_product_creation_requires_at_least_one_active_category(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+
+        try {
+            $this->service->create((string) $cooperative->getKey(), [
+                'name' => 'Produit sans catégorie',
+                'unit_id' => $this->unitId,
+                'reference_value' => '1',
+            ]);
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('category_ids', $exception->errors());
+
+            return;
+        }
+
+        $this->fail('La création d’un produit sans catégorie active doit être refusée.');
     }
 
     public function test_it_does_not_return_another_cooperatives_product(): void
