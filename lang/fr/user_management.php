@@ -20,7 +20,7 @@ return [
     'results' => '{1} :count résultat|[2,*] :count résultats',
     'no_results' => 'Aucun utilisateur ne correspond à votre recherche.',
     'user' => 'Utilisateur',
-    'email' => 'E-mail',
+    'email' => 'Adresse e-mail',
     'email_verification' => 'Vérification de l’e-mail',
     'telephone' => 'Téléphone',
     'roles' => 'Rôle(s)',
