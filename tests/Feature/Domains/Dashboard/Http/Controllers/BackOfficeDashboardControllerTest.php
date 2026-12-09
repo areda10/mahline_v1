@@ -188,6 +188,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
         $this->grantPermissions($admin, [
             'cooperatives.view', 'cooperatives.update', 'catalogs.view',
             'products.view', 'categories.view', 'inventory.stock.view',
+            'inventory.security_reports.view',
         ]);
 
         // Guard the fixture itself: locale and cooperative overrides must not be discarded.
@@ -264,6 +265,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('coop-stat-link', false)
             ->assertSee('coop-stat-card-static', false)
             ->assertSee(route('backoffice.inventory.index'))
+            ->assertSee(route('inventory.security-reports.index'))
             ->assertSee(route('backoffice.orders.cooperative.index'))
             ->assertDontSee(route('backoffice.users.index'))
             ->assertDontSee('Consulter les utilisateurs');
@@ -374,6 +376,29 @@ final class BackOfficeDashboardControllerTest extends TestCase
     /**
      * @param  array<string, mixed>  $overrides
      */
+    public function test_member_dashboard_exposes_product_and_own_security_report_shortcuts_only_with_permissions(): void
+    {
+        $user = $this->userWithRole('user');
+        $this->grantPermissions($user, [
+            'products.view',
+            'inventory.security_reports.view_own',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('user.dashboard'))
+            ->assertOk()
+            ->assertSee(route('backoffice.products.index', ['cooperative' => $user->cooperative_id]))
+            ->assertSee(route('inventory.security-reports.index'));
+
+        $userWithoutPermissions = $this->userWithRole('user');
+
+        $this->actingAs($userWithoutPermissions)
+            ->get(route('user.dashboard'))
+            ->assertOk()
+            ->assertDontSee(route('backoffice.products.index', ['cooperative' => $userWithoutPermissions->cooperative_id]))
+            ->assertDontSee(route('inventory.security-reports.index'));
+    }
+
     /** @param list<string> $slugs */
     private function grantPermissions(User $user, array $slugs): void
     {
