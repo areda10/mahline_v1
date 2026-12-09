@@ -8,6 +8,7 @@ use App\Domains\Catalog\Models\Catalog;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
+use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Products\Models\Product;
@@ -140,6 +141,28 @@ final class ProductViewsTest extends TestCase
             ->assertSee('Ajouter des images')
             ->assertSee('product_image', false)
             ->assertSee('Contenance / poids par pièce');
+    }
+
+    public function test_product_detail_hides_catalog_links_without_catalog_view_permission(): void
+    {
+        $product = Product::factory()
+            ->forCooperative($this->cooperative)
+            ->create(['name' => 'Produit sans accès catalogue']);
+        $product->catalogs()->attach($this->catalog->getKey());
+
+        $catalogView = Permission::query()->where('slug', 'catalogs.view')->firstOrFail();
+        $this->actingAs(auth()->user());
+        auth()->user()->roles()->firstOrFail()->permissions()->detach($catalogView->getKey());
+
+        $this->get(route('backoffice.products.show', [
+            'cooperative' => $this->cooperative->getKey(),
+            'product' => $product->getKey(),
+        ]))
+            ->assertOk()
+            ->assertDontSee(route('backoffice.catalogs.show', [
+                'cooperative' => $this->cooperative->getKey(),
+                'catalog' => $this->catalog->getKey(),
+            ]));
     }
 
     public function test_user_can_consult_own_cooperative_product_details_without_mutation_actions(): void
