@@ -65,6 +65,19 @@ final class AuthenticationControllerTest extends TestCase
             ->assertDontSee('/fr/customer/register');
     }
 
+    public function test_login_page_renders_arabic_customer_prompt_and_registration_link_for_arabic_locale(): void
+    {
+        $this->get('/authentication/login?locale=ar')
+            ->assertOk()
+            ->assertSee('<html lang="ar"', false)
+            ->assertSee('هل أنت زبون؟')
+            ->assertSee('إنشاء حساب زبون')
+            ->assertSee('data-i18n="customerPrompt"', false)
+            ->assertSee('data-i18n="customerRegister"', false)
+            ->assertSee('/ar/customer/register')
+            ->assertDontSee('Are you a customer?');
+    }
+
     public function test_guest_cannot_logout(): void
     {
         $response = $this->postJson($this->logoutUrl);
