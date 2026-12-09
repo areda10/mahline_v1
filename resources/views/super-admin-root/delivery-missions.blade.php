@@ -29,6 +29,7 @@
     <div><h1>{{ __('operations.delivery_tracking') }}</h1><p class="muted">{{ __('operations.all_missions_scope') }}</p></div>
     <a class="button button-secondary" href="{{ route('root.backoffice.orders.cooperative.index') }}">{{ __('operations.all_orders') }}</a>
 </div>
+<p class="muted">{{ __('delivery.stock_already_deducted_note') }}</p>
 <div class="dashboard-grid">
     @foreach(['awaiting_pickup' => __('delivery.awaiting_pickup'), 'picking' => __('delivery.picking'), 'delivered' => __('delivery.delivered'), 'cancelled' => __('delivery.cancelled')] as $key => $label)
         <a class="card dashboard-card dashboard-card-link" href="{{ route('root.backoffice.delivery-missions.index', ['status' => $key]) }}">
