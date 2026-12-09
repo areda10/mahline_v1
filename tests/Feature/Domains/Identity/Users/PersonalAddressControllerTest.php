@@ -127,6 +127,26 @@ final class PersonalAddressControllerTest extends TestCase
         ]);
     }
 
+    public function test_personal_address_region_names_follow_the_users_locale(): void
+    {
+        $user = $this->userWithRole('user');
+        $user->forceFill(['locale' => 'en'])->save();
+
+        $this->actingAs($user)
+            ->get(route('backoffice.profile.address.edit'))
+            ->assertOk()
+            ->assertSee('Tangier-Tétouan-Al Hoceima')
+            ->assertDontSee('Tanger-Tétouan-Al Hoceïma');
+
+        $user->forceFill(['locale' => 'ar'])->save();
+
+        $this->actingAs($user)
+            ->get(route('backoffice.profile.address.edit'))
+            ->assertOk()
+            ->assertSee('طنجة تطوان الحسيمة')
+            ->assertDontSee('Tanger-Tétouan-Al Hoceima');
+    }
+
     /** @return array<string, string> */
     private function addressAttributes(): array
     {
