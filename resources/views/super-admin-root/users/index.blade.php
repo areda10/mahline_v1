@@ -35,7 +35,7 @@
         <h1>{{ __('user_management.title') }}</h1>
         <p class="muted">{{ __('user_management.root_index_intro') }}</p>
     </div>
-    @can('create', \\App\\Domains\\Identity\\Users\\Models\\User::class)
+    @can('create', \App\Domains\Identity\Users\Models\User::class)
         <a class="button" href="{{ route('root.backoffice.users.create') }}">{{ __('user_management.create_user') }}</a>
     @endcan
 </div>

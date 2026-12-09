@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
     <div><h1>{{ __('catalogue.global_cat_title') }}</h1><p class="muted">{{ __('catalogue.global_cat_intro') }}</p></div>
-    @can('create', \\App\\Domains\\Categories\\Models\\Category::class)
+    @can('create', \App\Domains\Categories\Models\Category::class)
         <a class="button" href="{{ route('root.backoffice.categories.create') }}">{{ __('catalogue.global_cat_create') }}</a>
     @endcan
 </div>
