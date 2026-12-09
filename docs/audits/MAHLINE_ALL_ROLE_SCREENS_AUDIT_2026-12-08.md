@@ -1248,3 +1248,35 @@ Ces écarts doivent être validés comme décisions de périmètre V1 avant tout
 5. Customer : dérouler boutique, variante, panier multi-coopératives, checkout, annulation, documents, profil et adresses.
 6. Delivery Carrier : vérifier l'isolation des missions, picking, confirmation COD, rejeu idempotent et PDF.
 7. Pour chaque lot : consigner défaut, cause racine, fichiers corrigés, test de régression et commande de vérification ; ne clôturer qu'après résultat local.
+
+
+## 19. Audit Root — navigation vers les catalogues par coopérative — 9 décembre 2026
+
+### Écran contrôlé
+
+`super-admin-root/cooperatives/index.blade.php`, accessible depuis l'entrée « Catalogues et produits » du menu Root.
+
+### Cause racine
+
+Le menu Root pointait vers la liste globale des coopératives. Ce choix correspond à la structure des routes : les catalogues sont imbriqués sous `root.backoffice.cooperatives.catalogs.*` et nécessitent obligatoirement l'identifiant de la coopérative. Cependant, la liste Root ne proposait pas d'action directe « Catalogues » par ligne. L'utilisateur arrivait donc à l'index des coopératives sans chemin évident vers le catalogue, alors que la fiche détaillée de la coopérative exposait déjà ce lien.
+
+### Correction appliquée
+
+- Ajout d'un lien « Catalogues » par coopérative dans la liste Root.
+- Le lien est affiché uniquement si la policy `CatalogPolicy::viewAny` autorise `catalogs.view` ; le contrôleur continue ensuite de vérifier le rôle Root, la permission et l'accès à la coopérative.
+- Aucun accès global non-scopé n'est créé ; chaque destination contient l'ULID de la coopérative sélectionnée.
+- Ajout d'un test couvrant l'affichage du lien avec permission et son absence sans permission.
+
+### Fichiers modifiés
+
+- `resources/views/super-admin-root/cooperatives/index.blade.php`
+- `tests/Feature/Domains/Cooperatives/Http/Controllers/CooperativeControllerTest.php`
+
+### Vérification locale
+
+```bash
+php artisan test tests/Feature/Domains/Cooperatives/Http/Controllers/CooperativeControllerTest.php
+php artisan test tests/Feature/Domains/Catalog/Http/Controllers/RootCatalogControllerTest.php
+```
+
+Tests non exécutés depuis cette intervention : ils doivent être lancés dans Laragon. Le contrôle statique confirme que la liste, la fiche, les routes imbriquées, les contrôleurs Root et la policy utilisent le même périmètre coopérative.
