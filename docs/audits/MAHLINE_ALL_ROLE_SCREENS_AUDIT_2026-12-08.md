@@ -1096,3 +1096,26 @@ php artisan test tests/Feature/Domains/Inventory
 ```
 
 Tests non exécutés dans Laragon depuis cette intervention ; confirmer les résultats dans l'environnement local.
+
+
+## 14. Notifications — intitulé partagé du centre et de la cloche — 2026-12-09
+
+### Diagnostic et correction
+
+Le test `InternalNotificationCenterTest` attendait « Notifications du compte », tandis que la clé partagée `notifications.page_title` affichait « Mes notifications ». Cette même clé est utilisée par la page du centre et les attributs accessibles de la cloche. Les layouts Root, admin, user, customer et carrier incluent `notifications._bell`; le changement centralisé couvre donc ces interfaces sans divergences par rôle.
+
+Traductions harmonisées :
+- FR : « Notifications du compte » ;
+- EN : « Account notifications » ;
+- AR : « إشعارات الحساب ».
+
+Un test de régression vérifie la présence du libellé dans le centre et la cloche dans les trois langues. Aucune permission, route, isolation de données ou règle métier n'a été modifiée.
+
+### Vérification locale
+
+```bash
+php artisan test tests/Feature/Domains/Notifications/InternalNotificationCenterTest.php
+php artisan test tests/Feature/Domains/Notifications/NotificationCenterTest.php
+```
+
+Tests non exécutés dans Laragon depuis cette intervention.
