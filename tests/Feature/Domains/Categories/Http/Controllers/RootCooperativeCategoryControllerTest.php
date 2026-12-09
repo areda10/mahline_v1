@@ -27,6 +27,21 @@ final class RootCooperativeCategoryControllerTest extends TestCase
         $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
     }
 
+
+    public function test_root_global_category_index_hides_mutations_without_matching_permissions(): void
+    {
+        $category = Category::factory()->global()->create(['name' => 'Lecture seule']);
+        $actor = $this->actor('super_admin_root', ['cooperatives.view', 'categories.view']);
+
+        $this->actingAs($actor)
+            ->get(route('root.backoffice.categories.index'))
+            ->assertOk()
+            ->assertSee($category->name)
+            ->assertDontSee(route('root.backoffice.categories.create'))
+            ->assertDontSee(route('root.backoffice.categories.edit', $category))
+            ->assertDontSee(route('root.backoffice.categories.destroy', $category));
+    }
+
     public function test_root_can_list_global_and_selected_cooperative_categories(): void
     {
         $cooperative = Cooperative::factory()->create();
