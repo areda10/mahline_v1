@@ -188,6 +188,10 @@
       html[dir=rtl] .role-menu-dropdown{left:auto;right:0}
       html[dir=rtl] .role-menu-group>summary:after{margin-left:0;margin-right:8px}
       .role-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto}
+      .header-cooperative-context{display:flex;align-items:center;gap:6px;max-width:min(420px,42vw)}
+      .header-cooperative-context select{width:auto;min-width:150px;max-width:250px;min-height:38px;padding:6px 9px;border:1px solid rgba(255,255,255,.45);border-radius:7px;background:#fff;color:#173d34;font:inherit;font-size:12px}
+      .header-cooperative-context button{min-height:38px;padding:6px 10px;border:1px solid rgba(255,255,255,.45);border-radius:7px;background:#e8f5ee;color:#174638;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+      .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
       .role-logout{min-height:42px;padding:8px 13px;border:1px solid rgba(255,255,255,.55);border-radius:8px;background:transparent;color:#fff;font:inherit;cursor:pointer}
       .role-logout:hover{background:rgba(255,255,255,.12)}
       .role-menu{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px}
@@ -200,7 +204,7 @@
       .role-menu-dropdown a{display:flex;align-items:center;min-height:40px;padding:9px 11px;border-radius:6px;color:#173d34!important;white-space:normal}
       .role-menu-dropdown a:hover,.role-menu-dropdown a:focus-visible{background:#edf5f1;text-decoration:none}
       @media(max-width:768px){.role-header{align-items:flex-start}.role-header-actions{margin-left:auto}.role-menu{flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;padding:3px 0 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.role-menu-group{flex:0 0 auto}.role-menu-dropdown{max-width:calc(100vw - 24px)}}
-      @media(max-width:520px){.role-header-brand{font-size:20px}.role-header-actions{gap:7px}.role-logout{min-height:44px;padding:7px 10px;font-size:13px}.role-menu{gap:5px}.role-menu-home,.role-menu-group>summary{font-size:13px;padding:7px 9px}.role-menu-group[open] .role-menu-dropdown{position:static;margin:3px 0 8px;width:min(100%,320px);box-shadow:none}}
+      @media(max-width:520px){.header-cooperative-context{order:3;flex:1 0 100%;max-width:100%}.header-cooperative-context select{flex:1;min-width:0;max-width:none}.role-header-brand{font-size:20px}.role-header-actions{gap:7px}.role-logout{min-height:44px;padding:7px 10px;font-size:13px}.role-menu{gap:5px}.role-menu-home,.role-menu-group>summary{font-size:13px;padding:7px 9px}.role-menu-group[open] .role-menu-dropdown{position:static;margin:3px 0 8px;width:min(100%,320px);box-shadow:none}}
     </style>
 
     <style>
@@ -442,6 +446,11 @@
 <header class="topbar">
     @if(auth()->check())
         @php($currentUser = auth()->user())
+        @php($assignedCooperativesForContext = $currentUser->hasRole('super_admin') ? $currentUser->cooperatives()->get(['cooperatives.id', 'name', 'translations']) : collect())
+        @php($activeCooperativeContext = $assignedCooperativesForContext->firstWhere('id', session('backoffice.selected_cooperative_id')))
+        @if($currentUser->hasRole('super_admin') && session()->has('backoffice.selected_cooperative_id') && ! $activeCooperativeContext)
+            @php(session()->forget('backoffice.selected_cooperative_id'))
+        @endif
         <div class="role-header">
             <div class="brand"><a class="mahline-brand-link" href="{{ $currentUser->hasRole('super_admin_root') ? route('root.backoffice.dashboard') : ($currentUser->hasRole('user') ? route('user.dashboard') : route('backoffice.dashboard')) }}" aria-label="MAHLINE — tableau de bord"><x-branding.logo height="40" /></a></div>
             <div class="role-header-actions">
@@ -451,6 +460,19 @@
                     'preferenceAction' => route('preferences.locale.update'),
                     'dark' => true,
                 ])
+                @if($currentUser->hasRole('super_admin') && $assignedCooperativesForContext->isNotEmpty())
+                    <form method="POST" action="{{ route('backoffice.cooperative-context.select') }}" class="header-cooperative-context">
+                        @csrf
+                        <label class="sr-only" for="header-cooperative-context-id">{{ __('dashboard.select_working_cooperative') }}</label>
+                        <select id="header-cooperative-context-id" name="cooperative_id" required aria-label="{{ __('dashboard.select_working_cooperative') }}">
+                            <option value="">{{ __('dashboard.choose_cooperative') }}</option>
+                            @foreach($assignedCooperativesForContext as $assignedCooperative)
+                                <option value="{{ $assignedCooperative->getKey() }}" @selected((string) optional($activeCooperativeContext)->getKey() === (string) $assignedCooperative->getKey())>{{ $assignedCooperative->localized_name }}</option>
+                            @endforeach
+                        </select>
+                        <button type="submit">{{ __('dashboard.access_cooperative') }}</button>
+                    </form>
+                @endif
                 @if (! $currentUser->hasRole('delivery_carrier'))
                     @include('notifications._bell')
                 @endif
@@ -491,6 +513,16 @@
             <nav class="role-menu super-admin-sidebar" aria-label="{{ __('navigation.super_admin_navigation') }}">
                 <input class="sidebar-search" type="search" placeholder="{{ __('navigation.search_menu_placeholder') }}" aria-label="{{ __('navigation.search_menu_label') }}" data-sidebar-search>
                 <a class="role-menu-home" href="{{ route('backoffice.dashboard') }}">{{ __('navigation.dashboard') }}</a>
+                @if($activeCooperativeContext)
+                    <details class="role-menu-group" open>
+                        <summary>{{ __('dashboard.active_cooperative_context') }} · {{ $activeCooperativeContext->localized_name }}</summary>
+                        <div class="role-menu-dropdown">
+                            @can('viewAny', \\App\\Domains\\Catalog\\Models\\Catalog::class)<a href="{{ route('backoffice.catalogs.index', ['cooperative' => $activeCooperativeContext->getKey()]) }}">{{ __('dashboard.catalogues_link') }}</a>@endcan
+                            @can('viewAny', \\App\\Domains\\Categories\\Models\\Category::class)<a href="{{ route('backoffice.categories.index', ['cooperative' => $activeCooperativeContext->getKey()]) }}">{{ __('dashboard.categories_link') }}</a>@endcan
+                            @can('viewAny', \\App\\Domains\\Products\\Models\\Product::class)<a href="{{ route('backoffice.products.index', ['cooperative' => $activeCooperativeContext->getKey()]) }}">{{ __('dashboard.products_link') }}</a>@endcan
+                        </div>
+                    </details>
+                @endif
                 <details class="role-menu-group" open><summary>{{ __('navigation.management') }}</summary><div class="role-menu-dropdown">
                     <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.assigned_cooperatives') }}</a>
                     <a href="{{ route('backoffice.users.index') }}">{{ __('navigation.users') }}</a>
