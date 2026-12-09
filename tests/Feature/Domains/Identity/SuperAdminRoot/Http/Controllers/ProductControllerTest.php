@@ -72,7 +72,8 @@ final class ProductControllerTest extends TestCase
             ],
         ]);
 
-        app()->setLocale('en');
+        // The authenticated account locale takes precedence over app()->setLocale().
+        $root->forceFill(['locale' => 'en'])->save();
 
         $this->actingAs($root)
             ->get(route('root.backoffice.cooperatives.products.create', [
