@@ -34,7 +34,7 @@
         @else
             <article class="coop-stat-card coop-stat-card-static"><span class="coop-stat-icon" aria-hidden="true">⌂</span><span class="coop-stat-label">{{ __('dashboard.my_coop') }}</span><strong>{{ $cooperativeTotal }}</strong><small>{{ __('dashboard.my_accessible_coops') }}</small></article>
         @endif
-        @can('viewAny', \\App\\Domains\\Identity\\Users\\Models\\User::class)
+        @can('viewAny', \App\Domains\Identity\Users\Models\User::class)
             <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.users.index') }}" aria-label="{{ __('navigation.users') }} — {{ __('user_management.accessible_users') }}">
                 <span class="coop-stat-icon" aria-hidden="true">♙</span>
                 <span class="coop-stat-label">{{ __('navigation.users') }}</span>
