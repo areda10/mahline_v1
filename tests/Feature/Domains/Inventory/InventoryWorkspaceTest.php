@@ -12,7 +12,6 @@ use App\Domains\Inventory\Contracts\InventoryStockManager;
 use App\Domains\Inventory\Enums\InventoryStockableType;
 use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Inventory\Models\InventoryStock;
-use App\Domains\Inventory\Models\InventoryCountSession;
 use App\Domains\Inventory\Models\InventoryStockThreshold;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
