@@ -46,7 +46,7 @@ return [
     'invitation_help' => 'L\'utilisateur recevra un lien sécurisé valable 60 minutes pour définir son mot de passe et vérifier son adresse e-mail. Le compte restera en attente jusqu’à l’acceptation de l’invitation. Aucun mot de passe temporaire ne sera communiqué à l\'administrateur.',
     'create_send_invitation' => 'Créer le compte et envoyer l\'invitation',
     'cancel' => 'Annuler',
-    'edit_title' => 'Modifier la fiche utilisateur',
+    'edit_title' => 'Modifier un utilisateur',
     'edit_intro' => 'Seules les coordonnées autorisées peuvent être modifiées. Le rôle et la coopérative restent inchangés.',
     'back_profile' => 'Retour à la fiche',
     'identity_contact' => 'Identité et coordonnées',
