@@ -189,6 +189,7 @@ return [
     'inventory_stock_conflict' => 'Cette opération est bloquée par un conflit de stock ou un inventaire physique actif. Terminez ou régularisez l’inventaire, puis réessayez.',
     'js_select_count_items' => 'Sélectionnez au moins un élément à compter.',
     'js_count_session_failed' => 'La création de la session a échoué.',
+    'count_no_stock_to_inventory' => 'Aucune ligne de stock à inventorier dans cette coopérative.',
 
     'revoke_authorization' => 'Révoquer l’autorisation',
     'count_session_title' => 'Session d’inventaire',
