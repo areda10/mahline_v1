@@ -181,6 +181,10 @@ final class BackOfficeDashboardControllerTest extends TestCase
             'locale' => 'en',
         ]);
 
+        // Guard the fixture itself: locale and cooperative overrides must not be discarded.
+        $this->assertSame('en', $admin->locale);
+        $this->assertSame($cooperative->getKey(), $admin->cooperative_id);
+
         $this->actingAs($admin)
             ->get(route('backoffice.dashboard'))
             ->assertOk()
