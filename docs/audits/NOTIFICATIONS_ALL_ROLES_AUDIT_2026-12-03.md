@@ -113,3 +113,28 @@ L'utilisateur rapporte la suite complète `php artisan test` verte sur Laragon. 
 ## Addendum de concordance — 7 décembre 2026
 
 Le centre des six rôles est toujours présent. Le détail actuel des routes, redirections, dispatchers et événements est centralisé dans docs/domains/notifications/NOTIFICATIONS_V1_IMPLEMENTATION_AUDIT.md. Les tests couvrent l'isolation des notifications, les six rôles et les destinations historiques ; les canaux et déclencheurs métier restent distribués entre Orders, Delivery, Finance et Identity.
+
+
+## Addendum — intitulé commun du centre Notifications — 9 décembre 2026
+
+### Diagnostic
+
+Le centre `resources/views/notifications/index.blade.php` et la cloche partagée `resources/views/notifications/_bell.blade.php` utilisent tous deux `notifications.page_title`. Cette clé était traduite en français par « Mes notifications », alors que l'intitulé fonctionnel attendu pour le centre du compte est « Notifications du compte ». Les layouts Root, admin, user, customer et carrier incluent tous la cloche partagée : une correction de cette clé couvre donc l'ensemble des interfaces internes concernées sans modifier chaque layout.
+
+### Correction
+
+- FR : « Notifications du compte ».
+- EN : « Account notifications ».
+- AR : « إشعارات الحساب ».
+- Ajout d'un test Feature vérifiant l'intitulé dans le centre et la cloche pour les trois locales.
+
+Les routes, les six rôles autorisés, les contrôles d'appartenance des notifications et les actions de lecture restent inchangés.
+
+### Vérification
+
+```bash
+php artisan test tests/Feature/Domains/Notifications/InternalNotificationCenterTest.php
+php artisan test tests/Feature/Domains/Notifications/NotificationCenterTest.php
+```
+
+Tests non exécutés dans Laragon depuis cette intervention.
