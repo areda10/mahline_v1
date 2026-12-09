@@ -195,6 +195,7 @@ return [
     'count_session_title' => 'جلسة الجرد',
     'count_session_back' => 'العودة إلى المخزون',
     'count_open_session' => 'فتح الجلسة',
+    'count_participant_unavailable' => 'مستخدم غير متاح',
     'count_started' => 'بدأت الجلسة في',
     'count_finished' => 'اكتملت',
     'count_items' => 'العناصر المطلوب عدّها',
