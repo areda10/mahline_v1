@@ -842,7 +842,7 @@ Commits de cette correction :
 - `4cf1874` — dictionnaire AR ;
 - `62d8bd1` — formulaire d'adresse ;
 - `4082da3` — formulaire profil ;
-- `d154b98` — test Feature.
+- `d154b98` — test Feature ; `9ac3716` et `b1fa35d` — conservation des valeurs canoniques dans les attributs HTML des options ; `58c7c07` et `ee43f76` — assertions sur la valeur canonique soumise et sur le libellé visible localisé.
 
 Test à exécuter dans Laragon :
 ```bash
