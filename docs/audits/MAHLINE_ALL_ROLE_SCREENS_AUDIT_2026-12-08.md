@@ -1679,3 +1679,11 @@ Les contrôles ci-dessus sont des tests à exécuter dans Laragon ; aucun résul
 - La protection Inventory n'est pas désactivée : aucune consommation de stock, transition de mission ou création d'événement de picking n'est effectuée lorsque l'inventaire physique bloque le stock. Le transporteur doit attendre la clôture/régularisation de l'inventaire puis réessayer.
 - Couverture ajoutée : refus contrôlé de prise en charge transporteur et refus contrôlé de confirmation Root lorsque le gestionnaire de réservation lève le conflit.
 - Vérification locale : `php artisan view:clear && php artisan test tests/Feature/Domains/Delivery/DeliveryCarrierCodEventTest.php tests/Feature/Domains/Delivery/DeliveryRootCodEventTest.php`.
+
+## 31. Réception de stock — réponse HTTP non JSON — 9 décembre 2026
+
+- Symptôme : la réception de stock depuis l'espace Inventaire affichait `JSON.parse: unexpected character at line 1 column 1`.
+- Cause immédiate confirmée dans `resources/views/backoffice/inventory/index.blade.php` : le gestionnaire AJAX de réception appelait systématiquement `response.json()`, sans vérifier si la réponse HTTP était une redirection HTML (notamment après expiration de session) ou une page d'erreur non JSON. L'erreur de parsing masquait alors la réponse réelle du serveur.
+- Correction : détection des réponses redirigées et navigation vers leur URL finale ; lecture du corps texte puis parsing JSON contrôlé ; message localisé si le serveur renvoie une réponse non JSON ou un statut 419. Aucun changement à la validation métier des quantités entières ni aux services de stock.
+- Traductions ajoutées en FR/EN/AR dans `lang/*/operations.php`.
+- Vérification locale : vider les caches puis refaire une réception de 10 pièces. Si une erreur serveur non JSON subsiste, consulter `storage/logs/laravel.log` pour identifier l'exception HTTP sous-jacente ; le parse error ne la masquera plus.
