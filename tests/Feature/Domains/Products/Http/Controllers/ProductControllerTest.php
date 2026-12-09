@@ -75,7 +75,8 @@ final class ProductControllerTest extends TestCase
             ],
         ])->save();
 
-        app()->setLocale('en');
+        // Category translations follow the authenticated account preference.
+        auth()->user()->forceFill(['locale' => 'en'])->save();
 
         $this->get(route('backoffice.products.create', [
             'cooperative' => $this->cooperative->getKey(),
