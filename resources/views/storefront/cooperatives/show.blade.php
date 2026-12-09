@@ -1,7 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', $cooperative->localized_name)
-@section('meta_description', \\Illuminate\\Support\\Str::limit(strip_tags((string) data_get($cooperative->translations, app()->getLocale().'.introduction', data_get($cooperative->translations, 'fr.introduction', ''))), 155))
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) data_get($cooperative->translations, app()->getLocale().'.introduction', data_get($cooperative->translations, 'fr.introduction', ''))), 155))
 
 @section('content')
 <header class="shop-coop-hero">
