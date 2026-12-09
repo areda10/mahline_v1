@@ -137,18 +137,19 @@ document.addEventListener("DOMContentLoaded", () => {
             button.setAttribute("aria-label", dictionary[key]);
         });
 
-        try {
-            localStorage.setItem("mahline-locale", selected);
-        } catch {
-            // Language switching still works if storage is unavailable.
-        }
+
     }
 
     const languageSelect = document.querySelector("[data-language-select]");
 
     if (languageSelect) {
         languageSelect.addEventListener("change", () => {
-            setLanguage(languageSelect.value);
+            // The login page contains server-rendered translations and route
+            // URLs. Reload with an explicit locale so Laravel renders both
+            // from the same language instead of only changing visible JS text.
+            const url = new URL(window.location.href);
+            url.searchParams.set("locale", languageSelect.value);
+            window.location.assign(url.toString());
         });
     }
 
@@ -179,18 +180,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (languageSelect) {
-        let initialLanguage = root.dataset.locale || root.lang || "fr";
-
-        try {
-            const savedLanguage = localStorage.getItem("mahline-locale");
-
-            if (savedLanguage && translations[savedLanguage]) {
-                initialLanguage = savedLanguage;
-            }
-        } catch {
-            // Keep the server-provided language.
-        }
-
-        setLanguage(initialLanguage);
+        // The server is authoritative: it renders PHP translations and
+        // localized links using this locale. Do not override it from storage.
+        setLanguage(root.dataset.locale || root.lang || "fr");
     }
 });
