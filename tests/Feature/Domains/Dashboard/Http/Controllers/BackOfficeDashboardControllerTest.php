@@ -94,6 +94,39 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertDontSee('TABLEAU DE BORD EXÉCUTIF');
     }
 
+    public function test_super_admin_can_select_only_an_assigned_cooperative_as_session_context(): void
+    {
+        $superAdmin = $this->userWithRole('super_admin');
+        $assigned = Cooperative::factory()->active()->create(['name' => 'Coopérative choisie']);
+        $unassigned = Cooperative::factory()->active()->create(['name' => 'Coopérative interdite']);
+        $superAdmin->cooperatives()->attach($assigned->getKey());
+
+        $this->actingAs($superAdmin)
+            ->from(route('backoffice.dashboard'))
+            ->post(route('backoffice.cooperative-context.select'), ['cooperative_id' => $assigned->getKey()])
+            ->assertRedirect(route('backoffice.dashboard'))
+            ->assertSessionHas('backoffice.selected_cooperative_id', (string) $assigned->getKey());
+
+        $this->get(route('backoffice.dashboard'))
+            ->assertOk()
+            ->assertSee('Coopérative choisie')
+            ->assertSee(__('dashboard.active_cooperative_context'))
+            ->assertDontSee('Coopérative interdite');
+
+        $this->post(route('backoffice.cooperative-context.select'), ['cooperative_id' => $unassigned->getKey()])
+            ->assertNotFound();
+    }
+
+    public function test_non_super_admin_cannot_select_a_cooperative_context(): void
+    {
+        $admin = $this->userWithRole('cooperative_admin');
+        $cooperative = Cooperative::query()->findOrFail($admin->cooperative_id);
+
+        $this->actingAs($admin)
+            ->post(route('backoffice.cooperative-context.select'), ['cooperative_id' => $cooperative->getKey()])
+            ->assertForbidden();
+    }
+
     public function test_super_admin_dashboard_counts_its_two_assigned_cooperatives(): void
     {
         $superAdmin = $this->userWithRole('super_admin');
