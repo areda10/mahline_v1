@@ -118,4 +118,5 @@ return [
     'carrier_created' => 'The delivery company and its login account have been created. The carrier must change the password at first sign-in.',
     'pickup_inventory_conflict' => 'Pickup is blocked because an inventory count is active or the stock reservation is unavailable. Complete the physical count or resolve the reservation before trying again.',
     'stock_already_deducted_note' => "The order stock was already deducted when it became ready for shipment. This step only confirms that the items were physically collected.",
+    'root_delivery_inventory_conflict' => "Root delivery confirmation is blocked because a legacy reservation has not been consumed or a physical inventory count locks the stock. Complete the count or reconcile the reservation before retrying.",
 ];
