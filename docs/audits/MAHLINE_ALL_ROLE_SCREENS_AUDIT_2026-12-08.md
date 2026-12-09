@@ -1166,3 +1166,18 @@ php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/
 - Les libellés sont localisés FR/AR/EN et les autorisations existantes restent appliquées par les policies/services.
 - Test de présence des raccourcis ajouté à `BackOfficeDashboardControllerTest`.
 - Détails : `docs/domains/cooperatives/COOPERATIVE_PUBLIC_STOREFRONT_V1.md`.
+
+
+## 16. Test des raccourcis de vitrine — alignement sur les traductions — 2026-12-09
+
+Le test du tableau de bord super_admin attendait un ancien libellé (« Gérer une vitrine coopérative »), alors que la vue utilise la clé dashboard.manage_storefront et que le dictionnaire français définit « Gérer la vitrine de la coopérative ». Le test Root avait la même assertion littérale obsolète.
+
+Les assertions vérifient désormais les clés de traduction effectivement consommées par chaque vue (dashboard.* et root.*). Le libellé produit n'est pas modifié ; les règles de navigation, le périmètre des coopératives affectées et les policies restent inchangés.
+
+Test ciblé :
+
+```bash
+php artisan test tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDashboardControllerTest.php
+```
+
+Test non exécuté dans Laragon depuis cette intervention ; confirmer le résultat localement.
