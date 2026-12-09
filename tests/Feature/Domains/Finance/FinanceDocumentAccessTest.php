@@ -8,6 +8,7 @@ use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Finance\Models\CodReceipt;
 use App\Domains\Finance\Models\Invoice;
 use App\Domains\Finance\Models\InvoiceLine;
+use App\Domains\Finance\Services\InvoicePdfService;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
@@ -32,7 +33,7 @@ final class FinanceDocumentAccessTest extends TestCase
     {
         $customer = $this->userWithRole('customer');
         $invoice = $this->invoiceFor($customer);
-        $service = app(\App\Domains\Finance\Services\InvoicePdfService::class);
+        $service = app(InvoicePdfService::class);
 
         $html = $service->renderHtml($invoice, 'fr');
         $logoPath = public_path('images/branding/mahline-logo.jpg');
