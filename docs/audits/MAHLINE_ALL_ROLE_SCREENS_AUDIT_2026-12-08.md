@@ -1280,3 +1280,38 @@ php artisan test tests/Feature/Domains/Catalog/Http/Controllers/RootCatalogContr
 ```
 
 Tests non exécutés depuis cette intervention : ils doivent être lancés dans Laragon. Le contrôle statique confirme que la liste, la fiche, les routes imbriquées, les contrôleurs Root et la policy utilisent le même périmètre coopérative.
+
+
+## 20. Audit Root — actions visibles sans permission — 9 décembre 2026
+
+### Défauts confirmés
+
+Deux vues affichaient des actions de mutation même lorsque le compte Root ne disposait que du droit de consultation :
+
+- `super-admin-root/categories/index.blade.php` affichait systématiquement « Créer », « Modifier » et « Supprimer ». Pourtant `GlobalCategoryController` protège séparément les routes avec `categories.create`, `categories.update` et `categories.delete`.
+- `super-admin-root/users/index.blade.php` affichait systématiquement « Créer un utilisateur », alors que `UserManagementController::create()` vérifie `users.create`.
+
+La protection serveur empêchait déjà une mutation non autorisée : il s'agissait d'une incohérence d'interface, pas d'un contournement d'autorisation.
+
+### Correction
+
+- Les actions de catégories globales sont maintenant enveloppées dans `@can('create')`, `@can('update')` et `@can('delete')` avec les mêmes sujets que les contrôleurs.
+- Le raccourci de création utilisateur Root est maintenant affiché uniquement si `UserPolicy::create` l'autorise.
+- Ajout de tests de non-affichage pour un Root en lecture seule.
+- Les contrôleurs, policies et permissions effectives restent inchangés.
+
+### Fichiers modifiés
+
+- `resources/views/super-admin-root/categories/index.blade.php`
+- `resources/views/super-admin-root/users/index.blade.php`
+- `tests/Feature/Domains/Categories/Http/Controllers/RootCooperativeCategoryControllerTest.php`
+- `tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/UserManagementControllerTest.php`
+
+### Vérification locale
+
+```bash
+php artisan test tests/Feature/Domains/Categories/Http/Controllers/RootCooperativeCategoryControllerTest.php
+php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/UserManagementControllerTest.php
+```
+
+Tests non exécutés depuis cette intervention ; vérifier dans Laragon.
