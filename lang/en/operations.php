@@ -195,6 +195,7 @@ return [
     'count_session_title' => 'Inventory session',
     'count_session_back' => 'Back to inventory',
     'count_open_session' => 'Open session',
+    'count_participant_unavailable' => 'Unavailable user',
     'count_started' => 'Session started on',
     'count_finished' => 'Completed',
     'count_items' => 'Items to count',
