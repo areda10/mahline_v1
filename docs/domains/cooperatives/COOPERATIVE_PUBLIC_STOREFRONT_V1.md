@@ -45,3 +45,11 @@ php artisan test tests/Feature/Domains/Media
 - `super_admin`: a dashboard shortcut opens the assigned-cooperatives directory. Each accessible cooperative row has a direct **Manage cooperative storefront** action to open its edit form.
 - `super_admin_root`: a dashboard shortcut opens the global cooperative directory. Each cooperative row has a direct **Manage cooperative storefront** action to open its edit form.
 - Dashboard and directory labels are translated in French, Arabic and English. No new permission is granted by these shortcuts; existing policies authorize the edit action.
+
+
+## Public storefront access from role workspaces
+
+- The cooperative directory available to `super_admin` and the Root cooperative directory expose a **View storefront** action on each active, published cooperative row.
+- The cooperative administrator dashboard exposes the same action beside each cooperative in that administrator's accessible scope (normally its own cooperative).
+- The action opens the existing localized public route using the current application locale. Unpublished or inactive cooperatives display an explicit unavailable label instead of a link that would lead to the storefront's intentional 404 response.
+- This is read-only navigation and does not grant publication, editing or cross-cooperative permissions.
