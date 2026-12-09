@@ -7,6 +7,7 @@ return [
     'cooperative_showcase' => 'Cooperative storefront',
     'manage_cooperative_storefront' => 'Edit storefront',
     'view_cooperative_storefront' => 'View storefront',
+    'storefront_not_published' => 'Storefront not published',
     'cooperative_sections' => 'Cooperative sections',
     'coop_products' => 'Products',
     'coop_categories' => 'Categories',
