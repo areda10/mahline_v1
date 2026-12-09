@@ -1156,3 +1156,13 @@ php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/
 - Cooperative publication and product orderability rules are enforced server-side; inactive/unpublished cooperatives return 404 and cross-cooperative products are excluded.
 - Added feature tests in `ProductStorefrontTest` for product isolation, category isolation/filtering and about/contact/map content.
 - See `docs/domains/cooperatives/COOPERATIVE_PUBLIC_STOREFRONT_V1.md` for routes, rules and verification commands.
+
+
+## 15. Raccourcis de gestion de la vitrine par rôle — 2026-12-09
+
+- `cooperative_admin`: raccourci du tableau de bord vers le formulaire de sa propre coopérative, sans étape de sélection.
+- `super_admin`: raccourci vers la liste de ses coopératives affectées ; chaque ligne propose une action directe vers le formulaire de la vitrine.
+- `super_admin_root`: raccourci vers le répertoire global des coopératives ; chaque ligne propose une action directe vers le formulaire de la vitrine.
+- Les libellés sont localisés FR/AR/EN et les autorisations existantes restent appliquées par les policies/services.
+- Test de présence des raccourcis ajouté à `BackOfficeDashboardControllerTest`.
+- Détails : `docs/domains/cooperatives/COOPERATIVE_PUBLIC_STOREFRONT_V1.md`.
