@@ -84,3 +84,22 @@ php artisan test
 ## État de validation
 
 Les corrections ont été poussées sur `feature/Marketplace`. Les tests PHPUnit n'ont pas été exécutés dans l'environnement Laragon de l'utilisateur depuis cette session ; aucun statut « tests verts » n'est revendiqué ici. Les commandes ci-dessus doivent être exécutées localement pour confirmer le résultat sur la base de test réelle.
+
+
+## Complément d'audit — réouverture du formulaire d'adresse
+
+Le contrôle du test `test_invalid_address_update_preserves_only_the_selected_address_input` a révélé que la requête PATCH du test ne transmettait pas le champ caché `_address_form_id`, contrairement au formulaire Blade réel (`resources/views/customer/profile/edit.blade.php`, champ caché dans chaque formulaire d'adresse).
+
+La vue rouvre un seul panneau lorsque `old('_address_form_id')` correspond à l'identifiant de l'adresse soumise. En cas de région invalide, `CustomerProfileController::updateAddress()` utilise la validation Laravel ; la redirection de validation conserve les anciennes entrées, y compris ce marqueur non validé, lorsque celui-ci a été soumis.
+
+Le test a été corrigé pour transmettre `_address_form_id` avec l'identifiant de l'adresse secondaire. La vue et le contrôleur n'avaient pas besoin d'une modification fonctionnelle pour ce cas. La vérification continue de contrôler que la saisie invalide est conservée et que les deux adresses en base restent inchangées.
+
+Fichier de test : `tests/Feature/Domains/Identity/Customer/CustomerProfileTest.php`.
+
+Validation PHPUnit à exécuter localement :
+
+```bash
+php artisan test tests/Feature/Domains/Identity/Customer/CustomerProfileTest.php --filter=test_invalid_address_update_preserves_only_the_selected_address_input
+```
+
+Le test n'a pas été exécuté dans Laragon depuis cette session.
