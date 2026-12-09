@@ -128,7 +128,7 @@
                     <tbody>
                         @foreach($session['participants'] as $participant)
                             <tr>
-                                <td><code>{{ $participant['user_id'] }}</code></td>
+                                <td><strong>{{ $participant['name'] }}</strong></td>
                                 <td>{{ __('identity.roles.'.$participant['role']) }}</td>
                                 <td>{{ $participant['joined_at'] ? \Illuminate\Support\Carbon::parse($participant['joined_at'])->format('d/m/Y H:i') : '—' }}</td>
                             </tr>
