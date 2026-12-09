@@ -1734,3 +1734,43 @@ php artisan test tests/Feature/Domains/Inventory/InventoryCountServiceTest.php
 - La ligne de la liste utilise désormais `product_names` (avec une protection si la liste est vide), affiche un identifiant court de session, puis le statut, les compteurs, la date et l’action.
 - La coopérative n’est plus affichée dans cette liste récapitulative. Son contexte reste disponible dans les pages de détail et les autres opérations où il est nécessaire.
 - Contrôle source : le tableau « Inventaires physiques » ne lit plus `cooperative_name`; les autres références à cette clé concernent les stocks, rapports et formulaires distincts, dont le contrat de données reste inchangé.
+
+
+## 34. Inventaire physique — modes complet et partiel pour les trois rôles administrateurs (9 décembre 2026)
+
+- L'espace partagé backoffice.inventory.index propose désormais deux actions de création pour chaque coopérative visible : « Créer un inventaire complet » et « Créer un inventaire partiel ».
+- Inventaire partiel : seules les lignes cochées dans la liste sont transmises au service.
+- Inventaire complet : le navigateur ne transmet pas de liste de stocks. Le service charge et verrouille côté serveur toutes les lignes de stock de la coopérative ciblée, puis crée un article de comptage et un instantané théorique pour chacune.
+- Le périmètre est conservé côté service : cooperative_admin reste limité à sa coopérative, super_admin à ses affectations et super_admin_root au périmètre global. Le stock d'une autre coopérative n'est jamais inclus dans une session.
+- Si une ligne du périmètre complet est déjà verrouillée par une autre session, la création complète échoue explicitement. Le service ne saute pas silencieusement cette ligne, car cela donnerait une fausse impression d'inventaire exhaustif.
+- Ajout du champ persistant inventory_type (full / partial) sur inventory_count_sessions. Les sessions antérieures sont migrées avec la valeur partial, correspondant à leur ancien fonctionnement par sélection explicite.
+- La liste des inventaires et la page de détail affichent le type. Les libellés sont localisés en français, anglais et arabe.
+- La saisie, les écarts, la validation partielle, la régularisation et la libération des verrous réutilisent le cycle existant sans le contourner.
+
+### Fichiers principaux
+- app/Domains/Inventory/Database/Migrations/2026_12_09_000001_add_inventory_type_to_count_sessions.php
+- app/Domains/Inventory/Contracts/InventoryCountManager.php
+- app/Domains/Inventory/Models/InventoryCountSession.php
+- app/Domains/Inventory/Services/Counts/InventoryCountService.php
+- app/Domains/Inventory/Services/Counts/InventoryCountQueryService.php
+- app/Domains/Inventory/Http/Controllers/InventoryCountController.php
+- resources/views/backoffice/inventory/index.blade.php
+- resources/views/backoffice/inventory/count-sessions/show.blade.php
+- lang/fr/operations.php, lang/en/operations.php, lang/ar/operations.php
+
+### Couverture ajoutée
+- Création complète couvrant toutes les lignes de stock de la coopérative sans inclure les stocks d'une autre coopérative.
+- Refus d'un inventaire complet lorsqu'une ligne est déjà verrouillée par une autre session.
+- Affichage du type dans les données de liste.
+- Création complète via l'écran partagé pour cooperative_admin, super_admin affecté et super_admin_root.
+
+### Vérifications locales à exécuter dans Laragon
+```bash
+php artisan optimize:clear
+php artisan migrate
+php artisan view:clear
+php artisan test tests/Feature/Domains/Inventory/InventoryCountServiceTest.php
+php artisan test tests/Feature/Domains/Inventory/InventoryWorkspaceTest.php
+```
+
+Les tests n'ont pas été exécutés depuis cet environnement GitHub ; leur résultat doit être confirmé dans Laragon.
