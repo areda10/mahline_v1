@@ -46,6 +46,18 @@ final class UserManagementControllerTest extends TestCase
             ->assertDontSee(route('root.backoffice.users.create'));
     }
 
+
+    public function test_root_user_show_hides_edit_link_without_update_permission(): void
+    {
+        $root = $this->actor('super_admin_root', ['users.view']);
+        $target = User::factory()->create();
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.users.show', $target))
+            ->assertOk()
+            ->assertDontSee(route('root.backoffice.users.edit', $target));
+    }
+
     public function test_root_can_create_super_admin_without_cooperative_and_send_invitation(): void
     {
         Notification::fake();
