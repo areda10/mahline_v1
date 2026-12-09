@@ -922,7 +922,7 @@ Route::prefix('cooperatives/{cooperativeId}/inventory/security-reports')
         EnsureActiveAuthenticationSession::class,
         'role:super_admin_root,super_admin,cooperative_admin,user',
     ])
-    ->where(['cooperativeId' => '[0-9A-HJKMNP-TV-Z]{26}'])
+    ->whereUlid('cooperativeId')
     ->group(function (): void {
         Route::get('/create', [InventorySecurityReportController::class, 'create'])->name('create');
         Route::post('/', [InventorySecurityReportController::class, 'store'])->name('store');
@@ -935,7 +935,7 @@ Route::prefix('inventory/security-reports/{reportId}')
         EnsureActiveAuthenticationSession::class,
         'role:super_admin_root,super_admin,cooperative_admin,user',
     ])
-    ->where(['reportId' => '[0-9A-HJKMNP-TV-Z]{26}'])
+    ->whereUlid('reportId')
     ->group(function (): void {
         Route::get('/', [InventorySecurityReportController::class, 'show'])->name('show');
         Route::patch('/close', [InventorySecurityReportController::class, 'close'])->name('close');
