@@ -413,7 +413,6 @@ final class CooperativeControllerTest extends TestCase
             ->assertDontSee(route('root.backoffice.cooperatives.catalogs.index', $cooperative));
     }
 
-
     public function test_root_cooperative_show_hides_catalog_category_and_product_links_without_view_permissions(): void
     {
         $cooperative = Cooperative::factory()->active()->create();

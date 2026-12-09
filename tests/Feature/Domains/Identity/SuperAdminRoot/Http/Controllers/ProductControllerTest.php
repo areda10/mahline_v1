@@ -362,7 +362,6 @@ final class ProductControllerTest extends TestCase
         ]);
     }
 
-
     public function test_root_simple_and_variant_reference_inputs_enforce_positive_integer_steps(): void
     {
         $root = $this->actor(['cooperatives.view', 'products.create', 'products.update']);

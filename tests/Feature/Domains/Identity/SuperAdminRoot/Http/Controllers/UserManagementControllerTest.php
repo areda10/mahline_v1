@@ -46,7 +46,6 @@ final class UserManagementControllerTest extends TestCase
             ->assertDontSee(route('root.backoffice.users.create'));
     }
 
-
     public function test_root_user_show_hides_edit_link_without_update_permission(): void
     {
         $root = $this->actor('super_admin_root', ['users.view']);
