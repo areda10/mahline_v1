@@ -12,6 +12,7 @@ use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticati
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryReservationManager;
+use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Inventory\DTOs\InventoryReservationResult;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
@@ -88,6 +89,22 @@ final class DeliveryRootCodEventTest extends TestCase
                 'reason' => '',
             ])
             ->assertSessionHasErrors('reason');
+
+        $blockedInventory = \\Mockery::mock(InventoryReservationManager::class);
+        $blockedInventory->shouldReceive('consumeForSuborder')
+            ->once()
+            ->andThrow(new InventoryReservationConflict('This stock is locked by an active physical inventory count.'));
+        $this->app->instance(InventoryReservationManager::class, $blockedInventory);
+
+        $this->actingAs($root)
+            ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->post(route('root.backoffice.delivery-missions.delivered', $mission), [
+                'collected_amount' => '60.00',
+                'reason' => 'Contrôle du dossier transporteur.',
+            ])
+            ->assertSessionHasErrors('mission');
+
+        $this->assertSame('awaiting_pickup', $mission->fresh()->status);
 
         $inventory = \Mockery::mock(InventoryReservationManager::class);
         $inventory->shouldReceive('consumeForSuborder')
