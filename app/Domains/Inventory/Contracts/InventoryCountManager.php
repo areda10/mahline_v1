@@ -12,6 +12,7 @@ interface InventoryCountManager
         array $stockIds,
         string $actorId,
         string $idempotencyKey,
+        string $inventoryType = 'partial',
     ): string;
 
     public function recordCount(
