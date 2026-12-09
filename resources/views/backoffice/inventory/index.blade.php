@@ -580,7 +580,7 @@
     document.querySelectorAll('[data-inventory-initialize-stock]').forEach((form) => {
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
-            const button = event.submitter || form.querySelector('button[type="submit"]');
+            const button = form.querySelector('button[type="submit"]');
             button.disabled = true;
 
             try {
@@ -775,7 +775,7 @@
     document.querySelectorAll('[data-inventory-create-count]').forEach((form) => {
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
-            const button = form.querySelector('button[type="submit"]');
+            const button = event.submitter || form.querySelector('button[type="submit"]');
             button.disabled = true;
 
             try {
