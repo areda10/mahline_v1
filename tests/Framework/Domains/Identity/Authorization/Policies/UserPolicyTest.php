@@ -495,7 +495,7 @@ final class UserPolicyTest extends TestCase
         self::assertFalse(Gate::forUser($actor)->allows('update', $cooperativeAdmin));
     }
 
-    public function test_cooperative_admin_cannot_update_personal_data_of_other_users(): void
+    public function test_cooperative_admin_can_update_contact_details_only_for_users_in_own_cooperative(): void
     {
         $own = $this->createCooperative();
         $other = $this->createCooperative();
@@ -513,7 +513,7 @@ final class UserPolicyTest extends TestCase
             'cooperative_id' => $own->getKey(),
         ]);
 
-        self::assertFalse(Gate::forUser($actor)->allows('update', $ownUser));
+        self::assertTrue(Gate::forUser($actor)->allows('update', $ownUser));
         self::assertFalse(Gate::forUser($actor)->allows('update', $otherUser));
         self::assertFalse(Gate::forUser($actor)->allows('update', $peerAdmin));
         self::assertFalse(Gate::forUser($actor)->allows('view', $peerAdmin));
