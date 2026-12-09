@@ -6,6 +6,7 @@ namespace App\Domains\Delivery\Http\Controllers;
 
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Delivery\Services\DeliveryMissionPdfService;
 use App\Domains\Delivery\Services\DeliveryMissionReconciliationService;
 use App\Domains\Delivery\Services\DeliveryMissionService;
@@ -132,7 +133,15 @@ final class DeliveryMissionController
     public function picking(Request $request, string $missionId, DeliveryMissionService $service): RedirectResponse
     {
         $mission = $this->missionFor($request, $missionId);
-        $service->markPicked($mission, (string) $request->user()->getKey());
+
+        try {
+            $service->markPicked($mission, (string) $request->user()->getKey());
+        } catch (InventoryReservationConflict $exception) {
+            report($exception);
+
+            return redirect()->route('delivery.missions.show', $mission)
+                ->withErrors(['mission' => __('delivery.pickup_inventory_conflict')]);
+        }
 
         return redirect()->route('delivery.missions.show', $mission)->with('success', __('delivery.pickup_recorded'));
     }
