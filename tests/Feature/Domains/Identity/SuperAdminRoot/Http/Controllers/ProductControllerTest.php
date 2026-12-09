@@ -362,6 +362,75 @@ final class ProductControllerTest extends TestCase
         ]);
     }
 
+
+    public function test_root_simple_and_variant_reference_inputs_enforce_positive_integer_steps(): void
+    {
+        $root = $this->actor(['cooperatives.view', 'products.create', 'products.update']);
+        $cooperative = Cooperative::factory()->active()->create();
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.cooperatives.products.create', [
+                'cooperative' => $cooperative->getKey(),
+            ]))
+            ->assertOk()
+            ->assertSee('id="reference_value" name="reference_value" type="number" min="1" max="999999999" step="1"', false);
+
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'product_type' => 'variant',
+            'price' => null,
+            'unit_id' => null,
+            'reference_value' => null,
+        ]);
+        $variant = app(ProductVariantService::class)->create($product, [
+            'name' => 'Format entier',
+            'price' => '12.00',
+            'unit_id' => (string) ProductUnit::query()->where('code', 'ml')->value('id'),
+            'reference_value' => '500',
+        ]);
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.cooperatives.products.variants.edit', [
+                'cooperative' => $cooperative->getKey(),
+                'product' => $product->getKey(),
+                'variant' => $variant->getKey(),
+            ]))
+            ->assertOk()
+            ->assertSee('id="reference_value" name="reference_value" type="number" min="1" max="999999999" step="1"', false);
+    }
+
+    public function test_root_variant_creation_rejects_fractional_reference_values(): void
+    {
+        $root = $this->actor(['cooperatives.view', 'products.create', 'products.update']);
+        $cooperative = Cooperative::factory()->active()->create();
+        $category = Category::factory()->forCooperative($cooperative)->create();
+        $unitId = (string) ProductUnit::query()->where('code', 'ml')->value('id');
+
+        $this->actingAs($root)
+            ->from(route('root.backoffice.cooperatives.products.create', [
+                'cooperative' => $cooperative->getKey(),
+            ]))
+            ->post(route('root.backoffice.cooperatives.products.store', [
+                'cooperative' => $cooperative->getKey(),
+            ]), [
+                'product_type' => 'variant',
+                'name' => 'Produit variante fractionnaire',
+                'category_ids' => [$category->getKey()],
+                'variants' => [[
+                    'name' => 'Format 500.5 ml',
+                    'price' => '12.00',
+                    'unit_id' => $unitId,
+                    'reference_value' => '500.5',
+                ]],
+            ])
+            ->assertRedirect()
+            ->assertSessionHasErrors(['variants.0.reference_value']);
+
+        $this->assertDatabaseMissing('products', [
+            'cooperative_id' => $cooperative->getKey(),
+            'name' => 'Produit variante fractionnaire',
+        ]);
+    }
+
     private function actor(array $permissions): User
     {
         $user = User::factory()->create();
