@@ -7,6 +7,7 @@ return [
     'cooperative_showcase' => 'واجهة التعاونية',
     'manage_cooperative_storefront' => 'تعديل الواجهة',
     'view_cooperative_storefront' => 'عرض الواجهة',
+    'storefront_not_published' => 'الواجهة غير منشورة',
     'cooperative_sections' => 'أقسام التعاونية',
     'coop_products' => 'المنتجات',
     'coop_categories' => 'التصنيفات',
