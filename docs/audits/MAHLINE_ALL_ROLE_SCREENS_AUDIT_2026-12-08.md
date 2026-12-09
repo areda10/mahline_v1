@@ -1181,3 +1181,12 @@ php artisan test tests/Feature/Domains/Dashboard/Http/Controllers/BackOfficeDash
 ```
 
 Test non exécuté dans Laragon depuis cette intervention ; confirmer le résultat localement.
+
+
+## 17. Accès direct à la vitrine publique par rôle
+
+- `super_admin_root` : l'index Root des coopératives affiche **Voir la vitrine** pour chaque coopérative active et publiée.
+- `super_admin` : l'index des coopératives affectées affiche le même accès uniquement dans son périmètre.
+- `cooperative_admin` : le tableau des coopératives accessibles sur son tableau de bord affiche l'accès à la vitrine de sa coopérative. L'index commun reprend également le bouton.
+- Le lien réutilise `storefront.cooperatives.show` et la langue active. Les coopératives inactives ou non publiées affichent « Vitrine non publiée » plutôt qu'un lien menant à une page publique indisponible.
+- Aucun droit de publication, de modification ou d'accès à une autre coopérative n'est ajouté.
