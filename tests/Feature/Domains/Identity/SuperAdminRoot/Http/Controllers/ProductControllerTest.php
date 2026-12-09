@@ -373,7 +373,8 @@ final class ProductControllerTest extends TestCase
                 'cooperative' => $cooperative->getKey(),
             ]))
             ->assertOk()
-            ->assertSee('id="reference_value" name="reference_value" type="number" min="1" max="999999999" step="1"', false);
+            ->assertSee('id="reference_value" name="reference_value" type="number" min="1" max="999999999" step="1"', false)
+            ->assertSee('type="number" min="1" max="999999999" step="1" name="variants[0][reference_value]"', false);
 
         $product = Product::factory()->forCooperative($cooperative)->create([
             'product_type' => 'variant',
