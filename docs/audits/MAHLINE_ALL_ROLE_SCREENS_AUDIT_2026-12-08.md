@@ -913,3 +913,31 @@ php artisan test tests/Feature/Domains/Products/Http/Controllers/ProductControll
 ```
 
 Les tests n'ont pas été exécutés dans l'environnement GitHub de cette intervention ; leur résultat doit être confirmé dans Laragon.
+
+
+## 8. Produit parent avec variantes supprimées — 2026-12-09
+
+### Diagnostic
+
+Le test `ProductVariantManagementTest::test_variant_parent_remains_editable_when_all_variants_are_soft_deleted` construisait un produit parent sans catégorie. Or `ProductService::update()` impose qu'un produit actif conserve au moins une catégorie active, même si la modification ne porte que sur son nom. La redirection de validation faisait échouer l'assertion de destination. Le garde métier est intentionnel : il ne faut pas le retirer pour faire passer le test.
+
+### Correction et couverture des rôles
+
+- Le test Backoffice attache désormais une catégorie locale active au produit parent avant de supprimer sa variante.
+- Un test équivalent Root a été ajouté : création d'un produit avec variantes, attachement à une catégorie active, suppression logique de la variante, puis modification du parent via la route Root.
+- Les deux contrôleurs (Backoffice coopérative et Root) délèguent la mise à jour au même `ProductService`. Aucun changement de règle métier ou de contrôleur n'est requis.
+
+### Fichiers modifiés
+
+- `tests/Feature/Domains/Products/ProductVariantManagementTest.php`
+- `tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php`
+
+### Vérification locale demandée
+
+```bash
+php artisan test tests/Feature/Domains/Products/ProductVariantManagementTest.php
+php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php
+php artisan test tests/Feature/Domains/Products/Http/Controllers/ProductControllerTest.php
+```
+
+Tests non exécutés dans l'environnement GitHub de cette intervention ; confirmer le résultat dans Laragon.
