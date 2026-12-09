@@ -31,8 +31,10 @@
     @php
         $intro = data_get($cooperative->translations, app()->getLocale().'.introduction')
             ?: data_get($cooperative->translations, 'fr.introduction')
+            ?: data_get($cooperative->translations, 'en.introduction')
             ?: data_get($cooperative->translations, app()->getLocale().'.description')
-            ?: data_get($cooperative->translations, 'fr.description');
+            ?: data_get($cooperative->translations, 'fr.description')
+            ?: data_get($cooperative->translations, 'en.description');
         $address = $cooperative->address;
         $addressText = $address ? collect([$address->number, $address->street, $address->floor, $address->postal_code, $address->city, $address->region, $address->country?->name])->filter()->implode(', ') : null;
         $mapQuery = $address && $address->latitude && $address->longitude
