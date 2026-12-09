@@ -8,6 +8,7 @@
             <h1>{{ __('operations.count_session_title') }}</h1>
             <p class="muted">
                 {{ __('operations.cooperative') }} : {{ $session['cooperative_name'] }} ·
+                {{ __('operations.inventory_type') }} : {{ ($session['inventory_type'] ?? 'partial') === 'full' ? __('operations.inventory_full') : __('operations.inventory_partial') }} ·
                 {{ __('operations.count_started') }} {{ $session['started_at'] ? \Illuminate\Support\Carbon::parse($session['started_at'])->format('d/m/Y H:i') : '—' }}
             </p>
         </div>
@@ -16,6 +17,7 @@
 
     <section class="card">
         <div class="actions">
+            <span class="badge">{{ ($session['inventory_type'] ?? 'partial') === 'full' ? __('operations.inventory_full') : __('operations.inventory_partial') }}</span>
             <span class="badge">{{ match($session['status']) {'in_progress' => __('operations.count_status_in_progress'), 'partially_validated' => __('operations.count_status_partially_validated'), 'completed' => __('operations.count_status_completed'), 'cancelled' => __('operations.count_status_cancelled'), default => $session['status']} }}</span>
             <span class="muted">{{ __('operations.count_started') }} : {{ $session['started_at'] ? \Illuminate\Support\Carbon::parse($session['started_at'])->format('d/m/Y H:i') : '—' }}</span>
             @if($session['completed_at'])
