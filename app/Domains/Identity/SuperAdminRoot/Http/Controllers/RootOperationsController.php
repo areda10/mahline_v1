@@ -7,6 +7,7 @@ namespace App\Domains\Identity\SuperAdminRoot\Http\Controllers;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Services\DeliveryMissionService;
 use App\Domains\Finance\Models\CodReceipt;
+use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,12 +54,20 @@ final class RootOperationsController
             'reason' => ['required', 'string', 'min:3', 'max:500'],
         ]);
 
-        $delivery->markDeliveredByRoot(
-            $mission,
-            $request->user(),
-            (string) $data['collected_amount'],
-            $data['reason'],
-        );
+        try {
+            $delivery->markDeliveredByRoot(
+                $mission,
+                $request->user(),
+                (string) $data['collected_amount'],
+                $data['reason'],
+            );
+        } catch (InventoryReservationConflict $exception) {
+            report($exception);
+
+            return redirect()->back()
+                ->withErrors(['mission' => __('delivery.pickup_inventory_conflict')])
+                ->withInput();
+        }
 
         return redirect()
             ->route('root.backoffice.delivery-missions.index')
