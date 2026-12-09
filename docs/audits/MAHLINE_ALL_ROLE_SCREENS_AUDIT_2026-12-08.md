@@ -973,6 +973,36 @@ php artisan test tests/Feature/Domains/Identity/UserManagement/Http/Controllers/
 Tests non exécutés dans Laragon depuis cette intervention ; confirmer leur résultat localement.
 
 
+## 11. Profil interne — libellé de l'adresse personnelle — 2026-12-09
+
+### Diagnostic depuis la source
+
+Le test `UserProfileControllerTest::test_cooperative_admin_and_user_can_view_their_own_profile_and_address_form` attend le libellé de section « Adresse personnelle ». La vue commune `resources/views/identity/profile/edit.blade.php` réutilisait `identity.personal_address`, dont le libellé canonique est « Mon adresse personnelle » car il sert aussi de titre à l'écran autonome `identity/profile/address.blade.php`. Modifier cette clé globale aurait donc cassé le titre de la page autonome et son test `PersonalAddressControllerTest`.
+
+### Correction
+
+- La section d'adresse du profil utilise maintenant une clé dédiée `identity.personal_address_section`.
+- Le titre de l'écran autonome conserve `identity.personal_address` (« Mon adresse personnelle »).
+- Les dictionnaires FR/EN/AR définissent la nouvelle clé ; aucune règle d'adresse, route, validation ou permission n'a été modifiée.
+- Le bouton reste traduit via `identity.save_address` (« Enregistrer mon adresse »).
+
+### Fichiers modifiés
+
+- `resources/views/identity/profile/edit.blade.php`
+- `lang/fr/identity.php`
+- `lang/en/identity.php`
+- `lang/ar/identity.php`
+
+### Vérification locale demandée
+
+```bash
+php artisan test tests/Feature/Domains/Identity/Users/UserProfileControllerTest.php
+php artisan test tests/Feature/Domains/Identity/Users/PersonalAddressControllerTest.php
+```
+
+Tests non exécutés dans l'environnement Laragon depuis cette intervention ; confirmer localement.
+
+
 ## 10. Liste des utilisateurs Root — assertions de traduction — 2026-12-09
 
 ### Diagnostic depuis la source
