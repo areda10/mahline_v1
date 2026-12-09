@@ -28,6 +28,23 @@ final class FinanceDocumentAccessTest extends TestCase
         $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
     }
 
+    public function test_invoice_pdf_embeds_the_mahline_logo_for_downloads_and_email_attachments(): void
+    {
+        $customer = $this->userWithRole('customer');
+        $invoice = $this->invoiceFor($customer);
+        $service = app(\App\Domains\Finance\Services\InvoicePdfService::class);
+
+        $html = $service->renderHtml($invoice, 'fr');
+        $logoPath = public_path('images/branding/mahline-logo.jpg');
+
+        $this->assertFileExists($logoPath);
+        $this->assertStringContainsString(
+            'src="data:image/jpeg;base64,'.base64_encode((string) file_get_contents($logoPath)).'"',
+            $html,
+        );
+        $this->assertStringStartsWith('%PDF-', $service->render($invoice, 'fr'));
+    }
+
     public function test_customer_invoice_detail_uses_localized_customer_label(): void
     {
         $customer = $this->userWithRole('customer');
