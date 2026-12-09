@@ -29,14 +29,18 @@ final class InventoryCountQueryService extends BaseService
         $this->authorize($actor, $cooperativeId);
 
         return InventoryCountSession::query()
-            ->with(['items', 'participants'])
+            ->with(['items.stock', 'participants'])
             ->where('cooperative_id', $cooperativeId)
             ->orderByDesc('started_at')
             ->get()
             ->map(fn (InventoryCountSession $session): array => [
                 'id' => (string) $session->getKey(),
                 'cooperative_id' => (string) $session->cooperative_id,
-                'cooperative_name' => $this->cooperatives->displayName((string) $session->cooperative_id) ?? 'Coopérative indisponible',
+                'product_names' => $session->items
+                    ->map(fn ($item): string => $this->stockableName((string) $item->stock->stockable_type, (string) $item->stock->stockable_id))
+                    ->unique()
+                    ->values()
+                    ->all(),
                 'status' => (string) $session->status,
                 'started_at' => $session->started_at?->toISOString(),
                 'completed_at' => $session->completed_at?->toISOString(),
