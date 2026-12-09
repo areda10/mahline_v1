@@ -1143,3 +1143,16 @@ php artisan test tests/Feature/Domains/Products/ProductVariantManagementTest.php
 php artisan test tests/Feature/Domains/Products/Http/Controllers/ProductControllerTest.php
 php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php
 ```
+
+
+## 14. Vitrine publique dédiée par coopérative — 2026-12-09
+
+- Added a localized public storefront page for each active, marketplace-published cooperative.
+- The Products section is scoped to the current cooperative and reuses existing product detail pages, cards, cart and checkout flows.
+- The Categories section only lists active global/cooperative categories containing visible products from that cooperative; category navigation remains scoped to that cooperative.
+- The About section displays the localized cooperative introduction, phone, primary address and a Google Maps link using coordinates when available.
+- The hero uses the cooperative gallery's first `cooperative_photo`, with the cooperative logo as fallback.
+- Added FR/AR/EN translations, RTL-compatible responsive presentation, and public introduction fields in Root and cooperative back-office forms.
+- Cooperative publication and product orderability rules are enforced server-side; inactive/unpublished cooperatives return 404 and cross-cooperative products are excluded.
+- Added feature tests in `ProductStorefrontTest` for product isolation, category isolation/filtering and about/contact/map content.
+- See `docs/domains/cooperatives/COOPERATIVE_PUBLIC_STOREFRONT_V1.md` for routes, rules and verification commands.
