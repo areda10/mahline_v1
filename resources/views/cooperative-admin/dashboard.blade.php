@@ -114,6 +114,13 @@
                 <span class="coop-arrow" aria-hidden="true">→</span>
             </a>
             @endif
+            @if(auth()->user()->hasPermission('inventory.security_reports.view'))
+            <a class="coop-shortcut" href="{{ route('inventory.security-reports.index') }}">
+                <span class="coop-shortcut-icon" aria-hidden="true">⚑</span>
+                <span><strong>{{ __('dashboard.stock_security_reports') }}</strong><small>{{ __('dashboard.view_available_reports') }}</small></span>
+                <span class="coop-arrow" aria-hidden="true">→</span>
+            </a>
+            @endif
             <a class="coop-shortcut" href="{{ route('backoffice.orders.cooperative.index') }}">
                 <span class="coop-shortcut-icon" aria-hidden="true">▣</span>
                 <span><strong>{{ __('dashboard.process_orders') }}</strong><small>{{ __('navigation.all_orders') }}</small></span>
