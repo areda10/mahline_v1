@@ -185,6 +185,10 @@ final class BackOfficeDashboardControllerTest extends TestCase
             'cooperative_id' => $cooperative->getKey(),
             'locale' => 'en',
         ]);
+        $this->grantPermissions($admin, [
+            'cooperatives.view', 'cooperatives.update', 'catalogs.view',
+            'products.view', 'categories.view', 'inventory.stock.view',
+        ]);
 
         // Guard the fixture itself: locale and cooperative overrides must not be discarded.
         $this->assertSame('en', $admin->locale);
@@ -229,6 +233,10 @@ final class BackOfficeDashboardControllerTest extends TestCase
     {
         $cooperativeAdmin = $this->userWithRole('cooperative_admin');
         Cooperative::query()->whereKey($cooperativeAdmin->cooperative_id)->update(['marketplace_published_at' => now()]);
+        $this->grantPermissions($cooperativeAdmin, [
+            'cooperatives.view', 'cooperatives.update', 'catalogs.view',
+            'products.view', 'categories.view', 'inventory.stock.view',
+        ]);
 
         $this->actingAs($cooperativeAdmin)
             ->get(route('backoffice.dashboard'))
@@ -366,6 +374,20 @@ final class BackOfficeDashboardControllerTest extends TestCase
     /**
      * @param  array<string, mixed>  $overrides
      */
+    /** @param list<string> $slugs */
+    private function grantPermissions(User $user, array $slugs): void
+    {
+        $role = $user->roles()->firstOrFail();
+
+        foreach ($slugs as $slug) {
+            $permission = Permission::query()->firstOrCreate(
+                ['slug' => $slug],
+                ['name' => str($slug)->replace('.', ' ')->title()->toString(), 'is_active' => true],
+            );
+            $role->permissions()->syncWithoutDetaching([$permission->getKey()]);
+        }
+    }
+
     private function userWithRole(string $slug, array $overrides = []): User
     {
         $attributes = $overrides;
