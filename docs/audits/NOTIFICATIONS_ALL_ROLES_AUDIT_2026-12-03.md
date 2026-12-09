@@ -138,3 +138,26 @@ php artisan test tests/Feature/Domains/Notifications/NotificationCenterTest.php
 ```
 
 Tests non exécutés dans Laragon depuis cette intervention.
+
+
+## Addendum — correction du test de langue du centre — 9 décembre 2026
+
+### Cause confirmée
+
+Le test `test_account_notification_title_is_shared_by_center_and_bell_in_all_locales` changeait uniquement `app()->setLocale($locale)` avant une requête HTTP authentifiée. Or le middleware global `App\Support\Http\Middleware\ApplyUserLocale` donne explicitement la priorité à la préférence `users.locale` du compte connecté. La factory `UserFactory` crée les utilisateurs avec `locale = fr`. Les requêtes censées vérifier l'anglais et l'arabe étaient donc rendues en français, d'où l'échec sur « Account notifications ».
+
+### Correction
+
+- Le test met désormais à jour `users.locale` pour chaque itération FR/EN/AR avant d'appeler `notifications.index`.
+- La requête HTTP traverse toujours le vrai middleware ; aucune désactivation ni modification de la priorité linguistique n'a été introduite.
+- Le centre et la cloche continuent d'utiliser la même clé `notifications.page_title`, ce qui couvre les six rôles via les cinq layouts partagés.
+- Aucun changement des permissions, routes, données ou règles métier.
+
+### Vérification locale
+
+```bash
+php artisan test tests/Feature/Domains/Notifications/InternalNotificationCenterTest.php
+php artisan test tests/Feature/Domains/Notifications/NotificationCenterTest.php
+```
+
+Tests non exécutés depuis cette intervention GitHub ; confirmer dans Laragon sur `feature/Marketplace`.
