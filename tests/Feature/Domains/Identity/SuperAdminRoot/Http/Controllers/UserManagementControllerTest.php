@@ -749,7 +749,7 @@ final class UserManagementControllerTest extends TestCase
             ->assertSee('Déconnexion')
             ->assertSee('root-users-filter-grid', false)
             ->assertSee('root-users-table', false)
-            ->assertSee('data-label="Actions"', false);
+            ->assertSee('data-label="'.__('user_management.action').'"', false);
     }
 
     public function test_root_user_list_includes_internal_accounts_with_inactive_roles_and_non_active_statuses(): void
@@ -774,7 +774,7 @@ final class UserManagementControllerTest extends TestCase
             ->assertViewIs('super-admin-root.users.index')
             ->assertSee('Compte utilisateur suspendu visible')
             ->assertSee('Utilisateur')
-            ->assertSee('Suspended');
+            ->assertSee(__('identity.statuses.suspended'));
     }
 
     public function test_root_user_list_includes_customer_and_root_accounts(): void
@@ -789,9 +789,9 @@ final class UserManagementControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('super-admin-root.users.index')
             ->assertSee('Client boutique visible')
-            ->assertSee('Customer')
+            ->assertSee(__('identity.roles.customer'))
             ->assertSee($root->display_name)
-            ->assertSee('Super Admin Root')
+            ->assertSee(__('identity.roles.super_admin_root'))
             ->assertSee('Consultation limitée');
 
         $this->actingAs($root)
@@ -923,7 +923,7 @@ final class UserManagementControllerTest extends TestCase
             ->get(route('root.backoffice.users.index'))
             ->assertOk()
             ->assertSee('Client à activer')
-            ->assertSee('Activer + valider email');
+            ->assertSee(__('user_management.root_activate_verify'));
 
         $this->actingAs($root)
             ->patch(route('root.backoffice.users.activate-and-verify', $target))
