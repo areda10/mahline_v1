@@ -38,6 +38,29 @@ final class AuthenticationControllerTest extends TestCase
         $this->logoutUrl = route('authentication.logout');
     }
 
+    public function test_login_page_renders_french_customer_prompt_and_registration_link_for_french_locale(): void
+    {
+        $this->get('/authentication/login?locale=fr')
+            ->assertOk()
+            ->assertSee('<html lang="fr"', false)
+            ->assertSee('Vous êtes client ?')
+            ->assertSee('Créer un compte client')
+            ->assertSee('/fr/customer/register')
+            ->assertDontSee('Are you a customer?')
+            ->assertDontSee('/en/customer/register');
+    }
+
+    public function test_login_page_renders_english_customer_prompt_and_registration_link_for_english_locale(): void
+    {
+        $this->get('/authentication/login?locale=en')
+            ->assertOk()
+            ->assertSee('<html lang="en"', false)
+            ->assertSee('Are you a customer?')
+            ->assertSee('Create a customer account')
+            ->assertSee('/en/customer/register')
+            ->assertDontSee('/fr/customer/register');
+    }
+
     public function test_guest_cannot_logout(): void
     {
         $response = $this->postJson($this->logoutUrl);
