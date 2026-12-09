@@ -229,6 +229,9 @@ final class InventoryCountServiceTest extends TestCase
         $this->assertCount(1, $sessions);
         $this->assertSame($sessionId, $sessions[0]['id']);
         $this->assertSame(1, $sessions[0]['items_count']);
+        $product = Product::query()->findOrFail($stock->stockable_id);
+        $this->assertSame([$product->name], $sessions[0]['product_names']);
+        $this->assertArrayNotHasKey('cooperative_name', $sessions[0]);
         $this->assertArrayNotHasKey('expected_quantity', $sessions[0]);
         $this->assertArrayNotHasKey('counted_quantity', $sessions[0]);
     }
