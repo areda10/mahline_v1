@@ -3,7 +3,7 @@
 return [
     'all' => 'View all',
     'aria_label' => 'Notifications, :count unread',
-    'page_title' => 'My notifications',
+    'page_title' => 'Account notifications',
     'unread_count' => ':count unread notification(s)',
     'mark_all_read' => 'Mark all as read',
     'view' => 'View',
