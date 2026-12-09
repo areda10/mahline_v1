@@ -1696,3 +1696,18 @@ Les contrôles ci-dessus sont des tests à exécuter dans Laragon ; aucun résul
 - Les pages de rapport de sécurité sans JavaScript AJAX et le rapport PDF utilisent leurs réponses HTML/PDF normales ; aucune conversion artificielle en JSON n'a été ajoutée.
 - Tests renforcés : `InventoryWorkspaceTest` vérifie le gestionnaire de réponse de l'espace principal ; `InventoryCountServiceTest` vérifie celui du workspace de comptage et l'absence d'appel direct à `response.json()`.
 - Commandes locales : `php artisan optimize:clear`, puis `php artisan test tests/Feature/Domains/Inventory/InventoryWorkspaceTest.php` et `php artisan test tests/Feature/Domains/Inventory/InventoryCountServiceTest.php`.
+
+
+## 33. Réception et mutations de stock — conflit d'inventaire physique traité en HTTP 409 — 9 décembre 2026
+
+- Cause racine confirmée par le journal Laravel : `InventoryStockService::mutateExistingStock()` lève `InventoryReservationConflict` lorsque le stock est verrouillé par une session d'inventaire physique active. `InventoryStockController::receive()` ne capturait pas cette exception, ce qui transformait un conflit métier attendu en HTTP 500 HTML.
+- Correction : les endpoints d'initialisation, de réception et d'ajustement capturent `InventoryReservationConflict`, journalisent l'exception et renvoient un JSON HTTP 409 avec un message localisé FR/EN/AR. L'espace Inventaire AJAX peut alors afficher le message au lieu d'une erreur de parsing ou d'une page HTML.
+- La règle métier est conservée : aucun mouvement ni changement de quantité n'est autorisé tant que le comptage physique verrouille le stock. Il faut terminer/régulariser la session de comptage puis réessayer.
+- Test de régression ajouté dans `InventoryWorkspaceTest` : une réception de 10 pièces bloquée par l'exception retourne HTTP 409 et le message métier attendu.
+- Vérification locale dans Laragon :
+  ```bash
+php artisan optimize:clear
+php artisan test tests/Feature/Domains/Inventory/InventoryWorkspaceTest.php
+php artisan test tests/Feature/Domains/Inventory/InventoryStockServiceTest.php
+```
+- Les tests n'ont pas été exécutés dans l'environnement Laragon pendant cette correction.
