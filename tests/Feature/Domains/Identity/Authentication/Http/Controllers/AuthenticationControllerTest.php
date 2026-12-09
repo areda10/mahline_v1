@@ -72,6 +72,8 @@ final class AuthenticationControllerTest extends TestCase
             ->assertSee('<html lang="ar"', false)
             ->assertSee('هل أنت زبون؟')
             ->assertSee('إنشاء حساب زبون')
+            ->assertDontSee('هل أنت عميل؟')
+            ->assertDontSee('إنشاء حساب عميل')
             ->assertSee('data-i18n="customerPrompt"', false)
             ->assertSee('data-i18n="customerRegister"', false)
             ->assertSee('/ar/customer/register')
