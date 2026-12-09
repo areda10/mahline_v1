@@ -194,6 +194,7 @@ return [
     'revoke_authorization' => 'Revoke authorization',
     'count_session_title' => 'Inventory session',
     'count_session_back' => 'Back to inventory',
+    'count_open_session' => 'Open session',
     'count_started' => 'Session started on',
     'count_finished' => 'Completed',
     'count_items' => 'Items to count',
