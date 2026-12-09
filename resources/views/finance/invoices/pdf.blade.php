@@ -29,7 +29,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="pdf-brand"><img class="mahline-pdf-logo" src="{{ public_path('images/branding/mahline-logo.jpg') }}" alt="MAHLINE"><span class="muted">{{ __('finance.pdf_billing') }}</span></div>
+        <div class="pdf-brand">@if($logoDataUri)<img class="mahline-pdf-logo" src="{{ $logoDataUri }}" alt="MAHLINE">@endif<span class="muted">{{ __('finance.pdf_billing') }}</span></div>
         <h1>{{ __('finance.pdf_invoice_title', ['number' => $invoice->number]) }}</h1>
         <div class="muted">{{ __('finance.pdf_issued_on', ['date' => $invoice->issued_at?->locale(app()->getLocale())->translatedFormat('d M Y') ?? '—']) }}</div>
     </div>
