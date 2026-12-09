@@ -57,7 +57,7 @@
     </form>
 </section>
 <section class="card">
-    <h2>{{ __('identity.personal_address') }}</h2>
+    <h2>{{ __('identity.personal_address_section') }}</h2>
     <p class="muted">{{ __('identity.personal_address_note') }}</p>
     <form method="POST" action="{{ route('backoffice.profile.address.update') }}">
         @csrf
