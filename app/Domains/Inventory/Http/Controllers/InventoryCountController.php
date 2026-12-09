@@ -58,6 +58,10 @@ final class InventoryCountController
             return response()->json([
                 'message' => __('operations.inventory_stock_conflict'),
             ], 409);
+        } catch (InvalidArgumentException $exception) {
+            return response()->json([
+                'message' => __('operations.count_no_stock_to_inventory'),
+            ], 422);
         }
 
         return response()->json(['session_id' => $sessionId], 201);
