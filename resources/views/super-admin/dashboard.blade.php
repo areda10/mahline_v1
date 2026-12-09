@@ -43,6 +43,51 @@
         </div>
     </section>
 
+    <section class="card cooperative-context-card" aria-labelledby="cooperative-context-title">
+        <div class="executive-section-heading">
+            <h2 id="cooperative-context-title">{{ __('dashboard.select_working_cooperative') }}</h2>
+            <span>{{ __('dashboard.context_applies_to_session') }}</span>
+        </div>
+        @if($cooperatives->isEmpty())
+            <p class="empty">{{ __('dashboard.no_assigned_coops') }}</p>
+        @else
+            <form method="POST" action="{{ route('backoffice.cooperative-context.select') }}" class="cooperative-context-form">
+                @csrf
+                <div class="cooperative-context-field">
+                    <label for="cooperative-context-id">{{ __('dashboard.cooperative') }}</label>
+                    <select id="cooperative-context-id" name="cooperative_id" required>
+                        <option value="">{{ __('dashboard.choose_cooperative') }}</option>
+                        @foreach($cooperatives as $cooperative)
+                            <option value="{{ $cooperative->getKey() }}" @selected((string) optional($selectedCooperative)->getKey() === (string) $cooperative->getKey())>
+                                {{ $cooperative->localized_name }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('cooperative_id')<p class="error">{{ $message }}</p>@enderror
+                </div>
+                <button class="button" type="submit">{{ __('dashboard.access_cooperative') }}</button>
+            </form>
+            @if($selectedCooperative)
+                <div class="cooperative-context-active" role="status">
+                    <strong>{{ __('dashboard.active_cooperative_context') }} :</strong>
+                    {{ $selectedCooperative->localized_name }}
+                    <span class="badge">{{ __('dashboard.status_'.$selectedCooperative->status->value) }}</span>
+                </div>
+                <div class="cooperative-context-shortcuts">
+                    @can('viewAny', \\App\\Domains\\Catalog\\Models\\Catalog::class)
+                        <a class="button button-secondary" href="{{ route('backoffice.catalogs.index', ['cooperative' => $selectedCooperative->getKey()]) }}">{{ __('dashboard.catalogues_link') }}</a>
+                    @endcan
+                    @can('viewAny', \\App\\Domains\\Categories\\Models\\Category::class)
+                        <a class="button button-secondary" href="{{ route('backoffice.categories.index', ['cooperative' => $selectedCooperative->getKey()]) }}">{{ __('dashboard.categories_link') }}</a>
+                    @endcan
+                    @can('viewAny', \\App\\Domains\\Products\\Models\\Product::class)
+                        <a class="button button-secondary" href="{{ route('backoffice.products.index', ['cooperative' => $selectedCooperative->getKey()]) }}">{{ __('dashboard.products_link') }}</a>
+                    @endcan
+                </div>
+            @endif
+        @endif
+    </section>
+
     <section class="executive-section" aria-labelledby="executive-actions-title">
         <div class="executive-section-heading">
             <h2 id="executive-actions-title">{{ __('dashboard.quick_operational_access') }}</h2>
@@ -139,7 +184,7 @@
 .executive-actions>a>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
 .executive-actions strong{font-size:13px}.executive-actions small{color:#8793a3;font-size:11px;line-height:1.4}
 .executive-actions b{color:#9aa5b4;font-size:22px;font-weight:400}
-.executive-cooperatives{margin-top:4px}
+.cooperative-context-card{margin-bottom:24px}.cooperative-context-form{display:flex;align-items:flex-end;gap:12px;max-width:760px}.cooperative-context-field{flex:1;min-width:0}.cooperative-context-field label{display:block;margin-bottom:7px;font-weight:700}.cooperative-context-field select{width:100%;min-height:44px;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff;font:inherit}.cooperative-context-active{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:15px;color:#334155}.cooperative-context-shortcuts{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}.cooperative-context-shortcuts .button{color:#153d34}.executive-cooperatives{margin-top:4px}
 .executive-cooperatives .executive-section-heading{margin-bottom:15px}
 .executive-cooperatives .executive-section-heading h2{font-size:17px}
 .cooperative-open-link{font-weight:700}
@@ -147,7 +192,7 @@
 .cooperative-row-actions a{font-weight:700;white-space:nowrap}
 body.super-admin-theme .executive-metric,body.super-admin-theme .executive-secondary-metrics article,body.super-admin-theme .executive-actions>a{border-color:#e7ebf2}
 @media(max-width:1050px){.executive-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:680px){.executive-heading{align-items:flex-start;flex-direction:column}.executive-heading>.button{width:100%;text-align:center}.executive-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.executive-metric{align-items:flex-start;flex-direction:column;gap:10px;padding:13px;min-height:132px}.metric-icon{width:40px;height:40px;flex-basis:40px}.executive-metric strong{font-size:22px}.executive-actions{grid-template-columns:minmax(0,1fr)}.executive-section-heading>span{display:none}}
+@media(max-width:680px){.cooperative-context-form{align-items:stretch;flex-direction:column}.cooperative-context-form .button{width:100%}.executive-heading{align-items:flex-start;flex-direction:column}.executive-heading>.button{width:100%;text-align:center}.executive-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.executive-metric{align-items:flex-start;flex-direction:column;gap:10px;padding:13px;min-height:132px}.metric-icon{width:40px;height:40px;flex-basis:40px}.executive-metric strong{font-size:22px}.executive-actions{grid-template-columns:minmax(0,1fr)}.executive-section-heading>span{display:none}}
 @media(max-width:380px){.executive-metrics{grid-template-columns:minmax(0,1fr)}.executive-metric{align-items:center;flex-direction:row;min-height:96px}}
 </style>
 @endpush
