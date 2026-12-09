@@ -134,7 +134,11 @@
                         {{ $savedAddress->city }} — {{ $savedAddress->region ?? __('customer.region_unspecified') }}
                         @if($savedAddress->postal_code) ({{ $savedAddress->postal_code }}) @endif
                     </p>
-                    <details @if($addressFormHasOldInput) open @endif>
+                    @if($addressFormHasOldInput)
+                        <details open>
+                    @else
+                        <details>
+                    @endif
                         <summary>{{ __('customer.edit_address') }}</summary>
                         <form method="POST" action="{{ route('customer.profile.addresses.update', $savedAddress) }}">
                             @csrf
