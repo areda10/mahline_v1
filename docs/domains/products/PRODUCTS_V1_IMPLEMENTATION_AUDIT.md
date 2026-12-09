@@ -215,3 +215,30 @@ Le présent rapport demeure la référence technique Products. Les règles de r�
 ### Point de frontière — pivots Categories et Catalog
 
 ProductService valide puis synchronise directement les relations `category_product` et `catalog_product` pendant la création/mise à jour d'un produit. Categories::CategoryService modifie également `category_product` lors de la suppression de branches ; Catalog::CatalogService gère `catalog_product` via addProduct/removeProduct. Les données des pivots sont documentées comme appartenant à Categories et Catalog, mais aucun contrat public dédié ne porte actuellement les synchronisations déclenchées depuis le formulaire Product. Le fonctionnement et les contrôles d'appartenance sont testés ; la contractisation de ces mutations réciproques reste une dette d'architecture à traiter sans casser les formulaires existants ni les événements Audit.
+
+
+## Addendum — correction du garde d'unité des variantes — 9 décembre 2026
+
+### Diagnostic
+
+Le test `ProductInventoryUnitGuardTest` confirmait le contrat commercial : changer l'unité de contenu d'une pièce ne convertit pas le stock, car le ledger Inventory reste exprimé en pièces (`unit_code = u`). `ProductService` respectait déjà ce contrat pour les produits simples, mais `ProductVariantService::update()` conservait un blocage `unit_id` après création d'un stock. Ce garde isolé contredisait le contrat documenté et la couverture attendue des variantes.
+
+Deux échecs de tests produit simple étaient par ailleurs masqués par le prérequis normal de `ProductService::update()` : un produit actif doit être associé à au moins une catégorie active avant toute modification. Les fixtures concernées ne créaient pas cette association.
+
+### Corrections
+
+- Retrait du blocage de changement de `unit_id` après stock dans `ProductVariantService` ; la modification n'effectue aucune conversion des pièces, réservations ou mouvements.
+- Conservation du garde `StockUnitChangeGuard` sur `reference_value` pour les produits simples et les variantes : la valeur de référence reste immuable après initialisation du stock.
+- Ajout d'une catégorie active associée aux produits simples dans les tests qui appellent `ProductService::update()`, afin d'atteindre le garde de référence au lieu d'échouer sur le prérequis de catégorie.
+- Les parcours Root, super_admin et cooperative_admin utilisent les services Products communs ; aucune duplication de logique par rôle n'est nécessaire.
+
+### Vérification locale
+
+```bash
+php artisan test tests/Feature/Domains/Products/ProductInventoryUnitGuardTest.php
+php artisan test tests/Feature/Domains/Products/ProductVariantManagementTest.php
+php artisan test tests/Feature/Domains/Products/Http/Controllers/ProductControllerTest.php
+php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php
+```
+
+Tests non exécutés depuis cette intervention GitHub ; confirmer dans Laragon après pull.
