@@ -479,8 +479,14 @@
                     <tbody>
                         @foreach($countSessions as $session)
                             <tr>
-                                <td>{{ $session['cooperative_name'] }}</td>
-                                <td>{{ $session['started_at'] ? \Illuminate\Support\Carbon::parse($session['started_at'])->format('d/m/Y H:i') : '—' }}</td>
+                                <td>
+                                    @forelse($session['product_names'] ?? [] as $productName)
+                                        <div>{{ $productName }}</div>
+                                    @empty
+                                        <span class="muted">—</span>
+                                    @endforelse
+                                </td>
+                                <td>{{ __('operations.session') }} #{{ substr($session['id'], -6) }}</td>
                                 <td><span class="badge">{{ str($session['status'])->replace('_', ' ')->title() }}</span></td>
                                 <td>{{ $session['counted_items_count'] }}</td>
                                 <td>{{ $session['items_count'] }}</td>
