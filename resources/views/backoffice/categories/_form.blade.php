@@ -47,7 +47,7 @@
         @foreach($categories as $parent)
             <option value="{{ $parent->getKey() }}"
                 @selected((string) old('parent_id', $category->parent_id) === (string) $parent->getKey())>
-                {{ $parent->isGlobal() ? '[Globale] ' : '[Locale] ' }}{{ $parent->name }}
+                {{ $parent->isGlobal() ? '[Globale] ' : '[Locale] ' }}{{ $parent->localized_name }}
             </option>
         @endforeach
     </select>
