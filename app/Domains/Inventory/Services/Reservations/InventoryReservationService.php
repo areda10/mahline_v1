@@ -631,6 +631,44 @@ final class InventoryReservationService extends BaseService implements Inventory
         }, 3);
     }
 
+    public function cancelForSafety(
+        string $cooperativeOrderId,
+        string $idempotencyKey,
+        string $reason,
+        string $actorId,
+    ): ?InventoryReservationResult {
+        if (trim($reason) === '') {
+            throw new InvalidArgumentException('A safety cancellation requires a reason.');
+        }
+
+        return DB::transaction(function () use ($cooperativeOrderId, $idempotencyKey, $reason, $actorId): ?InventoryReservationResult {
+            $reservation = InventoryReservation::query()
+                ->where('cooperative_order_id', $cooperativeOrderId)
+                ->lockForUpdate()
+                ->first();
+
+            if ($reservation === null) {
+                return null;
+            }
+
+            return match ($reservation->status) {
+                InventoryReservationStatus::ACTIVE->value => $this->releaseForSuborder(
+                    $cooperativeOrderId,
+                    $idempotencyKey,
+                    $reason,
+                    $actorId,
+                ),
+                InventoryReservationStatus::CONSUMED->value => $this->restoreAfterSafetyCancellation(
+                    $cooperativeOrderId,
+                    $idempotencyKey,
+                    $reason,
+                    $actorId,
+                ),
+                default => $this->result($reservation),
+            };
+        }, 3);
+    }
+
     public function restoreAfterSafetyCancellation(
         string $cooperativeOrderId,
         string $idempotencyKey,
