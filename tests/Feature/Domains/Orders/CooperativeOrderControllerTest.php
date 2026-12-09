@@ -394,7 +394,9 @@ final class CooperativeOrderControllerTest extends TestCase
         $this->actingAs($employee)
             ->get(route('backoffice.orders.cooperative.show', $suborder))
             ->assertOk()
-            ->assertSee('Commencer la préparation');
+            ->assertSee('Commencer la préparation')
+            ->assertSee('data-testid="cooperative-order-visual-progress"', false)
+            ->assertSee(__('customer.statuses.confirmed'));
 
         $this->actingAs($otherEmployee)
             ->get(route('backoffice.orders.cooperative.show', $suborder))
@@ -417,7 +419,9 @@ final class CooperativeOrderControllerTest extends TestCase
         $this->actingAs($employee)
             ->get(route('backoffice.orders.cooperative.show', $suborder))
             ->assertOk()
-            ->assertSee('Marquer comme prête à l’envoi');
+            ->assertSee('Marquer comme prête à l’envoi')
+            ->assertSee('data-testid="cooperative-order-visual-progress"', false)
+            ->assertSee(__('customer.statuses.preparing'));
 
         $this->actingAs($employee)
             ->post(route('backoffice.orders.cooperative.ready-for-shipment', $suborder))
