@@ -219,6 +219,8 @@ final class ProductVariantManagementTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create();
         $admin = $this->userWithPermissions('cooperative_admin', (string) $cooperative->getKey());
         $product = $this->variantProduct($cooperative);
+        $activeCategory = Category::factory()->forCooperative($cooperative)->create();
+        $product->categories()->attach($activeCategory->getKey());
         $variant = app(ProductVariantService::class)->create($product, [
             'name' => 'Variante supprimée',
             'price' => '10.00',
