@@ -12,8 +12,8 @@ use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticati
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryReservationManager;
-use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Inventory\DTOs\InventoryReservationResult;
+use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
 use App\Domains\Orders\DTOs\DeliveryOrderDetails;

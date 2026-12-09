@@ -10,11 +10,11 @@ use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Services\DeliveryMissionService;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
-use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryReservationManager;
+use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
 use App\Domains\Orders\DTOs\DeliveryOrderDetails;
@@ -134,6 +134,7 @@ final class DeliveryCarrierCodEventTest extends TestCase
                 && $event->delivery['collected_amount'] === '60.00',
         );
     }
+
     public function test_carrier_pickup_returns_a_validation_error_when_physical_inventory_locks_the_reserved_stock(): void
     {
         $role = Role::query()->where('slug', 'delivery_carrier')->firstOrFail();
@@ -197,5 +198,4 @@ final class DeliveryCarrierCodEventTest extends TestCase
             'event_type' => 'picking',
         ]);
     }
-
 }
