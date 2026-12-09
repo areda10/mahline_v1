@@ -38,9 +38,29 @@ final class InvoicePdfService
         try {
             app()->setLocale($targetLocale);
 
-            return view('finance.invoices.pdf', ['invoice' => $invoice])->render();
+            return view('finance.invoices.pdf', [
+                'invoice' => $invoice,
+                'logoDataUri' => $this->logoDataUri(),
+            ])->render();
         } finally {
             app()->setLocale($previousLocale);
         }
+    }
+    private function logoDataUri(): ?string
+    {
+        $path = public_path('images/branding/mahline-logo.jpg');
+
+        if (! is_file($path) || ! is_readable($path)) {
+            return null;
+        }
+
+        $contents = file_get_contents($path);
+
+        if (! is_string($contents) || $contents === '') {
+            return null;
+        }
+
+        // Embedding the local JPEG avoids Dompdf path/chroot differences.
+        return 'data:image/jpeg;base64,'.base64_encode($contents);
     }
 }
