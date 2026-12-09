@@ -29,7 +29,7 @@ final class InventoryCountQueryService extends BaseService
         $this->authorize($actor, $cooperativeId);
 
         return InventoryCountSession::query()
-            ->with(['items.stock', 'participants'])
+            ->with(['items.stock', 'participants.user'])
             ->where('cooperative_id', $cooperativeId)
             ->orderByDesc('started_at')
             ->get()
@@ -96,7 +96,10 @@ final class InventoryCountQueryService extends BaseService
             })->all(),
             'participants' => $managerView
                 ? $session->participants->map(fn ($participant): array => [
-                    'user_id' => (string) $participant->user_id,
+                    'name' => $participant->user?->display_name
+                        ?: trim(($participant->user?->first_name ?? '').' '.($participant->user?->last_name ?? ''))
+                        ?: $participant->user?->email
+                        ?: __('operations.count_participant_unavailable'),
                     'role' => (string) $participant->participant_role,
                     'joined_at' => $participant->joined_at?->toISOString(),
                 ])->all()
