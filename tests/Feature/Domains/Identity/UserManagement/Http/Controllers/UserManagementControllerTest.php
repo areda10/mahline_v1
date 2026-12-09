@@ -225,6 +225,20 @@ final class UserManagementControllerTest extends TestCase
             'last_name' => 'Initial',
             'telephone' => '+212600000001',
         ]);
+        $outsideTarget = $this->managedUser([
+            'cooperative_id' => Cooperative::factory()->create()->getKey(),
+        ]);
+        $peerAdmin = $this->actor('cooperative_admin', ['users.update'], [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.users.edit', $outsideTarget))
+            ->assertForbidden();
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.users.edit', $peerAdmin))
+            ->assertForbidden();
 
         $this->actingAs($actor)
             ->get(route('backoffice.users.edit', $target))
