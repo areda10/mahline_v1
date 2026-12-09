@@ -237,6 +237,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
         $this->grantPermissions($cooperativeAdmin, [
             'cooperatives.view', 'cooperatives.update', 'catalogs.view',
             'products.view', 'categories.view', 'inventory.stock.view',
+            'inventory.security_reports.view',
         ]);
 
         $this->actingAs($cooperativeAdmin)
