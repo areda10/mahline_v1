@@ -42,7 +42,7 @@ Les soldes sont modifiés uniquement par les services Inventory. Les écrans ne 
 
 InventoryReservationService :
 - reserveForSuborder : réserve la sous-commande complète, en transaction, lors de la confirmation coopérative ;
-- consumeForSuborder : consomme la réservation lors de l'étape de livraison effective ;
+- consumeForSuborder : consomme la réservation au passage Orders `preparing → ready_for_shipment` ; Delivery ne fait qu'un replay idempotent au picking pour compatibilité avec les missions historiques ;
 - releaseForSuborder : libère la réservation lorsque l'annulation/refus est autorisé ;
 - restoreAfterSafetyCancellation : traite le retour de sécurité selon son workflow.
 
@@ -105,7 +105,7 @@ Liaisons sortantes :
 - Products : CheckoutCatalog pour résoudre stockables, unités et état ; StockUnitChangeGuard pour verrouiller uniquement la valeur de référence après stock ; l'unité commerciale peut changer sans conversion des pièces ;
 - Orders : InventoryDomainEvent et InventoryOrderAvailabilityReader ; listener OrderSafetyHoldManager ;
 - Sales : InventoryCheckoutAvailabilityReader pour pré-évaluer la disponibilité sans réserver ;
-- Delivery : InventoryReservationManager pour consommer/libérer les réservations selon le résultat réel de livraison ;
+- Orders : InventoryReservationManager pour consommer atomiquement la réservation avant création de mission ; Delivery : replay idempotent pour les missions historiques et retour d'erreur si une ancienne réservation active reste verrouillée par un comptage ;
 - Identity : ActorContextProvider, SuperAdminCooperativeAssignmentReader, dispatchers de notification et utilisateur authentifié ;
 - Media : PrivateMediaAttachmentUploader pour les preuves des rapports de sécurité ;
 - Audit : AuditWriter pour chaque mutation sensible.
@@ -140,7 +140,7 @@ InventoryStockConcurrencyTest couvre plusieurs opérations concurrentes (récept
 1. Test de concurrence double initialisation non encore établi dans le corpus identifié ; l'ajouter si absent.
 2. Vérifier prévalidation du schéma de migration avant DDL et comparer les colonnes protégées par la migration aux 32 colonnes du préflight.
 3. Exécuter migration vierge/rollback sur une base MySQL jetable ; ne jamais risquer la base mahline.
-4. Vérifier les limites de transaction entre Inventory et Orders/Delivery, notamment la consommation effective au moment de livraison et les refus/annulations.
+4. Vérifier les limites de transaction entre Inventory et Orders/Delivery, notamment la consommation effective au passage prêt à livrer, le replay historique au picking et les refus/annulations.
 5. Vérifier l'outbox et les listeners après commit, les tentatives, les événements dupliqués et l'idempotence.
 6. Vérifier la révocation d'une autorisation de quarantaine après réservation/confirmation, la création du hold et sa levée manuelle par Orders.
 7. Vérifier que l'UI ne propose pas de réinitialisation, que les réceptions ne servent pas d'ajustement, et que chaque ajustement exige un motif.
