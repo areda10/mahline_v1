@@ -149,6 +149,22 @@ td form input{max-width:180px}
 
 @push('scripts')
 <script>
+async function readInventoryCountJsonResponse(response) {
+    if (response.redirected) {
+        window.location.assign(response.url);
+        return null;
+    }
+
+    const responseText = await response.text();
+    try {
+        return responseText.trim() === '' ? {} : JSON.parse(responseText);
+    } catch {
+        throw new Error(response.status === 419
+            ? @json(__('operations.js_session_expired'))
+            : @json(__('operations.js_invalid_server_response')));
+    }
+}
+
 document.querySelectorAll('[data-inventory-json-form]').forEach((form) => {
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -169,7 +185,8 @@ document.querySelectorAll('[data-inventory-json-form]').forEach((form) => {
                 },
                 body: JSON.stringify(payload),
             });
-            const result = await response.json();
+            const result = await readInventoryCountJsonResponse(response);
+            if (result === null) return;
 
             if (!response.ok) {
                 const messages = result.errors
