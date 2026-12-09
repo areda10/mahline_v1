@@ -32,6 +32,69 @@ final class CustomerRegistrationTest extends TestCase
         );
     }
 
+    public function test_customer_authentication_and_recovery_pages_keep_the_selected_locale(): void
+    {
+        $expected = [
+            'fr' => [
+                'login' => 'Connexion client',
+                'register' => 'Créer mon espace client',
+                'verification' => 'Vérifiez votre adresse e-mail',
+                'forgot' => 'Mot de passe oublié',
+                'reset' => 'Réinitialiser le mot de passe',
+            ],
+            'en' => [
+                'login' => 'Customer sign in',
+                'register' => 'Create my customer account',
+                'verification' => 'Verify your email address',
+                'forgot' => 'Forgot password',
+                'reset' => 'Reset your password',
+            ],
+            'ar' => [
+                'login' => 'دخول الزبون',
+                'register' => 'إنشاء حساب الزبون',
+                'verification' => 'تحقق من بريدك الإلكتروني',
+                'forgot' => 'نسيت كلمة المرور',
+                'reset' => 'إعادة تعيين كلمة المرور',
+            ],
+        ];
+
+        foreach ($expected as $locale => $labels) {
+            $this->get(route('customer.login', ['locale' => $locale]))
+                ->assertOk()
+                ->assertSee('<html lang="'.$locale.'"', false)
+                ->assertSee($labels['login'])
+                ->assertSee('customer-auth-language');
+
+            $this->get(route('customer.register', ['locale' => $locale]))
+                ->assertOk()
+                ->assertSee('<html lang="'.$locale.'"', false)
+                ->assertSee($labels['register'])
+                ->assertSee('customer-auth-language');
+
+            $this->get(route('customer.verification.notice', ['locale' => $locale]))
+                ->assertOk()
+                ->assertSee('<html lang="'.$locale.'"', false)
+                ->assertSee($labels['verification'])
+                ->assertSee('customer-auth-language');
+
+            $this->get(route('customer.password.request', ['locale' => $locale]))
+                ->assertOk()
+                ->assertSee('<html lang="'.$locale.'"', false)
+                ->assertSee($labels['forgot'])
+                ->assertSee('password-language');
+
+            $this->get(route('customer.password.reset', [
+                'locale' => $locale,
+                'token' => 'test-reset-token',
+                'email' => 'client@example.com',
+            ]))
+                ->assertOk()
+                ->assertSee('<html lang="'.$locale.'"', false)
+                ->assertSee($labels['reset'])
+                ->assertSee('password-language');
+        }
+    }
+
     public function test_guest_can_register_a_pending_customer_and_verify_email_to_activate_account(): void
     {
         Notification::fake();
