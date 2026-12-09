@@ -8,6 +8,7 @@ use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryReservationManager;
+use App\Domains\Inventory\DTOs\InventoryReservationResult;
 use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Enums\OrderStatus;
@@ -72,7 +73,8 @@ final class CooperativeOrderFulfillmentServiceTest extends TestCase
                 (string) $suborder->getKey(),
                 hash('sha256', (string) $suborder->getKey().'|ready-for-shipment-consume|v1'),
                 (string) $actor->getKey(),
-            );
+            )
+            ->andReturn(new InventoryReservationResult('reservation-ready', (string) $suborder->getKey(), 'consumed', null));
         $this->app->instance(InventoryReservationManager::class, $inventory);
 
         $updated = app(CooperativeOrderFulfillmentService::class)->markReadyForShipment($suborder, $actor);
