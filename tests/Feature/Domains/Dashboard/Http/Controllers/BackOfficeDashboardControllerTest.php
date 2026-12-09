@@ -325,10 +325,17 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertForbidden();
     }
 
-    private function userWithRole(string $slug): User
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
+    private function userWithRole(string $slug, array $overrides = []): User
     {
-        $attributes = [];
-        if (in_array($slug, ['cooperative_admin', 'user'], true)) {
+        $attributes = $overrides;
+
+        if (
+            in_array($slug, ['cooperative_admin', 'user'], true)
+            && ! array_key_exists('cooperative_id', $attributes)
+        ) {
             $cooperative = Cooperative::factory()->active()->create();
             $attributes['cooperative_id'] = $cooperative->getKey();
         }
