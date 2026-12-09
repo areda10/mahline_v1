@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domains\Orders\Services;
 
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Inventory\Contracts\InventoryReservationManager;
+use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Events\CooperativeOrderReadyForShipment;
 use App\Domains\Orders\Models\CooperativeOrder;
@@ -19,6 +21,7 @@ final class CooperativeOrderFulfillmentService
 {
     public function __construct(
         private readonly OrderStatusAggregationService $statusAggregation,
+        private readonly InventoryReservationManager $inventoryReservations,
     ) {}
 
     public function startPreparation(CooperativeOrder $cooperativeOrder, User $actor, ?string $reason = null): CooperativeOrder
@@ -50,6 +53,24 @@ final class CooperativeOrderFulfillmentService
                 throw ValidationException::withMessages([
                     'cooperative_order' => ['Cette transition de préparation n’est pas autorisée pour le statut actuel.'],
                 ]);
+            }
+
+            if ($to === CooperativeOrderStatus::READY_FOR_SHIPMENT) {
+                try {
+                    // The physical stock leaves the available inventory ledger when preparation is
+                    // complete, before a delivery mission can be assigned to the carrier.
+                    $this->inventoryReservations->consumeForSuborder(
+                        (string) $locked->getKey(),
+                        hash('sha256', (string) $locked->getKey().'|ready-for-shipment-consume|v1'),
+                        (string) $actor->getKey(),
+                    );
+                } catch (InventoryReservationConflict $exception) {
+                    report($exception);
+
+                    throw ValidationException::withMessages([
+                        'cooperative_order' => [__('operations.reservation_consume_before_shipment_failed')],
+                    ]);
+                }
             }
 
             $locked->status = $to;
