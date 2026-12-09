@@ -326,6 +326,8 @@ final class CustomerProfileTest extends TestCase
             ->followingRedirects()
             ->from(route('customer.profile.edit'))
             ->patch(route('customer.profile.addresses.update', $secondary), [
+                // Mirrors the hidden field submitted by the rendered address form.
+                '_address_form_id' => (string) $secondary->getKey(),
                 'street' => 'Rue saisie à conserver',
                 'city' => 'Rabat',
                 'region' => 'Région invalide',
