@@ -1544,3 +1544,36 @@ php artisan test tests/Feature/Domains/Delivery
 php artisan test tests/Feature/Domains/Orders
 php artisan test tests/Feature/Domains/Finance
 ```
+
+
+## 24. Intégration des domaines et raccourcis par rôle — 9 décembre 2026
+
+Revue complémentaire de la matrice des domaines, des dashboards et des layouts Root, Super Admin, Cooperative Admin, User, Customer et Delivery à partir de `config/authorization.php`, `routes/web.php`, des contrôleurs de dashboard et des vues de navigation.
+
+### Défauts confirmés et corrections
+
+- **Cooperative Admin — Inventaire / sécurité stock :** le rôle possède `inventory.security_reports.view` et la route d'index du domaine est intégrée au back-office, mais le menu Opérations n'exposait pas le raccourci. Ajout du lien conditionné à cette permission dans `resources/views/layouts/admin.blade.php`.
+- **User — Produits :** le rôle possède `products.view` et le layout membre proposait déjà l'accès aux produits, mais le bloc « Accès rapide » du dashboard ne le proposait pas. Ajout du raccourci avec contrôle simultané de l'affectation coopérative et de la permission.
+- **User — Signalements de sécurité stock :** le dashboard affichait déjà le raccourci dans la zone de travail, mais pas dans le bloc secondaire « Accès rapide ». Ajout de ce raccourci conditionné à `inventory.security_reports.view_own`.
+
+### Vérification de la matrice par rôle
+
+- **Root :** dashboard et navigation couvrent coopératives/publications, identités, catégories globales, commandes, inventaire/sécurité, finance/COD, missions/livreurs, incidents médias, sécurité des accès et notifications. Les liens sont dédiés à l'espace Root.
+- **Super Admin :** navigation couvre coopératives affectées, utilisateurs, commandes, inventaire/sécurité, factures selon permission, catalogue/catégories/produits lorsqu'une coopérative de contexte est fournie, profil et sécurité. Les données restent soumises aux affectations serveur.
+- **Cooperative Admin :** navigation couvre sa coopérative, catalogue/catégories/produits, annuaire des utilisateurs autorisés, commandes, inventaire/sécurité stock, factures selon permission, profil et sécurité. Le raccourci de rapports de sécurité a été ajouté.
+- **User :** navigation couvre préparation des commandes, produits en lecture, stock, signalements personnels, profil, sessions/appareils et notifications. Les raccourcis dashboard Produits et Signalements ont été complétés.
+- **Customer :** navigation couvre boutique, panier, commandes, factures/reçus, profil/adresses, sécurité, appareils et notifications. Les routes privées sont protégées par le middleware client et les contrôles de propriété.
+- **Delivery Carrier :** navigation couvre missions, notifications, langue, mot de passe et déconnexion. Les listes, détails, transitions et PDF sont filtrés sur le transporteur affecté. Aucun lien vers les fonctions back-office de gestion de stock/commandes n'est exposé.
+
+### Limites fonctionnelles identifiées, non transformées en fausses fonctionnalités
+
+- Le transporteur n'a pas de page profil autonome ni de route d'index des sessions/appareils dédiée dans le groupe de routes transporteur. Les ajouter nécessiterait une décision produit et des routes/contrôleurs/policies propres ; aucun lien fictif n'a été ajouté.
+- Le Super Admin ne voit les raccourcis catalogue/catégories/produits que lorsqu'un contexte coopérative est disponible. Le périmètre multi-coopératives reste piloté par les filtres et contrôles serveur.
+- Les KPI de dashboard ne constituent pas à eux seuls un module de reporting autonome.
+
+### Tests de régression ajoutés / renforcés
+
+- Le test du dashboard Cooperative Admin vérifie le raccourci rapports de sécurité avec la permission correspondante.
+- Un test vérifie que le dashboard User expose les liens Produits et Signalements uniquement lorsque les permissions existent.
+
+Les changements ont été faits sur `feature/Marketplace`. Tests Laravel et recette navigateur restent à exécuter dans Laragon ; cet audit GitHub demeure une revue statique des sources.
