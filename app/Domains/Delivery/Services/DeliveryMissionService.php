@@ -176,14 +176,6 @@ final class DeliveryMissionService
                 ]);
             }
 
-            if ($to === 'picking') {
-                $this->inventoryReservations->consumeForSuborder(
-                    (string) $locked->cooperative_order_id,
-                    hash('sha256', (string) $locked->cooperative_order_id.'|delivery-pickup-consume|v1'),
-                    $actorUserId,
-                );
-            }
-
             $locked->forceFill([
                 'status' => $to,
                 'picked_at' => $to === 'picking' ? now() : $locked->picked_at,
