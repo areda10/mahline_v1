@@ -116,4 +116,5 @@ return [
     'pdf_logistics' => 'LOGISTICS',
     'pdf_customer' => 'Customer',
     'carrier_created' => 'The delivery company and its login account have been created. The carrier must change the password at first sign-in.',
+    'pickup_inventory_conflict' => 'Pickup is blocked because an inventory count is active or the stock reservation is unavailable. Complete the physical count or resolve the reservation before trying again.',
 ];
