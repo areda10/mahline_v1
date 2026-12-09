@@ -698,6 +698,10 @@ Route::prefix('back-office')
         Route::get('dashboard', [BackOfficeDashboardController::class, '__invoke'])
             ->name('dashboard');
 
+        Route::post('cooperative-context', [BackOfficeDashboardController::class, 'selectCooperative'])
+            ->middleware('throttle:20,1')
+            ->name('cooperative-context.select');
+
         Route::get('users', [UserManagementController::class, 'index'])
             ->name('users.index');
 
