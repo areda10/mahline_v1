@@ -83,7 +83,7 @@
                 <select id="region" name="region" required>
                     <option value="">{{ __('identity.select_region') }}</option>
                     @foreach ($regions as $region)
-                        <option value="{{ $region }}" @selected(old('region', $address?->region) === $region)>{{ $region }}</option>
+                        <option value="{{ __('identity.region_names.'.$region) }}" @selected(old('region', $address?->region) === $region)>{{ __('identity.region_names.'.$region) }}</option>
                     @endforeach
                 </select>
                 @error('region') <span class="error">{{ $message }}</span> @enderror
