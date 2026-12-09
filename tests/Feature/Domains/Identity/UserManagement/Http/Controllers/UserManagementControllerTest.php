@@ -243,6 +243,7 @@ final class UserManagementControllerTest extends TestCase
         $this->actingAs($actor)
             ->get(route('backoffice.users.edit', $target))
             ->assertOk()
+            ->assertSee('Modifier un utilisateur')
             ->assertSee('name="email"', false)
             ->assertSee('name="telephone"', false)
             ->assertDontSee('name="first_name"', false)
