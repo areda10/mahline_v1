@@ -194,6 +194,7 @@ return [
     'revoke_authorization' => 'Révoquer l’autorisation',
     'count_session_title' => 'Session d’inventaire',
     'count_session_back' => 'Retour à l’inventaire',
+    'count_open_session' => 'Ouvrir la session',
     'count_started' => 'Session démarrée le',
     'count_finished' => 'Terminée',
     'count_items' => 'Éléments à compter',
