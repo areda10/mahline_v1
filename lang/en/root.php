@@ -67,6 +67,8 @@ return [
     'process_pending' => 'Process pending items',
     'track_deliveries' => 'Track deliveries',
     'quick_access' => 'Quick access',
+    'manage_storefront' => 'Manage a cooperative storefront',
+    'choose_cooperative_to_edit_storefront' => 'Choose a cooperative, then edit its public storefront',
     'open_management_domains' => 'Open the main management areas directly',
     'accounts_and_statuses' => 'Accounts, statuses and profiles',
     'roles_and_access' => 'Roles and access',
