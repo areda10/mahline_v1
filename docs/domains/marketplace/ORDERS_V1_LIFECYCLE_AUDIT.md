@@ -161,3 +161,9 @@ Ce document conserve le détail de l'annulation client et des correctifs de tota
 ## Synchronisation avec le code Orders courant — 7 décembre 2026
 
 Les anciens paragraphes qui indiquent que Delivery et Finance ne sont pas raccordés sont des snapshots historiques et sont remplacés par l'audit technique courant. Les transitions Delivery shipped/delivered, missions, COD, factures et reçus sont raccordés. Les statuts RETURNED et OrderChangeProposal ne constituent pas un workflow V1 : propositions réduction/remplacement, retours et remboursements restent non livrés. La référence complète est ORDERS_V1_IMPLEMENTATION_AUDIT.md.
+
+## Correction du moment de sortie de stock — 9 décembre 2026
+
+La transition canonique `preparing → ready_for_shipment` consomme désormais la réservation Inventory avant de publier `CooperativeOrderReadyForShipment`. La création de mission Delivery intervient après commit. Si la consommation échoue (stock compté/verrouillé ou réservation non valide), la transaction annule la transition et la sous-commande reste en préparation. Le picking transporteur ne consomme plus le stock : il confirme le transfert physique et passe la sous-commande à `shipped`. La confirmation directe Root reste idempotente pour les anciennes missions.
+
+La résolution d'un hold de sécurité utilise `InventoryReservationManager::cancelForSafety` afin de libérer les réservations actives ou restaurer le stock déjà consommé. Cela évite qu'un passage au statut prêt à livrer laisse une annulation de sécurité sans retour de stock.
