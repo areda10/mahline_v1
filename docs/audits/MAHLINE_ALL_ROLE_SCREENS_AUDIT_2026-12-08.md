@@ -851,3 +851,37 @@ php artisan test tests/Feature/Domains/Identity/Users/PersonalAddressControllerT
 
 ### État de cette reprise
 Cette correction est poussée sur `feature/Marketplace`. Elle ne clôt pas l'audit global : les tests ne sont pas exécutés dans l'environnement Laragon depuis cette session et la recette navigateur n'a pas été réalisée. Les contrôles restants doivent être clôturés par lots avec une preuve route + contrôleur + Policy/service + vue + test, en particulier les écrans Root incidents médias (lien actuel vers endpoints JSON), les écrans profil/sécurité selon rôle, les flux de documents Finance, les pages de comptage Inventory et les formulaires multi-coopératives.
+
+
+## 6. Régression de traduction des catégories — Root et coopératives
+
+### Diagnostic du défaut `Honey`
+- La vue partagée `super-admin-root/cooperatives/products/_form.blade.php` affichait déjà `$category->localized_name` : le rendu produit n'était pas codé en dur en français.
+- Le trait `HasLocalizedContent` donne priorité à la préférence `locale` du compte authentifié, puis à la locale de route, puis à la locale applicative.
+- Le test Root créait un utilisateur avec la locale par défaut (fr), puis appelait `app()->setLocale('en')`. La préférence enregistrée du Root reprenait la priorité pendant la requête ; le libellé attendu `Honey` ne pouvait donc pas apparaître.
+- Il s'agissait d'un décalage entre le contexte de test et la règle réelle de préférence linguistique du compte, pas d'un défaut du contrôleur de création du produit.
+
+### Corrections et contrôles ajoutés
+1. Le test Root définit maintenant explicitement le compte en anglais avant la requête.
+2. Le test du formulaire produit coopératif utilise lui aussi la préférence linguistique du compte plutôt qu'un changement isolé de `app()->setLocale()`.
+3. Un test Root couvre le rendu des catégories en arabe dans les formulaires de création **et** de modification de produit.
+4. Les formulaires de catégorie Root coopérative et cooperative_admin affichaient encore les catégories parentes via `$parent->name`. Ils utilisent désormais `$parent->localized_name`.
+5. Tests ajoutés pour les noms des catégories parentes dans les formulaires Root coopérative et cooperative_admin.
+
+Fichiers modifiés :
+- `tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php`
+- `tests/Feature/Domains/Products/Http/Controllers/ProductControllerTest.php`
+- `resources/views/super-admin-root/cooperatives/categories/_form.blade.php`
+- `resources/views/backoffice/categories/_form.blade.php`
+- `tests/Feature/Domains/Categories/Http/Controllers/RootCooperativeCategoryControllerTest.php`
+- `tests/Feature/Domains/Categories/Http/Controllers/CategoryControllerTest.php`
+
+Tests ciblés à exécuter dans Laragon :
+```bash
+php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php
+php artisan test tests/Feature/Domains/Products/Http/Controllers/ProductControllerTest.php
+php artisan test tests/Feature/Domains/Categories/Http/Controllers/RootCooperativeCategoryControllerTest.php
+php artisan test tests/Feature/Domains/Categories/Http/Controllers/CategoryControllerTest.php
+```
+
+Le rendu des listes de catégories, des listes de produits et des pages boutique utilise déjà `localized_name` / `localized_description` dans les vues auditées. Les champs d'édition du nom et de la description source restent volontairement liés au contenu source ; les traductions éditables sont gérées séparément lorsque le formulaire les expose.
