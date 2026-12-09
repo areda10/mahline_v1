@@ -52,6 +52,10 @@ final class CooperativeController
             'translations.ar.name' => ['nullable', 'string', 'max:255'],
             'translations.en' => ['sometimes', 'array'],
             'translations.en.name' => ['nullable', 'string', 'max:255'],
+            'translations.fr' => ['sometimes', 'array'],
+            'translations.fr.introduction' => ['nullable', 'string', 'max:2000'],
+            'translations.ar.introduction' => ['nullable', 'string', 'max:2000'],
+            'translations.en.introduction' => ['nullable', 'string', 'max:2000'],
             'rib' => ['required', 'string', 'max:255'],
             'tax_id' => ['nullable', 'string', 'max:255'], 'number' => ['nullable', 'string', 'max:50'],
             'street' => ['required', 'string', 'max:255'], 'floor' => ['nullable', 'string', 'max:50'],
@@ -91,9 +95,16 @@ final class CooperativeController
         $actor = $request->user();
         $addressFields = ['number', 'street', 'floor', 'postal_code', 'city', 'region'];
         if ($actor->hasRole('cooperative_admin')) {
-            abort_if(array_diff(array_keys($request->all()), ['phone', 'email', ...$addressFields, '_token', '_method']) !== [], 403);
+            abort_if(array_diff(array_keys($request->all()), ['phone', 'email', 'translations', ...$addressFields, '_token', '_method']) !== [], 403);
         }
         $rules = [
+            'translations' => ['sometimes', 'array'],
+            'translations.fr' => ['sometimes', 'array'],
+            'translations.fr.introduction' => ['nullable', 'string', 'max:2000'],
+            'translations.ar' => ['sometimes', 'array'],
+            'translations.ar.introduction' => ['nullable', 'string', 'max:2000'],
+            'translations.en' => ['sometimes', 'array'],
+            'translations.en.introduction' => ['nullable', 'string', 'max:2000'],
             ...($actor->hasRole('cooperative_admin') ? [] : [
                 'name' => ['sometimes', 'required', 'string', 'max:255'],
                 'translations' => ['sometimes', 'array'],
