@@ -74,13 +74,13 @@
                     <span class="badge">{{ __('dashboard.status_'.$selectedCooperative->status->value) }}</span>
                 </div>
                 <div class="cooperative-context-shortcuts">
-                    @can('viewAny', \\App\\Domains\\Catalog\\Models\\Catalog::class)
+                    @can('viewAny', \App\Domains\\Catalog\\Models\\Catalog::class)
                         <a class="button button-secondary" href="{{ route('backoffice.catalogs.index', ['cooperative' => $selectedCooperative->getKey()]) }}">{{ __('dashboard.catalogues_link') }}</a>
                     @endcan
-                    @can('viewAny', \\App\\Domains\\Categories\\Models\\Category::class)
+                    @can('viewAny', \App\Domains\\Categories\\Models\\Category::class)
                         <a class="button button-secondary" href="{{ route('backoffice.categories.index', ['cooperative' => $selectedCooperative->getKey()]) }}">{{ __('dashboard.categories_link') }}</a>
                     @endcan
-                    @can('viewAny', \\App\\Domains\\Products\\Models\\Product::class)
+                    @can('viewAny', \App\Domains\\Products\\Models\\Product::class)
                         <a class="button button-secondary" href="{{ route('backoffice.products.index', ['cooperative' => $selectedCooperative->getKey()]) }}">{{ __('dashboard.products_link') }}</a>
                     @endcan
                 </div>
