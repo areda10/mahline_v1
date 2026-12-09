@@ -885,3 +885,31 @@ php artisan test tests/Feature/Domains/Categories/Http/Controllers/CategoryContr
 ```
 
 Le rendu des listes de catégories, des listes de produits et des pages boutique utilise déjà `localized_name` / `localized_description` dans les vues auditées. Les champs d'édition du nom et de la description source restent volontairement liés au contenu source ; les traductions éditables sont gérées séparément lorsque le formulaire les expose.
+
+
+## 7. Régression des formulaires de variantes et prérequis de catégorie — 2026-12-09
+
+### Diagnostic
+
+- Le formulaire Root `resources/views/super-admin-root/cooperatives/products/variants/_form.blade.php` et le formulaire coopérative `resources/views/backoffice/products/variants/_form.blade.php` utilisent tous deux la traduction `catalogue.variant_unit_change`. Cette aide indique que l'unité et la valeur de référence sont verrouillées après initialisation du stock, conformément à `ProductVariantService::update()` et au garde de stock partagé. Le test Root attendait un ancien texte contradictoire (« Vous pouvez modifier… ») : l'attente a été remplacée par la traduction canonique.
+- La création de produit exige `category_ids` dans les deux contrôleurs de création (Root et Backoffice). Le test Root des traductions arabe/anglais omettait cette catégorie : la validation redirigeait sans créer le produit, puis `firstOrFail()` levait `ModelNotFoundException`. Le test crée maintenant une catégorie locale active et l'envoie dans la requête.
+
+### Périmètre vérifié
+
+- Formulaires de variantes Root et coopérative : même clé de traduction pour l'avertissement de verrouillage.
+- Contrôleurs Root et coopérative : règles de validation de catégorie obligatoires cohérentes.
+- Service partagé `ProductVariantService` : refuse le changement d'unité et de valeur de référence lorsqu'un enregistrement de stock existe ; les quantités restent en pièces.
+
+### Fichiers modifiés
+
+- `tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php`
+
+### Vérification locale demandée
+
+```bash
+php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/ProductControllerTest.php
+php artisan test tests/Feature/Domains/Products/ProductVariantManagementTest.php
+php artisan test tests/Feature/Domains/Products/Http/Controllers/ProductControllerTest.php
+```
+
+Les tests n'ont pas été exécutés dans l'environnement GitHub de cette intervention ; leur résultat doit être confirmé dans Laragon.
