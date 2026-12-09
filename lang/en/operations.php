@@ -405,4 +405,6 @@ return [
     'security_report_event_escalated' => 'Report escalated',
     'security_report_evidence' => 'Evidence',
     'security_report_attachment' => 'Attachment',
+    'js_session_expired' => 'Your session has expired. You will be redirected to sign in.',
+    'js_invalid_server_response' => 'The server returned an unexpected response. Reload the page and try again; if the problem persists, check the Laravel logs.',
 ];
