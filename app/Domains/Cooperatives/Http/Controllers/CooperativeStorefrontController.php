@@ -9,14 +9,18 @@ use App\\Domains\\Cooperatives\\Enums\\CooperativeStatus;
 use App\\Domains\\Cooperatives\\Models\\Cooperative;
 use App\\Domains\\Products\\Models\\Product;
 use Illuminate\\Database\\Eloquent\\Builder;
-use Illuminate\\Database\\Eloquent\\Relations\\HasMany;\nuse Illuminate\\Http\\Request;
+use Illuminate\\Database\\Eloquent\\Relations\\HasMany;
+use Illuminate\\Http\\Request;
 use Illuminate\\View\\View;
 
 final class CooperativeStorefrontController
 {
-    public function show(string $locale, string $cooperative): View
+    public function show(Request $request, string $locale, string $cooperative): View
     {
-        return $this->render($cooperative, 'products');
+        $section = $request->string('section')->toString();
+        $section = in_array($section, ['products', 'categories', 'about'], true) ? $section : 'products';
+
+        return $this->render($cooperative, $section);
     }
 
     public function category(string $locale, string $cooperative, string $category): View
