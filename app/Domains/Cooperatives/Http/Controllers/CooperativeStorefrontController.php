@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Cooperatives\\Http\\Controllers;
+namespace App\Domains\Cooperatives\Http\Controllers;
 
-use App\\Domains\\Categories\\Models\\Category;
-use App\\Domains\\Cooperatives\\Enums\\CooperativeStatus;
-use App\\Domains\\Cooperatives\\Models\\Cooperative;
-use App\\Domains\\Products\\Models\\Product;
-use Illuminate\\Database\\Eloquent\\Builder;
-use Illuminate\\Database\\Eloquent\\Relations\\HasMany;
-use Illuminate\\Http\\Request;
-use Illuminate\\View\\View;
+use App\Domains\Categories\Models\Category;
+use App\Domains\Cooperatives\Enums\CooperativeStatus;
+use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Products\Models\Product;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 final class CooperativeStorefrontController
 {
