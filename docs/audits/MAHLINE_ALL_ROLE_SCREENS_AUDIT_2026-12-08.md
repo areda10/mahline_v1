@@ -971,3 +971,36 @@ php artisan test tests/Feature/Domains/Identity/UserManagement/Http/Controllers/
 ```
 
 Tests non exécutés dans Laragon depuis cette intervention ; confirmer leur résultat localement.
+
+
+## 10. Liste des utilisateurs Root — assertions de traduction — 2026-12-09
+
+### Diagnostic depuis la source
+
+Les quatre échecs ne venaient pas d'une omission des données dans le contrôleur Root. La méthode `SuperAdminRoot\\Http\\Controllers\\UserManagementController::index()` applique explicitement une requête sans exclusion de rôle : elle inclut les comptes clients, les comptes Root, les rôles inactifs et les statuts non actifs. La vue `super-admin-root.users.index` affiche les libellés à partir des clés de traduction.
+
+Le fichier `phpunit.xml` force `APP_LOCALE=fr`. Les assertions testaient pourtant des valeurs qui ne correspondent pas à cette locale :
+- `Actions` au lieu de la valeur traduite de `user_management.action` (`Action`) dans l'attribut responsive `data-label` ;
+- `Suspended` au lieu de `identity.statuses.suspended` (`Suspendu`) ;
+- `Super Admin Root` au lieu de `identity.roles.super_admin_root` (`Super administrateur Root`) ;
+- `Activer + valider email` au lieu de `user_management.root_activate_verify` (`Activer + valider l’e-mail`).
+
+### Correction et contrôle des écrans
+
+- Les assertions Root utilisent maintenant les clés de traduction, y compris le rôle Client, afin de rester correctes quelle que soit la langue de test.
+- La vue Root conserve ses libellés localisés pour le tableau et les attributs `data-label`.
+- La vue Backoffice coopérative utilise également les mêmes clés pour les rôles, statuts et intitulés de colonnes ; elle n'a pas besoin d'une modification de contrôleur ou de règle métier.
+- Les droits de gestion des comptes Root restent distincts de leur visibilité dans la liste.
+
+### Fichiers modifiés
+
+- `tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/UserManagementControllerTest.php`
+
+### Vérification locale demandée
+
+```bash
+php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/UserManagementControllerTest.php
+php artisan test tests/Feature/Domains/Identity/UserManagement/Http/Controllers/UserManagementControllerTest.php
+```
+
+Tests non exécutés dans Laragon depuis cette intervention ; confirmer les résultats dans l'environnement local.
