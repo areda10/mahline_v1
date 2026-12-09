@@ -45,8 +45,7 @@ final class CustomerProfileTest extends TestCase
 
     public function test_customer_dashboard_email_label_uses_the_selected_locale(): void
     {
-        $customer = $this->customer();
-        app()->setLocale('en');
+        $customer = $this->customer(locale: 'en');
 
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
@@ -454,13 +453,14 @@ final class CustomerProfileTest extends TestCase
         ]);
     }
 
-    private function customer(string $email = 'client@example.com'): User
+    private function customer(string $email = 'client@example.com', string $locale = 'fr'): User
     {
         $customer = User::factory()->create([
             'first_name' => 'Salma',
             'last_name' => 'Client',
             'display_name' => 'Salma Client',
             'email' => $email,
+            'locale' => $locale,
             'telephone' => '+212 612345678',
             'status' => UserStatus::Active,
             'email_verified_at' => now(),
