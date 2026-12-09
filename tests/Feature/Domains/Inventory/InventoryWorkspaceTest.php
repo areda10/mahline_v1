@@ -52,7 +52,9 @@ final class InventoryWorkspaceTest extends TestCase
             ->assertSee('Coopérative Atlas')
             ->assertSee('Miel Atlas')
             ->assertDontSee('Identifiant ULID de la coopérative')
-            ->assertDontSee('Identifiant ULID du produit ou de la variante');
+            ->assertDontSee('Identifiant ULID du produit ou de la variante')
+            ->assertSee('readInventoryJsonResponse', false)
+            ->assertDontSee('response.json()', false);
     }
 
     public function test_inventory_initialization_options_exclude_products_that_already_have_a_stock_record(): void
