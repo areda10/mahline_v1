@@ -111,6 +111,9 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Coopérative choisie')
             ->assertSee(__('dashboard.active_cooperative_context'))
+            ->assertSee('cooperative-context-id', false)
+            ->assertSee('header-cooperative-context-id', false)
+            ->assertSee(route('backoffice.catalogs.index', ['cooperative' => $assigned->getKey()]))
             ->assertDontSee('Coopérative interdite');
 
         $this->post(route('backoffice.cooperative-context.select'), ['cooperative_id' => $unassigned->getKey()])
