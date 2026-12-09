@@ -14,6 +14,7 @@ use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
 use App\Domains\Products\Models\ProductVariant;
+use App\Domains\Products\Services\ProductVariantService;
 use Database\Seeders\ProductUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -277,6 +278,43 @@ final class ProductControllerTest extends TestCase
             ])
             ->assertRedirect()
             ->assertSessionHasErrors(['variants']);
+    }
+
+    public function test_root_can_edit_variant_parent_when_all_variants_are_soft_deleted(): void
+    {
+        $root = $this->actor(['cooperatives.view', 'products.update', 'products.delete']);
+        $cooperative = Cooperative::factory()->active()->create();
+        $category = Category::factory()->forCooperative($cooperative)->create();
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'product_type' => 'variant',
+            'price' => null,
+            'unit_id' => null,
+            'is_active' => true,
+        ]);
+        $product->categories()->attach($category->getKey());
+
+        $variant = app(ProductVariantService::class)->create($product, [
+            'name' => 'Variante archivée',
+            'price' => '10.00',
+            'unit_id' => (string) ProductUnit::query()->where('code', 'kg')->value('id'),
+            'reference_value' => '1',
+        ]);
+        app(ProductVariantService::class)->delete($variant);
+
+        $this->actingAs($root)
+            ->put(route('root.backoffice.cooperatives.products.update', [
+                'cooperative' => $cooperative->getKey(),
+                'product' => $product->getKey(),
+            ]), [
+                'name' => 'Produit parent Root modifié',
+            ])
+            ->assertRedirect(route('root.backoffice.cooperatives.products.show', [
+                'cooperative' => $cooperative->getKey(),
+                'product' => $product->getKey(),
+            ]));
+
+        $this->assertSame('Produit parent Root modifié', $product->fresh()->name);
+        $this->assertSame('variant', $product->fresh()->product_type);
     }
 
     public function test_root_product_edit_form_renders_the_translated_variant_type_label(): void
