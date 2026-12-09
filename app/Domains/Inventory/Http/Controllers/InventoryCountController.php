@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domains\Inventory\Http\Controllers;
 
 use App\Domains\Inventory\Contracts\InventoryCountManager;
+use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
+use Illuminate\Support\Facades\Log;
 use App\Domains\Inventory\Services\Counts\InventoryCountQueryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,13 +39,26 @@ final class InventoryCountController
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
 
-        $sessionId = $counts->createSession(
-            $cooperativeId,
-            $data['stock_ids'] ?? [],
-            (string) $request->user()->getKey(),
-            trim((string) $request->header('Idempotency-Key', $data['idempotency_key'])),
-            $data['inventory_type'],
-        );
+        try {
+            $sessionId = $counts->createSession(
+                $cooperativeId,
+                $data['stock_ids'] ?? [],
+                (string) $request->user()->getKey(),
+                trim((string) $request->header('Idempotency-Key', $data['idempotency_key'])),
+                $data['inventory_type'],
+            );
+        } catch (InventoryReservationConflict $exception) {
+            Log::notice('Physical inventory session creation blocked by a stock lock.', [
+                'cooperative_id' => $cooperativeId,
+                'actor_id' => (string) $request->user()->getKey(),
+                'inventory_type' => $data['inventory_type'],
+                'exception' => $exception,
+            ]);
+
+            return response()->json([
+                'message' => __('operations.inventory_stock_conflict'),
+            ], 409);
+        }
 
         return response()->json(['session_id' => $sessionId], 201);
     }
