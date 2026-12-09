@@ -416,4 +416,5 @@ return [
     'security_report_attachment' => 'Pièce jointe',
     'js_session_expired' => 'Votre session a expiré. Vous allez être redirigé vers la connexion.',
     'js_invalid_server_response' => 'Le serveur a renvoyé une réponse inattendue. Rechargez la page et réessayez ; si le problème persiste, consultez les journaux Laravel.',
+    'reservation_consume_before_shipment_failed' => "Le stock réservé doit être régularisé avant le passage à « prêt à livrer ». Vérifiez ou terminez l’inventaire physique, puis réessayez.",
 ];
