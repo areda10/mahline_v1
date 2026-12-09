@@ -282,7 +282,7 @@
                 </div>
             </div>
 
-            <p class="customer-register-link" style="text-align:center;margin-top:18px">{{ __("identity.login_customer_prompt") }} <a href="{{ route('customer.register', ['locale' => app()->getLocale()]) }}">{{ __("identity.login_customer_register") }}</a></p>
+            <p class="customer-register-link" style="text-align:center;margin-top:18px"><span data-i18n="customerPrompt">{{ __("identity.login_customer_prompt") }}</span> <a data-i18n="customerRegister" href="{{ route('customer.register', ['locale' => app()->getLocale()]) }}">{{ __("identity.login_customer_register") }}</a></p>
 
                 <footer class="form-footer">
                 <span data-i18n="footerText">
