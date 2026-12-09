@@ -279,3 +279,23 @@ Le test MySQL `InventoryStockConcurrencyTest` supprimait manuellement la coopér
 ### Validation restante
 
 Les commits de correction sont poussés sur `feature/Marketplace`. Les tests locaux ne sont pas exécutés depuis cet environnement ; attendre les workflows GitHub pour certifier le résultat. La recette Delivery complète doit encore couvrir le navigateur, les comptes transporteur, les files de notifications et la reprise COD durable.
+
+## Correction du cycle Inventory → Orders → Delivery — 9 décembre 2026
+
+L'audit du picking a révélé un défaut d'architecture : le stock était réservé à la confirmation coopérative, mais sa consommation physique (`quantity_on_hand` et mouvement SALE) était reportée au clic du transporteur sur « Valider le picking ». Ce clic était donc couplé à Inventory et échouait si une session de comptage avait verrouillé le stock entre-temps.
+
+Correction sur `feature/Marketplace` :
+- la réservation reste créée à la confirmation de la sous-commande ;
+- la réservation est consommée dans la même transaction que le passage `preparing → ready_for_shipment` ; si le stock ou le comptage bloque cette opération, le statut reste `preparing` et une erreur métier localisée est affichée ;
+- la création de mission reste déclenchée après commit du statut prêt à livrer ;
+- le picking transporteur ne modifie plus le ledger Inventory : il enregistre uniquement la récupération physique et le passage commercial à `shipped` ;
+- la confirmation Root directe conserve un appel idempotent de compatibilité : si la réservation a déjà été consommée au passage prêt à livrer, aucune seconde sortie n'est enregistrée ;
+- l'annulation de sécurité distingue maintenant une réservation active (libération) d'une réservation consommée (retour de stock), sans contourner un verrou de comptage.
+
+Les écrans Orders partagés par cooperative_admin, super_admin, super_admin_root et user expliquent désormais que la sortie de stock intervient au passage prêt à livrer. Les écrans de liste et détail Delivery indiquent que le picking ne déduit pas le stock une seconde fois. Les rapports et mouvements Inventory reflètent automatiquement la sortie à la date de préparation terminée.
+
+Tests de régression ajoutés/mis à jour : `CooperativeOrderFulfillmentServiceTest` vérifie la consommation avant le statut prêt à livrer ; `DeliveryCarrierCodEventTest` vérifie que le picking ne rappelle pas la consommation même si un comptage est actif ; `OrderSafetyHoldServiceTest` vérifie le recours à la réconciliation stock dédiée aux annulations de sécurité.
+
+Attention aux anciennes sous-commandes déjà `ready_for_shipment` avant ce correctif : leur réservation peut encore être active. Il faut terminer tout comptage qui verrouille ces stocks, puis faire régulariser ces réservations avant la prise en charge. Le nouveau workflow évite cette situation pour les commandes qui passent désormais par la transition canonique.
+
+Tests Laravel et recette navigateur Laragon non exécutés depuis l'environnement GitHub ; ils restent à lancer localement.
