@@ -257,6 +257,8 @@ final class InventoryCountServiceTest extends TestCase
             ->assertOk()
             ->assertViewIs('backoffice.inventory.count-sessions.show')
             ->assertSee('Enregistrer')
+            ->assertSee('readInventoryCountJsonResponse', false)
+            ->assertDontSee('response.json()', false)
             ->assertDontSee('Théorique');
 
         $this->actingAs($admin);
