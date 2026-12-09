@@ -119,6 +119,7 @@ return [
     'connected' => 'Connected',
     'revoke_session_confirm' => 'Revoke this session?',
     'personal_address' => 'My personal address',
+    'personal_address_section' => 'Personal address',
     'personal_address_intro' => 'Your address is independent of your cooperative\'s address. Country is fixed to Morocco for V1.',
     'check_fields' => 'Please check the information entered.',
     'number' => 'Number',
