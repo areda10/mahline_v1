@@ -465,13 +465,21 @@ final class BackOfficeDashboardControllerTest extends TestCase
 
         $user = User::factory()->create($attributes);
 
-        $role = Role::query()->create([
-            'name' => str($slug)->replace('_', ' ')->title()->toString(),
-            'slug' => $slug,
-            'is_active' => true,
-        ]);
+        // A role is shared by many users. Reuse the canonical role instead
+        // of inserting the same unique slug for every test user.
+        $role = Role::withTrashed()->firstOrCreate(
+            ['slug' => $slug],
+            [
+                'name' => str($slug)->replace('_', ' ')->title()->toString(),
+                'is_active' => true,
+            ],
+        );
 
-        $user->roles()->attach($role->getKey());
+        if ($role->trashed()) {
+            $role->restore();
+        }
+
+        $user->roles()->syncWithoutDetaching([$role->getKey()]);
 
         return $user;
     }
