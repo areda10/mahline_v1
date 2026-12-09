@@ -189,6 +189,7 @@ return [
     'inventory_stock_conflict' => 'تم إيقاف هذه العملية بسبب تعارض في المخزون أو وجود جرد فعلي نشط. أكمل الجرد أو عالج التعارض ثم حاول مرة أخرى.',
     'js_select_count_items' => 'حدد عنصراً واحداً على الأقل للجرد.',
     'js_count_session_failed' => 'تعذر إنشاء الجلسة.',
+    'count_no_stock_to_inventory' => 'لا توجد بنود مخزون لإدراجها في جرد هذه التعاونية.',
 
     'revoke_authorization' => 'إلغاء التفويض',
     'count_session_title' => 'جلسة الجرد',
