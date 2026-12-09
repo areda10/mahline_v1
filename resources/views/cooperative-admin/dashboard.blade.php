@@ -15,7 +15,7 @@
     <section class="coop-stats-section" aria-labelledby="coop-stats-heading">
         <h2 id="coop-stats-heading" class="coop-stats-heading">{{ __('dashboard.scope_indicators') }}</h2>
         <div class="coop-stats" aria-label="{{ __('dashboard.scope_indicators') }}">
-        @if(auth()->user()->cooperative_id)
+        @if(auth()->user()->cooperative_id && auth()->user()->can('view', auth()->user()->cooperative))
             <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.cooperatives.show', auth()->user()->cooperative_id) }}" aria-label="{{ __('dashboard.my_coop') }} — {{ __('dashboard.open_profile') }}">
                 <span class="coop-stat-icon" aria-hidden="true">⌂</span>
                 <span class="coop-stat-label">{{ __('dashboard.my_coop') }}</span>
@@ -23,7 +23,7 @@
                 <small>{{ __('dashboard.my_accessible_coops') }}</small>
                 <span class="coop-stat-action">{{ __('dashboard.open_profile') }} →</span>
             </a>
-        @else
+        @elseif(auth()->user()->can('viewAny', \App\Domains\Cooperatives\Models\Cooperative::class))
             <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.cooperatives.index') }}">
                 <span class="coop-stat-icon" aria-hidden="true">⌂</span>
                 <span class="coop-stat-label">{{ __('dashboard.accessible_coops') }}</span>
@@ -31,6 +31,8 @@
                 <small>{{ __('dashboard.my_accessible_coops') }}</small>
                 <span class="coop-stat-action">{{ __('dashboard.view') }} →</span>
             </a>
+        @else
+            <article class="coop-stat-card coop-stat-card-static"><span class="coop-stat-icon" aria-hidden="true">⌂</span><span class="coop-stat-label">{{ __('dashboard.my_coop') }}</span><strong>{{ $cooperativeTotal }}</strong><small>{{ __('dashboard.my_accessible_coops') }}</small></article>
         @endif
         <article class="coop-stat-card coop-stat-card-static" aria-label="{{ __('dashboard.user_count_card_aria') }}">
             <span class="coop-stat-icon" aria-hidden="true">♙</span>
@@ -39,6 +41,7 @@
             <small>{{ __('dashboard.unverified_emails') }} : {{ $unverifiedUsers }}</small>
             <small>{{ __('dashboard.user_directory_scope_notice') }}</small>
         </article>
+        @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)
         <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.catalogs.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
             <span class="coop-stat-icon" aria-hidden="true">▤</span>
             <span class="coop-stat-label">{{ __('dashboard.catalogues') }}</span>
@@ -46,6 +49,8 @@
             <small>{{ __('dashboard.active') }} : {{ $activeCatalogTotal }}</small>
             <span class="coop-stat-action">{{ __('dashboard.view_catalogues') }} →</span>
         </a>
+        @endcan
+        @can('viewAny', \App\Domains\Products\Models\Product::class)
         <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.products.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
             <span class="coop-stat-icon" aria-hidden="true">◇</span>
             <span class="coop-stat-label">{{ __('dashboard.products') }}</span>
@@ -53,6 +58,8 @@
             <small>{{ __('dashboard.active') }} : {{ $activeProductTotal }}</small>
             <span class="coop-stat-action">{{ __('dashboard.view_products') }} →</span>
         </a>
+        @endcan
+        @can('viewAny', \App\Domains\Categories\Models\Category::class)
         <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.categories.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
             <span class="coop-stat-icon" aria-hidden="true">▦</span>
             <span class="coop-stat-label">{{ __('dashboard.categories_available') }}</span>
@@ -60,6 +67,7 @@
             <small>{{ __('dashboard.active_categories') }} : {{ $activeCategoryTotal }}</small>
             <span class="coop-stat-action">{{ __('dashboard.view_categories') }} →</span>
         </a>
+        @endcan
         </div>
     </section>
 
@@ -71,18 +79,20 @@
             </div>
         </div>
         <div class="coop-shortcuts">
-            @if(auth()->user()->cooperative_id)
+            @if(auth()->user()->cooperative_id && auth()->user()->can('update', auth()->user()->cooperative))
             <a class="coop-shortcut" href="{{ route('backoffice.cooperatives.edit', auth()->user()->cooperative_id) }}">
                 <span class="coop-shortcut-icon" aria-hidden="true">✎</span>
                 <span><strong>{{ __('dashboard.manage_own_storefront') }}</strong><small>{{ __('dashboard.edit_storefront_information') }}</small></span>
                 <span class="coop-arrow" aria-hidden="true">→</span>
             </a>
             @endif
-            <a class="coop-shortcut" href="{{ auth()->user()->cooperative_id ? route('backoffice.cooperatives.show', auth()->user()->cooperative_id) : route('backoffice.cooperatives.index') }}">
+            @if(auth()->user()->cooperative_id && auth()->user()->can('view', auth()->user()->cooperative))
+            <a class="coop-shortcut" href="{{ route('backoffice.cooperatives.show', auth()->user()->cooperative_id) }}">
                 <span class="coop-shortcut-icon" aria-hidden="true">⌂</span>
                 <span><strong>{{ __('dashboard.my_coop') }}</strong><small>{{ __('navigation.cooperative_sheet') }}</small></span>
                 <span class="coop-arrow" aria-hidden="true">→</span>
             </a>
+            @endif
             @can('viewAny', \App\Domains\Identity\Users\Models\User::class)
                 <a class="coop-shortcut" href="{{ route('backoffice.users.index') }}">
                     <span class="coop-shortcut-icon" aria-hidden="true">♙</span>
@@ -90,16 +100,20 @@
                     <span class="coop-arrow" aria-hidden="true">→</span>
                 </a>
             @endcan
+            @can('viewAny', \App\Domains\Products\Models\Product::class)
             <a class="coop-shortcut" href="{{ route('backoffice.products.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
                 <span class="coop-shortcut-icon" aria-hidden="true">◇</span>
                 <span><strong>{{ __('dashboard.products') }}</strong><small>{{ __('navigation.products') }}</small></span>
                 <span class="coop-arrow" aria-hidden="true">→</span>
             </a>
+            @endcan
+            @if(auth()->user()->hasPermission('inventory.stock.view'))
             <a class="coop-shortcut" href="{{ route('backoffice.inventory.index') }}">
                 <span class="coop-shortcut-icon" aria-hidden="true">▤</span>
                 <span><strong>{{ __('dashboard.manage_stock') }}</strong><small>{{ __('navigation.inventory') }}</small></span>
                 <span class="coop-arrow" aria-hidden="true">→</span>
             </a>
+            @endif
             <a class="coop-shortcut" href="{{ route('backoffice.orders.cooperative.index') }}">
                 <span class="coop-shortcut-icon" aria-hidden="true">▣</span>
                 <span><strong>{{ __('dashboard.process_orders') }}</strong><small>{{ __('navigation.all_orders') }}</small></span>
@@ -121,7 +135,9 @@
                 <h2>{{ $cooperativeTotal === 1 ? __('dashboard.my_coop') : __('dashboard.my_accessible_coops') }}</h2>
                 <p>{{ __('dashboard.access_policy_note') }}</p>
             </div>
+            @can('viewAny', \App\Domains\Cooperatives\Models\Cooperative::class)
             <a class="coop-text-link" href="{{ route('backoffice.cooperatives.index') }}">{{ __('dashboard.open_profile') }} →</a>
+            @endcan
         </div>
         @if($cooperatives->isEmpty())
             <div class="coop-empty-state">{{ __('dashboard.no_coops_associated') }}</div>
@@ -134,7 +150,13 @@
                             <tr>
                                 <td><strong>{{ $cooperative->localized_name }}</strong></td>
                                 <td><span class="badge">{{ __('dashboard.status_'.$cooperative->status->value) }}</span></td>
-                                <td><a class="coop-text-link" href="{{ route('backoffice.cooperatives.show', $cooperative) }}">{{ __('dashboard.open_profile') }} →</a></td>
+                                <td>
+                                    @can('view', $cooperative)
+                                        <a class="coop-text-link" href="{{ route('backoffice.cooperatives.show', $cooperative) }}">{{ __('dashboard.open_profile') }} →</a>
+                                    @else
+                                        <span class="muted">—</span>
+                                    @endcan
+                                </td>
                                 <td>
                                     @if($cooperative->status->value === 'active' && $cooperative->marketplace_published_at)
                                         <a class="coop-text-link" href="{{ route('storefront.cooperatives.show', ['locale' => app()->getLocale(), 'cooperative' => $cooperative]) }}">{{ __('storefront.view_cooperative_storefront') }} →</a>
