@@ -180,6 +180,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
     {
         $cooperative = Cooperative::factory()->active()->create();
         $cooperative->forceFill(['translations' => ['en' => ['name' => 'Cooperative English']]])->save();
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
         $admin = $this->userWithRole('cooperative_admin', [
             'cooperative_id' => $cooperative->getKey(),
             'locale' => 'en',
@@ -227,6 +228,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
     public function test_cooperative_admin_dashboard_does_not_link_to_forbidden_user_directory(): void
     {
         $cooperativeAdmin = $this->userWithRole('cooperative_admin');
+        Cooperative::query()->whereKey($cooperativeAdmin->cooperative_id)->update(['marketplace_published_at' => now()]);
 
         $this->actingAs($cooperativeAdmin)
             ->get(route('backoffice.dashboard'))
@@ -246,6 +248,8 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee(route('backoffice.cooperatives.show', $cooperativeAdmin->cooperative_id))
             ->assertSee(route('backoffice.cooperatives.edit', $cooperativeAdmin->cooperative_id))
             ->assertSee('Gérer la vitrine de la coopérative')
+            ->assertSee(route('storefront.cooperatives.show', ['locale' => 'fr', 'cooperative' => $cooperativeAdmin->cooperative_id]))
+            ->assertSee('Voir la vitrine')
             ->assertSee(route('backoffice.catalogs.index', ['cooperative' => $cooperativeAdmin->cooperative_id]))
             ->assertSee(route('backoffice.products.index', ['cooperative' => $cooperativeAdmin->cooperative_id]))
             ->assertSee(route('backoffice.categories.index', ['cooperative' => $cooperativeAdmin->cooperative_id]))
