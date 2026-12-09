@@ -192,7 +192,9 @@ final class CooperativeOrderControllerTest extends TestCase
             ->get(route('root.backoffice.orders.cooperative.show', $rootSuborderA))
             ->assertOk()
             ->assertSee($rootSuborderA->reference)
-            ->assertSee('Articles');
+            ->assertSee('Articles')
+            ->assertSee('data-testid="cooperative-order-visual-progress"', false)
+            ->assertSee(__('customer.statuses.confirmed'));
     }
 
     public function test_root_orders_dashboard_shows_cooperative_delivery_and_requested_item_statistics(): void
