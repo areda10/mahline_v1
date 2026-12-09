@@ -96,6 +96,7 @@ final class CatalogViewsTest extends TestCase
             ->assertSee('Produits associés')
             ->assertSee('product_id');
     }
+
     public function test_catalog_detail_hides_product_links_without_product_view_permission(): void
     {
         $catalog = Catalog::factory()->create([
