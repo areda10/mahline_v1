@@ -119,6 +119,7 @@ return [
     'connected' => 'متصل',
     'revoke_session_confirm' => 'هل تريد إلغاء هذه الجلسة؟',
     'personal_address' => 'عنواني الشخصي',
+    'personal_address_section' => 'العنوان الشخصي',
     'personal_address_intro' => 'عنوانك مستقل عن عنوان تعاونيتك. البلد ثابت على المغرب في الإصدار الأول.',
     'check_fields' => 'يرجى التحقق من المعلومات المدخلة.',
     'number' => 'الرقم',
