@@ -62,6 +62,7 @@ final class InventoryWorkspaceTest extends TestCase
     public function test_cooperative_admin_super_admin_and_root_can_create_full_inventory_within_their_scope(): void
     {
         $this->seed([RoleSeeder::class, PermissionSeeder::class, RolePermissionSeeder::class]);
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
 
         $cooperativeAdminCoop = Cooperative::factory()->active()->create();
         $superAdminCoop = Cooperative::factory()->active()->create();
@@ -126,6 +127,8 @@ final class InventoryWorkspaceTest extends TestCase
 
     public function test_full_inventory_creation_returns_http_409_when_any_stock_is_already_locked(): void
     {
+        $this->seed([RoleSeeder::class, PermissionSeeder::class, RolePermissionSeeder::class]);
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
         $cooperative = Cooperative::factory()->active()->create();
         $admin = $this->createCooperativeAdminFor($cooperative);
         $this->actingAs($admin);
