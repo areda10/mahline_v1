@@ -269,6 +269,10 @@ final class InventoryReservationService extends BaseService implements Inventory
         }, 3);
     }
 
+    /**
+     * Consume the reserved physical quantity when an order becomes ready for shipment.
+     * Carrier pickup must only record the physical handover; it must not post a second sale.
+     */
     public function consumeForSuborder(
         string $cooperativeOrderId,
         string $idempotencyKey,
