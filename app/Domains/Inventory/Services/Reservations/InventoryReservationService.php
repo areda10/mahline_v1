@@ -852,8 +852,9 @@ final class InventoryReservationService extends BaseService implements Inventory
 
     private function authorizeConsumption(ActorContext $actor, string $cooperativeId): void
     {
-        // DeliveryMissionService validates the active global carrier assignment
-        // before invoking this contract. Inventory stays independent from Delivery.
+        // Orders consumes reservations during the canonical ready-for-shipment transition.
+        // Delivery may replay the same operation for legacy missions only after carrier-scope validation.
+        // Inventory remains independent from the Delivery domain.
         if ($actor->hasRole('delivery_carrier')) {
             return;
         }
