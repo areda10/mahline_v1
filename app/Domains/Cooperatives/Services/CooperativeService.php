@@ -100,9 +100,16 @@ final class CooperativeService
 
             $this->authorizer->authorize($actor->id, 'update', $cooperative);
 
-            if ($actor->hasRole('cooperative_admin')
-                && array_diff(array_keys($attributes), self::COOPERATIVE_ADMIN_WRITABLE_FIELDS) !== []) {
-                throw new AuthorizationException('A cooperative_admin may only update phone, email, public introduction and address.');
+            if ($actor->hasRole('cooperative_admin')) {
+                if (array_diff(array_keys($attributes), self::COOPERATIVE_ADMIN_WRITABLE_FIELDS) !== []) {
+                    throw new AuthorizationException('A cooperative_admin may only update phone, email, public introduction and address.');
+                }
+
+                foreach (($attributes['translations'] ?? []) as $translation) {
+                    if (! is_array($translation) || array_diff(array_keys($translation), ['introduction']) !== []) {
+                        throw new AuthorizationException('A cooperative_admin may only update cooperative introduction translations.');
+                    }
+                }
             }
 
             $before = $this->auditSnapshot($cooperative);
