@@ -42,6 +42,23 @@ final class RootCooperativeCategoryControllerTest extends TestCase
             ->assertSee($local->name);
     }
 
+    public function test_root_cooperative_category_form_localizes_parent_category_names(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $parent = Category::factory()->global()->create([
+            'name' => 'Miel globale',
+            'translations' => ['en' => ['name' => 'Global Honey']],
+        ]);
+        $actor = $this->actor('super_admin_root', ['cooperatives.view', 'categories.view', 'categories.create']);
+        $actor->forceFill(['locale' => 'en'])->save();
+
+        $this->actingAs($actor)
+            ->get(route('root.backoffice.cooperatives.categories.create', $cooperative))
+            ->assertOk()
+            ->assertSee('Global Honey')
+            ->assertDontSeeText('Miel globale');
+    }
+
     public function test_root_can_create_local_category_with_global_parent(): void
     {
         $cooperative = Cooperative::factory()->create();
