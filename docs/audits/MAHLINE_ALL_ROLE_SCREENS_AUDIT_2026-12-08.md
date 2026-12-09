@@ -1643,3 +1643,11 @@ php artisan test tests/Feature/Domains/Identity/Customer/CustomerRegistrationTes
 ```
 
 Les contrôles ci-dessus sont des tests à exécuter dans Laragon ; aucun résultat d'exécution n'est revendiqué dans cet audit de sources.
+
+## 27. Logo MAHLINE intégré dans tous les PDF de facture — 9 décembre 2026
+
+- Cause : le modèle de facture transmettait à Dompdf un chemin disque local. La résolution du chemin peut différer selon l'environnement Windows/Laragon et le chroot Dompdf, même avec le chargement distant désactivé.
+- Correction : `InvoicePdfService` lit le JPEG local et l'intègre au HTML comme data URI base64. Aucun chargement réseau n'est activé.
+- Couverture : les téléchargements de factures client/back-office et les pièces PDF jointes aux e-mails utilisent le même service ; la correction s'applique donc à toutes ces factures.
+- Test ajouté : contrôle le logo embarqué dans le HTML et la génération d'un PDF valide.
+- Vérification locale requise : `php artisan test tests/Feature/Domains/Finance/FinanceDocumentAccessTest.php`.
