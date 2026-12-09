@@ -77,6 +77,7 @@
         </td>
         <td data-label="{{ __('operations.root_action') }}">
             @if(in_array($mission->status, ['awaiting_pickup', 'picking'], true))
+                @error('mission')<p class="error" role="alert">{{ $message }}</p>@enderror
                 <form method="POST" action="{{ route('root.backoffice.delivery-missions.delivered', $mission) }}" class="form-grid">
                     @csrf
                     <label>{{ __('operations.cod_collected_mad') }}
