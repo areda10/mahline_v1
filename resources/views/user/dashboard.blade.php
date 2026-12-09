@@ -106,8 +106,14 @@
                 </div>
                 <div class="user-panel-body" style="display:grid;gap:10px">
                     <a href="{{ route('backoffice.orders.cooperative.index') }}">→ {{ __('navigation.preparation_orders') }}</a>
+                    @if($user->cooperative_id && $user->hasPermission('products.view'))
+                        <a href="{{ route('backoffice.products.index', ['cooperative' => $user->cooperative_id]) }}">→ {{ __('navigation.products') }}</a>
+                    @endif
                     @if($user->hasPermission('inventory.stock.view'))
                         <a href="{{ route('backoffice.inventory.index') }}">→ {{ __('navigation.stock') }}</a>
+                    @endif
+                    @if($user->hasPermission('inventory.security_reports.view_own'))
+                        <a href="{{ route('inventory.security-reports.index') }}">→ {{ __('dashboard.stock_security_reports') }}</a>
                     @endif
                     <a href="{{ route('backoffice.profile.edit') }}">→ {{ __('navigation.staff_profile') }}</a>
                     <a href="{{ route('notifications.index') }}">→ {{ __('dashboard.my_notifications') }}</a>
