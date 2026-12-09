@@ -175,14 +175,9 @@ final class ProductVariantService
             );
 
             // L’unité commerciale décrit le contenu d’une pièce.
-            // Le stock de la variante reste compté en pièces : aucune quantité
-            // de stock, réservation ou mouvement n’est converti ici.
-
-            // L’unité commerciale décrit le contenu d’une pièce.
             // Le stock reste un nombre de pièces : changer l’unité ne convertit
             // ni les quantités disponibles, ni les réservations, ni les mouvements.
             // Seule la valeur de référence est verrouillée après initialisation.
-
             $variant->unit_id = $unitId;
 
             if (array_key_exists('reference_value', $attributes)) {
