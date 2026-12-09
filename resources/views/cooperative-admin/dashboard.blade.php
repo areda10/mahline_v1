@@ -128,13 +128,20 @@
         @else
             <div class="coop-table-wrap">
                 <table>
-                    <thead><tr><th>{{ __('dashboard.cooperative') }}</th><th>{{ __('dashboard.status') }}</th><th>{{ __('dashboard.access') }}</th></tr></thead>
+                    <thead><tr><th>{{ __('dashboard.cooperative') }}</th><th>{{ __('dashboard.status') }}</th><th>{{ __('dashboard.access') }}</th><th>{{ __('storefront.view_cooperative_storefront') }}</th></tr></thead>
                     <tbody>
                         @foreach($cooperatives as $cooperative)
                             <tr>
                                 <td><strong>{{ $cooperative->localized_name }}</strong></td>
                                 <td><span class="badge">{{ __('dashboard.status_'.$cooperative->status->value) }}</span></td>
                                 <td><a class="coop-text-link" href="{{ route('backoffice.cooperatives.show', $cooperative) }}">{{ __('dashboard.open_profile') }} →</a></td>
+                                <td>
+                                    @if($cooperative->status->value === 'active' && $cooperative->marketplace_published_at)
+                                        <a class="coop-text-link" href="{{ route('storefront.cooperatives.show', ['locale' => app()->getLocale(), 'cooperative' => $cooperative]) }}">{{ __('storefront.view_cooperative_storefront') }} →</a>
+                                    @else
+                                        <span class="muted">—</span>
+                                    @endif
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>
