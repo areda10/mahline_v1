@@ -1489,3 +1489,58 @@ php artisan test tests/Feature/Domains/Finance
 ```
 
 Les tests et le parcours navigateur n'ont pas été exécutés dans l'environnement Laragon pendant cette intervention. Cet audit est une revue statique des routes, vues, contrôleurs, policies et services disponibles sur la branche ; il ne doit pas être présenté comme une recette fonctionnelle exécutée.
+
+
+## 24. Audit des écrans user, customer et delivery_carrier — 9 décembre 2026
+
+### Périmètre contrôlé
+
+- **user** : tableau de bord, layout/sidebar, raccourcis, profil personnel, sécurité, sessions/appareils, notifications, accès aux commandes de préparation, stock et rapports de sécurité.
+- **customer** : connexion, inscription, vérification e-mail, tableau de bord, historique et détail des commandes, annulation d'une sous-commande, profil, photo privée, adresses, changement d'e-mail, sécurité, factures et reçus.
+- **delivery_carrier** : layout, liste/filtrage des missions, détail, prise en charge, confirmation COD, historique, bon PDF et configuration initiale Root.
+- Contrôles backend associés : routes/middlewares, contrôleurs, FormRequests, services, règles d'appartenance et permissions.
+
+### Corrections effectuées
+
+1. **Espace user — raccourcis non filtrés par permission**
+   - Le tableau de bord et la barre latérale affichaient systématiquement les liens Stock et Rapports de sécurité, même si les permissions correspondantes avaient été retirées.
+   - Les liens Stock sont maintenant conditionnés par `inventory.stock.view`.
+   - Les liens Rapports de sécurité sont maintenant conditionnés par `inventory.security_reports.view_own`.
+   - Le lien Produits de la barre latérale reste conditionné par `products.view`. Les raccourcis Profil, Sécurité et Notifications restent disponibles dans le périmètre du rôle.
+
+2. **Espace delivery_carrier — erreurs de transition invisibles**
+   - Le service de livraison peut renvoyer une erreur de validation sous la clé `mission` lorsqu'une mission a changé d'état entre l'affichage et la soumission.
+   - La vue détail n'affichait pas cette erreur près des formulaires de prise en charge/livraison.
+   - Les erreurs `mission` sont maintenant rendues avec `role="alert"`; l'erreur COD conserve également son affichage accessible.
+
+### Vérifications de sécurité source
+
+- Les routes Customer privées utilisent `auth`, session active, `role:customer` et `EnsureCustomerAccount`. Ce middleware refuse explicitement les comptes combinant customer et un rôle interne.
+- Les adresses client passent par `UserAddressLifecycleManager` avec l'identifiant du client comme propriétaire et acteur ; les opérations sur une adresse étrangère sont rejetées. Le changement d'e-mail utilise un flux dédié et le mot de passe courant.
+- L'historique et le détail des commandes filtrent par `orders.customer_id`. Le détail d'une commande étrangère retourne 404. L'annulation vérifie à nouveau le propriétaire et l'état `awaiting_cooperative` sous verrou transactionnel.
+- Les factures et reçus client sont filtrés par `customer_id`; les PDF de facture utilisent le même périmètre.
+- Le contrôleur Delivery ne charge une mission que si son `carrier_id` appartient au transporteur global actif lié à l'utilisateur connecté. Le service revérifie cette appartenance avant chaque transition ; le COD doit correspondre exactement au montant attendu.
+- La réconciliation des missions évite de réactiver les missions annulées ou déjà passées dans un autre état. Le notifier d'affectation vérifie aussi l'existence d'une notification avant d'en créer une autre.
+- Aucun défaut confirmé d'accès inter-client ou inter-transporteur n'a été identifié dans les chemins source examinés.
+
+### Fichiers modifiés
+
+- `resources/views/user/dashboard.blade.php`
+- `resources/views/layouts/user.blade.php`
+- `resources/views/delivery/missions/show.blade.php`
+- `docs/audits/MAHLINE_ALL_ROLE_SCREENS_AUDIT_2026-12-08.md`
+
+### Limites et recette locale
+
+Cet audit est une revue statique de la branche GitHub. Les tests PHPUnit, le rendu navigateur réel et les parcours multi-comptes n'ont pas été exécutés dans Laragon pendant cette intervention. La correction des liens ne remplace pas les contrôles d'accès des routes et services.
+
+Commandes de recette ciblées :
+
+```bash
+php artisan view:clear
+php artisan test tests/Feature/Domains/Identity/Customer
+php artisan test tests/Feature/Domains/Identity/Users
+php artisan test tests/Feature/Domains/Delivery
+php artisan test tests/Feature/Domains/Orders
+php artisan test tests/Feature/Domains/Finance
+```
