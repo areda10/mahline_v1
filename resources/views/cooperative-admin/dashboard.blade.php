@@ -34,13 +34,24 @@
         @else
             <article class="coop-stat-card coop-stat-card-static"><span class="coop-stat-icon" aria-hidden="true">⌂</span><span class="coop-stat-label">{{ __('dashboard.my_coop') }}</span><strong>{{ $cooperativeTotal }}</strong><small>{{ __('dashboard.my_accessible_coops') }}</small></article>
         @endif
-        <article class="coop-stat-card coop-stat-card-static" aria-label="{{ __('dashboard.user_count_card_aria') }}">
-            <span class="coop-stat-icon" aria-hidden="true">♙</span>
-            <span class="coop-stat-label">{{ __('navigation.users') }}</span>
-            <strong>{{ $userTotal }}</strong>
-            <small>{{ __('dashboard.unverified_emails') }} : {{ $unverifiedUsers }}</small>
-            <small>{{ __('dashboard.user_directory_scope_notice') }}</small>
-        </article>
+        @can('viewAny', \\App\\Domains\\Identity\\Users\\Models\\User::class)
+            <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.users.index') }}" aria-label="{{ __('navigation.users') }} — {{ __('user_management.accessible_users') }}">
+                <span class="coop-stat-icon" aria-hidden="true">♙</span>
+                <span class="coop-stat-label">{{ __('navigation.users') }}</span>
+                <strong>{{ $userTotal }}</strong>
+                <small>{{ __('dashboard.unverified_emails') }} : {{ $unverifiedUsers }}</small>
+                <small>{{ __('dashboard.user_directory_scope_notice') }}</small>
+                <span class="coop-stat-action">{{ __('user_management.accessible_users') }} →</span>
+            </a>
+        @else
+            <article class="coop-stat-card coop-stat-card-static" aria-label="{{ __('dashboard.user_count_card_aria') }}">
+                <span class="coop-stat-icon" aria-hidden="true">♙</span>
+                <span class="coop-stat-label">{{ __('navigation.users') }}</span>
+                <strong>{{ $userTotal }}</strong>
+                <small>{{ __('dashboard.unverified_emails') }} : {{ $unverifiedUsers }}</small>
+                <small>{{ __('dashboard.user_directory_scope_notice') }}</small>
+            </article>
+        @endcan
         @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)
         <a class="coop-stat-card coop-stat-link" href="{{ route('backoffice.catalogs.index', ['cooperative' => auth()->user()->cooperative_id]) }}">
             <span class="coop-stat-icon" aria-hidden="true">▤</span>
