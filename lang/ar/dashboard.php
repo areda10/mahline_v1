@@ -6,6 +6,7 @@ return [
     'assigned_coops_intro' => 'تابع أنشطة التعاونيات المخصصة لك. تظل البيانات المعروضة محصورة في نطاق صلاحياتك.',
     'quick_access' => 'وصول سريع',
     'manage_storefront' => 'إدارة واجهة التعاونية',
+    'manage_own_storefront' => 'إدارة واجهة التعاونية',
     'edit_storefront_information' => 'تعديل المعلومات العامة والتعريف وبيانات الاتصال',
     'choose_cooperative_to_edit_storefront' => 'اختر تعاونية مخصصة لك ثم عدّل واجهتها',
     'supervision_intro' => 'انتقل إلى عمليات الإشراف والمتابعة.',
