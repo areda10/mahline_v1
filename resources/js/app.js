@@ -35,7 +35,9 @@ document.addEventListener("DOMContentLoaded", () => {
             footerText: "Une plateforme dédiée aux coopératives.",
             toggleShow: "Afficher le mot de passe",
             toggleHide: "Masquer le mot de passe",
-            documentTitle: "Connexion — MAHLINE"
+            documentTitle: "Connexion — MAHLINE",
+            customerPrompt: "Vous êtes client ?",
+            customerRegister: "Créer un compte client"
         },
 
         en: {
@@ -59,7 +61,9 @@ document.addEventListener("DOMContentLoaded", () => {
             footerText: "A platform dedicated to cooperatives.",
             toggleShow: "Show password",
             toggleHide: "Hide password",
-            documentTitle: "Sign in — MAHLINE"
+            documentTitle: "Sign in — MAHLINE",
+            customerPrompt: "Are you a customer?",
+            customerRegister: "Create a customer account"
         },
 
         ar: {
@@ -82,7 +86,9 @@ document.addEventListener("DOMContentLoaded", () => {
             footerText: "منصة مخصصة للتعاونيات.",
             toggleShow: "إظهار كلمة المرور",
             toggleHide: "إخفاء كلمة المرور",
-            documentTitle: "تسجيل الدخول — MAHLINE"
+            documentTitle: "تسجيل الدخول — MAHLINE",
+            customerPrompt: "هل أنت زبون؟",
+            customerRegister: "إنشاء حساب زبون"
         }
     };
 
