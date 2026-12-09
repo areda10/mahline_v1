@@ -499,7 +499,7 @@
                                 <td>
                                     <a class="button button-secondary button-small"
                                        href="{{ route('backoffice.inventory.count-sessions.workspace', ['sessionId' => $session['id']]) }}">
-                                        Ouvrir la session
+                                        {{ __('operations.count_open_session') }}
                                     </a>
                                 </td>
                             </tr>
