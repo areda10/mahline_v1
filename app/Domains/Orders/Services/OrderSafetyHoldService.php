@@ -201,7 +201,7 @@ final class OrderSafetyHoldService extends BaseService implements OrderSafetyHol
                     throw new OrderFulfillmentBlocked('Only a confirmed, unshipped suborder can be cancelled for safety.');
                 }
 
-                $this->inventoryReservations->releaseForSuborder(
+                $this->inventoryReservations->cancelForSafety(
                     (string) $cooperativeOrder->getKey(),
                     hash('sha256', $holdId.'|safety-cancel-release|v1'),
                     trim($reason),
