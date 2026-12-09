@@ -26,7 +26,7 @@ final class CooperativeService
     ];
 
     /** @var list<string> */
-    private const COOPERATIVE_ADMIN_WRITABLE_FIELDS = ['phone', 'email'];
+    private const COOPERATIVE_ADMIN_WRITABLE_FIELDS = ['phone', 'email', 'translations'];
 
     /** @var list<string> */
     private const AUDITABLE_FIELDS = [
@@ -102,7 +102,7 @@ final class CooperativeService
 
             if ($actor->hasRole('cooperative_admin')
                 && array_diff(array_keys($attributes), self::COOPERATIVE_ADMIN_WRITABLE_FIELDS) !== []) {
-                throw new AuthorizationException('A cooperative_admin may only update phone, email and address.');
+                throw new AuthorizationException('A cooperative_admin may only update phone, email, public introduction and address.');
             }
 
             $before = $this->auditSnapshot($cooperative);
