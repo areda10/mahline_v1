@@ -1065,3 +1065,34 @@ php artisan test tests/Feature/Domains/Inventory/InventorySecurityReportServiceT
 ```
 
 Tests non exécutés dans Laragon depuis cette intervention. Si le 404 persiste, relever l'URL générée et l'exception Laravel complète : le contrôleur renvoie aussi 404 si la coopérative n'est pas trouvée, ce que seul le test exécuté permettra de départager avec certitude.
+
+
+## 13. Inventory — libellés de l'espace de stock — 2026-12-09
+
+### Diagnostic depuis la source
+
+Le template `resources/views/backoffice/inventory/index.blade.php` appelle `operations.initialize_stock` pour le raccourci, le titre du formulaire et son bouton, mais cette clé était absente des trois fichiers de langue. Laravel affichait donc la clé brute au lieu de « Initialiser un stock », ce qui rendait l'action illisible et faisait échouer l'assertion Feature Root.
+
+Le libellé partagé `operations.product_variant` était défini en français comme « Produit / variante », alors que le tableau et les formulaires doivent présenter explicitement les deux types de stockables sous le libellé attendu « Produit ou variante ».
+
+### Correction
+
+- Ajout de `operations.initialize_stock` en français, anglais et arabe.
+- Harmonisation de `operations.product_variant` en français (« Produit ou variante »), anglais (« Product or variant ») et arabe (« المنتج أو المتغير »).
+- Conservation du contrôle `canInitializeStock`, des permissions `inventory.stock.initialize`, des scopes Root/Super Admin/coopérative et des règles métier de sélection.
+- Les assertions existantes de `InventoryWorkspaceTest` couvrent les deux libellés corrigés ; aucun affaiblissement des tests ni de l'autorisation n'est requis.
+
+### Fichiers modifiés
+
+- `lang/fr/operations.php`
+- `lang/en/operations.php`
+- `lang/ar/operations.php`
+
+### Vérification locale demandée
+
+```bash
+php artisan test tests/Feature/Domains/Inventory/InventoryWorkspaceTest.php
+php artisan test tests/Feature/Domains/Inventory
+```
+
+Tests non exécutés dans Laragon depuis cette intervention ; confirmer les résultats dans l'environnement local.
