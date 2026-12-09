@@ -3,13 +3,13 @@
 @section('content')
 <div class="page-header"><div><h1>{{ $cooperative->localized_name }}</h1><p class="muted">{{ __('catalogue.coop_status') }} : {{ match($cooperative->status->value) {'pending' => __('catalogue.coop_pending'), 'active' => __('catalogue.coop_active'), 'inactive' => __('catalogue.coop_inactive'), 'suspended' => __('catalogue.coop_suspended'), 'archived' => __('catalogue.coop_archived'), default => $cooperative->status->value} }}</p></div>
 @can('update', $cooperative)<a class="button" href="{{ route('root.backoffice.cooperatives.edit', $cooperative) }}">{{ __('catalogue.coop_edit') }}</a>@endcan
-@can('viewAny', \App\\Domains\\Categories\\Models\\Category::class)
+@can('viewAny', \App\Domains\Categories\Models\Category::class)
 <a class="button button-secondary" href="{{ route('root.backoffice.cooperatives.categories.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.coop_categories') }}</a>
 @endcan
-@can('viewAny', \App\\Domains\\Catalog\\Models\\Catalog::class)
+@can('viewAny', \App\Domains\Catalog\Models\Catalog::class)
 <a class="button button-secondary" href="{{ route('root.backoffice.cooperatives.catalogs.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.coop_catalogs') }}</a>
 @endcan
-@can('viewAny', \App\\Domains\\Products\\Models\\Product::class)
+@can('viewAny', \App\Domains\Products\Models\Product::class)
 <a class="button button-secondary" href="{{ route('root.backoffice.cooperatives.products.index', ['cooperative' => $cooperative->getKey()]) }}">{{ __('catalogue.coop_products') }}</a>
 @endcan
 <a class="button button-secondary" href="{{ route('root.backoffice.dashboard') }}">{{ __('catalogue.coop_back_dashboard') }}</a></div>
