@@ -14,6 +14,7 @@ use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryReservationManager;
+use App\Domains\Inventory\DTOs\InventoryReservationResult;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
 use App\Domains\Orders\DTOs\DeliveryOrderDetails;
@@ -134,7 +135,7 @@ final class DeliveryCarrierCodEventTest extends TestCase
         );
     }
 
-    public function test_carrier_pickup_does_not_consume_stock_a_second_time_even_during_a_physical_count(): void
+    public function test_carrier_pickup_replays_an_already_consumed_reservation_without_a_second_stock_movement(): void
     {
         $role = Role::query()->where('slug', 'delivery_carrier')->firstOrFail();
         $carrierUser = User::factory()->create([
@@ -180,7 +181,14 @@ final class DeliveryCarrierCodEventTest extends TestCase
         ]);
 
         $inventory = \\Mockery::mock(InventoryReservationManager::class);
-        $inventory->shouldNotReceive('consumeForSuborder');
+        $inventory->shouldReceive('consumeForSuborder')
+            ->once()
+            ->with(
+                (string) $suborder->getKey(),
+                hash('sha256', (string) $suborder->getKey().'|delivery-pickup-consume|v1'),
+                (string) $carrierUser->getKey(),
+            )
+            ->andReturn(new InventoryReservationResult('reservation-legacy', (string) $suborder->getKey(), 'consumed', null));
 
         $statusUpdater = \\Mockery::mock(OrderDeliveryStatusUpdater::class);
         $statusUpdater->shouldReceive('markShipped')
