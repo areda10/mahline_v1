@@ -10,7 +10,6 @@ use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderStatusHistory;
-use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use App\Shared\Contracts\OrderSafetyHoldManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -65,15 +64,12 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
             $this->aggregation->refresh($order, $root, 'Livraison confirmée par Root après confirmation du transporteur.');
             if ($order->customer !== null) {
                 $customer = $order->customer;
-                DB::afterCommit(static function () use ($customer, $order, $locked): void {
-                    $customer->notify(new CustomerOrderLifecycleNotification(
-                        $order,
-                        'order.delivered',
-                        'Votre sous-commande a été livrée',
-                        'La livraison de votre sous-commande a été confirmée.',
-                        $locked,
-                    ));
-                });
+                app(CustomerOrderNotificationOutbox::class)->record(
+                    $customer,
+                    $order,
+                    'order.delivered',
+                    $locked,
+                );
             }
         }, 3);
     }
@@ -119,9 +115,12 @@ final class OrderDeliveryStatusUpdateService implements OrderDeliveryStatusUpdat
                 $message = $to === CooperativeOrderStatus::SHIPPED
                     ? 'Le transporteur a récupéré votre sous-commande.'
                     : 'Le transporteur a confirmé la remise de votre sous-commande.';
-                DB::afterCommit(static function () use ($customer, $order, $event, $title, $message, $locked): void {
-                    $customer->notify(new CustomerOrderLifecycleNotification($order, $event, $title, $message, $locked));
-                });
+                app(CustomerOrderNotificationOutbox::class)->record(
+                    $customer,
+                    $order,
+                    $event,
+                    $locked,
+                );
             }
         }, 3);
     }
