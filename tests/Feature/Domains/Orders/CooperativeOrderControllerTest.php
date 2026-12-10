@@ -456,7 +456,13 @@ final class CooperativeOrderControllerTest extends TestCase
 
         $orderB = $this->makeOrder($customer, $cooperativeB, 'INBOX-SUPER-FULFILL-001');
         $suborderB = $orderB->cooperativeOrders->firstOrFail();
-        app(CooperativeOrderResponseService::class)->confirmByCooperative($suborderB, $superAdmin);
+        $suborderB->forceFill(['response_deadline_at' => now()->subMinute()])->save();
+        app(CooperativeOrderResponseService::class)->decideOnBehalf(
+            $suborderB,
+            $superAdmin,
+            true,
+            'Décision du super administrateur affecté après H+12.',
+        );
 
         foreach ([[$cooperativeAdmin, $suborderA], [$superAdmin, $suborderB]] as [$actor, $suborder]) {
             $this->actingAs($actor)
