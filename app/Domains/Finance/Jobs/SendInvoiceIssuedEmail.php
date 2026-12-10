@@ -102,13 +102,23 @@ final class SendInvoiceIssuedEmail implements ShouldBeUnique, ShouldQueue
                 throw new \RuntimeException('Adresse e-mail destinataire absente pour cette facture.');
             }
 
+            // Do not use the affected-row count to prove lease ownership:
+            // MySQL may report 0 when recipient_email and updated_at are unchanged
+            // at the database column's second-level precision.
+            DB::table('finance_invoice_email_dispatches')
+                ->where('id', $this->dispatchId)
+                ->where('status', 'sending')
+                ->where('lease_token', $this->leaseToken)
+                ->update(['recipient_email' => $recipient]);
+
             $ownsLease = DB::table('finance_invoice_email_dispatches')
                 ->where('id', $this->dispatchId)
                 ->where('status', 'sending')
                 ->where('lease_token', $this->leaseToken)
-                ->update(['recipient_email' => $recipient, 'updated_at' => now()]);
+                ->where('lease_expires_at', '>', now())
+                ->exists();
 
-            if ($ownsLease !== 1) {
+            if (! $ownsLease) {
                 return;
             }
 
@@ -118,6 +128,7 @@ final class SendInvoiceIssuedEmail implements ShouldBeUnique, ShouldQueue
                 ->where('id', $this->dispatchId)
                 ->where('status', 'sending')
                 ->where('lease_token', $this->leaseToken)
+                ->where('lease_expires_at', '>', now())
                 ->update([
                     'status' => 'sent',
                     'sent_at' => now(),
