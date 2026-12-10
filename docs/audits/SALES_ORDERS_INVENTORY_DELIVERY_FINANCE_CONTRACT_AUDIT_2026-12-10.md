@@ -55,3 +55,10 @@ La migration Inventory initiale rendait `expires_at` non nullable ; la migration
 - Valider les migrations vierges/rollback et une recette FR/AR/EN, RTL, mobile et desktop.
 
 Aucun statut vert ni aptitude production n'est déclaré par ce rapport. Aucune fusion vers `main` n'est effectuée.
+
+
+## 6. Correction supplémentaire — lecture Finance sans effet de bord
+
+Le contrôleur `FinanceDocumentController::invoices()` appelait auparavant `InvoiceReconciliationService::reconcileCustomer()` pendant une requête GET client. Cette méthode peut créer des factures manquantes ; une simple consultation de la liste déclenchait donc une écriture métier. L'appel de réconciliation a été retiré du contrôleur afin que la consultation soit strictement en lecture seule. Un test Feature vérifie que l'index client répond sans créer de facture. Le service de réconciliation reste disponible pour être déplacé vers une commande/job supervisé, qui devra être idempotent et traçable.
+
+La reprise des e-mails facture et l'outbox COD restent des points ouverts ; cette correction ne les résout pas.
