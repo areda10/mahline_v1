@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'home' => 'Home',
+    'breadcrumb' => 'Breadcrumb',
     'logout' => 'Log out',
     'dashboard' => 'Dashboard',
     'management' => 'Management',
