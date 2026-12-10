@@ -17,6 +17,7 @@ use App\Domains\Identity\UserManagement\Models\UserInvitation;
 use App\Domains\Identity\UserManagement\Notifications\UserInvitationNotification;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
@@ -1017,6 +1018,64 @@ final class UserManagementControllerTest extends TestCase
             'actor_id' => $root->getKey(),
             'subject_id' => $target->getKey(),
         ]);
+    }
+
+    public function test_genpass_activation_rejects_a_secret_that_does_not_meet_password_policy(): void
+    {
+        config(['identity.generic_first_login_password' => 'weak-password']);
+
+        $root = $this->actor('super_admin_root', ['users.view', 'users.activate']);
+        $target = User::factory()->create([
+            'status' => UserStatus::Pending,
+            'email_verified_at' => null,
+            'must_change_password' => false,
+        ]);
+        $target->roles()->attach($this->ensureRole('user')->getKey());
+        $originalPassword = $target->password;
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.users.activate-and-verify-genpass', $target))
+            ->assertRedirect(route('root.backoffice.users.index'))
+            ->assertSessionHas('error', 'The configured generic first-login password is invalid or was previously used by this account.');
+
+        $this->assertSame(UserStatus::Pending, $target->fresh()->status);
+        $this->assertNull($target->fresh()->email_verified_at);
+        $this->assertFalse($target->fresh()->must_change_password);
+        $this->assertSame($originalPassword, $target->fresh()->password);
+        $this->assertDatabaseMissing('user_password_histories', ['user_id' => $target->getKey()]);
+    }
+
+    public function test_genpass_activation_rejects_a_password_from_the_users_recent_password_history(): void
+    {
+        $genericPassword = 'TestOnlyGenericPassword@1234';
+        config(['identity.generic_first_login_password' => $genericPassword]);
+
+        $root = $this->actor('super_admin_root', ['users.view', 'users.activate']);
+        $target = User::factory()->create([
+            'status' => UserStatus::Pending,
+            'email_verified_at' => null,
+            'must_change_password' => false,
+        ]);
+        $target->roles()->attach($this->ensureRole('user')->getKey());
+
+        DB::table('user_password_histories')->insert([
+            'id' => (string) Str::ulid(),
+            'user_id' => $target->getKey(),
+            'password_hash' => Hash::make($genericPassword),
+            'created_at' => now()->subDay(),
+        ]);
+        $originalPassword = $target->password;
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.users.activate-and-verify-genpass', $target))
+            ->assertRedirect(route('root.backoffice.users.index'))
+            ->assertSessionHas('error', 'The configured generic first-login password is invalid or was previously used by this account.');
+
+        $this->assertSame(UserStatus::Pending, $target->fresh()->status);
+        $this->assertNull($target->fresh()->email_verified_at);
+        $this->assertFalse($target->fresh()->must_change_password);
+        $this->assertSame($originalPassword, $target->fresh()->password);
+        $this->assertDatabaseCount('user_password_histories', 1);
     }
 
     public function test_genpass_activation_is_blocked_when_the_environment_secret_is_missing(): void
