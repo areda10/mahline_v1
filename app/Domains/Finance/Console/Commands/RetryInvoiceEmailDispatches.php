@@ -53,6 +53,7 @@ final class RetryInvoiceEmailDispatches extends Command
                     'status' => 'failed',
                     'lease_token' => null,
                     'lease_expires_at' => null,
+                    'available_at' => $now,
                     'last_enqueued_at' => $now,
                     'updated_at' => $now,
                 ]);
