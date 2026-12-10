@@ -30,7 +30,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="pdf-brand"><img class="mahline-pdf-logo" src="{{ public_path('images/branding/mahline-logo.jpg') }}" alt="MAHLINE"><span class="muted">{{ __('delivery.pdf_logistics') }}</span></div>
+        <div class="pdf-brand">@if($logoDataUri ?? false)<img class="mahline-pdf-logo" src="{{ $logoDataUri }}" alt="MAHLINE">@else<span>MAHLINE</span>@endif<span class="muted">{{ __('delivery.pdf_logistics') }}</span></div>
         <h1>{{ __('delivery.pdf_delivery_note') }}</h1>
         <div>{{ __('delivery.pdf_mission') }} {{ $mission->getKey() }} — {{ __('delivery.pdf_generated') }} {{ now()->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</div>
         <div class="muted">{{ __('delivery.pdf_delivered_on') }} {{ $mission->delivered_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</div>
