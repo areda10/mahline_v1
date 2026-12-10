@@ -644,5 +644,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 @endif
+@include('identity.partials.password-enhancements')
 </body>
 </html>
