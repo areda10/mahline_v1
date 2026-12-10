@@ -44,7 +44,7 @@ final class InventoryQuarantineController
             $data['source_id'],
             $data['reason'],
             (string) $request->user()->getKey(),
-            trim((string) $request->header('Idempotency-Key', $data['idempotency_key'])),
+            $this->idempotencyKey($request, $data['idempotency_key']),
         );
 
         return response()->json(['quarantine_id' => $quarantineId], 201);
@@ -63,7 +63,7 @@ final class InventoryQuarantineController
             InventoryInspectionResult::from($data['result']),
             $data['reason'],
             (string) $request->user()->getKey(),
-            trim((string) $request->header('Idempotency-Key', $data['idempotency_key'])),
+            $this->idempotencyKey($request, $data['idempotency_key']),
         );
 
         return response()->json(['status' => 'inspected']);
@@ -82,7 +82,7 @@ final class InventoryQuarantineController
             $data['quantity'],
             $data['reason'],
             (string) $request->user()->getKey(),
-            trim((string) $request->header('Idempotency-Key', $data['idempotency_key'])),
+            $this->idempotencyKey($request, $data['idempotency_key']),
         );
 
         return response()->json(['authorization_id' => $authorizationId], 201);
@@ -99,9 +99,16 @@ final class InventoryQuarantineController
             $authorizationId,
             $data['reason'],
             (string) $request->user()->getKey(),
-            trim((string) $request->header('Idempotency-Key', $data['idempotency_key'])),
+            $this->idempotencyKey($request, $data['idempotency_key']),
         );
 
         return response()->json(['status' => 'revoked']);
+    }
+
+    private function idempotencyKey(Request $request, string $validatedKey): string
+    {
+        $header = trim((string) $request->header('Idempotency-Key'));
+
+        return $header !== '' ? $header : $validatedKey;
     }
 }
