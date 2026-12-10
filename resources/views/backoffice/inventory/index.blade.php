@@ -76,7 +76,7 @@
                                 <td><strong>{{ $stock['stockable_name'] }}</strong></td>
                                 <td>{{ $stock['unit_code'] }}</td>
                                 <td>
-                                    <span class="badge {{ $stock['status'] === 'En stock' ? '' : 'badge-inactive' }}">
+                                    <span class="badge {{ $stock['status_key'] === 'in_stock' ? '' : 'badge-inactive' }}">
                                         {{ $stock['status'] }}
                                     </span>
                                 </td>
