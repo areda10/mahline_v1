@@ -435,8 +435,20 @@ final class CooperativeOrderControllerTest extends TestCase
             'actor_id' => $employee->getKey(),
         ]);
 
-        Notification::assertSentTo($customer, OrderPreparationStartedNotification::class);
-        Notification::assertSentTo($customer, OrderReadyForShipmentNotification::class);
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'recipient_id' => (string) $customer->getKey(),
+            'cooperative_order_id' => (string) $suborder->getKey(),
+            'event' => 'order.preparation_started',
+            'channel' => 'database',
+            'status' => 'pending',
+        ]);
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'recipient_id' => (string) $customer->getKey(),
+            'cooperative_order_id' => (string) $suborder->getKey(),
+            'event' => 'order.ready_for_shipment',
+            'channel' => 'database',
+            'status' => 'pending',
+        ]);
     }
 
     public function test_cooperative_admin_and_assigned_super_admin_can_fulfill_orders_and_customer_tracks_each_step(): void
@@ -494,8 +506,18 @@ final class CooperativeOrderControllerTest extends TestCase
             $this->assertSame(CooperativeOrderStatus::READY_FOR_SHIPMENT, $suborder->fresh()->status);
         }
 
-        $this->assertSame(2, Notification::sent($customer, OrderPreparationStartedNotification::class)->count());
-        $this->assertSame(2, Notification::sent($customer, OrderReadyForShipmentNotification::class)->count());
+        $this->assertSame(2, DB::table('customer_order_notification_outbox')
+            ->where('recipient_id', (string) $customer->getKey())
+            ->where('event', 'order.preparation_started')
+            ->where('channel', 'database')
+            ->where('status', 'pending')
+            ->count());
+        $this->assertSame(2, DB::table('customer_order_notification_outbox')
+            ->where('recipient_id', (string) $customer->getKey())
+            ->where('event', 'order.ready_for_shipment')
+            ->where('channel', 'database')
+            ->where('status', 'pending')
+            ->count());
 
         $this->actingAs($customer)
             ->get(route('customer.orders.show', $orderA))
@@ -661,7 +683,13 @@ final class CooperativeOrderControllerTest extends TestCase
             'actor_role' => 'super_admin_root',
             'reason' => 'Root supervise la préparation.',
         ]);
-        Notification::assertSentTo($customer, OrderPreparationStartedNotification::class);
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'recipient_id' => (string) $customer->getKey(),
+            'cooperative_order_id' => (string) $suborder->getKey(),
+            'event' => 'order.preparation_started',
+            'channel' => 'database',
+            'status' => 'pending',
+        ]);
 
         $this->actingAs($root)
             ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), [
@@ -676,7 +704,13 @@ final class CooperativeOrderControllerTest extends TestCase
             'status' => 'awaiting_pickup',
             'cod_expected_amount' => $suborder->grand_total,
         ]);
-        Notification::assertSentTo($customer, OrderReadyForShipmentNotification::class);
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'recipient_id' => (string) $customer->getKey(),
+            'cooperative_order_id' => (string) $suborder->getKey(),
+            'event' => 'order.ready_for_shipment',
+            'channel' => 'database',
+            'status' => 'pending',
+        ]);
 
         foreach ([
             CooperativeOrderStatus::SHIPPED,
