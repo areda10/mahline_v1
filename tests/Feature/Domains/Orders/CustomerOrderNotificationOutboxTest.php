@@ -256,6 +256,35 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
         );
     }
 
+    public function test_legacy_serialized_lifecycle_notification_without_suborder_property_is_safe(): void
+    {
+        $customer = User::factory()->create();
+        $order = $this->createOrder($customer);
+
+        // Simulate a queued notification serialized before the optional
+        // cooperativeOrder property existed in its current form.
+        $reflection = new \\ReflectionClass(CustomerOrderLifecycleNotification::class);
+        /** @var CustomerOrderLifecycleNotification $notification */
+        $notification = $reflection->newInstanceWithoutConstructor();
+
+        foreach ([
+            'order' => $order,
+            'event' => 'order.created',
+            'title' => 'notifications.order_created_title',
+            'message' => 'notifications.order_created_message',
+        ] as $property => $value) {
+            $reflection->getProperty($property)->setValue($notification, $value);
+        }
+
+        $databasePayload = $notification->toDatabase($customer);
+        $mailMessage = $notification->toMail($customer);
+
+        $this->assertNull($databasePayload['cooperative_order_id']);
+        $this->assertNull($databasePayload['cooperative_order_reference']);
+        $this->assertStringContainsString((string) $order->reference, $databasePayload['order_reference']);
+        $this->assertNotEmpty($mailMessage->toArray()['subject'] ?? null);
+    }
+
     private function createOrder(User $customer): Order
     {
         return Order::query()->create([
