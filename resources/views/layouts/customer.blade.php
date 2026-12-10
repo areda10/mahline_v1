@@ -279,5 +279,6 @@
     @yield('content')
 </main>
 @include('identity.security.session-warning')
+@include('identity.partials.password-enhancements')
 </body>
 </html>
