@@ -12,8 +12,6 @@ use App\Domains\Orders\Events\CooperativeOrderReadyForShipment;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderStatusHistory;
-use App\Domains\Orders\Notifications\OrderPreparationStartedNotification;
-use App\Domains\Orders\Notifications\OrderReadyForShipmentNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
