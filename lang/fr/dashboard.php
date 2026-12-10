@@ -59,6 +59,7 @@ return [
     'work_intro' => 'Consultez les commandes confirmées, démarrez leur préparation puis signalez-les prêtes à être remises au transporteur.',
     'prepare_orders' => 'Ouvrir les commandes à préparer',
     'view_stock' => 'Consulter le stock',
+    'manage_products' => 'Consulter les produits autorisés de votre coopérative',
     'stock_security_reports' => 'Rapports de sécurité du stock',
     'account_security' => 'Mon compte et ma sécurité',
     'keep_updated' => 'Gardez vos informations personnelles et vos moyens d’accès à jour.',
