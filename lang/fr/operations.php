@@ -307,7 +307,7 @@ return [
     'order_preparation' => 'Préparation de la commande',
     'order_confirmed_note' => 'La commande a été confirmée par le responsable de la coopérative. Vous pouvez commencer sa préparation.',
     'order_preparing' => 'Préparation en cours',
-    'order_ready_note' => "Quand tous les articles sont préparés, marquez la commande comme prête à être envoyée. À cette étape, la réservation est consommée et le stock physique est déduit ; la prise en charge du transporteur ne le déduira pas une seconde fois. Si un inventaire physique est en cours, terminez-le d’abord.",
+    'order_ready_note' => 'Quand tous les articles sont préparés, marquez la commande comme prête à être envoyée. À cette étape, la réservation est consommée et le stock physique est déduit ; la prise en charge du transporteur ne le déduira pas une seconde fois. Si un inventaire physique est en cours, terminez-le d’abord.',
     'order_no_history' => 'Aucun événement historisé.',
     'order_client' => 'Client',
     'order_waiting' => 'En attente',
@@ -416,5 +416,5 @@ return [
     'security_report_attachment' => 'Pièce jointe',
     'js_session_expired' => 'Votre session a expiré. Vous allez être redirigé vers la connexion.',
     'js_invalid_server_response' => 'Le serveur a renvoyé une réponse inattendue. Rechargez la page et réessayez ; si le problème persiste, consultez les journaux Laravel.',
-    'reservation_consume_before_shipment_failed' => "Le stock réservé doit être régularisé avant le passage à « prêt à livrer ». Vérifiez ou terminez l’inventaire physique, puis réessayez.",
+    'reservation_consume_before_shipment_failed' => 'Le stock réservé doit être régularisé avant le passage à « prêt à livrer ». Vérifiez ou terminez l’inventaire physique, puis réessayez.',
 ];

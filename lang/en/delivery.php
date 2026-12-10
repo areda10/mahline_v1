@@ -14,7 +14,7 @@ return [
     'awaiting_pickup_desc' => 'To be collected from cooperatives',
     'picking_desc' => 'Collected by the carrier',
     'delivered_desc' => 'Completed deliveries',
-    'awaiting_pickup_help' => "Items are already deducted from stock when the cooperative marks the order ready for shipment. Confirm only their physical collection here.",
+    'awaiting_pickup_help' => 'Items are already deducted from stock when the cooperative marks the order ready for shipment. Confirm only their physical collection here.',
     'picking_help' => 'Find collected orders that must be handed to customers.',
     'delivered_help' => 'Review delivery history and COD amounts collected.',
     'categories' => 'Order categories',
@@ -117,6 +117,6 @@ return [
     'pdf_customer' => 'Customer',
     'carrier_created' => 'The delivery company and its login account have been created. The carrier must change the password at first sign-in.',
     'pickup_inventory_conflict' => 'Pickup is blocked because an inventory count is active or the stock reservation is unavailable. Complete the physical count or resolve the reservation before trying again.',
-    'stock_already_deducted_note' => "The order stock was already deducted when it became ready for shipment. This step only confirms that the items were physically collected.",
-    'root_delivery_inventory_conflict' => "Root delivery confirmation is blocked because a legacy reservation has not been consumed or a physical inventory count locks the stock. Complete the count or reconcile the reservation before retrying.",
+    'stock_already_deducted_note' => 'The order stock was already deducted when it became ready for shipment. This step only confirms that the items were physically collected.',
+    'root_delivery_inventory_conflict' => 'Root delivery confirmation is blocked because a legacy reservation has not been consumed or a physical inventory count locks the stock. Complete the count or reconcile the reservation before retrying.',
 ];

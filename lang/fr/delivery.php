@@ -14,7 +14,7 @@ return [
     'awaiting_pickup_desc' => 'À récupérer auprès des coopératives',
     'picking_desc' => 'Prises en charge par le transporteur',
     'delivered_desc' => 'Livraisons finalisées',
-    'awaiting_pickup_help' => "Les articles sont déjà déduits du stock lorsque la coopérative marque la commande prête à livrer. Confirmez ici uniquement leur récupération physique.",
+    'awaiting_pickup_help' => 'Les articles sont déjà déduits du stock lorsque la coopérative marque la commande prête à livrer. Confirmez ici uniquement leur récupération physique.',
     'picking_help' => 'Retrouvez les commandes récupérées et à remettre aux clients.',
     'delivered_help' => 'Consultez l’historique des livraisons et des montants COD encaissés.',
     'categories' => 'Catégories de commandes',
@@ -117,6 +117,6 @@ return [
     'pdf_customer' => 'Client',
     'carrier_created' => 'La société de livraison et son compte de connexion ont été créés. Le transporteur devra changer son mot de passe à la première connexion.',
     'pickup_inventory_conflict' => 'La prise en charge est bloquée par une opération d’inventaire ou une réservation de stock non disponible. Terminez l’inventaire physique ou régularisez la réservation avant de réessayer.',
-    'stock_already_deducted_note' => "Le stock de la commande a déjà été déduit lors de son passage à « prête à livrer ». Cette étape confirme uniquement la récupération physique des articles.",
-    'root_delivery_inventory_conflict' => "La confirmation de livraison Root est bloquée : une réservation historique n’a pas encore été consommée ou un inventaire physique verrouille le stock. Terminez l’inventaire ou régularisez la réservation avant de réessayer.",
+    'stock_already_deducted_note' => 'Le stock de la commande a déjà été déduit lors de son passage à « prête à livrer ». Cette étape confirme uniquement la récupération physique des articles.',
+    'root_delivery_inventory_conflict' => 'La confirmation de livraison Root est bloquée : une réservation historique n’a pas encore été consommée ou un inventaire physique verrouille le stock. Terminez l’inventaire ou régularisez la réservation avant de réessayer.',
 ];

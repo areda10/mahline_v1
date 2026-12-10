@@ -17,6 +17,7 @@ use App\Domains\Identity\UserManagement\Models\UserInvitation;
 use App\Domains\Identity\UserManagement\Notifications\UserInvitationNotification;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -1005,7 +1006,7 @@ final class UserManagementControllerTest extends TestCase
         $this->assertSame(UserStatus::Active, $activated->status);
         $this->assertNotNull($activated->email_verified_at);
         $this->assertTrue($activated->must_change_password);
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('MahelineMaheline@1234', $activated->password));
+        $this->assertTrue(Hash::check('MahelineMaheline@1234', $activated->password));
         $this->assertDatabaseHas('user_password_histories', ['user_id' => $target->getKey()]);
         $this->assertDatabaseMissing('password_reset_tokens', ['user_id' => $target->getKey()]);
         Notification::assertNothingSent();

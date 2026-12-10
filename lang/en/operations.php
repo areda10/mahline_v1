@@ -307,7 +307,7 @@ return [
     'order_preparation' => 'Order preparation',
     'order_confirmed_note' => 'The order was confirmed by the cooperative manager. You can begin preparing it.',
     'order_preparing' => 'Preparation in progress',
-    'order_ready_note' => "When all items are prepared, mark the order as ready for shipment. At this stage the reservation is consumed and physical stock is deducted; carrier pickup will not deduct it a second time. If a physical count is active, complete it first.",
+    'order_ready_note' => 'When all items are prepared, mark the order as ready for shipment. At this stage the reservation is consumed and physical stock is deducted; carrier pickup will not deduct it a second time. If a physical count is active, complete it first.',
     'order_no_history' => 'No events have been recorded.',
     'order_client' => 'Customer',
     'order_waiting' => 'Pending',
@@ -416,5 +416,5 @@ return [
     'security_report_attachment' => 'Attachment',
     'js_session_expired' => 'Your session has expired. You will be redirected to sign in.',
     'js_invalid_server_response' => 'The server returned an unexpected response. Reload the page and try again; if the problem persists, check the Laravel logs.',
-    'reservation_consume_before_shipment_failed' => "The reserved stock must be reconciled before the order can become ready for shipment. Review or complete the physical inventory, then try again.",
+    'reservation_consume_before_shipment_failed' => 'The reserved stock must be reconciled before the order can become ready for shipment. Review or complete the physical inventory, then try again.',
 ];

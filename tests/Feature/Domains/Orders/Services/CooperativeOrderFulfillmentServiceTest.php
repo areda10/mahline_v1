@@ -130,5 +130,4 @@ final class CooperativeOrderFulfillmentServiceTest extends TestCase
         $this->assertSame(CooperativeOrderStatus::PREPARING, $suborder->fresh()->status);
         Event::assertNotDispatched(CooperativeOrderReadyForShipment::class);
     }
-
 }
