@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded',function(){
    control=document.createElement('div');control.className='mahline-password-control';
    input.parentNode.insertBefore(control,input);control.appendChild(input);
   }
-  let toggle=control.querySelector('[data-password-toggle],.mahline-password-toggle');
+  let toggle=control.querySelector('[data-password-toggle],.mahline-password-toggle')||control.parentElement.querySelector('[data-password-toggle]');
   if(!toggle){
    toggle=document.createElement('button');toggle.type='button';toggle.className='mahline-password-toggle';toggle.setAttribute('aria-controls',input.id);toggle.setAttribute('aria-label',words.show);toggle.setAttribute('aria-pressed','false');toggle.innerHTML=eye;control.appendChild(toggle);
    toggle.addEventListener('click',function(){
@@ -45,7 +45,8 @@ document.addEventListener('DOMContentLoaded',function(){
   }
   const isCurrent=input.autocomplete==='current-password'||input.name==='current_password';
   if(isCurrent||input.readOnly||input.disabled||input.type!=='password') return;
-  let guidance=input.parentElement.querySelector(':scope > .mahline-password-guidance');
+  let guidanceHost=control.parentElement.classList.contains('input-wrapper')?control.parentElement.parentElement:control.parentElement;
+  let guidance=guidanceHost.querySelector(':scope > .mahline-password-guidance');
   if(!guidance){
    guidance=document.createElement('div');guidance.className='mahline-password-guidance';guidance.setAttribute('aria-live','polite');
    const meter=document.createElement('div');meter.className='mahline-password-meter';
@@ -56,7 +57,7 @@ document.addEventListener('DOMContentLoaded',function(){
    [['length',words.length],['upper',words.upper],['lower',words.lower],['digit',words.digit],['special',words.special]].forEach(function(rule){
     const li=document.createElement('li');li.className='mahline-password-rule';li.dataset.rule=rule[0];li.textContent=rule[1];list.appendChild(li);
    });
-   guidance.appendChild(list);control.parentElement.appendChild(guidance);
+   guidance.appendChild(list);guidanceHost.appendChild(guidance);
   }
   const update=function(){
    const value=input.value||'',checks={length:Array.from(value).length>=12,upper:/\p{Lu}/u.test(value),lower:/\p{Ll}/u.test(value),digit:/\p{N}/u.test(value),special:/[^\p{L}\p{N}\p{Z}\s]/u.test(value)};
