@@ -159,6 +159,7 @@ final class DeliverCustomerOrderNotification implements ShouldBeUnique, ShouldQu
                 ->where('id', $this->outboxId)
                 ->where('status', 'sending')
                 ->where('lease_token', $this->leaseToken)
+                ->where('lease_expires_at', '>', now())
                 ->update([
                     'status' => 'sent',
                     'sent_at' => now(),
