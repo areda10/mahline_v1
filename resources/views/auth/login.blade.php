@@ -291,5 +291,6 @@
             </footer>
         </section>
     </main>
+@include('identity.partials.password-enhancements')
 </body>
 </html>
