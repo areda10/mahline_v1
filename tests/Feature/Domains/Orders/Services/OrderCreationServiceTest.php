@@ -10,7 +10,6 @@ use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Orders\Notifications\CooperativeOrderWorkflowNotification;
-use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use App\Domains\Orders\Services\OrderCreationService;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
@@ -95,6 +94,16 @@ final class OrderCreationServiceTest extends TestCase
             ->where('status', 'pending')
             ->count());
 
+        foreach (['database', 'mail'] as $channel) {
+            $this->assertDatabaseHas('customer_order_notification_outbox', [
+                'recipient_id' => (string) $customer->getKey(),
+                'order_id' => (string) $order->getKey(),
+                'event' => 'order.created',
+                'channel' => $channel,
+                'status' => 'pending',
+            ]);
+        }
+
         $replayedOrder = app(OrderCreationService::class)->createFromCheckout($customer, $checkout);
 
         $this->assertSame($order->getKey(), $replayedOrder->getKey());
@@ -125,24 +134,11 @@ final class OrderCreationServiceTest extends TestCase
             static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($memberA)['title'] === 'New order awaiting review'
                 && $notification->toDatabase($memberA)['message'] === 'A new order is awaiting your cooperative’s decision.',
         );
-        Notification::assertSentTo(
-            $customer,
-            CustomerOrderLifecycleNotification::class,
-            static fn (CustomerOrderLifecycleNotification $notification): bool => $notification->toDatabase($customer)['title'] === 'Your order has been created'
-                && $notification->toDatabase($customer)['message'] === 'Your order has been recorded and is awaiting the cooperatives’ decisions.',
-        );
         Notification::assertNotSentTo($unrelatedMember, CooperativeOrderWorkflowNotification::class);
         Notification::assertSentToTimes($adminA, CooperativeOrderWorkflowNotification::class, 1);
         Notification::assertSentToTimes($memberA, CooperativeOrderWorkflowNotification::class, 1);
         Notification::assertSentToTimes($adminB, CooperativeOrderWorkflowNotification::class, 1);
         Notification::assertSentToTimes($memberB, CooperativeOrderWorkflowNotification::class, 1);
-        Notification::assertSentTo(
-            $customer,
-            CustomerOrderLifecycleNotification::class,
-            static fn (CustomerOrderLifecycleNotification $notification, array $channels): bool => $channels === ['database', 'mail']
-                && $notification->toDatabase($customer)['event'] === 'order.created'
-                && $notification->toDatabase($customer)['url'] === route('customer.orders.show', $order->getKey(), absolute: false),
-        );
         $this->assertDatabaseCount('inventory_reservations', 0);
         $this->assertTrue($order->cooperativeOrders->every(
             static fn ($suborder): bool => abs($suborder->created_at->diffInSeconds($suborder->response_deadline_at) - 43200) <= 2,
