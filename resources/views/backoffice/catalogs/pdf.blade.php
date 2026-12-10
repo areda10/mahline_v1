@@ -18,7 +18,7 @@ p { line-height: 1.45; }
 html[dir=rtl] .product-image { float: right; margin-left: 14px; margin-right: 0; }
 html[dir=rtl] .product-copy { margin-left: 0; margin-right: 128px; }
 .variants { color: #555; font-size: 9px; }
-.footer { position: fixed; bottom: -14px; left: 0; right: 0; text-align: center; font-size: 8px; color: #777; }
+.footer { position: fixed; bottom: -14px; left: 0; right: 90px; text-align: center; font-size: 8px; color: #777; }
 </style>
 </head>
 <body>
