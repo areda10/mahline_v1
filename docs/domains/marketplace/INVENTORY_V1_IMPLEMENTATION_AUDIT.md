@@ -261,3 +261,19 @@ Aucun nouveau défaut bloquant n'a été confirmé par cette revue statique. Les
 La réservation est créée à la confirmation de la sous-commande, mais la sortie physique du stock est désormais comptabilisée au passage `preparing → ready_for_shipment`, dans la transaction Orders. Le transporteur rejoue une consommation idempotente au picking : si la réservation est déjà consommée (cas normal après ce correctif), aucune écriture ni aucun mouvement supplémentaire n'est créé. Ce chemin conserve uniquement la régularisation des missions historiques dont la réservation est encore active. Un comptage démarré après le passage prêt à livrer porte donc sur le stock restant après sortie des articles préparés ; le picking ultérieur peut être enregistré sans toucher au stock verrouillé.
 
 Un comptage actif avant le passage prêt à livrer continue de bloquer la consommation : le système ne doit pas modifier le stock pendant qu'un comptage physique est en cours. Les annulations de sécurité libèrent une réservation encore active ou restaurent une réservation déjà consommée via `cancelForSafety`.
+
+
+## Audit complémentaire — retours en quarantaine et exhaustivité PDF — 10 décembre 2026
+
+Deux corrections de cohérence ont été intégrées sur feature/Marketplace :
+
+- InventoryQuarantineService::receiveReturn() vérifie désormais, sous verrou de la ligne de stock, qu'une source (stock_id, source_type, source_id) n'a pas déjà été reçue. Une répétition avec une nouvelle clé d'idempotence est un conflit métier contrôlé, et non une erreur SQL 500. Le test de non-double-réception vérifie que la quantité physique, la quantité en quarantaine et le nombre de dossiers restent inchangés après le conflit.
+- InventoryReportService calcule les totaux des quatre historiques plafonnés (mouvements 5 000, alertes 1 000, sessions de comptage 100, quarantaines 1 000). Le PDF français, anglais et arabe affiche un avertissement lorsqu'une section est tronquée, avec le nombre de lignes affichées et le total disponible. Les plafonds sont conservés pour éviter une génération PDF non bornée ; l'absence d'avertissement n'est pas une preuve de rétention historique.
+
+La règle de valeur de référence est également synchronisée avec la règle métier confirmée : décimales autorisées pour g/ml, entiers pour kg/L/u ; les quantités de stock et de panier restent des entiers de pièces.
+
+Validation locale requise après synchronisation :
+- php artisan test tests/Feature/Domains/Inventory/InventoryQuarantineServiceTest.php
+- php artisan test tests/Feature/Domains/Inventory/InventoryReportServiceTest.php
+- php artisan test tests/Feature/Domains/Inventory
+- vendor/bin/pint --test app/Domains/Inventory tests/Feature/Domains/Inventory
