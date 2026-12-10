@@ -21,6 +21,9 @@ use Illuminate\Validation\ValidationException;
 
 final class SalesCheckoutService
 {
+    /** Maximum value of DECIMAL(14, 2) persisted by Orders and Finance, expressed in cents. */
+    private const MAX_PERSISTED_AMOUNT_CENTS = 99_999_999_999_999;
+
     public function __construct(
         private readonly CheckoutCatalog $catalog,
         private readonly CooperativeStatusReader $cooperatives,
@@ -159,7 +162,9 @@ final class SalesCheckoutService
 
             $unitPrice = (string) ($item->accepted_unit_price ?? $item->current_unit_price);
             $lineCents = $this->moneyToCents($unitPrice) * (int) $item->quantity;
+            $this->assertPersistableAmount($lineCents);
             $subtotalCents += $lineCents;
+            $this->assertPersistableAmount($subtotalCents);
             $groups[$cooperativeId] ??= [
                 'cooperative_id' => $cooperativeId,
                 'items' => [],
@@ -187,6 +192,9 @@ final class SalesCheckoutService
             fn (array $quote): int => $this->moneyToCents((string) $quote['amount']),
             array_values($quotesByCooperative),
         ));
+        $this->assertPersistableAmount($deliveryCents);
+        $grandTotalCents = $subtotalCents + $deliveryCents;
+        $this->assertPersistableAmount($grandTotalCents);
 
         return $availability + [
             'groups' => array_values($groups),
@@ -195,7 +203,7 @@ final class SalesCheckoutService
             'delivery_quotes' => array_values($quotesByCooperative),
             'subtotal' => $this->formatCents($subtotalCents),
             'delivery_total' => $this->formatCents($deliveryCents),
-            'grand_total' => $this->formatCents($subtotalCents + $deliveryCents),
+            'grand_total' => $this->formatCents($grandTotalCents),
             'checkout_allowed' => true,
         ];
     }
@@ -388,6 +396,16 @@ final class SalesCheckoutService
 
             return $response;
         }, 3);
+    }
+
+    /** Ensure an amount can be persisted in the DECIMAL(14, 2) order and finance columns. */
+    private function assertPersistableAmount(int $cents): void
+    {
+        if ($cents < 0 || $cents > self::MAX_PERSISTED_AMOUNT_CENTS) {
+            throw ValidationException::withMessages([
+                'grand_total' => ['Le montant total dépasse la limite de stockage autorisée. Réduisez la quantité ou contactez la coopérative.'],
+            ]);
+        }
     }
 
     /**
