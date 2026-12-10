@@ -61,12 +61,27 @@ final class CatalogPdfService
                 'catalog' => $catalog,
                 'products' => $products,
                 'generatedAt' => now(),
+                'logoDataUri' => $this->logoDataUri(),
             ])->render();
         } finally {
             app()->setLocale($previousLocale);
         }
     }
 
+    private function logoDataUri(): ?string
+    {
+        $path = public_path('images/branding/mahline-logo.jpg');
+
+        if (! is_file($path) || ! is_readable($path)) {
+            return null;
+        }
+
+        $contents = file_get_contents($path);
+
+        return is_string($contents) && $contents !== ''
+            ? 'data:image/jpeg;base64,'.base64_encode($contents)
+            : null;
+    }
     private function imageDataUri(Media $media): ?string
     {
         $disk = Storage::disk($media->disk);
