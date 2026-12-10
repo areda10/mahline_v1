@@ -215,9 +215,9 @@ Une table additive `customer_order_notification_outbox` enregistre chaque destin
 - `order.confirmed` : database + mail ;
 - `order.preparation_started` : database ;
 - `order.ready_for_shipment` : database ;
-- `order.customer_cancelled` : database + mail.
+- `order.customer_cancelled`, `order.shipped` et `order.delivered` : database + mail.
 
-La clé de dispatch est déterministe par destinataire, événement, sujet (commande ou sous-commande) et canal. Les insertions répétées sont ignorées par la contrainte unique. Le checkout idempotent n'a donc plus besoin de recréer la notification : l'événement initial est enregistré atomiquement avec la commande.
+La clé de dispatch est déterministe par destinataire, événement, sujet (commande ou sous-commande) et canal. Les insertions répétées sont ignorées par la contrainte unique. Le checkout idempotent n'a donc plus besoin de recréer la notification : l'événement initial est enregistré atomiquement avec la commande. L'audit de `OrderDeliveryStatusUpdateService` a aussi révélé les événements `order.shipped` et `order.delivered`, qui ont été ajoutés à la même reprise durable.
 
 ### Publication et reprise
 
@@ -225,7 +225,7 @@ La clé de dispatch est déterministe par destinataire, événement, sujet (comm
 - `DeliverCustomerOrderNotification` traite un canal par job, avec un identifiant de notification stable pour éviter les doublons de notification database lors d'un replay.
 - Les erreurs passent en `failed`, avec message et prochaine disponibilité ; les jobs en cours ou en file depuis plus de dix minutes peuvent être récupérés par le publisher.
 - La commande est planifiée chaque minute dans `routes/console.php` et enregistrée par `OrdersServiceProvider`.
-- La préparation et le prêt à expédier restent database-only, comme avant ; création, confirmation et annulation gardent les canaux database + mail.
+- La préparation et le prêt à expédier restent database-only, comme avant ; création, confirmation, annulation, prise en charge transporteur et livraison gardent les canaux database + mail. Les deux transitions de livraison (transporteur et confirmation Root) écrivent désormais leurs dispatchs dans la transaction métier.
 
 ### Tests ajoutés
 
