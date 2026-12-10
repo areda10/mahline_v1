@@ -13,7 +13,9 @@ use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 final class DeliveryMissionService
 {
