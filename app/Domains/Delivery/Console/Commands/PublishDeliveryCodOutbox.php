@@ -34,7 +34,7 @@ final class PublishDeliveryCodOutbox extends Command
                         ->lockForUpdate()
                         ->first();
 
-                    if ($message === null || $message->status !== 'pending' || $message->available_at > now()) {
+                    if ($message === null) {
                         return;
                     }
 
