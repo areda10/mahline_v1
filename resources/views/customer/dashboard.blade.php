@@ -37,9 +37,9 @@
     <section class="card">
         <h2>{{ __('customer.my_documents') }}</h2>
         <p class="muted">{{ __('customer.documents_intro') }}</p>
-        <div class="actions">
-            <a class="button" href="{{ route('customer.finance.invoices.index') }}">{{ __('customer.view_invoices') }}</a>
-            <a class="button button-secondary" href="{{ route('customer.finance.receipts.index') }}">{{ __('customer.view_receipts') }}</a>
+        <div class="customer-domain-grid">
+            <a class="customer-domain-card" href="{{ route('customer.finance.invoices.index') }}"><strong>{{ __('customer.view_invoices') }}</strong><span aria-hidden="true">→</span></a>
+            <a class="customer-domain-card" href="{{ route('customer.finance.receipts.index') }}"><strong>{{ __('customer.view_receipts') }}</strong><span aria-hidden="true">→</span></a>
         </div>
     </section>
 
@@ -50,11 +50,11 @@
             <p><strong>{{ __('customer.email') }}</strong><br>{{ $user->email }}</p>
             <p><strong>{{ __('customer.phone') }}</strong><br>{{ $user->telephone ?: __('customer.not_provided') }}</p>
         </div>
-        <div class="actions">
-            <a class="button button-secondary" href="{{ route('customer.profile.edit') }}">{{ __('customer.edit_profile') }}</a>
-            <a class="button button-secondary" href="{{ route('customer.security.password.edit') }}">{{ __('customer.account_security') }}</a>
-            <a class="button button-secondary" href="{{ route('customer.security.devices.index') }}">{{ __('customer.devices') }}</a>
-            <a class="button button-secondary" href="{{ route('notifications.index') }}">{{ __('customer.all_notifications') }}</a>
+        <div class="customer-domain-grid">
+            <a class="customer-domain-card" href="{{ route('customer.profile.edit') }}"><strong>{{ __('customer.edit_profile') }}</strong><span aria-hidden="true">→</span></a>
+            <a class="customer-domain-card" href="{{ route('customer.security.password.edit') }}"><strong>{{ __('customer.account_security') }}</strong><span aria-hidden="true">→</span></a>
+            <a class="customer-domain-card" href="{{ route('customer.security.devices.index') }}"><strong>{{ __('customer.devices') }}</strong><span aria-hidden="true">→</span></a>
+            <a class="customer-domain-card" href="{{ route('notifications.index') }}"><strong>{{ __('customer.all_notifications') }}</strong><span aria-hidden="true">→</span></a>
         </div>
     </section>
 @endsection
