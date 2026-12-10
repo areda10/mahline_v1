@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Orders\Notifications;
 
+use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Models\CooperativeOrder;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Lang;
@@ -33,7 +34,12 @@ final class CooperativeOrderWorkflowNotification extends Notification
             'cooperative_order_id' => (string) $this->cooperativeOrder->getKey(),
             'cooperative_order_reference' => (string) $this->cooperativeOrder->reference,
             'cooperative_id' => (string) $this->cooperativeOrder->cooperative_id,
-            'url' => route('backoffice.orders.cooperative.show', $this->cooperativeOrder->getKey()),
+            'url' => route(
+                $notifiable instanceof User && $notifiable->hasRole('super_admin_root')
+                    ? 'root.backoffice.orders.cooperative.show'
+                    : 'backoffice.orders.cooperative.show',
+                $this->cooperativeOrder->getKey(),
+            ),
         ];
     }
 
