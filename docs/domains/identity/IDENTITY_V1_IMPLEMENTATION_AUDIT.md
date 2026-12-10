@@ -465,3 +465,20 @@ La règle validée est que `cooperative_admin` peut consulter les comptes ayant 
 Cet addendum remplace les rectifications du 8 décembre qui interdisaient `viewAny` au `cooperative_admin`. Il ne modifie pas les droits de création, d'invitation, de changement de rôle/statut ou d'affectation.
 
 Test Policy de référence : `UserPolicyTest::test_cooperative_admin_can_view_users_only_in_own_cooperative`. L'exécution PHPUnit locale reste à confirmer.
+
+
+## Addendum — validation du mot de passe générique de première connexion — 10 décembre 2026
+
+L'audit du parcours Root « activer et vérifier avec genPass » a identifié un écart : le secret IDENTITY_GENERIC_FIRST_LOGIN_PASSWORD était affecté au compte sans validation structurelle via PasswordPolicy et sans contrôle de non-réutilisation dans l'historique individuel du compte.
+
+Correction appliquée dans UserManagementService::activateAndVerifyUser :
+- Le secret générique est validé selon la politique de mot de passe avant toute mutation du compte.
+- Le service vérifie qu'il ne correspond ni au mot de passe courant ni à l'un des cinq mots de passe précédents.
+- Un secret invalide ou déjà utilisé provoque une DomainException, traitée par le contrôleur comme un refus métier ; l'activation et la vérification sont annulées par la transaction.
+- Le flux de génération du mot de passe aléatoire avec lien de réinitialisation n'est pas modifié.
+
+Régressions ajoutées dans UserManagementControllerTest : secret générique trop faible et secret présent dans l'historique. Le test positif existant continue de couvrir le parcours sans notification email.
+
+À vérifier avant déploiement : définir IDENTITY_GENERIC_FIRST_LOGIN_PASSWORD dans l'environnement de production, utiliser un secret conforme à la politique et propre à l'environnement, puis lancer la suite ciblée. Le secret ne doit jamais être commité dans le dépôt ni inscrit dans les journaux.
+
+Commande : php artisan test tests/Feature/Domains/Identity/SuperAdminRoot/Http/Controllers/UserManagementControllerTest.php
