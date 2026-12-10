@@ -49,5 +49,6 @@
     <p>{{ __('customer.no_account') }} <a href="{{ route('customer.register', ['locale' => app()->getLocale()]) }}">{{ __('customer.create_account') }}</a></p>
     <p><a href="{{ route('storefront.products.index', ['locale' => app()->getLocale()]) }}">{{ __('customer.home') }}</a></p>
 </main>
+@include('identity.partials.password-enhancements')
 </body>
 </html>
