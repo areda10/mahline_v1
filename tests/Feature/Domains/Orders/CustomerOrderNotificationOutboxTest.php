@@ -130,7 +130,7 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
     {
         return Order::query()->create([
             'customer_id' => (string) $customer->getKey(),
-            'reference' => 'NOTICE-'.str()->ulid(),
+            'reference' => 'NOTICE-'.Str::ulid(),
             'status' => 'awaiting_cooperatives',
             'currency' => 'MAD',
             'items_subtotal' => '20.00',
