@@ -6,9 +6,9 @@ namespace App\Domains\Catalog\Services;
 
 use App\Domains\Catalog\Models\Catalog;
 use App\Domains\Media\Models\Media;
+use App\Shared\Pdf\PdfPageNumbering;
 use Dompdf\Dompdf;
 use Dompdf\Options;
-use App\Shared\Pdf\PdfPageNumbering;
 use Illuminate\Support\Facades\Storage;
 
 final class CatalogPdfService

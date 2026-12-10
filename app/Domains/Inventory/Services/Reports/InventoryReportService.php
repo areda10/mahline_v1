@@ -16,9 +16,9 @@ use App\Domains\Products\Contracts\CheckoutCatalog;
 use App\Shared\Contracts\ActorContextProvider;
 use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
 use App\Shared\DTOs\ActorContext;
+use App\Shared\Pdf\PdfPageNumbering;
 use Dompdf\Dompdf;
 use Dompdf\Options;
-use App\Shared\Pdf\PdfPageNumbering;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\View;
 

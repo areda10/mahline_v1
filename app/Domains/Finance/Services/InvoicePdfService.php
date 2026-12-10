@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domains\Finance\Services;
 
 use App\Domains\Finance\Models\Invoice;
+use App\Shared\Pdf\PdfPageNumbering;
 use Dompdf\Dompdf;
 use Dompdf\Options;
-use App\Shared\Pdf\PdfPageNumbering;
 
 final class InvoicePdfService
 {
