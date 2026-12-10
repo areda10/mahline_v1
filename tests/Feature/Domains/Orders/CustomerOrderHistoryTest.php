@@ -25,6 +25,7 @@ use App\Domains\Orders\Notifications\OrderReadyForShipmentNotification;
 use App\Domains\Orders\Services\OrderStatusAggregationService;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -303,13 +304,23 @@ final class CustomerOrderHistoryTest extends TestCase
         Notification::assertNotSentTo($inactiveAdmin, CooperativeOrderWorkflowNotification::class);
         Notification::assertNotSentTo($unverifiedAdmin, CooperativeOrderWorkflowNotification::class);
         Notification::assertNotSentTo($lockedAdmin, CooperativeOrderWorkflowNotification::class);
-        Notification::assertSentTo(
-            $customer,
-            CustomerOrderCancelledNotification::class,
-            static fn (CustomerOrderCancelledNotification $notification, array $channels): bool => $channels === ['database', 'mail']
-                && $notification->toDatabase($customer)['cancellation_reason'] === 'Je souhaite annuler cette coopérative.'
-                && $notification->toDatabase($customer)['url'] === route('customer.orders.show', $order, absolute: false).'#cooperative-order-'.$suborder->getKey(),
-        );
+        $this->assertDatabaseCount('customer_order_notification_outbox', 2);
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'recipient_id' => (string) $customer->getKey(),
+            'order_id' => (string) $order->getKey(),
+            'cooperative_order_id' => (string) $suborder->getKey(),
+            'event' => 'order.customer_cancelled',
+            'reason' => 'Je souhaite annuler cette coopérative.',
+            'channel' => 'database',
+            'status' => 'pending',
+        ]);
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'recipient_id' => (string) $customer->getKey(),
+            'cooperative_order_id' => (string) $suborder->getKey(),
+            'event' => 'order.customer_cancelled',
+            'channel' => 'mail',
+            'status' => 'pending',
+        ]);
     }
 
     public function test_shipped_and_delivered_lifecycle_notifications_target_the_exact_suborder(): void
@@ -347,14 +358,16 @@ final class CustomerOrderHistoryTest extends TestCase
         app(OrderStatusAggregationService::class)->refresh($order, $customer, 'Toutes les coopératives ont confirmé.');
         app(OrderStatusAggregationService::class)->refresh($order->fresh(), $customer, 'Nouvel appel idempotent.');
 
-        Notification::assertSentToTimes($customer, CustomerOrderLifecycleNotification::class, 1);
-        Notification::assertNotSentTo($otherCustomer, CustomerOrderLifecycleNotification::class);
-        Notification::assertSentTo(
-            $customer,
-            CustomerOrderLifecycleNotification::class,
-            static fn (CustomerOrderLifecycleNotification $notification, array $channels): bool => $channels === ['database', 'mail']
-                && $notification->toDatabase($customer)['event'] === 'order.confirmed',
-        );
+        $this->assertDatabaseCount('customer_order_notification_outbox', 2);
+        $this->assertSame(2, DB::table('customer_order_notification_outbox')
+            ->where('recipient_id', (string) $customer->getKey())
+            ->where('order_id', (string) $order->getKey())
+            ->where('event', 'order.confirmed')
+            ->where('status', 'pending')
+            ->count());
+        $this->assertSame(0, DB::table('customer_order_notification_outbox')
+            ->where('recipient_id', (string) $otherCustomer->getKey())
+            ->count());
     }
 
     public function test_global_preparation_aggregation_does_not_emit_a_duplicate_parent_notification(): void
