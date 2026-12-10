@@ -7,7 +7,6 @@ namespace App\Domains\Delivery\Http\Controllers;
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Services\DeliveryMissionPdfService;
-use App\Domains\Delivery\Services\DeliveryMissionReconciliationService;
 use App\Domains\Delivery\Services\DeliveryMissionService;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use Illuminate\Http\RedirectResponse;
@@ -20,10 +19,8 @@ final class DeliveryMissionController
     public function index(
         Request $request,
         OrderDeliveryDetailsReader $detailsReader,
-        DeliveryMissionReconciliationService $reconciliation,
     ): View {
         $carrier = $this->carrierFor($request);
-        $reconciliation->synchronize($carrier);
 
         $statusLabels = [
             'awaiting_pickup' => __('delivery.status.awaiting_pickup'),
