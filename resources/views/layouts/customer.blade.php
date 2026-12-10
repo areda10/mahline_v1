@@ -270,6 +270,7 @@
     <nav class="customer-nav role-menu" aria-label="{{ __('customer.dashboard') }}"><a class="role-menu-home" href="{{ route('customer.dashboard') }}">{{ __('customer.dashboard') }}</a><details class="role-menu-group"><summary>{{ __('customer.purchases') }}</summary><div class="role-menu-dropdown"><a href="{{ route('storefront.products.index', ['locale' => app()->getLocale()]) }}">{{ __('storefront.shop') }}</a><a href="{{ route('sales.cart.page', ['locale' => app()->getLocale()]) }}">{{ __('customer.my_cart') }}</a><a href="{{ route('customer.orders.index') }}">{{ __('customer.my_orders') }}</a></div></details><details class="role-menu-group"><summary>{{ __('customer.finance') }}</summary><div class="role-menu-dropdown"><a href="{{ route('customer.finance.invoices.index') }}">{{ __('customer.invoices') }}</a><a href="{{ route('customer.finance.receipts.index') }}">{{ __('customer.receipts') }}</a></div></details><details class="role-menu-group"><summary>{{ __('customer.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('customer.profile.edit') }}">{{ __('customer.profile_addresses') }}</a><a href="{{ route('customer.security.password.edit') }}">{{ __('customer.security_label') }}</a><a href="{{ route('customer.security.devices.index') }}">{{ __('customer.devices') }}</a></div></details></nav>
 </div></header>
 <main>
+    @include('layouts.partials.breadcrumb')
     @if (session('success'))
         <div class="alert alert-success" role="status">{{ session('success') }}</div>
     @endif
