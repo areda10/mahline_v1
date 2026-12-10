@@ -6,6 +6,7 @@ namespace App\Domains\Inventory\Models;
 
 use App\Core\Foundation\Models\BaseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use LogicException;
 
 final class InventoryMovement extends BaseModel
@@ -63,5 +64,10 @@ final class InventoryMovement extends BaseModel
     public function stock(): BelongsTo
     {
         return $this->belongsTo(InventoryStock::class, 'stock_id');
+    }
+
+    public function actor(): MorphTo
+    {
+        return $this->morphTo('actor');
     }
 }
