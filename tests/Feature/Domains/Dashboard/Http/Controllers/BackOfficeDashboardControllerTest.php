@@ -121,6 +121,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee(route('backoffice.catalogs.index', ['cooperative' => $assigned->getKey()]))
             ->assertSee(route('backoffice.categories.index', ['cooperative' => $assigned->getKey()]))
             ->assertSee(route('backoffice.products.index', ['cooperative' => $assigned->getKey()]))
+            ->assertSee('cooperative-context-domain-card', false)
             ->assertDontSee('Coopérative interdite');
 
         $this->post(route('backoffice.cooperative-context.select'), ['cooperative_id' => $unassigned->getKey()])
@@ -533,6 +534,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('GLOBAL OVERVIEW')
             ->assertSee('Active cooperatives')
             ->assertSee('Quick access')
+            ->assertSee('root-shortcuts-grid', false)
             ->assertSee('Recent activity')
             ->assertSee('Cooperative administrator')
             ->assertSee('Active')
