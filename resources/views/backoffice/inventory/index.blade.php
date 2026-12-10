@@ -55,7 +55,7 @@
                             <th>{{ __('operations.unit') }}</th>
                             <th>{{ __('operations.availability') }}</th>
                             <th>{{ __('operations.available_quantity') }}</th>
-                            @if($canManageStock)
+                            @if($canReceiveStock || $canAdjustStock || $canManageThreshold)
                                 <th>{{ __('operations.operation') }}</th>
                             @endif
                         </tr>
@@ -83,9 +83,9 @@
                                 <td class="inventory-quantity">
                                     {{ mahline_quantity($stock['available_pieces'], 'u') }} pièces
                                 </td>
-                                @if($canManageStock || $canManageThreshold)
+                                @if($canReceiveStock || $canAdjustStock || $canManageThreshold)
                                     <td>
-                                        @if($canManageStock)
+                                        @if($canReceiveStock)
                                         <details>
                                             <summary>{{ __('operations.stock_entry') }}</summary>
                                             <form method="POST"
@@ -124,7 +124,7 @@
                                             </form>
                                         </details>
                                         @endif
-                                        @if($canManageStock)
+                                        @if($canAdjustStock)
                                         <details>
                                             <summary>{{ __('operations.manual_adjustment') }}</summary>
                                             <form method="POST"
@@ -511,7 +511,7 @@
     </section>
 @endsection
 
-@if($canCreateCount || $canManageStock || $canManageThreshold || $canInitializeStock || $canCreateSecurityReport)
+@if($canCreateCount || $canReceiveStock || $canAdjustStock || $canManageThreshold || $canInitializeStock || $canCreateSecurityReport)
     @push('scripts')
     <script>
     async function readInventoryJsonResponse(response) {
