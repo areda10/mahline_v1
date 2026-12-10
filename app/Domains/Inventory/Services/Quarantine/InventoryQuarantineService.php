@@ -92,6 +92,16 @@ final class InventoryQuarantineService extends BaseService implements InventoryQ
                 return (string) $existing->result['quarantine_id'];
             }
 
+            $duplicateSource = InventoryQuarantine::query()
+                ->where('stock_id', (string) $stock->getKey())
+                ->where('source_type', trim($sourceType))
+                ->where('source_id', trim($sourceId))
+                ->exists();
+
+            if ($duplicateSource) {
+                throw new InventoryReservationConflict('This return source has already been received into quarantine.');
+            }
+
             $stockable = $this->products->resolveForInventory($stockableType->value, $stockableId);
             if ($stockable === null || ! $stockable->isOperational
                 || $stockable->cooperativeId !== $cooperativeId) {
