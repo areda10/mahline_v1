@@ -79,9 +79,16 @@ Le statut initial « socle et intégrations en cours de vérification » doit ê
 
 La migration de normalisation est exécutée sur la base locale : les tables de registre utilisent `u` et les anciens codes sont conservés dans `legacy_unit_code`. Le précontrôle a examiné 32 colonnes quantitatives sans détecter de quantité fractionnaire. Les quantités historiques n'ont pas été converties. Les services de mutation exigent désormais le registre canonique. Les détails de validation et les limites restantes sont consignés dans le tracker et l'audit Inventory daté du 6 décembre, avec errata du 7 décembre.
 
-## Rectification — valeurs de référence — 7 décembre 2026
+## Rectification — valeurs de référence — 10 décembre 2026
 
-Les valeurs de référence sont des nombres positifs : les unités g et ml acceptent les décimales ; kg, L et u exigent des entiers. Le stock et les quantités du panier restent toujours des nombres entiers de pièces, avec unité canonique Inventory u. Le service Products ProductReferenceValue::normalize() applique cette règle par unité.
+**Règle métier en vigueur : toutes les valeurs de référence sont des entiers strictement positifs, sans exception selon l'unité.** Les unités `kg`, `g`, `L` (code `l`), `ml` et `u` refusent toutes les décimales. Toute mention antérieure indiquant que `g` ou `ml` acceptent des décimales est annulée.
+
+Exemples valides : `1 kg`, `500 g`, `250 ml`, `1 L`, `2 u`.
+Exemples invalides : `1.5 kg`, `500.5 g`, `250.5 ml`, `0.5 L`, `2.5 u`.
+
+Le code Products applique cette règle dans `ProductReferenceValue::normalize()`, dans les validations HTTP des produits et variantes, et dans les services de création/mise à jour. Les formulaires utilisent `min=1` et `step=1`. La représentation SQL historique `DECIMAL(...,3)` et le suffixe technique `.000` ne permettent pas les fractions.
+
+Cette règle concerne uniquement le contenu de référence d'une pièce. Le stock, les réservations, les mouvements, le panier et les commandes restent comptabilisés en nombres entiers de pièces ; le ledger Inventory conserve l'unité canonique `u`. Les prix restent monétaires et affichés avec deux décimales.
 
 
 ## Référence d'implémentation consolidée — 7 décembre 2026
@@ -109,3 +116,13 @@ Le changement de l'unité commerciale (contenu par pièce) est autorisé après 
 
 - Une même source de retour (stock_id, source_type, source_id) ne peut être reçue qu'une seule fois, même si un appel répété utilise une nouvelle clé d'idempotence. Le service renvoie un conflit métier InventoryReservationConflict avant toute nouvelle augmentation du stock ; la contrainte SQL unique reste la protection finale.
 - Les rapports PDF complets conservent des plafonds de volume pour préserver la génération Dompdf : 5 000 mouvements, 1 000 alertes, 100 sessions d'inventaire et 1 000 quarantaines. Le service calcule les totaux disponibles et le PDF signale explicitement les sections tronquées avec le nombre affiché / total. Ces limites ne doivent pas être interprétées comme une rétention ou une suppression de l'historique.
+
+
+## Contrat de quantité — confirmation du 10 décembre 2026
+
+- `reference_value` : entier strictement positif pour chacune des unités `kg`, `g`, `l`, `ml`, `u`.
+- Quantités de stock/panier/commande : entiers de pièces, jamais des fractions de kilogramme, gramme, litre ou millilitre.
+- Prix : deux décimales au maximum.
+- Aucun arrondi silencieux et aucune conversion automatique entre le contenu de référence et le nombre de pièces.
+
+La documentation Products de référence est `docs/domains/products/PRODUCT_REFERENCE_VALUES_V1.md`. Toute évolution de validation, formulaire, affichage ou snapshot doit rester alignée sur ce contrat.
