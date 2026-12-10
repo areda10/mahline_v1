@@ -387,6 +387,24 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
     }
 
 
+
+    public function test_repeated_publishers_do_not_enqueue_a_recently_queued_row_twice(): void
+    {
+        Queue::fake();
+        $customer = User::factory()->create();
+        $order = $this->createOrder($customer);
+        app(CustomerOrderNotificationOutbox::class)->record($customer, $order, 'order.created');
+
+        $this->artisan('orders:publish-customer-notification-outbox')->assertSuccessful();
+        $this->artisan('orders:publish-customer-notification-outbox')->assertSuccessful();
+
+        Queue::assertPushed(DeliverCustomerOrderNotification::class, 2);
+        $this->assertSame(
+            2,
+            DB::table('customer_order_notification_outbox')->where('status', 'queued')->count(),
+        );
+    }
+
     public function test_job_never_reclaims_a_row_already_owned_by_an_active_lease(): void
     {
         Notification::fake();
