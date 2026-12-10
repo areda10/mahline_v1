@@ -213,10 +213,10 @@
 .coop-workspace-section{margin-bottom:23px;padding:22px;border:1px solid #e7ecef;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.025)}
 .coop-section-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px}
 .coop-section-heading h2{margin:0;color:#182b23;font-size:18px;font-weight:750}
-.coop-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.coop-shortcut{display:flex;align-items:center;gap:13px;min-width:0;padding:15px;border:1px solid #e8eef0;border-radius:11px;color:#25342e;transition:background .15s,border-color .15s}
-.coop-shortcut:hover{border-color:#b8e4c8;background:#f7fcf8;text-decoration:none}
-.coop-shortcut>span:nth-child(2){display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+.coop-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:13px}
+.coop-shortcut{display:flex;align-items:flex-start;gap:13px;min-width:0;min-height:112px;padding:17px;border:1px solid #e8eef0;border-radius:13px;background:#fff;color:#25342e;text-decoration:none;transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}
+.coop-shortcut:hover,.coop-shortcut:focus-visible{transform:translateY(-2px);border-color:#a8d9bb;background:#f7fcf8;box-shadow:0 7px 18px rgba(15,23,42,.06);text-decoration:none;outline:3px solid rgba(22,131,75,.14);outline-offset:2px}
+.coop-shortcut>span:nth-child(2){display:flex;min-width:0;flex:1;flex-direction:column;gap:7px;padding-top:2px}
 .coop-shortcut strong{font-size:14px}
 .coop-shortcut small{color:#75818a;font-size:12px}
 .coop-arrow{color:#16934e;font-size:18px}
