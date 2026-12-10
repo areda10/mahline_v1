@@ -177,6 +177,7 @@ final class InventoryReportService extends BaseService
         // Embed the local asset so Dompdf does not depend on browser-relative paths.
         return 'data:image/jpeg;base64,'.base64_encode($contents);
     }
+
     private function stockableName(string $type, string $id): string
     {
         $reference = $this->catalog->resolveForInventory($type, $id);
