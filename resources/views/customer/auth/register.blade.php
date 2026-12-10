@@ -21,4 +21,5 @@
 <label for="password_confirmation">{{ __('customer.password_confirmation') }}</label><input id="password_confirmation" type="password" name="password_confirmation" minlength="12" maxlength="128" autocomplete="new-password" required dir="ltr">
 <button type="submit">{{ __('customer.register') }}</button></form>
 <p>{{ __('customer.has_account') }} <a href="{{ route('customer.login', ['locale' => app()->getLocale()]) }}">{{ __('customer.login') }}</a></p>
-</main></body></html>
+</main>@include('identity.partials.password-enhancements')
+</body></html>
