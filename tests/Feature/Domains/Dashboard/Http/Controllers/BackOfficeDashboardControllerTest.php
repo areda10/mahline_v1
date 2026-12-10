@@ -69,6 +69,20 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertDontSee('root.backoffice.dashboard');
     }
 
+    public function test_super_admin_dashboard_hides_domains_without_view_permissions(): void
+    {
+        $user = $this->userWithRole('super_admin');
+
+        $this->actingAs($user)
+            ->get(route('backoffice.dashboard'))
+            ->assertOk()
+            ->assertSee('executive-actions', false)
+            ->assertDontSee(route('backoffice.cooperatives.index'))
+            ->assertDontSee(route('backoffice.users.index'))
+            ->assertDontSee(route('backoffice.inventory.index'))
+            ->assertDontSee(route('inventory.security-reports.index'));
+    }
+
     public function test_shared_admin_navigation_uses_the_account_locale(): void
     {
         $superAdmin = $this->userWithRole('super_admin');
