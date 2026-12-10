@@ -31,6 +31,8 @@ final class CustomerAuthenticationIsolationTest extends TestCase
         $this->get(route('customer.login', ['locale' => 'fr']))
             ->assertOk()
             ->assertSee(route('customer.login.store', ['locale' => 'fr']), false)
+            ->assertSee('data-password-toggle', false)
+            ->assertSee('aria-controls="password"', false)
             ->assertDontSee(route('authentication.login.store'), false);
     }
 
