@@ -322,7 +322,7 @@ final class UserManagementController
                 $user,
                 useGenericPassword: true,
             );
-        } catch (\\DomainException $exception) {
+        } catch (\DomainException $exception) {
             return redirect()
                 ->route('root.backoffice.users.index')
                 ->with('error', $exception->getMessage());
