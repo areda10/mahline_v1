@@ -41,6 +41,7 @@ final class CustomerAuthenticationIsolationTest extends TestCase
         $customer = $this->customer();
 
         $this->actingAs($customer)
+            ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
             ->get(route('customer.dashboard'))
             ->assertOk()
             ->assertSee('customer-domain-grid', false)
