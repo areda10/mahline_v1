@@ -383,7 +383,7 @@ final class CooperativeOrderControllerTest extends TestCase
         $suborder = $order->cooperativeOrders->firstOrFail();
         Notification::assertSentTo($cooperativeAdmin, CooperativeOrderWorkflowNotification::class);
         $this->assertSame('cash_on_delivery', $order->fresh()->payment_method);
-        $suborder->forceFill(['status' => CooperativeOrderStatus::CONFIRMED, 'confirmed_at' => now()])->save();
+        app(CooperativeOrderResponseService::class)->confirmByCooperative($suborder, $cooperativeAdmin);
 
         $this->actingAs($employee)
             ->get(route('backoffice.orders.cooperative.index'))
@@ -452,11 +452,11 @@ final class CooperativeOrderControllerTest extends TestCase
 
         $orderA = $this->makeOrder($customer, $cooperativeA, 'INBOX-ADMIN-FULFILL-001');
         $suborderA = $orderA->cooperativeOrders->firstOrFail();
-        $suborderA->forceFill(['status' => CooperativeOrderStatus::CONFIRMED, 'confirmed_at' => now()])->save();
+        app(CooperativeOrderResponseService::class)->confirmByCooperative($suborderA, $cooperativeAdmin);
 
         $orderB = $this->makeOrder($customer, $cooperativeB, 'INBOX-SUPER-FULFILL-001');
         $suborderB = $orderB->cooperativeOrders->firstOrFail();
-        $suborderB->forceFill(['status' => CooperativeOrderStatus::CONFIRMED, 'confirmed_at' => now()])->save();
+        app(CooperativeOrderResponseService::class)->confirmByCooperative($suborderB, $superAdmin);
 
         foreach ([[$cooperativeAdmin, $suborderA], [$superAdmin, $suborderB]] as [$actor, $suborder]) {
             $this->actingAs($actor)
@@ -632,10 +632,12 @@ final class CooperativeOrderControllerTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create();
         $order = $this->makeOrder($customer, $cooperative, 'ROOT-FULFILLMENT-WORKFLOW-001');
         $suborder = $order->cooperativeOrders->firstOrFail();
-        $suborder->forceFill([
-            'status' => CooperativeOrderStatus::CONFIRMED,
-            'confirmed_at' => now(),
-        ])->save();
+        app(CooperativeOrderResponseService::class)->decideOnBehalf(
+            $suborder,
+            $root,
+            true,
+            'Root confirme la sous-commande avant préparation.',
+        );
 
         $this->actingAs($root)
             ->patch(route('root.backoffice.orders.cooperative.suborder-status', $suborder), [
@@ -782,7 +784,7 @@ final class CooperativeOrderControllerTest extends TestCase
         $this->assertDatabaseCount('delivery_shipment_events', 1);
     }
 
-    public function test_root_cancellation_releases_stock_and_cancels_pending_delivery_mission(): void
+    public function test_root_safety_cancellation_restores_consumed_stock_and_cancels_pending_delivery_mission(): void
     {
         Notification::fake();
 
@@ -836,8 +838,13 @@ final class CooperativeOrderControllerTest extends TestCase
         $this->assertSame('cancelled', $mission->fresh()->status);
         $this->assertDatabaseHas('inventory_reservations', [
             'cooperative_order_id' => $suborder->getKey(),
-            'status' => 'released',
+            'status' => 'safety_returned',
         ]);
+
+        $stock = InventoryStock::query()
+            ->where('cooperative_id', (string) $cooperative->getKey())
+            ->firstOrFail();
+        $this->assertSame('10.000', (string) $stock->quantity_on_hand);
     }
 
     public function test_root_can_create_the_single_global_delivery_carrier_account(): void
