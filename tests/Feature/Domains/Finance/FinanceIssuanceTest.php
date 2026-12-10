@@ -340,6 +340,70 @@ final class FinanceIssuanceTest extends TestCase
         Queue::assertPushed(SendInvoiceIssuedEmail::class, 1);
     }
 
+    public function test_invoice_email_job_marks_dispatch_as_sent_after_sending(): void
+    {
+        Mail::fake();
+        $snapshot = $this->invoiceSnapshot();
+        $snapshot['customer_email'] = 'customer@example.test';
+        $invoice = app(InvoiceIssuanceService::class)->issue($snapshot);
+        $dispatchId = (string) Str::ulid();
+
+        DB::table('finance_invoice_email_dispatches')->insert([
+            'id' => $dispatchId,
+            'invoice_id' => $invoice->getKey(),
+            'recipient_email' => 'customer@example.test',
+            'status' => 'pending',
+            'attempts' => 0,
+            'available_at' => now(),
+            'last_enqueued_at' => now(),
+            'queued_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        (new SendInvoiceIssuedEmail($dispatchId))->handle();
+
+        Mail::assertSent(InvoiceIssuedMail::class, 1);
+        $this->assertDatabaseHas('finance_invoice_email_dispatches', [
+            'id' => $dispatchId,
+            'status' => 'sent',
+            'attempts' => 1,
+            'recipient_email' => 'customer@example.test',
+        ]);
+    }
+
+    public function test_invoice_email_retry_command_requeues_stale_pending_dispatches(): void
+    {
+        Queue::fake();
+        $invoice = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
+        $dispatchId = (string) Str::ulid();
+
+        DB::table('finance_invoice_email_dispatches')->insert([
+            'id' => $dispatchId,
+            'invoice_id' => $invoice->getKey(),
+            'recipient_email' => 'customer@example.test',
+            'status' => 'pending',
+            'attempts' => 0,
+            'available_at' => now()->subMinute(),
+            'last_enqueued_at' => now()->subMinutes(20),
+            'queued_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->artisan('finance:retry-invoice-emails')->assertSuccessful();
+
+        Queue::assertPushed(SendInvoiceIssuedEmail::class, 1);
+        $this->assertDatabaseHas('finance_invoice_email_dispatches', [
+            'id' => $dispatchId,
+            'status' => 'pending',
+        ]);
+        $this->assertDatabaseMissing('finance_invoice_email_dispatches', [
+            'id' => $dispatchId,
+            'last_enqueued_at' => null,
+        ]);
+    }
+
     private function customerWithRole(): User
     {
         $role = Role::query()->firstOrCreate(
