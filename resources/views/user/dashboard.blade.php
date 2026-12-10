@@ -51,6 +51,12 @@
                             <span class="user-quick-icon" aria-hidden="true">▤</span>
                             <span><span class="user-quick-title">{{ __('dashboard.prepare_orders') }}</span><span class="user-quick-note">{{ __('dashboard.view_orders_to_process') }}</span></span>
                         </a>
+                        @if($user->cooperative_id && $user->hasPermission('products.view'))
+                            <a class="user-quick-link" href="{{ route('backoffice.products.index', ['cooperative' => $user->cooperative_id]) }}">
+                                <span class="user-quick-icon" aria-hidden="true">◇</span>
+                                <span><span class="user-quick-title">{{ __('navigation.products') }}</span><span class="user-quick-note">{{ __('dashboard.manage_products') }}</span></span>
+                            </a>
+                        @endif
                         @if($user->hasPermission('inventory.stock.view'))
                             <a class="user-quick-link" href="{{ route('backoffice.inventory.index') }}">
                                 <span class="user-quick-icon" aria-hidden="true">▣</span>
@@ -104,19 +110,19 @@
                 <div class="user-panel-heading">
                     <h2 id="user-shortcuts-title">{{ __('dashboard.quick_access') }}</h2>
                 </div>
-                <div class="user-panel-body" style="display:grid;gap:10px">
-                    <a href="{{ route('backoffice.orders.cooperative.index') }}">→ {{ __('navigation.preparation_orders') }}</a>
+                <div class="user-panel-body user-domain-grid">
+                    <a class="user-domain-card" href="{{ route('backoffice.orders.cooperative.index') }}"><span class="user-domain-icon" aria-hidden="true">▤</span><span>{{ __('navigation.preparation_orders') }}</span><b aria-hidden="true">→</b></a>
                     @if($user->cooperative_id && $user->hasPermission('products.view'))
-                        <a href="{{ route('backoffice.products.index', ['cooperative' => $user->cooperative_id]) }}">→ {{ __('navigation.products') }}</a>
+                        <a class="user-domain-card" href="{{ route('backoffice.products.index', ['cooperative' => $user->cooperative_id]) }}"><span class="user-domain-icon" aria-hidden="true">◇</span><span>{{ __('navigation.products') }}</span><b aria-hidden="true">→</b></a>
                     @endif
                     @if($user->hasPermission('inventory.stock.view'))
-                        <a href="{{ route('backoffice.inventory.index') }}">→ {{ __('navigation.stock') }}</a>
+                        <a class="user-domain-card" href="{{ route('backoffice.inventory.index') }}"><span class="user-domain-icon" aria-hidden="true">▣</span><span>{{ __('navigation.stock') }}</span><b aria-hidden="true">→</b></a>
                     @endif
                     @if($user->hasPermission('inventory.security_reports.view_own'))
-                        <a href="{{ route('inventory.security-reports.index') }}">→ {{ __('dashboard.stock_security_reports') }}</a>
+                        <a class="user-domain-card" href="{{ route('inventory.security-reports.index') }}"><span class="user-domain-icon" aria-hidden="true">⚑</span><span>{{ __('dashboard.stock_security_reports') }}</span><b aria-hidden="true">→</b></a>
                     @endif
-                    <a href="{{ route('backoffice.profile.edit') }}">→ {{ __('navigation.staff_profile') }}</a>
-                    <a href="{{ route('notifications.index') }}">→ {{ __('dashboard.my_notifications') }}</a>
+                    <a class="user-domain-card" href="{{ route('backoffice.profile.edit') }}"><span class="user-domain-icon" aria-hidden="true">♙</span><span>{{ __('navigation.staff_profile') }}</span><b aria-hidden="true">→</b></a>
+                    <a class="user-domain-card" href="{{ route('notifications.index') }}"><span class="user-domain-icon" aria-hidden="true">♧</span><span>{{ __('dashboard.my_notifications') }}</span><b aria-hidden="true">→</b></a>
                 </div>
             </section>
         </aside>
