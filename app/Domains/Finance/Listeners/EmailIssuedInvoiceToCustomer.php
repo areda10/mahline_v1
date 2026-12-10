@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domains\Finance\Listeners;
 
-use App\Domains\Finance\Mail\InvoiceIssuedMail;
+use App\Domains\Finance\Jobs\SendInvoiceIssuedEmail;
 use App\Domains\Finance\Notifications\InvoiceIssuedNotification;
 use App\Domains\Finance\Services\InvoiceIssuanceService;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Events\CooperativeOrderConfirmedForInvoicing;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Throwable;
 
 final class EmailIssuedInvoiceToCustomer
 {
@@ -52,13 +52,34 @@ final class EmailIssuedInvoiceToCustomer
         $inserted = DB::table('finance_invoice_email_dispatches')->insertOrIgnore([
             'id' => $dispatchId,
             'invoice_id' => $invoice->getKey(),
+            'recipient_email' => trim($email),
+            'status' => 'pending',
+            'attempts' => 0,
+            'available_at' => now(),
+            'last_enqueued_at' => now(),
             'queued_at' => now(),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
-        if ($inserted === 1) {
-            Mail::to($email)->queue((new InvoiceIssuedMail($invoice))->afterCommit());
+        if ($inserted !== 1) {
+            return;
+        }
+
+        try {
+            SendInvoiceIssuedEmail::dispatch($dispatchId);
+        } catch (Throwable $exception) {
+            DB::table('finance_invoice_email_dispatches')
+                ->where('id', $dispatchId)
+                ->where('status', '!=', 'sent')
+                ->update([
+                    'last_enqueued_at' => null,
+                    'available_at' => now()->addMinutes(5),
+                    'last_error' => mb_substr($exception->getMessage(), 0, 4000),
+                    'updated_at' => now(),
+                ]);
+
+            report($exception);
         }
     }
 }
