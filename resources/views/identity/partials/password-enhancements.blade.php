@@ -37,9 +37,6 @@ document.addEventListener('DOMContentLoaded',function(){
   let toggle=control.querySelector('[data-password-toggle],.mahline-password-toggle');
   if(!toggle){
    toggle=document.createElement('button');toggle.type='button';toggle.className='mahline-password-toggle';toggle.setAttribute('aria-controls',input.id);toggle.setAttribute('aria-label',words.show);toggle.setAttribute('aria-pressed','false');toggle.innerHTML=eye;control.appendChild(toggle);
-  }
-  if(!toggle.dataset.mahlineBound){
-   toggle.dataset.mahlineBound='true';
    toggle.addEventListener('click',function(){
     const visible=input.type==='password';input.type=visible?'text':'password';
     toggle.setAttribute('aria-pressed',String(visible));toggle.setAttribute('aria-label',visible?words.hide:words.show);
