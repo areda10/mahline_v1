@@ -8,6 +8,7 @@ use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Orders\DTOs\DeliveryOrderDetails;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use App\Shared\Pdf\PdfPageNumbering;
 
 final class DeliveryMissionPdfService
 {
@@ -21,6 +22,7 @@ final class DeliveryMissionPdfService
         $pdf->loadHtml(view('delivery.missions.pdf', compact('mission', 'details'))->render(), 'UTF-8');
         $pdf->setPaper('A4', 'portrait');
         $pdf->render();
+        PdfPageNumbering::add($pdf);
 
         return $pdf->output();
     }
