@@ -288,3 +288,25 @@ Le job acceptait une ligne déjà `sending`, ce qui permettait à une redélivra
 Le token clôture la possibilité pour un ancien worker de modifier l'état de la nouvelle tentative, mais ne peut pas annuler un effet externe déjà accepté. En particulier, si SMTP accepte un e-mail puis que le processus s'arrête avant le marquage `sent`, une reprise peut produire un doublon : l'e-mail reste au moins une fois, pas exactly-once.
 
 Les tests SQLite/Feature vérifient les transitions et les gardes de propriété, mais ne prouvent pas à eux seuls l'exclusion concurrente MySQL. La validation de charge doit inclure deux connexions MySQL indépendantes et deux publishers/jobs concurrents. Les tests locaux et CI doivent être exécutés sur ce commit avant validation finale.
+
+
+## 17. Verrouillage concurrent des e-mails de facture Finance — 10 décembre 2026
+
+### Défaut confirmé
+Le job `SendInvoiceIssuedEmail` acceptait une ligne `sending` sans vérifier qu'elle appartenait à sa tentative. Le publisher considérait une ligne `sending` réessayable dès que `last_enqueued_at` avait plus de quinze minutes, même si un worker était encore actif. Le marquage `sent` et le callback `failed()` n'étaient pas protégés par un propriétaire de tentative.
+
+### Correction appliquée
+- Migration additive `2026_12_10_000002_add_lease_to_finance_invoice_email_dispatches` : colonnes nullable `lease_token` et `lease_expires_at`, index composé.
+- Le job ne revendique que `pending` ou `failed`; il refuse `sending`. La réservation attribue un UUID et un lease de 180 secondes.
+- Les écritures de destinataire, de succès et d'échec sont conditionnées par l'identifiant, l'état `sending` et le token courant.
+- Le publisher ignore les leases actifs et ne remet en file `sending` qu'après expiration du lease. La mise à jour conditionnelle évite la double réservation par deux publishers.
+- Timeout du job : 60 secondes ; `retry_after` database existant : 90 secondes ; lease : 180 secondes. Le worker de production doit conserver `--timeout=60`.
+- Le callback terminal `failed()` ne modifie plus la ligne sans token de propriété ; le job libère lui-même uniquement son lease.
+
+### Tests ajoutés
+- Job redélivré face à un lease actif : aucun e-mail envoyé et aucun changement d'état.
+- Publisher face à un lease actif ancien : aucune remise en file.
+- Publisher face à un lease expiré : libération du token précédent et remise en file.
+
+### Garantie et limite
+Le mécanisme garantit l'exclusion des revendications simultanées et empêche un ancien worker de modifier l'état d'une tentative plus récente. Il ne garantit pas l'envoi SMTP exactly-once : si le serveur SMTP accepte l'e-mail puis que le worker s'arrête avant le marquage `sent`, une reprise peut envoyer un doublon. Le transport reste au moins une fois.
