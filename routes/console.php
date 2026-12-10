@@ -56,6 +56,10 @@ Schedule::command('orders:escalate-overdue-cooperative-orders')
     ->everyMinute()
     ->withoutOverlapping();
 
+Schedule::command('orders:publish-customer-notification-outbox')
+    ->everyMinute()
+    ->withoutOverlapping();
+
 Schedule::command('finance:retry-invoice-emails')
     ->everyMinute()
     ->withoutOverlapping();
