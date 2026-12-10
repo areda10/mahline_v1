@@ -75,7 +75,7 @@ final class SendInvoiceIssuedEmail implements ShouldQueue, ShouldBeUnique
             : (is_string($snapshot['customer_email'] ?? null) ? trim($snapshot['customer_email']) : '');
 
         if ($recipient === '') {
-            throw new \\RuntimeException('Adresse e-mail destinataire absente pour cette facture.');
+            throw new \RuntimeException('Adresse e-mail destinataire absente pour cette facture.');
         }
 
         DB::table('finance_invoice_email_dispatches')
