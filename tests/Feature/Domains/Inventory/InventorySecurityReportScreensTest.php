@@ -84,15 +84,13 @@ final class InventorySecurityReportScreensTest extends TestCase
     public function test_security_report_creation_flash_message_uses_the_active_locale(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
-        $root = $this->userWithRole('super_admin_root');
+        $root = $this->userWithRole('super_admin_root', ['locale' => 'en']);
         $reportId = (string) Str::ulid();
 
         $this->mock(InventorySecurityReportManager::class)
             ->shouldReceive('reportRisk')
             ->once()
             ->andReturn($reportId);
-
-        app()->setLocale('en');
 
         $this->actingAs($root)
             ->post(route('inventory.security-reports.store', ['cooperativeId' => $cooperative->getKey()]), [
@@ -101,7 +99,7 @@ final class InventorySecurityReportScreensTest extends TestCase
                 'urgency' => 'normal',
             ])
             ->assertRedirect(route('inventory.security-reports.show', ['reportId' => $reportId]))
-            ->assertSessionHas('success', 'The report has been saved.');
+            ->assertSessionHas('success', __('operations.security_report_saved', [], 'en'));
     }
 
     private function userWithRole(string $roleSlug, array $attributes = []): User
