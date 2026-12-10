@@ -92,7 +92,7 @@ return [
     'no_cooperative_assignments' => 'This super administrator is not assigned to any cooperative.',
     'root_index_intro' => 'All MAHLINE accounts: customers, internal accounts and Root, including inactive or suspended accounts.',
     'active_accounts' => 'Non-deleted accounts',
-    'root_activate_verify_confirm' => 'Activate this account, verify its email address and assign the MAHLINE temporary password? Changing the password will be required at first sign-in.',
+    'root_activate_verify_confirm' => 'Activate this account, verify its email address and send a secure link to set its password?',
     'root_activate_verify' => 'Activate + verify email',
     'root_genpass' => 'Activate + GenPass',
     'root_genpass_confirm' => 'Activate the account, verify its email and set the generic initial password? The user must change it on first login.',
