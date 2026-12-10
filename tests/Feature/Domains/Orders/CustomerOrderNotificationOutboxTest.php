@@ -107,6 +107,9 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
         $row = DB::table('customer_order_notification_outbox')
             ->where('channel', 'database')
             ->first();
+        DB::table('customer_order_notification_outbox')
+            ->where('id', $row->id)
+            ->update(['status' => 'queued']);
 
         (new DeliverCustomerOrderNotification((string) $row->id))->handle();
 
