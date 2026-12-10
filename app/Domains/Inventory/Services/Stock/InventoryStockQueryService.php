@@ -128,11 +128,16 @@ final class InventoryStockQueryService extends BaseService
                 .($reference->referenceValue !== null ? ' · '.rtrim(rtrim((string) $reference->referenceValue, '0'), '.').' '.$reference->unitCode : '');
 
         $thresholdPieces = $lowStockThreshold === null ? null : (int) $lowStockThreshold;
-        $status = $available <= 0
-            ? __('operations.stock_report_out_of_stock')
+        $statusKey = $available <= 0
+            ? 'out_of_stock'
             : ($thresholdPieces !== null && $thresholdPieces > 0 && $available <= $thresholdPieces
-                ? __('operations.stock_report_low_stock')
-                : __('operations.stock_report_in_stock'));
+                ? 'low_stock'
+                : 'in_stock');
+        $status = match ($statusKey) {
+            'out_of_stock' => __('operations.stock_report_out_of_stock'),
+            'low_stock' => __('operations.stock_report_low_stock'),
+            default => __('operations.stock_report_in_stock'),
+        };
 
         return [
             'id' => (string) $stock->getKey(),
@@ -148,6 +153,7 @@ final class InventoryStockQueryService extends BaseService
             'available_pieces' => (string) $available,
             'low_stock_threshold' => $hideThreshold || $lowStockThreshold === null ? '' : (string) $thresholdPieces,
             'status' => $status,
+            'status_key' => $statusKey,
         ];
     }
 
