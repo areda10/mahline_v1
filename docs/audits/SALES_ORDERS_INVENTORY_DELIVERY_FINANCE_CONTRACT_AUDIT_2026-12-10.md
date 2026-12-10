@@ -322,3 +322,7 @@ La relecture des fichiers après commit a identifié un défaut dans le chemin d
 La relecture a également renforcé les deux jobs Orders/Finance : le passage à `sent` exige maintenant un token propriétaire et un lease encore valide au moment de l'écriture finale. Cela évite qu'une tentative arrivée à expiration écrive un succès tardif après avoir perdu son droit de propriété.
 
 Validation restant nécessaire : exécuter localement les suites Finance et Orders sur MySQL, puis tester deux workers/publishers concurrents sur deux connexions indépendantes. La CI des commits précédents a été annulée ou a échoué ; les exécutions des derniers commits sont encore en cours et ne constituent pas une validation verte.
+
+
+### Synchronisation du retry Laravel et de `available_at`
+La relecture a également détecté une course possible : Laravel peut redélivrer le job selon son `backoff` alors que le timestamp `available_at` enregistré par le job précédent est encore légèrement dans le futur (précision d'horloge/seconde). Le job aurait alors terminé sans traiter la ligne, laissant le publisher appliquer son délai de ré-enqueue. La vérification `available_at` a donc été retirée du job Finance : le publisher reste responsable de ne dispatcher que les lignes dues, tandis qu'une redélivrance déjà planifiée par Laravel est autorisée à réclamer la ligne. Un test de régression couvre ce décalage d'une seconde.
