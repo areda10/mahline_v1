@@ -64,7 +64,7 @@ final class SendInvoiceIssuedEmail implements ShouldQueue, ShouldBeUnique
 
             return (object) [
                 'invoice_id' => (string) $row->invoice_id,
-                'recipient_email' => (string) $row->recipient_email,
+                'recipient_email' => is_string($row->recipient_email) ? trim($row->recipient_email) : '',
             ];
         }, 3);
 
@@ -73,7 +73,20 @@ final class SendInvoiceIssuedEmail implements ShouldQueue, ShouldBeUnique
         }
 
         $invoice = Invoice::query()->findOrFail($dispatch->invoice_id);
-        Mail::to($dispatch->recipient_email)->send(new InvoiceIssuedMail($invoice));
+        $snapshot = is_array($invoice->snapshot) ? $invoice->snapshot : [];
+        $recipient = $dispatch->recipient_email !== ''
+            ? $dispatch->recipient_email
+            : (is_string($snapshot['customer_email'] ?? null) ? trim($snapshot['customer_email']) : '');
+
+        if ($recipient === '') {
+            throw new \\RuntimeException('Adresse e-mail destinataire absente pour cette facture.');
+        }
+
+        DB::table('finance_invoice_email_dispatches')
+            ->where('id', $this->dispatchId)
+            ->update(['recipient_email' => $recipient, 'updated_at' => now()]);
+
+        Mail::to($recipient)->send(new InvoiceIssuedMail($invoice));
 
         DB::table('finance_invoice_email_dispatches')
             ->where('id', $this->dispatchId)
