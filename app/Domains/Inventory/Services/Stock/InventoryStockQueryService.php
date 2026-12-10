@@ -123,21 +123,21 @@ final class InventoryStockQueryService extends BaseService
 
         $reference = $this->catalog->resolveForInventory((string) $stock->stockable_type, (string) $stock->stockable_id);
         $stockableName = $reference === null
-            ? 'Produit indisponible'
+            ? __('operations.stock_report_product_unavailable')
             : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '')
                 .($reference->referenceValue !== null ? ' · '.rtrim(rtrim((string) $reference->referenceValue, '0'), '.').' '.$reference->unitCode : '');
 
         $thresholdPieces = $lowStockThreshold === null ? null : (int) $lowStockThreshold;
         $status = $available <= 0
-            ? 'Rupture de stock'
+            ? __('operations.stock_report_out_of_stock')
             : ($thresholdPieces !== null && $thresholdPieces > 0 && $available <= $thresholdPieces
-                ? 'Stock faible'
-                : 'En stock');
+                ? __('operations.stock_report_low_stock')
+                : __('operations.stock_report_in_stock'));
 
         return [
             'id' => (string) $stock->getKey(),
             'cooperative_id' => (string) $stock->cooperative_id,
-            'cooperative_name' => $this->cooperatives->displayName((string) $stock->cooperative_id) ?? 'Coopérative indisponible',
+            'cooperative_name' => $this->cooperatives->displayName((string) $stock->cooperative_id) ?? __('operations.stock_report_cooperative_unavailable'),
             'stockable_type' => (string) $stock->stockable_type,
             'stockable_id' => (string) $stock->stockable_id,
             'stockable_name' => $stockableName,
