@@ -9,7 +9,6 @@ use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Services\DeliveryMissionPdfService;
 use App\Domains\Delivery\Services\DeliveryMissionReconciliationService;
 use App\Domains\Delivery\Services\DeliveryMissionService;
-use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -134,14 +133,7 @@ final class DeliveryMissionController
     {
         $mission = $this->missionFor($request, $missionId);
 
-        try {
-            $service->markPicked($mission, (string) $request->user()->getKey());
-        } catch (InventoryReservationConflict $exception) {
-            report($exception);
-
-            return redirect()->route('delivery.missions.show', $mission)
-                ->withErrors(['mission' => __('delivery.pickup_inventory_conflict')]);
-        }
+        $service->markPicked($mission, (string) $request->user()->getKey());
 
         return redirect()->route('delivery.missions.show', $mission)->with('success', __('delivery.pickup_recorded'));
     }
