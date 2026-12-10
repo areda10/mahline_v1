@@ -128,3 +128,16 @@
         </aside>
     </div>
 @endsection
+
+@push('styles')
+<style>
+.user-domain-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px!important}
+.user-domain-card{display:flex;align-items:center;gap:10px;min-height:72px;padding:13px;border:1px solid #e5ebee;border-radius:12px;background:#fff;color:#263b31;text-decoration:none;font-weight:650;transition:transform .15s,border-color .15s,box-shadow .15s}
+.user-domain-card:hover,.user-domain-card:focus-visible{transform:translateY(-2px);border-color:#a8d9bb;box-shadow:0 6px 16px rgba(15,23,42,.06);text-decoration:none;outline:3px solid rgba(22,131,75,.13);outline-offset:2px}
+.user-domain-card>span:nth-child(2){flex:1;min-width:0}
+.user-domain-card>b{color:#16834b;font-size:18px;font-weight:500}
+.user-domain-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:10px;background:#eaf8f0;color:#16834b;font-size:18px}
+.user-quick-link{min-height:94px}
+@media(max-width:520px){.user-domain-grid{grid-template-columns:1fr}}
+</style>
+@endpush
