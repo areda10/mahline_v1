@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Finance\Providers;
 
 use App\Domains\Delivery\Events\DeliveryCodCollected;
+use App\Domains\Finance\Console\Commands\RetryInvoiceEmailDispatches;
 use App\Domains\Finance\Listeners\EmailIssuedInvoiceToCustomer;
 use App\Domains\Finance\Listeners\FinalizeCodReceiptAfterCooperativeOrderCancellation;
 use App\Domains\Finance\Listeners\FinalizeCodReceiptAfterOrderDecision;
