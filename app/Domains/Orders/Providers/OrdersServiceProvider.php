@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Orders\Providers;
 
 use App\Domains\Inventory\Events\InventoryDomainEvent;
+use App\Domains\Orders\Console\Commands\PublishCustomerOrderNotificationOutbox;
 use App\Domains\Orders\Contracts\ConfirmedCooperativeOrderInvoiceSnapshotReader;
 use App\Domains\Orders\Contracts\OrderCheckoutCreator;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
@@ -36,6 +37,7 @@ final class OrdersServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+        $this->commands([PublishCustomerOrderNotificationOutbox::class]);
         Event::listen(InventoryDomainEvent::class, HandleInventoryDomainEvent::class);
     }
 }
