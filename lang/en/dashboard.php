@@ -59,6 +59,7 @@ return [
     'work_intro' => 'Review confirmed orders, start preparing them, then mark them ready to hand over to the carrier.',
     'prepare_orders' => 'Open orders to prepare',
     'view_stock' => 'View stock',
+    'manage_products' => 'View the products available in your cooperative scope',
     'stock_security_reports' => 'Stock security reports',
     'account_security' => 'My account and security',
     'keep_updated' => 'Keep your personal information and access methods up to date.',
