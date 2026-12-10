@@ -114,13 +114,14 @@ final class CooperativeOrderFulfillmentService
 
             $customer = $order->customer;
             if ($customer !== null) {
-                DB::afterCommit(static function () use ($customer, $locked, $to): void {
-                    if ($to === CooperativeOrderStatus::PREPARING) {
-                        $customer->notify(new OrderPreparationStartedNotification($locked));
-                    } elseif ($to === CooperativeOrderStatus::READY_FOR_SHIPMENT) {
-                        $customer->notify(new OrderReadyForShipmentNotification($locked));
-                    }
-                });
+                app(CustomerOrderNotificationOutbox::class)->record(
+                    $customer,
+                    $order,
+                    $to === CooperativeOrderStatus::PREPARING
+                        ? 'order.preparation_started'
+                        : 'order.ready_for_shipment',
+                    $locked,
+                );
             }
 
             return $locked->refresh();
