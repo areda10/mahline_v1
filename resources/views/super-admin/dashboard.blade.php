@@ -120,7 +120,9 @@
     <section class="card executive-cooperatives" aria-labelledby="assigned-cooperatives-title">
         <div class="executive-section-heading">
             <h2 id="assigned-cooperatives-title">{{ __('dashboard.assigned_coops_section') }}</h2>
-            <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('dashboard.show_all') }} <span aria-hidden="true">›</span></a>
+            @can('viewAny', \\App\\Domains\\Cooperatives\\Models\\Cooperative::class)
+                <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('dashboard.show_all') }} <span aria-hidden="true">›</span></a>
+            @endcan
         </div>
         @if($cooperatives->isEmpty())
             <p class="empty">{{ __('dashboard.no_assigned_coops') }}</p>
