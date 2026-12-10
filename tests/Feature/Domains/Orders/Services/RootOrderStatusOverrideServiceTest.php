@@ -36,7 +36,6 @@ final class RootOrderStatusOverrideServiceTest extends TestCase
     public function test_root_cancellation_updates_active_lines_totals_and_finance_lifecycle(): void
     {
         Event::fake([CooperativeOrderCancelled::class]);
-        Notification::fake();
 
         $rootRole = Role::query()->where('slug', 'super_admin_root')->firstOrFail();
         $root = User::factory()->create([
@@ -102,6 +101,21 @@ final class RootOrderStatusOverrideServiceTest extends TestCase
         self::assertSame('0.00', $order->fresh()->grand_total);
 
         Event::assertDispatched(CooperativeOrderCancelled::class);
-        Notification::assertSentTo($customer, CustomerOrderLifecycleNotification::class);
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'recipient_id' => (string) $customer->getKey(),
+            'order_id' => (string) $order->getKey(),
+            'cooperative_order_id' => (string) $suborder->getKey(),
+            'event' => 'order.suborder_cancelled',
+            'channel' => 'database',
+            'status' => 'pending',
+        ]);
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'recipient_id' => (string) $customer->getKey(),
+            'order_id' => (string) $order->getKey(),
+            'cooperative_order_id' => (string) $suborder->getKey(),
+            'event' => 'order.suborder_cancelled',
+            'channel' => 'mail',
+            'status' => 'pending',
+        ]);
     }
 }
