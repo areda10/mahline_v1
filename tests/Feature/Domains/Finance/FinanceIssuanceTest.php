@@ -407,6 +407,103 @@ final class FinanceIssuanceTest extends TestCase
         ]);
     }
 
+
+    public function test_invoice_email_job_does_not_reclaim_an_active_sending_lease(): void
+    {
+        Mail::fake();
+        $invoice = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
+        $dispatchId = (string) Str::ulid();
+        $leaseToken = (string) Str::uuid();
+
+        DB::table('finance_invoice_email_dispatches')->insert([
+            'id' => $dispatchId,
+            'invoice_id' => $invoice->getKey(),
+            'recipient_email' => 'customer@example.test',
+            'status' => 'sending',
+            'attempts' => 1,
+            'available_at' => now(),
+            'last_enqueued_at' => now()->subMinutes(30),
+            'lease_token' => $leaseToken,
+            'lease_expires_at' => now()->addMinutes(3),
+            'queued_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now()->subMinutes(30),
+        ]);
+
+        (new SendInvoiceIssuedEmail($dispatchId))->handle();
+
+        Mail::assertNothingOutgoing();
+        $this->assertDatabaseHas('finance_invoice_email_dispatches', [
+            'id' => $dispatchId,
+            'status' => 'sending',
+            'lease_token' => $leaseToken,
+        ]);
+    }
+
+    public function test_invoice_email_retry_command_ignores_active_sending_leases_even_when_old(): void
+    {
+        Queue::fake();
+        $invoice = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
+        $dispatchId = (string) Str::ulid();
+        $leaseToken = (string) Str::uuid();
+
+        DB::table('finance_invoice_email_dispatches')->insert([
+            'id' => $dispatchId,
+            'invoice_id' => $invoice->getKey(),
+            'recipient_email' => 'customer@example.test',
+            'status' => 'sending',
+            'attempts' => 1,
+            'available_at' => now(),
+            'last_enqueued_at' => now()->subMinutes(30),
+            'lease_token' => $leaseToken,
+            'lease_expires_at' => now()->addMinutes(3),
+            'queued_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now()->subMinutes(30),
+        ]);
+
+        $this->artisan('finance:retry-invoice-emails')->assertSuccessful();
+
+        Queue::assertNothingPushed();
+        $this->assertDatabaseHas('finance_invoice_email_dispatches', [
+            'id' => $dispatchId,
+            'status' => 'sending',
+            'lease_token' => $leaseToken,
+        ]);
+    }
+
+    public function test_invoice_email_retry_command_reclaims_an_expired_sending_lease(): void
+    {
+        Queue::fake();
+        $invoice = app(InvoiceIssuanceService::class)->issue($this->invoiceSnapshot());
+        $dispatchId = (string) Str::ulid();
+
+        DB::table('finance_invoice_email_dispatches')->insert([
+            'id' => $dispatchId,
+            'invoice_id' => $invoice->getKey(),
+            'recipient_email' => 'customer@example.test',
+            'status' => 'sending',
+            'attempts' => 1,
+            'available_at' => now(),
+            'last_enqueued_at' => now()->subMinute(),
+            'lease_token' => (string) Str::uuid(),
+            'lease_expires_at' => now()->subSecond(),
+            'queued_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->artisan('finance:retry-invoice-emails')->assertSuccessful();
+
+        Queue::assertPushed(SendInvoiceIssuedEmail::class, 1);
+        $this->assertDatabaseHas('finance_invoice_email_dispatches', [
+            'id' => $dispatchId,
+            'status' => 'failed',
+            'lease_token' => null,
+            'lease_expires_at' => null,
+        ]);
+    }
+
     private function customerWithRole(): User
     {
         $role = Role::query()->firstOrCreate(
