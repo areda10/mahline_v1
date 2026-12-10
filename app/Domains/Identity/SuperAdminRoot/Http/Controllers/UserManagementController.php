@@ -308,6 +308,31 @@ final class UserManagementController
             ->with('success', __('user_management.account_activated_invitation_sent'));
     }
 
+    public function activateAndVerifyWithGenericPassword(
+        Request $request,
+        User $user,
+        UserManagementService $userManagementService,
+    ): RedirectResponse {
+        $this->authorizeRoot($request);
+        Gate::authorize('activateAndVerify', $user);
+
+        try {
+            $userManagementService->activateAndVerifyUser(
+                $request->user(),
+                $user,
+                useGenericPassword: true,
+            );
+        } catch (\\DomainException $exception) {
+            return redirect()
+                ->route('root.backoffice.users.index')
+                ->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('root.backoffice.users.index')
+            ->with('success', __('user_management.account_activated_generic_password'));
+    }
+
     public function activate(
         Request $request,
         User $user,
