@@ -154,7 +154,8 @@ final class CooperativeOrderResponseServiceTest extends TestCase
             CooperativeOrderWorkflowNotification::class,
             static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($assignedAdmin)['event'] === 'order.cooperative_response_overdue'
                 && $notification->toDatabase($assignedAdmin)['title'] === 'Cooperative response overdue'
-                && str_contains($notification->toDatabase($assignedAdmin)['message'], 'The cooperative did not respond'),
+                && str_contains($notification->toDatabase($assignedAdmin)['message'], 'The cooperative did not respond')
+                && $notification->toDatabase($assignedAdmin)['url'] === route('backoffice.orders.cooperative.show', $notification->toDatabase($assignedAdmin)['cooperative_order_id']),
         );
         Notification::assertNotSentTo($unassignedAdmin, CooperativeOrderWorkflowNotification::class);
         Notification::assertNotSentTo($unverifiedAdmin, CooperativeOrderWorkflowNotification::class);
@@ -164,7 +165,8 @@ final class CooperativeOrderResponseServiceTest extends TestCase
             CooperativeOrderWorkflowNotification::class,
             static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($root)['event'] === 'order.cooperative_response_escalated_to_root'
                 && $notification->toDatabase($root)['title'] === 'Root intervention required'
-                && str_contains($notification->toDatabase($root)['message'], 'No decision was recorded'),
+                && str_contains($notification->toDatabase($root)['message'], 'No decision was recorded')
+                && $notification->toDatabase($root)['url'] === route('root.backoffice.orders.cooperative.show', $notification->toDatabase($root)['cooperative_order_id']),
         );
         Notification::assertNotSentTo($unverifiedRoot, CooperativeOrderWorkflowNotification::class);
         Notification::assertNotSentTo($lockedRoot, CooperativeOrderWorkflowNotification::class);
@@ -223,7 +225,8 @@ final class CooperativeOrderResponseServiceTest extends TestCase
         Notification::assertSentTo(
             $root,
             CooperativeOrderWorkflowNotification::class,
-            static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($root)['event'] === 'order.cooperative_response_escalated_to_root',
+            static fn (CooperativeOrderWorkflowNotification $notification): bool => $notification->toDatabase($root)['event'] === 'order.cooperative_response_escalated_to_root'
+                && $notification->toDatabase($root)['url'] === route('root.backoffice.orders.cooperative.show', $notification->toDatabase($root)['cooperative_order_id']),
         );
     }
 
