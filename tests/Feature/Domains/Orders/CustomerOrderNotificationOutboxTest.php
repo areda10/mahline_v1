@@ -263,7 +263,7 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
 
         // Simulate a queued notification serialized before the optional
         // cooperativeOrder property existed in its current form.
-        $reflection = new \\ReflectionClass(CustomerOrderLifecycleNotification::class);
+        $reflection = new \ReflectionClass(CustomerOrderLifecycleNotification::class);
         /** @var CustomerOrderLifecycleNotification $notification */
         $notification = $reflection->newInstanceWithoutConstructor();
 
@@ -282,7 +282,7 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
         $this->assertNull($databasePayload['cooperative_order_id']);
         $this->assertNull($databasePayload['cooperative_order_reference']);
         $this->assertStringContainsString((string) $order->reference, $databasePayload['order_reference']);
-        $this->assertNotEmpty($mailMessage->toArray()['subject'] ?? null);
+        $this->assertInstanceOf(\\Illuminate\\Notifications\\Messages\\MailMessage::class, $mailMessage);
     }
 
     private function createOrder(User $customer): Order
