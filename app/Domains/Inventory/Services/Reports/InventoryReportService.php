@@ -93,6 +93,15 @@ final class InventoryReportService extends BaseService
         ];
 
         if (! $simplified) {
+            $data['reportCounts'] = [
+                'movements' => InventoryMovement::query()->where('cooperative_id', $cooperativeId)->count(),
+                'alerts' => InventoryAlertEpisode::query()
+                    ->whereIn('stock_id', InventoryStock::query()->where('cooperative_id', $cooperativeId)->select('id'))
+                    ->count(),
+                'countSessions' => InventoryCountSession::query()->where('cooperative_id', $cooperativeId)->count(),
+                'quarantines' => InventoryQuarantine::query()->where('cooperative_id', $cooperativeId)->count(),
+            ];
+
             $data['movements'] = InventoryMovement::query()
                 ->where('cooperative_id', $cooperativeId)
                 ->with(['stock', 'actor'])
