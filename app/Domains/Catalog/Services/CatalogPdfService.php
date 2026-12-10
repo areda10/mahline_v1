@@ -82,6 +82,7 @@ final class CatalogPdfService
             ? 'data:image/jpeg;base64,'.base64_encode($contents)
             : null;
     }
+
     private function imageDataUri(Media $media): ?string
     {
         $disk = Storage::disk($media->disk);

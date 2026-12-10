@@ -27,6 +27,7 @@ final class DeliveryMissionPdfService
 
         return $pdf->output();
     }
+
     private function logoDataUri(): ?string
     {
         $path = public_path('images/branding/mahline-logo.jpg');
