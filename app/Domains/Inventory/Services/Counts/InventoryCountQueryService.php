@@ -69,7 +69,7 @@ final class InventoryCountQueryService extends BaseService
             'id' => (string) $session->getKey(),
             'cooperative_id' => (string) $session->cooperative_id,
             'inventory_type' => (string) ($session->inventory_type ?: 'partial'),
-            'cooperative_name' => $this->cooperatives->displayName((string) $session->cooperative_id) ?? 'Coopérative indisponible',
+            'cooperative_name' => $this->cooperatives->displayName((string) $session->cooperative_id) ?? __('operations.stock_report_cooperative_unavailable'),
             'status' => (string) $session->status,
             'started_at' => $session->started_at?->toISOString(),
             'completed_at' => $session->completed_at?->toISOString(),
@@ -112,7 +112,7 @@ final class InventoryCountQueryService extends BaseService
         $reference = $this->catalog->resolveForInventory($type, $id);
 
         return $reference === null
-            ? 'Produit indisponible'
+            ? __('operations.stock_report_product_unavailable')
             : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '')
                 .($reference->referenceValue !== null ? ' · '.rtrim(rtrim((string) $reference->referenceValue, '0'), '.').' '.$reference->unitCode : '');
     }
