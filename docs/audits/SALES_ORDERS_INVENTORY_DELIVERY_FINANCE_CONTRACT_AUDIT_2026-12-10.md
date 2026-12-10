@@ -254,3 +254,12 @@ La clé de dispatch est déterministe par destinataire, événement, sujet (comm
 - Les notifications opérationnelles database synchrones sont atomiques avec la transition métier, mais elles ne sont pas asynchrones et ne disposent pas de retry autonome. Une panne DB provoque le rollback de la transition ; le client/opérateur doit alors pouvoir réessayer l'action.
 - Les événements clients de l'outbox restent soumis à la limite SMTP au moins une fois décrite plus haut.
 - Les tests locaux annoncés par l'utilisateur sont verts pour les deux suites précédentes, mais les nouvelles corrections de cette section doivent encore être exécutées localement et validées par CI.
+
+
+## 15. Localisation des notifications client Orders — 10 décembre 2026
+
+L'audit a révélé que plusieurs événements du job d'outbox passaient des phrases françaises littérales à CustomerOrderLifecycleNotification. Comme cette classe résout les textes avec la locale du destinataire, les littéraux n'étaient pas traduits en anglais ni en arabe.
+
+Correction : les événements order.confirmed, order.shipped, order.delivered et order.suborder_cancelled utilisent maintenant des clés du catalogue notifications dans les trois langues (fr, en, ar). Un test de régression vérifie les quatre titres en anglais et le titre d'annulation Root en arabe.
+
+La validation locale de cette nouvelle suite doit être exécutée après récupération du dernier commit ; la CI précédente ne couvre pas encore ce commit précis.
