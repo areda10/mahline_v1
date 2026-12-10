@@ -154,3 +154,24 @@ Le VPS doit exécuter le scheduler Laravel chaque minute (php artisan schedule:r
 - Les routes Inventory exposent certains chemins de mutation aux quatre rôles back-office ; le refus final est intentionnellement appliqué dans les services par permission et périmètre. Les tests d'intégration doivent continuer à vérifier les réponses 403 et l'absence d'écriture.
 - Les tests Orders, Delivery, Inventory et Sales du workflow CI courant sont terminés avec succès. La suite Laravel Feature complète est encore en cours ; Unit, Framework et vérification finale du style ne sont pas encore terminés.
 - Aucun changement de code n'a été nécessaire dans cette passe de matrice : les contrôles inspectés correspondent à la matrice de permissions et les cas de cloisonnement Inventory/Orders déjà présents dans les tests.
+
+
+## 11. Audit des destinataires et liens de notifications — 10/12/2026
+
+### Corrections appliquées
+
+1. **Escalade commandes H+24 — lien Root incorrect.** La notification `CooperativeOrderWorkflowNotification` utilisait toujours `backoffice.orders.cooperative.show`. Cette route est réservée à Super Admin / Cooperative Admin / User et n'est pas accessible à `super_admin_root`. Le lien est maintenant calculé selon le destinataire : `root.backoffice.orders.cooperative.show` pour Root, route back-office standard pour les autres. Le test d'escalade vérifie désormais les deux URLs.
+2. **Annulation client — filtre de destinataires incomplet.** `CustomerOrderCancellationService` notifiait tous les comptes portant le rôle Cooperative Admin de la coopérative, y compris les comptes inactifs, non vérifiés ou verrouillés, et sans vérifier l'état actif de la coopérative / du rôle. Le filtre exige maintenant un utilisateur actif, e-mail vérifié, non verrouillé, rattaché à une coopérative active et au rôle Cooperative Admin actif. Le test vérifie l'envoi au compte éligible et l'exclusion des trois profils non éligibles.
+
+### Routage contrôlé sans changement
+
+- Mission Delivery : uniquement le compte utilisateur du transporteur affecté, actif, vérifié, non verrouillé et portant le rôle Delivery Carrier actif ; notification database idempotente par identifiant de mission.
+- Alertes de seuil Inventory : administrateur coopératif et utilisateurs actifs de la coopérative active, ainsi que Super Admin affecté ; les clients, Root, comptes inactifs, non vérifiés et verrouillés sont exclus conformément aux tests existants.
+- Signalements sécurité Inventory : Root, Cooperative Admin de la coopérative et Super Admin affecté ; les utilisateurs standards et clients ne reçoivent pas les alertes manager.
+- Factures et reçus COD : notifications client dirigées vers le compte client de la facture / commande, avec marqueur unique d'émission de notification.
+- Préparation / prêt à expédier : notifications client rattachées à la sous-commande exacte, avec ancre dans le détail de commande. L'agrégat parent évite une notification de préparation redondante.
+- Escalade H+12 : Super Admin affecté uniquement ; H+24 : Root actif. En l'absence de destinataire éligible, les marqueurs d'escalade ne sont pas renseignés afin que la commande puisse retenter.
+
+### CI
+
+Le workflow du commit `9e9f69545bc6a7cf02587282244910deb792c6db` vient de démarrer. À la dernière lecture, le job était encore à l'initialisation des conteneurs ; aucun résultat de test sur ces deux corrections n'est donc disponible. Les suites des commits précédents avaient été annulées par les pushes successifs et ne constituent pas une validation de ce dernier état.
