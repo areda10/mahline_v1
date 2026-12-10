@@ -118,3 +118,17 @@ Le prix reste distinct de la référence : prix monétaire à deux décimales ; 
 ## Addendum — changement d'unité sans modification de référence — 7 décembre 2026
 
 Les services Products conservent désormais la valeur de référence existante lorsqu'une mise à jour ne transmet que `unit_id`. Le changement d'unité ne déclenche pas de recalcul ni de conversion de la valeur de référence. Si une valeur de référence est explicitement fournie, elle reste validée comme entier positif et demeure immuable après initialisation du stock. Les tests Feature Products couvrent le changement d'unité après stock sans renvoyer la référence.
+
+
+## Confirmation métier et audit source — 10 décembre 2026
+
+La règle ci-dessus est la règle unique en vigueur : `g` et `ml` sont également des unités à référence entière. Aucun cas particulier décimal n'est autorisé pour ces unités.
+
+Contrôles source vérifiés sur `feature/Marketplace` :
+- `ProductReferenceValue::normalize()` accepte uniquement une chaîne entière positive (1 à 9 chiffres) pour les cinq codes d'unité ;
+- `ProductController` valide la référence par la règle HTTP `integer`, pour les produits simples comme pour chaque variante créée ;
+- `ProductVariantController` applique également `integer|min:1|max:999999999` ;
+- `ProductService` et `ProductVariantService` repassent par le normaliseur métier avant persistance ;
+- les formulaires Blade utilisent `type="number"`, `min="1"` et `step="1"`.
+
+La colonne SQL et les casts `decimal:3` restent une contrainte de compatibilité historique. La valeur persistée `.000` est une représentation technique et ne doit jamais être interprétée comme une autorisation de saisie décimale. Les tests de référence Products couvrent le rejet des fractions pour les cinq unités ; les tests HTTP doivent rester exécutés dans l'environnement local avant de déclarer la validation globale terminée.
