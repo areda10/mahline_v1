@@ -126,7 +126,7 @@
             <form method="POST" action="{{ route('authentication.logout') }}" style="margin:0">@csrf<button class="root-toggle" type="submit" aria-label="{{ __('navigation.logout') }}" title="{{ __('navigation.logout') }}">↪</button></form>
         </header>
         <main class="root-content">
-            <div class="root-breadcrumb"><a href="{{ route('root.backoffice.dashboard') }}">{{ __('root.home') }}</a><span>/</span><span>@yield('title', __('root.layout_title'))</span></div>
+            @include('layouts.partials.breadcrumb')
             @if(session('success'))<div class="alert alert-success" role="status">{{ session('success') }}</div>@endif
             @if(session('error'))<div class="alert alert-error" role="alert">{{ session('error') }}</div>@endif
             @yield('content')
