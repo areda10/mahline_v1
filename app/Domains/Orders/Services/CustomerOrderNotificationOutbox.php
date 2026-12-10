@@ -25,6 +25,7 @@ final class CustomerOrderNotificationOutbox
             'order.customer_cancelled',
             'order.shipped',
             'order.delivered',
+            'order.suborder_cancelled',
         ], true) ? ['database', 'mail'] : ['database'];
 
         $subjectId = $cooperativeOrder === null
