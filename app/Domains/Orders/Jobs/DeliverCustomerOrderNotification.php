@@ -50,7 +50,7 @@ final class DeliverCustomerOrderNotification implements ShouldBeUnique, ShouldQu
                 ->lockForUpdate()
                 ->first();
 
-            if ($outbox === null || $outbox->status === 'sent') {
+            if ($outbox === null || $outbox->status !== 'queued') {
                 return null;
             }
 
