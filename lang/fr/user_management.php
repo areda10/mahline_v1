@@ -92,7 +92,7 @@ return [
     'no_cooperative_assignments' => 'Ce super administrateur n\'est affecté à aucune coopérative.',
     'root_index_intro' => 'Tous les comptes MAHLINE : clients, comptes internes et Root, y compris les comptes inactifs ou suspendus.',
     'active_accounts' => 'Comptes non supprimés',
-    'root_activate_verify_confirm' => 'Activer ce compte, valider son adresse e-mail et lui attribuer le mot de passe temporaire MAHLINE ? Le changement du mot de passe sera obligatoire à sa première connexion.',
+    'root_activate_verify_confirm' => 'Activer ce compte, valider son adresse e-mail et envoyer un lien sécurisé pour définir son mot de passe ?',
     'root_activate_verify' => 'Activer + valider l’e-mail',
     'root_genpass' => 'Activer + GenPass',
     'root_genpass_confirm' => 'Activer le compte, valider son email et définir le mot de passe initial générique ? L’utilisateur devra le changer dès sa première connexion.',
