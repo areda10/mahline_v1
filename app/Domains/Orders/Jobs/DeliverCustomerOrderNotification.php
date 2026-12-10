@@ -138,6 +138,19 @@ final class DeliverCustomerOrderNotification implements ShouldBeUnique, ShouldQu
                 default => throw new \InvalidArgumentException('Unsupported customer order notification event: '.$row->event),
             };
 
+            // Recheck ownership immediately before the external/database side effect.
+            // A worker whose lease expired or was reclaimed must not send.
+            $ownsLease = DB::table('customer_order_notification_outbox')
+                ->where('id', $this->outboxId)
+                ->where('status', 'sending')
+                ->where('lease_token', $this->leaseToken)
+                ->where('lease_expires_at', '>', now())
+                ->exists();
+
+            if (! $ownsLease) {
+                return;
+            }
+
             // Keep database notification identity stable across outbox retries.
             $notification->id = (string) $row->id;
             Notification::sendNow($recipient, $notification, [$row->channel]);
