@@ -5,15 +5,12 @@ declare(strict_types=1);
 namespace App\Domains\Orders\Notifications;
 
 use App\Domains\Orders\Models\CooperativeOrder;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Lang;
 
-final class CustomerOrderCancelledNotification extends Notification implements ShouldQueue
+final class CustomerOrderCancelledNotification extends Notification
 {
-    use Queueable;
 
     public function __construct(
         private readonly CooperativeOrder $cooperativeOrder,
