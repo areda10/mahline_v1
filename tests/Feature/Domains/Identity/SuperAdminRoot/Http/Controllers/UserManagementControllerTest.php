@@ -1009,7 +1009,6 @@ final class UserManagementControllerTest extends TestCase
         $this->assertDatabaseHas('user_password_histories', ['user_id' => $target->getKey()]);
         $this->assertDatabaseMissing('password_reset_tokens', ['user_id' => $target->getKey()]);
         Notification::assertNothingSent();
-        Notification::assertNothingSentTo([]);
 
         $this->assertDatabaseHas('audit_events', [
             'event_key' => 'identity.user.activated_and_email_verified_by_root',
