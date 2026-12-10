@@ -18,35 +18,51 @@ final class PublishCustomerOrderNotificationOutbox extends Command
     public function handle(): int
     {
         $limit = max(1, min(1000, (int) $this->option('limit')));
+        $now = now();
         $ids = DB::table('customer_order_notification_outbox')
-            ->where(function ($query): void {
-                $query->whereIn('status', ['pending', 'failed'])
-                    ->orWhere(function ($stale): void {
-                        $stale->whereIn('status', ['sending', 'queued'])
-                            ->where('updated_at', '<=', now()->subMinutes(10));
-                    });
+            ->where(function ($query) use ($now): void {
+                $query->where(function ($due) use ($now): void {
+                    $due->whereIn('status', ['pending', 'failed'])
+                        ->where('available_at', '<=', $now);
+                })->orWhere(function ($stale) use ($now): void {
+                    $stale->where('status', 'queued')
+                        ->where('updated_at', '<=', $now->copy()->subMinutes(10));
+                })->orWhere(function ($expired) use ($now): void {
+                    $expired->where('status', 'sending')
+                        ->whereNotNull('lease_expires_at')
+                        ->where('lease_expires_at', '<=', $now);
+                });
             })
-            ->where('available_at', '<=', now())
             ->orderBy('created_at')
             ->limit($limit)
             ->pluck('id');
 
         $queued = 0;
+
         foreach ($ids as $id) {
             $claimed = DB::table('customer_order_notification_outbox')
                 ->where('id', $id)
-                ->where(function ($query): void {
-                    $query->whereIn('status', ['pending', 'failed'])
-                        ->orWhere(function ($stale): void {
-                            $stale->whereIn('status', ['sending', 'queued'])
-                                ->where('updated_at', '<=', now()->subMinutes(10));
-                        });
+                ->where(function ($query) use ($now): void {
+                    $query->where(function ($due) use ($now): void {
+                        $due->whereIn('status', ['pending', 'failed'])
+                            ->where('available_at', '<=', $now);
+                    })->orWhere(function ($stale) use ($now): void {
+                        $stale->where('status', 'queued')
+                            ->where('updated_at', '<=', $now->copy()->subMinutes(10));
+                    })->orWhere(function ($expired) use ($now): void {
+                        $expired->where('status', 'sending')
+                            ->whereNotNull('lease_expires_at')
+                            ->where('lease_expires_at', '<=', $now);
+                    });
                 })
                 ->update([
                     'status' => 'queued',
-                    'updated_at' => now(),
+                    'lease_token' => null,
+                    'lease_expires_at' => null,
+                    'updated_at' => $now,
                 ]);
 
+            // Compare-and-set: only one concurrent publisher can reserve this row.
             if ($claimed !== 1) {
                 continue;
             }
@@ -58,10 +74,11 @@ final class PublishCustomerOrderNotificationOutbox extends Command
                 DB::table('customer_order_notification_outbox')
                     ->where('id', $id)
                     ->where('status', 'queued')
+                    ->whereNull('lease_token')
                     ->update([
                         'status' => 'pending',
                         'attempts' => DB::raw('attempts + 1'),
-                        'available_at' => now()->addMinutes(1),
+                        'available_at' => now()->addMinute(),
                         'last_error' => mb_substr($exception->getMessage(), 0, 4000),
                         'updated_at' => now(),
                     ]);
