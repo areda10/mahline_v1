@@ -282,7 +282,7 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
         $this->assertNull($databasePayload['cooperative_order_id']);
         $this->assertNull($databasePayload['cooperative_order_reference']);
         $this->assertStringContainsString((string) $order->reference, $databasePayload['order_reference']);
-        $this->assertInstanceOf(\\Illuminate\\Notifications\\Messages\\MailMessage::class, $mailMessage);
+        $this->assertInstanceOf(\Illuminate\Notifications\Messages\MailMessage::class, $mailMessage);
     }
 
     private function createOrder(User $customer): Order
