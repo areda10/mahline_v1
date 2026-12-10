@@ -336,3 +336,41 @@ Correction dans `SendInvoiceIssuedEmail` :
 - le marquage final `sent` exige également que le lease soit encore valide.
 
 Le test de régression `queued_retry_can_claim_failed_dispatch_when_database_backoff_timestamp_is_ahead_by_a_second` reproduit le scénario MySQL où les dates sont identiques à la seconde. Validation locale MySQL et exécution des suites Finance/Orders encore nécessaires après récupération du commit.
+
+
+## 18. Revue complémentaire des flux Delivery / Inventory — 10 décembre 2026
+
+### Delivery — points vérifiés
+
+- `delivery:reconcile-missions` est planifiée chaque minute. Le service ne réaffecte pas une mission ayant quitté `awaiting_pickup` ; la contrainte unique sur `cooperative_order_id` empêche la création de deux missions pour une même sous-commande.
+- Le listener `CreateDeliveryMission` et la réconciliation utilisent le même notifier. Celui-ci verrouille la mission, vérifie le transporteur actif/vérifié/non verrouillé et contrôle l'existence d'une notification database pour cette mission avant d'en créer une nouvelle.
+- L'annulation d'une mission ne s'applique qu'à l'état `awaiting_pickup`, avec un événement d'historique ; une mission déjà engagée dans le parcours transporteur n'est pas annulée silencieusement.
+- Le COD est écrit dans `delivery_cod_event_outbox` dans la transaction de livraison. L'émission immédiate intervient après commit ; en cas d'échec, la ligne reste pending avec erreur et prochaine disponibilité. La commande `delivery:publish-cod-outbox` reprend les événements échus.
+- Le handler Finance crée les reçus partiels/final et allocations avec des clés métier idempotentes. Le replay du COD ne doit donc pas créer un deuxième reçu pour la même sous-commande.
+
+### Inventory — points vérifiés
+
+- Les mutations de réservation produisent les messages outbox dans la transaction métier ; le publisher prend une ligne avec verrou, émet l'événement, puis marque la ligne publiée dans la même transaction.
+- L'évaluateur d'alertes verrouille le stock et gère les épisodes actifs de rupture / seuil bas ; les transitions de déclenchement et de levée créent chacune un message outbox.
+- La commande de réconciliation parcourt les stocks par chunks et évalue chaque solde dans une transaction.
+- L'expiration automatique cible les réservations temporaires actives échues ; les réservations persistantes conservées jusqu'à l'exécution ne sont pas sélectionnées si leur échéance est nulle.
+- Les événements d'alertes et de signalements sont routés par les dispatchers Identity, qui appliquent les filtres de rôle, statut, vérification, verrou d'urgence et périmètre coopératif.
+
+### Correction appliquée
+
+Dans `PublishInventoryOutbox`, l'exception de publication était enregistrée dans `last_error` et la ligne était reprogrammée à +5 minutes, mais l'exception n'était pas transmise au logger Laravel. Ajout de `report($exception)` après l'enregistrement de l'échec pour rendre l'incident visible dans les journaux et systèmes de monitoring.
+
+Commit : `377f2c5dfa59fd0552d2a1302b5dcb1a1c2a7843` — `Log Inventory outbox publication failures`.
+
+### Validation locale à effectuer
+
+Les deux suites précédentes Finance et Orders sont confirmées vertes par l'utilisateur. Le nouveau correctif Inventory n'a pas encore été exécuté localement. Après récupération du commit, exécuter :
+
+```bash
+php artisan test tests/Feature/Domains/Inventory
+php artisan test tests/Feature/Domains/Delivery
+php artisan test tests/Feature/Domains/Finance/FinanceIssuanceTest.php
+php artisan test tests/Feature/Domains/Orders/CustomerOrderNotificationOutboxTest.php
+```
+
+Cette revue statique ne remplace pas les tests MySQL multi-connexions ni la vérification de fonctionnement réel du scheduler et des workers sur le VPS. Aucun statut production n'est déclaré.
