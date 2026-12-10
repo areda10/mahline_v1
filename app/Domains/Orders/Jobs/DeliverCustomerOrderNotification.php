@@ -106,6 +106,13 @@ final class DeliverCustomerOrderNotification implements ShouldBeUnique, ShouldQu
                 'Le transporteur a confirmé la remise de votre sous-commande.',
                 $suborder,
             ),
+            'order.suborder_cancelled' => new CustomerOrderLifecycleNotification(
+                $order,
+                'order.suborder_cancelled',
+                'Une partie de votre commande a été annulée',
+                'Une sous-commande a été annulée par le service administratif.',
+                $suborder,
+            ),
             default => throw new \InvalidArgumentException('Unsupported customer order notification event: '.$row->event),
         };
 
