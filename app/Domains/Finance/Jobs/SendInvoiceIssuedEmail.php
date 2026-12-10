@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Finance\\Jobs;
+namespace App\Domains\Finance\Jobs;
 
-use App\\Domains\\Finance\\Mail\\InvoiceIssuedMail;
-use App\\Domains\\Finance\\Models\\Invoice;
-use Illuminate\\Bus\\Queueable;
-use Illuminate\\Contracts\\Queue\\ShouldBeUnique;
-use Illuminate\\Contracts\\Queue\\ShouldQueue;
-use Illuminate\\Foundation\\Bus\\Dispatchable;
-use Illuminate\\Queue\\InteractsWithQueue;
-use Illuminate\\Queue\\SerializesModels;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Mail;
-use Illuminate\\Support\\Str;
+use App\Domains\Finance\Mail\InvoiceIssuedMail;
+use App\Domains\Finance\Models\Invoice;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Throwable;
 
 final class SendInvoiceIssuedEmail implements ShouldBeUnique, ShouldQueue
@@ -100,7 +100,7 @@ final class SendInvoiceIssuedEmail implements ShouldBeUnique, ShouldQueue
                 : (is_string($snapshot['customer_email'] ?? null) ? trim($snapshot['customer_email']) : '');
 
             if ($recipient === '') {
-                throw new \\RuntimeException('Adresse e-mail destinataire absente pour cette facture.');
+                throw new \RuntimeException('Adresse e-mail destinataire absente pour cette facture.');
             }
 
             DB::table('finance_invoice_email_dispatches')
@@ -153,6 +153,6 @@ final class SendInvoiceIssuedEmail implements ShouldBeUnique, ShouldQueue
     {
         // Never change a dispatch here: after retries, its lease may belong to a
         // newer attempt. handle() releases only the lease token it acquired.
-        report($exception ?? new \\RuntimeException('Invoice email job failed.'));
+        report($exception ?? new \RuntimeException('Invoice email job failed.'));
     }
 }
