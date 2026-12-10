@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <style>
-@page { margin: 28px 32px; }
+@page { margin: 28px 32px 48px; }
 body { font-family: "DejaVu Sans", sans-serif; font-size: 10px; color: #222; direction: {{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}; }
 h1 { font-size: 23px; margin: 0 0 5px; }
 h2 { font-size: 14px; margin: 0 0 5px; }
