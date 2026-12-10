@@ -91,7 +91,7 @@ final class InventoryWorkspaceController
         $visibleSecurityReports = $securityReports->visibleReports($actorId);
         $visibleSecurityReports->each(fn ($report) => $report->setAttribute(
             'cooperative_name',
-            $cooperatives->displayName((string) $report->cooperative_id) ?? 'Coopérative indisponible',
+            $cooperatives->displayName((string) $report->cooperative_id) ?? __('operations.stock_report_cooperative_unavailable'),
         ));
 
         return view('backoffice.inventory.index', [
@@ -111,7 +111,7 @@ final class InventoryWorkspaceController
             'canManageSecurityReports' => $actor->authorized && $isManager && $actor->hasPermission('inventory.security_reports.manage'),
             'defaultCooperativeId' => (string) ($actor->cooperativeId ?? ''),
             'defaultCooperativeName' => $actor->cooperativeId !== null
-                ? ($cooperatives->displayName($actor->cooperativeId) ?? 'Coopérative indisponible')
+                ? ($cooperatives->displayName($actor->cooperativeId) ?? __('operations.stock_report_cooperative_unavailable'))
                 : null,
             'inventoryOptions' => $actor->cooperativeId !== null
                 ? $uninitializedOptionsFor($actor->cooperativeId)
