@@ -117,6 +117,6 @@ final class CustomerOrderCancellationService
             return $locked->refresh();
         }, 3);
 
-        return $cancelledSuborder;
+        return $cancelledSuborder->load(['order', 'cooperative']);
     }
 }
