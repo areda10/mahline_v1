@@ -216,5 +216,6 @@
 </div>
 @include('identity.security.session-warning')
 @stack('scripts')
+@include('identity.partials.password-enhancements')
 </body>
 </html>
