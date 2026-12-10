@@ -12,7 +12,7 @@ return new class extends Migration
     {
         Schema::table('finance_invoice_email_dispatches', function (Blueprint $table): void {
             $table->string('recipient_email', 255)->nullable();
-            $table->string('status', 20)->default('pending')->index();
+            $table->string('status', 20)->default('legacy_unknown')->index();
             $table->unsignedInteger('attempts')->default(0);
             $table->timestamp('available_at')->nullable()->index();
             $table->timestamp('last_enqueued_at')->nullable();
