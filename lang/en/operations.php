@@ -315,6 +315,7 @@ return [
     'order_system' => 'system',
     'order_article_default' => 'Item',
     'order_line_total' => 'Line total',
+    'stock_report_low_stock' => 'Low stock',
     'stock_report_in_stock' => 'In stock',
     'stock_report_out_of_stock' => 'Out of stock',
     'stock_report_product_unavailable' => 'Product unavailable',
