@@ -12,9 +12,9 @@ use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use App\Domains\Orders\Services\CustomerOrderNotificationOutbox;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class CustomerOrderNotificationOutboxTest extends TestCase
