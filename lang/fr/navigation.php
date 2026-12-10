@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'home' => 'Accueil',
+    'breadcrumb' => 'Fil d’Ariane',
     'logout' => 'Déconnexion',
     'dashboard' => 'Tableau de bord',
     'management' => 'Gestion',
