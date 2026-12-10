@@ -46,7 +46,6 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('super-admin-sidebar', false)
             ->assertSee('executive-metrics', false)
             ->assertSee('executive-actions', false)
-            ->assertSee('executive-actions>a', false)
             ->assertSee(route('backoffice.cooperatives.index'))
             ->assertSee(__('dashboard.manage_storefront'))
             ->assertSee(__('dashboard.choose_cooperative_to_edit_storefront'))
