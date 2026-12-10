@@ -195,8 +195,9 @@ final class DeliveryRootCodEventTest extends TestCase
             '60.00',
             'Confirmation transporteur vérifiée.',
         );
-        // Replaying the same Root confirmation retries downstream Finance work
-        // without duplicating the physical delivery transition.
+        // Replaying the same Root confirmation is idempotent: the existing
+        // outbox row (already published after the first commit) must not emit
+        // the COD event again. Pending/failed rows are retried by the publisher.
         $service->markDeliveredByRoot(
             $mission->fresh(),
             $root,
@@ -205,7 +206,7 @@ final class DeliveryRootCodEventTest extends TestCase
         );
 
         $this->assertSame('delivered', $mission->fresh()->status);
-        Event::assertDispatchedTimes(DeliveryCodCollected::class, 2);
+        Event::assertDispatchedTimes(DeliveryCodCollected::class, 1);
         $this->assertDatabaseCount('delivery_cod_event_outbox', 1);
         $this->assertDatabaseHas('delivery_cod_event_outbox', ['delivery_mission_id' => (string) $mission->getKey(), 'status' => 'published', 'attempts' => 1]);
         Event::assertDispatched(
