@@ -5,20 +5,21 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Delivery;
 
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Delivery\Listeners\CreateDeliveryMission;
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
-use App\Domains\Delivery\Listeners\CreateDeliveryMission;
-use App\Domains\Orders\Events\CooperativeOrderReadyForShipment;
-use Illuminate\Support\Str;
 use App\Domains\Delivery\Services\DeliveryMissionAssignmentNotifier;
 use App\Domains\Delivery\Services\DeliveryMissionReconciliationService;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Contracts\ReadyForShipmentSuborderReader;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Enums\OrderStatus;
+use App\Domains\Orders\Events\CooperativeOrderReadyForShipment;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Mockery;
 use Tests\TestCase;
 
