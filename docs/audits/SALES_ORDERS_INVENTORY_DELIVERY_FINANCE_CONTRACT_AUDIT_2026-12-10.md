@@ -397,3 +397,20 @@ Le test Root est maintenant aligné sur le test transporteur : une seule émissi
 Commit de test : `e76d60c9deac7ee23b878240a49320b7a89c2469` — `Align Root COD replay test with idempotent outbox`.
 
 Validation locale requise : exécuter le test Root ciblé, puis les deux suites Delivery complètes. Ce changement corrige le contrat de test ; il ne constitue pas une preuve d'exécution locale ni de CI verte.
+
+
+## 20. Capacité monétaire des snapshots Sales → Orders → Finance — 10 décembre 2026
+
+La lecture des migrations confirme deux capacités distinctes : `products.price DECIMAL(12,2)` (maximum `9 999 999 999.99`) et les montants de commande/facture/reçu en `DECIMAL(14,2)` (maximum `999 999 999 999.99`). Le test initial de calcul exact avait choisi un prix supérieur au maximum Produits ; le fixture a été corrigé pour rester dans le schéma réel.
+
+Un risque réel subsistait au niveau du total : un prix Produits valide multiplié par une quantité entière et augmenté des frais de livraison pouvait excéder le maximum Orders/Finance. Les services Sales et Orders rejettent désormais explicitement les montants non persistables en centimes entiers avant retour du preview ou écriture transactionnelle. Deux tests de non-régression couvrent le rejet côté Sales et côté Orders.
+
+Finance consomme le snapshot confirmé de la sous-commande et ne recalcule pas les montants de lignes ; l'émission de facture copie les montants et lignes confirmés. Le reçu COD additionne ses allocations en unités mineures entières. Les contrôles de cohérence métier entre snapshot et allocations restent un axe de test complémentaire ; aucun défaut Finance supplémentaire n'est confirmé par cette revue statique.
+
+Validation locale requise :
+```bash
+php artisan test tests/Feature/Domains/Sales
+php artisan test tests/Feature/Domains/Orders
+php artisan test tests/Feature/Domains/Finance
+vendor/bin/pint --test app/Domains/Sales app/Domains/Orders tests/Feature/Domains/Sales tests/Feature/Domains/Orders
+```
