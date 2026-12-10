@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Delivery\Providers;
 
+use App\Domains\Delivery\Console\Commands\PublishDeliveryCodOutbox;
 use App\Domains\Delivery\Console\Commands\ReconcileDeliveryMissions;
 use App\Domains\Delivery\Contracts\DeliveryQuoteProvider;
 use App\Domains\Delivery\Listeners\CancelDeliveryMissionForCooperativeOrder;
@@ -24,7 +25,7 @@ final class DeliveryServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
-        $this->commands([ReconcileDeliveryMissions::class]);
+        $this->commands([ReconcileDeliveryMissions::class, PublishDeliveryCodOutbox::class]);
         Event::listen(CooperativeOrderReadyForShipment::class, CreateDeliveryMission::class);
         Event::listen(CooperativeOrderCancelled::class, CancelDeliveryMissionForCooperativeOrder::class);
     }
