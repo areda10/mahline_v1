@@ -17,6 +17,7 @@ use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderItem;
 use App\Domains\Orders\Models\OrderStatusHistory;
+use App\Domains\Orders\Notifications\CooperativeOrderWorkflowNotification;
 use App\Domains\Orders\Notifications\CustomerOrderCancelledNotification;
 use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use App\Domains\Orders\Notifications\OrderPreparationStartedNotification;
@@ -228,6 +229,32 @@ final class CustomerOrderHistoryTest extends TestCase
         $customer = $this->customer();
         $order = $this->order($customer, OrderStatus::AWAITING_COOPERATIVES, 'MH-CANCEL-PARTIAL-001');
         $suborder = $order->cooperativeOrders()->firstOrFail();
+        $adminRole = Role::query()->where('slug', 'cooperative_admin')->firstOrFail();
+        $activeAdmin = User::factory()->create([
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+            'cooperative_id' => $suborder->cooperative_id,
+        ]);
+        $activeAdmin->roles()->attach($adminRole->getKey());
+        $inactiveAdmin = User::factory()->create([
+            'status' => UserStatus::Inactive,
+            'email_verified_at' => now(),
+            'cooperative_id' => $suborder->cooperative_id,
+        ]);
+        $inactiveAdmin->roles()->attach($adminRole->getKey());
+        $unverifiedAdmin = User::factory()->create([
+            'status' => UserStatus::Active,
+            'email_verified_at' => null,
+            'cooperative_id' => $suborder->cooperative_id,
+        ]);
+        $unverifiedAdmin->roles()->attach($adminRole->getKey());
+        $lockedAdmin = User::factory()->create([
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+            'emergency_locked_at' => now(),
+            'cooperative_id' => $suborder->cooperative_id,
+        ]);
+        $lockedAdmin->roles()->attach($adminRole->getKey());
         $suborder->forceFill([
             'status' => CooperativeOrderStatus::AWAITING_COOPERATIVE,
             'items_subtotal' => '25.00',
@@ -272,6 +299,10 @@ final class CustomerOrderHistoryTest extends TestCase
             'actor_id' => $customer->getKey(),
             'reason' => 'Je souhaite annuler cette coopérative.',
         ]);
+        Notification::assertSentTo($activeAdmin, CooperativeOrderWorkflowNotification::class);
+        Notification::assertNotSentTo($inactiveAdmin, CooperativeOrderWorkflowNotification::class);
+        Notification::assertNotSentTo($unverifiedAdmin, CooperativeOrderWorkflowNotification::class);
+        Notification::assertNotSentTo($lockedAdmin, CooperativeOrderWorkflowNotification::class);
         Notification::assertSentTo(
             $customer,
             CustomerOrderCancelledNotification::class,
