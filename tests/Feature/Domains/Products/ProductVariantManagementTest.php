@@ -105,6 +105,21 @@ final class ProductVariantManagementTest extends TestCase
             'is_active' => '1',
         ])->assertRedirect()->assertSessionHasErrors(['reference_value']);
 
+        $milliliterUnit = ProductUnit::query()->where('code', 'ml')->firstOrFail();
+        $this->from(route('backoffice.products.variants.create', [
+            'cooperative' => $cooperative->getKey(),
+            'product' => $product->getKey(),
+        ]))->post(route('backoffice.products.variants.store', [
+            'cooperative' => $cooperative->getKey(),
+            'product' => $product->getKey(),
+        ]), [
+            'name' => 'Format fractionnaire ml',
+            'price' => '18.50',
+            'unit_id' => $milliliterUnit->getKey(),
+            'reference_value' => '250.5',
+            'is_active' => '1',
+        ])->assertRedirect()->assertSessionHasErrors(['reference_value']);
+
         $this->post(route('backoffice.products.variants.store', [
             'cooperative' => $cooperative->getKey(),
             'product' => $product->getKey(),
