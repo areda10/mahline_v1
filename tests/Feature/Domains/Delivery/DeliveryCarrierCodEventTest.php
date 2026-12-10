@@ -180,7 +180,7 @@ final class DeliveryCarrierCodEventTest extends TestCase
             'cod_expected_amount' => '60.00',
         ]);
 
-        $inventory = \\Mockery::mock(InventoryReservationManager::class);
+        $inventory = \Mockery::mock(InventoryReservationManager::class);
         $inventory->shouldReceive('consumeForSuborder')
             ->once()
             ->with(
@@ -190,7 +190,7 @@ final class DeliveryCarrierCodEventTest extends TestCase
             )
             ->andReturn(new InventoryReservationResult('reservation-legacy', (string) $suborder->getKey(), 'consumed', null));
 
-        $statusUpdater = \\Mockery::mock(OrderDeliveryStatusUpdater::class);
+        $statusUpdater = \Mockery::mock(OrderDeliveryStatusUpdater::class);
         $statusUpdater->shouldReceive('markShipped')
             ->once()
             ->with((string) $suborder->getKey(), (string) $carrierUser->getKey());
