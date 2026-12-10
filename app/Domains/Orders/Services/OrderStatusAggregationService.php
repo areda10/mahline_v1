@@ -61,12 +61,11 @@ final class OrderStatusAggregationService
         if ($next === OrderStatus::CONFIRMED && $actor !== null) {
             $customer = $lockedOrder->customer;
             if ($customer !== null) {
-                $customer->notify(new CustomerOrderLifecycleNotification(
+                app(CustomerOrderNotificationOutbox::class)->record(
+                    $customer,
                     $lockedOrder,
                     'order.confirmed',
-                    'Votre commande a été validée',
-                    'Les coopératives ont confirmé votre commande.',
-                ));
+                );
             }
         }
 
