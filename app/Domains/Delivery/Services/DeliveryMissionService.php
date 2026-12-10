@@ -212,8 +212,46 @@ final class DeliveryMissionService
             'items' => $details->items,
         ];
 
-        DB::afterCommit(static function () use ($delivery): void {
-            event(new DeliveryCodCollected($delivery));
+        $missionId = (string) $mission->getKey();
+        $outboxId = (string) Str::ulid();
+        DB::table('delivery_cod_event_outbox')->insertOrIgnore([
+            'id' => $outboxId,
+            'delivery_mission_id' => $missionId,
+            'payload' => json_encode($delivery, JSON_THROW_ON_ERROR),
+            'status' => 'pending',
+            'attempts' => 0,
+            'available_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::afterCommit(static function () use ($delivery, $missionId): void {
+            try {
+                event(new DeliveryCodCollected($delivery));
+
+                DB::table('delivery_cod_event_outbox')
+                    ->where('delivery_mission_id', $missionId)
+                    ->where('status', 'pending')
+                    ->update([
+                        'status' => 'published',
+                        'attempts' => DB::raw('attempts + 1'),
+                        'published_at' => now(),
+                        'last_error' => null,
+                        'updated_at' => now(),
+                    ]);
+            } catch (Throwable $exception) {
+                DB::table('delivery_cod_event_outbox')
+                    ->where('delivery_mission_id', $missionId)
+                    ->where('status', 'pending')
+                    ->update([
+                        'attempts' => DB::raw('attempts + 1'),
+                        'available_at' => now()->addMinutes(5),
+                        'last_error' => mb_substr($exception->getMessage(), 0, 4000),
+                        'updated_at' => now(),
+                    ]);
+
+                report($exception);
+            }
         });
     }
 
