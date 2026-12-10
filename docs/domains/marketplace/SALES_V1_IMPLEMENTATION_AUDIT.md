@@ -222,3 +222,22 @@ Ce correctif ne change pas les droits de checkout ; il empêche une mutation de 
 ## 8 décembre 2026 — entrée quantité strictement entière
 
 Les endpoints et le service panier refusent les chaînes décimales (`1.0`, `1.000`, `1.5`) ainsi que les floats, y compris `1.0`. Les anciennes valeurs SQL DECIMAL(15,3) de type `1.000` restent un détail de stockage uniquement : après validation de cette représentation héritée, `SalesCheckoutService` transmet désormais à Orders la chaîne entière canonique `1`. Le contrat Orders refuse toute notation décimale. Tests de non-régression ajoutés ; exécution PHPUnit locale à confirmer.
+
+
+## Audit complémentaire — exactitude monétaire du checkout — 10 décembre 2026
+
+### Défaut identifié
+
+Le calcul du preview utilisait des conversions en `float` pour multiplier le prix unitaire par la quantité, additionner les sous-totaux de coopératives et calculer les frais de livraison. Pour des montants élevés autorisés par le schéma, la précision binaire flottante pouvait perdre un centime (par exemple un prix de `999999999999.99` multiplié par 99 unités).
+
+### Correction publiée
+
+`SalesCheckoutService` calcule désormais les montants en centimes entiers :
+- parsing décimal strict vers centimes entiers ;
+- multiplication des centimes par la quantité entière ;
+- addition des sous-totaux et frais de livraison en entiers ;
+- formatage final en deux décimales sans conversion en float.
+
+Un test Feature couvre le cas limite : `999999999999.99 × 99 = 98999999999999.01 MAD`, puis ajoute `40.00 MAD` de livraison pour un total exact de `99000000000039.01 MAD`.
+
+Cette correction porte sur le calcul du preview Sales. Les contrats de création de commande et le calcul des montants persistés dans Orders restent à auditer séparément ; ne pas extrapoler cette correction à l'ensemble du domaine Finance/Orders.
