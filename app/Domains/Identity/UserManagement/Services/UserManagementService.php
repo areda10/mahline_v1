@@ -13,6 +13,7 @@ use App\Domains\Identity\Authorization\Models\SuperAdminCooperative;
 use App\Domains\Identity\Customer\Contracts\CustomerEmailVerificationManager;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Password\Contracts\PasswordHistoryManager;
+use App\Domains\Identity\Password\Rules\PasswordPolicy;
 use App\Domains\Identity\UserManagement\Contracts\SuperAdminCooperativeAssignmentService;
 use App\Domains\Identity\UserManagement\Models\UserInvitation;
 use App\Domains\Identity\Users\Models\User;
@@ -21,6 +22,7 @@ use App\Shared\DTOs\AuditEntryDTO;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use InvalidArgumentException;
 
 final class UserManagementService implements SuperAdminCooperativeAssignmentService
 {
@@ -592,6 +594,21 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                 && ! $lockedTarget->must_change_password
             ) {
                 throw new DomainException('This account is already active and verified.');
+            }
+
+            if ($useGenericPassword) {
+                try {
+                    // The environment-provided first-login secret must meet the same
+                    // structural policy as a user-selected password and must never
+                    // silently reintroduce one of this account's recent passwords.
+                    PasswordPolicy::validate($initialPassword);
+                    $this->passwordHistory->assertNotReused($lockedTarget, $initialPassword);
+                } catch (InvalidArgumentException $exception) {
+                    throw new DomainException(
+                        'The configured generic first-login password is invalid or was previously used by this account.',
+                        previous: $exception,
+                    );
+                }
             }
 
             $oldStatus = $lockedTarget->status->value;
