@@ -123,3 +123,34 @@ La publication et le marquage published sont exécutés dans une transaction com
 ### Exploitation
 
 Le VPS doit exécuter le scheduler Laravel chaque minute (php artisan schedule:run via cron) et un worker de queue persistant. Sans ces deux processus, les reprises automatiques ne sont pas exécutées. Les dispatchs legacy_unknown doivent être contrôlés manuellement ; ne pas les basculer aveuglément en pending.
+
+
+## 10. Matrice d'accès — Inventory, Orders, Delivery et Finance — 10/12/2026
+
+### Contrôles confirmés dans le code
+
+| Rôle | Inventory | Orders / préparation | Delivery | Finance |
+|---|---|---|---|---|
+| `super_admin_root` | Accès global, mutations selon permissions | Décisions Root et supervision globale | Gestion globale des missions et confirmation Root | Toutes les factures |
+| `super_admin` | Coopératives affectées, mutations selon permissions | Lecture et préparation dans les coopératives affectées ; substitution après échéance | Pas d'espace transporteur | Factures des coopératives affectées |
+| `cooperative_admin` | Sa coopérative, mutations selon permissions | Confirmation/refus et préparation de sa coopérative | Pas d'espace transporteur | Factures de sa coopérative |
+| `user` | Consultation stock, comptage physique et signalement sécurité ; pas de réception/ajustement/quarantaine/seuils | Lecture et préparation dans sa coopérative ; pas de décision de confirmation/refus | Aucun accès | Aucun accès |
+| `customer` | Aucun accès back-office | Historique et annulation autorisée de ses propres commandes | Aucun accès | Ses propres factures et reçus |
+| `delivery_carrier` | Aucun accès | Aucun accès back-office | Missions attribuées au transporteur global actif | Aucun accès |
+
+### Cloisonnement et contrôles de service
+
+- Inventory stock : `InventoryStockService` vérifie la permission spécifique puis le rôle et le périmètre ; un `user` ne peut pas initialiser, réceptionner ou ajuster le stock.
+- Comptage : `InventoryCountService` distingue le compteur (`inventory.count.perform`) du gestionnaire (création, validation, annulation). Le comptage vérifie la session, l'article et le verrou du stock dans la transaction ; un identifiant d'article d'une autre session est refusé.
+- Quarantaine et seuils : les services exigent leurs permissions dédiées et une portée Root / Super Admin affecté / Cooperative Admin de la coopérative. Le rôle `user` n'a pas ces permissions.
+- Signalements sécurité : `user` ne consulte que ses propres signalements dans sa coopérative ; la gestion et les transitions d'état nécessitent les permissions manager. Les pièces jointes sont masquées aux gestionnaires non-Root.
+- Orders : les sous-commandes sont filtrées par coopérative pour Super Admin, Cooperative Admin et User ; Root dispose du périmètre global. Les décisions coopératives sont réservées à Cooperative Admin ; la substitution est réservée à Root ou au Super Admin affecté, selon l'échéance.
+- Delivery : le contrôleur et le service limitent chaque mission au transporteur global actif qui lui est affecté ; un autre compte transporteur ne peut ni la consulter ni la modifier.
+- Finance : le contrôleur filtre les factures par client, coopérative affectée ou coopérative propre. Les reçus sont filtrés par `customer_id` et les routes back-office excluent User et Delivery Carrier.
+
+### Limites et validations restantes
+
+- Cette matrice est un audit statique ciblé des routes, contrôleurs, services et matrice `config/authorization.php`, pas une certification exhaustive de chaque endpoint de l'application.
+- Les routes Inventory exposent certains chemins de mutation aux quatre rôles back-office ; le refus final est intentionnellement appliqué dans les services par permission et périmètre. Les tests d'intégration doivent continuer à vérifier les réponses 403 et l'absence d'écriture.
+- Les tests Orders, Delivery, Inventory et Sales du workflow CI courant sont terminés avec succès. La suite Laravel Feature complète est encore en cours ; Unit, Framework et vérification finale du style ne sont pas encore terminés.
+- Aucun changement de code n'a été nécessaire dans cette passe de matrice : les contrôles inspectés correspondent à la matrice de permissions et les cas de cloisonnement Inventory/Orders déjà présents dans les tests.
