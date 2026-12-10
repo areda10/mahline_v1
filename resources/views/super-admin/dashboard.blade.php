@@ -120,7 +120,7 @@
     <section class="card executive-cooperatives" aria-labelledby="assigned-cooperatives-title">
         <div class="executive-section-heading">
             <h2 id="assigned-cooperatives-title">{{ __('dashboard.assigned_coops_section') }}</h2>
-            @can('viewAny', \\App\\Domains\\Cooperatives\\Models\\Cooperative::class)
+            @can('viewAny', \App\Domains\Cooperatives\Models\Cooperative::class)
                 <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('dashboard.show_all') }} <span aria-hidden="true">›</span></a>
             @endcan
         </div>
