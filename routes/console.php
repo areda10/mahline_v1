@@ -55,3 +55,7 @@ Schedule::command('delivery:reconcile-missions')
 Schedule::command('orders:escalate-overdue-cooperative-orders')
     ->everyMinute()
     ->withoutOverlapping();
+
+Schedule::command('finance:retry-invoice-emails')
+    ->everyMinute()
+    ->withoutOverlapping();
