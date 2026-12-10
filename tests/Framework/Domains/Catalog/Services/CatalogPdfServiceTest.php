@@ -56,6 +56,7 @@ final class CatalogPdfServiceTest extends TestCase
         self::assertStringContainsString('<html lang="en" dir="ltr">', $english);
         self::assertStringContainsString('Moroccan Honey', $english);
         self::assertStringContainsString('Catalog generated on', $english);
+        self::assertStringContainsString('data:image/jpeg;base64,', $english);
 
         $arabic = app(CatalogPdfService::class)->renderHtml($catalog, 'ar');
         self::assertStringContainsString('<html lang="ar" dir="rtl">', $arabic);
