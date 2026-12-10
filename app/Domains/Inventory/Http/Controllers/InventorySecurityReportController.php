@@ -96,13 +96,13 @@ final class InventorySecurityReportController
             return response()->json([
                 'report_id' => $id,
                 'status' => 'open',
-                'message' => 'Le signalement a été enregistré.',
+                'message' => __('operations.security_report_saved'),
             ], 201);
         }
 
         return redirect()
             ->route('inventory.security-reports.show', ['reportId' => $id])
-            ->with('success', 'Le signalement a été enregistré.');
+            ->with('success', __('operations.security_report_saved'));
     }
 
     public function show(
@@ -133,7 +133,7 @@ final class InventorySecurityReportController
 
         return redirect()
             ->route('inventory.security-reports.show', ['reportId' => $reportId])
-            ->with('success', 'Le signalement a été clôturé.');
+            ->with('success', __('operations.security_report_closed_success'));
     }
 
     public function reopen(
@@ -150,6 +150,6 @@ final class InventorySecurityReportController
 
         return redirect()
             ->route('inventory.security-reports.show', ['reportId' => $reportId])
-            ->with('success', 'Le signalement a été rouvert.');
+            ->with('success', __('operations.security_report_reopened_success'));
     }
 }
