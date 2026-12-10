@@ -45,7 +45,7 @@ final class InventoryCountController
                 $cooperativeId,
                 $data['stock_ids'] ?? [],
                 (string) $request->user()->getKey(),
-                trim((string) $request->header('Idempotency-Key', $data['idempotency_key'])),
+                $this->idempotencyKey($request, $data['idempotency_key']),
                 $data['inventory_type'],
             );
         } catch (InventoryReservationConflict $exception) {
@@ -99,5 +99,12 @@ final class InventoryCountController
         $counts->cancelSession($sessionId, $data['reason'], (string) $request->user()->getKey());
 
         return response()->json(['status' => 'cancelled']);
+    }
+
+    private function idempotencyKey(Request $request, string $validatedKey): string
+    {
+        $header = trim((string) $request->header('Idempotency-Key'));
+
+        return $header !== '' ? $header : $validatedKey;
     }
 }
