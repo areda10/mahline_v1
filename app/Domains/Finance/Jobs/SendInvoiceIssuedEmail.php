@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
-final class SendInvoiceIssuedEmail implements ShouldQueue, ShouldBeUnique
+final class SendInvoiceIssuedEmail implements ShouldBeUnique, ShouldQueue
 {
     use Dispatchable;
     use InteractsWithQueue;

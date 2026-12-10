@@ -25,6 +25,7 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class DeliveryCarrierCodEventTest extends TestCase
@@ -140,13 +141,13 @@ final class DeliveryCarrierCodEventTest extends TestCase
     public function test_cod_outbox_command_replays_pending_event_and_marks_it_published(): void
     {
         Event::fake([DeliveryCodCollected::class]);
-        $missionId = (string) \Illuminate\Support\Str::ulid();
-        $outboxId = (string) \Illuminate\Support\Str::ulid();
+        $missionId = (string) Str::ulid();
+        $outboxId = (string) Str::ulid();
         $payload = [
-            'order_id' => (string) \Illuminate\Support\Str::ulid(),
-            'cooperative_order_id' => (string) \Illuminate\Support\Str::ulid(),
-            'cooperative_id' => (string) \Illuminate\Support\Str::ulid(),
-            'customer_id' => (string) \Illuminate\Support\Str::ulid(),
+            'order_id' => (string) Str::ulid(),
+            'cooperative_order_id' => (string) Str::ulid(),
+            'cooperative_id' => (string) Str::ulid(),
+            'customer_id' => (string) Str::ulid(),
             'order_reference' => 'CMD-OUTBOX-TEST',
             'cooperative_order_reference' => 'CMD-OUTBOX-TEST-C1',
             'expected_amount' => '50.00',
@@ -167,8 +168,7 @@ final class DeliveryCarrierCodEventTest extends TestCase
 
         $this->artisan('delivery:publish-cod-outbox')->assertSuccessful();
 
-        Event::assertDispatched(DeliveryCodCollected::class, static fn (DeliveryCodCollected $event): bool =>
-            $event->delivery['order_reference'] === 'CMD-OUTBOX-TEST'
+        Event::assertDispatched(DeliveryCodCollected::class, static fn (DeliveryCodCollected $event): bool => $event->delivery['order_reference'] === 'CMD-OUTBOX-TEST'
         );
         $this->assertDatabaseHas('delivery_cod_event_outbox', [
             'id' => $outboxId,
