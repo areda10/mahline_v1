@@ -977,6 +977,47 @@ final class UserManagementControllerTest extends TestCase
         ]);
     }
 
+    public function test_root_can_activate_and_verify_user_with_generic_password_without_sending_email(): void
+    {
+        Notification::fake();
+
+        $root = $this->actor('super_admin_root', ['users.view', 'users.activate']);
+        $target = User::factory()->create([
+            'display_name' => 'Utilisateur GenPass',
+            'status' => UserStatus::Pending,
+            'email_verified_at' => null,
+            'must_change_password' => false,
+        ]);
+        $target->roles()->attach($this->ensureRole('user')->getKey());
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.users.index'))
+            ->assertOk()
+            ->assertSee(__('user_management.root_genpass'));
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.users.activate-and-verify-genpass', $target))
+            ->assertRedirect(route('root.backoffice.users.index'))
+            ->assertSessionHas('success', __('user_management.account_activated_generic_password'));
+
+        $activated = $target->fresh();
+
+        $this->assertSame(UserStatus::Active, $activated->status);
+        $this->assertNotNull($activated->email_verified_at);
+        $this->assertTrue($activated->must_change_password);
+        $this->assertTrue(\\Illuminate\\Support\\Facades\\Hash::check('MahelineMaheline@1234', $activated->password));
+        $this->assertDatabaseHas('user_password_histories', ['user_id' => $target->getKey()]);
+        $this->assertDatabaseMissing('password_reset_tokens', ['user_id' => $target->getKey()]);
+        Notification::assertNothingSent();
+        Notification::assertNothingSentTo([]);
+
+        $this->assertDatabaseHas('audit_events', [
+            'event_key' => 'identity.user.activated_and_email_verified_by_root',
+            'actor_id' => $root->getKey(),
+            'subject_id' => $target->getKey(),
+        ]);
+    }
+
     public function test_root_can_deactivate_every_supported_account_role_without_cooperative_scope(): void
     {
         $root = $this->actor('super_admin_root', ['users.deactivate']);
