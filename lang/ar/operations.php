@@ -315,6 +315,7 @@ return [
     'order_system' => 'النظام',
     'order_article_default' => 'عنصر',
     'order_line_total' => 'إجمالي السطر',
+    'stock_report_low_stock' => 'مخزون منخفض',
     'stock_report_in_stock' => 'متوفر في المخزون',
     'stock_report_out_of_stock' => 'نفد المخزون',
     'stock_report_product_unavailable' => 'المنتج غير متاح',
