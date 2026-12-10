@@ -6,6 +6,7 @@ namespace Tests\Feature\Domains\Inventory;
 
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
+use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Contracts\InventoryCountManager;
@@ -397,5 +398,40 @@ final class InventoryWorkspaceTest extends TestCase
         ])
             ->assertStatus(409)
             ->assertJsonPath('message', __('operations.inventory_stock_conflict'));
+    }
+
+    public function test_inventory_workspace_shows_each_stock_action_only_with_its_own_permission(): void
+    {
+        $this->seed([RoleSeeder::class, PermissionSeeder::class, RolePermissionSeeder::class]);
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->createCooperativeAdminFor($cooperative);
+        $role = Role::query()->where('slug', 'cooperative_admin')->firstOrFail();
+        $adjustPermission = Permission::query()->where('slug', 'inventory.stock.adjust')->firstOrFail();
+        $role->permissions()->detach($adjustPermission->getKey());
+
+        $unit = ProductUnit::query()->firstOrCreate(
+            ['code' => 'kg'],
+            ['label' => 'Kilogramme', 'dimension' => 'weight', 'sort_order' => 1, 'is_active' => true],
+        );
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'name' => 'Stock réception seule',
+            'unit_id' => $unit->getKey(),
+            'is_active' => true,
+        ]);
+        InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => (string) $product->getKey(),
+            'unit_code' => 'u',
+            'quantity_on_hand' => '5.000',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.inventory.index'))
+            ->assertOk()
+            ->assertSee(__('operations.stock_entry'))
+            ->assertDontSee(__('operations.manual_adjustment'));
     }
 }
