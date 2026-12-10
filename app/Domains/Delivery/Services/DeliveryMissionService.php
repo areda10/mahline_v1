@@ -216,7 +216,7 @@ final class DeliveryMissionService
 
         $missionId = (string) $mission->getKey();
         $outboxId = (string) Str::ulid();
-        DB::table('delivery_cod_event_outbox')->insertOrIgnore([
+        $inserted = DB::table('delivery_cod_event_outbox')->insertOrIgnore([
             'id' => $outboxId,
             'delivery_mission_id' => $missionId,
             'payload' => json_encode($delivery, JSON_THROW_ON_ERROR),
@@ -226,6 +226,12 @@ final class DeliveryMissionService
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        // A replay of an already-delivered mission must not bypass the outbox
+        // and emit the same COD event again. The scheduled publisher owns retries.
+        if ($inserted !== 1) {
+            return;
+        }
 
         DB::afterCommit(static function () use ($delivery, $missionId): void {
             try {
