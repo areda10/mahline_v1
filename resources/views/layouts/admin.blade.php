@@ -524,13 +524,13 @@
                     </details>
                 @endif
                 <details class="role-menu-group" open><summary>{{ __('navigation.management') }}</summary><div class="role-menu-dropdown">
-                    <a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.assigned_cooperatives') }}</a>
-                    <a href="{{ route('backoffice.users.index') }}">{{ __('navigation.users') }}</a>
+                    @can('viewAny', \App\Domains\Cooperatives\Models\Cooperative::class)<a href="{{ route('backoffice.cooperatives.index') }}">{{ __('navigation.assigned_cooperatives') }}</a>@endcan
+                    @can('viewAny', \App\Domains\Identity\Users\Models\User::class)<a href="{{ route('backoffice.users.index') }}">{{ __('navigation.users') }}</a>@endcan
                 </div></details>
                 <details class="role-menu-group" open><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown">
                     <a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>
-                    <a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>
-                    <a href="{{ route('inventory.security-reports.index') }}">{{ __('dashboard.stock_security_reports') }}</a>
+                    @if($currentUser->hasPermission('inventory.stock.view'))<a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>@endif
+                    @if($currentUser->hasPermission('inventory.security_reports.view'))<a href="{{ route('inventory.security-reports.index') }}">{{ __('dashboard.stock_security_reports') }}</a>@endif
                     @can('finance.invoices.view')<a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>@endcan
                     <a href="{{ route('notifications.index') }}">{{ __('notifications.page_title') }}</a>
                 </div></details>
@@ -603,7 +603,7 @@
                 </details>
             </nav>
         @elseif($currentUser->hasRole('user'))
-            <nav class="role-menu" aria-label="{{ __('navigation.user_navigation') }}"><a class="role-menu-home" href="{{ route('user.dashboard') }}">{{ __('navigation.dashboard') }}</a><details class="role-menu-group"><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.preparation_orders') }}</a><a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.stock') }}</a></div></details><details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">{{ __('navigation.profile') }}</a><a href="{{ route('security.password.edit') }}">{{ __('navigation.password') }}</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a></div></details></nav>
+            <nav class="role-menu" aria-label="{{ __('navigation.user_navigation') }}"><a class="role-menu-home" href="{{ route('user.dashboard') }}">{{ __('navigation.dashboard') }}</a><details class="role-menu-group"><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.preparation_orders') }}</a>@if($currentUser->hasPermission('inventory.stock.view'))<a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.stock') }}</a>@endif</div></details><details class="role-menu-group"><summary>{{ __('navigation.my_account') }}</summary><div class="role-menu-dropdown"><a href="{{ route('backoffice.profile.edit') }}">{{ __('navigation.profile') }}</a><a href="{{ route('security.password.edit') }}">{{ __('navigation.password') }}</a><a href="{{ route('backoffice.security.sessions.index') }}">{{ __('navigation.sessions') }}</a><a href="{{ route('backoffice.security.devices.index') }}">{{ __('navigation.trusted_devices') }}</a></div></details></nav>
         @endif
     @endif
 </header>
