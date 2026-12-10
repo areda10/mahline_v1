@@ -28,6 +28,9 @@ use Illuminate\Validation\ValidationException;
 
 final class OrderCreationService
 {
+    /** Maximum value of DECIMAL(14, 2) order and finance columns, expressed in cents. */
+    private const MAX_PERSISTED_AMOUNT_CENTS = 99_999_999_999_999;
+
     public function __construct(
         private readonly CheckoutCatalog $products,
         private readonly InventoryCheckoutAvailabilityReader $inventoryAvailability,
@@ -290,6 +293,7 @@ final class OrderCreationService
                 }
 
                 $lineCents = intdiv(($unitPriceCents * $quantityMilli) + 500, 1000);
+                $this->assertPersistableAmount($lineCents, "items.{$index}");
                 $snapshot = [
                     'product_id' => $productData->productId,
                     'product_name' => $productData->productName,
@@ -318,6 +322,7 @@ final class OrderCreationService
                 ];
 
                 $cooperativeTotals[$cooperativeId] = ($cooperativeTotals[$cooperativeId] ?? 0) + $lineCents;
+                $this->assertPersistableAmount($cooperativeTotals[$cooperativeId], 'items');
             }
 
             $forcedUnavailableCooperativeIds = array_values(array_unique($forcedUnavailableCooperativeIds));
@@ -383,8 +388,12 @@ final class OrderCreationService
                 }
                 $usedDeliveryQuotes[$cooperativeId] = $quotesByCooperative[$cooperativeId];
                 $deliveryTotalCents += $this->moneyToCents((string) $quotesByCooperative[$cooperativeId]['amount']);
+                $this->assertPersistableAmount($deliveryTotalCents, 'delivery');
             }
             $itemsTotalCents = array_sum($cooperativeTotals);
+            $this->assertPersistableAmount($itemsTotalCents, 'items');
+            $grandTotalCents = $itemsTotalCents + $deliveryTotalCents;
+            $this->assertPersistableAmount($grandTotalCents, 'grand_total');
             $order = Order::query()->create([
                 'customer_id' => (string) $customer->getKey(),
                 'reference' => 'ORD-'.Str::ulid(),
@@ -392,7 +401,7 @@ final class OrderCreationService
                 'currency' => 'MAD',
                 'items_subtotal' => $this->formatMoney($itemsTotalCents),
                 'delivery_total' => $this->formatMoney($deliveryTotalCents),
-                'grand_total' => $this->formatMoney($itemsTotalCents + $deliveryTotalCents),
+                'grand_total' => $this->formatMoney($grandTotalCents),
                 'delivery_snapshot' => array_values($usedDeliveryQuotes),
                 'delivery_address_snapshot' => $address,
                 'checkout_idempotency_key' => $idempotencyKey,
@@ -520,6 +529,16 @@ final class OrderCreationService
             'variant_label' => $product->variantLabel,
             'variant_attributes' => $product->variantAttributes,
         ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    }
+
+    /** Reject totals that cannot fit the DECIMAL(14, 2) order and finance columns. */
+    private function assertPersistableAmount(int $cents, string $field): void
+    {
+        if ($cents < 0 || $cents > self::MAX_PERSISTED_AMOUNT_CENTS) {
+            throw ValidationException::withMessages([
+                $field => ['Le montant dépasse la limite de stockage autorisée. Réduisez la quantité ou contactez la coopérative.'],
+            ]);
+        }
     }
 
     private function moneyToCents(string $amount): int
