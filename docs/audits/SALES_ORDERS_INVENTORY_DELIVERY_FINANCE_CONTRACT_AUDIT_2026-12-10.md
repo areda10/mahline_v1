@@ -205,3 +205,35 @@ Au dernier contrôle du workflow `48486001181` :
 - Unit, Framework et vérification finale du style : en attente.
 
 Aucune validation globale n'est déclarée tant que ces étapes ne sont pas terminées.
+
+## 13. Outbox transactionnel des notifications client Orders — implémentation ajoutée
+
+### Couverture
+
+Une table additive `customer_order_notification_outbox` enregistre chaque destinataire et chaque canal séparément. Les événements suivants sont désormais persistés dans la transaction métier qui réalise la transition :
+- `order.created` : database + mail ;
+- `order.confirmed` : database + mail ;
+- `order.preparation_started` : database ;
+- `order.ready_for_shipment` : database ;
+- `order.customer_cancelled` : database + mail.
+
+La clé de dispatch est déterministe par destinataire, événement, sujet (commande ou sous-commande) et canal. Les insertions répétées sont ignorées par la contrainte unique. Le checkout idempotent n'a donc plus besoin de recréer la notification : l'événement initial est enregistré atomiquement avec la commande.
+
+### Publication et reprise
+
+- `orders:publish-customer-notification-outbox` sélectionne les lignes dues et les met en file.
+- `DeliverCustomerOrderNotification` traite un canal par job, avec un identifiant de notification stable pour éviter les doublons de notification database lors d'un replay.
+- Les erreurs passent en `failed`, avec message et prochaine disponibilité ; les jobs en cours ou en file depuis plus de dix minutes peuvent être récupérés par le publisher.
+- La commande est planifiée chaque minute dans `routes/console.php` et enregistrée par `OrdersServiceProvider`.
+- La préparation et le prêt à expédier restent database-only, comme avant ; création, confirmation et annulation gardent les canaux database + mail.
+
+### Tests ajoutés
+
+`CustomerOrderNotificationOutboxTest` couvre l'idempotence des enregistrements, la séparation des canaux, le canal database-only de la préparation, la mise en file et la livraison d'un canal sans marquer l'autre comme envoyé.
+
+### Limites et conditions d'exploitation
+
+- La livraison e-mail est au moins une fois : si SMTP accepte le message puis que le worker tombe avant le marquage `sent`, un replay peut envoyer un doublon. Le système ne promet pas l'exactly-once SMTP.
+- Les notifications opérationnelles adressées aux Cooperative Admin / User lors de la création et de l'annulation ne sont pas dans ce nouvel outbox ; leur reprise durable reste un audit distinct.
+- Le VPS doit exécuter le scheduler Laravel chaque minute et un worker de queue persistant. Sans worker, les lignes restent visibles dans l'outbox et sont réémises, mais ne sont pas livrées.
+- Cette implémentation est committée mais **pas encore validée par CI**. Les migrations, tests et code style doivent passer sur le workflow courant avant de considérer la correction comme acceptée.
