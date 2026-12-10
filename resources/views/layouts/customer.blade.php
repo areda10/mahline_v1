@@ -194,7 +194,7 @@
         main .status-pill{font-weight:650}
         main .empty-state{padding:clamp(24px,5vw,44px) 14px;border:1px dashed #d5e2da;border-radius:12px;background:#f9fbfa}
         main .customer-quick-card{min-height:130px;border-radius:13px;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s}
-        main .customer-quick-card:hover{transform:translateY(-2px);border-color:#b7d0c3;box-shadow:0 8px 22px rgba(20,65,48,.08)}
+        main .customer-quick-card:hover,.customer-quick-card:focus-visible{transform:translateY(-2px);border-color:#b7d0c3;box-shadow:0 8px 22px rgba(20,65,48,.08);outline:3px solid rgba(23,107,87,.14);outline-offset:2px;text-decoration:none}
         main .customer-profile-summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
         main .customer-profile-summary p{border:1px solid #e7eee9;background:#f8fbf9;border-radius:11px}
         main .orders-toolbar{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(160px,1fr) auto auto;align-items:center;gap:10px}
