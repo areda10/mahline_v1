@@ -175,3 +175,33 @@ Le VPS doit exécuter le scheduler Laravel chaque minute (php artisan schedule:r
 ### CI
 
 Le workflow du commit `9e9f69545bc6a7cf02587282244910deb792c6db` vient de démarrer. À la dernière lecture, le job était encore à l'initialisation des conteneurs ; aucun résultat de test sur ces deux corrections n'est donc disponible. Les suites des commits précédents avaient été annulées par les pushes successifs et ne constituent pas une validation de ce dernier état.
+
+## 12. Revue complémentaire — notifications de cycle de vie des commandes — 10/12/2026
+
+### Parcours vérifiés
+
+- **Commande créée :** `OrderCreationService::createFromCheckout()` valide et commit la commande, puis appelle `Notification::send()` pour `CustomerOrderLifecycleNotification`. La notification implémente `ShouldQueue` et utilise `afterCommit()`. Le dispatch est donc post-transaction ; une panne du backend de queue à ce moment peut laisser une commande créée sans notification client. En cas de répétition du checkout avec la même clé d'idempotence, le chemin existant retourne la commande et `$created` reste faux : la notification initiale n'est pas automatiquement rejouée.
+- **Commande confirmée :** `OrderStatusAggregationService::refresh()` crée la notification `order.confirmed` lorsque l'agrégat passe à CONFIRMED et que l'acteur est présent. Cette émission est faite dans le contexte transactionnel appelant ; `afterCommit()` protège contre l'envoi avant commit, mais ne constitue pas un registre durable de reprise si la mise en file échoue après commit.
+- **Préparation / prêt à expédier :** `CooperativeOrderFulfillmentService` déclenche les notifications client dans des callbacks `DB::afterCommit()`. Elles sont rattachées à la sous-commande, ce qui évite les ambiguïtés multi-coopératives, mais il n'existe pas de registre durable de dispatch pour reprendre un échec de queue.
+- **Annulation client :** le changement d'état est commité avant les notifications client et Cooperative Admin. Les destinataires Cooperative Admin sont maintenant filtrés sur l'état actif, l'e-mail vérifié, l'absence de verrou d'urgence, la coopérative active et le rôle actif. Le dispatch reste néanmoins sans outbox de reprise.
+
+### Conclusion technique
+
+Le routage, le périmètre des destinataires et le moment d'émission après commit sont vérifiés, mais **la reprise durable des notifications de cycle de vie Orders n'est pas implémentée**. Un `ShouldQueue` + `afterCommit()` évite une notification prématurée ; il ne garantit pas qu'une notification sera mise en file si Redis/DB queue ou le processus PHP est indisponible juste après le commit.
+
+Ne pas ajouter un simple retry aveugle autour de `Notification::send()` : la notification combine database et mail, et une reprise après succès partiel peut dupliquer un canal ou empêcher l'autre canal d'être envoyé. La correction sûre doit suivre un outbox transactionnel avec une identité stable par événement et un suivi **par canal** (database / mail), un worker idempotent et une commande de reprise. Prévoir des tests de panne avant enqueue, après enqueue, après succès database et avant/après succès mail ; préciser la garantie SMTP au moins une fois et la possibilité résiduelle de doublon.
+
+**État : risque confirmé par inspection du code, correction différée volontairement** afin de ne pas introduire une reprise partielle qui pourrait perdre ou dupliquer des notifications. C'est le prochain chantier technique Orders prioritaire.
+
+### CI — commit `380d8d4588c31b5b8efa6608e2f15cf5bc5b8190`
+
+Au dernier contrôle du workflow `48486001181` :
+- formatage PHP des fichiers modifiés : terminé avec succès ;
+- intégration Orders : terminée avec succès ;
+- intégration Delivery : terminée avec succès ;
+- intégration Inventory : terminée avec succès ;
+- intégration Sales : terminée avec succès ;
+- suite Laravel Feature complète : encore en cours ;
+- Unit, Framework et vérification finale du style : en attente.
+
+Aucune validation globale n'est déclarée tant que ces étapes ne sont pas terminées.
