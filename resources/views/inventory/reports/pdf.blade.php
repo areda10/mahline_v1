@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>{{ __('operations.stock_report_title') }} — MAHLINE</title>
     <style>
+        @page { margin: 32px 36px 48px; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 9px; color: #202124; }
         .mahline-pdf-logo { width: 170px; height: auto; display: block; margin: 0 0 8px; }
 .pdf-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
