@@ -147,5 +147,6 @@
  search?.addEventListener('keydown',e=>{if(e.key==='Enter'){const first=[...document.querySelectorAll('.root-sidebar .root-nav-link')].find(a=>!a.hidden);if(first)window.location.assign(first.href)}});
 })();
 </script>
+@include('identity.partials.password-enhancements')
 </body>
 </html>
