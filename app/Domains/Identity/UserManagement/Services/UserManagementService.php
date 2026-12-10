@@ -552,12 +552,12 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
      *
      * @throws DomainException
      */
-    public function activateAndVerifyUser(User $actor, User $target): User
+    public function activateAndVerifyUser(User $actor, User $target, bool $useGenericPassword = false): User
     {
         $this->assertActorIsActive($actor);
         $this->assertSuperAdminRoot($actor);
 
-        return DB::transaction(function () use ($actor, $target): User {
+        return DB::transaction(function () use ($actor, $target, $useGenericPassword): User {
             $lockedTarget = User::query()
                 ->whereKey($target->getKey())
                 ->lockForUpdate()
@@ -594,7 +594,9 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
 
             $lockedTarget->status = UserStatus::Active;
             $lockedTarget->email_verified_at = now();
-            $lockedTarget->password = Hash::make(bin2hex(random_bytes(32)));
+            $lockedTarget->password = $useGenericPassword
+                ? Hash::make('MahelineMaheline@1234')
+                : Hash::make(bin2hex(random_bytes(32)));
             $lockedTarget->must_change_password = true;
             $lockedTarget->save();
 
@@ -612,7 +614,8 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                     'status' => UserStatus::Active->value,
                     'email_verified_at' => $lockedTarget->email_verified_at?->toISOString(),
                     'must_change_password' => true,
-                    'password_reset_required' => true,
+                    'password_reset_required' => ! $useGenericPassword,
+                    'initial_password_mode' => $useGenericPassword ? 'generic_first_login' : 'email_reset_link',
                 ],
             );
 
