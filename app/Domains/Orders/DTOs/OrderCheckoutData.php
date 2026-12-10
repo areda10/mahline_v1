@@ -16,6 +16,5 @@ final readonly class OrderCheckoutData
         public array $deliveryAddressSnapshot,
         public array $items,
         public array $deliveryQuotes,
-        public ?string $acceptedInventoryFingerprint = null,
     ) {}
 }
