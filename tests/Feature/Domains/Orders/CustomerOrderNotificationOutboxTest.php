@@ -15,6 +15,7 @@ use App\Domains\Orders\Notifications\OrderPreparationStartedNotification;
 use App\Domains\Orders\Notifications\OrderReadyForShipmentNotification;
 use App\Domains\Orders\Services\CustomerOrderNotificationOutbox;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
@@ -282,7 +283,7 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
         $this->assertNull($databasePayload['cooperative_order_id']);
         $this->assertNull($databasePayload['cooperative_order_reference']);
         $this->assertStringContainsString((string) $order->reference, $databasePayload['order_reference']);
-        $this->assertInstanceOf(\Illuminate\Notifications\Messages\MailMessage::class, $mailMessage);
+        $this->assertInstanceOf(MailMessage::class, $mailMessage);
     }
 
     private function createOrder(User $customer): Order
