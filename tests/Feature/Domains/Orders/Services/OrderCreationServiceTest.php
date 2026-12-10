@@ -269,6 +269,35 @@ final class OrderCreationServiceTest extends TestCase
         }
     }
 
+    public function test_checkout_rejects_amount_above_decimal_storage_limit_before_persistence(): void
+    {
+        $customer = $this->customer();
+        $cooperative = Cooperative::factory()->active()->create();
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'price' => '9999999999.99',
+            'currency' => 'MAD',
+            'unit_id' => ProductUnit::query()->where('code', 'u')->value('id'),
+        ]);
+        $this->stock($cooperative, 'product', (string) $product->getKey(), 'u', '100.000');
+
+        try {
+            app(OrderCreationService::class)->createFromCheckout($customer, $this->withDeliveryQuotes([
+                'idempotency_key' => 'test-order-total-overflow-01',
+                'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
+                'items' => [[
+                    'product_id' => (string) $product->getKey(),
+                    'quantity' => '100',
+                ]],
+            ]));
+            $this->fail('A grand total exceeding DECIMAL(14, 2) must be rejected before persistence.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('grand_total', $exception->errors());
+            $this->assertDatabaseCount('orders', 0);
+            $this->assertDatabaseCount('cooperative_orders', 0);
+            $this->assertDatabaseCount('order_items', 0);
+        }
+    }
+
     public function test_orders_domain_rejects_any_decimal_requested_item_quantity(): void
     {
         $customer = $this->customer();
