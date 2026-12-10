@@ -65,5 +65,6 @@
             <button type="submit">{{ __('identity.activate_account') }}</button>
         </form>
     </main>
+@include('identity.partials.password-enhancements')
 </body>
 </html>
