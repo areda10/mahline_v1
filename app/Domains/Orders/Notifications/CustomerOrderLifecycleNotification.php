@@ -12,15 +12,13 @@ use Illuminate\Support\Facades\Lang;
 
 final class CustomerOrderLifecycleNotification extends Notification
 {
-
     public function __construct(
         private readonly Order $order,
         private readonly string $event,
         private readonly string $title,
         private readonly string $message,
         private readonly ?CooperativeOrder $cooperativeOrder = null,
-    ) {
-    }
+    ) {}
 
     public function via(object $notifiable): array
     {

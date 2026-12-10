@@ -18,7 +18,6 @@ use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderItem;
 use App\Domains\Orders\Models\OrderStatusHistory;
 use App\Domains\Orders\Notifications\CooperativeOrderWorkflowNotification;
-use App\Domains\Orders\Notifications\CustomerOrderCancelledNotification;
 use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use App\Domains\Orders\Notifications\OrderPreparationStartedNotification;
 use App\Domains\Orders\Notifications\OrderReadyForShipmentNotification;

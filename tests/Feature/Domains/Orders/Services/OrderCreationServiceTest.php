@@ -20,6 +20,7 @@ use Database\Seeders\ProductUnitSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -87,7 +88,7 @@ final class OrderCreationServiceTest extends TestCase
         ]);
         $order = app(OrderCreationService::class)->createFromCheckout($customer, $checkout);
         $this->assertDatabaseCount('customer_order_notification_outbox', 2);
-        $this->assertSame(2, \Illuminate\Support\Facades\DB::table('customer_order_notification_outbox')
+        $this->assertSame(2, DB::table('customer_order_notification_outbox')
             ->where('recipient_id', (string) $customer->getKey())
             ->where('order_id', (string) $order->getKey())
             ->where('event', 'order.created')
@@ -97,7 +98,7 @@ final class OrderCreationServiceTest extends TestCase
         $replayedOrder = app(OrderCreationService::class)->createFromCheckout($customer, $checkout);
 
         $this->assertSame($order->getKey(), $replayedOrder->getKey());
-        $this->assertSame(2, \Illuminate\Support\Facades\DB::table('customer_order_notification_outbox')
+        $this->assertSame(2, DB::table('customer_order_notification_outbox')
             ->where('recipient_id', (string) $customer->getKey())
             ->where('order_id', (string) $order->getKey())
             ->where('event', 'order.created')

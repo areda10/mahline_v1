@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Lang;
 
 final class CustomerOrderCancelledNotification extends Notification
 {
-
     public function __construct(
         private readonly CooperativeOrder $cooperativeOrder,
         private readonly string $reason,
