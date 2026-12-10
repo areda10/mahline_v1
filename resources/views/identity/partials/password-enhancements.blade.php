@@ -23,10 +23,10 @@ function initMahlinePasswordEnhancements(){
  document.documentElement.dataset.mahlinePasswordEnhancementsReady='true';
  const locale=(document.documentElement.lang||'fr').split('-')[0];
  const words={
-  fr:{show:'Afficher le mot de passe',hide:'Masquer le mot de passe',count:'Caractères',length:'12 caractères minimum',upper:'Une lettre majuscule',lower:'Une lettre minuscule',digit:'Un chiffre',special:'Un caractère spécial'},
-  en:{show:'Show password',hide:'Hide password',count:'Characters',length:'At least 12 characters',upper:'One uppercase letter',lower:'One lowercase letter',digit:'One number',special:'One special character'},
-  ar:{show:'إظهار كلمة المرور',hide:'إخفاء كلمة المرور',count:'عدد الأحرف',length:'12 حرفاً على الأقل',upper:'حرف كبير واحد',lower:'حرف صغير واحد',digit:'رقم واحد',special:'رمز خاص واحد'}
- }[locale]||{show:'Afficher le mot de passe',hide:'Masquer le mot de passe',count:'Caractères',length:'12 caractères minimum',upper:'Une lettre majuscule',lower:'Une lettre minuscule',digit:'Un chiffre',special:'Un caractère spécial'};
+  fr:{show:'Afficher le mot de passe',hide:'Masquer le mot de passe',count:'Caractères',length:'12 caractères minimum',max:'128 caractères maximum',upper:'Une lettre majuscule',lower:'Une lettre minuscule',digit:'Un chiffre',special:'Un caractère spécial'},
+  en:{show:'Show password',hide:'Hide password',count:'Characters',length:'At least 12 characters',max:'Maximum 128 characters',upper:'One uppercase letter',lower:'One lowercase letter',digit:'One number',special:'One special character'},
+  ar:{show:'إظهار كلمة المرور',hide:'إخفاء كلمة المرور',count:'عدد الأحرف',length:'12 حرفاً على الأقل',max:'128 حرفاً كحد أقصى',upper:'حرف كبير واحد',lower:'حرف صغير واحد',digit:'رقم واحد',special:'رمز خاص واحد'}
+ }[locale]||{show:'Afficher le mot de passe',hide:'Masquer le mot de passe',count:'Caractères',length:'12 caractères minimum',max:'128 caractères maximum',upper:'Une lettre majuscule',lower:'Une lettre minuscule',digit:'Un chiffre',special:'Un caractère spécial'};
  const eye='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg>';
  const eyeOff='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3l18 18M10.6 5.7A10.8 10.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3.1 3.8M6.2 6.3C3.8 8 2.5 12 2.5 12S6 18.5 12 18.5c1 0 1.9-.2 2.7-.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
  document.querySelectorAll('input[type="password"]').forEach(function(input){
@@ -67,16 +67,16 @@ function initMahlinePasswordEnhancements(){
    const countValue=document.createElement('strong');countValue.textContent='0 / 128';count.appendChild(countValue);meter.appendChild(count);
    const status=document.createElement('span');status.textContent=words.length;meter.appendChild(status);guidance.appendChild(meter);
    const list=document.createElement('ul');list.className='mahline-password-rules';
-   [['length',words.length],['upper',words.upper],['lower',words.lower],['digit',words.digit],['special',words.special]].forEach(function(rule){
+   [['length',words.length],['max',words.max],['upper',words.upper],['lower',words.lower],['digit',words.digit],['special',words.special]].forEach(function(rule){
     const li=document.createElement('li');li.className='mahline-password-rule';li.dataset.rule=rule[0];li.textContent=rule[1];list.appendChild(li);
    });
    guidance.appendChild(list);guidanceHost.appendChild(guidance);
   }
   const update=function(){
-   const value=input.value||'',checks={length:Array.from(value).length>=12,upper:/\p{Lu}/u.test(value),lower:/\p{Ll}/u.test(value),digit:/\p{N}/u.test(value),special:/[^\p{L}\p{N}\p{Z}\s]/u.test(value)};
+   const value=input.value||'',checks={length:Array.from(value).length>=12,max:Array.from(value).length<=128,upper:/\p{Lu}/u.test(value),lower:/\p{Ll}/u.test(value),digit:/\p{N}/u.test(value),special:/[^\p{L}\p{N}\p{Z}\s]/u.test(value)};
    const countValue=guidance.querySelector('.mahline-password-meter strong');if(countValue)countValue.textContent=Array.from(value).length+' / 128';
    guidance.querySelectorAll('[data-rule]').forEach(function(item){const valid=checks[item.dataset.rule];item.classList.toggle('is-valid',valid);item.classList.toggle('is-invalid',value.length>0&&!valid);});
-   const status=guidance.querySelector('.mahline-password-meter span:last-child');if(status)status.textContent=checks.length?words.length+' ✓':words.length;
+   const status=guidance.querySelector('.mahline-password-meter span:last-child');if(status)status.textContent=checks.length&&checks.max?words.length+' ✓':words.length+' / '+words.max;
   };
   input.addEventListener('input',update);update();
  });
