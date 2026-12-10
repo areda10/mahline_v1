@@ -92,6 +92,20 @@ final class DeliverCustomerOrderNotification implements ShouldBeUnique, ShouldQu
                 'Votre commande a été validée',
                 'Les coopératives ont confirmé votre commande.',
             ),
+            'order.shipped' => new CustomerOrderLifecycleNotification(
+                $order,
+                'order.shipped',
+                'Votre sous-commande est prise en charge',
+                'Le transporteur a récupéré votre sous-commande.',
+                $suborder,
+            ),
+            'order.delivered' => new CustomerOrderLifecycleNotification(
+                $order,
+                'order.delivered',
+                'Votre sous-commande a été livrée',
+                'Le transporteur a confirmé la remise de votre sous-commande.',
+                $suborder,
+            ),
             default => throw new \InvalidArgumentException('Unsupported customer order notification event: '.$row->event),
         };
 
