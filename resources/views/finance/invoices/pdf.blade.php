@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>{{ __('finance.invoice') }} {{ $invoice->number }}</title>
     <style>
-        @page { margin: 34px 38px; }
+        @page { margin: 34px 38px 50px; }
         body { font-family: DejaVu Sans, sans-serif; color: #202938; font-size: 10px; direction: {{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}; }
         h1 { font-size: 23px; margin: 0 0 6px; }
         .muted { color: #667085; }
