@@ -19,11 +19,26 @@ final class DeliveryMissionPdfService
         $options->set('defaultFont', 'DejaVu Sans');
 
         $pdf = new Dompdf($options);
-        $pdf->loadHtml(view('delivery.missions.pdf', compact('mission', 'details'))->render(), 'UTF-8');
+        $logoDataUri = $this->logoDataUri();
+        $pdf->loadHtml(view('delivery.missions.pdf', compact('mission', 'details', 'logoDataUri'))->render(), 'UTF-8');
         $pdf->setPaper('A4', 'portrait');
         $pdf->render();
         PdfPageNumbering::add($pdf);
 
         return $pdf->output();
+    }
+    private function logoDataUri(): ?string
+    {
+        $path = public_path('images/branding/mahline-logo.jpg');
+
+        if (! is_file($path) || ! is_readable($path)) {
+            return null;
+        }
+
+        $contents = file_get_contents($path);
+
+        return is_string($contents) && $contents !== ''
+            ? 'data:image/jpeg;base64,'.base64_encode($contents)
+            : null;
     }
 }
