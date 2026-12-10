@@ -135,6 +135,10 @@ final class UserInvitationServiceTest extends TestCase
     public function test_active_user_can_accept_root_manual_verification_invitation_without_status_change(): void
     {
         $user = User::factory()->create([
+            'first_name' => 'Alice',
+            'last_name' => 'Example',
+            'display_name' => 'Alice Example',
+            'email' => 'alice.example@invitation.test',
             'status' => UserStatus::Active,
             'email_verified_at' => null,
             'must_change_password' => true,
