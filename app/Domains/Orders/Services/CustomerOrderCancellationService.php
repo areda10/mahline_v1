@@ -84,11 +84,18 @@ final class CustomerOrderCancellationService
                 'Annulation client d’une sous-commande encore en attente.',
             );
 
+            app(CustomerOrderNotificationOutbox::class)->record(
+                $customer,
+                $order,
+                'order.customer_cancelled',
+                $locked,
+                $reason,
+            );
+
             return $locked->refresh();
         }, 3);
 
         $cancelledSuborder->load(['order', 'cooperative']);
-        $customer->notify(new CustomerOrderCancelledNotification($cancelledSuborder, $reason));
 
         User::query()
             ->where('status', 'active')
