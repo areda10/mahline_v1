@@ -21,7 +21,7 @@ class DeliveryMissionAssignmentNotifier
                 ->with(['carrier', 'cooperativeOrder'])
                 ->first();
 
-            if ($lockedMission === null) {
+            if ($lockedMission === null || $lockedMission->status !== 'awaiting_pickup') {
                 return;
             }
 
