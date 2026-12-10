@@ -504,6 +504,8 @@ Route::prefix('root/back-office')
             ->name('users.activate');
         Route::patch('users/{user}/activate-and-verify', [SuperAdminRootUserManagementController::class, 'activateAndVerify'])
             ->name('users.activate-and-verify');
+        Route::patch('users/{user}/activate-and-verify-genpass', [SuperAdminRootUserManagementController::class, 'activateAndVerifyWithGenericPassword'])
+            ->name('users.activate-and-verify-genpass');
         Route::patch('users/{user}/deactivate', [SuperAdminRootUserManagementController::class, 'deactivate'])
             ->name('users.deactivate');
         Route::patch('users/{user}/suspend', [SuperAdminRootUserManagementController::class, 'suspend'])
