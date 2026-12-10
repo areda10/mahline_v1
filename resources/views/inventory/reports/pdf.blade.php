@@ -69,7 +69,7 @@ h1 { font-size: 18px; margin-bottom: 4px; }
                         <td>{{ mahline_quantity($movement->quantity_delta, $movement->unit_code) }} {{ $movement->unit_code }}</td>
                         <td>{{ $movement->reason }}</td>
                         <td>{{ $movement->stockable_name ?? __('operations.no_products') }}</td>
-                        <td>{{ $movement->actor_id }}</td>
+                        <td>{{ $movement->actor_name ?? '—' }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="6">{{ __('operations.stock_report_no_movements') }}</td></tr>
