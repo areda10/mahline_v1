@@ -246,6 +246,7 @@ La clé de dispatch est déterministe par destinataire, événement, sujet (comm
 ### Corrections
 - OrderCreationService : les notifications order.awaiting_cooperative destinées aux administrateurs et utilisateurs de chaque coopérative sont maintenant écrites dans la transaction du checkout. Le drapeau local $created et l'envoi après commit ont été supprimés ; le retour idempotent d'un checkout existant ne renvoie pas ces alertes.
 - CustomerOrderCancellationService : les notifications order.cancelled_by_customer aux administrateurs actifs, vérifiés, non verrouillés et rattachés à une coopérative active sont maintenant écrites dans la transaction d'annulation.
+  Le service recharge également les relations order/cooperative avant de retourner la sous-commande, afin de conserver le contrat de données de son retour.
 - RootOrderStatusOverrideService : la notification client order.suborder_cancelled est maintenant enregistrée dans l'outbox, avec deux lignes indépendantes database/mail, au lieu d'un notify() après commit.
 - DeliverCustomerOrderNotification prend en charge cet événement Root ; le test dédié vérifie que les deux canaux sont livrés séparément et marqués sent.
 
