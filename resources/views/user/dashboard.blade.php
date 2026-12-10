@@ -41,7 +41,7 @@
         <div>
             <section class="user-panel" aria-labelledby="user-work-title">
                 <div class="user-panel-heading">
-                    <h2 id="user-work-title">{{ __('dashboard.my_work') }}</h2>
+                    <h2 id="user-work-title">{{ __('dashboard.quick_access') }}</h2>
                     <span class="badge">{{ __('dashboard.operational_badge') }}</span>
                 </div>
                 <div class="user-panel-body">
@@ -106,38 +106,19 @@
                 </div>
             </section>
 
-            <section class="user-panel" aria-labelledby="user-shortcuts-title">
-                <div class="user-panel-heading">
-                    <h2 id="user-shortcuts-title">{{ __('dashboard.quick_access') }}</h2>
-                </div>
-                <div class="user-panel-body user-domain-grid">
-                    <a class="user-domain-card" href="{{ route('backoffice.orders.cooperative.index') }}"><span class="user-domain-icon" aria-hidden="true">▤</span><span>{{ __('navigation.preparation_orders') }}</span><b aria-hidden="true">→</b></a>
-                    @if($user->cooperative_id && $user->hasPermission('products.view'))
-                        <a class="user-domain-card" href="{{ route('backoffice.products.index', ['cooperative' => $user->cooperative_id]) }}"><span class="user-domain-icon" aria-hidden="true">◇</span><span>{{ __('navigation.products') }}</span><b aria-hidden="true">→</b></a>
-                    @endif
-                    @if($user->hasPermission('inventory.stock.view'))
-                        <a class="user-domain-card" href="{{ route('backoffice.inventory.index') }}"><span class="user-domain-icon" aria-hidden="true">▣</span><span>{{ __('navigation.stock') }}</span><b aria-hidden="true">→</b></a>
-                    @endif
-                    @if($user->hasPermission('inventory.security_reports.view_own'))
-                        <a class="user-domain-card" href="{{ route('inventory.security-reports.index') }}"><span class="user-domain-icon" aria-hidden="true">⚑</span><span>{{ __('dashboard.stock_security_reports') }}</span><b aria-hidden="true">→</b></a>
-                    @endif
-                    <a class="user-domain-card" href="{{ route('backoffice.profile.edit') }}"><span class="user-domain-icon" aria-hidden="true">♙</span><span>{{ __('navigation.staff_profile') }}</span><b aria-hidden="true">→</b></a>
-                    <a class="user-domain-card" href="{{ route('notifications.index') }}"><span class="user-domain-icon" aria-hidden="true">♧</span><span>{{ __('dashboard.my_notifications') }}</span><b aria-hidden="true">→</b></a>
-                </div>
-            </section>
         </aside>
     </div>
 @endsection
 
 @push('styles')
 <style>
-.user-domain-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px!important}
-.user-domain-card{display:flex;align-items:center;gap:10px;min-height:72px;padding:13px;border:1px solid #e5ebee;border-radius:12px;background:#fff;color:#263b31;text-decoration:none;font-weight:650;transition:transform .15s,border-color .15s,box-shadow .15s}
-.user-domain-card:hover,.user-domain-card:focus-visible{transform:translateY(-2px);border-color:#a8d9bb;box-shadow:0 6px 16px rgba(15,23,42,.06);text-decoration:none;outline:3px solid rgba(22,131,75,.13);outline-offset:2px}
-.user-domain-card>span:nth-child(2){flex:1;min-width:0}
-.user-domain-card>b{color:#16834b;font-size:18px;font-weight:500}
-.user-domain-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:10px;background:#eaf8f0;color:#16834b;font-size:18px}
-.user-quick-link{min-height:94px}
-@media(max-width:520px){.user-domain-grid{grid-template-columns:1fr}}
+.user-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.user-quick-link{display:flex;align-items:center;gap:12px;min-width:0;min-height:104px;padding:15px;border:1px solid #e5ebee;border-radius:13px;background:#fff;color:#263b31;text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}
+.user-quick-link:hover,.user-quick-link:focus-visible{transform:translateY(-2px);border-color:#a8d9bb;box-shadow:0 7px 18px rgba(15,23,42,.06);text-decoration:none;outline:3px solid rgba(22,131,75,.13);outline-offset:2px}
+.user-quick-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:#eaf8f0;color:#16834b;font-size:19px}
+.user-quick-link>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:6px;min-width:0}
+.user-quick-title{font-size:13px;font-weight:750}
+.user-quick-note{color:#75818a;font-size:11px;line-height:1.4}
+@media(max-width:520px){.user-quick-grid{grid-template-columns:1fr}}
 </style>
 @endpush
