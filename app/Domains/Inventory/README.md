@@ -81,7 +81,7 @@ La migration de normalisation est exécutée sur la base locale : les tables de 
 
 ## Rectification — valeurs de référence — 7 décembre 2026
 
-Toutes les valeurs de référence sont des entiers strictement positifs pour kg, g, l, ml et u. Les décimales sont rejetées pour g et ml également. Le service Products ProductReferenceValue::normalize() applique une validation entière stricte. Les colonnes DECIMAL historiques ne changent pas la règle métier. Le stock, lui, reste compté en pièces entières avec unité canonique u.
+Les valeurs de référence sont des nombres positifs : les unités g et ml acceptent les décimales ; kg, L et u exigent des entiers. Le stock et les quantités du panier restent toujours des nombres entiers de pièces, avec unité canonique Inventory u. Le service Products ProductReferenceValue::normalize() applique cette règle par unité.
 
 
 ## Référence d'implémentation consolidée — 7 décembre 2026
@@ -103,3 +103,9 @@ Les champs DECIMAL(15,3) et les casts decimal:3 sont conservés pour compatibili
 ## Synchronisation Products/Inventory — 7 décembre 2026
 
 Le changement de l'unité commerciale (contenu par pièce) est autorisé après initialisation du stock ; il ne convertit jamais le nombre de pièces, réservations ou mouvements. Le ledger Inventory reste `u`. La valeur de référence demeure verrouillée après stock par Products via StockUnitChangeGuard. Cette distinction est décrite dans INVENTORY_V1_IMPLEMENTATION_AUDIT.md ; ne pas présenter StockUnitChangeGuard comme un verrouillage global de unit_id.
+
+
+## Addendum audit — idempotence des retours et rapports PDF — 10 décembre 2026
+
+- Une même source de retour (stock_id, source_type, source_id) ne peut être reçue qu'une seule fois, même si un appel répété utilise une nouvelle clé d'idempotence. Le service renvoie un conflit métier InventoryReservationConflict avant toute nouvelle augmentation du stock ; la contrainte SQL unique reste la protection finale.
+- Les rapports PDF complets conservent des plafonds de volume pour préserver la génération Dompdf : 5 000 mouvements, 1 000 alertes, 100 sessions d'inventaire et 1 000 quarantaines. Le service calcule les totaux disponibles et le PDF signale explicitement les sections tronquées avec le nombre affiché / total. Ces limites ne doivent pas être interprétées comme une rétention ou une suppression de l'historique.
