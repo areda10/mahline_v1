@@ -159,6 +159,14 @@
                                         <button class="button" type="submit">{{ __('user_management.root_activate_verify') }}</button>
                                     </form>
                                 @endcan
+                                @can('activateAndVerify', $user)
+                                    <form method="POST" action="{{ route('root.backoffice.users.activate-and-verify-genpass', $user) }}"
+                                          onsubmit="return confirm(__('user_management.root_genpass_confirm'));">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="button button-secondary" type="submit">{{ __('user_management.root_genpass') }}</button>
+                                    </form>
+                                @endcan
                                 @if($user->roles->contains('slug', 'customer'))
                                     @can('activate', $user)
                                         <form method="POST" action="{{ route('root.backoffice.users.activate', $user) }}"
