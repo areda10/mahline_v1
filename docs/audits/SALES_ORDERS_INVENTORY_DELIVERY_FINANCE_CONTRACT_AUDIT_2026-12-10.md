@@ -374,3 +374,16 @@ php artisan test tests/Feature/Domains/Orders/CustomerOrderNotificationOutboxTes
 ```
 
 Cette revue statique ne remplace pas les tests MySQL multi-connexions ni la vérification de fonctionnement réel du scheduler et des workers sur le VPS. Aucun statut production n'est déclaré.
+
+
+## 19. Rejeu COD Delivery — suppression d'une réémission après publication — 10 décembre 2026
+
+La revue du chemin idempotent `markDelivered()` a révélé que `scheduleCodReceiptEvent()` appelait `insertOrIgnore()`, puis enregistrait systématiquement un callback `afterCommit`. Lorsqu'une mission était déjà livrée et que son outbox existait en état `published`, l'insertion était ignorée mais le callback émettait tout de même une nouvelle fois `DeliveryCodCollected`. Les reçus Finance étaient protégés par leurs clés métier, mais l'événement était réémis inutilement hors du mécanisme de reprise.
+
+Correction : le callback immédiat n'est maintenant enregistré que si `insertOrIgnore()` confirme la création d'une nouvelle ligne. Si la ligne existe déjà (pending ou published), le publisher planifié reste responsable de toute reprise. Le test transporteur vérifie qu'un second appel idempotent sur une mission livrée n'émet pas un second événement et que l'outbox conserve une seule ligne publiée.
+
+Commits :
+- `e6fb023485ea0dbacd50099dca65fdcb0f7116d2` — `Prevent duplicate COD event dispatch on delivery replay`
+- `42d234af90cd4473eca9aef21e732f2d9ddb5088` — `Assert COD outbox replay does not redispatch published event`
+
+Validation locale requise après récupération du dernier commit : `php artisan test tests/Feature/Domains/Delivery/DeliveryCarrierCodEventTest.php`, puis la suite Delivery complète. Le test n'a pas encore été exécuté sur l'environnement local de l'utilisateur.
