@@ -58,3 +58,13 @@
         </div>
     </section>
 @endsection
+
+@push('styles')
+<style>
+.customer-domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}
+.customer-domain-card{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:16px;border:1px solid #e5ebee;border-radius:13px;background:#fff;color:#263b31;text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}
+.customer-domain-card:hover,.customer-domain-card:focus-visible{transform:translateY(-2px);border-color:#a8d9bb;box-shadow:0 7px 18px rgba(15,23,42,.06);text-decoration:none;outline:3px solid rgba(22,131,75,.13);outline-offset:2px}
+.customer-domain-card span{color:#16834b;font-size:19px}
+@media(max-width:480px){.customer-domain-grid{grid-template-columns:1fr}}
+</style>
+@endpush
