@@ -65,7 +65,7 @@ final class InventoryQuarantineQueryService extends BaseService
         $reference = $this->catalog->resolveForInventory($type, $id);
 
         return $reference === null
-            ? 'Produit indisponible'
+            ? __('operations.stock_report_product_unavailable')
             : $reference->productName.($reference->variantLabel !== null ? ' · '.$reference->variantLabel : '')
                 .($reference->referenceValue !== null ? ' · '.rtrim(rtrim((string) $reference->referenceValue, '0'), '.').' '.$reference->unitCode : '');
     }
