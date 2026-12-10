@@ -7,6 +7,9 @@ namespace Tests\Feature\Domains\Delivery;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Delivery\Listeners\CreateDeliveryMission;
+use App\Domains\Orders\Events\CooperativeOrderReadyForShipment;
+use Illuminate\Support\Str;
 use App\Domains\Delivery\Services\DeliveryMissionAssignmentNotifier;
 use App\Domains\Delivery\Services\DeliveryMissionReconciliationService;
 use App\Domains\Identity\Users\Models\User;
@@ -22,6 +25,37 @@ use Tests\TestCase;
 final class DeliveryMissionReconciliationTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_replayed_ready_event_does_not_notify_a_cancelled_mission(): void
+    {
+        $carrierUser = User::factory()->create();
+        $carrier = DeliveryCarrier::query()->create([
+            'name' => 'Transporteur global',
+            'user_id' => (string) $carrierUser->getKey(),
+            'contact_email' => (string) $carrierUser->email,
+            'is_global' => true,
+            'is_active' => true,
+        ]);
+        $mission = DeliveryMission::query()->create([
+            'carrier_id' => (string) $carrier->getKey(),
+            'cooperative_order_id' => (string) Str::ulid(),
+            'status' => 'cancelled',
+            'cod_expected_amount' => '60.00',
+        ]);
+
+        $notifier = Mockery::mock(DeliveryMissionAssignmentNotifier::class);
+        $notifier->shouldNotReceive('notify');
+
+        $listener = new CreateDeliveryMission($notifier);
+        $listener->handle(new CooperativeOrderReadyForShipment(
+            (string) $mission->cooperative_order_id,
+            CooperativeOrderStatus::READY_FOR_SHIPMENT->value,
+            '60.00',
+        ));
+
+        $this->assertSame('cancelled', $mission->fresh()->status);
+        $this->assertSame((string) $carrier->getKey(), (string) $mission->fresh()->carrier_id);
+    }
 
     public function test_reconciliation_does_not_assign_or_notify_a_cancelled_mission(): void
     {
