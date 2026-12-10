@@ -310,3 +310,7 @@ Le job `SendInvoiceIssuedEmail` acceptait une ligne `sending` sans vérifier qu'
 
 ### Garantie et limite
 Le mécanisme garantit l'exclusion des revendications simultanées et empêche un ancien worker de modifier l'état d'une tentative plus récente. Il ne garantit pas l'envoi SMTP exactly-once : si le serveur SMTP accepte l'e-mail puis que le worker s'arrête avant le marquage `sent`, une reprise peut envoyer un doublon. Le transport reste au moins une fois.
+
+
+### Vérification finale du propriétaire avant effet de bord
+Lors du contrôle croisé Orders/Finance, un dernier intervalle de concurrence a été identifié : le lease pouvait expirer après le chargement des données mais avant l'appel au transport. Les deux jobs vérifient désormais que le token est toujours propriétaire et que le lease n'est pas expiré immédiatement avant l'envoi. Cette vérification réduit la fenêtre de course ; elle ne peut toutefois pas annuler un e-mail déjà accepté par SMTP.
