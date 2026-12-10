@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Finance;
 
+use App\Domains\Finance\Jobs\SendInvoiceIssuedEmail;
 use App\Domains\Finance\Listeners\EmailIssuedInvoiceToCustomer;
 use App\Domains\Finance\Listeners\FinalizeCodReceiptAfterCooperativeOrderCancellation;
 use App\Domains\Finance\Mail\InvoiceIssuedMail;
@@ -22,7 +23,9 @@ use App\Domains\Orders\Events\CooperativeOrderCancelled;
 use App\Domains\Orders\Events\CooperativeOrderConfirmedForInvoicing;
 use App\Domains\Orders\Models\Order;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use LogicException;
