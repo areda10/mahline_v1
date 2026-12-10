@@ -10,11 +10,14 @@ use App\Domains\Orders\Jobs\DeliverCustomerOrderNotification;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
+use App\Domains\Orders\Notifications\OrderPreparationStartedNotification;
+use App\Domains\Orders\Notifications\OrderReadyForShipmentNotification;
 use App\Domains\Orders\Services\CustomerOrderNotificationOutbox;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class CustomerOrderNotificationOutboxTest extends TestCase
@@ -161,6 +164,45 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
             'status' => 'pending',
         ]);
         Notification::assertSentTo($customer, CustomerOrderLifecycleNotification::class);
+    }
+
+    public function test_job_delivers_preparation_and_ready_events_as_customer_notifications(): void
+    {
+        Notification::fake();
+
+        $customer = User::factory()->create();
+        $order = $this->createOrder($customer);
+        $cooperative = Cooperative::factory()->active()->create();
+        $suborder = CooperativeOrder::query()->create([
+            'order_id' => (string) $order->getKey(),
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'reference' => 'NOTICE-FULFILLMENT-001',
+            'status' => 'ready_for_shipment',
+            'items_subtotal' => '20.00',
+            'delivery_fee' => '0.00',
+            'grand_total' => '20.00',
+        ]);
+
+        $outbox = app(CustomerOrderNotificationOutbox::class);
+        $outbox->record($customer, $order, 'order.preparation_started', $suborder);
+        $outbox->record($customer, $order, 'order.ready_for_shipment', $suborder);
+
+        $rows = DB::table('customer_order_notification_outbox')->orderBy('event')->get();
+        foreach ($rows as $row) {
+            DB::table('customer_order_notification_outbox')
+                ->where('id', $row->id)
+                ->update(['status' => 'queued']);
+
+            (new DeliverCustomerOrderNotification((string) $row->id))->handle();
+
+            $this->assertDatabaseHas('customer_order_notification_outbox', [
+                'id' => $row->id,
+                'status' => 'sent',
+            ]);
+        }
+
+        Notification::assertSentTo($customer, OrderPreparationStartedNotification::class);
+        Notification::assertSentTo($customer, OrderReadyForShipmentNotification::class);
     }
 
     private function createOrder(User $customer): Order
