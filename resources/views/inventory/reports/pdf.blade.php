@@ -18,7 +18,7 @@ h1 { font-size: 18px; margin-bottom: 4px; }
     </style>
 </head>
 <body>
-    <div class="pdf-brand"><img class="mahline-pdf-logo" src="{{ public_path('images/branding/mahline-logo.jpg') }}" alt="MAHLINE"></div>
+    <div class="pdf-brand">@if($logoDataUri ?? false)<img class="mahline-pdf-logo" src="{{ $logoDataUri }}" alt="MAHLINE">@else<span>MAHLINE</span>@endif</div>
     <h1>{{ __('operations.stock_report_title') }}</h1>
     <div class="meta">
         {{ __('operations.cooperative') }} : {{ $cooperativeName }} · {{ __('operations.created_at') }} {{ $generatedAt->format('d/m/Y H:i') }}
