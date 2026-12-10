@@ -103,11 +103,16 @@ final class SendInvoiceIssuedEmail implements ShouldBeUnique, ShouldQueue
                 throw new \RuntimeException('Adresse e-mail destinataire absente pour cette facture.');
             }
 
-            DB::table('finance_invoice_email_dispatches')
+            $ownsLease = DB::table('finance_invoice_email_dispatches')
                 ->where('id', $this->dispatchId)
                 ->where('status', 'sending')
                 ->where('lease_token', $this->leaseToken)
+                ->where('lease_expires_at', '>', now())
                 ->update(['recipient_email' => $recipient, 'updated_at' => now()]);
+
+            if ($ownsLease !== 1) {
+                return;
+            }
 
             Mail::to($recipient)->send(new InvoiceIssuedMail($invoice));
 
