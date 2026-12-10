@@ -18,6 +18,7 @@ use App\Shared\Contracts\SuperAdminCooperativeAssignmentReader;
 use App\Shared\DTOs\ActorContext;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use App\Shared\Pdf\PdfPageNumbering;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\View;
 
@@ -131,6 +132,7 @@ final class InventoryReportService extends BaseService
         $dompdf->loadHtml(View::make('inventory.reports.pdf', $data)->render(), 'UTF-8');
         $dompdf->setPaper('A4', 'landscape');
         $dompdf->render();
+        PdfPageNumbering::add($dompdf);
 
         return $dompdf->output();
     }
