@@ -95,3 +95,31 @@ L'échec unique était `FinanceIssuanceTest` : rendu direct de `finance.invoices
 ### Décision
 
 Le correctif PDF est ciblé. Les retries Finance restent une dette technique prioritaire avant production : un événement après commit ou une mise en file ne doit pas dépendre d'une répétition manuelle d'une action métier.
+
+
+## 9. Reprises Finance durables — implémentation ajoutée
+
+### E-mails facture
+
+La table finance_invoice_email_dispatches reçoit maintenant un état de dispatch, le destinataire, le compteur de tentatives, la prochaine disponibilité, la date de dernière mise en file, la date d'envoi et la dernière erreur. La migration est additive : l'historique des migrations déjà exécutées n'est pas réécrit.
+
+Le listener crée un dispatch pending et déclenche SendInvoiceIssuedEmail, un job unique par dispatch. Le job envoie le Mailable, passe le dispatch à sent après succès et conserve les tentatives/erreurs en cas d'échec. La commande finance:retry-invoice-emails remet en file les dispatchs pending/failed ou sending restés bloqués, et elle est planifiée chaque minute. Les anciennes lignes, dont le statut réel d'envoi est inconnu, reçoivent legacy_unknown pour éviter un renvoi automatique potentiellement doublon ; elles nécessitent une réconciliation manuelle avant reprise.
+
+Limite assumée : l'envoi SMTP est une livraison au moins une fois. Si le serveur SMTP accepte le message puis que le worker tombe avant d'enregistrer sent, une répétition peut produire un doublon. L'exactly-once n'est pas garanti par une base locale et SMTP seul.
+
+### Événements COD
+
+La livraison écrit désormais DeliveryCodCollected dans delivery_cod_event_outbox dans la transaction métier, puis tente l'émission après commit. En cas d'échec du listener Finance, l'outbox conserve l'événement, l'erreur et une prochaine date de tentative. delivery:publish-cod-outbox rejoue les événements échus et est planifiée chaque minute. Les reçus Finance restent idempotents par sous-commande/type et les notifications ne sont créées qu'à la première émission du reçu.
+
+La publication et le marquage published sont exécutés dans une transaction commune lors de la reprise. Si le processus s'interrompt après un effet externe mais avant le marquage, un replay reste possible ; les handlers doivent donc rester idempotents.
+
+### Tests ajoutés
+
+- Test du job d'envoi de facture et du passage à sent.
+- Test de la commande de reprise des dispatchs facture.
+- Test de persistance et de publication de l'outbox COD.
+- Vérification de l'outbox sur la livraison transporteur et la confirmation Root.
+
+### Exploitation
+
+Le VPS doit exécuter le scheduler Laravel chaque minute (php artisan schedule:run via cron) et un worker de queue persistant. Sans ces deux processus, les reprises automatiques ne sont pas exécutées. Les dispatchs legacy_unknown doivent être contrôlés manuellement ; ne pas les basculer aveuglément en pending.
