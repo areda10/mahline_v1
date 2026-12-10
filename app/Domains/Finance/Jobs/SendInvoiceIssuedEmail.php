@@ -49,10 +49,6 @@ final class SendInvoiceIssuedEmail implements ShouldQueue, ShouldBeUnique
                 return null;
             }
 
-            if (! is_string($row->recipient_email) || trim($row->recipient_email) === '') {
-                throw new \RuntimeException('Adresse e-mail destinataire absente pour cette facture.');
-            }
-
             DB::table('finance_invoice_email_dispatches')
                 ->where('id', $this->dispatchId)
                 ->update([
