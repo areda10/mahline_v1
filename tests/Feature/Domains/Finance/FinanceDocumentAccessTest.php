@@ -204,6 +204,17 @@ final class FinanceDocumentAccessTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_customer_invoice_index_is_read_only(): void
+    {
+        $customer = $this->userWithRole('customer');
+
+        $this->actingAs($customer)
+            ->get(route('customer.finance.invoices.index'))
+            ->assertOk();
+
+        $this->assertDatabaseCount('finance_invoices', 0);
+    }
+
     private function userWithRole(string $roleSlug, ?Cooperative $cooperative = null): User
     {
         $user = User::factory()->create([
