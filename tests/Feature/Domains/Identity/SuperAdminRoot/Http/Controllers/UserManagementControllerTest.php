@@ -980,7 +980,7 @@ final class UserManagementControllerTest extends TestCase
 
     public function test_root_can_activate_and_verify_user_with_generic_password_without_sending_email(): void
     {
-        config(['identity.generic_first_login_password' => 'MahelineMaheline@1234']);
+        config(['identity.generic_first_login_password' => 'TestOnlyGenericPassword@1234']);
         Notification::fake();
 
         $root = $this->actor('super_admin_root', ['users.view', 'users.activate']);
@@ -1007,7 +1007,7 @@ final class UserManagementControllerTest extends TestCase
         $this->assertSame(UserStatus::Active, $activated->status);
         $this->assertNotNull($activated->email_verified_at);
         $this->assertTrue($activated->must_change_password);
-        $this->assertTrue(Hash::check('MahelineMaheline@1234', $activated->password));
+        $this->assertTrue(Hash::check('TestOnlyGenericPassword@1234', $activated->password));
         $this->assertDatabaseHas('user_password_histories', ['user_id' => $target->getKey()]);
         $this->assertDatabaseMissing('password_reset_tokens', ['user_id' => $target->getKey()]);
         Notification::assertNothingSent();
