@@ -60,6 +60,8 @@ final class PublishInventoryOutbox extends Command
                         'available_at' => now()->addMinutes(5),
                         'updated_at' => now(),
                     ]);
+
+                report($exception);
             }
         }
 
