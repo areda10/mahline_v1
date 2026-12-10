@@ -340,6 +340,62 @@ final class InventoryQuarantineServiceTest extends TestCase
         $this->assertSame('1.000', $rows[0]['quantity_remaining']);
     }
 
+    public function test_duplicate_return_source_with_a_new_idempotency_key_is_a_conflict_without_double_receipt(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $stockableId = (string) $this->stockableProduct($cooperative)->getKey();
+        $stock = InventoryStock::query()->create([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'stockable_type' => InventoryStockableType::PRODUCT->value,
+            'stockable_id' => $stockableId,
+            'unit_code' => 'u',
+            'quantity_on_hand' => '5.000',
+        ]);
+        $sourceId = (string) Str::ulid();
+        $service = app(InventoryQuarantineManager::class);
+
+        $firstId = $service->receiveReturn(
+            (string) $cooperative->getKey(),
+            InventoryStockableType::PRODUCT,
+            $stockableId,
+            '2.000',
+            'customer_return',
+            $sourceId,
+            'Retour client reçu et isolé.',
+            (string) $admin->getKey(),
+            'duplicate-source-first-key',
+        );
+
+        try {
+            $service->receiveReturn(
+                (string) $cooperative->getKey(),
+                InventoryStockableType::PRODUCT,
+                $stockableId,
+                '2.000',
+                'customer_return',
+                $sourceId,
+                'Retour client reçu et isolé.',
+                (string) $admin->getKey(),
+                'duplicate-source-second-key',
+            );
+            $this->fail('A return source must not be received twice with different idempotency keys.');
+        } catch (InventoryReservationConflict $exception) {
+            $this->assertStringContainsString('already been received', $exception->getMessage());
+        }
+
+        $this->assertSame('7.000', $stock->fresh()->quantity_on_hand);
+        $this->assertSame('2.000', $stock->fresh()->quantity_quarantined);
+        $this->assertSame(1, InventoryQuarantine::query()
+            ->where('stock_id', (string) $stock->getKey())
+            ->where('source_type', 'customer_return')
+            ->where('source_id', $sourceId)
+            ->count());
+        $this->assertDatabaseHas('inventory_quarantines', ['id' => $firstId]);
+    }
+
     private function stockableProduct(Cooperative $cooperative): Product
     {
         $unit = ProductUnit::query()->firstOrCreate(
