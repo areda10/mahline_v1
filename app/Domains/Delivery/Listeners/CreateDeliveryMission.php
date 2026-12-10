@@ -31,7 +31,7 @@ final class CreateDeliveryMission
             ],
         );
 
-        if ($mission->carrier_id !== null) {
+        if ($mission->status === 'awaiting_pickup' && $mission->carrier_id !== null) {
             $this->notifier->notify($mission);
         }
     }
