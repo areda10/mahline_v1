@@ -9,7 +9,6 @@ use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Delivery\Models\DeliveryShipmentEvent;
 use App\Domains\Identity\Users\Models\User;
-use App\Domains\Inventory\Contracts\InventoryReservationManager;
 use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\Contracts\OrderDeliveryStatusUpdater;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -20,7 +19,6 @@ final class DeliveryMissionService
 {
     public function __construct(
         private readonly OrderDeliveryStatusUpdater $orderStatusUpdater,
-        private readonly InventoryReservationManager $inventoryReservations,
         private readonly OrderDeliveryDetailsReader $deliveryDetails,
     ) {}
 
@@ -128,12 +126,6 @@ final class DeliveryMissionService
                 throw ValidationException::withMessages(['mission' => ['La mission ne permet pas une confirmation de livraison dans son état actuel.']]);
             }
 
-            $this->inventoryReservations->consumeForSuborder(
-                (string) $locked->cooperative_order_id,
-                hash('sha256', (string) $locked->cooperative_order_id.'|delivery-pickup-consume|v1'),
-                (string) $root->getKey(),
-            );
-
             $locked->forceFill([
                 'status' => 'delivered',
                 'cod_collected_amount' => $this->formatMinorUnits($collected),
@@ -174,17 +166,6 @@ final class DeliveryMissionService
                 throw ValidationException::withMessages([
                     'mission' => ['Cette étape de livraison a déjà été enregistrée ou n’est pas autorisée.'],
                 ]);
-            }
-
-            if ($to === 'picking') {
-                // New missions already have a consumed reservation from the ready-for-shipment
-                // transition. This idempotent call is retained only to reconcile legacy missions
-                // created before that lifecycle correction; consumed reservations are a no-op.
-                $this->inventoryReservations->consumeForSuborder(
-                    (string) $locked->cooperative_order_id,
-                    hash('sha256', (string) $locked->cooperative_order_id.'|delivery-pickup-consume|v1'),
-                    $actorUserId,
-                );
             }
 
             $locked->forceFill([
