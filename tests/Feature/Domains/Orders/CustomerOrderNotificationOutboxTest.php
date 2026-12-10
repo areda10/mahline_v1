@@ -80,6 +80,40 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
         ]);
     }
 
+    public function test_shipped_and_delivered_events_track_database_and_mail_independently(): void
+    {
+        $customer = User::factory()->create();
+        $order = $this->createOrder($customer);
+        $cooperative = Cooperative::factory()->active()->create();
+        $suborder = CooperativeOrder::query()->create([
+            'order_id' => (string) $order->getKey(),
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'reference' => 'NOTICE-SHIPPED-001',
+            'status' => 'shipped',
+            'items_subtotal' => '20.00',
+            'delivery_fee' => '0.00',
+            'grand_total' => '20.00',
+        ]);
+
+        $outbox = app(CustomerOrderNotificationOutbox::class);
+        $outbox->record($customer, $order, 'order.shipped', $suborder);
+        $outbox->record($customer, $order, 'order.delivered', $suborder);
+
+        $this->assertDatabaseCount('customer_order_notification_outbox', 4);
+        foreach (['order.shipped', 'order.delivered'] as $event) {
+            $this->assertDatabaseHas('customer_order_notification_outbox', [
+                'event' => $event,
+                'channel' => 'database',
+                'status' => 'pending',
+            ]);
+            $this->assertDatabaseHas('customer_order_notification_outbox', [
+                'event' => $event,
+                'channel' => 'mail',
+                'status' => 'pending',
+            ]);
+        }
+    }
+
     public function test_publisher_queues_due_outbox_rows_and_marks_them_queued(): void
     {
         Queue::fake();
