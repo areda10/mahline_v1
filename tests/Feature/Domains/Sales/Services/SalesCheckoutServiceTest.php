@@ -74,7 +74,8 @@ final class SalesCheckoutServiceTest extends TestCase
     {
         $customer = User::factory()->create();
         [, $product] = $this->productWithStock('100.000');
-        $product->forceFill(['price' => '999999999999.99'])->save();
+        // products.price is DECIMAL(12, 2): 9,999,999,999.99 is its maximum value.
+        $product->forceFill(['price' => '9999999999.99'])->save();
 
         $manager = app(SalesCartManager::class);
         $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
@@ -85,11 +86,11 @@ final class SalesCheckoutServiceTest extends TestCase
             (string) $cart->getKey(),
         );
 
-        $this->assertSame('98999999999999.01', $preview['subtotal']);
+        $this->assertSame('989999999999.01', $preview['subtotal']);
         $this->assertSame('40.00', $preview['delivery_total']);
-        $this->assertSame('99000000000039.01', $preview['grand_total']);
-        $this->assertSame('98999999999999.01', $preview['groups'][0]['subtotal']);
-        $this->assertSame('98999999999999.01', $preview['groups'][0]['items'][0]['line_total']);
+        $this->assertSame('990000000039.01', $preview['grand_total']);
+        $this->assertSame('989999999999.01', $preview['groups'][0]['subtotal']);
+        $this->assertSame('989999999999.01', $preview['groups'][0]['items'][0]['line_total']);
     }
 
     public function test_confirmation_creates_partial_order_for_stock_available_cooperatives_and_preserves_excluded_lines(): void
