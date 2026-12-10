@@ -80,6 +80,29 @@ final class InventorySecurityReportScreensTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_security_report_creation_flash_message_uses_the_active_locale(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $root = $this->userWithRole('super_admin_root');
+        $reportId = (string) \\Illuminate\\Support\\Str::ulid();
+
+        $this->mock(InventorySecurityReportManager::class)
+            ->shouldReceive('reportRisk')
+            ->once()
+            ->andReturn($reportId);
+
+        app()->setLocale('en');
+
+        $this->actingAs($root)
+            ->post(route('inventory.security-reports.store', ['cooperativeId' => $cooperative->getKey()]), [
+                'category' => 'Damaged stock',
+                'description' => 'A damaged stock batch was identified.',
+                'urgency' => 'normal',
+            ])
+            ->assertRedirect(route('inventory.security-reports.show', ['reportId' => $reportId]))
+            ->assertSessionHas('success', 'The report has been saved.');
+    }
+
     private function userWithRole(string $roleSlug, array $attributes = []): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
