@@ -10,6 +10,7 @@ use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Inventory\Services\Stock\InventoryStockQueryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use InvalidArgumentException;
 
 final class InventoryStockController
 {
@@ -51,6 +52,8 @@ final class InventoryStockController
             );
         } catch (InventoryReservationConflict $exception) {
             return $this->stockConflictResponse($exception);
+        } catch (InvalidArgumentException $exception) {
+            return $this->invalidStockResponse($exception);
         }
 
         return response()->json(['stock_id' => $stockId], 201);
@@ -80,6 +83,8 @@ final class InventoryStockController
             );
         } catch (InventoryReservationConflict $exception) {
             return $this->stockConflictResponse($exception);
+        } catch (InvalidArgumentException $exception) {
+            return $this->invalidStockResponse($exception);
         }
 
         return response()->json(['stock_id' => $stockId], 200);
@@ -107,6 +112,8 @@ final class InventoryStockController
             );
         } catch (InventoryReservationConflict $exception) {
             return $this->stockConflictResponse($exception);
+        } catch (InvalidArgumentException $exception) {
+            return $this->invalidStockResponse($exception);
         }
 
         return response()->json(['stock_id' => $stockId], 200);
@@ -126,5 +133,14 @@ final class InventoryStockController
         $header = trim((string) $request->header('Idempotency-Key'));
 
         return $header !== '' ? $header : $validatedKey;
+    }
+
+    private function invalidStockResponse(InvalidArgumentException $exception): JsonResponse
+    {
+        report($exception);
+
+        return response()->json([
+            'message' => __('operations.inventory_operation_invalid'),
+        ], 422);
     }
 }
