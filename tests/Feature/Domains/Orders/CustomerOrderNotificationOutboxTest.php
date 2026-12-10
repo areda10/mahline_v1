@@ -257,6 +257,53 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
         );
     }
 
+    public function test_root_suborder_cancellation_event_is_delivered_on_each_recorded_channel(): void
+    {
+        Notification::fake();
+
+        $customer = User::factory()->create();
+        $order = $this->createOrder($customer);
+        $cooperative = Cooperative::factory()->active()->create();
+        $suborder = CooperativeOrder::query()->create([
+            'order_id' => (string) $order->getKey(),
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'reference' => 'NOTICE-ROOT-CANCEL-001',
+            'status' => 'cancelled',
+            'items_subtotal' => '20.00',
+            'delivery_fee' => '0.00',
+            'grand_total' => '20.00',
+        ]);
+
+        app(CustomerOrderNotificationOutbox::class)->record(
+            $customer,
+            $order,
+            'order.suborder_cancelled',
+            $suborder,
+        );
+
+        $rows = DB::table('customer_order_notification_outbox')
+            ->where('event', 'order.suborder_cancelled')
+            ->orderBy('channel')
+            ->get();
+
+        $this->assertCount(2, $rows);
+
+        foreach ($rows as $row) {
+            DB::table('customer_order_notification_outbox')
+                ->where('id', $row->id)
+                ->update(['status' => 'queued']);
+
+            (new DeliverCustomerOrderNotification((string) $row->id))->handle();
+
+            $this->assertDatabaseHas('customer_order_notification_outbox', [
+                'id' => $row->id,
+                'status' => 'sent',
+            ]);
+        }
+
+        Notification::assertSentToTimes($customer, CustomerOrderLifecycleNotification::class, 2);
+    }
+
     public function test_legacy_serialized_lifecycle_notification_without_suborder_property_is_safe(): void
     {
         $customer = User::factory()->create();
