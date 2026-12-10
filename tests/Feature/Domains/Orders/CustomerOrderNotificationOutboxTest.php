@@ -304,6 +304,59 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
         Notification::assertSentToTimes($customer, CustomerOrderLifecycleNotification::class, 2);
     }
 
+    public function test_lifecycle_notification_uses_the_recipient_locale_for_all_lifecycle_events(): void
+    {
+        $customer = User::factory()->create();
+        $customer->forceFill(['locale' => 'en']);
+
+        $order = $this->createOrder($customer);
+        $cooperative = Cooperative::factory()->active()->create();
+        $suborder = CooperativeOrder::query()->create([
+            'order_id' => (string) $order->getKey(),
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'reference' => 'NOTICE-LOCALE-001',
+            'status' => 'cancelled',
+            'items_subtotal' => '20.00',
+            'delivery_fee' => '0.00',
+            'grand_total' => '20.00',
+        ]);
+
+        $cases = [
+            ['order.confirmed', 'notifications.order_confirmed_title', 'notifications.order_confirmed_message', null, 'Your order has been confirmed'],
+            ['order.shipped', 'notifications.order_shipped_title', 'notifications.order_shipped_message', $suborder, 'Your sub-order has been handed over'],
+            ['order.delivered', 'notifications.order_delivered_title', 'notifications.order_delivered_message', $suborder, 'Your sub-order has been delivered'],
+            ['order.suborder_cancelled', 'notifications.order_suborder_cancelled_title', 'notifications.order_suborder_cancelled_message', $suborder, 'Part of your order has been cancelled'],
+        ];
+
+        foreach ($cases as [$event, $title, $message, $relatedSuborder, $expectedTitle]) {
+            $notification = new CustomerOrderLifecycleNotification(
+                $order,
+                $event,
+                $title,
+                $message,
+                $relatedSuborder,
+            );
+
+            $payload = $notification->toDatabase($customer);
+
+            $this->assertSame($expectedTitle, $payload['title']);
+        }
+
+        $customer->forceFill(['locale' => 'ar']);
+        $arabicNotification = new CustomerOrderLifecycleNotification(
+            $order,
+            'order.suborder_cancelled',
+            'notifications.order_suborder_cancelled_title',
+            'notifications.order_suborder_cancelled_message',
+            $suborder,
+        );
+
+        $this->assertSame(
+            'تم إلغاء جزء من طلبك',
+            $arabicNotification->toDatabase($customer)['title'],
+        );
+    }
+
     public function test_legacy_serialized_lifecycle_notification_without_suborder_property_is_safe(): void
     {
         $customer = User::factory()->create();
