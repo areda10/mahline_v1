@@ -9,7 +9,9 @@
             <h1>{{ __('dashboard.coops_overview') }}</h1>
             <p>{{ __('dashboard.coops_intro') }}</p>
         </div>
-        <a class="button" href="{{ route('backoffice.cooperatives.index') }}">{{ __('dashboard.view_my_coops') }}</a>
+        @can('viewAny', \App\Domains\Cooperatives\Models\Cooperative::class)
+            <a class="button" href="{{ route('backoffice.cooperatives.index') }}">{{ __('dashboard.view_my_coops') }}</a>
+        @endcan
     </header>
 
     <section class="executive-section" aria-labelledby="executive-metrics-title">
