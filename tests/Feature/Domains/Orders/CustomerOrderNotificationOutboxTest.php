@@ -478,12 +478,12 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
 
         Notification::shouldReceive('sendNow')
             ->once()
-            ->andThrow(new \\RuntimeException('Simulated notification transport failure'));
+            ->andThrow(new \RuntimeException('Simulated notification transport failure'));
 
         try {
             (new DeliverCustomerOrderNotification((string) $row->id))->handle();
             $this->fail('The notification transport exception should be rethrown.');
-        } catch (\\RuntimeException $exception) {
+        } catch (\RuntimeException $exception) {
             $this->assertSame('Simulated notification transport failure', $exception->getMessage());
         }
 
