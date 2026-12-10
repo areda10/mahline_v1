@@ -407,8 +407,6 @@ final class FinanceIssuanceTest extends TestCase
         ]);
     }
 
-
-
     public function test_queued_retry_can_claim_failed_dispatch_when_database_backoff_timestamp_is_ahead_by_a_second(): void
     {
         Mail::fake();

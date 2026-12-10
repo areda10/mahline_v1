@@ -386,8 +386,6 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
         $this->assertInstanceOf(MailMessage::class, $mailMessage);
     }
 
-
-
     public function test_repeated_publishers_do_not_enqueue_a_recently_queued_row_twice(): void
     {
         Queue::fake();
