@@ -59,7 +59,11 @@ final class InventoryReportService extends BaseService
                     'stockable_id' => $stock->stockable_id,
                     'stockable_name' => $this->stockableName((string) $stock->stockable_type, (string) $stock->stockable_id),
                     'unit_code' => 'u',
-                    'status' => $available > 0 ? __('operations.stock_report_in_stock') : __('operations.stock_report_out_of_stock'),
+                    'status' => $available <= 0
+                        ? __('operations.stock_report_out_of_stock')
+                        : (! $simplified && $threshold !== null && (int) $threshold > 0 && $available <= (int) $threshold
+                            ? __('operations.stock_report_low_stock')
+                            : __('operations.stock_report_in_stock')),
                 ];
 
                 if (! $simplified) {
