@@ -103,7 +103,6 @@ final class OrderCreationService
         User $customer,
         array $checkout,
         ?string $idempotencyKey = null,
-        ?string $acceptedInventoryFingerprint = null,
     ): Order {
         $address = $checkout['delivery_address_snapshot'] ?? null;
         $items = $checkout['items'] ?? null;
