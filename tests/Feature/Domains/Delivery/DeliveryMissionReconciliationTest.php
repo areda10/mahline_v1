@@ -17,7 +17,6 @@ use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Events\CooperativeOrderReadyForShipment;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Mockery;
