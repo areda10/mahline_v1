@@ -36,6 +36,23 @@ final class CustomerAuthenticationIsolationTest extends TestCase
             ->assertDontSee(route('authentication.login.store'), false);
     }
 
+    public function test_customer_dashboard_exposes_only_customer_domain_cards(): void
+    {
+        $customer = $this->customer();
+
+        $this->actingAs($customer)
+            ->get(route('customer.dashboard'))
+            ->assertOk()
+            ->assertSee('customer-domain-grid', false)
+            ->assertSee('customer-domain-card', false)
+            ->assertSee(route('storefront.products.index', ['locale' => app()->getLocale()]))
+            ->assertSee(route('sales.cart.page', ['locale' => app()->getLocale()]))
+            ->assertSee(route('customer.orders.index'))
+            ->assertSee(route('customer.finance.invoices.index'))
+            ->assertSee(route('customer.profile.edit'))
+            ->assertDontSee(route('backoffice.inventory.index'));
+    }
+
     public function test_customer_cannot_authenticate_through_internal_login(): void
     {
         $customer = $this->customer();
