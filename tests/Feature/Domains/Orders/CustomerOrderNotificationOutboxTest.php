@@ -1,0 +1,143 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Orders;
+
+use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Orders\Jobs\DeliverCustomerOrderNotification;
+use App\Domains\Orders\Models\CooperativeOrder;
+use App\Domains\Orders\Models\Order;
+use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
+use App\Domains\Orders\Services\CustomerOrderNotificationOutbox;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+final class CustomerOrderNotificationOutboxTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_recording_customer_created_event_is_idempotent_and_tracks_each_channel(): void
+    {
+        $customer = User::factory()->create();
+        $order = $this->createOrder($customer);
+
+        DB::transaction(function () use ($customer, $order): void {
+            $outbox = app(CustomerOrderNotificationOutbox::class);
+            $outbox->record($customer, $order, 'order.created');
+            $outbox->record($customer, $order, 'order.created');
+        });
+
+        $this->assertDatabaseCount('customer_order_notification_outbox', 2);
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'recipient_id' => (string) $customer->getKey(),
+            'order_id' => (string) $order->getKey(),
+            'event' => 'order.created',
+            'channel' => 'database',
+            'status' => 'pending',
+        ]);
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'recipient_id' => (string) $customer->getKey(),
+            'order_id' => (string) $order->getKey(),
+            'event' => 'order.created',
+            'channel' => 'mail',
+            'status' => 'pending',
+        ]);
+    }
+
+    public function test_preparation_event_is_recorded_for_database_channel_only(): void
+    {
+        $customer = User::factory()->create();
+        $order = $this->createOrder($customer);
+        $cooperative = Cooperative::factory()->active()->create();
+        $suborder = CooperativeOrder::query()->create([
+            'order_id' => (string) $order->getKey(),
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'reference' => 'NOTICE-PREP-001',
+            'status' => 'preparing',
+            'items_subtotal' => '20.00',
+            'delivery_fee' => '0.00',
+            'grand_total' => '20.00',
+        ]);
+
+        app(CustomerOrderNotificationOutbox::class)->record(
+            $customer,
+            $order,
+            'order.preparation_started',
+            $suborder,
+        );
+
+        $this->assertDatabaseCount('customer_order_notification_outbox', 1);
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'event' => 'order.preparation_started',
+            'cooperative_order_id' => (string) $suborder->getKey(),
+            'channel' => 'database',
+            'status' => 'pending',
+        ]);
+    }
+
+    public function test_publisher_queues_due_outbox_rows_and_marks_them_queued(): void
+    {
+        Queue::fake();
+        $customer = User::factory()->create();
+        $order = $this->createOrder($customer);
+        app(CustomerOrderNotificationOutbox::class)->record($customer, $order, 'order.created');
+
+        $this->artisan('orders:publish-customer-notification-outbox')
+            ->assertSuccessful();
+
+        Queue::assertPushed(DeliverCustomerOrderNotification::class, 2);
+        $this->assertSame(
+            2,
+            DB::table('customer_order_notification_outbox')->where('status', 'queued')->count(),
+        );
+    }
+
+    public function test_job_delivers_one_channel_and_marks_only_that_outbox_row_sent(): void
+    {
+        Notification::fake();
+        $customer = User::factory()->create();
+        $order = $this->createOrder($customer);
+        app(CustomerOrderNotificationOutbox::class)->record($customer, $order, 'order.created');
+
+        $row = DB::table('customer_order_notification_outbox')
+            ->where('channel', 'database')
+            ->first();
+
+        (new DeliverCustomerOrderNotification((string) $row->id))->handle();
+
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'id' => $row->id,
+            'status' => 'sent',
+        ]);
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'dispatch_key' => hash('sha256', implode('|', [
+                (string) $customer->getKey(),
+                'order.created',
+                (string) $order->getKey(),
+                'mail',
+            ])),
+            'status' => 'pending',
+        ]);
+        Notification::assertSentTo($customer, CustomerOrderLifecycleNotification::class);
+    }
+
+    private function createOrder(User $customer): Order
+    {
+        return Order::query()->create([
+            'customer_id' => (string) $customer->getKey(),
+            'reference' => 'NOTICE-'.str()->ulid(),
+            'status' => 'awaiting_cooperatives',
+            'currency' => 'MAD',
+            'items_subtotal' => '20.00',
+            'delivery_total' => '0.00',
+            'grand_total' => '20.00',
+            'delivery_address_snapshot' => ['city' => 'Casablanca', 'country' => 'Maroc'],
+            'placed_at' => now(),
+        ]);
+    }
+}
