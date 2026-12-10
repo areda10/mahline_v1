@@ -502,6 +502,11 @@ final class FinanceIssuanceTest extends TestCase
             'lease_token' => null,
             'lease_expires_at' => null,
         ]);
+        $this->assertTrue(
+            DB::table('finance_invoice_email_dispatches')
+                ->where('id', $dispatchId)
+                ->value('available_at') <= now()->toDateTimeString(),
+        );
     }
 
     private function customerWithRole(): User
