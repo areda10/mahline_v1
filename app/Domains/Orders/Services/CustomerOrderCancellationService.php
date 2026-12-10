@@ -91,27 +91,31 @@ final class CustomerOrderCancellationService
                 $reason,
             );
 
+            $locked->load(['order', 'cooperative']);
+            $recipients = User::query()
+                ->where('status', 'active')
+                ->whereNotNull('email_verified_at')
+                ->whereNull('emergency_locked_at')
+                ->where('cooperative_id', (string) $locked->cooperative_id)
+                ->whereHas('cooperative', static fn ($query) => $query->where('status', 'active'))
+                ->whereHas('roles', static fn ($query) => $query
+                    ->where('slug', 'cooperative_admin')
+                    ->where('roles.is_active', true))
+                ->get();
+
+            // Database notifications share the cancellation transaction: either
+            // the cancellation and its operational alerts commit together, or neither does.
+            foreach ($recipients as $recipient) {
+                $recipient->notify(new CooperativeOrderWorkflowNotification(
+                    $locked,
+                    'order.cancelled_by_customer',
+                    'notifications.order_cancelled_by_customer_title',
+                    'notifications.order_cancelled_by_customer_message',
+                ));
+            }
+
             return $locked->refresh();
         }, 3);
-
-        $cancelledSuborder->load(['order', 'cooperative']);
-
-        User::query()
-            ->where('status', 'active')
-            ->whereNotNull('email_verified_at')
-            ->whereNull('emergency_locked_at')
-            ->where('cooperative_id', (string) $cancelledSuborder->cooperative_id)
-            ->whereHas('cooperative', static fn ($query) => $query->where('status', 'active'))
-            ->whereHas('roles', static fn ($query) => $query
-                ->where('slug', 'cooperative_admin')
-                ->where('roles.is_active', true))
-            ->get()
-            ->each(fn (User $recipient) => $recipient->notify(new CooperativeOrderWorkflowNotification(
-                $cancelledSuborder,
-                'order.cancelled_by_customer',
-                'notifications.order_cancelled_by_customer_title',
-                'notifications.order_cancelled_by_customer_message',
-            )));
 
         return $cancelledSuborder;
     }
