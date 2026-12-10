@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Finance\\Console\\Commands;
+namespace App\Domains\Finance\Console\Commands;
 
-use App\\Domains\\Finance\\Jobs\\SendInvoiceIssuedEmail;
-use Illuminate\\Console\\Command;
-use Illuminate\\Support\\Facades\\DB;
+use App\Domains\Finance\Jobs\SendInvoiceIssuedEmail;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 final class RetryInvoiceEmailDispatches extends Command
