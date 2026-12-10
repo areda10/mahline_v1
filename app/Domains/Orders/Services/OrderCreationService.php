@@ -132,10 +132,7 @@ final class OrderCreationService
             'delivery_quotes' => $deliveryQuotes,
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 
-        $created = false;
-
-        $order = DB::transaction(function () use ($customer, $address, $items, $deliveryQuotes, $idempotencyKey, $checkoutRequestHash, &$created): Order {
-            $created = false;
+        $order = DB::transaction(function () use ($customer, $address, $items, $deliveryQuotes, $idempotencyKey, $checkoutRequestHash): Order {
 
             $existingOrder = Order::query()
                 ->where('checkout_idempotency_key', $idempotencyKey)
@@ -460,16 +457,11 @@ final class OrderCreationService
 
             app(CustomerOrderNotificationOutbox::class)->record($customer, $order, 'order.created');
 
-            $created = true;
-
-            return $order->load(['cooperativeOrders.items']);
-        }, 3);
-
-        if ($created) {
-            // Customer lifecycle delivery is recorded transactionally in the outbox.
-            // Operational recipients continue through their existing notification flow.
-            foreach ($order->cooperativeOrders as $cooperativeOrder) {
-                User::query()
+            // Database notifications are written in the same transaction as the
+            // order. A notification failure therefore rolls back the checkout
+            // instead of leaving a committed order with silent operational recipients.
+            foreach ($cooperativeOrders as $cooperativeOrder) {
+                $recipients = User::query()
                     ->where('cooperative_id', (string) $cooperativeOrder->cooperative_id)
                     ->where('status', 'active')
                     ->whereNotNull('email_verified_at')
@@ -477,16 +469,20 @@ final class OrderCreationService
                     ->whereHas('roles', static fn ($query) => $query
                         ->whereIn('slug', ['cooperative_admin', 'user'])
                         ->where('roles.is_active', true))
-                    ->get()
-                    ->each(fn (User $recipient) => Notification::send($recipient, new CooperativeOrderWorkflowNotification(
+                    ->get();
+
+                foreach ($recipients as $recipient) {
+                    Notification::send($recipient, new CooperativeOrderWorkflowNotification(
                         $cooperativeOrder,
                         'order.awaiting_cooperative',
                         'notifications.order_awaiting_cooperative_title',
                         'notifications.order_awaiting_cooperative_message',
-                    )));
+                    ));
+                }
             }
 
-        }
+            return $order->load(['cooperativeOrders.items']);
+        }, 3);
 
         return $order;
     }
