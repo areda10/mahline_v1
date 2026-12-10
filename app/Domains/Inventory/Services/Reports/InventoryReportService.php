@@ -84,7 +84,7 @@ final class InventoryReportService extends BaseService
         if (! $simplified) {
             $data['movements'] = InventoryMovement::query()
                 ->where('cooperative_id', $cooperativeId)
-                ->with('stock')
+                ->with(['stock', 'actor'])
                 ->latest('occurred_at')
                 ->limit(5000)
                 ->get()
@@ -92,6 +92,16 @@ final class InventoryReportService extends BaseService
                     $movement->setAttribute('stockable_name', $movement->stock === null
                         ? __('operations.stock_report_product_unavailable')
                         : $this->stockableName((string) $movement->stock->stockable_type, (string) $movement->stock->stockable_id));
+
+                    $actor = $movement->actor;
+                    $actorName = $actor?->display_name;
+                    if (! is_string($actorName) || trim($actorName) === '') {
+                        $actorName = trim(implode(' ', array_filter([
+                            $actor?->first_name,
+                            $actor?->last_name,
+                        ], static fn ($part): bool => is_string($part) && trim($part) !== '')));
+                    }
+                    $movement->setAttribute('actor_name', $actorName !== '' ? $actorName : '—');
                 });
             $stockIds = InventoryStock::query()->where('cooperative_id', $cooperativeId)->pluck('id');
             $data['alerts'] = InventoryAlertEpisode::query()
