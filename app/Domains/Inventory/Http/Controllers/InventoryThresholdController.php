@@ -7,6 +7,8 @@ namespace App\Domains\Inventory\Http\Controllers;
 use App\Domains\Inventory\Contracts\InventoryThresholdManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
+use InvalidArgumentException;
 
 final class InventoryThresholdController
 {
@@ -18,13 +20,23 @@ final class InventoryThresholdController
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
 
-        $thresholds->setLowStockThreshold(
-            $stockId,
-            $data['threshold'],
-            $data['reason'],
-            (string) $request->user()->getKey(),
-            $this->idempotencyKey($request, $data['idempotency_key']),
-        );
+        try {
+            $thresholds->setLowStockThreshold(
+                $stockId,
+                $data['threshold'],
+                $data['reason'],
+                (string) $request->user()->getKey(),
+                $this->idempotencyKey($request, $data['idempotency_key']),
+            );
+        } catch (InventoryReservationConflict $exception) {
+            report($exception);
+
+            return response()->json(['message' => __('operations.inventory_stock_conflict')], 409);
+        } catch (InvalidArgumentException $exception) {
+            report($exception);
+
+            return response()->json(['message' => __('operations.inventory_operation_invalid')], 422);
+        }
 
         return response()->json(['status' => 'updated']);
     }
