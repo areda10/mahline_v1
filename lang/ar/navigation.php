@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'home' => 'الرئيسية',
+    'breadcrumb' => 'مسار التنقل',
     'logout' => 'تسجيل الخروج',
     'dashboard' => 'لوحة التحكم',
     'management' => 'الإدارة',
