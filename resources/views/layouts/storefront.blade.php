@@ -222,6 +222,7 @@
     </nav>
 </header>
 <main class="shop-main">
+    @include('layouts.partials.breadcrumb')
     @if (session('success'))
         <div class="shop-alert" role="status">{{ session('success') }}</div>
     @endif
