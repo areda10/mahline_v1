@@ -609,6 +609,7 @@
 </header>
 
 <main class="container">
+    @include('layouts.partials.breadcrumb')
     @if(session('success'))
         <div class="alert alert-success" role="status">
             {{ session('success') }}
