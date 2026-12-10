@@ -136,6 +136,46 @@ final class DeliveryCarrierCodEventTest extends TestCase
         );
     }
 
+    public function test_cod_outbox_command_replays_pending_event_and_marks_it_published(): void
+    {
+        Event::fake([DeliveryCodCollected::class]);
+        $missionId = (string) \Illuminate\Support\Str::ulid();
+        $outboxId = (string) \Illuminate\Support\Str::ulid();
+        $payload = [
+            'order_id' => (string) \Illuminate\Support\Str::ulid(),
+            'cooperative_order_id' => (string) \Illuminate\Support\Str::ulid(),
+            'cooperative_id' => (string) \Illuminate\Support\Str::ulid(),
+            'customer_id' => (string) \Illuminate\Support\Str::ulid(),
+            'order_reference' => 'CMD-OUTBOX-TEST',
+            'cooperative_order_reference' => 'CMD-OUTBOX-TEST-C1',
+            'expected_amount' => '50.00',
+            'collected_amount' => '50.00',
+            'expected_suborder_count' => 1,
+        ];
+
+        DB::table('delivery_cod_event_outbox')->insert([
+            'id' => $outboxId,
+            'delivery_mission_id' => $missionId,
+            'payload' => json_encode($payload, JSON_THROW_ON_ERROR),
+            'status' => 'pending',
+            'attempts' => 0,
+            'available_at' => now()->subMinute(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->artisan('delivery:publish-cod-outbox')->assertSuccessful();
+
+        Event::assertDispatched(DeliveryCodCollected::class, static fn (DeliveryCodCollected $event): bool =>
+            $event->delivery['order_reference'] === 'CMD-OUTBOX-TEST'
+        );
+        $this->assertDatabaseHas('delivery_cod_event_outbox', [
+            'id' => $outboxId,
+            'status' => 'published',
+            'attempts' => 1,
+        ]);
+    }
+
     public function test_carrier_pickup_only_records_handover_without_touching_inventory(): void
     {
         $role = Role::query()->where('slug', 'delivery_carrier')->firstOrFail();
