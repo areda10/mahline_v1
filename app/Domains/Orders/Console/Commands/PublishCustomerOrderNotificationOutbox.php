@@ -22,7 +22,7 @@ final class PublishCustomerOrderNotificationOutbox extends Command
             ->where(function ($query): void {
                 $query->whereIn('status', ['pending', 'failed'])
                     ->orWhere(function ($stale): void {
-                        $stale->where('status', 'sending')
+                        $stale->whereIn('status', ['sending', 'queued'])
                             ->where('updated_at', '<=', now()->subMinutes(10));
                     });
             })
