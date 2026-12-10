@@ -267,8 +267,8 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->assertSee('Operational workspace')
             ->assertSee('Account information')
             ->assertSee('Quick access')
-            ->assertSee('user-domain-grid', false)
-            ->assertSee('user-domain-card', false)
+            ->assertSee('user-quick-grid', false)
+            ->assertSee('user-quick-link', false)
             ->assertSee('Orders and inventory for your cooperative')
             ->assertSee('Active')
             ->assertDontSee('Espace de travail')
@@ -438,7 +438,7 @@ final class BackOfficeDashboardControllerTest extends TestCase
             ->get(route('user.dashboard'))
             ->assertOk()
             ->assertSee(route('backoffice.products.index', ['cooperative' => $user->cooperative_id]))
-            ->assertSee('user-domain-card', false)
+            ->assertSee('user-quick-link', false)
             ->assertSee(route('inventory.security-reports.index'));
 
         $userWithoutPermissions = $this->userWithRole('user');
