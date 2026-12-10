@@ -8,6 +8,7 @@ use App\Domains\Catalog\Models\Catalog;
 use App\Domains\Media\Models\Media;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use App\Shared\Pdf\PdfPageNumbering;
 use Illuminate\Support\Facades\Storage;
 
 final class CatalogPdfService
@@ -23,6 +24,7 @@ final class CatalogPdfService
         $dompdf->loadHtml($this->renderHtml($catalog, $locale), 'UTF-8');
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
+        PdfPageNumbering::add($dompdf);
 
         return $dompdf->output();
     }
