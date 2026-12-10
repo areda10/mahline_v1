@@ -120,6 +120,7 @@ final class SendInvoiceIssuedEmail implements ShouldBeUnique, ShouldQueue
                 ->where('id', $this->dispatchId)
                 ->where('status', 'sending')
                 ->where('lease_token', $this->leaseToken)
+                ->where('lease_expires_at', '>', now())
                 ->update([
                     'status' => 'sent',
                     'sent_at' => now(),
