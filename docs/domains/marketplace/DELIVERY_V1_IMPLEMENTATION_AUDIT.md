@@ -300,3 +300,18 @@ Tests de régression ajoutés/mis à jour : `CooperativeOrderFulfillmentServiceT
 Attention aux anciennes sous-commandes déjà `ready_for_shipment` avant ce correctif : leur réservation peut encore être active. Il faut terminer tout comptage qui verrouille ces stocks, puis faire régulariser ces réservations avant la prise en charge. Le nouveau workflow évite cette situation pour les commandes qui passent désormais par la transition canonique.
 
 Tests Laravel et recette navigateur Laragon non exécutés depuis l'environnement GitHub ; ils restent à lancer localement.
+
+
+## Rectification de la frontière Inventory / Delivery — 10 décembre 2026
+
+Cet addendum remplace les passages antérieurs du présent audit qui indiquaient que Delivery rejouait la consommation Inventory au picking ou lors d'une confirmation Root.
+
+- La seule consommation canonique de la réservation est effectuée par Orders pendant la transition transactionnelle `preparing → ready_for_shipment`, avant la publication de `CooperativeOrderReadyForShipment` et la création/affectation de la mission.
+- Delivery ne doit plus appeler `InventoryReservationManager::consumeForSuborder` ni au picking du transporteur, ni lors de la confirmation Root. Delivery ne réserve, ne consomme et ne libère aucun stock.
+- Le picking enregistre uniquement la prise en charge physique, l'événement de mission et la transition Orders vers `shipped`. La confirmation de livraison enregistre la remise au client, le montant COD exact et le fait `DeliveryCodCollected` après commit.
+- Un comptage physique ou un verrou Inventory ne bloque donc pas la prise en charge d'une mission déjà créée en état `awaiting_pickup`. Les blocages de stock doivent être traités avant que Orders n'autorise le passage à `ready_for_shipment`.
+- Les anciens passages décrivant une consommation idempotente de compatibilité par Delivery sont obsolètes. Les tests `DeliveryCarrierCodEventTest` et `DeliveryRootCodEventTest` vérifient maintenant l'absence d'appel à `consumeForSuborder` dans ces transitions.
+
+L'affectation reste limitée aux missions `awaiting_pickup`. Le listener de création et le notifier refusent désormais de notifier une mission déjà annulée ou ayant quitté cet état, y compris lorsqu'un événement ReadyForShipment est rejoué. Le test `DeliveryMissionReconciliationTest::test_replayed_ready_event_does_not_notify_a_cancelled_mission` couvre ce cas.
+
+La validation complète du lot reste conditionnée au workflow GitHub Actions déclenché sur `feature/Marketplace`. Le précédent workflow avait échoué dans quatre tests de `CooperativeOrderControllerTest` (trois 404 sur les transitions prêt à l'envoi et un statut de réservation attendu obsolète) ; ces échecs Orders sont distincts des corrections Delivery et doivent être résolus séparément.
