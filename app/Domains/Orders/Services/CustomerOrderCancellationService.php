@@ -91,8 +91,14 @@ final class CustomerOrderCancellationService
         $customer->notify(new CustomerOrderCancelledNotification($cancelledSuborder, $reason));
 
         User::query()
+            ->where('status', 'active')
+            ->whereNotNull('email_verified_at')
+            ->whereNull('emergency_locked_at')
             ->where('cooperative_id', (string) $cancelledSuborder->cooperative_id)
-            ->whereHas('roles', static fn ($query) => $query->where('slug', 'cooperative_admin'))
+            ->whereHas('cooperative', static fn ($query) => $query->where('status', 'active'))
+            ->whereHas('roles', static fn ($query) => $query
+                ->where('slug', 'cooperative_admin')
+                ->where('roles.is_active', true))
             ->get()
             ->each(fn (User $recipient) => $recipient->notify(new CooperativeOrderWorkflowNotification(
                 $cancelledSuborder,
