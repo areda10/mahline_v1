@@ -102,3 +102,12 @@ Les commits de code et les détails sont consignés dans les audits par domaine 
 La V1 ne passe à **STABLE** que lorsque toutes les cases P0 sont closes, que les suites complètes sont vertes sur la branche cible, que la recette des rôles et des langues est signée et que les opérations de production sont prêtes.
 
 Le statut reste **EN STABILISATION** tant que des validations locales ou opérationnelles sont manquantes. Aucun merge vers `main` n'est effectué par cette procédure.
+
+
+## Addendum — contrôle de l'isolation PHPUnit — 10 décembre 2026
+
+- [x] Verrouiller les paramètres de connexion de test dans `phpunit.xml` : `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` et `DB_URL` utilisent maintenant `force="true"`. La base ciblée est donc `mahline_test` même si le processus local possède des variables concurrentes. Le mot de passe reste fourni par l'environnement (CI) ou la configuration locale.
+- [ ] Confirmer par les suites CI que les tests Unit, Feature et Framework passent après cette correction.
+- [ ] Refaire la vérification MySQL vierge/rollback et conserver les logs ; le verrouillage de l'environnement PHPUnit ne prouve pas à lui seul l'intégrité des migrations.
+
+La correction est commitée sur `feature/Marketplace`. La V1 reste **NON VALIDÉE POUR GEL / PRODUCTION** jusqu'à fermeture des autres points P0 et recette opérationnelle.
