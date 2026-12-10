@@ -314,7 +314,7 @@ final class FinanceIssuanceTest extends TestCase
 
     public function test_invoice_issued_notification_is_idempotent_and_customer_scoped(): void
     {
-        Mail::fake();
+        Queue::fake();
         Notification::fake();
 
         $customer = $this->customerWithRole();
@@ -337,7 +337,7 @@ final class FinanceIssuanceTest extends TestCase
         );
         $this->assertDatabaseCount('finance_invoice_notification_dispatches', 1);
         $this->assertDatabaseCount('finance_invoice_email_dispatches', 1);
-        Mail::assertQueued(InvoiceIssuedMail::class, 1);
+        Queue::assertPushed(SendInvoiceIssuedEmail::class, 1);
     }
 
     private function customerWithRole(): User
