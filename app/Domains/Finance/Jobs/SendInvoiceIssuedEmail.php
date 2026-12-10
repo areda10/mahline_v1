@@ -59,7 +59,6 @@ final class SendInvoiceIssuedEmail implements ShouldBeUnique, ShouldQueue
             if (
                 $row === null
                 || ! in_array($row->status, ['pending', 'failed'], true)
-                || ($row->available_at !== null && now()->lt($row->available_at))
             ) {
                 return null;
             }
