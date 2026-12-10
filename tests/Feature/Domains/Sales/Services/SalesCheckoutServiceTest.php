@@ -93,6 +93,27 @@ final class SalesCheckoutServiceTest extends TestCase
         $this->assertSame('989999999999.01', $preview['groups'][0]['items'][0]['line_total']);
     }
 
+    public function test_preview_rejects_grand_total_above_order_storage_limit(): void
+    {
+        $customer = User::factory()->create();
+        [, $product] = $this->productWithStock('100.000');
+        $product->forceFill(['price' => '9999999999.99'])->save();
+
+        $manager = app(SalesCartManager::class);
+        $cart = $manager->getOrCreateCustomerCart((string) $customer->getKey());
+        $manager->addItem((string) $cart->getKey(), (string) $product->getKey(), null, '100', 1);
+
+        try {
+            app(SalesCheckoutService::class)->preview(
+                (string) $customer->getKey(),
+                (string) $cart->getKey(),
+            );
+            $this->fail('A grand total exceeding DECIMAL(14, 2) must be rejected before checkout.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('grand_total', $exception->errors());
+        }
+    }
+
     public function test_confirmation_creates_partial_order_for_stock_available_cooperatives_and_preserves_excluded_lines(): void
     {
         $customer = User::factory()->create();
