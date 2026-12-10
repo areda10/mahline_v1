@@ -36,14 +36,21 @@ final class InventoryReportService extends BaseService
         $actor = $this->actors->forUserId($actorId);
         $simplified = $this->authorize($actor, $cooperativeId);
 
-        $stocks = InventoryStock::query()
+        $stockModels = InventoryStock::query()
             ->where('cooperative_id', $cooperativeId)
             ->orderBy('stockable_type')
             ->orderBy('stockable_id')
-            ->get()
-            ->map(function (InventoryStock $stock) use ($simplified): array {
+            ->get();
+        $thresholds = $simplified
+            ? collect()
+            : InventoryStockThreshold::query()
+                ->whereIn('stock_id', $stockModels->modelKeys())
+                ->pluck('low_stock_threshold', 'stock_id');
+
+        $stocks = $stockModels
+            ->map(function (InventoryStock $stock) use ($simplified, $thresholds): array {
                 $available = $stock->availablePieces();
-                $threshold = InventoryStockThreshold::query()->where('stock_id', $stock->getKey())->value('low_stock_threshold');
+                $threshold = $thresholds->get((string) $stock->getKey());
 
                 $row = [
                     'stockable_type' => match ((string) $stock->stockable_type) {
