@@ -422,4 +422,5 @@ return [
     'js_session_expired' => 'Your session has expired. You will be redirected to sign in.',
     'js_invalid_server_response' => 'The server returned an unexpected response. Reload the page and try again; if the problem persists, check the Laravel logs.',
     'reservation_consume_before_shipment_failed' => 'The reserved stock must be reconciled before the order can become ready for shipment. Review or complete the physical inventory, then try again.',
+    'stock_report_history_limited' => 'Partial history: the sections below are capped to keep PDF generation reliable. Counts show displayed rows / total available rows.',
 ];
