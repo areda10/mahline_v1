@@ -37,6 +37,12 @@ final class BackOfficeDashboardControllerTest extends TestCase
     public function test_super_admin_can_view_its_dedicated_backoffice_dashboard(): void
     {
         $user = $this->userWithRole('super_admin');
+        $this->grantPermissions($user, [
+            'cooperatives.view',
+            'users.view',
+            'inventory.stock.view',
+            'inventory.security_reports.view',
+        ]);
 
         $this->actingAs($user)
             ->get(route('backoffice.dashboard'))
