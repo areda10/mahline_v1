@@ -69,3 +69,29 @@ La reprise des e-mails facture et l'outbox COD restent des points ouverts ; cett
 Le workspace transporteur appelait auparavant `DeliveryMissionReconciliationService::synchronize()` depuis `DeliveryMissionController::index()`. Une simple consultation de la liste pouvait donc créer/affecter des missions et déclencher des notifications. La réconciliation a été déplacée dans la commande `delivery:reconcile-missions`, enregistrée par le fournisseur Delivery et planifiée chaque minute avec `withoutOverlapping()`. Le listener `CooperativeOrderReadyForShipment` conserve l'affectation immédiate ; la commande sert de filet de reprise si l'événement ou la configuration du transporteur a manqué. Le GET transporteur est maintenant en lecture seule.
 
 Un test Feature vérifie que la commande affecte une sous-commande prête au transporteur global. L'exécution effective du scheduler en production dépend toujours du cron Laravel configuré sur le VPS.
+
+
+## 8. Vérification des événements, notifications et CI — 10/12/2026
+
+### Événements et notifications vérifiés
+
+- `CooperativeOrderReadyForShipment` déclenche `CreateDeliveryMission` ; la mission est créée une seule fois par sous-commande. Le notifier verrouille la mission et vérifie l'existence d'une notification DB portant le même identifiant de mission avant de notifier le transporteur : les événements répétés ne dupliquent donc pas la notification.
+- La commande `delivery:reconcile-missions` répare les missions absentes ou sans transporteur, sans réaffecter une mission déjà engagée dans un autre état.
+- `DeliveryCodCollected` est émis après commit. La livraison permet de rejouer le même montant COD exact si la mission est déjà livrée ; l'émission Finance utilise des reçus partiels/final et allocations idempotents. La reprise reste toutefois manuelle : aucun registre durable de dispatch COD ni commande de retry Finance n'est encore présent. Un échec du listener après commit doit être visible et rejouable par une opération supervisée.
+- `EmailIssuedInvoiceToCustomer` insère une ligne unique dans `finance_invoice_email_dispatches` avant l'appel à `Mail::queue()`. Si la mise en file échoue après insertion, la ligne unique bloque toute nouvelle tentative. C'est un défaut de reprise confirmé par lecture du code, à corriger avec un état `pending/queued/failed`, compteur de tentatives, erreur/date de prochaine tentative et commande de retry. Ne pas considérer la ligne actuelle comme preuve que le mail a effectivement été mis en file.
+- Le dispatch de notification DB facture est distinct et atomique dans une transaction avec son marqueur unique ; ce contrôle ne garantit pas l'envoi de l'e-mail.
+
+### CI et correction du défaut constaté
+
+Le workflow `MAHLINE PHP Quality` sur le commit `4e302515` a confirmé :
+- Orders : 69 tests passés ;
+- Delivery : 16 tests passés, dont le replay de l'événement COD ;
+- Inventory : 66 tests passés ;
+- Sales : 34 tests passés ;
+- suite Feature complète : 800 tests passés et 1 échec.
+
+L'échec unique était `FinanceIssuanceTest` : rendu direct de `finance.invoices.pdf` sans variable `logoDataUri`. Le template accédait à cette variable sans garde. Correction appliquée dans `resources/views/finance/invoices/pdf.blade.php` avec un test de disponibilité (`$logoDataUri ?? false`). Commit correctif : `cb7875dd5888e38f69b97441d8c6a7644069d5e2`. Le workflow de ce commit était encore en cours au moment de cette mise à jour ; aucun résultat vert n'est donc déclaré.
+
+### Décision
+
+Le correctif PDF est ciblé. Les retries Finance restent une dette technique prioritaire avant production : un événement après commit ou une mise en file ne doit pas dépendre d'une répétition manuelle d'une action métier.
