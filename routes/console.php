@@ -48,6 +48,10 @@ Schedule::command('inventory:escalate-security-reports')
     ->everyFiveMinutes()
     ->withoutOverlapping();
 
+Schedule::command('delivery:reconcile-missions')
+    ->everyMinute()
+    ->withoutOverlapping();
+
 Schedule::command('orders:escalate-overdue-cooperative-orders')
     ->everyMinute()
     ->withoutOverlapping();
