@@ -181,6 +181,7 @@ final class DeliveryCarrierCodEventTest extends TestCase
 
         $inventory = \Mockery::mock(InventoryReservationManager::class);
         $inventory->shouldNotReceive('consumeForSuborder');
+        $this->app->instance(InventoryReservationManager::class, $inventory);
 
         $statusUpdater = \Mockery::mock(OrderDeliveryStatusUpdater::class);
         $statusUpdater->shouldReceive('markShipped')
