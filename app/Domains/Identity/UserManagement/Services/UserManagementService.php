@@ -557,7 +557,15 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
         $this->assertActorIsActive($actor);
         $this->assertSuperAdminRoot($actor);
 
-        return DB::transaction(function () use ($actor, $target, $useGenericPassword): User {
+        $initialPassword = $useGenericPassword
+            ? config('identity.generic_first_login_password')
+            : bin2hex(random_bytes(32));
+
+        if (! is_string($initialPassword) || trim($initialPassword) === '') {
+            throw new DomainException('The generic first-login password is not configured.');
+        }
+
+        return DB::transaction(function () use ($actor, $target, $useGenericPassword, $initialPassword): User {
             $lockedTarget = User::query()
                 ->whereKey($target->getKey())
                 ->lockForUpdate()
@@ -594,9 +602,7 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
 
             $lockedTarget->status = UserStatus::Active;
             $lockedTarget->email_verified_at = now();
-            $lockedTarget->password = $useGenericPassword
-                ? Hash::make('MahelineMaheline@1234')
-                : Hash::make(bin2hex(random_bytes(32)));
+            $lockedTarget->password = Hash::make($initialPassword);
             $lockedTarget->must_change_password = true;
             $lockedTarget->save();
 
