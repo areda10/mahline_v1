@@ -158,12 +158,12 @@ final class SalesCheckoutService
             }
 
             $unitPrice = (string) ($item->accepted_unit_price ?? $item->current_unit_price);
-            $lineCents = (int) round(((float) $unitPrice) * ((float) $item->quantity) * 100);
+            $lineCents = $this->moneyToCents($unitPrice) * (int) $item->quantity;
             $subtotalCents += $lineCents;
             $groups[$cooperativeId] ??= [
                 'cooperative_id' => $cooperativeId,
                 'items' => [],
-                'subtotal' => '0.00',
+                'subtotal_cents' => 0,
                 'delivery' => $quotesByCooperative[$cooperativeId]['amount'],
                 'delivery_quote' => $quotesByCooperative[$cooperativeId],
             ];
@@ -172,18 +172,19 @@ final class SalesCheckoutService
                 'product' => $item->current_product_snapshot,
                 'quantity' => (string) $item->quantity,
                 'unit_price' => $unitPrice,
-                'line_total' => number_format($lineCents / 100, 2, '.', ''),
+                'line_total' => $this->formatCents($lineCents),
             ];
-            $groups[$cooperativeId]['subtotal'] = number_format(
-                ((float) $groups[$cooperativeId]['subtotal']) + ($lineCents / 100),
-                2,
-                '.',
-                '',
-            );
+            $groups[$cooperativeId]['subtotal_cents'] += $lineCents;
         }
 
+        foreach ($groups as &$group) {
+            $group['subtotal'] = $this->formatCents($group['subtotal_cents']);
+            unset($group['subtotal_cents']);
+        }
+        unset($group);
+
         $deliveryCents = array_sum(array_map(
-            static fn (array $quote): int => (int) round(((float) $quote['amount']) * 100),
+            fn (array $quote): int => $this->moneyToCents((string) $quote['amount']),
             array_values($quotesByCooperative),
         ));
 
@@ -192,9 +193,9 @@ final class SalesCheckoutService
             'excluded_cooperative_ids' => $excludedCooperativeIds,
             'excluded_groups' => $excludedGroups,
             'delivery_quotes' => array_values($quotesByCooperative),
-            'subtotal' => number_format($subtotalCents / 100, 2, '.', ''),
-            'delivery_total' => number_format($deliveryCents / 100, 2, '.', ''),
-            'grand_total' => number_format(($subtotalCents + $deliveryCents) / 100, 2, '.', ''),
+            'subtotal' => $this->formatCents($subtotalCents),
+            'delivery_total' => $this->formatCents($deliveryCents),
+            'grand_total' => $this->formatCents($subtotalCents + $deliveryCents),
             'checkout_allowed' => true,
         ];
     }
@@ -387,6 +388,36 @@ final class SalesCheckoutService
 
             return $response;
         }, 3);
+    }
+
+    /**
+     * Convert a decimal MAD amount to integer cents without floating-point arithmetic.
+     */
+    private function moneyToCents(string $amount): int
+    {
+        if (! preg_match('/^\\d{1,12}(?:\\.\\d{1,2})?$/', $amount)) {
+            throw ValidationException::withMessages([
+                'price' => ['Le montant monétaire est invalide.'],
+            ]);
+        }
+
+        [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '0');
+
+        return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0');
+    }
+
+    /**
+     * Format integer cents as a two-decimal MAD amount without float conversion.
+     */
+    private function formatCents(int $cents): string
+    {
+        if ($cents < 0) {
+            throw ValidationException::withMessages([
+                'price' => ['Le montant monétaire ne peut pas être négatif.'],
+            ]);
+        }
+
+        return intdiv($cents, 100).'.'.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
     }
 
     /**
