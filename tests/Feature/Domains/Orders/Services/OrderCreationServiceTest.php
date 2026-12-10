@@ -86,13 +86,22 @@ final class OrderCreationServiceTest extends TestCase
             ],
         ]);
         $order = app(OrderCreationService::class)->createFromCheckout($customer, $checkout);
-        Notification::assertSentTimes(CustomerOrderLifecycleNotification::class, 1);
-        Notification::assertSentToTimes($customer, CustomerOrderLifecycleNotification::class, 1);
+        $this->assertDatabaseCount('customer_order_notification_outbox', 2);
+        $this->assertSame(2, \Illuminate\Support\Facades\DB::table('customer_order_notification_outbox')
+            ->where('recipient_id', (string) $customer->getKey())
+            ->where('order_id', (string) $order->getKey())
+            ->where('event', 'order.created')
+            ->where('status', 'pending')
+            ->count());
 
         $replayedOrder = app(OrderCreationService::class)->createFromCheckout($customer, $checkout);
 
         $this->assertSame($order->getKey(), $replayedOrder->getKey());
-        Notification::assertSentToTimes($customer, CustomerOrderLifecycleNotification::class, 1);
+        $this->assertSame(2, \Illuminate\Support\Facades\DB::table('customer_order_notification_outbox')
+            ->where('recipient_id', (string) $customer->getKey())
+            ->where('order_id', (string) $order->getKey())
+            ->where('event', 'order.created')
+            ->count(), 'Idempotent checkout replay must not duplicate customer outbox deliveries.');
 
         $this->assertCount(2, $order->cooperativeOrders);
         foreach ([
