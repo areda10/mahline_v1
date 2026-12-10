@@ -408,6 +408,39 @@ final class FinanceIssuanceTest extends TestCase
     }
 
 
+
+    public function test_queued_retry_can_claim_failed_dispatch_when_database_backoff_timestamp_is_ahead_by_a_second(): void
+    {
+        Mail::fake();
+        $snapshot = $this->invoiceSnapshot();
+        $snapshot['customer_email'] = 'customer@example.test';
+        $invoice = app(InvoiceIssuanceService::class)->issue($snapshot);
+        $dispatchId = (string) Str::ulid();
+
+        DB::table('finance_invoice_email_dispatches')->insert([
+            'id' => $dispatchId,
+            'invoice_id' => $invoice->getKey(),
+            'recipient_email' => 'customer@example.test',
+            'status' => 'failed',
+            'attempts' => 1,
+            'available_at' => now()->addSecond(),
+            'last_enqueued_at' => now(),
+            'queued_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Laravel's queue backoff and the outbox timestamp are separate clocks.
+        // Once the queue has redelivered this job, its own backoff is authoritative.
+        (new SendInvoiceIssuedEmail($dispatchId))->handle();
+
+        Mail::assertSent(InvoiceIssuedMail::class, 1);
+        $this->assertDatabaseHas('finance_invoice_email_dispatches', [
+            'id' => $dispatchId,
+            'status' => 'sent',
+        ]);
+    }
+
     public function test_invoice_email_job_does_not_reclaim_an_active_sending_lease(): void
     {
         Mail::fake();
