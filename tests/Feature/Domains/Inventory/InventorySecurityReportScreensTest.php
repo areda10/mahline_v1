@@ -84,7 +84,7 @@ final class InventorySecurityReportScreensTest extends TestCase
     {
         $cooperative = Cooperative::factory()->active()->create();
         $root = $this->userWithRole('super_admin_root');
-        $reportId = (string) \\Illuminate\\Support\\Str::ulid();
+        $reportId = (string) \Illuminate\Support\Str::ulid();
 
         $this->mock(InventorySecurityReportManager::class)
             ->shouldReceive('reportRisk')
