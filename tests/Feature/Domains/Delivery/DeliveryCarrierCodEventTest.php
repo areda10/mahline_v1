@@ -125,6 +125,8 @@ final class DeliveryCarrierCodEventTest extends TestCase
 
         self::assertSame('delivered', $mission->fresh()->status);
         Event::assertDispatchedTimes(DeliveryCodCollected::class, 2);
+        $this->assertDatabaseCount('delivery_cod_event_outbox', 1);
+        $this->assertDatabaseHas('delivery_cod_event_outbox', ['delivery_mission_id' => (string) $mission->getKey(), 'status' => 'published', 'attempts' => 1]);
         Event::assertDispatched(
             DeliveryCodCollected::class,
             static fn (DeliveryCodCollected $event): bool => $event->delivery['customer_id'] === (string) $customer->getKey()
