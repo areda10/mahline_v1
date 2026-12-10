@@ -186,6 +186,7 @@ return [
     'js_report_failed' => 'The report could not be sent.',
     'js_quarantine_failed' => 'The quarantine operation failed.',
     'js_stock_operation_failed' => 'The stock operation failed.',
+    'inventory_operation_invalid' => 'The supplied data or current state does not allow this operation. Check the details and try again.',
     'inventory_stock_conflict' => 'This operation is blocked by a stock conflict or an active physical inventory count. Complete or resolve the inventory count, then try again.',
     'js_select_count_items' => 'Select at least one item to count.',
     'js_count_session_failed' => 'The session could not be created.',
