@@ -62,3 +62,10 @@ Aucun statut vert ni aptitude production n'est déclaré par ce rapport. Aucune 
 Le contrôleur `FinanceDocumentController::invoices()` appelait auparavant `InvoiceReconciliationService::reconcileCustomer()` pendant une requête GET client. Cette méthode peut créer des factures manquantes ; une simple consultation de la liste déclenchait donc une écriture métier. L'appel de réconciliation a été retiré du contrôleur afin que la consultation soit strictement en lecture seule. Un test Feature vérifie que l'index client répond sans créer de facture. Le service de réconciliation reste disponible pour être déplacé vers une commande/job supervisé, qui devra être idempotent et traçable.
 
 La reprise des e-mails facture et l'outbox COD restent des points ouverts ; cette correction ne les résout pas.
+
+
+## 7. Correction Delivery — réconciliation hors requête GET
+
+Le workspace transporteur appelait auparavant `DeliveryMissionReconciliationService::synchronize()` depuis `DeliveryMissionController::index()`. Une simple consultation de la liste pouvait donc créer/affecter des missions et déclencher des notifications. La réconciliation a été déplacée dans la commande `delivery:reconcile-missions`, enregistrée par le fournisseur Delivery et planifiée chaque minute avec `withoutOverlapping()`. Le listener `CooperativeOrderReadyForShipment` conserve l'affectation immédiate ; la commande sert de filet de reprise si l'événement ou la configuration du transporteur a manqué. Le GET transporteur est maintenant en lecture seule.
+
+Un test Feature vérifie que la commande affecte une sous-commande prête au transporteur global. L'exécution effective du scheduler en production dépend toujours du cron Laravel configuré sur le VPS.
