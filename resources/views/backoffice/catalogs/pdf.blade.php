@@ -23,7 +23,7 @@ html[dir=rtl] .product-copy { margin-left: 0; margin-right: 128px; }
 </head>
 <body>
 <div class="header">
-    <img class="mahline-pdf-logo" src="{{ public_path('images/branding/mahline-logo.jpg') }}" alt="MAHLINE">
+    @if($logoDataUri ?? false)<img class="mahline-pdf-logo" src="{{ $logoDataUri }}" alt="MAHLINE">@else<span>MAHLINE</span>@endif
     <h1>{{ $catalog->name }}</h1>
     @if($catalog->description)<p>{{ $catalog->description }}</p>@endif
     <div class="generated">{{ __('catalogue.pdf_generated_on', ['date' => $generatedAt->locale(app()->getLocale())->translatedFormat('d M Y H:i')]) }}</div>
