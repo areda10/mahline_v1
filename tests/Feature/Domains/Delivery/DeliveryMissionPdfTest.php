@@ -165,6 +165,8 @@ final class DeliveryMissionPdfTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertSee('%PDF', false);
 
+        $this->assertStringContainsString('/Subtype /Image', $response->getContent());
+
         // Cache-Control directives are unordered; assert the policy, not their serialization order.
         $cacheControl = array_map(
             'trim',
