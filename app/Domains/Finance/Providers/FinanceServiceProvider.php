@@ -19,6 +19,7 @@ final class FinanceServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        $this->commands([RetryInvoiceEmailDispatches::class]);
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
         Event::listen(CooperativeOrderConfirmedForInvoicing::class, EmailIssuedInvoiceToCustomer::class);
         Event::listen(DeliveryCodCollected::class, IssueCodReceiptsForDelivery::class);
