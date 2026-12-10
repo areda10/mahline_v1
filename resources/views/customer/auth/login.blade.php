@@ -42,7 +42,12 @@
         <label for="email">{{ __('customer.email') }}</label>
         <input id="email" type="email" name="email" value="{{ old('email') }}" maxlength="254" autocomplete="username" required autofocus dir="ltr">
         <label for="password">{{ __('customer.password') }}</label>
-        <div class="mahline-password-control">\n            <input id="password" type="password" name="password" autocomplete="current-password" required dir="ltr">\n            <button type="button" data-password-toggle aria-controls="password" aria-pressed="false">\n                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg>\n            </button>\n        </div>
+        <div class="mahline-password-control">
+            <input id="password" type="password" name="password" autocomplete="current-password" required dir="ltr">
+            <button type="button" data-password-toggle aria-controls="password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg>
+            </button>
+        </div>
         <p><a href="{{ route('customer.password.request', ['locale' => app()->getLocale()]) }}">{{ __('customer.forgot_password') }}</a></p>
         <button type="submit">{{ __('customer.login') }}</button>
     </form>
