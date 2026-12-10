@@ -100,9 +100,8 @@ final class InventoryWorkspaceController
             'cooperativeIds' => $cooperativeIds->all(),
             'countSessions' => $sessions,
             'canCreateCount' => $actor->authorized && $isManager && $actor->hasPermission('inventory.count.create'),
-            'canManageStock' => $actor->authorized && $isManager
-                && $actor->hasPermission('inventory.stock.receive')
-                && $actor->hasPermission('inventory.stock.adjust'),
+            'canReceiveStock' => $actor->authorized && $isManager && $actor->hasPermission('inventory.stock.receive'),
+            'canAdjustStock' => $actor->authorized && $isManager && $actor->hasPermission('inventory.stock.adjust'),
             'canManageThreshold' => $actor->authorized && $isManager && $actor->hasPermission('inventory.threshold.manage'),
             'canInitializeStock' => $actor->authorized && $isManager && $actor->hasPermission('inventory.stock.initialize'),
             'canManageQuarantine' => $canManageQuarantine,
