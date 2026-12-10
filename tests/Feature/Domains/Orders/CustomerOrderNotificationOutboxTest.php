@@ -9,6 +9,7 @@ use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Jobs\DeliverCustomerOrderNotification;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
+use App\Domains\Orders\Notifications\CustomerOrderCancelledNotification;
 use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use App\Domains\Orders\Notifications\OrderPreparationStartedNotification;
 use App\Domains\Orders\Notifications\OrderReadyForShipmentNotification;
@@ -203,6 +204,56 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
 
         Notification::assertSentTo($customer, OrderPreparationStartedNotification::class);
         Notification::assertSentTo($customer, OrderReadyForShipmentNotification::class);
+    }
+
+    public function test_job_delivers_customer_cancellation_event_with_the_recorded_reason(): void
+    {
+        Notification::fake();
+
+        $customer = User::factory()->create();
+        $order = $this->createOrder($customer);
+        $cooperative = Cooperative::factory()->active()->create();
+        $suborder = CooperativeOrder::query()->create([
+            'order_id' => (string) $order->getKey(),
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'reference' => 'NOTICE-CANCELLED-001',
+            'status' => 'cancelled',
+            'items_subtotal' => '20.00',
+            'delivery_fee' => '0.00',
+            'grand_total' => '20.00',
+        ]);
+        $reason = 'Le client demande l’annulation.';
+
+        app(CustomerOrderNotificationOutbox::class)->record(
+            $customer,
+            $order,
+            'order.customer_cancelled',
+            $suborder,
+            $reason,
+        );
+
+        $rows = DB::table('customer_order_notification_outbox')->orderBy('channel')->get();
+        $this->assertCount(2, $rows);
+
+        foreach ($rows as $row) {
+            DB::table('customer_order_notification_outbox')
+                ->where('id', $row->id)
+                ->update(['status' => 'queued']);
+
+            (new DeliverCustomerOrderNotification((string) $row->id))->handle();
+
+            $this->assertDatabaseHas('customer_order_notification_outbox', [
+                'id' => $row->id,
+                'status' => 'sent',
+            ]);
+        }
+
+        Notification::assertSentToTimes($customer, CustomerOrderCancelledNotification::class, 2);
+        Notification::assertSentTo(
+            $customer,
+            CustomerOrderCancelledNotification::class,
+            static fn (CustomerOrderCancelledNotification $notification, array $channels): bool => $notification->toDatabase($customer)['cancellation_reason'] === $reason,
+        );
     }
 
     private function createOrder(User $customer): Order
