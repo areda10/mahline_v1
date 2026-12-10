@@ -31,12 +31,19 @@ document.addEventListener('DOMContentLoaded',function(){
   if(!input.id) input.id='mahline-password-'+Math.random().toString(36).slice(2,10);
   let control=input.closest('.mahline-password-control');
   if(!control){
-   control=document.createElement('div');control.className='mahline-password-control';
-   input.parentNode.insertBefore(control,input);control.appendChild(input);
+   if(input.parentElement&&input.parentElement.classList.contains('input-wrapper')){
+    control=input.parentElement;control.classList.add('mahline-password-control');
+   }else{
+    control=document.createElement('div');control.className='mahline-password-control';
+    input.parentNode.insertBefore(control,input);control.appendChild(input);
+   }
   }
-  let toggle=control.querySelector('[data-password-toggle],.mahline-password-toggle')||control.parentElement.querySelector('[data-password-toggle]');
+  let toggle=control.querySelector('[data-password-toggle],.mahline-password-toggle');
   if(!toggle){
    toggle=document.createElement('button');toggle.type='button';toggle.className='mahline-password-toggle';toggle.setAttribute('aria-controls',input.id);toggle.setAttribute('aria-label',words.show);toggle.setAttribute('aria-pressed','false');toggle.innerHTML=eye;control.appendChild(toggle);
+  }
+  if(!toggle.dataset.mahlineBound){
+   toggle.dataset.mahlineBound='true';
    toggle.addEventListener('click',function(){
     const visible=input.type==='password';input.type=visible?'text':'password';
     toggle.setAttribute('aria-pressed',String(visible));toggle.setAttribute('aria-label',visible?words.hide:words.show);
