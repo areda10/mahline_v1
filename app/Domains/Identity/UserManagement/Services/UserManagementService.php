@@ -547,8 +547,8 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
     }
 
     /**
-     * Root activation shortcut: activate and verify the account, invalidate the
-     * previous credential with a random secret, and require a secure reset link.
+     * Root activation shortcut: activate and verify the account, then either
+     * require an email reset link or use the shared first-login password flow.
      *
      * @throws DomainException
      */
@@ -626,7 +626,9 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             $this->revokeAccessCredentials(
                 actor: $actor,
                 target: $lockedTarget,
-                reason: 'root_activation_reset_temporary_password',
+                reason: $useGenericPassword
+                    ? 'root_activation_generic_first_login_password'
+                    : 'root_activation_reset_temporary_password',
             );
 
             return $lockedTarget->fresh();
