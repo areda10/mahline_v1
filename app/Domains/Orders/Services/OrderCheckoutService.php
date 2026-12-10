@@ -28,7 +28,6 @@ final class OrderCheckoutService implements OrderCheckoutCreator
                 'idempotency_key' => $checkout->idempotencyKey,
             ],
             $checkout->idempotencyKey,
-            $checkout->acceptedInventoryFingerprint,
         );
     }
 }
