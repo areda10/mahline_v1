@@ -75,13 +75,13 @@
                 </div>
                 <div class="cooperative-context-shortcuts">
                     @can('viewAny', \App\Domains\Catalog\Models\Catalog::class)
-                        <a class="button button-secondary" href="{{ route('backoffice.catalogs.index', ['cooperative' => $selectedCooperative->getKey()]) }}">{{ __('dashboard.catalogues_link') }}</a>
+                        <a class="cooperative-context-domain-card" href="{{ route('backoffice.catalogs.index', ['cooperative' => $selectedCooperative->getKey()]) }}"><span aria-hidden="true">▤</span><strong>{{ __('dashboard.catalogues_link') }}</strong><small>{{ __('dashboard.catalogues') }}</small><b aria-hidden="true">→</b></a>
                     @endcan
                     @can('viewAny', \App\Domains\Categories\Models\Category::class)
-                        <a class="button button-secondary" href="{{ route('backoffice.categories.index', ['cooperative' => $selectedCooperative->getKey()]) }}">{{ __('dashboard.categories_link') }}</a>
+                        <a class="cooperative-context-domain-card" href="{{ route('backoffice.categories.index', ['cooperative' => $selectedCooperative->getKey()]) }}"><span aria-hidden="true">▦</span><strong>{{ __('dashboard.categories_link') }}</strong><small>{{ __('dashboard.accessible_categories') }}</small><b aria-hidden="true">→</b></a>
                     @endcan
                     @can('viewAny', \App\Domains\Products\Models\Product::class)
-                        <a class="button button-secondary" href="{{ route('backoffice.products.index', ['cooperative' => $selectedCooperative->getKey()]) }}">{{ __('dashboard.products_link') }}</a>
+                        <a class="cooperative-context-domain-card" href="{{ route('backoffice.products.index', ['cooperative' => $selectedCooperative->getKey()]) }}"><span aria-hidden="true">◇</span><strong>{{ __('dashboard.products_link') }}</strong><small>{{ __('dashboard.products') }}</small><b aria-hidden="true">→</b></a>
                     @endcan
                 </div>
             @endif
@@ -184,7 +184,7 @@
 .executive-actions>a>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:6px;min-width:0;padding-top:2px}
 .executive-actions strong{font-size:13px}.executive-actions small{color:#8793a3;font-size:11px;line-height:1.4}
 .executive-actions b{color:#9aa5b4;font-size:22px;font-weight:400}
-.cooperative-context-card{margin-bottom:24px}.cooperative-context-form{display:flex;align-items:flex-end;gap:12px;max-width:760px}.cooperative-context-field{flex:1;min-width:0}.cooperative-context-field label{display:block;margin-bottom:7px;font-weight:700}.cooperative-context-field select{width:100%;min-height:44px;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff;font:inherit}.cooperative-context-active{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:15px;color:#334155}.cooperative-context-shortcuts{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}.cooperative-context-shortcuts .button{color:#153d34}.executive-cooperatives{margin-top:4px}
+.cooperative-context-card{margin-bottom:24px}.cooperative-context-form{display:flex;align-items:flex-end;gap:12px;max-width:760px}.cooperative-context-field{flex:1;min-width:0}.cooperative-context-field label{display:block;margin-bottom:7px;font-weight:700}.cooperative-context-field select{width:100%;min-height:44px;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff;font:inherit}.cooperative-context-active{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:15px;color:#334155}.cooperative-context-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin-top:15px}.cooperative-context-domain-card{display:flex;align-items:center;gap:10px;min-height:74px;padding:13px;border:1px solid #e5eaf1;border-radius:12px;background:#fff;color:#24344a;text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}.cooperative-context-domain-card:hover,.cooperative-context-domain-card:focus-visible{transform:translateY(-2px);border-color:#b8c5f3;box-shadow:0 7px 18px rgba(26,42,68,.07);text-decoration:none;outline:3px solid rgba(83,102,213,.14);outline-offset:2px}.cooperative-context-domain-card>span{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:10px;background:#edf1fb;color:#5366d5;font-size:18px}.cooperative-context-domain-card strong{flex:1;font-size:12px}.cooperative-context-domain-card small{display:none}.cooperative-context-domain-card b{color:#9aa5b4;font-size:18px;font-weight:400}.executive-cooperatives{margin-top:4px}
 .executive-cooperatives .executive-section-heading{margin-bottom:15px}
 .executive-cooperatives .executive-section-heading h2{font-size:17px}
 .cooperative-open-link{font-weight:700}
