@@ -7,9 +7,11 @@ namespace App\Domains\Inventory\Http\Controllers;
 use App\Domains\Inventory\Contracts\InventoryQuarantineManager;
 use App\Domains\Inventory\Enums\InventoryInspectionResult;
 use App\Domains\Inventory\Enums\InventoryStockableType;
+use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use App\Domains\Inventory\Services\Quarantine\InventoryQuarantineQueryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use InvalidArgumentException;
 
 final class InventoryQuarantineController
 {
@@ -35,19 +37,21 @@ final class InventoryQuarantineController
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
 
-        $quarantineId = $quarantines->receiveReturn(
-            $cooperativeId,
-            InventoryStockableType::from($data['stockable_type']),
-            $data['stockable_id'],
-            $data['quantity'],
-            $data['source_type'],
-            $data['source_id'],
-            $data['reason'],
-            (string) $request->user()->getKey(),
-            $this->idempotencyKey($request, $data['idempotency_key']),
-        );
+        return $this->execute(function () use ($request, $cooperativeId, $quarantines, $data): array {
+            $quarantineId = $quarantines->receiveReturn(
+                $cooperativeId,
+                InventoryStockableType::from($data['stockable_type']),
+                $data['stockable_id'],
+                $data['quantity'],
+                $data['source_type'],
+                $data['source_id'],
+                $data['reason'],
+                (string) $request->user()->getKey(),
+                $this->idempotencyKey($request, $data['idempotency_key']),
+            );
 
-        return response()->json(['quarantine_id' => $quarantineId], 201);
+            return ['quarantine_id' => $quarantineId];
+        }, 201);
     }
 
     public function inspect(Request $request, string $quarantineId, InventoryQuarantineManager $quarantines): JsonResponse
@@ -58,15 +62,17 @@ final class InventoryQuarantineController
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
 
-        $quarantines->inspect(
-            $quarantineId,
-            InventoryInspectionResult::from($data['result']),
-            $data['reason'],
-            (string) $request->user()->getKey(),
-            $this->idempotencyKey($request, $data['idempotency_key']),
-        );
+        return $this->execute(function () use ($request, $quarantines, $quarantineId, $data): array {
+            $quarantines->inspect(
+                $quarantineId,
+                InventoryInspectionResult::from($data['result']),
+                $data['reason'],
+                (string) $request->user()->getKey(),
+                $this->idempotencyKey($request, $data['idempotency_key']),
+            );
 
-        return response()->json(['status' => 'inspected']);
+            return ['status' => 'inspected'];
+        });
     }
 
     public function authorizeSale(Request $request, string $quarantineId, InventoryQuarantineManager $quarantines): JsonResponse
@@ -77,15 +83,17 @@ final class InventoryQuarantineController
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
 
-        $authorizationId = $quarantines->authorizeSale(
-            $quarantineId,
-            $data['quantity'],
-            $data['reason'],
-            (string) $request->user()->getKey(),
-            $this->idempotencyKey($request, $data['idempotency_key']),
-        );
+        return $this->execute(function () use ($request, $quarantines, $quarantineId, $data): array {
+            $authorizationId = $quarantines->authorizeSale(
+                $quarantineId,
+                $data['quantity'],
+                $data['reason'],
+                (string) $request->user()->getKey(),
+                $this->idempotencyKey($request, $data['idempotency_key']),
+            );
 
-        return response()->json(['authorization_id' => $authorizationId], 201);
+            return ['authorization_id' => $authorizationId];
+        }, 201);
     }
 
     public function revokeSale(Request $request, string $authorizationId, InventoryQuarantineManager $quarantines): JsonResponse
@@ -95,14 +103,16 @@ final class InventoryQuarantineController
             'idempotency_key' => ['required', 'string', 'max:100'],
         ]);
 
-        $quarantines->revokeSale(
-            $authorizationId,
-            $data['reason'],
-            (string) $request->user()->getKey(),
-            $this->idempotencyKey($request, $data['idempotency_key']),
-        );
+        return $this->execute(function () use ($request, $quarantines, $authorizationId, $data): array {
+            $quarantines->revokeSale(
+                $authorizationId,
+                $data['reason'],
+                (string) $request->user()->getKey(),
+                $this->idempotencyKey($request, $data['idempotency_key']),
+            );
 
-        return response()->json(['status' => 'revoked']);
+            return ['status' => 'revoked'];
+        });
     }
 
     private function idempotencyKey(Request $request, string $validatedKey): string
@@ -110,5 +120,20 @@ final class InventoryQuarantineController
         $header = trim((string) $request->header('Idempotency-Key'));
 
         return $header !== '' ? $header : $validatedKey;
+    }
+
+    private function execute(callable $operation, int $status = 200): JsonResponse
+    {
+        try {
+            return response()->json($operation(), $status);
+        } catch (InventoryReservationConflict $exception) {
+            report($exception);
+
+            return response()->json(['message' => __('operations.inventory_stock_conflict')], 409);
+        } catch (InvalidArgumentException $exception) {
+            report($exception);
+
+            return response()->json(['message' => __('operations.inventory_operation_invalid')], 422);
+        }
     }
 }
