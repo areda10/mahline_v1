@@ -326,3 +326,13 @@ Validation restant nécessaire : exécuter localement les suites Finance et Orde
 
 ### Synchronisation du retry Laravel et de `available_at`
 La relecture a également détecté une course possible : Laravel peut redélivrer le job selon son `backoff` alors que le timestamp `available_at` enregistré par le job précédent est encore légèrement dans le futur (précision d'horloge/seconde). Le job aurait alors terminé sans traiter la ligne, laissant le publisher appliquer son délai de ré-enqueue. La vérification `available_at` a donc été retirée du job Finance : le publisher reste responsable de ne dispatcher que les lignes dues, tandis qu'une redélivrance déjà planifiée par Laravel est autorisée à réclamer la ligne. Un test de régression couvre ce décalage d'une seconde.
+
+### Correction MySQL — vérification du lease sans compteur de lignes modifiées
+Le test de reprise a révélé que le job passait bien la ligne à `sending` et attribuait un token, mais quittait ensuite `handle()` sans envoyer le mail. La cause était l'utilisation du nombre de lignes modifiées par un `UPDATE` comme preuve de propriété du lease. Sur MySQL, si `recipient_email` et `updated_at` conservent la même valeur (colonne timestamp à la seconde), le résultat peut être zéro même si la ligne correspond au token courant.
+
+Correction dans `SendInvoiceIssuedEmail` :
+- l'écriture du destinataire n'est plus interprétée via son compteur de lignes affectées ;
+- la propriété du lease est vérifiée explicitement par `exists()`, avec l'identifiant, l'état `sending`, le token et une expiration encore future ;
+- le marquage final `sent` exige également que le lease soit encore valide.
+
+Le test de régression `queued_retry_can_claim_failed_dispatch_when_database_backoff_timestamp_is_ahead_by_a_second` reproduit le scénario MySQL où les dates sont identiques à la seconde. Validation locale MySQL et exécution des suites Finance/Orders encore nécessaires après récupération du commit.
