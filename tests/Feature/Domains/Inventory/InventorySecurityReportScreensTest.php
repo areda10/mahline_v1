@@ -15,6 +15,7 @@ use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class InventorySecurityReportScreensTest extends TestCase
@@ -84,7 +85,7 @@ final class InventorySecurityReportScreensTest extends TestCase
     {
         $cooperative = Cooperative::factory()->active()->create();
         $root = $this->userWithRole('super_admin_root');
-        $reportId = (string) \Illuminate\Support\Str::ulid();
+        $reportId = (string) Str::ulid();
 
         $this->mock(InventorySecurityReportManager::class)
             ->shouldReceive('reportRisk')
