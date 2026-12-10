@@ -241,3 +241,12 @@ Le calcul du preview utilisait des conversions en `float` pour multiplier le pri
 Un test Feature couvre le cas limite : `999999999999.99 × 99 = 98999999999999.01 MAD`, puis ajoute `40.00 MAD` de livraison pour un total exact de `99000000000039.01 MAD`.
 
 Cette correction porte sur le calcul du preview Sales. Les contrats de création de commande et le calcul des montants persistés dans Orders restent à auditer séparément ; ne pas extrapoler cette correction à l'ensemble du domaine Finance/Orders.
+
+
+## Complément — plafond monétaire avant persistance — 10 décembre 2026
+
+La migration Produits définit `products.price` en `DECIMAL(12, 2)` (maximum unitaire : `9 999 999 999.99 MAD`). Les montants Orders et Finance sont stockés en `DECIMAL(14, 2)` (maximum : `999 999 999 999.99 MAD`). Le premier test de précision monétaire utilisait une valeur unitaire hors capacité de la colonne Products ; son fixture a été ramené à la limite réelle de `DECIMAL(12, 2)`.
+
+La revue a ensuite mis en évidence un cas distinct : un prix unitaire valide multiplié par 100 pièces, auquel s'ajoutent les frais de livraison, peut dépasser le plafond de persistance des commandes. Sales refuse maintenant le preview si une ligne, le sous-total, la livraison ou le total dépasse `DECIMAL(14, 2)`. Le test `test_preview_rejects_grand_total_above_order_storage_limit` couvre ce cas.
+
+Le test de précision exact conserve désormais un prix unitaire valide de `9999999999.99 MAD` multiplié par 99 pièces ; le résultat attendu est `989999999999.01 MAD`, livraison comprise dans le total final selon le devis.
