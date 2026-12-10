@@ -94,12 +94,20 @@
             <span>{{ __('dashboard.authorized_shortcuts') }}</span>
         </div>
         <div class="executive-actions" aria-label="{{ __('dashboard.authorized_shortcuts') }}">
+            @can('viewAny', \App\Domains\Cooperatives\Models\Cooperative::class)
             <a href="{{ route('backoffice.cooperatives.index') }}"><span class="action-icon action-blue">✎</span><span><strong>{{ __('dashboard.manage_storefront') }}</strong><small>{{ __('dashboard.choose_cooperative_to_edit_storefront') }}</small></span><b>›</b></a>
             <a href="{{ route('backoffice.cooperatives.index') }}"><span class="action-icon action-blue">♧</span><span><strong>{{ __('dashboard.my_cooperatives') }}</strong><small>{{ __('dashboard.consult_assigned_coops') }}</small></span><b>›</b></a>
+            @endcan
+            @can('viewAny', \App\Domains\Identity\Users\Models\User::class)
             <a href="{{ route('backoffice.users.index') }}"><span class="action-icon action-green">♙</span><span><strong>{{ __('dashboard.users') }}</strong><small>{{ __('dashboard.follow_team') }}</small></span><b>›</b></a>
+            @endcan
             <a href="{{ route('backoffice.orders.cooperative.index') }}"><span class="action-icon action-orange">▣</span><span><strong>{{ __('dashboard.cooperative_orders') }}</strong><small>{{ __('dashboard.follow_orders') }}</small></span><b>›</b></a>
+            @if($user->hasPermission('inventory.stock.view'))
             <a href="{{ route('backoffice.inventory.index') }}"><span class="action-icon action-cyan">▤</span><span><strong>{{ __('navigation.inventory') }}</strong><small>{{ __('dashboard.authorized_stock') }}</small></span><b>›</b></a>
+            @endif
+            @if($user->hasPermission('inventory.security_reports.view'))
             <a href="{{ route('inventory.security-reports.index') }}"><span class="action-icon action-orange">⌁</span><span><strong>{{ __('dashboard.stock_security') }}</strong><small>{{ __('dashboard.stock_incidents') }}</small></span><b>›</b></a>
+            @endif
             <a href="{{ route('notifications.index') }}"><span class="action-icon action-blue">♧</span><span><strong>{{ __('dashboard.notifications') }}</strong><small>{{ __('dashboard.workspace_alerts') }}</small></span><b>›</b></a>
             @can('finance.invoices.view')
                 <a href="{{ route('backoffice.finance.invoices.index') }}"><span class="action-icon action-purple">▧</span><span><strong>{{ __('dashboard.invoices') }}</strong><small>{{ __('dashboard.financial_documents') }}</small></span><b>›</b></a>
