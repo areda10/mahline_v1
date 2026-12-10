@@ -26,7 +26,7 @@ Sales ne possède ni le catalogue et les prix de référence (Products), ni le s
 - Checkout panier et commande directe orchestrés vers Orders avec clé d'idempotence, snapshot d'adresse et devis Delivery par coopérative.
 - En cas de stock insuffisant dans une coopérative d'un panier multi-coopératives, toutes ses lignes sont exclues ensemble de la tentative ; les autres coopératives disponibles peuvent être commandées et les lignes exclues restent actives dans le panier.
 - Les coopératives inactives, produits/variantes non vendables et changements commerciaux non acceptés continuent de bloquer le checkout global ; l'exclusion automatique est réservée à l'insuffisance de stock.
-- Précision validée : `DECIMAL(15,3)` ; validation HTTP et service limitées à trois décimales.
+- Quantités de panier : entiers strictement positifs de 1 à 100 par ligne, pour toutes les unités (`kg`, `g`, `l`, `ml`, `u`). Le stockage historique `DECIMAL(15,3)` et la représentation `1.000` sont techniques ; aucune fraction (`1.5`, `1.0`, `1.000`) n'est acceptée par les endpoints ou le service.
 
 ## Limites actuelles
 
@@ -106,3 +106,16 @@ Les tests `tests/Feature/Domains/Sales` et `tests/Feature/Domains/Orders`, ainsi
 ## Référence d'implémentation — 7 décembre 2026
 
 Voir docs/domains/marketplace/SALES_V1_IMPLEMENTATION_AUDIT.md pour le code actuel du panier, des snapshots commerciaux, de la fusion guest/customer, de la concurrence optimiste, des tentatives de checkout et des contrats. Ce README conserve les instructions locales du domaine.
+
+
+## Rectification — quantités entières — 10 décembre 2026
+
+La règle normative du domaine Sales est une quantité entière de pièces, comprise entre 1 et 100 par ligne, quelle que soit l'unité commerciale du produit (`kg`, `g`, `l`, `ml`, `u`). Les anciennes formulations de précision à trois décimales sont annulées.
+
+- Les endpoints `addItem` et `updateItem` valident `integer|min:1|max:100`.
+- `SalesCartService::quantityToMilli()` refuse les fractions et les floats ; les millièmes sont une représentation technique de l'entier.
+- Les anciennes lignes stockées sous la forme `1.000` sont acceptées uniquement comme représentation SQL historique lors des lectures/fusions.
+- `SalesCheckoutService` valide les lignes avant preview et confirmation et transmet à Orders une quantité entière canonique.
+- Les tests couvrent les cinq unités, le rejet des fractions y compris `1.0`, la fusion de paniers et le rejet d'une ancienne ligne fractionnaire au checkout.
+
+La règle de référence Products reste distincte : `reference_value` est également un entier positif pour les cinq unités. Les prix restent monétaires à deux décimales. Aucune conversion de contenu (g/ml/kg/L) en quantité de pièces n'est effectuée.
