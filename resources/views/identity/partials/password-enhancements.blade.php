@@ -1,7 +1,7 @@
 <style>
 .mahline-password-control{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
 .mahline-password-control>input{flex:1 1 auto;min-width:0}
-.mahline-password-toggle{display:inline-grid;flex:0 0 38px;width:38px;height:38px;place-items:center;border:0;border-radius:8px;background:transparent;color:#718078;cursor:pointer}
+.mahline-password-toggle{display:inline-grid;flex:0 0 38px;width:38px;height:38px;min-height:38px;margin:0;padding:0;place-items:center;align-self:center;box-sizing:border-box;border:0;border-radius:8px;background:transparent;color:#718078;line-height:1;cursor:pointer;appearance:none;-webkit-appearance:none}
 .mahline-password-toggle:hover{background:#eaf2ed;color:#173f35}
 .mahline-password-toggle:focus-visible{outline:3px solid #c9a66b;outline-offset:2px}
 .mahline-password-toggle svg{width:20px;height:20px}
@@ -18,8 +18,10 @@
 @media(prefers-reduced-motion:no-preference){.mahline-password-rule{transition:color .15s ease}}
 </style>
 <script>
-document.addEventListener('DOMContentLoaded',function(){
- const locale=document.documentElement.lang||'fr';
+function initMahlinePasswordEnhancements(){
+ if(document.documentElement.dataset.mahlinePasswordEnhancementsReady==='true') return;
+ document.documentElement.dataset.mahlinePasswordEnhancementsReady='true';
+ const locale=(document.documentElement.lang||'fr').split('-')[0];
  const words={
   fr:{show:'Afficher le mot de passe',hide:'Masquer le mot de passe',count:'Caractères',length:'12 caractères minimum',upper:'Une lettre majuscule',lower:'Une lettre minuscule',digit:'Un chiffre',special:'Un caractère spécial'},
   en:{show:'Show password',hide:'Hide password',count:'Characters',length:'At least 12 characters',upper:'One uppercase letter',lower:'One lowercase letter',digit:'One number',special:'One special character'},
@@ -42,6 +44,10 @@ document.addEventListener('DOMContentLoaded',function(){
   if(!toggle){
    toggle=document.createElement('button');toggle.type='button';toggle.className='mahline-password-toggle';toggle.setAttribute('aria-controls',input.id);toggle.setAttribute('aria-label',words.show);toggle.setAttribute('aria-pressed','false');toggle.innerHTML=eye;control.appendChild(toggle);
   }
+  toggle.classList.add('mahline-password-toggle');
+  toggle.setAttribute('aria-controls',input.id);
+  if(!toggle.hasAttribute('aria-label')) toggle.setAttribute('aria-label',words.show);
+  if(!toggle.hasAttribute('aria-pressed')) toggle.setAttribute('aria-pressed','false');
   if(!toggle.dataset.mahlineBound){
    toggle.dataset.mahlineBound='true';
    toggle.addEventListener('click',function(){
@@ -51,7 +57,7 @@ document.addEventListener('DOMContentLoaded',function(){
    });
   }
   const isCurrent=input.autocomplete==='current-password'||input.name==='current_password';
-  if(isCurrent||input.readOnly||input.disabled||input.type!=='password') return;
+  if(isCurrent||input.name==='password_confirmation'||input.id==='password_confirmation'||input.readOnly||input.disabled||input.type!=='password') return;
   let guidanceHost=control.parentElement.classList.contains('input-wrapper')?control.parentElement.parentElement:control.parentElement;
   let guidance=guidanceHost.querySelector(':scope > .mahline-password-guidance');
   if(!guidance){
@@ -74,5 +80,7 @@ document.addEventListener('DOMContentLoaded',function(){
   };
   input.addEventListener('input',update);update();
  });
-});
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initMahlinePasswordEnhancements,{once:true});
+else initMahlinePasswordEnhancements();
 </script>
