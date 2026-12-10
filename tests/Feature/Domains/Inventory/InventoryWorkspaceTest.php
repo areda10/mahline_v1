@@ -168,7 +168,7 @@ final class InventoryWorkspaceTest extends TestCase
             'inventory_type' => 'partial',
             'stock_ids' => [(string) $first->getKey()],
             'idempotency_key' => 'partial-inventory-route-001',
-        ])->assertCreated();
+        ], ['Idempotency-Key' => ''])->assertCreated();
 
         $this->assertDatabaseHas('inventory_count_sessions', [
             'id' => $response->json('session_id'),
