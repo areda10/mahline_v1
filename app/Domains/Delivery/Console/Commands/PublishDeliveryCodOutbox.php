@@ -31,6 +31,8 @@ final class PublishDeliveryCodOutbox extends Command
                 DB::transaction(function () use ($id, &$published): void {
                     $message = DB::table('delivery_cod_event_outbox')
                         ->where('id', $id)
+                        ->where('status', 'pending')
+                        ->where('available_at', '<=', now())
                         ->lockForUpdate()
                         ->first();
 
