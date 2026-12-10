@@ -318,3 +318,12 @@ La suite complète `php artisan test` est rapportée verte par l'utilisateur le 
 ## Scheduler — validation requise — 7 décembre 2026
 
 `routes/console.php` planifie les tokens, devices, purge Media, vérification Audit, expirations/réconciliation Inventory et escalades Orders. L'exécution réelle dépend du cron/scheduler VPS ; les tests PHPUnit ne prouvent pas la planification système. Les commandes détaillées sont listées dans `CORE_SHARED_AND_APPLICATION_AUDIT_2026-12-07.md`.
+
+
+## Addendum — isolation stricte de la base PHPUnit — 10 décembre 2026
+
+L'audit transversal du 10 décembre a confirmé que les variables `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` et `DB_URL` étaient déclarées dans `phpunit.xml` sans `force="true"`. Une variable déjà présente dans l'environnement du processus pouvait donc remplacer la cible MySQL de test. Cela rendait la configuration locale non déterministe et exposait à un risque de lancer les tests sur une base de développement si `DB_DATABASE` ou `DB_URL` était hérité.
+
+Correction appliquée sur `feature/Marketplace` : les six variables de connexion ci-dessus imposent maintenant leurs valeurs de test, notamment `DB_DATABASE=mahline_test` et `DB_URL=""`. `DB_PASSWORD` reste volontairement surchargeable par l'environnement afin que GitHub Actions puisse utiliser le mot de passe du service MySQL. Cette modification protège la sélection de la base, mais ne remplace pas la vérification de la configuration effective avant toute migration destructive.
+
+La correction est enregistrée ; les suites GitHub Actions déclenchées par le commit doivent encore confirmer la validation complète.
