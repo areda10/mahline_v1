@@ -54,7 +54,7 @@
         .pagination{margin-top:18px}
         .mission-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 18px}
         .mission-stat{display:flex;flex-direction:column;gap:6px;padding:17px 18px;border:1px solid #dfe9e3;border-radius:13px;background:#fff;color:#20332d;min-width:0}
-        .mission-stat:hover{border-color:#176b57;text-decoration:none}
+        .mission-stat:hover,.mission-stat:focus-visible{border-color:#176b57;text-decoration:none;outline:3px solid rgba(23,107,87,.16);outline-offset:2px;box-shadow:0 6px 16px rgba(23,107,87,.07)}
         .mission-stat-label{font-size:13px;font-weight:700;color:#53645d}
         .mission-stat strong{font-size:30px;line-height:1.1;color:#173d33}
         .mission-stat .muted{font-size:12px}
