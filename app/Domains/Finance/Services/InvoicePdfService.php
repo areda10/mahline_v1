@@ -7,6 +7,7 @@ namespace App\Domains\Finance\Services;
 use App\Domains\Finance\Models\Invoice;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use App\Shared\Pdf\PdfPageNumbering;
 
 final class InvoicePdfService
 {
@@ -22,6 +23,7 @@ final class InvoicePdfService
         $pdf->loadHtml($html, 'UTF-8');
         $pdf->setPaper('A4', 'portrait');
         $pdf->render();
+        PdfPageNumbering::add($pdf);
 
         return $pdf->output();
     }
