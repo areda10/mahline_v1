@@ -25,6 +25,29 @@ h1 { font-size: 18px; margin-bottom: 4px; }
         @if($simplified) · {{ __('operations.stock_report_simplified') }} @endif
     </div>
 
+    @unless($simplified)
+        @if(($reportCounts['movements'] ?? 0) > count($movements)
+            || ($reportCounts['alerts'] ?? 0) > count($alerts)
+            || ($reportCounts['countSessions'] ?? 0) > count($countSessions)
+            || ($reportCounts['quarantines'] ?? 0) > count($quarantines))
+            <p class="muted">
+                {{ __('operations.stock_report_history_limited') }}
+                @if(($reportCounts['movements'] ?? 0) > count($movements))
+                    {{ __('operations.stock_report_movements') }}: {{ count($movements) }}/{{ $reportCounts['movements'] }}.
+                @endif
+                @if(($reportCounts['alerts'] ?? 0) > count($alerts))
+                    {{ __('operations.stock_report_alerts') }}: {{ count($alerts) }}/{{ $reportCounts['alerts'] }}.
+                @endif
+                @if(($reportCounts['countSessions'] ?? 0) > count($countSessions))
+                    {{ __('operations.stock_report_physical_inventories') }}: {{ count($countSessions) }}/{{ $reportCounts['countSessions'] }}.
+                @endif
+                @if(($reportCounts['quarantines'] ?? 0) > count($quarantines))
+                    {{ __('operations.stock_report_quarantines') }}: {{ count($quarantines) }}/{{ $reportCounts['quarantines'] }}.
+                @endif
+            </p>
+        @endif
+    @endunless
+
     <h2>{{ __('operations.stock_report_state') }}</h2>
     <table>
         <thead>
