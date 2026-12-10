@@ -9,7 +9,6 @@ use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Enums\OrderStatus;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderStatusHistory;
-use App\Domains\Orders\Notifications\CustomerOrderLifecycleNotification;
 use Illuminate\Support\Collection;
 
 final class OrderStatusAggregationService
