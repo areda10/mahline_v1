@@ -980,6 +980,7 @@ final class UserManagementControllerTest extends TestCase
 
     public function test_root_can_activate_and_verify_user_with_generic_password_without_sending_email(): void
     {
+        config(['identity.generic_first_login_password' => 'MahelineMaheline@1234']);
         Notification::fake();
 
         $root = $this->actor('super_admin_root', ['users.view', 'users.activate']);
@@ -1016,6 +1017,30 @@ final class UserManagementControllerTest extends TestCase
             'actor_id' => $root->getKey(),
             'subject_id' => $target->getKey(),
         ]);
+    }
+
+    public function test_genpass_activation_is_blocked_when_the_environment_secret_is_missing(): void
+    {
+        config(['identity.generic_first_login_password' => null]);
+
+        $root = $this->actor('super_admin_root', ['users.view', 'users.activate']);
+        $target = User::factory()->create([
+            'status' => UserStatus::Pending,
+            'email_verified_at' => null,
+            'must_change_password' => false,
+        ]);
+        $target->roles()->attach($this->ensureRole('user')->getKey());
+        $originalPassword = $target->password;
+
+        $this->actingAs($root)
+            ->patch(route('root.backoffice.users.activate-and-verify-genpass', $target))
+            ->assertRedirect(route('root.backoffice.users.index'))
+            ->assertSessionHas('error', 'The generic first-login password is not configured.');
+
+        $this->assertSame(UserStatus::Pending, $target->fresh()->status);
+        $this->assertNull($target->fresh()->email_verified_at);
+        $this->assertFalse($target->fresh()->must_change_password);
+        $this->assertSame($originalPassword, $target->fresh()->password);
     }
 
     public function test_root_can_deactivate_every_supported_account_role_without_cooperative_scope(): void
