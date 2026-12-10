@@ -263,3 +263,28 @@ L'audit a révélé que plusieurs événements du job d'outbox passaient des phr
 Correction : les événements order.confirmed, order.shipped, order.delivered et order.suborder_cancelled utilisent maintenant des clés du catalogue notifications dans les trois langues (fr, en, ar). Un test de régression vérifie les quatre titres en anglais et le titre d'annulation Root en arabe.
 
 La validation locale de cette nouvelle suite doit être exécutée après récupération du dernier commit ; la CI précédente ne couvre pas encore ce commit précis.
+
+
+## 16. Verrouillage concurrent de l'outbox client Orders — 10 décembre 2026
+
+### Défaut confirmé dans la version précédente
+Le job acceptait une ligne déjà `sending`, ce qui permettait à une redélivrance de queue de lancer une deuxième émission. Les écritures finales ne vérifiaient pas le propriétaire de la tentative : un worker ancien pouvait marquer `sent` ou `failed` après la reprise par un worker plus récent. Le publisher récupérait aussi les lignes `sending` sur la seule ancienneté de `updated_at`, sans distinguer un worker encore actif.
+
+### Correction
+- Migration additive `2026_12_10_000004_add_lease_to_customer_order_notification_outbox` : ajout nullable de `lease_token` et `lease_expires_at`, avec index d'état/expiration. Les dispatch keys, ULID, événements et lignes par canal restent inchangés.
+- Un job ne peut acquérir qu'une ligne `queued`. La prise de propriété est atomique et attribue un UUID unique avec expiration à 180 secondes. Une ligne `sending` n'est jamais reprise directement par un job redélivré.
+- Les écritures `sent` et `failed` vérifient simultanément l'identifiant et le token propriétaire. Un worker dont le lease a été remplacé ne peut donc pas modifier l'état de la nouvelle tentative.
+- Le publisher ne récupère une ligne `sending` qu'après expiration de `lease_expires_at`. La réservation par mise à jour conditionnelle protège également contre deux publishers concurrents.
+- Une exception applicative libère uniquement le lease courant, passe la ligne en `failed`, conserve l'erreur et programme une reprise progressive (60/300/900 secondes). Un arrêt brutal du processus laisse le lease expirer naturellement.
+- Le job déclare un timeout de 60 secondes. Pour la connexion database par défaut, `retry_after` reste à 90 secondes et le lease à 180 secondes ; le worker de production doit être lancé avec `--timeout=60`. Vérifier aussi la configuration Supervisor/systemd et l'activation de pcntl sur le VPS.
+
+### Tests de régression ajoutés
+- Une ligne `sending` avec lease actif n'est pas reprise par un second job.
+- Le publisher ignore une ligne `sending` même si son `updated_at` est ancien, tant que le lease n'a pas expiré.
+- Le publisher récupère une ligne dont le lease est expiré et efface l'ancien propriétaire.
+- Une exception de transport libère le lease courant, conserve l'erreur et rend la ligne réessayable.
+
+### Limites de garantie et validation de production
+Le token clôture la possibilité pour un ancien worker de modifier l'état de la nouvelle tentative, mais ne peut pas annuler un effet externe déjà accepté. En particulier, si SMTP accepte un e-mail puis que le processus s'arrête avant le marquage `sent`, une reprise peut produire un doublon : l'e-mail reste au moins une fois, pas exactly-once.
+
+Les tests SQLite/Feature vérifient les transitions et les gardes de propriété, mais ne prouvent pas à eux seuls l'exclusion concurrente MySQL. La validation de charge doit inclure deux connexions MySQL indépendantes et deux publishers/jobs concurrents. Les tests locaux et CI doivent être exécutés sur ce commit avant validation finale.
