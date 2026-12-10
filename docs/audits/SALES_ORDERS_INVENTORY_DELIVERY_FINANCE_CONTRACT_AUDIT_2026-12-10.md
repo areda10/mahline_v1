@@ -314,3 +314,11 @@ Le mécanisme garantit l'exclusion des revendications simultanées et empêche u
 
 ### Vérification finale du propriétaire avant effet de bord
 Lors du contrôle croisé Orders/Finance, un dernier intervalle de concurrence a été identifié : le lease pouvait expirer après le chargement des données mais avant l'appel au transport. Les deux jobs vérifient désormais que le token est toujours propriétaire et que le lease n'est pas expiré immédiatement avant l'envoi. Cette vérification réduit la fenêtre de course ; elle ne peut toutefois pas annuler un e-mail déjà accepté par SMTP.
+
+
+### Relecture du correctif Finance et seconde correction
+La relecture des fichiers après commit a identifié un défaut dans le chemin de récupération d'un lease Finance expiré : le publisher passait la ligne à `failed` sans ramener `available_at` à l'instant courant. Le job remis en file pouvait donc refuser de la traiter si l'ancienne date de disponibilité était encore future. Correction : la récupération d'un lease expiré positionne désormais `available_at = now()`. Le test de reprise vérifie cette éligibilité immédiate.
+
+La relecture a également renforcé les deux jobs Orders/Finance : le passage à `sent` exige maintenant un token propriétaire et un lease encore valide au moment de l'écriture finale. Cela évite qu'une tentative arrivée à expiration écrive un succès tardif après avoir perdu son droit de propriété.
+
+Validation restant nécessaire : exécuter localement les suites Finance et Orders sur MySQL, puis tester deux workers/publishers concurrents sur deux connexions indépendantes. La CI des commits précédents a été annulée ou a échoué ; les exécutions des derniers commits sont encore en cours et ne constituent pas une validation verte.
