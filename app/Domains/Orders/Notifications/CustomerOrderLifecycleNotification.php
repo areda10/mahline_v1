@@ -6,15 +6,12 @@ namespace App\Domains\Orders\Notifications;
 
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Lang;
 
-final class CustomerOrderLifecycleNotification extends Notification implements ShouldQueue
+final class CustomerOrderLifecycleNotification extends Notification
 {
-    use Queueable;
 
     public function __construct(
         private readonly Order $order,
@@ -23,7 +20,6 @@ final class CustomerOrderLifecycleNotification extends Notification implements S
         private readonly string $message,
         private readonly ?CooperativeOrder $cooperativeOrder = null,
     ) {
-        $this->afterCommit();
     }
 
     public function via(object $notifiable): array
