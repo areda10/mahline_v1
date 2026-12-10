@@ -386,6 +386,101 @@ final class CustomerOrderNotificationOutboxTest extends TestCase
         $this->assertInstanceOf(MailMessage::class, $mailMessage);
     }
 
+
+    public function test_job_never_reclaims_a_row_already_owned_by_an_active_lease(): void
+    {
+        Notification::fake();
+        $customer = User::factory()->create();
+        $order = $this->createOrder($customer);
+        app(CustomerOrderNotificationOutbox::class)->record($customer, $order, 'order.created');
+        $row = DB::table('customer_order_notification_outbox')->where('channel', 'database')->first();
+        $token = (string) Str::uuid();
+
+        DB::table('customer_order_notification_outbox')->where('id', $row->id)->update([
+            'status' => 'sending',
+            'lease_token' => $token,
+            'lease_expires_at' => now()->addMinutes(3),
+        ]);
+
+        (new DeliverCustomerOrderNotification((string) $row->id))->handle();
+
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'id' => $row->id,
+            'status' => 'sending',
+            'lease_token' => $token,
+        ]);
+        Notification::assertNothingSent();
+    }
+
+    public function test_publisher_recovers_only_expired_sending_leases(): void
+    {
+        Queue::fake();
+        $customer = User::factory()->create();
+        $order = $this->createOrder($customer);
+        app(CustomerOrderNotificationOutbox::class)->record($customer, $order, 'order.created');
+        $rows = DB::table('customer_order_notification_outbox')->orderBy('channel')->get();
+
+        $active = $rows[0];
+        $expired = $rows[1];
+        DB::table('customer_order_notification_outbox')->where('id', $active->id)->update([
+            'status' => 'sending',
+            'lease_token' => (string) Str::uuid(),
+            'lease_expires_at' => now()->addMinute(),
+            'updated_at' => now()->subHour(),
+        ]);
+        DB::table('customer_order_notification_outbox')->where('id', $expired->id)->update([
+            'status' => 'sending',
+            'lease_token' => (string) Str::uuid(),
+            'lease_expires_at' => now()->subSecond(),
+            'updated_at' => now(),
+        ]);
+
+        $this->artisan('orders:publish-customer-notification-outbox')->assertSuccessful();
+
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'id' => $active->id,
+            'status' => 'sending',
+        ]);
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'id' => $expired->id,
+            'status' => 'queued',
+            'lease_token' => null,
+            'lease_expires_at' => null,
+        ]);
+        Queue::assertPushed(DeliverCustomerOrderNotification::class, 1);
+    }
+
+    public function test_delivery_failure_releases_only_its_lease_and_schedules_a_retry(): void
+    {
+        $customer = User::factory()->create();
+        $order = $this->createOrder($customer);
+        app(CustomerOrderNotificationOutbox::class)->record($customer, $order, 'order.created');
+        $row = DB::table('customer_order_notification_outbox')->where('channel', 'database')->first();
+        DB::table('customer_order_notification_outbox')->where('id', $row->id)->update(['status' => 'queued']);
+
+        Notification::shouldReceive('sendNow')
+            ->once()
+            ->andThrow(new \\RuntimeException('Simulated notification transport failure'));
+
+        try {
+            (new DeliverCustomerOrderNotification((string) $row->id))->handle();
+            $this->fail('The notification transport exception should be rethrown.');
+        } catch (\\RuntimeException $exception) {
+            $this->assertSame('Simulated notification transport failure', $exception->getMessage());
+        }
+
+        $this->assertDatabaseHas('customer_order_notification_outbox', [
+            'id' => $row->id,
+            'status' => 'failed',
+            'lease_token' => null,
+            'lease_expires_at' => null,
+            'last_error' => 'Simulated notification transport failure',
+        ]);
+        $this->assertTrue(
+            DB::table('customer_order_notification_outbox')->where('id', $row->id)->value('available_at') > now()->toDateTimeString(),
+        );
+    }
+
     private function createOrder(User $customer): Order
     {
         return Order::query()->create([
