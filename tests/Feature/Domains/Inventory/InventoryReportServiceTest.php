@@ -52,6 +52,7 @@ final class InventoryReportServiceTest extends TestCase
         );
 
         $this->assertStringStartsWith('%PDF-', $pdf);
+        $this->assertStringContainsString('/Subtype /Image', $pdf);
     }
 
     public function test_inventory_movement_resolves_its_user_actor_for_the_full_report(): void
