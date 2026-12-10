@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>Bon de livraison {{ $details->cooperativeOrderReference }}</title>
     <style>
-        @page { margin: 32px 36px; }
+        @page { margin: 32px 36px 48px; }
         body { font-family: DejaVu Sans, sans-serif; color: #202938; font-size: 10px; direction: {{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}; }
         h1 { font-size: 22px; margin: 0 0 6px; }
         h2 { font-size: 13px; margin: 18px 0 8px; }
