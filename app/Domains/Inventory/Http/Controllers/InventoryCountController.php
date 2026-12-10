@@ -75,20 +75,32 @@ final class InventoryCountController
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $counts->recordCount(
-            $itemId,
-            $data['counted_quantity'],
-            $data['reason'] ?? null,
-            (string) $request->user()->getKey(),
-            $sessionId,
-        );
+        try {
+            $counts->recordCount(
+                $itemId,
+                $data['counted_quantity'],
+                $data['reason'] ?? null,
+                (string) $request->user()->getKey(),
+                $sessionId,
+            );
+        } catch (InventoryReservationConflict $exception) {
+            return $this->conflictResponse($exception);
+        } catch (InvalidArgumentException $exception) {
+            return $this->invalidOperationResponse($exception);
+        }
 
         return response()->json(['status' => 'counted']);
     }
 
     public function validateSession(Request $request, string $sessionId, InventoryCountManager $counts): JsonResponse
     {
-        $counts->validateSession($sessionId, (string) $request->user()->getKey());
+        try {
+            $counts->validateSession($sessionId, (string) $request->user()->getKey());
+        } catch (InventoryReservationConflict $exception) {
+            return $this->conflictResponse($exception);
+        } catch (InvalidArgumentException $exception) {
+            return $this->invalidOperationResponse($exception);
+        }
 
         return response()->json(['status' => 'validated_or_partially_validated']);
     }
@@ -96,7 +108,13 @@ final class InventoryCountController
     public function cancel(Request $request, string $sessionId, InventoryCountManager $counts): JsonResponse
     {
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
-        $counts->cancelSession($sessionId, $data['reason'], (string) $request->user()->getKey());
+        try {
+            $counts->cancelSession($sessionId, $data['reason'], (string) $request->user()->getKey());
+        } catch (InventoryReservationConflict $exception) {
+            return $this->conflictResponse($exception);
+        } catch (InvalidArgumentException $exception) {
+            return $this->invalidOperationResponse($exception);
+        }
 
         return response()->json(['status' => 'cancelled']);
     }
@@ -106,5 +124,19 @@ final class InventoryCountController
         $header = trim((string) $request->header('Idempotency-Key'));
 
         return $header !== '' ? $header : $validatedKey;
+    }
+
+    private function conflictResponse(InventoryReservationConflict $exception): JsonResponse
+    {
+        report($exception);
+
+        return response()->json(['message' => __('operations.inventory_stock_conflict')], 409);
+    }
+
+    private function invalidOperationResponse(InvalidArgumentException $exception): JsonResponse
+    {
+        report($exception);
+
+        return response()->json(['message' => __('operations.inventory_operation_invalid')], 422);
     }
 }
