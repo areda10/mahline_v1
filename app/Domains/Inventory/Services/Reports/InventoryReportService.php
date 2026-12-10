@@ -147,6 +147,8 @@ final class InventoryReportService extends BaseService
                 });
         }
 
+        $data['logoDataUri'] = $this->logoDataUri();
+
         $options = new Options;
         $options->set('isRemoteEnabled', false);
         $dompdf = new Dompdf($options);
@@ -158,6 +160,23 @@ final class InventoryReportService extends BaseService
         return $dompdf->output();
     }
 
+    private function logoDataUri(): ?string
+    {
+        $path = public_path('images/branding/mahline-logo.jpg');
+
+        if (! is_file($path) || ! is_readable($path)) {
+            return null;
+        }
+
+        $contents = file_get_contents($path);
+
+        if (! is_string($contents) || $contents === '') {
+            return null;
+        }
+
+        // Embed the local asset so Dompdf does not depend on browser-relative paths.
+        return 'data:image/jpeg;base64,'.base64_encode($contents);
+    }
     private function stockableName(string $type, string $id): string
     {
         $reference = $this->catalog->resolveForInventory($type, $id);
