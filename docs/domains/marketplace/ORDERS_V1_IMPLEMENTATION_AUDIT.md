@@ -450,3 +450,12 @@ Les workflows client et coopératif verrouillent la sous-commande avant la comma
 
 **Limite de validation :** la correction élimine l'inversion identifiée par lecture des chemins transactionnels ; un test multi-connexion MySQL sous concurrence reste nécessaire pour démontrer le comportement réel en charge. Les retries transactionnels ne remplacent pas ce test.
 
+
+
+## 25. Plafond monétaire des commandes — 10 décembre 2026
+
+Les colonnes `orders`, `cooperative_orders`, `order_items` et Finance utilisent des montants `DECIMAL(14, 2)`, soit un plafond de `999 999 999 999.99 MAD`. Le prix Produits est limité à `DECIMAL(12, 2)`, mais le produit prix × quantité peut dépasser la capacité des colonnes de commande même si chaque donnée source est valide.
+
+`OrderCreationService` vérifie maintenant en centimes entiers les lignes, sous-totaux par coopérative, cumul de livraison, sous-total global et total final avant toute insertion. Un dépassement déclenche une `ValidationException` contrôlée et annule la transaction, au lieu de laisser MySQL produire une erreur numérique. Le test `OrderCreationServiceTest::test_checkout_rejects_amount_above_decimal_storage_limit_before_persistence` vérifie l'absence de commande, sous-commande et ligne après rejet.
+
+Tests à exécuter localement : suites Orders et Sales, puis Pint. Les commits du correctif ne constituent pas une preuve d'exécution PHPUnit locale.
