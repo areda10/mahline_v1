@@ -387,3 +387,13 @@ Commits :
 - `42d234af90cd4473eca9aef21e732f2d9ddb5088` — `Assert COD outbox replay does not redispatch published event`
 
 Validation locale requise après récupération du dernier commit : `php artisan test tests/Feature/Domains/Delivery/DeliveryCarrierCodEventTest.php`, puis la suite Delivery complète. Le test n'a pas encore été exécuté sur l'environnement local de l'utilisateur.
+
+### Vérification du rejeu COD par Root
+
+Le test `DeliveryRootCodEventTest::test_root_delivery_confirmation_publishes_cod_event_after_commit` attendait encore deux émissions de `DeliveryCodCollected` après deux appels identiques à `markDeliveredByRoot()`. Cette attente était incompatible avec la règle d'idempotence appliquée au service : la première confirmation crée l'unique ligne outbox et émet l'événement après commit ; le second appel retrouve cette ligne (déjà publiée) et ne doit pas contourner l'outbox par une émission directe.
+
+Le test Root est maintenant aligné sur le test transporteur : une seule émission, une seule ligne outbox, état `published`, une tentative. Les reprises d'un événement qui reste `pending` ou redevient éligible après échec appartiennent au publisher planifié, pas au rejeu de la commande Root.
+
+Commit de test : `e76d60c9deac7ee23b878240a49320b7a89c2469` — `Align Root COD replay test with idempotent outbox`.
+
+Validation locale requise : exécuter le test Root ciblé, puis les deux suites Delivery complètes. Ce changement corrige le contrat de test ; il ne constitue pas une preuve d'exécution locale ni de CI verte.
