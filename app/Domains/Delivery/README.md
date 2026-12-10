@@ -76,3 +76,8 @@ Le transporteur peut télécharger un bon de livraison PDF pour une mission qui 
 ## Vérification opérationnelle complémentaire — 8 décembre 2026
 
 L'affectation initiale et la réconciliation des missions sans transporteur sont limitées au statut `awaiting_pickup`. Les missions annulées, en cours de prise en charge ou livrées ne sont pas réaffectées ni renotifiées par le mécanisme de rattrapage. Les tests correspondants sont `DeliveryCarrierManagementTest` et `DeliveryMissionReconciliationTest`. Leur exécution CI reste à confirmer.
+
+
+## Frontière Inventory / Delivery — 10 décembre 2026
+
+La réservation de stock est consommée par Orders au passage de la sous-commande vers `ready_for_shipment`. Delivery ne consomme ni ne libère le stock au picking ou à la livraison : le transporteur enregistre uniquement la prise en charge physique, puis la remise au client et le montant COD exact. La confirmation exceptionnelle par Root suit la même séparation. Un comptage physique ou un verrou Inventory ne doit donc pas bloquer une prise en charge d'une mission déjà créée et prête à être expédiée. Tests ciblés : `DeliveryCarrierCodEventTest` et `DeliveryRootCodEventTest`.
