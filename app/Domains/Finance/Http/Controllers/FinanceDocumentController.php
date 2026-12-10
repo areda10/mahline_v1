@@ -7,7 +7,6 @@ namespace App\Domains\Finance\Http\Controllers;
 use App\Domains\Finance\Models\CodReceipt;
 use App\Domains\Finance\Models\Invoice;
 use App\Domains\Finance\Services\InvoicePdfService;
-use App\Domains\Finance\Services\InvoiceReconciliationService;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,12 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class FinanceDocumentController
 {
-    public function invoices(Request $request, InvoiceReconciliationService $reconciliation): View
+    public function invoices(Request $request): View
     {
-        if ($request->user()->hasRole('customer')) {
-            $reconciliation->reconcileCustomer((string) $request->user()->getKey());
-        }
-
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:120'],
             'cooperative' => ['nullable', 'string', 'max:120'],
