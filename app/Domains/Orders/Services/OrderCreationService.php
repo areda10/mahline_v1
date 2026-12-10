@@ -459,21 +459,16 @@ final class OrderCreationService
                 $orderItem->forceFill(['created_by' => (string) $customer->getKey()])->save();
             }
 
+            app(CustomerOrderNotificationOutbox::class)->record($customer, $order, 'order.created');
+
             $created = true;
 
             return $order->load(['cooperativeOrders.items']);
         }, 3);
 
         if ($created) {
-            // The order transaction has completed before notifications are queued.
-            Notification::send($customer, new CustomerOrderLifecycleNotification(
-                $order,
-                'order.created',
-                'notifications.order_created_title',
-                'notifications.order_created_message',
-            ));
-
-            // Notify operational members only after the order transaction commits.
+            // Customer lifecycle delivery is recorded transactionally in the outbox.
+            // Operational recipients continue through their existing notification flow.
             foreach ($order->cooperativeOrders as $cooperativeOrder) {
                 User::query()
                     ->where('cooperative_id', (string) $cooperativeOrder->cooperative_id)
