@@ -234,6 +234,22 @@ La clé de dispatch est déterministe par destinataire, événement, sujet (comm
 ### Limites et conditions d'exploitation
 
 - La livraison e-mail est au moins une fois : si SMTP accepte le message puis que le worker tombe avant le marquage `sent`, un replay peut envoyer un doublon. Le système ne promet pas l'exactly-once SMTP.
-- Les notifications opérationnelles adressées aux Cooperative Admin / User lors de la création et de l'annulation ne sont pas dans ce nouvel outbox ; leur reprise durable reste un audit distinct.
+- Les notifications opérationnelles adressées aux Cooperative Admin / User lors de la création et de l'annulation restent des notifications database synchrones, mais elles sont désormais écrites dans la même transaction que la création/annulation métier. Une erreur d'écriture annule donc aussi la transaction métier : pas de commande validée silencieusement sans notification. Elles ne disposent toutefois pas d'une reprise asynchrone indépendante.
+- Les notifications de décision coopérative et d'escalade H+12/H+24 restent synchrones dans leur transaction métier ; les horodatages d'escalade ne sont validés que si les notifications database sont écrites. Cela garantit l'atomicité DB, mais pas une file de reprise autonome.
+- L'annulation d'une sous-commande par Root utilise maintenant l'outbox client avec les canaux database + mail (order.suborder_cancelled) au lieu d'un envoi direct après commit.
 - Le VPS doit exécuter le scheduler Laravel chaque minute et un worker de queue persistant. Sans worker, les lignes restent visibles dans l'outbox et sont réémises, mais ne sont pas livrées.
 - Cette implémentation est committée mais **pas encore validée par CI**. Les migrations, tests et code style doivent passer sur le workflow courant avant de considérer la correction comme acceptée.
+
+
+## 14. Audit complémentaire des notifications opérationnelles — 10 décembre 2026
+
+### Corrections
+- OrderCreationService : les notifications order.awaiting_cooperative destinées aux administrateurs et utilisateurs de chaque coopérative sont maintenant écrites dans la transaction du checkout. Le drapeau local $created et l'envoi après commit ont été supprimés ; le retour idempotent d'un checkout existant ne renvoie pas ces alertes.
+- CustomerOrderCancellationService : les notifications order.cancelled_by_customer aux administrateurs actifs, vérifiés, non verrouillés et rattachés à une coopérative active sont maintenant écrites dans la transaction d'annulation.
+- RootOrderStatusOverrideService : la notification client order.suborder_cancelled est maintenant enregistrée dans l'outbox, avec deux lignes indépendantes database/mail, au lieu d'un notify() après commit.
+- DeliverCustomerOrderNotification prend en charge cet événement Root ; le test dédié vérifie que les deux canaux sont livrés séparément et marqués sent.
+
+### Garanties restantes / limites
+- Les notifications opérationnelles database synchrones sont atomiques avec la transition métier, mais elles ne sont pas asynchrones et ne disposent pas de retry autonome. Une panne DB provoque le rollback de la transition ; le client/opérateur doit alors pouvoir réessayer l'action.
+- Les événements clients de l'outbox restent soumis à la limite SMTP au moins une fois décrite plus haut.
+- Les tests locaux annoncés par l'utilisateur sont verts pour les deux suites précédentes, mais les nouvelles corrections de cette section doivent encore être exécutées localement et validées par CI.
