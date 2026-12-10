@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domains\Inventory\Http\Controllers;
 
 use App\Domains\Inventory\Contracts\InventoryThresholdManager;
+use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Domains\Inventory\Exceptions\InventoryReservationConflict;
 use InvalidArgumentException;
 
 final class InventoryThresholdController
