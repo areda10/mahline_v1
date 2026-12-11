@@ -33,6 +33,7 @@ return [
     CategoriesServiceProvider::class,
     DeliveryServiceProvider::class,
     FinanceServiceProvider::class,
+    TreasuryServiceProvider::class,
     MediaServiceProvider::class,
     ProductsServiceProvider::class,
     SalesServiceProvider::class,
