@@ -21,6 +21,7 @@ return [
     'category_name' => 'Category name',
     'category_slug' => 'Technical identifier (slug)',
     'category_type' => 'Category type',
+    'opening_balance_entry' => 'Opening balance',
     'income' => 'Income',
     'expense' => 'Expense',
     'save_category' => 'Save category',
