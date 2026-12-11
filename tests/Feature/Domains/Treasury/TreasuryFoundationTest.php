@@ -13,6 +13,7 @@ use App\Domains\Treasury\Models\TreasuryCategory;
 use App\Domains\Treasury\Models\TreasuryTransaction;
 use App\Domains\Treasury\Services\TreasuryAccountManagementService;
 use App\Domains\Treasury\Services\TreasuryTransactionPostingService;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Str;
@@ -150,6 +151,19 @@ final class TreasuryFoundationTest extends TestCase
         $user->roles()->attach($role->getKey());
 
         return $user;
+    }
+
+    public function test_non_cooperative_admin_cannot_manage_treasury(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $user = $this->userWithRole('user', (string) $cooperative->getKey());
+
+        $this->expectException(AuthorizationException::class);
+        app(TreasuryAccountManagementService::class)->createAccount($user, [
+            'name' => 'Compte interdit',
+            'account_type' => 'cash',
+            'opening_balance' => '0.00',
+        ]);
     }
 
     public function test_posted_treasury_transaction_cannot_be_updated_or_deleted(): void
