@@ -21,6 +21,7 @@ return [
     'category_name' => 'اسم الفئة',
     'category_slug' => 'المعرّف التقني',
     'category_type' => 'نوع الفئة',
+    'opening_balance_entry' => 'الرصيد الافتتاحي',
     'income' => 'مداخيل',
     'expense' => 'مصاريف',
     'save_category' => 'حفظ الفئة',
