@@ -7,7 +7,6 @@ use App\Domains\Categories\Providers\CategoriesServiceProvider;
 use App\Domains\Cooperatives\Providers\CooperativesServiceProvider;
 use App\Domains\Delivery\Providers\DeliveryServiceProvider;
 use App\Domains\Finance\Providers\FinanceServiceProvider;
-use App\Domains\Treasury\Providers\TreasuryServiceProvider;
 use App\Domains\Identity\Authorization\Providers\AuthorizationServiceProvider;
 use App\Domains\Identity\Authorization\Providers\PermissionGateServiceProvider;
 use App\Domains\Identity\Providers\IdentityServiceProvider;
@@ -17,6 +16,7 @@ use App\Domains\Media\Providers\MediaServiceProvider;
 use App\Domains\Orders\Providers\OrdersServiceProvider;
 use App\Domains\Products\Providers\ProductsServiceProvider;
 use App\Domains\Sales\Providers\SalesServiceProvider;
+use App\Domains\Treasury\Providers\TreasuryServiceProvider;
 use App\Providers\AppServiceProvider;
 
 return [
