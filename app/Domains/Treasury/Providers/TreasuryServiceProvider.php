@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Treasury\\Providers;
+namespace App\Domains\Treasury\Providers;
 
-use Illuminate\\Support\\ServiceProvider;
+use Illuminate\Support\ServiceProvider;
 
 final class TreasuryServiceProvider extends ServiceProvider
 {
