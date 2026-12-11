@@ -10,7 +10,8 @@ The domain is cooperative-scoped. Every account, category, transaction, transfer
 
 - Cash accounts and bank accounts, with opening balance and currency (MAD for V1).
 - Configurable income and expense categories.
-- Income and expense entries with effective date, amount, payment method, description, actor and optional supporting document.
+- Income and expense entries with effective date, amount, description and actor.
+- Opening balances recorded as immutable opening ledger entries.
 - Transfers between two accounts owned by the same cooperative.
 - Immutable posted entries. Corrections are made by linked reversal entries with a mandatory reason.
 - Marketplace settlement tracking with expected, sent and actually received amounts.
@@ -57,16 +58,14 @@ The domain is cooperative-scoped. Every account, category, transaction, transfer
 - `treasury_attachments` or the existing Media domain integration: private supporting documents.
 - `treasury_audit_events`: immutable trace for sensitive actions if the existing Audit domain does not already provide an appropriate contract.
 
-Names and columns must be reconciled with existing database conventions before migrations are written. Do not add foreign keys to private models owned by another domain without an approved public contract.
+Core schema currently uses ULID identifiers and deliberately avoids foreign keys to private models owned by other domains. The account/category/transaction foundation is implemented; transfer posting, reversal workflows, settlement ingestion, reports and reconciliation remain to be built.
 
 ## Delivery sequence
 
-1. Contracts, authorization policy, migrations, models and domain service provider.
-2. Account/category screens and opening-balance workflow.
-3. Income/expense draft and posting workflow with immutable ledger entries.
-4. Paired transfers and account balance calculations.
-5. Marketplace settlement import contract, pending confirmation screen, evidence and idempotent posting.
-6. Reports, reconciliation, FR/AR/EN translations, feature tests and security audit.
+1. **Implemented foundation:** migrations, models, provider registration, cooperative-admin-only account/category screens, opening-balance ledger entries, and atomic income/expense posting with account row locks and idempotency keys.
+2. Paired transfers and account balance calculations.
+3. Marketplace settlement import contract, pending confirmation screen, evidence and idempotent posting.
+4. Reports, reconciliation, attachments, FR/AR/EN UX review, feature tests and security audit.
 
 ## Explicit exclusions for initial V1
 
