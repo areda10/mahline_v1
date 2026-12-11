@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Treasury\\Models;
+namespace App\Domains\Treasury\Models;
 
-use App\\Core\\Foundation\\Models\\BaseModel;
-use Illuminate\\Database\\Eloquent\\Relations\\HasMany;
+use App\Core\Foundation\Models\BaseModel;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 final class TreasuryAccount extends BaseModel
 {
