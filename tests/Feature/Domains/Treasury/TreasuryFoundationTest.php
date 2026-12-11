@@ -51,6 +51,12 @@ final class TreasuryFoundationTest extends TestCase
 
         $this->assertSame('1250.50', $account->fresh()->current_balance);
         $this->assertSame('income', $category->fresh()->category_type);
+        $this->assertDatabaseHas('treasury_transactions', [
+            'account_id' => $account->getKey(),
+            'transaction_type' => 'opening_balance',
+            'amount' => '1250.50',
+            'status' => 'posted',
+        ]);
         $this->assertDatabaseHas('treasury_accounts', [
             'id' => $account->getKey(),
             'cooperative_id' => $cooperative->getKey(),
@@ -129,7 +135,7 @@ final class TreasuryFoundationTest extends TestCase
         $retry = $service->postIncome($actor, $payload);
 
         $this->assertSame($first->getKey(), $retry->getKey());
-        $this->assertDatabaseCount('treasury_transactions', 1);
+        $this->assertDatabaseCount('treasury_transactions', 2);
         $this->assertSame('15.00', $account->fresh()->current_balance);
     }
 
