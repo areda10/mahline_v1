@@ -55,7 +55,9 @@ final class TreasuryTransactionPostingService
                         || $existing->transaction_type !== $type
                         || $existing->account_id !== $validated['account_id']
                         || $existing->category_id !== $validated['category_id']
-                        || $this->toCents((string) $existing->amount) !== $amountCents) {
+                        || $this->toCents((string) $existing->amount) !== $amountCents
+                        || (string) $existing->occurred_on->toDateString() !== (string) $validated['occurred_on']
+                        || $existing->description !== ($validated['description'] ?? null)) {
                         throw ValidationException::withMessages([
                             'idempotency_key' => 'Cette clé a déjà été utilisée pour une autre opération.',
                         ]);
