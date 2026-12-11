@@ -206,7 +206,7 @@
                         @foreach($transactions as $transaction)
                             <tr>
                                 <td>{{ $transaction->occurred_on->format('d/m/Y') }}</td>
-                                <td>{{ __('treasury.'.$transaction->transaction_type) }}</td>
+                                <td>{{ $transaction->transaction_type === 'opening_balance' ? __('treasury.opening_balance_entry') : __('treasury.'.$transaction->transaction_type) }}</td>
                                 <td>{{ $transaction->account?->name ?? '—' }}</td>
                                 <td>{{ $transaction->category?->name ?? '—' }}</td>
                                 <td>{{ $transaction->description ?: '—' }}</td>
