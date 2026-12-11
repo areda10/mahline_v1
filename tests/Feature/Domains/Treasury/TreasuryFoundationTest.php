@@ -8,8 +8,6 @@ use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
-use App\Domains\Treasury\Models\TreasuryAccount;
-use App\Domains\Treasury\Models\TreasuryCategory;
 use App\Domains\Treasury\Models\TreasuryTransaction;
 use App\Domains\Treasury\Services\TreasuryAccountManagementService;
 use App\Domains\Treasury\Services\TreasuryTransactionPostingService;
@@ -33,18 +31,17 @@ final class TreasuryFoundationTest extends TestCase
     public function test_treasury_core_tables_support_cooperative_scoped_accounts_and_categories(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $management = app(TreasuryAccountManagementService::class);
 
-        $account = TreasuryAccount::query()->create([
-            'cooperative_id' => (string) $cooperative->getKey(),
+        $account = $management->createAccount($actor, [
             'name' => 'Caisse principale',
             'account_type' => 'cash',
             'currency' => 'MAD',
             'opening_balance' => '1250.50',
-            'current_balance' => '1250.50',
         ]);
 
-        $category = TreasuryCategory::query()->create([
-            'cooperative_id' => (string) $cooperative->getKey(),
+        $category = $management->createCategory($actor, [
             'name' => 'Ventes directes',
             'slug' => 'ventes-directes',
             'category_type' => 'income',
