@@ -3,6 +3,16 @@
 @section('title', __('treasury.title'))
 
 @section('content')
+    @if($errors->any())
+        <div class="alert alert-error" role="alert">
+            <ul>
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <div class="page-header">
         <div>
             <h1>{{ __('treasury.title') }}</h1>
@@ -32,7 +42,7 @@
                                 <td>{{ $account->name }}</td>
                                 <td>{{ __('treasury.types.'.$account->account_type) }}</td>
                                 <td>{{ $account->institution_name ?: '—' }}</td>
-                                <td>{{ number_format((float) $account->current_balance, 2, ',', ' ') }} {{ $account->currency }}</td>
+                                <td>{{ str_replace('.', ',', (string) $account->current_balance) }} {{ $account->currency }}</td>
                                 <td>{{ $account->is_active ? __('treasury.active') : __('treasury.inactive') }}</td>
                             </tr>
                         @endforeach
@@ -200,8 +210,8 @@
                                 <td>{{ $transaction->account?->name ?? '—' }}</td>
                                 <td>{{ $transaction->category?->name ?? '—' }}</td>
                                 <td>{{ $transaction->description ?: '—' }}</td>
-                                <td>{{ number_format((float) $transaction->amount, 2, ',', ' ') }} {{ $transaction->currency }}</td>
-                                <td>{{ number_format((float) $transaction->balance_after, 2, ',', ' ') }} {{ $transaction->currency }}</td>
+                                <td>{{ str_replace('.', ',', (string) $transaction->amount) }} {{ $transaction->currency }}</td>
+                                <td>{{ str_replace('.', ',', (string) $transaction->balance_after) }} {{ $transaction->currency }}</td>
                             </tr>
                         @endforeach
                     </tbody>
