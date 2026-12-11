@@ -60,6 +60,7 @@ use App\Domains\Products\Http\Controllers\ProductStorefrontController;
 use App\Domains\Products\Http\Controllers\ProductVariantController as BackofficeProductVariantController;
 use App\Domains\Sales\Http\Controllers\SalesCartController;
 use App\Domains\Sales\Http\Controllers\SalesCartPageController;
+use App\Domains\Treasury\Http\Controllers\TreasuryController;
 use App\Support\Http\Controllers\StorefrontContactController;
 use App\Support\Http\Middleware\SetStorefrontLocale;
 use Illuminate\Http\RedirectResponse;
@@ -853,6 +854,17 @@ Route::prefix('back-office')
 //         ),
 //     ]);
 // });
+
+Route::prefix('back-office/treasury')
+    ->name('backoffice.treasury.')
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:cooperative_admin'])
+    ->group(function (): void {
+        Route::get('/', [TreasuryController::class, 'index'])->name('index');
+        Route::post('/accounts', [TreasuryController::class, 'storeAccount'])->name('accounts.store');
+        Route::post('/categories', [TreasuryController::class, 'storeCategory'])->name('categories.store');
+        Route::post('/income', [TreasuryController::class, 'storeIncome'])->name('income.store');
+        Route::post('/expenses', [TreasuryController::class, 'storeExpense'])->name('expenses.store');
+    });
 
 Route::prefix('root/back-office/orders/cooperative')
     ->name('root.backoffice.orders.cooperative.')
