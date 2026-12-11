@@ -21,6 +21,7 @@ return [
     'category_name' => 'Nom de la catégorie',
     'category_slug' => 'Identifiant technique (slug)',
     'category_type' => 'Type de catégorie',
+    'opening_balance_entry' => 'Solde initial',
     'income' => 'Recette',
     'expense' => 'Dépense',
     'save_category' => 'Enregistrer la catégorie',
