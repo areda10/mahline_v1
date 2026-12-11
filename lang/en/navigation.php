@@ -36,6 +36,7 @@ return [
     'operations' => 'Operations',
     'profile' => 'Profile',
     'preparation_orders' => 'Orders to prepare',
+    'treasury' => 'Treasury',
     'stock' => 'Stock',
     'active_cooperative' => 'Active cooperative',
     'catalogue' => 'Catalogue',
