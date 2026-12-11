@@ -28,14 +28,14 @@ final class CatalogProductController
             'product_id' => ['required', 'string', 'max:26'],
         ]);
 
-        $this->catalogService->addProduct($catalogModel, $cooperativeId, $data['product_id']);
+        $this->catalogService->addProduct($catalogModel, $cooperativeId, $data['product_id'], $request->user());
 
         return redirect()
             ->route('root.backoffice.cooperatives.catalogs.show', [
                 'cooperative' => $cooperativeId,
                 'catalog' => $catalogModel->getKey(),
             ])
-            ->with('success', 'Le produit a été ajouté au catalogue.');
+            ->with('success', __('catalogue.catalog_product_added'));
     }
 
     public function destroy(
@@ -55,14 +55,14 @@ final class CatalogProductController
             ->where('cooperative_id', $cooperativeId)
             ->findOrFail($product);
 
-        $this->catalogService->removeProduct($catalogModel, $cooperativeId, $product);
+        $this->catalogService->removeProduct($catalogModel, $cooperativeId, $product, $request->user());
 
         return redirect()
             ->route('root.backoffice.cooperatives.catalogs.show', [
                 'cooperative' => $cooperativeId,
                 'catalog' => $catalogModel->getKey(),
             ])
-            ->with('success', 'Le produit a été retiré du catalogue.');
+            ->with('success', __('catalogue.catalog_product_removed'));
     }
 
     private function authorizeRoot(Request $request): void

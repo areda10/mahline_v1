@@ -80,13 +80,14 @@ final class CooperativeCategoryController
         $this->categoryService->createForCooperative(
             (string) $cooperativeModel->getKey(),
             $data,
+            $request->user(),
         );
 
         return redirect()
             ->route('root.backoffice.cooperatives.categories.index', [
                 'cooperative' => $cooperativeModel->getKey(),
             ])
-            ->with('success', 'La catégorie a été créée.');
+            ->with('success', __('catalogue.category_created'));
     }
 
     public function edit(
@@ -145,13 +146,13 @@ final class CooperativeCategoryController
             'sort_order' => ['sometimes', 'integer', 'min:0'],
         ]);
 
-        $this->categoryService->update($categoryModel, $data);
+        $this->categoryService->update($categoryModel, $data, $request->user());
 
         return redirect()
             ->route('root.backoffice.cooperatives.categories.index', [
                 'cooperative' => $cooperativeModel->getKey(),
             ])
-            ->with('success', 'La catégorie a été mise à jour.');
+            ->with('success', __('catalogue.category_updated'));
     }
 
     public function destroy(
@@ -170,13 +171,13 @@ final class CooperativeCategoryController
 
         Gate::authorize('delete', $categoryModel);
 
-        $this->categoryService->delete($categoryModel);
+        $this->categoryService->delete($categoryModel, $request->user());
 
         return redirect()
             ->route('root.backoffice.cooperatives.categories.index', [
                 'cooperative' => $cooperativeModel->getKey(),
             ])
-            ->with('success', 'La catégorie a été supprimée.');
+            ->with('success', __('catalogue.category_deleted'));
     }
 
     private function authorizeRoot(Request $request): void

@@ -32,7 +32,9 @@ final class UserManagementPermissionMatrixTest extends TestCase
 
         foreach ([
             'users.view',
+            'users.update',
             'users.create',
+            'users.invite',
             'users.activate',
             'users.deactivate',
             'users.suspend',
@@ -47,19 +49,22 @@ final class UserManagementPermissionMatrixTest extends TestCase
         }
     }
 
-    public function test_super_admin_can_manage_basic_statuses_but_not_archive_delete_or_assign_super_admins(): void
+    public function test_super_admin_can_create_invite_and_manage_assigned_user_statuses(): void
     {
         $permissions = $this->permissionSlugs('super_admin');
 
         foreach ([
             'users.view',
+            'users.update',
+            'users.invite',
             'users.create',
-            'users.activate',
             'users.deactivate',
             'users.suspend',
         ] as $permission) {
             self::assertContains($permission, $permissions);
         }
+
+        self::assertNotContains('users.activate', $permissions);
 
         foreach ([
             'users.archive',
@@ -73,11 +78,13 @@ final class UserManagementPermissionMatrixTest extends TestCase
         }
     }
 
-    public function test_cooperative_admin_can_only_view_users_and_cannot_assign_super_admins(): void
+    public function test_cooperative_admin_can_view_and_edit_user_profiles_but_cannot_create_or_invite_accounts_or_manage_statuses(): void
     {
         $permissions = $this->permissionSlugs('cooperative_admin');
 
         self::assertContains('users.view', $permissions);
+        self::assertContains('users.update', $permissions);
+        self::assertNotContains('users.invite', $permissions);
         foreach ([
             'users.create',
             'users.activate',
@@ -101,6 +108,8 @@ final class UserManagementPermissionMatrixTest extends TestCase
         foreach ([
             'users.view',
             'users.create',
+            'users.invite',
+            'users.update',
             'users.activate',
             'users.deactivate',
             'users.suspend',

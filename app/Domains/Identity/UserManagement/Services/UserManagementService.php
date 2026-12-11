@@ -4,19 +4,25 @@ declare(strict_types=1);
 
 namespace App\Domains\Identity\UserManagement\Services;
 
-use App\Domains\Audit\Services\AuditService;
-use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Audit\Contracts\AuditWriter;
+use App\Domains\Cooperatives\Contracts\CooperativeIdentityReference;
 use App\Domains\Identity\Authentication\Services\ApiTokenService;
 use App\Domains\Identity\Authentication\Services\SessionService;
 use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Authorization\Models\SuperAdminCooperative;
+use App\Domains\Identity\Customer\Contracts\CustomerEmailVerificationManager;
 use App\Domains\Identity\Enums\UserStatus;
-use App\Domains\Identity\Password\Services\PasswordHistoryService;
+use App\Domains\Identity\Password\Contracts\PasswordHistoryManager;
+use App\Domains\Identity\Password\Rules\PasswordPolicy;
 use App\Domains\Identity\UserManagement\Contracts\SuperAdminCooperativeAssignmentService;
 use App\Domains\Identity\UserManagement\Models\UserInvitation;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Localization\Contracts\UserAddressLifecycleManager;
 use App\Shared\DTOs\AuditEntryDTO;
 use DomainException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use InvalidArgumentException;
 
 final class UserManagementService implements SuperAdminCooperativeAssignmentService
 {
@@ -29,10 +35,13 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
     private const ROLE_USER = 'user';
 
     public function __construct(
-        private readonly AuditService $audit,
+        private readonly AuditWriter $audit,
         private readonly SessionService $sessions,
         private readonly ApiTokenService $apiTokens,
-        private readonly PasswordHistoryService $passwordHistory,
+        private readonly UserAddressLifecycleManager $addresses,
+        private readonly CooperativeIdentityReference $cooperatives,
+        private readonly PasswordHistoryManager $passwordHistory,
+        private readonly CustomerEmailVerificationManager $customerEmailVerifications,
     ) {}
 
     /**
@@ -48,20 +57,12 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
         string $roleSlug,
     ): User {
         $this->assertActorIsActive($actor);
-        $this->assertSuperAdminRoot($actor);
 
         if ($roleSlug === self::ROLE_SUPER_ADMIN_ROOT) {
             throw new DomainException('The super admin root role cannot be assigned through user management.');
         }
 
         $role = $this->findRole($roleSlug);
-        $cooperativeId = $roleSlug === self::ROLE_SUPER_ADMIN
-            ? null
-            : ($attributes['cooperative_id'] ?? null);
-
-        if ($roleSlug !== self::ROLE_SUPER_ADMIN) {
-            $this->assertCooperativeExists($cooperativeId);
-        }
 
         return DB::transaction(function () use (
             $actor,
@@ -69,18 +70,71 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             $attributes,
             $role,
             $roleSlug,
-            $cooperativeId,
         ): User {
             $lockedTarget = User::query()
                 ->whereKey($target->getKey())
                 ->lockForUpdate()
                 ->first();
 
-            if ($lockedTarget === null || $lockedTarget->roles()->where('slug', self::ROLE_SUPER_ADMIN_ROOT)->exists()) {
-                throw new DomainException('Root accounts cannot be modified through ordinary user management.');
+            if ($lockedTarget === null) {
+                throw new DomainException('The target account does not exist or is deleted.');
             }
 
-            $emailChanged = $lockedTarget->email !== $attributes['email'];
+            $this->assertManagedInternalTarget(
+                $lockedTarget,
+                'Root accounts cannot be modified through ordinary user management.',
+                'Customer accounts cannot be modified through ordinary user management.',
+            );
+
+            $currentRoleSlugs = $lockedTarget->roles()
+                ->where('roles.is_active', true)
+                ->pluck('roles.slug')
+                ->all();
+
+            $currentRole = $currentRoleSlugs[0];
+            $isRoot = $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT);
+
+            if (! $isRoot) {
+                if ($roleSlug !== $currentRole) {
+                    throw new DomainException('Only the super admin root can change an account role.');
+                }
+
+                $this->assertCanUpdateTarget($actor, $lockedTarget, $currentRole);
+
+                $allowedFields = $actor->hasRole(self::ROLE_COOPERATIVE_ADMIN)
+                    ? ['email', 'telephone']
+                    : ['first_name', 'last_name', 'email', 'telephone'];
+
+                if (array_diff(array_keys($attributes), $allowedFields) !== []) {
+                    throw new DomainException('The actor supplied profile fields outside their permitted scope.');
+                }
+
+                if (array_key_exists('cooperative_id', $attributes)
+                    && (string) $attributes['cooperative_id'] !== (string) $lockedTarget->cooperative_id) {
+                    throw new DomainException('Only the super admin root can change a cooperative assignment.');
+                }
+
+                $cooperativeId = $lockedTarget->cooperative_id;
+            } else {
+                $cooperativeId = $roleSlug === self::ROLE_SUPER_ADMIN
+                    ? null
+                    : ($attributes['cooperative_id'] ?? null);
+
+            }
+
+            if (
+                $cooperativeId !== null
+                && ! $this->cooperatives->lockNotDeleted((string) $cooperativeId)
+            ) {
+                throw new DomainException('The cooperative does not exist or is no longer available.');
+            }
+
+            $emailChanged = array_key_exists('email', $attributes)
+                && $lockedTarget->email !== $attributes['email'];
+            $roleChanged = $isRoot && $roleSlug !== $currentRole;
+            $cooperativeAssignmentChanged = (string) $lockedTarget->cooperative_id
+                !== (string) $cooperativeId;
+            $accessScopeChanged = $roleChanged || $cooperativeAssignmentChanged;
 
             $oldValues = [
                 'first_name' => $lockedTarget->first_name,
@@ -90,17 +144,28 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                 'email_verified_at' => $lockedTarget->email_verified_at?->toISOString(),
                 'telephone' => $lockedTarget->telephone,
                 'cooperative_id' => $lockedTarget->cooperative_id,
-                'roles' => $lockedTarget->roles()->pluck('slug')->all(),
+                'roles' => $currentRoleSlugs,
             ];
 
-            $lockedTarget->fill([
-                'first_name' => $attributes['first_name'],
-                'last_name' => $attributes['last_name'],
-                'display_name' => trim($attributes['first_name'].' '.$attributes['last_name']),
-                'email' => $attributes['email'],
-                'telephone' => $attributes['telephone'],
+            $profileAttributes = array_intersect_key($attributes, array_flip([
+                'first_name',
+                'last_name',
+                'email',
+                'telephone',
+            ]));
+
+            if (array_key_exists('first_name', $profileAttributes)
+                || array_key_exists('last_name', $profileAttributes)) {
+                $profileAttributes['display_name'] = trim(
+                    ($profileAttributes['first_name'] ?? $lockedTarget->first_name).' '.
+                    ($profileAttributes['last_name'] ?? $lockedTarget->last_name),
+                );
+            }
+
+            $lockedTarget->fill($profileAttributes + [
                 'cooperative_id' => $cooperativeId,
             ]);
+
             if ($emailChanged) {
                 $lockedTarget->email_verified_at = null;
                 $lockedTarget->status = UserStatus::Pending;
@@ -109,10 +174,12 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
 
             $lockedTarget->save();
 
-            $lockedTarget->roles()->sync([$role->getKey()]);
+            if ($isRoot) {
+                $lockedTarget->roles()->sync([$role->getKey()]);
 
-            if ($roleSlug !== self::ROLE_SUPER_ADMIN) {
-                $lockedTarget->cooperatives()->detach();
+                if ($roleSlug !== self::ROLE_SUPER_ADMIN) {
+                    SuperAdminCooperative::query()->where('super_admin_id', $lockedTarget->getKey())->delete();
+                }
             }
 
             $newValues = [
@@ -123,7 +190,7 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                 'email_verified_at' => $lockedTarget->email_verified_at?->toISOString(),
                 'telephone' => $lockedTarget->telephone,
                 'cooperative_id' => $lockedTarget->cooperative_id,
-                'roles' => [$roleSlug],
+                'roles' => $isRoot ? [$roleSlug] : $currentRoleSlugs,
             ];
 
             $this->recordLifecycleAudit(
@@ -133,13 +200,22 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                 action: 'updated',
                 oldValues: $oldValues,
                 newValues: $newValues,
+                metadata: ['profile_scope' => $isRoot
+                    ? 'root'
+                    : ($actor->hasRole(self::ROLE_SUPER_ADMIN)
+                        ? 'assigned_cooperative'
+                        : 'own_cooperative')],
             );
 
-            $this->revokeAccessCredentials(
-                actor: $actor,
-                target: $lockedTarget,
-                reason: 'user_role_or_profile_changed',
-            );
+            if ($emailChanged || $accessScopeChanged) {
+                $this->revokeAccessCredentials(
+                    actor: $actor,
+                    target: $lockedTarget,
+                    reason: $emailChanged
+                        ? 'user_email_changed'
+                        : ($roleChanged ? 'user_role_changed' : 'user_cooperative_assignment_changed'),
+                );
+            }
 
             return $lockedTarget->fresh();
         });
@@ -152,27 +228,46 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
         UserStatus $initialStatus = UserStatus::Pending,
     ): User {
         if ($initialStatus !== UserStatus::Pending) {
-            throw new DomainException(
-                'A newly created user must start as pending.',
-            );
+            throw new DomainException('A newly created user must start as pending.');
         }
 
         $this->assertActorIsActive($actor);
 
+        $isRoot = $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT);
+        $isSuperAdmin = ! $isRoot && $actor->hasRole(self::ROLE_SUPER_ADMIN);
+
+        if (! $isRoot && ! $isSuperAdmin) {
+            throw new DomainException('Only the super admin root or a super admin can create users.');
+        }
+
+        if (! $actor->hasPermission('users.create')) {
+            throw new DomainException('The actor does not have permission to create users.');
+        }
+
+        if ($roleSlug === self::ROLE_SUPER_ADMIN_ROOT) {
+            throw new DomainException('The super admin root role cannot be assigned through user management.');
+        }
+
+        // Resolve existence/active state before applying the actor's role whitelist,
+        // so callers receive the domain-specific unknown/inactive role errors.
         $role = $this->findRole($roleSlug);
 
-        $this->assertCanAssignRole($actor, $roleSlug);
+        $allowedRoleSlugs = $isRoot
+            ? [self::ROLE_SUPER_ADMIN, self::ROLE_COOPERATIVE_ADMIN, self::ROLE_USER]
+            : [self::ROLE_COOPERATIVE_ADMIN, self::ROLE_USER];
+
+        if (! in_array($roleSlug, $allowedRoleSlugs, true)) {
+            throw new DomainException(
+                $isSuperAdmin
+                    ? 'Only the super admin root can create another super admin.'
+                    : 'The actor cannot create an account with the requested role.',
+            );
+        }
 
         if ($roleSlug === self::ROLE_SUPER_ADMIN) {
-            $this->assertSuperAdminRoot($actor);
-
-            // Un super_admin n'appartient pas directement
-            // à une coopérative.
             $attributes['cooperative_id'] = null;
         } else {
             $cooperativeId = $attributes['cooperative_id'] ?? null;
-
-            $this->assertCanCreateUser($actor, $cooperativeId);
             $this->assertCooperativeExists($cooperativeId);
         }
 
@@ -182,7 +277,28 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             $actor,
             $roleSlug,
             $initialStatus,
+            $isSuperAdmin,
         ): User {
+            if ($roleSlug !== self::ROLE_SUPER_ADMIN) {
+                $cooperativeId = (string) $attributes['cooperative_id'];
+
+                if (! $this->cooperatives->lockNotDeleted($cooperativeId)) {
+                    throw new DomainException('The cooperative does not exist or is no longer available.');
+                }
+
+                if ($isSuperAdmin) {
+                    $assignment = SuperAdminCooperative::query()
+                        ->where('super_admin_id', $actor->getKey())
+                        ->where('cooperative_id', $cooperativeId)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($assignment === null) {
+                        throw new DomainException('The super admin cannot create users outside its assigned cooperative scope.');
+                    }
+                }
+            }
+
             $userAttributes = array_merge($attributes, [
                 'display_name' => trim(
                     $attributes['first_name'].' '.$attributes['last_name'],
@@ -221,20 +337,79 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
         });
     }
 
+    public function assignCreatorToNewCooperative(string $superAdminId, string $cooperativeId): void
+    {
+        DB::transaction(function () use ($superAdminId, $cooperativeId): void {
+            $superAdmin = User::query()
+                ->whereKey($superAdminId)
+                ->lockForUpdate()
+                ->first();
+
+            if ($superAdmin === null) {
+                throw new DomainException('The cooperative creator does not exist or is deleted.');
+            }
+
+            $this->assertSuperAdminTarget($superAdmin);
+
+            $alreadyAssigned = SuperAdminCooperative::query()
+                ->where('super_admin_id', $superAdmin->getKey())
+                ->where('cooperative_id', $cooperativeId)
+                ->exists();
+
+            if ($alreadyAssigned) {
+                return;
+            }
+
+            $assignedToAnotherSuperAdmin = SuperAdminCooperative::query()
+                ->where('cooperative_id', $cooperativeId)
+                ->where('super_admin_id', '<>', $superAdmin->getKey())
+                ->exists();
+
+            if ($assignedToAnotherSuperAdmin) {
+                throw new DomainException('A cooperative can be assigned to only one super admin.');
+            }
+
+            SuperAdminCooperative::query()->create([
+                'super_admin_id' => $superAdmin->getKey(),
+                'cooperative_id' => $cooperativeId,
+            ]);
+
+            $this->apiTokens->revokeForUser(
+                user: $superAdmin,
+                actor: $superAdmin,
+                reason: 'super_admin_cooperative_assignment_changed',
+                eventKey: 'identity.authentication.api_token_revoked',
+                action: 'api_token_revoked',
+            );
+
+            $this->audit->record(new AuditEntryDTO(
+                eventKey: 'identity.super_admin.cooperative_assigned',
+                action: 'assigned',
+                actorType: User::class,
+                actorId: (string) $superAdmin->getKey(),
+                cooperativeId: $cooperativeId,
+                subjectType: User::class,
+                subjectId: (string) $superAdmin->getKey(),
+                newValues: [
+                    'cooperative_id' => $cooperativeId,
+                    'assignment_source' => 'cooperative_creation',
+                ],
+            ));
+        });
+    }
+
     public function assignSuperAdminToCooperative(
         User $actor,
         User $superAdmin,
-        Cooperative $cooperative,
+        string $cooperativeId,
     ): void {
         $this->assertActorIsActive($actor);
         $this->assertSuperAdminRoot($actor);
         $this->assertSuperAdminTarget($superAdmin);
-        $this->assertCooperativeExists($cooperative->getKey());
-
         DB::transaction(function () use (
             $actor,
             $superAdmin,
-            $cooperative,
+            $cooperativeId,
         ): void {
             $lockedSuperAdmin = User::query()
                 ->whereKey($superAdmin->getKey())
@@ -250,18 +425,34 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             // Revalidation après acquisition du verrou.
             $this->assertSuperAdminTarget($lockedSuperAdmin);
 
-            // Vérification de l'affectation après verrouillage.
-            $alreadyAssigned = $lockedSuperAdmin->cooperatives()
-                ->whereKey($cooperative->getKey())
+            if (! $this->cooperatives->lockNotDeleted($cooperativeId)) {
+                throw new DomainException('The cooperative does not exist or is deleted.');
+            }
+
+            // Lock the cooperative so concurrent assignment attempts cannot
+            // attach two different super administrators to the same cooperative.
+            $alreadyAssigned = SuperAdminCooperative::query()
+                ->where('super_admin_id', $lockedSuperAdmin->getKey())
+                ->where('cooperative_id', $cooperativeId)
                 ->exists();
 
             if ($alreadyAssigned) {
                 return;
             }
 
-            $lockedSuperAdmin->cooperatives()->attach(
-                $cooperative->getKey(),
-            );
+            $assignedToAnotherSuperAdmin = SuperAdminCooperative::query()
+                ->where('cooperative_id', $cooperativeId)
+                ->where('super_admin_id', '<>', $lockedSuperAdmin->getKey())
+                ->exists();
+
+            if ($assignedToAnotherSuperAdmin) {
+                throw new DomainException('A cooperative can be assigned to only one super admin.');
+            }
+
+            SuperAdminCooperative::query()->create([
+                'super_admin_id' => $lockedSuperAdmin->getKey(),
+                'cooperative_id' => $cooperativeId,
+            ]);
 
             // L'événement d'audit appartient à la même transaction.
             $this->apiTokens->revokeForUser(
@@ -277,11 +468,11 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                 action: 'assigned',
                 actorType: User::class,
                 actorId: (string) $actor->getKey(),
-                cooperativeId: (string) $cooperative->getKey(),
+                cooperativeId: $cooperativeId,
                 subjectType: User::class,
                 subjectId: (string) $lockedSuperAdmin->getKey(),
                 newValues: [
-                    'cooperative_id' => (string) $cooperative->getKey(),
+                    'cooperative_id' => $cooperativeId,
                 ],
             ));
         });
@@ -290,17 +481,15 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
     public function removeSuperAdminFromCooperative(
         User $actor,
         User $superAdmin,
-        Cooperative $cooperative,
+        string $cooperativeId,
     ): void {
         $this->assertActorIsActive($actor);
         $this->assertSuperAdminRoot($actor);
         $this->assertSuperAdminRoleTarget($superAdmin);
-        $this->assertCooperativeExists($cooperative->getKey());
-
         DB::transaction(function () use (
             $actor,
             $superAdmin,
-            $cooperative,
+            $cooperativeId,
         ): void {
             $lockedSuperAdmin = User::query()
                 ->whereKey($superAdmin->getKey())
@@ -317,17 +506,23 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             // ou suspendu : la désaffectation reste autorisée.
             $this->assertSuperAdminRoleTarget($lockedSuperAdmin);
 
-            $isAssigned = $lockedSuperAdmin->cooperatives()
-                ->whereKey($cooperative->getKey())
+            if (! $this->cooperatives->lockNotDeleted($cooperativeId)) {
+                throw new DomainException('The cooperative does not exist or is deleted.');
+            }
+
+            $isAssigned = SuperAdminCooperative::query()
+                ->where('super_admin_id', $lockedSuperAdmin->getKey())
+                ->where('cooperative_id', $cooperativeId)
                 ->exists();
 
             if (! $isAssigned) {
                 return;
             }
 
-            $lockedSuperAdmin->cooperatives()->detach(
-                $cooperative->getKey(),
-            );
+            SuperAdminCooperative::query()
+                ->where('super_admin_id', $lockedSuperAdmin->getKey())
+                ->where('cooperative_id', $cooperativeId)
+                ->delete();
 
             // L'événement d'audit appartient à la même transaction.
             $this->apiTokens->revokeForUser(
@@ -343,13 +538,123 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                 action: 'unassigned',
                 actorType: User::class,
                 actorId: (string) $actor->getKey(),
-                cooperativeId: (string) $cooperative->getKey(),
+                cooperativeId: $cooperativeId,
                 subjectType: User::class,
                 subjectId: (string) $lockedSuperAdmin->getKey(),
                 oldValues: [
-                    'cooperative_id' => (string) $cooperative->getKey(),
+                    'cooperative_id' => $cooperativeId,
                 ],
             ));
+        });
+    }
+
+    /**
+     * Root activation shortcut: activate and verify the account, then either
+     * require an email reset link or use the shared first-login password flow.
+     *
+     * @throws DomainException
+     */
+    public function activateAndVerifyUser(User $actor, User $target, bool $useGenericPassword = false): User
+    {
+        $this->assertActorIsActive($actor);
+        $this->assertSuperAdminRoot($actor);
+
+        $initialPassword = $useGenericPassword
+            ? config('identity.generic_first_login_password')
+            : bin2hex(random_bytes(32));
+
+        if (! is_string($initialPassword) || trim($initialPassword) === '') {
+            throw new DomainException('The generic first-login password is not configured.');
+        }
+
+        return DB::transaction(function () use ($actor, $target, $useGenericPassword, $initialPassword): User {
+            $lockedTarget = User::query()
+                ->whereKey($target->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if ($lockedTarget === null) {
+                throw new DomainException('The user does not exist or is deleted.');
+            }
+
+            $this->assertTargetIsNotRoot($lockedTarget);
+
+            if (! in_array($lockedTarget->status, [
+                UserStatus::Pending,
+                UserStatus::Inactive,
+                UserStatus::Suspended,
+                UserStatus::Active,
+            ], true)) {
+                throw new DomainException('This account must be restored before activation.');
+            }
+
+            if (
+                $lockedTarget->status === UserStatus::Active
+                && $lockedTarget->email_verified_at !== null
+                && ! $lockedTarget->must_change_password
+            ) {
+                throw new DomainException('This account is already active and verified.');
+            }
+
+            if ($useGenericPassword) {
+                try {
+                    // The environment-provided first-login secret must meet the same
+                    // structural policy as a user-selected password and must never
+                    // silently reintroduce one of this account's recent passwords.
+                    PasswordPolicy::validate($initialPassword);
+                    $this->passwordHistory->assertNotReused($lockedTarget, $initialPassword);
+                } catch (InvalidArgumentException $exception) {
+                    throw new DomainException(
+                        'The configured generic first-login password is invalid or was previously used by this account.',
+                        previous: $exception,
+                    );
+                }
+            }
+
+            $oldStatus = $lockedTarget->status->value;
+            $oldEmailVerifiedAt = $lockedTarget->email_verified_at?->toISOString();
+            $oldMustChangePassword = (bool) $lockedTarget->must_change_password;
+
+            $this->passwordHistory->archiveCurrentPassword($lockedTarget);
+
+            $lockedTarget->status = UserStatus::Active;
+            $lockedTarget->email_verified_at = now();
+            $lockedTarget->password = Hash::make($initialPassword);
+            $lockedTarget->must_change_password = true;
+            $lockedTarget->save();
+
+            $this->recordLifecycleAudit(
+                actor: $actor,
+                target: $lockedTarget,
+                eventKey: 'identity.user.activated_and_email_verified_by_root',
+                action: 'activated_and_email_verified_by_root',
+                oldValues: [
+                    'status' => $oldStatus,
+                    'email_verified_at' => $oldEmailVerifiedAt,
+                    'must_change_password' => $oldMustChangePassword,
+                ],
+                newValues: [
+                    'status' => UserStatus::Active->value,
+                    'email_verified_at' => $lockedTarget->email_verified_at?->toISOString(),
+                    'must_change_password' => true,
+                    'password_reset_required' => ! $useGenericPassword,
+                    'initial_password_mode' => $useGenericPassword ? 'generic_first_login' : 'email_reset_link',
+                ],
+            );
+
+            $this->revokePendingInvitations($lockedTarget);
+            if ($lockedTarget->roles()->where('roles.slug', 'customer')->exists()) {
+                $this->customerEmailVerifications->revokePendingVerifications($lockedTarget);
+            }
+            $this->revokeAccessCredentials(
+                actor: $actor,
+                target: $lockedTarget,
+                reason: $useGenericPassword
+                    ? 'root_activation_generic_first_login_password'
+                    : 'root_activation_reset_temporary_password',
+            );
+
+            return $lockedTarget->fresh();
         });
     }
 
@@ -357,6 +662,60 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
      * Activate a pending, inactive, or suspended account.
      * This lifecycle transition is reserved to the root administrator.
      */
+    /**
+     * Root-only reactivation for an existing customer account.
+     * The customer's previously verified email remains verified; no new
+     * invitation or password reset is issued. Old credentials stay revoked.
+     */
+    public function reactivateCustomer(User $actor, User $target): User
+    {
+        $this->assertActorIsActive($actor);
+        $this->assertSuperAdminRoot($actor);
+
+        return DB::transaction(function () use ($actor, $target): User {
+            $lockedTarget = User::query()
+                ->whereKey($target->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if ($lockedTarget === null) {
+                throw new DomainException('The customer does not exist or is deleted.');
+            }
+
+            $customerRole = $lockedTarget->roles()
+                ->where('roles.is_active', true)
+                ->pluck('roles.slug')
+                ->all();
+
+            if ($customerRole !== ['customer']) {
+                throw new DomainException('This operation is reserved for customer accounts.');
+            }
+
+            if (! in_array($lockedTarget->status, [UserStatus::Inactive, UserStatus::Suspended], true)) {
+                throw new DomainException('Only an inactive or suspended customer account can be reactivated.');
+            }
+
+            $oldStatus = $lockedTarget->status;
+            $lockedTarget->status = UserStatus::Active;
+            $lockedTarget->save();
+
+            $this->recordLifecycleAudit(
+                actor: $actor,
+                target: $lockedTarget,
+                eventKey: 'identity.customer.reactivated_by_root',
+                action: 'reactivated',
+                oldValues: ['status' => $oldStatus->value],
+                newValues: ['status' => UserStatus::Active->value],
+                metadata: ['operation' => 'root_customer_reactivation'],
+            );
+
+            // Reactivation never restores an old web session or API token.
+            $this->revokeAccessCredentials($actor, $lockedTarget, 'customer_reactivated');
+
+            return $lockedTarget->fresh();
+        });
+    }
+
     public function activateUser(User $actor, User $target): User
     {
         $this->assertActorIsActive($actor);
@@ -371,7 +730,17 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
         return DB::transaction(function () use ($actor, $target, $rootCanActivateFrom): User {
             $lockedTarget = User::query()->whereKey($target->getKey())->lockForUpdate()->first();
 
-            if ($lockedTarget === null || ! in_array($lockedTarget->status, $rootCanActivateFrom, true)) {
+            if ($lockedTarget === null) {
+                throw new DomainException('The user does not exist or is deleted.');
+            }
+
+            $this->assertManagedInternalTarget(
+                $lockedTarget,
+                'The super admin root account status cannot be changed.',
+                'Customer account activation must use the Root activate-and-verify workflow.',
+            );
+
+            if (! in_array($lockedTarget->status, $rootCanActivateFrom, true)) {
                 throw new DomainException('This account cannot be activated from its current status.');
             }
 
@@ -393,51 +762,6 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
 
             $this->revokePendingInvitations($lockedTarget);
             $this->revokeAccessCredentials($actor, $lockedTarget, 'user_reactivated');
-
-            return $lockedTarget->fresh();
-        });
-    }
-
-    public function activateAndVerifyUser(User $actor, User $target): User
-    {
-        $this->assertActorIsActive($actor);
-        $this->assertSuperAdminRoot($actor);
-
-        return DB::transaction(function () use ($actor, $target): User {
-            $lockedTarget = User::query()->whereKey($target->getKey())->lockForUpdate()->first();
-
-            if ($lockedTarget === null || ! in_array($lockedTarget->status, [
-                UserStatus::Pending, UserStatus::Inactive, UserStatus::Suspended,
-            ], true)) {
-                throw new DomainException('This account cannot be activated from its current status.');
-            }
-
-            $oldStatus = $lockedTarget->status;
-            $oldVerifiedAt = $lockedTarget->email_verified_at?->toISOString();
-
-            // Preserve the existing credential before replacing it with the
-            // temporary root-activation password. The forced change must not
-            // allow the user to immediately reuse the pre-activation password.
-            $this->passwordHistory->archiveCurrentPassword($lockedTarget);
-
-            $lockedTarget->status = UserStatus::Active;
-            $lockedTarget->email_verified_at = now();
-            $lockedTarget->password = 'MahlineMahline';
-            $lockedTarget->must_change_password = true;
-            $lockedTarget->save();
-
-            $this->recordLifecycleAudit(
-                actor: $actor,
-                target: $lockedTarget,
-                eventKey: 'identity.user.activated_with_temporary_password',
-                action: 'activated_with_temporary_password',
-                oldValues: ['status' => $oldStatus->value, 'email_verified_at' => $oldVerifiedAt],
-                newValues: ['status' => UserStatus::Active->value, 'email_verified_at' => $lockedTarget->email_verified_at->toISOString()],
-                metadata: ['must_change_password' => true],
-            );
-
-            $this->revokePendingInvitations($lockedTarget);
-            $this->revokeAccessCredentials($actor, $lockedTarget, 'user_reactivated_with_temporary_password');
 
             return $lockedTarget->fresh();
         });
@@ -500,6 +824,26 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
         $this->assertActorIsActive($actor);
         $this->assertSuperAdminRoot($actor);
 
+        $activeRoles = $target->roles()
+            ->where('roles.is_active', true)
+            ->pluck('roles.slug')
+            ->all();
+
+        if ($activeRoles === ['customer']) {
+            // Customer restoration returns to inactive so Root can explicitly
+            // reactivate the existing verified account without resetting it.
+            return $this->changeUserStatus(
+                actor: $actor,
+                target: $target,
+                newStatus: UserStatus::Inactive,
+                action: 'customer_restored_inactive',
+                allowedRootSourceStatuses: [UserStatus::Archived],
+                allowedSuperAdminSourceStatuses: [],
+                revokeReason: 'customer_restored',
+                rootOnly: true,
+            );
+        }
+
         return $this->changeUserStatus(
             actor: $actor,
             target: $target,
@@ -532,6 +876,12 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                 throw new DomainException('The user does not exist or is already deleted.');
             }
 
+            $this->assertManagedInternalTarget(
+                $lockedTarget,
+                'The super admin root account cannot be deleted.',
+                'Customer accounts cannot be deleted through internal user management.',
+            );
+
             $this->recordLifecycleAudit(
                 actor: $actor,
                 target: $lockedTarget,
@@ -542,6 +892,7 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             );
 
             $this->revokePendingInvitations($lockedTarget);
+            $this->addresses->softDeleteUserAddressesById((string) $lockedTarget->getKey(), (string) $actor->getKey());
 
             $this->revokeAccessCredentials(
                 actor: $actor,
@@ -572,11 +923,14 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                 throw new DomainException('Only a soft-deleted user can be restored.');
             }
 
+            $this->assertTargetIsNotRoot($lockedTarget);
+
             $oldDeletedAt = $lockedTarget->deleted_at?->toISOString();
             $oldStatus = $lockedTarget->status->value;
             $oldEmailVerifiedAt = $lockedTarget->email_verified_at?->toISOString();
 
             $lockedTarget->restore();
+            $this->addresses->restoreLatestUserAddressesById((string) $lockedTarget->getKey(), (string) $actor->getKey());
             $lockedTarget->status = UserStatus::Pending;
             $lockedTarget->email_verified_at = null;
             $lockedTarget->must_change_password = false;
@@ -649,6 +1003,8 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
                 throw new DomainException('The user does not exist or is deleted.');
             }
 
+            $this->assertTargetIsNotRoot($lockedTarget);
+
             $isRoot = $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT);
 
             if (! $isRoot && $rootOnly) {
@@ -717,6 +1073,37 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
         });
     }
 
+    private function assertCanUpdateTarget(
+        User $actor,
+        User $target,
+        string $targetRole,
+    ): void {
+        if ($actor->hasRole(self::ROLE_SUPER_ADMIN)) {
+            if ($targetRole !== self::ROLE_USER
+                || $target->cooperative_id === null
+                || ! SuperAdminCooperative::query()
+                    ->where('super_admin_id', $actor->getKey())
+                    ->where('cooperative_id', $target->cooperative_id)
+                    ->exists()) {
+                throw new DomainException('The super admin cannot update this account outside its assigned cooperative scope.');
+            }
+
+            return;
+        }
+
+        if ($actor->hasRole(self::ROLE_COOPERATIVE_ADMIN)) {
+            if ($targetRole !== self::ROLE_USER
+                || $actor->cooperative_id === null
+                || (string) $actor->cooperative_id !== (string) $target->cooperative_id) {
+                throw new DomainException('The cooperative admin can update only users in its own cooperative.');
+            }
+
+            return;
+        }
+
+        throw new DomainException('The actor is not authorized to update this account.');
+    }
+
     private function assertSuperAdminCanManageTarget(
         User $actor,
         User $target,
@@ -725,8 +1112,9 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
             ! $actor->hasRole(self::ROLE_SUPER_ADMIN)
             || $actor->is($target)
             || $target->cooperative_id === null
-            || ! $actor->cooperatives()
-                ->whereKey($target->cooperative_id)
+            || ! SuperAdminCooperative::query()
+                ->where('super_admin_id', $actor->getKey())
+                ->where('cooperative_id', $target->cooperative_id)
                 ->exists()
         ) {
             throw new DomainException(
@@ -791,7 +1179,8 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
     private function assertSuperAdminRoleTarget(User $superAdmin): void
     {
         $hasSuperAdminRole = $superAdmin->roles()
-            ->where('slug', self::ROLE_SUPER_ADMIN)
+            ->where('roles.slug', self::ROLE_SUPER_ADMIN)
+            ->where('roles.is_active', true)
             ->exists();
 
         if (! $hasSuperAdminRole) {
@@ -806,60 +1195,6 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
         if (! $actor->isAuthorized()) {
             throw new DomainException(
                 'An inactive user cannot manage users or assignments.',
-            );
-        }
-    }
-
-    private function assertCanCreateUser(
-        User $actor,
-        string|int|null $cooperativeId,
-    ): void {
-        $this->assertCooperativeIdProvided($cooperativeId);
-
-        if ($actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT)) {
-            return;
-        }
-
-        if ($actor->hasRole(self::ROLE_SUPER_ADMIN)) {
-            if (! $actor->cooperatives()
-                ->whereKey($cooperativeId)
-                ->exists()) {
-                throw new DomainException(
-                    'The super admin is not assigned to this cooperative.',
-                );
-            }
-
-            return;
-        }
-
-        throw new DomainException(
-            'The user is not authorized to create users.',
-        );
-    }
-
-    private function assertCanAssignRole(
-        User $actor,
-        string $roleSlug,
-    ): void {
-        $allowedRoles = match (true) {
-            $actor->hasRole(self::ROLE_SUPER_ADMIN_ROOT) => [
-                self::ROLE_SUPER_ADMIN,
-                self::ROLE_COOPERATIVE_ADMIN,
-                self::ROLE_USER,
-            ],
-            $actor->hasRole(self::ROLE_SUPER_ADMIN) => [
-                self::ROLE_COOPERATIVE_ADMIN,
-                self::ROLE_USER,
-            ],
-            default => [],
-        };
-
-        if (! in_array($roleSlug, $allowedRoles, true)) {
-            throw new DomainException(
-                sprintf(
-                    'The actor is not authorized to assign the "%s" role.',
-                    $roleSlug,
-                ),
             );
         }
     }
@@ -879,14 +1214,64 @@ final class UserManagementService implements SuperAdminCooperativeAssignmentServ
     ): void {
         $this->assertCooperativeIdProvided($cooperativeId);
 
-        $exists = Cooperative::query()
-            ->whereKey($cooperativeId)
-            ->exists();
+        $exists = $this->cooperatives->existsNotDeleted((string) $cooperativeId);
 
         if (! $exists) {
             throw new DomainException(
                 'The cooperative does not exist or is no longer available.',
             );
+        }
+    }
+
+    private function assertTargetIsNotRoot(User $target): void
+    {
+        $assignedRoles = $target->roles()->pluck('roles.slug')->all();
+
+        if (in_array(self::ROLE_SUPER_ADMIN_ROOT, $assignedRoles, true)) {
+            throw new DomainException('The super admin root account status cannot be changed.');
+        }
+
+        $manageableRoles = [
+            'customer',
+            self::ROLE_USER,
+            self::ROLE_COOPERATIVE_ADMIN,
+            self::ROLE_SUPER_ADMIN,
+        ];
+
+        if (
+            count($assignedRoles) !== 1
+            || ! in_array($assignedRoles[0], $manageableRoles, true)
+        ) {
+            throw new DomainException(
+                'The target account must have exactly one supported non-root role.',
+            );
+        }
+    }
+
+    private function assertManagedInternalTarget(
+        User $target,
+        string $rootMessage,
+        string $customerMessage,
+    ): void {
+        $activeRoles = $target->roles()
+            ->where('roles.is_active', true)
+            ->pluck('roles.slug')
+            ->all();
+
+        if (in_array(self::ROLE_SUPER_ADMIN_ROOT, $activeRoles, true)) {
+            throw new DomainException($rootMessage);
+        }
+
+        if (in_array('customer', $activeRoles, true)) {
+            throw new DomainException($customerMessage);
+        }
+
+        if (count($activeRoles) !== 1 || ! in_array($activeRoles[0], [
+            self::ROLE_SUPER_ADMIN,
+            self::ROLE_COOPERATIVE_ADMIN,
+            self::ROLE_USER,
+        ], true)) {
+            throw new DomainException('The target account must have exactly one active internal role.');
         }
     }
 

@@ -327,3 +327,23 @@ Ces standards garantissent une architecture stable, un code homogène et une év
 * Définition des règles de responsabilité des composants.
 * Formalisation des règles de qualité et de revue de code.
 * Publication du standard officiel de développement du framework.
+
+
+# Addendum — standard appliqué au monolithe modulaire réel — 7 décembre 2026
+
+Les tableaux et flux ci-dessus décrivent des responsabilités souhaitées, pas une obligation que chaque cas d'usage traverse systématiquement Request → DTO → Action → Service → Repository. L'audit du code doit respecter les implémentations réellement présentes : certains contrôleurs appellent directement des services, certains services utilisent Eloquent, et toutes les fonctionnalités ne possèdent pas nécessairement un Repository, DTO, Resource ou Action dédié. Ne pas créer une couche artificielle uniquement pour satisfaire un diagramme.
+
+La règle vérifiable et obligatoire est la séparation des responsabilités : validation HTTP dans les Form Requests lorsqu'elles existent ; autorisation dans les Policies/Gates/middleware ; orchestration dans les contrôleurs ou Actions selon le cas ; règles métier dans les services/composants de domaine ; persistance sous le contrôle du domaine propriétaire. Les services ne doivent pas dépendre des objets HTTP `Request`. Les accès inter-domaines doivent privilégier les contrats publics, DTO et événements ; toute relation Eloquent ou dépendance directe inter-domaines doit être justifiée et auditée.
+
+La présence d'une classe Foundation ne rend pas automatiquement son héritage obligatoire. Hériter de `BaseModel`, `BaseService`, `BaseAction`, etc. lorsque le composant correspond à leur responsabilité et que cela apporte un comportement réel. Les classes Laravel spécialisées (notifications, événements, listeners, middleware, jobs, providers, enums, exceptions) conservent leur héritage/framework contract requis.
+
+`declare(strict_types=1);`, typage, PSR-4 et conventions restent des objectifs de qualité à vérifier fichier par fichier. Une règle documentaire ne prouve pas que 100 % des fichiers PHP la respectent ; les exceptions et écarts doivent être mesurés par les contrôles automatisés et les audits du dépôt.
+
+
+## Addendum de concordance du code — 7 décembre 2026
+
+La classe `BaseModel` utilise `HasUlids`, clé string non auto-incrémentée, timestamps et `protected $guarded = []`. Ce socle ne fournit donc aucune allowlist de mass assignment. La validation, l'autorisation et la sélection des champs doivent être faites dans chaque FormRequest/service/contrôleur avant toute écriture Eloquent.
+
+`BaseRequest::authorize()` retourne true et `rules()` retourne un tableau vide par défaut. Les FormRequests concrets doivent redéfinir les règles et l'autorisation ; l'héritage seul n'apporte aucune protection. `BaseService`, `BaseAction`, `BaseDTO`, `BasePolicy` et `BaseValueObject` sont des abstractions vides ou quasi vides : ne pas leur attribuer des mécanismes automatiques qui n'existent pas.
+
+Le code suit PHP 8.3 et Laravel 13 (Composer exige `laravel/framework ^13.8`, `php ^8.3`). `declare(strict_types=1)` est une règle de qualité du dépôt à contrôler, pas une preuve de conformité universelle.

@@ -97,3 +97,8 @@ Browser tracking changes must preserve:
 **ONE USER → MULTIPLE ACTIVE WEB SESSIONS**
 
 unless an explicit architecture decision changes that rule.
+
+
+## Référence d'implémentation — 7 décembre 2026
+
+KnownDevice, DeviceTrustService et les notifications de sécurité sont présents dans le domaine Identity. L'appareil de confiance n'est pas une session active ; révoquer la confiance ne doit pas être confondu avec la déconnexion. Voir docs/domains/identity/IDENTITY_V1_IMPLEMENTATION_AUDIT.md.

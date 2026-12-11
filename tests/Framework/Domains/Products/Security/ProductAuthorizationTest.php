@@ -89,6 +89,19 @@ final class ProductAuthorizationTest extends TestCase
         );
     }
 
+    public function test_user_can_view_product_from_own_cooperative(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $product = Product::factory()->forCooperative($cooperative)->create();
+
+        $user = $this->createUserWithRoleAndPermission(
+            (string) $cooperative->getKey(),
+            'products.view',
+        );
+
+        $this->assertTrue($this->policy->view($user, $product));
+    }
+
     public function test_user_without_view_permission_cannot_view_product(): void
     {
         $cooperative = Cooperative::factory()->create();

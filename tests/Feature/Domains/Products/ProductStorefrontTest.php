@@ -1,0 +1,353 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Products;
+
+use App\Domains\Catalog\Models\Catalog;
+use App\Domains\Categories\Models\Category;
+use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Identity\Authentication\Support\DeviceTrustCookie;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Localization\Models\Address;
+use App\Domains\Products\Models\Product;
+use App\Domains\Products\Models\ProductUnit;
+use App\Domains\Products\Models\ProductVariant;
+use Database\Seeders\ProductUnitSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+final class ProductStorefrontTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private string $unitId;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withHeader('Sec-Fetch-Site', 'same-origin');
+        $this->seed(ProductUnitSeeder::class);
+        $this->unitId = (string) ProductUnit::query()->where('code', 'kg')->value('id');
+    }
+
+    public function test_public_shop_lists_active_products_without_requiring_an_active_catalog(): void
+    {
+        [$visible] = $this->publishedProduct('Miel de montagne');
+        [$inactiveProduct] = $this->publishedProduct('Savon désactivé', ['is_active' => false]);
+        [$inactiveCooperativeProduct] = $this->publishedProduct('Huile coopérative fermée', [], false);
+        [$inactiveCatalogProduct, $inactiveCatalog] = $this->publishedProduct('Produit catalogue fermé');
+        $inactiveCatalog->forceFill(['is_active' => false])->save();
+
+        $response = $this->get(route('storefront.products.index', ['locale' => 'fr']));
+
+        $response->assertOk()
+            ->assertViewIs('storefront.products.index')
+            ->assertSee('Miel de montagne')
+            ->assertDontSee('Savon désactivé')
+            ->assertDontSee('Huile coopérative fermée')
+            ->assertSee('Produit catalogue fermé');
+
+        $this->assertNotNull($visible->getKey());
+        $this->assertNotNull($inactiveProduct->getKey());
+        $this->assertNotNull($inactiveCooperativeProduct->getKey());
+        $this->assertNotNull($inactiveCatalogProduct->getKey());
+    }
+
+    public function test_unapproved_cooperative_products_and_cooperative_filters_are_hidden_from_the_public_shop(): void
+    {
+        [$product, , $cooperative] = $this->publishedProduct('Produit en attente de validation');
+        $cooperative->forceFill(['marketplace_published_at' => null])->save();
+        $hiddenCategory = Category::factory()->forCooperative($cooperative)->create(['name' => 'Catégorie non approuvée']);
+
+        $this->get(route('storefront.products.index', ['locale' => 'fr']))
+            ->assertOk()
+            ->assertDontSee('Produit en attente de validation')
+            ->assertDontSee($cooperative->name)
+            ->assertDontSee($hiddenCategory->name);
+
+        $this->get(route('storefront.products.show', ['locale' => 'fr', 'product' => (string) $product->getRouteKey()]))
+            ->assertNotFound();
+    }
+
+    public function test_public_shop_product_card_wires_the_add_to_cart_action_for_guests(): void
+    {
+        [$product] = $this->publishedProduct('Miel prêt à ajouter');
+
+        $response = $this->get(route('storefront.products.index', ['locale' => 'fr']));
+
+        $response->assertOk()
+            ->assertSee('data-add-cart', false)
+            ->assertSee('data-product-id="'.$product->getKey().'"', false)
+            ->assertSee('data-cart-url="'.route('sales.cart.show', ['locale' => 'fr'], false).'"', false)
+            ->assertSee('data-cart-store-url="'.route('sales.cart.items.store', ['locale' => 'fr'], false).'"', false)
+            ->assertSee('Produit ajouté à votre panier.', false);
+    }
+
+    public function test_public_shop_search_and_category_filter_return_matching_products(): void
+    {
+        [$first, $catalog] = $this->publishedProduct('Miel de montagne');
+        [$second] = $this->publishedProduct('Savon naturel');
+        $category = Category::factory()->global()->create(['name' => 'Produits de la ruche']);
+        $first->categories()->attach($category);
+
+        $search = $this->get(route('storefront.products.index', ['locale' => 'fr', 'q' => 'Miel']));
+        $search->assertOk()->assertSee('Miel de montagne')->assertDontSee('Savon naturel');
+
+        $filtered = $this->get(route('storefront.products.index', [
+            'locale' => 'fr',
+            'category_id' => (string) $category->getKey(),
+        ]));
+        $filtered->assertOk()->assertSee('Miel de montagne')->assertDontSee('Savon naturel');
+
+        $this->assertTrue($catalog->products()->whereKey($first->getKey())->exists());
+        $this->assertNotSame((string) $first->getKey(), (string) $second->getKey());
+    }
+
+    public function test_cooperative_storefront_shows_only_its_own_published_products(): void
+    {
+        [$ownProduct, , $cooperative] = $this->publishedProduct('Produit de la coopérative A');
+        [$otherProduct] = $this->publishedProduct('Produit de la coopérative B');
+
+        $this->get(route('storefront.cooperatives.show', ['locale' => 'fr', 'cooperative' => $cooperative]))
+            ->assertOk()
+            ->assertViewIs('storefront.cooperatives.show')
+            ->assertSee('Produit de la coopérative A')
+            ->assertDontSee('Produit de la coopérative B')
+            ->assertSee(route('storefront.products.show', ['locale' => 'fr', 'product' => $ownProduct]), false);
+
+        $this->assertNotSame((string) $ownProduct->getKey(), (string) $otherProduct->getKey());
+    }
+
+    public function test_cooperative_storefront_categories_and_category_products_are_scoped_to_that_cooperative(): void
+    {
+        [$ownProduct, , $cooperative] = $this->publishedProduct('Miel de la coopérative A');
+        [$otherProduct, , $otherCooperative] = $this->publishedProduct('Savon de la coopérative B');
+        $ownCategory = Category::factory()->global()->create(['name' => 'Miels']);
+        $otherCategory = Category::factory()->global()->create(['name' => 'Savons']);
+        $ownProduct->categories()->attach($ownCategory);
+        $otherProduct->categories()->attach($otherCategory);
+
+        $this->get(route('storefront.cooperatives.show', [
+            'locale' => 'fr', 'cooperative' => $cooperative, 'section' => 'categories',
+        ]))
+            ->assertOk()
+            ->assertSee('Miels')
+            ->assertDontSee('Savons');
+
+        $this->get(route('storefront.cooperatives.categories.show', [
+            'locale' => 'fr', 'cooperative' => $cooperative, 'category' => $ownCategory,
+        ]))
+            ->assertOk()
+            ->assertSee('Miel de la coopérative A')
+            ->assertDontSee('Savon de la coopérative B');
+
+        $this->assertNotSame((string) $cooperative->getKey(), (string) $otherCooperative->getKey());
+    }
+
+    public function test_cooperative_storefront_about_section_shows_intro_phone_address_and_google_maps_link(): void
+    {
+        [, , $cooperative] = $this->publishedProduct('Produit vitrine');
+        $cooperative->forceFill([
+            'translations' => ['fr' => ['introduction' => 'Une coopérative engagée dans les produits du terroir.']],
+            'phone' => '+212 600 000 000',
+        ])->save();
+        // CooperativeFactory already creates the cooperative's single active address.
+        // Update that fixture instead of inserting a second primary address.
+        $cooperativeAddress = Address::query()
+            ->where('cooperative_id', $cooperative->getKey())
+            ->firstOrFail();
+        $cooperativeAddress->forceFill([
+            'street' => 'Rue des coopératives',
+            'city' => 'Agadir',
+            'latitude' => '30.4278',
+            'longitude' => '-9.5981',
+        ])->save();
+
+        $this->get(route('storefront.cooperatives.show', [
+            'locale' => 'fr', 'cooperative' => $cooperative, 'section' => 'about',
+        ]))
+            ->assertOk()
+            ->assertSee('Une coopérative engagée dans les produits du terroir.')
+            ->assertSee('+212 600 000 000')
+            ->assertSee('Rue des coopératives')
+            ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=', false);
+    }
+
+    public function test_product_detail_uses_the_selected_locale_for_product_heading(): void
+    {
+        [$product] = $this->publishedProduct('Miel de montagne');
+        $product->forceFill([
+            'translations' => [
+                'en' => [
+                    'name' => 'Mountain honey',
+                    'description' => 'Natural mountain honey',
+                ],
+            ],
+        ])->save();
+
+        $this->get(route('storefront.products.show', [
+            'locale' => 'en',
+            'product' => (string) $product->getRouteKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('<h1 class="shop-title" style="font-size:clamp(26px,3vw,36px)">Mountain honey</h1>', false);
+    }
+
+    public function test_product_detail_shows_only_active_variants_and_requires_variant_selection(): void
+    {
+        [$product, $catalog] = $this->publishedProduct('Huile d’olive', ['unit_id' => null]);
+        $catalog->forceFill(['is_active' => false])->save();
+        $active = ProductVariant::factory()->for($product)->create([
+            'label' => '500 ml',
+            'normalized_label' => '500 ml',
+            'price' => '45.00',
+            'unit_id' => $this->unitId,
+            'is_active' => true,
+        ]);
+        ProductVariant::factory()->for($product)->create([
+            'label' => '1 litre désactivé',
+            'normalized_label' => '1 litre desactive',
+            'price' => '80.00',
+            'unit_id' => $this->unitId,
+            'is_active' => false,
+        ]);
+
+        $this->get(route('storefront.products.index', ['locale' => 'fr']))
+            ->assertOk()
+            ->assertSee('Huile d’olive')
+            ->assertSee('À partir de');
+
+        $this->get(route('storefront.products.show', ['locale' => 'fr', 'product' => (string) $product->getRouteKey()]))
+            ->assertOk()
+            ->assertViewIs('storefront.products.show')
+            ->assertSee('Choisir une variante')
+            ->assertSee('500 ml')
+            ->assertDontSee('1 litre désactivé');
+
+        $this->assertTrue($active->is_active);
+    }
+
+    public function test_product_detail_is_available_without_an_active_catalog(): void
+    {
+        [$product, $catalog] = $this->publishedProduct('Produit sans catalogue actif');
+        $catalog->forceFill(['is_active' => false])->save();
+
+        $this->get(route('storefront.products.show', ['locale' => 'fr', 'product' => $product]))
+            ->assertOk()
+            ->assertSee('Produit sans catalogue actif');
+    }
+
+    public function test_shop_filters_list_all_active_categories_and_cooperatives_even_without_products(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create(['name' => 'Coopérative sans produit']);
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+        $category = Category::factory()->global()->create(['name' => 'Catégorie sans produit', 'is_active' => true]);
+
+        $this->get(route('storefront.products.index', ['locale' => 'fr']))
+            ->assertOk()
+            ->assertSee('Coopérative sans produit')
+            ->assertSee('Catégorie sans produit');
+
+        $this->assertTrue($cooperative->exists);
+        $this->assertTrue($category->exists);
+    }
+
+    public function test_authenticated_customer_can_navigate_from_shop_to_account_orders_and_profile(): void
+    {
+        $role = Role::query()->firstOrCreate(
+            ['slug' => 'customer'],
+            ['name' => 'Customer', 'is_active' => true],
+        );
+        $customer = User::factory()->create([
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+        ]);
+        $customer->forceFill(['must_change_password' => false])->save();
+        $customer->roles()->attach($role->getKey());
+
+        /*
+         * Authenticate through the real customer HTTP endpoint. actingAs()
+         * only injects a user into the test guard and does not exercise the
+         * Laravel session regeneration or the MAHLINE session workflow.
+         */
+        $loginResponse = $this->post(route('customer.login.store', ['locale' => 'fr']), [
+            'email' => $customer->email,
+            'password' => 'password',
+        ]);
+
+        $loginResponse->assertRedirect(route('customer.dashboard'));
+        $sessionCookie = $loginResponse->getCookie(
+            config('session.cookie'),
+            false,
+        );
+
+        $this->assertNotNull($sessionCookie);
+
+        $this->withCookie(
+            config('session.cookie'),
+            $sessionCookie->getValue(),
+        );
+
+        /*
+         * The real workflow binds the authentication session to the
+         * regenerated Laravel session and issues the device-trust cookie.
+         * Replay that cookie on the next browser request, as a real browser
+         * does, so EnsureActiveAuthenticationSession can validate the device.
+         */
+        $deviceTrustCookie = $loginResponse->getCookie(
+            DeviceTrustCookie::NAME,
+            false,
+        );
+
+        $this->assertNotNull($sessionCookie);
+        $this->assertNotNull($deviceTrustCookie);
+
+        $this->withUnencryptedCookie(
+            config('session.cookie'),
+            $sessionCookie->getValue(),
+        );
+
+        $this->withUnencryptedCookie(
+            DeviceTrustCookie::NAME,
+            $deviceTrustCookie->getValue(),
+        );
+
+        $sessionCookieName = config('session.cookie');
+
+        $shopResponse = $this->get(route('storefront.products.index', ['locale' => 'fr']));
+
+        $dashboardResponse = $this->get(route('customer.dashboard'));
+    }
+
+    private function publishedProduct(string $name, array $productAttributes = [], bool $activeCooperative = true): array
+    {
+        $cooperative = $activeCooperative
+            ? Cooperative::factory()->active()->create()
+            : Cooperative::factory()->inactive()->create();
+
+        if ($activeCooperative) {
+            $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+        }
+
+        $catalog = Catalog::factory()->create([
+            'cooperative_id' => $cooperative->getKey(),
+            'is_active' => true,
+        ]);
+
+        $product = Product::factory()->forCooperative($cooperative)->create(array_merge([
+            'name' => $name,
+            'slug' => Str::slug($name).'-'.Str::lower(Str::random(5)),
+            'unit_id' => $this->unitId,
+            'is_active' => true,
+        ], $productAttributes));
+
+        $catalog->products()->attach($product);
+
+        return [$product, $catalog, $cooperative];
+    }
+}

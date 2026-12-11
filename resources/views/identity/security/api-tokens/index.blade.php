@@ -1,19 +1,19 @@
-@extends(auth()->user()->hasRole('super_admin_root') ? 'layouts.root' : 'layouts.admin')
+@extends(auth()->user()->hasRole('super_admin_root') ? 'layouts.root' : (auth()->user()->hasRole('user') ? 'layouts.user' : 'layouts.admin'))
 
-@section('title', 'Sécurité — clés API')
+@section('title', __('identity.api_tokens_title'))
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1>Mes clés API</h1>
-        <p class="muted">Créez et gérez vos propres clés API. Une clé secrète n’est affichée qu’une seule fois à sa création. La révocation des clés API ne déconnecte pas vos sessions Web.</p>
+        <h1>{{ __('identity.api_tokens_heading') }}</h1>
+        <p class="muted">{{ __('identity.api_tokens_intro') }}</p>
     </div>
 </div>
 
 @if(session('new_api_token'))
     <section class="card" aria-labelledby="new-token-heading">
-        <h2 id="new-token-heading">Nouvelle clé API — à copier maintenant</h2>
-        <p class="muted">Cette valeur ne sera plus affichée après avoir quitté ou actualisé cette page.</p>
+        <h2 id="new-token-heading">{{ __('identity.api_token_new') }}</h2>
+        <p class="muted">{{ __('identity.api_token_once') }}</p>
         <textarea readonly rows="3" class="form-control" onclick="this.select()">{{ session('new_api_token') }}</textarea>
     </section>
 @endif
@@ -31,16 +31,16 @@
 @endif
 
 <section class="card" aria-labelledby="create-token-heading">
-    <h2 id="create-token-heading">Créer une clé API</h2>
+    <h2 id="create-token-heading">{{ __('identity.api_token_create') }}</h2>
     <form method="POST" action="{{ route(auth()->user()->hasRole('super_admin_root') ? 'root.backoffice.security.api-tokens.store' : 'backoffice.security.api-tokens.store') }}">
         @csrf
-        <label for="token-name">Nom de la clé</label>
+        <label for="token-name">{{ __('identity.api_token_name') }}</label>
         <input id="token-name" name="name" type="text" maxlength="255" required value="{{ old('name') }}" autocomplete="off">
-        <p class="muted">Clés API actives : {{ $activeTokenCount }} / {{ $tokenLimit }}. Durée de validité : 90 jours.</p>
+        <p class="muted">{{ __('identity.api_token_active_count') }} : {{ $activeTokenCount }} / {{ $tokenLimit }}. {{ __('identity.api_token_validity') }} : {{ __('identity.api_token_validity_days', ['days' => 90]) }}.</p>
         @if(count($availableAbilities) > 0)
             <fieldset>
-                <legend>Permissions autorisées pour cette clé (facultatif)</legend>
-                <p class="muted">Seules vos permissions MAHLINE actives sont proposées. Aucune permission n’est accordée si vous ne sélectionnez rien.</p>
+                <legend>{{ __('identity.api_token_abilities') }}</legend>
+                <p class="muted">{{ __('identity.api_token_abilities_note') }}</p>
                 @foreach($availableAbilities as $ability)
                     <label class="checkbox-label" for="ability-{{ $loop->index }}">
                         <input id="ability-{{ $loop->index }}" type="checkbox" name="abilities[]" value="{{ $ability }}" @checked(in_array($ability, old('abilities', []), true))>
@@ -49,35 +49,35 @@
                 @endforeach
             </fieldset>
         @else
-            <p class="muted">Aucune permission active n’est attribuée à votre compte. La clé sera créée sans ability.</p>
+            <p class="muted">{{ __('identity.api_token_no_abilities') }}</p>
         @endif
-        <button class="button" type="submit" @disabled($activeTokenCount >= $tokenLimit)>Créer la clé API</button>
+        <button class="button" type="submit" @disabled($activeTokenCount >= $tokenLimit)>{{ __('identity.api_token_create') }}</button>
         @if($activeTokenCount >= $tokenLimit)
-            <p class="muted">Le quota de clés API actives est atteint. Révoquez une clé ou attendez son expiration avant d’en créer une nouvelle.</p>
+            <p class="muted">{{ __('identity.api_token_limit') }}</p>
         @endif
     </form>
 </section>
 
 <section class="card" aria-labelledby="tokens-heading">
     <div class="page-header">
-        <h2 id="tokens-heading">Historique des clés API</h2>
+        <h2 id="tokens-heading">{{ __('identity.api_token_history') }}</h2>
         @if($tokens->contains(fn ($token) => $token->revoked_at === null))
             <form method="POST" action="{{ route(auth()->user()->hasRole('super_admin_root') ? 'root.backoffice.security.api-tokens.destroy-all' : 'backoffice.security.api-tokens.destroy-all') }}"
-                  onsubmit="return confirm('Révoquer toutes vos clés API actives ? Vos sessions Web resteront connectées.');">
+                  onsubmit="return confirm(__('identity.api_token_revoke_all_confirm'));">
                 @csrf
                 @method('DELETE')
-                <button class="button button-danger" type="submit">Révoquer toutes mes clés API</button>
+                <button class="button button-danger" type="submit">{{ __('identity.api_token_revoke_all') }}</button>
             </form>
         @endif
     </div>
 
     @if($tokens->isEmpty())
-        <div class="empty">Aucune clé API créée.</div>
+        <div class="empty">{{ __('identity.api_token_none') }}</div>
     @else
         <div class="table-wrap">
             <table>
                 <thead>
-                    <tr><th>Nom</th><th>Créée le</th><th>Dernière utilisation</th><th>Expiration</th><th>État</th><th>Action</th></tr>
+                    <tr><th>{{ __('identity.api_token_name') }}</th><th>{{ __('identity.created_at') }}</th><th>{{ __('identity.last_used') }}</th><th>{{ __('identity.expires_at') }}</th><th>{{ __('identity.state') }}</th><th>{{ __('identity.action') }}</th></tr>
                 </thead>
                 <tbody>
                     @foreach($tokens as $token)
@@ -88,18 +88,18 @@
                         @endphp
                         <tr>
                             <td>{{ $token->name }}</td>
-                            <td>{{ $token->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                            <td>{{ $token->last_used_at?->format('d/m/Y H:i') ?? 'Jamais' }}</td>
-                            <td>{{ $token->expires_at?->format('d/m/Y H:i') ?? '—' }}</td>
-                            <td>{{ $active ? 'Active' : ($token->revoked_at ? 'Révoquée' : 'Expirée') }}</td>
+                            <td>{{ $token->created_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</td>
+                            <td>{{ $token->last_used_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? __('identity.never') }}</td>
+                            <td>{{ $token->expires_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</td>
+                            <td>{{ $active ? __('identity.statuses.active') : ($token->revoked_at ? __('identity.revoked') : __('identity.expired')) }}</td>
                             <td>
                                 @if($token->revoked_at === null)
                                     <form method="POST"
                                           action="{{ route(auth()->user()->hasRole('super_admin_root') ? 'root.backoffice.security.api-tokens.destroy' : 'backoffice.security.api-tokens.destroy', $token) }}"
-                                          onsubmit="return confirm('Révoquer cette clé API ?');">
+                                          onsubmit="return confirm(__('identity.revoke_one_confirm'));">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="button button-danger button-small" type="submit">Révoquer</button>
+                                        <button class="button button-danger button-small" type="submit">{{ __('identity.revoke') }}</button>
                                     </form>
                                 @else
                                     —

@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Framework\Domains\Identity\Password\Services;
 
+use App\Domains\Audit\Contracts\AuditWriter;
 use App\Domains\Audit\Models\AuditEvent;
-use App\Domains\Audit\Services\AuditService;
 use App\Domains\Identity\Authentication\Models\AuthenticationSession;
 use App\Domains\Identity\Authentication\Services\SessionService;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Password\Exceptions\InvalidPasswordResetTokenException;
 use App\Domains\Identity\Password\Services\PasswordHistoryService;
 use App\Domains\Identity\Password\Services\PasswordResetService;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 final class PasswordResetServiceTest extends TestCase
@@ -25,6 +28,9 @@ final class PasswordResetServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // These service tests verify token/password behavior, not SMTP delivery.
+        Notification::fake();
 
         $this->passwordResetService = app(
             PasswordResetService::class
@@ -46,6 +52,43 @@ final class PasswordResetServiceTest extends TestCase
         $this->assertDatabaseCount(
             'password_reset_tokens',
             1,
+        );
+    }
+
+    public function test_customer_only_reset_flow_rejects_non_customer_accounts_before_issuing_token(): void
+    {
+        $user = User::factory()->create();
+
+        self::assertFalse($this->passwordResetService->canRequestReset($user, true));
+        self::assertTrue($this->passwordResetService->canRequestReset($user, false));
+
+        $this->expectException(InvalidPasswordResetTokenException::class);
+
+        $this->passwordResetService->createToken(
+            user: $user,
+            customerOnly: true,
+        );
+
+        $this->assertDatabaseCount('password_reset_tokens', 0);
+    }
+
+    public function test_general_reset_flow_rejects_customer_accounts_before_issuing_token(): void
+    {
+        $customer = User::factory()->create(['email_verified_at' => null]);
+        $role = Role::query()->firstOrCreate(
+            ['slug' => 'customer'],
+            ['name' => 'customer', 'is_active' => true],
+        );
+        $customer->roles()->attach($role->getKey());
+
+        self::assertTrue($this->passwordResetService->canRequestReset($customer, true));
+        self::assertFalse($this->passwordResetService->canRequestReset($customer, false));
+
+        $this->expectException(InvalidPasswordResetTokenException::class);
+
+        $this->passwordResetService->createToken(
+            user: $customer,
+            customerOnly: false,
         );
     }
 
@@ -146,6 +189,23 @@ final class PasswordResetServiceTest extends TestCase
         $this->passwordResetService->validateToken(
             token: $token,
         );
+    }
+
+    public function test_password_reset_clears_forced_password_change_flag(): void
+    {
+        $user = User::factory()->create([
+            'password' => 'Secure!Current2026',
+            'must_change_password' => true,
+        ]);
+        $token = $this->passwordResetService->createToken($user);
+
+        $this->passwordResetService->resetPassword(
+            token: $token,
+            newPassword: 'Secure!NewPass2026',
+        );
+
+        $this->assertFalse($user->fresh()->must_change_password);
+        $this->assertTrue(Hash::check('Secure!NewPass2026', (string) $user->fresh()->password));
     }
 
     public function test_password_can_be_reset_with_valid_token(): void
@@ -520,7 +580,7 @@ final class PasswordResetServiceTest extends TestCase
 
         $service = new PasswordResetService(
             app(SessionService::class),
-            app(AuditService::class),
+            app(AuditWriter::class),
             app(PasswordHistoryService::class),
         );
 

@@ -324,3 +324,32 @@ Les composants fondamentaux sont développés, documentés et validés.
 L'architecture est cohérente avec les objectifs du projet MAHLINE et constitue une base solide pour le développement des domaines métier.
 
 Le framework est désormais prêt à entrer dans les phases de construction des fonctionnalités métier tout en conservant une architecture propre, modulaire et évolutive.
+
+
+---
+
+# Addendum — portée historique et état du produit au 7 décembre 2026
+
+Ce rapport décrit l'audit de la Foundation V1.0 au moment où les domaines métier étaient encore en phase de construction. Les phrases historiques « tous les principes sont respectés », « aucun risque bloquant » et « architecture validée » ne constituent pas une certification de l'ensemble du produit MAHLINE Marketplace actuel.
+
+Depuis cette photographie, le dépôt contient les domaines métier Identity, Cooperatives, Catalog, Categories, Products, Localization, Audit, Dashboard, Media, Orders, Sales, Inventory, Delivery et Finance. Le domaine Statistics reste au stade documentaire. Les providers métier sont assemblés dans `bootstrap/providers.php`.
+
+Le modèle applicatif réel est celui du monolithe modulaire hybride décrit par ADR-021 : domaines propriétaires de leurs données et règles, contrats publics/DTO et événements pour les intégrations, avec quelques relations Eloquent et contraintes SQL inter-domaines qui doivent être évaluées individuellement. La présence de ces mécanismes ne prouve pas l'absence de tout couplage ou de toute dépendance circulaire.
+
+La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026. Ce résultat ne certifie ni Pint, ni les migrations sur base vierge, ni le rollback, ni les scénarios de production, ni la recette UI multi-rôles. Ces contrôles restent dans le plan de release.
+
+**Statut actuel du présent document :** audit Foundation historique conservé ; ne pas utiliser son statut « VALIDÉ » comme validation globale de l'architecture et des domaines métier.
+
+
+## Rectification de portée — 7 décembre 2026
+
+Le statut « VALIDÉ » ci-dessus se rapporte à la phase Foundation V1.0 historique, pas à une validation actuelle de l'ensemble du dépôt. Le code Foundation contient désormais davantage que les neuf abstractions listées à l'origine : BaseAuthenticatable, BaseController, BaseEnum et ses helpers, ainsi que les composants Requests/Resources. Plusieurs classes de base sont volontairement minces (BaseService, BaseAction, BaseDTO, BasePolicy, BaseValueObject) ; leur présence ne prouve pas une couche métier complète.
+
+BaseModel utilise ULID et `guarded = []` : l'assignation massive n'est donc pas automatiquement restreinte par la classe de base. Chaque contrôleur/service doit valider et filtrer explicitement les données avant `create`, `fill` ou `update`. BaseRequest retourne `authorize() = true` par défaut : chaque FormRequest métier doit définir son autorisation réelle ou déléguer explicitement à une Policy/Gate. Ne pas traiter le défaut de BaseRequest comme une autorisation métier.
+
+Le provider DatabaseMacroServiceProvider enregistre BlueprintMacros, qui appelle les sept familles de macros ; les appels individuels sont commentés mais les macros restent enregistrées via BlueprintMacros. L'audit actuel des domaines est dans `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md`.
+
+
+## Rectification Foundation / Providers — 7 décembre 2026
+
+CoreServiceProvider et DomainServiceProvider n'étaient pas enregistrés ; le premier était vide et le second utilisait une auto-découverte incompatible avec l'arborescence réelle. Ils ont été supprimés. Les providers actifs sont déclarés explicitement dans bootstrap/providers.php. Voir `CORE_SHARED_AND_APPLICATION_AUDIT_2026-12-07.md`.

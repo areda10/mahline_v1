@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domains\Media\Enums;
 
+use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Media\Models\MediaIncident;
+use App\Domains\Products\Models\Product;
+use App\Shared\Contracts\PrivateMediaAttachmentOwner;
+
 enum MediaCategory: string
 {
     case PRODUCT_IMAGE = 'product_image';
@@ -11,19 +17,18 @@ enum MediaCategory: string
     case COOPERATIVE_PHOTO = 'cooperative_photo';
     case PROFILE_IMAGE = 'profile_image';
     case DOCUMENT = 'document';
+    case INCIDENT_ATTACHMENT = 'incident_attachment';
 
     public function maxBytes(): int
     {
-        return match ($this) {
-            self::PRODUCT_IMAGE, self::COOPERATIVE_LOGO, self::COOPERATIVE_PHOTO => 5 * 1024 * 1024,
-            self::PROFILE_IMAGE => 2 * 1024 * 1024,
-            self::DOCUMENT => 15 * 1024 * 1024,
-        };
+        return in_array($this, [self::DOCUMENT, self::INCIDENT_ATTACHMENT], true)
+            ? 10 * 1024 * 1024
+            : 5 * 1024 * 1024;
     }
 
     public function isImage(): bool
     {
-        return $this !== self::DOCUMENT;
+        return ! in_array($this, [self::DOCUMENT, self::INCIDENT_ATTACHMENT], true);
     }
 
     public function isPublic(): bool
@@ -53,20 +58,27 @@ enum MediaCategory: string
                 'png' => 'image/png',
                 'webp' => 'image/webp',
             ]
-            : ['pdf' => 'application/pdf'];
+            : [
+                'pdf' => 'application/pdf',
+                'jpg' => 'image/jpeg',
+                'jpeg' => 'image/jpeg',
+                'png' => 'image/png',
+            ];
     }
 
     public function allowsOwner(string $ownerClass): bool
     {
         return match ($this) {
-            self::PRODUCT_IMAGE => $ownerClass === \App\Domains\Products\Models\Product::class,
-            self::COOPERATIVE_LOGO, self::COOPERATIVE_PHOTO => $ownerClass === \App\Domains\Cooperatives\Models\Cooperative::class,
-            self::PROFILE_IMAGE => $ownerClass === \App\Domains\Identity\Users\Models\User::class,
+            self::PRODUCT_IMAGE => $ownerClass === Product::class,
+            self::COOPERATIVE_LOGO, self::COOPERATIVE_PHOTO => $ownerClass === Cooperative::class,
+            self::PROFILE_IMAGE => $ownerClass === User::class,
             self::DOCUMENT => in_array($ownerClass, [
-                \App\Domains\Products\Models\Product::class,
-                \App\Domains\Cooperatives\Models\Cooperative::class,
-                \App\Domains\Identity\Users\Models\User::class,
+                Product::class,
+                Cooperative::class,
+                User::class,
             ], true),
+            self::INCIDENT_ATTACHMENT => $ownerClass === MediaIncident::class
+                || is_a($ownerClass, PrivateMediaAttachmentOwner::class, true),
         };
     }
 }

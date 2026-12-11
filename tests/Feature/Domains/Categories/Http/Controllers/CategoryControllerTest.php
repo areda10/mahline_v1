@@ -22,6 +22,9 @@ final class CategoryControllerTest extends TestCase
     {
         parent::setUp();
 
+        // Simulate the same-origin Fetch Metadata header sent by browsers.
+        $this->withHeader('Sec-Fetch-Site', 'same-origin');
+
         $this->cooperative = Cooperative::factory()
             ->active()
             ->create();
@@ -41,6 +44,51 @@ final class CategoryControllerTest extends TestCase
 
         $response->assertOk()
             ->assertViewIs('backoffice.categories.index');
+    }
+
+    public function test_category_index_uses_localized_category_and_cooperative_content(): void
+    {
+        $user = auth()->user();
+        $user->forceFill(['locale' => 'en'])->save();
+        $this->cooperative->forceFill([
+            'translations' => ['en' => ['name' => 'Cooperative English']],
+        ])->save();
+
+        Category::factory()->forCooperative($this->cooperative)->create([
+            'name' => 'Fruits secs',
+            'description' => 'Catégorie de fruits secs',
+            'translations' => [
+                'en' => [
+                    'name' => 'Dried fruits',
+                    'description' => 'Dried fruit category',
+                ],
+            ],
+        ]);
+
+        $this->get(route('backoffice.categories.index', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('Cooperative English')
+            ->assertSee('Dried fruits')
+            ->assertSee('Dried fruit category')
+            ->assertDontSee('Fruits secs');
+    }
+
+    public function test_cooperative_category_form_localizes_parent_category_names(): void
+    {
+        $parent = Category::factory()->forCooperative($this->cooperative)->create([
+            'name' => 'Miel locale',
+            'translations' => ['en' => ['name' => 'Local Honey']],
+        ]);
+        auth()->user()->forceFill(['locale' => 'en'])->save();
+
+        $this->get(route('backoffice.categories.create', [
+            'cooperative' => $this->cooperative->getKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('Local Honey')
+            ->assertDontSeeText('Miel locale');
     }
 
     public function test_local_category_can_be_created(): void

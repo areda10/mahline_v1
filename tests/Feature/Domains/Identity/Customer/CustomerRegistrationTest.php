@@ -32,16 +32,79 @@ final class CustomerRegistrationTest extends TestCase
         );
     }
 
+    public function test_customer_authentication_and_recovery_pages_keep_the_selected_locale(): void
+    {
+        $expected = [
+            'fr' => [
+                'login' => 'Connexion client',
+                'register' => 'Créer mon espace client',
+                'verification' => 'Vérifiez votre adresse e-mail',
+                'forgot' => 'Mot de passe oublié',
+                'reset' => 'Réinitialiser le mot de passe',
+            ],
+            'en' => [
+                'login' => 'Customer sign in',
+                'register' => 'Create my customer account',
+                'verification' => 'Verify your email address',
+                'forgot' => 'Forgot password',
+                'reset' => 'Reset your password',
+            ],
+            'ar' => [
+                'login' => 'دخول الزبون',
+                'register' => 'إنشاء حساب الزبون',
+                'verification' => 'تحقق من بريدك الإلكتروني',
+                'forgot' => 'نسيت كلمة المرور',
+                'reset' => 'إعادة تعيين كلمة المرور',
+            ],
+        ];
+
+        foreach ($expected as $locale => $labels) {
+            $this->get(route('customer.login', ['locale' => $locale]))
+                ->assertOk()
+                ->assertSee('<html lang="'.$locale.'"', false)
+                ->assertSee($labels['login'])
+                ->assertSee('customer-auth-language');
+
+            $this->get(route('customer.register', ['locale' => $locale]))
+                ->assertOk()
+                ->assertSee('<html lang="'.$locale.'"', false)
+                ->assertSee($labels['register'])
+                ->assertSee('customer-auth-language');
+
+            $this->get(route('customer.verification.notice', ['locale' => $locale]))
+                ->assertOk()
+                ->assertSee('<html lang="'.$locale.'"', false)
+                ->assertSee($labels['verification'])
+                ->assertSee('customer-auth-language');
+
+            $this->get(route('customer.password.request', ['locale' => $locale]))
+                ->assertOk()
+                ->assertSee('<html lang="'.$locale.'"', false)
+                ->assertSee($labels['forgot'])
+                ->assertSee('password-language');
+
+            $this->get(route('customer.password.reset', [
+                'locale' => $locale,
+                'token' => 'test-reset-token',
+                'email' => 'client@example.com',
+            ]))
+                ->assertOk()
+                ->assertSee('<html lang="'.$locale.'"', false)
+                ->assertSee($labels['reset'])
+                ->assertSee('password-language');
+        }
+    }
+
     public function test_guest_can_register_a_pending_customer_and_verify_email_to_activate_account(): void
     {
         Notification::fake();
 
         $response = $this->post(
-            route('customer.register.store'),
+            route('customer.register.store', ['locale' => 'fr']),
             $this->validRegistration(),
         );
 
-        $response->assertRedirect(route('customer.verification.notice'));
+        $response->assertRedirect(route('customer.verification.notice', ['locale' => 'fr']));
         $this->assertGuest();
 
         $customer = User::query()
@@ -87,8 +150,8 @@ final class CustomerRegistrationTest extends TestCase
 
         // Vérifier l'adresse email.
         $this->get(
-            route('customer.verification.verify', ['token' => $token]),
-        )->assertRedirect(route('customer.login'));
+            route('customer.verification.verify', ['locale' => 'fr', 'token' => $token]),
+        )->assertRedirect(route('customer.login', ['locale' => 'fr']));
 
         $customer->refresh();
 
@@ -102,7 +165,7 @@ final class CustomerRegistrationTest extends TestCase
         );
 
         // Connecter le client.
-        $loginResponse = $this->post(route('customer.login.store'), [
+        $loginResponse = $this->post(route('customer.login.store', ['locale' => 'fr']), [
             'email' => $customer->email,
             'password' => 'MosaicRiver728!',
         ]);
@@ -141,8 +204,8 @@ final class CustomerRegistrationTest extends TestCase
     {
         Notification::fake();
 
-        $this->post(route('customer.register.store'), $this->validRegistration())
-            ->assertRedirect(route('customer.verification.notice'));
+        $this->post(route('customer.register.store', ['locale' => 'fr']), $this->validRegistration())
+            ->assertRedirect(route('customer.verification.notice', ['locale' => 'fr']));
 
         $customer = User::query()
             ->where('email', 'client@example.com')
@@ -154,8 +217,8 @@ final class CustomerRegistrationTest extends TestCase
 
         $token = $this->sentVerificationToken();
 
-        $this->get(route('customer.verification.verify', ['token' => $token]))
-            ->assertRedirect(route('customer.verification.notice'));
+        $this->get(route('customer.verification.verify', ['locale' => 'fr', 'token' => $token]))
+            ->assertRedirect(route('customer.verification.notice', ['locale' => 'fr']));
 
         $this->assertSame(UserStatus::Pending, $customer->fresh()->status);
         $this->assertNull($customer->fresh()->email_verified_at);
@@ -165,11 +228,11 @@ final class CustomerRegistrationTest extends TestCase
     {
         Notification::fake();
 
-        $this->post(route('customer.register.store'), $this->validRegistration())
-            ->assertRedirect(route('customer.verification.notice'));
+        $this->post(route('customer.register.store', ['locale' => 'fr']), $this->validRegistration())
+            ->assertRedirect(route('customer.verification.notice', ['locale' => 'fr']));
 
-        $this->post(route('customer.register.store'), $this->validRegistration())
-            ->assertRedirect(route('customer.verification.notice'));
+        $this->post(route('customer.register.store', ['locale' => 'fr']), $this->validRegistration())
+            ->assertRedirect(route('customer.verification.notice', ['locale' => 'fr']));
 
         $this->assertSame(
             1,
@@ -183,8 +246,8 @@ final class CustomerRegistrationTest extends TestCase
     {
         Notification::fake();
 
-        $this->post(route('customer.register.store'), $this->validRegistration())
-            ->assertRedirect(route('customer.verification.notice'));
+        $this->post(route('customer.register.store', ['locale' => 'fr']), $this->validRegistration())
+            ->assertRedirect(route('customer.verification.notice', ['locale' => 'fr']));
 
         $customer = User::query()
             ->where('email', 'client@example.com')

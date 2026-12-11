@@ -89,11 +89,13 @@ final class ForcedPasswordChangeController
                 // afin d'utiliser les données utilisateur les plus récentes.
                 PasswordPolicy::validate($validated['password'], $lockedUser);
 
-                PasswordPolicy::validateChange(
-                    $forced ? 'MahlineMahline' : (string) $validated['current_password'],
-                    $validated['password'],
-                    $lockedUser,
-                );
+                if (! $forced) {
+                    PasswordPolicy::validateChange(
+                        (string) $validated['current_password'],
+                        $validated['password'],
+                        $lockedUser,
+                    );
+                }
 
                 $passwordHistory->assertNotReused($lockedUser, $validated['password']);
                 $passwordHistory->archiveCurrentPassword($lockedUser);
@@ -158,6 +160,10 @@ final class ForcedPasswordChangeController
 
         if ($user->hasRole('super_admin_root')) {
             return redirect()->route('root.backoffice.dashboard');
+        }
+
+        if ($user->hasRole('delivery_carrier')) {
+            return redirect()->route('delivery.missions.index');
         }
 
         if ($user->hasRole('user')) {

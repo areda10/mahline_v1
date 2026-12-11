@@ -43,7 +43,7 @@ final class CatalogPolicyTest extends TestCase
 
     public function test_create_requires_permission_and_cooperative_access(): void
     {
-        $cooperative = Cooperative::factory()->create();
+        $cooperative = Cooperative::factory()->active()->create();
 
         $user = $this->userWithPermission(
             'catalogs.create',
@@ -61,8 +61,8 @@ final class CatalogPolicyTest extends TestCase
 
     public function test_create_is_denied_for_another_cooperative(): void
     {
-        $owner = Cooperative::factory()->create();
-        $other = Cooperative::factory()->create();
+        $owner = Cooperative::factory()->active()->create();
+        $other = Cooperative::factory()->active()->create();
 
         $user = $this->userWithPermission(
             'catalogs.create',
@@ -80,8 +80,8 @@ final class CatalogPolicyTest extends TestCase
 
     public function test_update_is_denied_for_another_cooperative(): void
     {
-        $owner = Cooperative::factory()->create();
-        $other = Cooperative::factory()->create();
+        $owner = Cooperative::factory()->active()->create();
+        $other = Cooperative::factory()->active()->create();
 
         $catalog = Catalog::factory()->create([
             'cooperative_id' => $owner->getKey(),
@@ -126,7 +126,7 @@ final class CatalogPolicyTest extends TestCase
 
     public function test_cooperative_admin_can_update_catalog_of_own_cooperative(): void
     {
-        $cooperative = Cooperative::factory()->create();
+        $cooperative = Cooperative::factory()->active()->create();
         $catalog = Catalog::factory()->create(['cooperative_id' => $cooperative->getKey()]);
         $admin = $this->userWithPermission(
             'catalogs.update',
@@ -135,6 +135,22 @@ final class CatalogPolicyTest extends TestCase
         );
 
         $this->assertTrue($this->policy->update($admin, $catalog));
+    }
+
+    public function test_only_root_and_assigned_super_admin_can_download_a_catalog_pdf(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $catalog = Catalog::factory()->create(['cooperative_id' => $cooperative->getKey()]);
+        $root = $this->userWithPermission('catalogs.view', 'super_admin_root');
+        $assigned = $this->userWithPermission('catalogs.view', 'super_admin');
+        $assigned->cooperatives()->attach($cooperative->getKey());
+        $unassigned = $this->userWithPermission('catalogs.view', 'super_admin');
+        $cooperativeAdmin = $this->userWithPermission('catalogs.view', 'cooperative_admin', (string) $cooperative->getKey());
+
+        self::assertTrue($this->policy->downloadPdf($root, $catalog));
+        self::assertTrue($this->policy->downloadPdf($assigned, $catalog));
+        self::assertFalse($this->policy->downloadPdf($unassigned, $catalog));
+        self::assertFalse($this->policy->downloadPdf($cooperativeAdmin, $catalog));
     }
 
     private function userWithPermission(
@@ -149,11 +165,13 @@ final class CatalogPolicyTest extends TestCase
 
         $roleSlug = $roleName;
 
-        $role = Role::query()->create([
-            'name' => $roleName,
-            'slug' => $roleSlug,
-            'is_active' => true,
-        ]);
+        $role = Role::query()->firstOrCreate(
+            ['slug' => $roleSlug],
+            [
+                'name' => $roleName,
+                'is_active' => true,
+            ],
+        );
 
         $permission = Permission::query()->firstOrCreate(
             ['slug' => $permissionSlug],
@@ -163,8 +181,8 @@ final class CatalogPolicyTest extends TestCase
             ],
         );
 
-        $role->permissions()->attach($permission->getKey());
-        $user->roles()->attach($role->getKey());
+        $role->permissions()->syncWithoutDetaching([$permission->getKey()]);
+        $user->roles()->syncWithoutDetaching([$role->getKey()]);
 
         return $user;
     }

@@ -15,19 +15,7 @@ final class AuditEventController
     {
         $this->authorizeViewAny();
 
-        $user = $request->user();
         $query = AuditEvent::query()->orderByDesc('occurred_at');
-
-        if (! $user->hasRole('super_admin_root')) {
-            if ($user->hasRole('super_admin')) {
-                $cooperativeIds = $user->cooperatives()->pluck('cooperatives.id');
-                $query->whereIn('cooperative_id', $cooperativeIds);
-            } elseif ($user->cooperative_id !== null) {
-                $query->where('cooperative_id', $user->cooperative_id);
-            } else {
-                $query->whereRaw('1 = 0');
-            }
-        }
 
         $filters = $request->validated();
 

@@ -10,6 +10,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Lang;
 
 final class DeviceTrustRevokedNotification extends Notification
 {
@@ -88,7 +89,10 @@ final class DeviceTrustRevokedNotification extends Notification
     public function toDatabase(object $notifiable): array
     {
         return [
+            'domain' => 'identity',
             'event' => 'device_trust_revoked',
+            'title' => Lang::get('notifications.device_revoked_title', [], $this->notificationLocale($notifiable->locale ?? null)),
+            'message' => Lang::get('notifications.device_revoked_message', [], $this->notificationLocale($notifiable->locale ?? null)),
             'device' => $this->device,
             'browser' => $this->browser,
             'ip_address' => $this->ipAddress,

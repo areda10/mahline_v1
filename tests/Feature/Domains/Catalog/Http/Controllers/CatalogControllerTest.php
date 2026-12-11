@@ -7,6 +7,7 @@ namespace Tests\Feature\Domains\Catalog\Http\Controllers;
 use App\Domains\Catalog\Models\Catalog;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
+use App\Domains\Products\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\Concerns\CreatesAuthorizedCooperativeAdmin;
 use Tests\TestCase;
@@ -21,6 +22,9 @@ final class CatalogControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Simulate the same-origin Fetch Metadata header sent by browsers.
+        $this->withHeader('Sec-Fetch-Site', 'same-origin');
 
         $this->cooperative = Cooperative::factory()
             ->active()
@@ -46,6 +50,33 @@ final class CatalogControllerTest extends TestCase
 
         $response->assertOk()
             ->assertViewIs('backoffice.catalogs.index');
+    }
+
+    public function test_catalog_detail_uses_localized_product_names_and_actions(): void
+    {
+        $user = auth()->user();
+        $user->forceFill(['locale' => 'en'])->save();
+
+        $catalog = Catalog::factory()->create([
+            'cooperative_id' => $this->cooperative->getKey(),
+        ]);
+        $product = Product::factory()->forCooperative($this->cooperative)->create([
+            'translations' => [
+                'en' => ['name' => 'Mountain honey', 'description' => 'Natural honey'],
+            ],
+        ]);
+        $catalog->products()->attach($product->getKey());
+
+        $this->get(route('backoffice.catalogs.show', [
+            'cooperative' => $this->cooperative->getKey(),
+            'catalog' => $catalog->getKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('Mountain honey')
+            ->assertSee('Back')
+            ->assertSee('Edit')
+            ->assertDontSee('Retour')
+            ->assertDontSee('Modifier');
     }
 
     public function test_catalog_can_be_created(): void

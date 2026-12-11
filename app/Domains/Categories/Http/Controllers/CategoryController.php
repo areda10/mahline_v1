@@ -68,6 +68,13 @@ final class CategoryController
             'name' => ['required', 'string', 'max:150'],
             'slug' => ['nullable', 'string', 'max:180'],
             'description' => ['nullable', 'string'],
+            'translations' => ['sometimes', 'array'],
+            'translations.ar' => ['sometimes', 'array'],
+            'translations.ar.name' => ['nullable', 'string', 'max:150'],
+            'translations.ar.description' => ['nullable', 'string'],
+            'translations.en' => ['sometimes', 'array'],
+            'translations.en.name' => ['nullable', 'string', 'max:150'],
+            'translations.en.description' => ['nullable', 'string'],
             'parent_id' => ['nullable', 'string', 'max:26'],
             'is_active' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
@@ -77,13 +84,14 @@ final class CategoryController
         $this->categoryService->createForCooperative(
             (string) $cooperativeModel->getKey(),
             $data,
+            $request->user(),
         );
 
         return redirect()
             ->route('backoffice.categories.index', [
                 'cooperative' => $cooperativeModel->getKey(),
             ])
-            ->with('success', 'La catégorie a été créée.');
+            ->with('success', __('catalogue.category_created'));
     }
 
     public function edit(
@@ -134,21 +142,29 @@ final class CategoryController
             'name' => ['sometimes', 'required', 'string', 'max:150'],
             'slug' => ['sometimes', 'nullable', 'string', 'max:180'],
             'description' => ['sometimes', 'nullable', 'string'],
+            'translations' => ['sometimes', 'array'],
+            'translations.ar' => ['sometimes', 'array'],
+            'translations.ar.name' => ['nullable', 'string', 'max:150'],
+            'translations.ar.description' => ['nullable', 'string'],
+            'translations.en' => ['sometimes', 'array'],
+            'translations.en.name' => ['nullable', 'string', 'max:150'],
+            'translations.en.description' => ['nullable', 'string'],
             'parent_id' => ['sometimes', 'nullable', 'string', 'max:26'],
             'is_active' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
         ]);
 
-        $this->categoryService->update($categoryModel, $data);
+        $this->categoryService->update($categoryModel, $data, $request->user());
 
         return redirect()
             ->route('backoffice.categories.index', [
                 'cooperative' => $cooperativeModel->getKey(),
             ])
-            ->with('success', 'La catégorie a été mise à jour.');
+            ->with('success', __('catalogue.category_updated'));
     }
 
     public function destroy(
+        Request $request,
         string $cooperative,
         string $category,
     ): RedirectResponse {
@@ -162,13 +178,13 @@ final class CategoryController
 
         Gate::authorize('delete', $categoryModel);
 
-        $this->categoryService->delete($categoryModel);
+        $this->categoryService->delete($categoryModel, $request->user());
 
         return redirect()
             ->route('backoffice.categories.index', [
                 'cooperative' => $cooperativeModel->getKey(),
             ])
-            ->with('success', 'La catégorie a été supprimée.');
+            ->with('success', __('catalogue.category_deleted'));
     }
 
     private function resolveCooperative(string $id): Cooperative

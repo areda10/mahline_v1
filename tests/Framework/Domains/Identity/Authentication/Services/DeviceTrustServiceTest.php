@@ -76,10 +76,33 @@ final class DeviceTrustServiceTest extends TestCase
         $resolution = $service->resolveForAuthentication($user, null, 'windows', 'chrome');
 
         $this->assertTrue($service->revoke($user, $resolution->device));
-        Notification::assertSentTo($user, DeviceTrustRevokedNotification::class);
+        Notification::assertSentToTimes($user, DeviceTrustRevokedNotification::class, 2);
+        Notification::assertSentTo(
+            $user,
+            DeviceTrustRevokedNotification::class,
+            static fn (DeviceTrustRevokedNotification $notification, array $channels): bool => $channels === ['database']
+                && $notification->toDatabase($user)['title'] === 'Appareil de confiance révoqué'
+                && $notification->toDatabase($user)['message'] !== '',
+        );
+        Notification::assertSentTo(
+            $user,
+            DeviceTrustRevokedNotification::class,
+            static fn (DeviceTrustRevokedNotification $notification, array $channels): bool => $channels === ['mail'],
+        );
 
         $this->expectException(DeviceTrustException::class);
         $service->resolveForAuthentication($user, $resolution->cookieToken, 'windows', 'chrome');
+    }
+
+    public function test_device_revocation_database_notification_uses_recipient_locale(): void
+    {
+        $user = User::factory()->create(['locale' => 'en']);
+        $notification = new DeviceTrustRevokedNotification('windows', 'chrome', null, now());
+
+        $payload = $notification->toDatabase($user);
+
+        self::assertSame('Trusted device revoked', $payload['title']);
+        self::assertSame('This device’s web sessions were revoked. Your other devices and API tokens were not changed.', $payload['message']);
     }
 
     public function test_active_web_session_requires_its_device_proof_cookie(): void

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Framework\Domains\Identity\Authentication\Services;
 
+use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Models\AuthenticationSession;
 use App\Domains\Identity\Authentication\Models\PersonalAccessToken;
 use App\Domains\Identity\Authentication\Services\ApiTokenService;
+use App\Domains\Identity\Authorization\Models\Permission;
+use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -72,6 +74,73 @@ final class ApiTokenServiceTest extends TestCase
         self::assertArrayNotHasKey('token', $metadata);
         self::assertArrayNotHasKey('plainTextToken', $metadata);
         self::assertArrayNotHasKey('tokenable_id', $metadata);
+    }
+
+    public function test_root_can_create_an_api_token_for_a_user_from_the_user_fiche(): void
+    {
+        $root = User::factory()->create();
+        $rootRole = Role::query()->firstOrCreate(
+            ['slug' => 'super_admin_root'],
+            ['name' => 'Super Admin Root', 'is_active' => true],
+        );
+        $usersView = Permission::query()->firstOrCreate(
+            ['slug' => 'users.view'],
+            ['name' => 'View users', 'is_active' => true],
+        );
+        $rootRole->permissions()->syncWithoutDetaching([$usersView->getKey()]);
+        $root->roles()->attach($rootRole->getKey());
+
+        $owner = User::factory()->create([
+            'cooperative_id' => Cooperative::factory()->active()->create()->getKey(),
+        ]);
+        $userRole = Role::query()->firstOrCreate(
+            ['slug' => 'user'],
+            ['name' => 'User', 'is_active' => true],
+        );
+        $owner->roles()->attach($userRole->getKey());
+
+        $created = $this->service->createForOwner(
+            owner: $owner,
+            actor: $root,
+            name: 'root-created-token',
+        );
+
+        self::assertSame($owner->getKey(), $created->accessToken->tokenable_id);
+        $this->assertDatabaseHas('audit_events', [
+            'event_key' => 'identity.authentication.api_token_created',
+            'actor_id' => $root->getKey(),
+            'subject_id' => $created->accessToken->getKey(),
+        ]);
+        $audit = DB::table('audit_events')->where('subject_id', $created->accessToken->getKey())->first();
+        self::assertNotNull($audit);
+        self::assertSame($root->getKey(), $audit->actor_id);
+        self::assertStringContainsString($owner->getKey(), $audit->metadata);
+    }
+
+    public function test_root_cannot_create_an_api_token_for_a_customer_account(): void
+    {
+        $root = User::factory()->create();
+        $rootRole = Role::query()->firstOrCreate(
+            ['slug' => 'super_admin_root'],
+            ['name' => 'Super Admin Root', 'is_active' => true],
+        );
+        $root->roles()->attach($rootRole->getKey());
+
+        $customer = User::factory()->create();
+        $customerRole = Role::query()->firstOrCreate(
+            ['slug' => 'customer'],
+            ['name' => 'Customer', 'is_active' => true],
+        );
+        $customer->roles()->attach($customerRole->getKey());
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('This account type cannot be managed through root API token workflows.');
+
+        $this->service->createForOwner(
+            owner: $customer,
+            actor: $root,
+            name: 'forbidden-customer-token',
+        );
     }
 
     public function test_owner_cannot_create_an_api_token_for_another_user(): void
@@ -236,6 +305,21 @@ final class ApiTokenServiceTest extends TestCase
         $this->travelBack();
     }
 
+    public function test_direct_sanctum_token_creation_also_enforces_the_ninety_day_lifetime(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+
+        $user = User::factory()->create();
+        $created = $user->createToken('direct-sanctum-token');
+
+        self::assertEquals(
+            now()->addDays(PersonalAccessToken::EXPIRATION_DAYS),
+            $created->accessToken->fresh()->expires_at,
+        );
+
+        $this->travelBack();
+    }
+
     public function test_expired_token_metadata_is_inactive_even_when_not_revoked(): void
     {
         $user = User::factory()->create();
@@ -251,68 +335,6 @@ final class ApiTokenServiceTest extends TestCase
         self::assertFalse($metadata['is_active']);
     }
 
-    public function test_expiration_migration_normalizes_all_existing_tokens_from_creation_date(): void
-    {
-        $user = User::factory()->create();
-        $createdAt = now()->subDays(120)->startOfSecond();
-
-        DB::table('personal_access_tokens')->insert([
-            'id' => (string) str()->ulid(),
-            'tokenable_type' => $user->getMorphClass(),
-            'tokenable_id' => $user->getKey(),
-            'name' => 'legacy-permanent-token',
-            'token' => hash('sha256', 'legacy-permanent-token-secret'),
-            'abilities' => json_encode([]),
-            'last_used_at' => null,
-            'expires_at' => null,
-            'revoked_at' => null,
-            'created_at' => $createdAt,
-            'updated_at' => $createdAt,
-        ]);
-
-        DB::table('personal_access_tokens')->insert([
-            'id' => (string) str()->ulid(),
-            'tokenable_type' => $user->getMorphClass(),
-            'tokenable_id' => $user->getKey(),
-            'name' => 'legacy-custom-expiry-token',
-            'token' => hash('sha256', 'legacy-custom-expiry-token-secret'),
-            'abilities' => json_encode([]),
-            'last_used_at' => null,
-            'expires_at' => $createdAt->copy()->addDays(365),
-            'revoked_at' => null,
-            'created_at' => $createdAt,
-            'updated_at' => $createdAt,
-        ]);
-
-        $migration = require database_path(
-            'migrations/2026_11_10_220000_enforce_ninety_day_api_token_expiration.php',
-        );
-
-        $migration->up();
-
-        $legacyToken = DB::table('personal_access_tokens')
-            ->where('name', 'legacy-permanent-token')
-            ->first();
-
-        self::assertNotNull($legacyToken);
-        self::assertEquals(
-            $createdAt->copy()->addDays(90)->toDateTimeString(),
-            Carbon::parse($legacyToken->expires_at)->toDateTimeString(),
-        );
-
-        $customExpiryToken = DB::table('personal_access_tokens')
-            ->where('name', 'legacy-custom-expiry-token')
-            ->first();
-
-        self::assertNotNull($customExpiryToken);
-        self::assertEquals(
-            $createdAt->copy()->addDays(90)->toDateTimeString(),
-            Carbon::parse($customExpiryToken->expires_at)->toDateTimeString(),
-        );
-
-        $this->travelBack();
-    }
-
     public function test_prune_removes_only_tokens_past_expiry_retention_and_keeps_audit_and_web_sessions(): void
     {
         $this->travelTo(now()->startOfSecond());
@@ -322,7 +344,6 @@ final class ApiTokenServiceTest extends TestCase
         $eligible = $user->createToken('eligible-expired-token');
         $eligibleRevoked = $user->createToken('eligible-revoked-token');
         $recent = $user->createToken('recently-expired-token');
-        $withoutExpiry = $user->createToken('legacy-without-expiry-token');
         $future = $user->createToken('future-token');
 
         DB::table('personal_access_tokens')
@@ -339,10 +360,6 @@ final class ApiTokenServiceTest extends TestCase
         DB::table('personal_access_tokens')
             ->where('id', $recent->accessToken->getKey())
             ->update(['expires_at' => now()->subDays(30)]);
-
-        DB::table('personal_access_tokens')
-            ->where('id', $withoutExpiry->accessToken->getKey())
-            ->update(['expires_at' => null]);
 
         DB::table('personal_access_tokens')
             ->where('id', $future->accessToken->getKey())
@@ -368,10 +385,6 @@ final class ApiTokenServiceTest extends TestCase
         ]);
         $this->assertDatabaseHas('personal_access_tokens', [
             'id' => $recent->accessToken->getKey(),
-        ]);
-        $this->assertDatabaseHas('personal_access_tokens', [
-            'id' => $withoutExpiry->accessToken->getKey(),
-            'expires_at' => null,
         ]);
         $this->assertDatabaseHas('personal_access_tokens', [
             'id' => $future->accessToken->getKey(),

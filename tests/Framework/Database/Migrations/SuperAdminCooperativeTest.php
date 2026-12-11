@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Tests\Framework\Database\Migrations;
 
 use App\Domains\Cooperatives\Models\Cooperative;
-use App\Domains\Countries\Models\Country;
 use App\Domains\Identity\Users\Models\User;
-use App\Domains\Localization\Models\Address;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
@@ -138,6 +136,18 @@ final class SuperAdminCooperativeTest extends TestCase
         self::assertNotNull($uniqueIndex);
     }
 
+    public function test_cooperative_id_is_unique_to_one_super_admin(): void
+    {
+        $indexes = Schema::getIndexes('super_admin_cooperative');
+
+        $uniqueIndex = collect($indexes)->first(
+            fn (array $index): bool => $index['unique'] === true
+                && $index['columns'] === ['cooperative_id'],
+        );
+
+        self::assertNotNull($uniqueIndex);
+    }
+
     public function test_super_admin_cooperative_pair_can_be_created(): void
     {
         $user = User::factory()->create();
@@ -193,24 +203,8 @@ final class SuperAdminCooperativeTest extends TestCase
     public function test_super_admin_can_be_assigned_to_multiple_cooperatives(): void
     {
         $user = User::factory()->create();
-
-        $country = Country::factory()->create();
-
-        $addressA = Address::factory()->create([
-            'country_id' => $country->id,
-        ]);
-
-        $addressB = Address::factory()->create([
-            'country_id' => $country->id,
-        ]);
-
-        $cooperativeA = Cooperative::factory()->create([
-            'address_id' => $addressA->id,
-        ]);
-
-        $cooperativeB = Cooperative::factory()->create([
-            'address_id' => $addressB->id,
-        ]);
+        $cooperativeA = Cooperative::factory()->create();
+        $cooperativeB = Cooperative::factory()->create();
 
         \DB::table('super_admin_cooperative')->insert([
             'id' => (string) str()->ulid(),

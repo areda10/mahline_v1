@@ -22,6 +22,9 @@ final class ProductVariant extends BaseModel
         'label',
         'normalized_label',
         'sku',
+        'price',
+        'unit_id',
+        'reference_value',
         'attributes',
         'is_active',
     ];
@@ -30,6 +33,8 @@ final class ProductVariant extends BaseModel
     {
         return [
             'attributes' => 'array',
+            'price' => 'decimal:2',
+            'reference_value' => 'decimal:3',
             'is_active' => 'boolean',
             'deleted_at' => 'datetime',
         ];
@@ -38,6 +43,17 @@ final class ProductVariant extends BaseModel
     protected static function newFactory(): ProductVariantFactory
     {
         return ProductVariantFactory::new();
+    }
+
+    /** Le prix d'une variante est toujours porté par elle-même. */
+    public function effectivePrice(): ?string
+    {
+        return $this->price;
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(ProductUnit::class, 'unit_id');
     }
 
     public function product(): BelongsTo

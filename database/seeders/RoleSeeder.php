@@ -20,6 +20,7 @@ final class RoleSeeder extends Seeder
             'cooperative_admin' => 'Cooperative Admin',
             'user' => 'User',
             'customer' => 'Customer',
+            'delivery_carrier' => 'Delivery Carrier',
         ];
 
         foreach ($roles as $slug => $name) {

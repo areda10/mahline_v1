@@ -7,7 +7,9 @@ namespace App\Domains\Media\Http\Controllers;
 use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Media\Enums\MediaCategory;
 use App\Domains\Media\Models\Media;
+use App\Domains\Media\Models\MediaIncident;
 use App\Domains\Media\Services\MediaService;
 use App\Domains\Products\Models\Product;
 use Illuminate\Database\Eloquent\Model;
@@ -27,7 +29,7 @@ final class MediaController
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'owner_type' => ['required', 'string', Rule::in(['product', 'cooperative', 'user'])],
+            'owner_type' => ['required', 'string', Rule::in(['product', 'cooperative', 'user', 'incident'])],
             'owner_id' => ['required', 'string', 'size:26'],
             'category' => ['required', 'string', Rule::in([
                 'product_image',
@@ -35,8 +37,9 @@ final class MediaController
                 'cooperative_photo',
                 'profile_image',
                 'document',
+                'incident_attachment',
             ])],
-            'document_category' => ['nullable', 'string', 'max:80'],
+            'document_category' => ['nullable', 'string', Rule::in(['identity', 'legal', 'administrative', 'certification', 'other'])],
             'file' => ['required', 'file'],
         ]);
 
@@ -66,7 +69,7 @@ final class MediaController
         ], 201);
     }
 
-    public function show(Request $request, Media $media): StreamedResponse
+    public function show(Request $request, Media $media, ?string $variant = null): StreamedResponse
     {
         abort_unless(
             $media->visibility === 'public'
@@ -75,41 +78,74 @@ final class MediaController
         );
 
         $owner = $media->mediable;
+        $mediaCategory = MediaCategory::tryFrom($media->category);
+
+        abort_unless(
+            $owner instanceof Model
+            && ! (method_exists($owner, 'trashed') && $owner->trashed())
+            && $mediaCategory?->isPublic()
+            && $mediaCategory->allowsOwner($owner::class),
+            404,
+        );
+
         $isPublished = match (true) {
             $owner instanceof Product => $owner->is_active
-                && $owner->cooperative?->status === CooperativeStatus::ACTIVE,
-            $owner instanceof Cooperative => $owner->status === CooperativeStatus::ACTIVE,
+                && $owner->cooperative?->status === CooperativeStatus::ACTIVE
+                && $owner->cooperative?->marketplace_published_at !== null,
+            $owner instanceof Cooperative => $owner->status === CooperativeStatus::ACTIVE
+                && $owner->marketplace_published_at !== null,
             default => false,
         };
 
-        abort_unless($isPublished, 404);
+        if (! $isPublished) {
+            // Draft product images remain available to authorized cooperative
+            // managers, but are never exposed to anonymous storefront visitors.
+            $actor = $request->user();
+            abort_unless($actor !== null && Gate::forUser($actor)->allows('view', $media), 404);
 
-        return $this->stream($request, $media);
+            return $this->stream($request, $media, $variant, true);
+        }
+
+        return $this->stream($request, $media, $variant);
     }
 
     public function showPrivate(Request $request, Media $media): StreamedResponse
     {
         abort_unless($media->visibility === 'private', 404);
-        Gate::authorize('view', $media);
+        $actor = $request->user();
+
+        if (! Gate::forUser($actor)->allows('view', $media)) {
+            $this->media->recordDeniedAccess($actor, $media);
+            abort(403);
+        }
+
+        $this->media->recordPrivateAccess($actor, $media);
 
         return $this->stream($request, $media);
     }
 
-    private function stream(Request $request, Media $media): StreamedResponse
+    private function stream(Request $request, Media $media, ?string $routeVariant = null, bool $privateCache = false): StreamedResponse
     {
-        $variant = $request->query('variant', 'original');
-        abort_unless(in_array($variant, ['original', 'medium', 'thumbnail'], true), 404);
+        $variant = $routeVariant ?? $request->query('variant', 'original');
+        abort_unless(in_array($variant, ['original', 'thumbnail', 'small', 'medium', 'large'], true), 404);
 
         $path = $variant === 'original'
             ? $media->path
-            : dirname($media->path).'/'.$variant.'.'.$media->extension;
+            : ($media->metadata['derivatives'][$variant] ?? null);
 
-        abort_unless(Storage::disk($media->disk)->exists($path), 404);
+        abort_unless(is_string($path) && $this->isManagedPath($path) && Storage::disk($media->disk)->exists($path), 404);
+
+        $mimeType = $variant === 'original'
+            ? $media->mime_type
+            : ($media->metadata['derivative_mime_types'][$variant] ?? null);
+
+        abort_unless(is_string($mimeType), 404);
 
         $stream = Storage::disk($media->disk)->readStream($path);
         abort_unless(is_resource($stream), 404);
 
-        $isDocument = $media->mime_type === 'application/pdf';
+        $isDocument = in_array($media->category, ['document', 'incident_attachment'], true);
+        $download = $isDocument && $request->boolean('download');
         $filename = preg_replace('/[^A-Za-z0-9._-]/', '_', $media->original_name) ?: 'media';
 
         return response()->stream(function () use ($stream): void {
@@ -121,11 +157,11 @@ final class MediaController
                 }
             }
         }, 200, [
-            'Content-Type' => $media->mime_type,
-            'Content-Disposition' => ($isDocument ? 'attachment' : 'inline').'; filename="'.$filename.'"',
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => ($download ? 'attachment' : 'inline').'; filename="'.$filename.'"',
             'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => $media->visibility === 'public'
-                ? 'public, max-age=3600'
+            'Cache-Control' => $media->visibility === 'public' && ! $privateCache
+                ? 'public, no-cache, must-revalidate'
                 : 'private, no-store',
         ]);
     }
@@ -155,12 +191,95 @@ final class MediaController
         return response()->json(['message' => 'Le média a été supprimé.']);
     }
 
+    public function restore(Request $request, string $media): JsonResponse
+    {
+        $record = Media::withTrashed()->findOrFail($media);
+        $request->validate([
+            'make_primary' => ['prohibited'],
+        ]);
+
+        $restored = $this->media->restore($request->user(), $record);
+
+        return response()->json([
+            'data' => [
+                'id' => $restored->getKey(),
+                'restored' => true,
+                'is_primary' => $restored->is_primary,
+            ],
+        ]);
+    }
+
+    public function ownerHistory(Request $request, string $ownerType, string $ownerId): JsonResponse
+    {
+        $owner = match ($ownerType) {
+            'product' => Product::withTrashed()->findOrFail($ownerId),
+            'cooperative' => Cooperative::withTrashed()->findOrFail($ownerId),
+            'user' => User::withTrashed()->findOrFail($ownerId),
+            'incident' => MediaIncident::query()->findOrFail($ownerId),
+            default => abort(404),
+        };
+
+        $history = $this->media->ownerHistory($request->user(), $owner);
+
+        return response()->json([
+            'data' => $history->map(fn (Media $item): array => [
+                'id' => $item->getKey(),
+                'category' => $item->category,
+                'original_name' => $item->original_name,
+                'mime_type' => $item->mime_type,
+                'size' => $item->size,
+                'deleted_at' => $item->deleted_at?->toIso8601String(),
+                'restorable' => $item->trashed()
+                    && ! (method_exists($owner, 'trashed') && $owner->trashed())
+                    && $this->media->isMediaIntegrityValid($item),
+            ])->values(),
+        ]);
+    }
+
+    public function replacementHistory(Request $request, Media $media): JsonResponse
+    {
+        $history = $this->media->replacementHistory($request->user(), $media);
+
+        return response()->json([
+            'data' => $history->map(function (Media $item): array {
+                $owner = $item->mediable;
+
+                return [
+                    'id' => $item->getKey(),
+                    'original_name' => $item->original_name,
+                    'mime_type' => $item->mime_type,
+                    'size' => $item->size,
+                    'deleted_at' => $item->deleted_at?->toIso8601String(),
+                    'restorable' => $owner instanceof Model
+                        && (! method_exists($owner, 'trashed') || ! $owner->trashed())
+                        && $this->media->isMediaIntegrityValid($item),
+                ];
+            })->values(),
+        ]);
+    }
+
+    private function isManagedPath(string $path): bool
+    {
+        if (! str_starts_with($path, 'media/')) {
+            return false;
+        }
+
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '' || $segment === '.' || $segment === '..') {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private function resolveOwner(string $type, string $id): Model
     {
         return match ($type) {
             'product' => Product::query()->findOrFail($id),
             'cooperative' => Cooperative::query()->findOrFail($id),
             'user' => User::query()->findOrFail($id),
+            'incident' => MediaIncident::query()->findOrFail($id),
         };
     }
 }

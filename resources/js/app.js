@@ -35,7 +35,9 @@ document.addEventListener("DOMContentLoaded", () => {
             footerText: "Une plateforme dédiée aux coopératives.",
             toggleShow: "Afficher le mot de passe",
             toggleHide: "Masquer le mot de passe",
-            documentTitle: "Connexion — MAHLINE"
+            documentTitle: "Connexion — MAHLINE",
+            customerPrompt: "Vous êtes client ?",
+            customerRegister: "Créer un compte client"
         },
 
         en: {
@@ -59,7 +61,9 @@ document.addEventListener("DOMContentLoaded", () => {
             footerText: "A platform dedicated to cooperatives.",
             toggleShow: "Show password",
             toggleHide: "Hide password",
-            documentTitle: "Sign in — MAHLINE"
+            documentTitle: "Sign in — MAHLINE",
+            customerPrompt: "Are you a customer?",
+            customerRegister: "Create a customer account"
         },
 
         ar: {
@@ -82,7 +86,9 @@ document.addEventListener("DOMContentLoaded", () => {
             footerText: "منصة مخصصة للتعاونيات.",
             toggleShow: "إظهار كلمة المرور",
             toggleHide: "إخفاء كلمة المرور",
-            documentTitle: "تسجيل الدخول — MAHLINE"
+            documentTitle: "تسجيل الدخول — MAHLINE",
+            customerPrompt: "هل أنت زبون؟",
+            customerRegister: "إنشاء حساب زبون"
         }
     };
 
@@ -115,12 +121,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        document.querySelectorAll("[data-language]").forEach((button) => {
-            const active = button.dataset.language === selected;
+        const languageSelect = document.querySelector("[data-language-select]");
 
-            button.classList.toggle("is-active", active);
-            button.setAttribute("aria-pressed", String(active));
-        });
+        if (languageSelect) {
+            languageSelect.value = selected;
+        }
 
         document.querySelectorAll("[data-password-toggle]").forEach((button) => {
             const input = document.getElementById(
@@ -138,18 +143,21 @@ document.addEventListener("DOMContentLoaded", () => {
             button.setAttribute("aria-label", dictionary[key]);
         });
 
-        try {
-            localStorage.setItem("mahline-locale", selected);
-        } catch {
-            // Language switching still works if storage is unavailable.
-        }
+
     }
 
-    document.querySelectorAll("[data-language]").forEach((button) => {
-        button.addEventListener("click", () => {
-            setLanguage(button.dataset.language);
+    const languageSelect = document.querySelector("[data-language-select]");
+
+    if (languageSelect) {
+        languageSelect.addEventListener("change", () => {
+            // The login page contains server-rendered translations and route
+            // URLs. Reload with an explicit locale so Laravel renders both
+            // from the same language instead of only changing visible JS text.
+            const url = new URL(window.location.href);
+            url.searchParams.set("locale", languageSelect.value);
+            window.location.assign(url.toString());
         });
-    });
+    }
 
     document.querySelectorAll("[data-password-toggle]").forEach((button) => {
         button.addEventListener("click", () => {
@@ -177,17 +185,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    let initialLanguage = "fr";
-
-    try {
-        const savedLanguage = localStorage.getItem("mahline-locale");
-
-        if (savedLanguage && translations[savedLanguage]) {
-            initialLanguage = savedLanguage;
-        }
-    } catch {
-        // Default to French.
+    if (languageSelect) {
+        // The server is authoritative: it renders PHP translations and
+        // localized links using this locale. Do not override it from storage.
+        setLanguage(root.dataset.locale || root.lang || "fr");
     }
-
-    setLanguage(initialLanguage);
 });

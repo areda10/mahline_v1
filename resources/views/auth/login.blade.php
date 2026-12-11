@@ -1,39 +1,31 @@
 
 <!DOCTYPE html>
-<html lang="fr" dir="ltr" data-locale="fr">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === "ar" ? "rtl" : "ltr" }}" data-locale="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @include('layouts.partials.branding')
     <meta name="theme-color" content="#173f35">
 
-    <title>{{ __('Connexion') }} — MAHLINE</title>
+    <title>{{ __('identity.login_title') }} — MAHLINE</title>
     <meta name="description"
-          content="Connectez-vous à votre espace professionnel MAHLINE.">
+          content="{{ __("identity.login_meta") }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('layouts.partials.responsive-ui')
+    <style>
+        .language-switcher{display:flex;align-items:center}
+        .language-switcher-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+        .language-select{min-height:40px;min-width:128px;padding:7px 28px 7px 10px;border:1px solid #d8e3dc;border-radius:8px;background:#fff;color:#24483b;font:inherit;font-size:14px}
+        .language-select:focus-visible{outline:3px solid rgba(201,166,107,.55);outline-offset:2px}
+    </style>
 </head>
 <body class="auth-page">
 
     <main class="auth-shell">
 
         <section class="auth-brand-panel" aria-label="MAHLINE">
-            <a class="brand brand-light" href="{{ url('/') }}"
-               aria-label="MAHLINE, accueil">
-                <span class="brand-symbol" aria-hidden="true">
-                    <svg viewBox="0 0 44 44" fill="none">
-                        <path d="M7 33V11L22 24L37 11V33"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"/>
-                        <path d="M15 33V25M29 33V25"
-                              stroke="currentColor"
-                              stroke-width="3"
-                              stroke-linecap="round"/>
-                    </svg>
-                </span>
-                <span class="brand-name">MAHLINE<span>.</span></span>
-            </a>
+            <a class="brand brand-light mahline-brand-link" href="{{ url('/') }}" aria-label="{{ __("identity.login_home_aria") }}"><x-branding.logo height="58" /></a>
 
             <div class="brand-message">
                 <span class="eyebrow" data-i18n="brandEyebrow">
@@ -72,7 +64,7 @@
 
             <footer class="brand-footer">
                 <span>© {{ date('Y') }} MAHLINE</span>
-                <span data-i18n="brandFooter">Bâtir ensemble, aller plus loin.</span>
+                <span data-i18n="brandFooter">{{ __("identity.login_brand_footer") }}</span>
             </footer>
         </section>
 
@@ -82,18 +74,13 @@
                     MAHLINE<span>.</span>
                 </span>
 
-                <div class="language-switcher"
-                     role="group"
-                     aria-label="Choisir la langue">
-                    <button type="button" data-language="fr"
-                            class="language-button is-active"
-                            aria-pressed="true">FR</button>
-                    <button type="button" data-language="ar"
-                            class="language-button"
-                            aria-pressed="false">عربي</button>
-                    <button type="button" data-language="en"
-                            class="language-button"
-                            aria-pressed="false">EN</button>
+                <div class="language-switcher">
+                    <label class="language-switcher-label" for="auth-language">{{ __("identity.login_language") }}</label>
+                    <select id="auth-language" class="language-select" data-language-select aria-label="{{ __("identity.login_language") }}">
+                        <option value="fr" @selected(app()->getLocale() === "fr")>Français</option>
+                        <option value="ar" lang="ar" @selected(app()->getLocale() === "ar")>العربية</option>
+                        <option value="en" @selected(app()->getLocale() === "en")>English</option>
+                    </select>
                 </div>
             </header>
 
@@ -144,7 +131,7 @@
                 <form
                     class="auth-form"
                     method="POST"
-                    action="{{ request()->routeIs('customer.login') ? route('customer.login.store') : route('authentication.login.store') }}"
+                    action="{{ request()->routeIs('customer.login') ? route('customer.login.store', ['locale' => app()->getLocale()]) : route('authentication.login.store') }}"
                     accept-charset="UTF-8"
                 >
                     @csrf
@@ -199,7 +186,7 @@
                             </label>
 
                             <a class="text-link"
-                               href="{{ request()->routeIs('customer.login') ? route('customer.password.request') : route('password.request') }}"
+                               href="{{ request()->routeIs('customer.login') ? route('customer.password.request', ['locale' => app()->getLocale()]) : route('password.request') }}"
                                data-i18n="forgotPassword">
                                 Mot de passe oublié ?
                             </a>
@@ -295,7 +282,7 @@
                 </div>
             </div>
 
-            <p class="customer-register-link" style="text-align:center;margin-top:18px">Vous êtes client ? <a href="{{ route('customer.register') }}">Créer un compte client</a></p>
+            <p class="customer-register-link" style="text-align:center;margin-top:18px"><span data-i18n="customerPrompt">{{ __("identity.login_customer_prompt") }}</span> <a data-i18n="customerRegister" href="{{ route('customer.register', ['locale' => app()->getLocale()]) }}">{{ __("identity.login_customer_register") }}</a></p>
 
                 <footer class="form-footer">
                 <span data-i18n="footerText">
@@ -304,5 +291,6 @@
             </footer>
         </section>
     </main>
+@include('identity.partials.password-enhancements')
 </body>
 </html>

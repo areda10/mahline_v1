@@ -1,17 +1,17 @@
 @extends('layouts.admin')
 
-@section('title', 'Modifier une catégorie')
+@section('title', __('catalogue.cat_edit_title'))
 
 @section('content')
 <div class="page-header">
-    <h1>Modifier la catégorie</h1>
+    <h1>{{ __('catalogue.cat_edit_title') }}</h1>
 </div>
 
 <div class="card">
     @if($category->isGlobal())
         <div class="alert alert-error">
-            Cette catégorie est globale. Seul un utilisateur autorisé par la
-            Policy peut la modifier.
+            {{ __('catalogue.cat_global_warning') }}
+            
         </div>
     @endif
 
@@ -19,7 +19,7 @@
           action="{{ route('backoffice.categories.update', ['cooperative' => $cooperative->getKey(), 'category' => $category->getKey()]) }}">
         @csrf
         @method('PUT')
-        @include('backoffice.categories._form', ['submitLabel' => 'Enregistrer'])
+        @include('backoffice.categories._form', ['submitLabel' => __('catalogue.cat_save')])
     </form>
 </div>
 @endsection

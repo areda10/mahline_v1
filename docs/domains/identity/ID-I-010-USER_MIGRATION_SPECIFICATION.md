@@ -149,3 +149,10 @@ A migration change requires:
 5. complete Identity suite execution.
 
 The Identity domain is considered valid only when the complete suite remains green.
+
+
+## Concordance avec la migration users réellement exécutée — 7 décembre 2026
+
+La migration initiale utilise `telephone` (pas `phone`) et ne crée pas de colonne `username`. Les identifiants sont ULID ; email est unique ; locale par défaut `fr`, timezone `UTC`; status est un string interprété par UserStatus. Les colonnes d'audit/soft delete, cooperative_id, must_change_password et emergency_locked_at/reason sont ajoutées par des migrations successives. Le présent document décrit le contrat logique cumulé, pas une seule migration SQL.
+
+Référence des statuts : `ID-I-006-USER_STATUS_SPECIFICATION.md`. Référence technique du code et des migrations : `IDENTITY_V1_IMPLEMENTATION_AUDIT.md`.

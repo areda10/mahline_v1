@@ -13,31 +13,13 @@ final class AuditEventPolicy extends BasePolicy
     public function viewAny(User $user): bool
     {
         return $user->isAuthorized()
+            && $user->hasRole('super_admin_root')
             && $user->hasPermission('audit.view');
     }
 
     public function view(User $user, AuditEvent $auditEvent): bool
     {
-        if (! $this->viewAny($user)) {
-            return false;
-        }
-
-        if ($user->hasRole('super_admin_root')) {
-            return true;
-        }
-
-        if ($auditEvent->cooperative_id === null) {
-            return false;
-        }
-
-        if ($user->hasRole('super_admin')) {
-            return $user->cooperatives()
-                ->whereKey($auditEvent->cooperative_id)
-                ->exists();
-        }
-
-        return $user->cooperative_id !== null
-            && (string) $user->cooperative_id === (string) $auditEvent->cooperative_id;
+        return $this->viewAny($user);
     }
 
     public function create(User $user): bool
