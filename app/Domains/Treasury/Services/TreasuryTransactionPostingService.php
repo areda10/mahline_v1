@@ -128,11 +128,13 @@ final class TreasuryTransactionPostingService
 
     private function toCents(string $amount): int
     {
-        if (preg_match('/^(\d{1,12})(?:\.(\d{1,2}))?$/', $amount, $matches) !== 1) {
+        if (preg_match('/^(-?)(\d{1,12})(?:\.(\d{1,2}))?$/', $amount, $matches) !== 1) {
             throw ValidationException::withMessages(['amount' => 'Montant invalide.']);
         }
 
-        return ((int) $matches[1] * 100) + (int) str_pad($matches[2] ?? '', 2, '0');
+        $cents = ((int) $matches[2] * 100) + (int) str_pad($matches[3] ?? '', 2, '0');
+
+        return ($matches[1] ?? '') === '-' ? -$cents : $cents;
     }
 
     private function fromCents(int $cents): string
