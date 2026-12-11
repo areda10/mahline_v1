@@ -5,10 +5,16 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Treasury;
 
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Users\Models\User;
 use App\Domains\Treasury\Models\TreasuryAccount;
 use App\Domains\Treasury\Models\TreasuryCategory;
 use App\Domains\Treasury\Models\TreasuryTransaction;
+use App\Domains\Treasury\Services\TreasuryAccountManagementService;
+use App\Domains\Treasury\Services\TreasuryTransactionPostingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Str;
 use LogicException;
 use Tests\TestCase;
@@ -16,6 +22,12 @@ use Tests\TestCase;
 final class TreasuryFoundationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RoleSeeder::class);
+    }
 
     public function test_treasury_core_tables_support_cooperative_scoped_accounts_and_categories(): void
     {
