@@ -36,6 +36,7 @@ return [
     'operations' => 'العمليات',
     'profile' => 'الملف الشخصي',
     'preparation_orders' => 'طلبات التحضير',
+    'treasury' => 'الخزينة',
     'stock' => 'المخزون',
     'active_cooperative' => 'التعاونية النشطة',
     'catalogue' => 'الكتالوج',
