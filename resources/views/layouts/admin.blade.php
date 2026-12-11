@@ -582,6 +582,9 @@
                         @if($currentUser->hasPermission('inventory.stock.view'))
                             <a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>
                         @endif
+                        @if($currentUser->hasRole('cooperative_admin'))
+                            <a href="{{ route('backoffice.treasury.index') }}">{{ __('navigation.treasury') }}</a>
+                        @endif
                         @if($currentUser->hasPermission('inventory.security_reports.view'))
                             <a href="{{ route('inventory.security-reports.index') }}">{{ __('dashboard.stock_security_reports') }}</a>
                         @endif
