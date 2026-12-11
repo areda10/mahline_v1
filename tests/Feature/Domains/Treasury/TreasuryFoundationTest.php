@@ -46,6 +46,94 @@ final class TreasuryFoundationTest extends TestCase
         ]);
     }
 
+    public function test_cooperative_admin_can_post_income_and_expense_with_exact_balance_updates(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $management = app(TreasuryAccountManagementService::class);
+        $account = $management->createAccount($actor, [
+            'name' => 'Compte bancaire',
+            'account_type' => 'bank',
+            'opening_balance' => '1000.00',
+        ]);
+        $incomeCategory = $management->createCategory($actor, [
+            'name' => 'Cotisations',
+            'slug' => 'cotisations',
+            'category_type' => 'income',
+        ]);
+        $expenseCategory = $management->createCategory($actor, [
+            'name' => 'Fournitures',
+            'slug' => 'fournitures',
+            'category_type' => 'expense',
+        ]);
+
+        $posting = app(TreasuryTransactionPostingService::class);
+        $income = $posting->postIncome($actor, [
+            'account_id' => (string) $account->getKey(),
+            'category_id' => (string) $incomeCategory->getKey(),
+            'amount' => '250.35',
+            'occurred_on' => now()->toDateString(),
+            'idempotency_key' => 'treasury-test-income-001',
+        ]);
+        $expense = $posting->postExpense($actor, [
+            'account_id' => (string) $account->getKey(),
+            'category_id' => (string) $expenseCategory->getKey(),
+            'amount' => '50.10',
+            'occurred_on' => now()->toDateString(),
+        ]);
+
+        $this->assertSame('posted', $income->status);
+        $this->assertSame('1000.00', $income->balance_before);
+        $this->assertSame('1250.35', $income->balance_after);
+        $this->assertSame('1200.25', $expense->balance_after);
+        $this->assertSame('1200.25', $account->fresh()->current_balance);
+    }
+
+    public function test_income_posting_is_idempotent_for_the_same_payload(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $management = app(TreasuryAccountManagementService::class);
+        $account = $management->createAccount($actor, [
+            'name' => 'Caisse',
+            'account_type' => 'cash',
+            'opening_balance' => '10.00',
+        ]);
+        $category = $management->createCategory($actor, [
+            'name' => 'Apports',
+            'slug' => 'apports',
+            'category_type' => 'income',
+        ]);
+        $payload = [
+            'account_id' => (string) $account->getKey(),
+            'category_id' => (string) $category->getKey(),
+            'amount' => '5.00',
+            'occurred_on' => now()->toDateString(),
+            'idempotency_key' => 'treasury-idempotency-001',
+        ];
+
+        $service = app(TreasuryTransactionPostingService::class);
+        $first = $service->postIncome($actor, $payload);
+        $retry = $service->postIncome($actor, $payload);
+
+        $this->assertSame($first->getKey(), $retry->getKey());
+        $this->assertDatabaseCount('treasury_transactions', 1);
+        $this->assertSame('15.00', $account->fresh()->current_balance);
+    }
+
+    private function userWithRole(string $roleSlug, string $cooperativeId): User
+    {
+        $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
+        $user = User::factory()->create([
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+            'cooperative_id' => $cooperativeId,
+        ]);
+        $user->roles()->attach($role->getKey());
+
+        return $user;
+    }
+
     public function test_posted_treasury_transaction_cannot_be_updated_or_deleted(): void
     {
         $cooperativeId = (string) Cooperative::factory()->active()->create()->getKey();
