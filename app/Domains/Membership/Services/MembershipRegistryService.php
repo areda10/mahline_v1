@@ -20,7 +20,7 @@ final class MembershipRegistryService
 
     public function register(User $actor, array $attributes): CooperativeMember
     {
-        $cooperativeId = $this->cooperativeScope($actor);
+        $cooperativeId = $this->cooperativeScope($actor, 'membership.manage');
         $validated = Validator::make($attributes, [
             'member_number' => [
                 'required', 'string', 'max:40',
@@ -55,7 +55,7 @@ final class MembershipRegistryService
 
     public function changeStatus(User $actor, string $memberId, string $status, ?string $reason = null): CooperativeMember
     {
-        $cooperativeId = $this->cooperativeScope($actor);
+        $cooperativeId = $this->cooperativeScope($actor, 'membership.decide');
         if (! in_array($status, self::STATUSES, true)) {
             throw ValidationException::withMessages(['status' => 'Le statut demandé est invalide.']);
         }
@@ -124,9 +124,11 @@ final class MembershipRegistryService
         ]);
     }
 
-    private function cooperativeScope(User $actor): string
+    private function cooperativeScope(User $actor, string $permission): string
     {
-        if (! $actor->hasRole('cooperative_admin') || $actor->cooperativeId() === null) {
+        if (! $actor->hasRole('cooperative_admin')
+            || ! $actor->hasPermission($permission)
+            || $actor->cooperativeId() === null) {
             throw new AuthorizationException('Seul l’administrateur de la coopérative peut gérer ses adhérents.');
         }
 
