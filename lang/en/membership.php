@@ -39,6 +39,11 @@ return [
     'last_reason' => 'Last reason',
     'created' => 'Member registered with Pending status.',
     'status_updated' => 'Member status updated.',
+    'validation' => [
+        'invalid_status' => 'The requested status is invalid.',
+        'transition_not_allowed' => 'This status transition is not allowed.',
+        'reason_required' => 'A reason is required for this status change.',
+    ],
     'statuses' => [
         'pending' => 'Pending',
         'active' => 'Active',
