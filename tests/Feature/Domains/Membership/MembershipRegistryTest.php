@@ -698,6 +698,32 @@ final class MembershipRegistryTest extends TestCase
         $member->forceDelete();
     }
 
+    public function test_deleting_actor_preserves_member_and_history_with_nullable_user_references(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $member = app(MembershipRegistryService::class)->register($actor, [
+            'member_number' => 'NULL-ACTOR-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        \\Illuminate\\Support\\Facades\\DB::table('users')
+            ->where('id', $actor->getKey())
+            ->delete();
+
+        $this->assertDatabaseHas('cooperative_members', [
+            'id' => $member->getKey(),
+            'cooperative_id' => $cooperative->getKey(),
+            'created_by' => null,
+        ]);
+        $this->assertDatabaseHas('cooperative_member_status_histories', [
+            'cooperative_member_id' => $member->getKey(),
+            'changed_by' => null,
+            'to_status' => 'pending',
+        ]);
+    }
+
     private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
