@@ -68,7 +68,7 @@ final class MembershipRegistryService
                 ->first();
 
             if ($member === null) {
-                throw (new ModelNotFoundException())->setModel(CooperativeMember::class, [$memberId]);
+                throw (new ModelNotFoundException)->setModel(CooperativeMember::class, [$memberId]);
             }
 
             $current = $member->status;

@@ -24,11 +24,11 @@ final class CooperativeMemberStatusHistory extends BaseModel
 
     protected static function booted(): void
     {
-        static::updating(static function (): never {
+        self::updating(static function (): never {
             throw new LogicException('L’historique des adhésions est immuable.');
         });
 
-        static::deleting(static function (): never {
+        self::deleting(static function (): never {
             throw new LogicException('L’historique des adhésions ne peut pas être supprimé.');
         });
     }
