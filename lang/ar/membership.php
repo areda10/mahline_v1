@@ -19,7 +19,7 @@ return [
     'status' => 'الحالة',
     'all_statuses' => 'جميع الحالات',
     'search' => 'بحث',
-    'search_placeholder' => 'الرقم أو الاسم أو الهاتف',
+    'search_placeholder' => 'الرقم أو الاسم أو الهاتف أو البريد الإلكتروني أو العنوان',
     'filter' => 'تصفية',
     'reset' => 'إعادة ضبط',
     'actions' => 'الإجراءات',
