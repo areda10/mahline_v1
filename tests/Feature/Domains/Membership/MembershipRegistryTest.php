@@ -868,7 +868,7 @@ final class MembershipRegistryTest extends TestCase
 
         try {
             DB::table('cooperative_member_status_histories')->insert([
-                'id' => (string) \\Illuminate\\Support\\Str::ulid(),
+                'id' => (string) \Illuminate\Support\Str::ulid(),
                 'cooperative_member_id' => $member->getKey(),
                 'from_status' => 'pending',
                 'to_status' => 'archived',
