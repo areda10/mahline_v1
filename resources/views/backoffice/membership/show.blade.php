@@ -48,6 +48,7 @@
             <div class="field">
                 <label for="reason">{{ __('membership.reason') }}</label>
                 <input id="reason" name="reason" type="text" maxlength="500" value="{{ old('reason') }}">
+                <p class="muted">{{ __('membership.reason_required_for_status') }}</p>
                 @error('reason')<div class="error">{{ $message }}</div>@enderror
             </div>
         </div>
