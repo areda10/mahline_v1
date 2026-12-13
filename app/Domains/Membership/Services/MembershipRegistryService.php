@@ -113,7 +113,7 @@ final class MembershipRegistryService
                 ->value('to_status');
 
             if ($latestHistoryStatus !== null && $latestHistoryStatus !== $current) {
-                throw new LogicException('Le dernier statut de l’historique ne correspond pas au statut actuel du membre.');
+                throw new \LogicException('Le dernier statut de l’historique ne correspond pas au statut actuel du membre.');
             }
 
             if ($current === $status) {
