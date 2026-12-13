@@ -115,7 +115,7 @@ final class MembershipController
         return $cooperativeId;
     }
 
-    private function scopedMembersQuery(Request $request): \\Illuminate\\Database\\Eloquent\\Builder
+    private function scopedMembersQuery(Request $request): \Illuminate\Database\Eloquent\Builder
     {
         $actor = $request->user();
 
