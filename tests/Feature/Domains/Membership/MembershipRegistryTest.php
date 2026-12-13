@@ -843,6 +843,48 @@ final class MembershipRegistryTest extends TestCase
         $this->assertNotNull(CooperativeMember::withTrashed()->find($memberId));
     }
 
+    public function test_database_rejects_unknown_membership_statuses_in_records_and_history(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $member = app(MembershipRegistryService::class)->register($actor, [
+            'member_number' => 'DB-CHECK-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        try {
+            DB::table('cooperative_members')
+                ->where('id', $member->getKey())
+                ->update(['status' => 'archived']);
+
+            $this->fail('La base doit refuser un statut adhérent inconnu.');
+        } catch (QueryException) {
+            $this->assertDatabaseHas('cooperative_members', [
+                'id' => $member->getKey(),
+                'status' => 'pending',
+            ]);
+        }
+
+        try {
+            DB::table('cooperative_member_status_histories')->insert([
+                'id' => (string) \\Illuminate\\Support\\Str::ulid(),
+                'cooperative_member_id' => $member->getKey(),
+                'from_status' => 'pending',
+                'to_status' => 'archived',
+                'reason' => null,
+                'changed_by' => $actor->getKey(),
+                'changed_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            $this->fail('La base doit refuser un statut historique inconnu.');
+        } catch (QueryException) {
+            $this->assertDatabaseCount('cooperative_member_status_histories', 1);
+        }
+    }
+
     private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
