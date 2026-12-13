@@ -21,6 +21,14 @@ final class MembershipRegistryService
     public function register(User $actor, array $attributes): CooperativeMember
     {
         $cooperativeId = $this->cooperativeScope($actor, 'membership.manage');
+
+        // Normalize human-entered identifiers/names before required and unique rules.
+        foreach (['member_number', 'first_name', 'last_name'] as $field) {
+            if (isset($attributes[$field]) && is_string($attributes[$field])) {
+                $attributes[$field] = trim($attributes[$field]);
+            }
+        }
+
         $validated = Validator::make($attributes, [
             'member_number' => [
                 'required', 'string', 'max:40',
