@@ -31,6 +31,7 @@ return [
     'change_status' => 'Décision sur le statut',
     'new_status' => 'Nouveau statut',
     'reason' => 'Motif',
+    'reason_required_for_status' => 'Obligatoire pour une suspension, une démission ou une exclusion.',
     'update_status' => 'Mettre à jour le statut',
     'status_history' => 'Historique des statuts',
     'date' => 'Date',
