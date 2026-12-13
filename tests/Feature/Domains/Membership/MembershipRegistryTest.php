@@ -793,6 +793,29 @@ final class MembershipRegistryTest extends TestCase
         ]);
     }
 
+    public function test_soft_deleting_member_preserves_its_status_history(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $member = app(MembershipRegistryService::class)->register($actor, [
+            'member_number' => 'SOFT-HISTORY-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        $memberId = (string) $member->getKey();
+        $member->delete();
+
+        $this->assertSoftDeleted('cooperative_members', ['id' => $memberId]);
+        $this->assertDatabaseHas('cooperative_member_status_histories', [
+            'cooperative_member_id' => $memberId,
+            'to_status' => 'pending',
+        ]);
+        $this->assertDatabaseCount('cooperative_member_status_histories', 1);
+        $this->assertNull($member->fresh());
+        $this->assertNotNull($member->newQueryWithoutScopes()->withTrashed()->find($memberId));
+    }
+
     private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
