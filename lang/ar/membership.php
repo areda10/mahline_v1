@@ -31,6 +31,7 @@ return [
     'change_status' => 'القرار بشأن الحالة',
     'new_status' => 'الحالة الجديدة',
     'reason' => 'السبب',
+    'reason_required_for_status' => 'هذا الحقل إلزامي عند التوقيف أو الاستقالة أو الإقصاء.',
     'update_status' => 'تحديث الحالة',
     'status_history' => 'سجل تغييرات الحالة',
     'date' => 'التاريخ',
