@@ -19,7 +19,7 @@ Identity reste propriétaire des comptes, identifiants de connexion, rôles, per
 2. Gérer les demandes d'adhésion et leur décision.
 3. Maintenir un registre des adhérents par coopérative.
 4. Rechercher et filtrer les dossiers par numéro, nom, statut et période.
-5. Modifier les coordonnées et informations administratives avec traçabilité.
+5. Prévoir la correction des coordonnées et informations administratives avec traçabilité (écran de modification à réaliser dans un lot suivant).
 6. Suspendre, réactiver ou clôturer une adhésion avec motif et date.
 7. Consulter l'historique des changements de statut.
 8. Exporter/imprimer un registre lorsque les règles de confidentialité et les formats seront définis.
@@ -79,7 +79,7 @@ La coopérative est déterminée depuis le contexte authentifié côté serveur.
 ## 6. Modèle de données cible à confirmer
 
 - `cooperative_members` : dossier maître d'adhérent, propriétaire du domaine Membership.
-- `cooperative_membership_status_histories` : historique append-only des transitions, avec ancien/nouveau statut, motif, acteur et date.
+- `cooperative_member_status_histories` : historique append-only des transitions, avec ancien/nouveau statut, motif, acteur et date.
 - `cooperative_member_documents` : à envisager ultérieurement ; les fichiers binaires restent la propriété de Media.
 
 Contraintes à prévoir :
