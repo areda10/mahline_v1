@@ -19,7 +19,7 @@ return [
     'status' => 'Status',
     'all_statuses' => 'All statuses',
     'search' => 'Search',
-    'search_placeholder' => 'Number, name, first name or telephone',
+    'search_placeholder' => 'Number, name, telephone, email or address',
     'filter' => 'Filter',
     'reset' => 'Reset',
     'actions' => 'Actions',
