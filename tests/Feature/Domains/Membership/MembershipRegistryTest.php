@@ -1121,6 +1121,34 @@ final class MembershipRegistryTest extends TestCase
         $this->assertDatabaseCount('cooperative_member_status_histories', 5);
     }
 
+    public function test_membership_status_history_remains_strictly_chronological_for_rapid_transitions(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $service = app(MembershipRegistryService::class);
+
+        $member = $service->register($actor, [
+            'member_number' => 'CHRONOLOGY-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        $service->changeStatus($actor, (string) $member->getKey(), 'active');
+        $service->changeStatus($actor, (string) $member->getKey(), 'suspended', 'Suspension temporaire');
+        $service->changeStatus($actor, (string) $member->getKey(), 'active');
+
+        $history = $member->fresh()->statusHistory;
+
+        $this->assertCount(4, $history);
+
+        for ($index = 1; $index < $history->count(); $index++) {
+            $this->assertTrue(
+                $history[$index]->changed_at->greaterThan($history[$index - 1]->changed_at),
+                'Chaque entrée doit avoir un horodatage strictement postérieur à la précédente.',
+            );
+        }
+    }
+
     private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
