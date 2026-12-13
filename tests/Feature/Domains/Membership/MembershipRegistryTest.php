@@ -1073,7 +1073,18 @@ final class MembershipRegistryTest extends TestCase
             'last_name' => 'El Idrissi',
         ]);
 
-        $insertHistory = function (?string $from, string $to, ?string $reason) use ($member, $actor): void {
+        $insertHistory = function (?string $from, string $to, ?string $reason, bool $syncMemberStatus = false) use ($member, $actor): void {
+            if ($syncMemberStatus) {
+                DB::table('cooperative_members')
+                    ->where('id', $member->getKey())
+                    ->update([
+                        'status' => $to,
+                        'admitted_on' => $to === 'active' ? now()->toDateString() : $member->admitted_on,
+                        'ended_on' => in_array($to, ['resigned', 'excluded'], true) ? now()->toDateString() : null,
+                        'status_reason' => in_array($to, ['suspended', 'resigned', 'excluded'], true) ? $reason : null,
+                    ]);
+            }
+
             DB::table('cooperative_member_status_histories')->insert([
                 'id' => (string) Str::ulid(),
                 'cooperative_member_id' => $member->getKey(),
@@ -1108,17 +1119,62 @@ final class MembershipRegistryTest extends TestCase
             $this->assertDatabaseCount('cooperative_member_status_histories', 1);
         }
 
-        $insertHistory('pending', 'active', null);
+        $insertHistory('pending', 'active', null, true);
         $this->assertDatabaseCount('cooperative_member_status_histories', 2);
 
-        $insertHistory('active', 'suspended', 'Décision du conseil');
+        $insertHistory('active', 'suspended', 'Décision du conseil', true);
         $this->assertDatabaseCount('cooperative_member_status_histories', 3);
 
-        $insertHistory('suspended', 'active', null);
+        $insertHistory('suspended', 'active', null, true);
         $this->assertDatabaseCount('cooperative_member_status_histories', 4);
 
-        $insertHistory('active', 'resigned', 'Départ volontaire');
+        $insertHistory('active', 'resigned', 'Départ volontaire', true);
         $this->assertDatabaseCount('cooperative_member_status_histories', 5);
+    }
+
+    public function test_database_rejects_history_that_does_not_match_member_or_latest_status(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $member = app(MembershipRegistryService::class)->register($actor, [
+            'member_number' => 'DB-HISTORY-CONSISTENCY-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        try {
+            DB::table('cooperative_member_status_histories')->insert([
+                'id' => (string) Str::ulid(),
+                'cooperative_member_id' => $member->getKey(),
+                'from_status' => 'pending',
+                'to_status' => 'active',
+                'reason' => null,
+                'changed_by' => $actor->getKey(),
+                'changed_at' => now()->addMicrosecond(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $this->fail('Le statut cible de l’historique doit correspondre au statut courant du membre.');
+        } catch (QueryException) {
+            $this->assertDatabaseCount('cooperative_member_status_histories', 1);
+        }
+
+        try {
+            DB::table('cooperative_member_status_histories')->insert([
+                'id' => (string) Str::ulid(),
+                'cooperative_member_id' => $member->getKey(),
+                'from_status' => null,
+                'to_status' => 'pending',
+                'reason' => null,
+                'changed_by' => $actor->getKey(),
+                'changed_at' => now()->addMicrosecond(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $this->fail('Une nouvelle entrée doit prolonger le dernier statut enregistré.');
+        } catch (QueryException) {
+            $this->assertDatabaseCount('cooperative_member_status_histories', 1);
+        }
     }
 
     public function test_membership_status_history_remains_strictly_chronological_for_rapid_transitions(): void
