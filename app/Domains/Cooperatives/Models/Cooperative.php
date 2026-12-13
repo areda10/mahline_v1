@@ -10,12 +10,16 @@ use App\Domains\Identity\Authorization\Models\SuperAdminCooperative;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Localization\Models\Address;
 use App\Domains\Media\Models\Media;
+use App\Domains\Products\Models\Product;
+use App\Shared\Contracts\IdentityActor;
+use App\Support\Concerns\HasLocalizedContent;
 use Database\Factories\CooperativeFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
@@ -24,27 +28,20 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 final class Cooperative extends BaseModel
 {
     use HasFactory;
+    use HasLocalizedContent;
     use SoftDeletes;
 
     protected $table = 'cooperatives';
 
-    protected $fillable = [
-        'name',
-        'rib',
-        'tax_id',
-        'address_id',
-        'phone',
-        'email',
-        'rc',
-        'ice',
-        'status',
-    ];
+    protected $fillable = ['name', 'rib', 'tax_id', 'phone', 'email', 'rc', 'ice', 'status', 'translations'];
 
     protected function casts(): array
     {
         return [
             'status' => CooperativeStatus::class,
             'deleted_at' => 'datetime',
+            'translations' => 'array',
+            'marketplace_published_at' => 'datetime',
         ];
     }
 
@@ -53,59 +50,68 @@ final class Cooperative extends BaseModel
         return CooperativeFactory::new();
     }
 
-    /**
-     * Restrict cooperative queries to the records visible to the given user.
-     */
-    public function scopeVisibleTo(Builder $query, User $user): Builder
+    public function scopeVisibleTo(Builder $query, IdentityActor $user, array $assignedCooperativeIds = []): Builder
     {
         if (! $user->isAuthorized()) {
             return $query->whereRaw('1 = 0');
         }
-
         if ($user->hasRole('super_admin_root')) {
             return $query;
         }
-
         if ($user->hasRole('super_admin')) {
-            return $query->whereIn(
-                $this->getQualifiedKeyName(),
-                $user->cooperatives()->select('cooperatives.id'),
-            );
+            return $query->whereIn($this->getQualifiedKeyName(), $assignedCooperativeIds);
         }
-
-        if ($user->hasAnyRole(['cooperative_admin', 'user']) && $user->cooperative_id !== null) {
-            return $query->where($this->getQualifiedKeyName(), $user->cooperative_id);
+        if ($user->hasAnyRole(['cooperative_admin', 'user']) && $user->cooperativeId() !== null) {
+            return $query->where($this->getQualifiedKeyName(), $user->cooperativeId());
         }
 
         return $query->whereRaw('1 = 0');
     }
 
-    public function settings(): HasOne
+    public function publisher(): BelongsTo
     {
-        return $this->hasOne(
-            CooperativeSettings::class,
-            'cooperative_id',
-        );
+        return $this->belongsTo(User::class, 'marketplace_published_by');
     }
 
-    public function address(): BelongsTo
+    public function products(): HasMany
     {
-        return $this->belongsTo(
-            Address::class,
-            'address_id',
-        );
+        return $this->hasMany(Product::class, 'cooperative_id');
+    }
+
+    public function activeProducts(): HasMany
+    {
+        return $this->products()->where('is_active', true);
+    }
+
+    public function settings(): HasOne
+    {
+        return $this->hasOne(CooperativeSettings::class, 'cooperative_id');
+    }
+
+    public function address(): HasOne
+    {
+        return $this->hasOne(Address::class, 'cooperative_id')->where('is_primary', true);
+    }
+
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class, 'cooperative_id');
+    }
+
+    public function cooperativeAdmins(): HasMany
+    {
+        return $this->users()->whereHas('roles', static fn ($query) => $query->where('slug', 'cooperative_admin'));
+    }
+
+    public function members(): HasMany
+    {
+        return $this->users()->whereHas('roles', static fn ($query) => $query->where('slug', 'user'));
     }
 
     public function superAdmins(): BelongsToMany
     {
-        return $this->belongsToMany(
-            User::class,
-            'super_admin_cooperative',
-            'cooperative_id',
-            'super_admin_id',
-        )
-            ->using(SuperAdminCooperative::class)
-            ->withTimestamps();
+        return $this->belongsToMany(User::class, 'super_admin_cooperative', 'cooperative_id', 'super_admin_id')
+            ->using(SuperAdminCooperative::class)->withTimestamps();
     }
 
     public function media(): MorphMany
@@ -116,21 +122,16 @@ final class Cooperative extends BaseModel
     public function logo(): MorphOne
     {
         return $this->morphOne(Media::class, 'mediable')
-            ->where('category', 'cooperative_logo')
-            ->where('is_primary', true);
+            ->where('category', 'cooperative_logo')->where('is_primary', true);
     }
 
     public function photos(): MorphMany
     {
-        return $this->media()->where('category', 'cooperative_photo')
-            ->orderBy('sort_order')
-            ->orderBy('created_at');
+        return $this->media()->where('category', 'cooperative_photo')->orderBy('sort_order')->orderBy('created_at');
     }
 
     public function documents(): MorphMany
     {
-        return $this->media()->where('category', 'document')
-            ->orderBy('sort_order')
-            ->orderBy('created_at');
+        return $this->media()->where('category', 'document')->orderBy('sort_order')->orderBy('created_at');
     }
 }

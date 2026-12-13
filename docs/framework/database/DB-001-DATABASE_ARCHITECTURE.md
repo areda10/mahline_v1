@@ -359,3 +359,14 @@ En appliquant systématiquement ces principes, le projet bénéficie d'une struc
 * Intégration des standards d'audit et de Soft Delete.
 * Définition des règles de conception, de nommage et d'organisation des tables.
 * Publication de la première version officielle.
+
+
+## Rectification — localisation réelle des migrations et macros — 7 décembre 2026
+
+La règle « aucune migration métier hors de son domaine » décrit l'objectif d'architecture, pas l'état actuel. Le dépôt utilise actuellement deux emplacements :
+- `app/Domains/Inventory/Database`, `Orders/Database`, `Sales/Database`, `Delivery/Database` et `Finance/Database`, chargés par leurs providers ;
+- `database/migrations` pour les domaines Identity, Cooperatives, Localization, Catalog, Categories, Products, Media et les migrations transversales.
+
+Ne pas déplacer des migrations déjà exécutées sans stratégie de compatibilité, historique `migrations`, rollback et test MySQL sur base jetable. La cartographie actuelle est `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`.
+
+Le provider `DatabaseMacroServiceProvider` appelle `BlueprintMacros::register()`. Cette façade enregistre ColumnMacros, AuditMacros, AuditActorMacros, ForeignKeyMacros, IndexMacros et SoftDeleteMacros. Les appels directs de ces classes sont commentés dans le provider mais leurs macros sont bien enregistrées via BlueprintMacros. `MigrationHelper` délègue aux macros `ulidPrimary`, `auditColumns`, `softDeleteColumn` et `status`.

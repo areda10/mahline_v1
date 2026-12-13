@@ -40,7 +40,7 @@ final class ApiTokenManagementController
         return redirect()
             ->route($this->routeName($request))
             ->with('new_api_token', $newToken->plainTextToken)
-            ->with('success', 'La clé API a été créée. Copiez-la maintenant : elle ne sera plus affichée.');
+            ->with('success', __('identity.api_token_created'));
     }
 
     public function destroy(
@@ -58,7 +58,7 @@ final class ApiTokenManagementController
 
         return redirect()
             ->route($this->routeName($request))
-            ->with('success', 'La clé API a été révoquée.');
+            ->with('success', __('identity.api_token_revoked'));
     }
 
     public function destroyAll(Request $request, ApiTokenService $service): RedirectResponse
@@ -71,7 +71,7 @@ final class ApiTokenManagementController
 
         return redirect()
             ->route($this->routeName($request))
-            ->with('success', $count.' clé(s) API révoquée(s). Les sessions Web restent actives.');
+            ->with('success', __('identity.api_tokens_revoked_count', ['count' => $count]));
     }
 
     private function routeName(Request $request): string

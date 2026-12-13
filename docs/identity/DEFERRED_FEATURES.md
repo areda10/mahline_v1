@@ -25,3 +25,9 @@
 ## Historique
 
 - **10 novembre 2026 :** création du registre consolidé à la demande de l'utilisateur. Regroupement des éléments ID01-03, ID02-12, SESS-12, SESS-13 et SESS-14 déjà reportés ou explicitement différés.
+
+
+
+## Synchronisation de branche et de périmètre — 2 décembre 2026
+
+La mention d'une branche de référence feature/Identity est historique. Le développement actif de MAHLINE V1 est suivi sur feature/Marketplace. Ce registre conserve uniquement les fonctionnalités réellement reportées ; il ne constitue pas un backlog général de toutes les fonctions Identity. Avant de reprendre un élément, comparer le libellé au code courant et au document docs/IMPLEMENTATION_STATUS_2026-12-02.md : plusieurs capacités Identity (gestion des rôles/statuts, sessions, tokens, verrouillage d'urgence, profil Customer, photo et notifications) ont progressé depuis novembre. Ne pas réintroduire comme tâche non commencée une fonction déjà présente. Les sessions Customer révocables individuellement depuis son espace et les préférences de notifications restent reportées V2 selon le périmètre validé.

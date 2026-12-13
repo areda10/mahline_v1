@@ -82,7 +82,7 @@ final class AuthenticationLockoutController
             ));
         });
 
-        return back()->with('success', 'Compte verrouillé immédiatement : toutes les sessions web et les clés API ont été révoquées.');
+        return back()->with('success', __('identity.emergency_account_locked'));
     }
 
     public function releaseEmergencyLock(
@@ -135,7 +135,7 @@ final class AuthenticationLockoutController
             ));
         });
 
-        return back()->with('success', 'Verrouillage d’urgence levé. Les anciens accès restent révoqués : l’utilisateur devra se reconnecter.');
+        return back()->with('success', __('identity.emergency_unlock_success'));
     }
 
     public function unlock(

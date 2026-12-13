@@ -1,2 +1,6 @@
+# MAHLINE production crawler entry point
+# Keep application authorization as the security boundary.
 User-agent: *
-Disallow:
+Allow: /
+
+Sitemap: https://mahline.com/sitemap.xml

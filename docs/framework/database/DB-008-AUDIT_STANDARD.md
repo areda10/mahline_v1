@@ -1310,3 +1310,8 @@ Le verrouillage d'urgence root-only est une opération administrative sensible e
 L'acteur d'application et de levée est obligatoirement super_admin_root. Les événements de session et de token identifient le même acteur lorsqu'il est disponible. Les événements de synthèse conservent le motif administratif ; les événements individuels conservent le motif technique de révocation.
 
 Les valeurs auditées ne doivent jamais inclure de mot de passe, de secret API, de token en clair ou d'identifiant de session Laravel secret. Les métadonnées peuvent contenir le nom public du token et l'identifiant du User, jamais le secret. L'application et la levée du verrouillage sont exécutées dans une transaction de base de données afin que l'état du compte, les révocations et les événements d'audit ne divergent pas.
+
+
+## Addendum — implémentation et intégrité — 7 décembre 2026
+
+AuditWriter est le contrat public ; AuditWriterService délègue à AuditService et AuditEventRepository. Les événements sont append-only avec chaîne SHA-256 sérialisée par audit_chain_heads. Les triggers MySQL protègent update/delete et la tête ; SQLite ne valide pas ces triggers. La liste des consommateurs et les contrôles de transaction sont décrits dans docs/domains/audit/AUDIT_V1_IMPLEMENTATION_AUDIT.md.

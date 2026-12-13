@@ -1,7 +1,7 @@
 @extends('layouts.root')
-@section('title', 'Créer un catalogue')
+@section('title', __('catalogue.catalog_create'))
 @section('content')
-<div class="page-header"><h1>Créer un catalogue</h1></div>
+<div class="page-header"><h1>{{ __('catalogue.catalog_create') }}</h1></div>
 <div class="card">
 <form method="POST" action="{{ route('root.backoffice.cooperatives.catalogs.store', ['cooperative' => $cooperative->getKey()]) }}">
 @csrf

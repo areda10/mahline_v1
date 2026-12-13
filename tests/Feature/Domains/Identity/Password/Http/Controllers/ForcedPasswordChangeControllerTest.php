@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Identity\Password\Http\Controllers;
 
 use App\Domains\Audit\Models\AuditEvent;
+use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authentication\Models\AuthenticationSession;
 use App\Domains\Identity\Authentication\Models\PersonalAccessToken;
@@ -84,6 +85,35 @@ final class ForcedPasswordChangeControllerTest extends TestCase
 
         $this->assertTrue(Hash::check('NewPassword123!', $user->password));
         $this->assertFalse($user->must_change_password);
+    }
+
+    public function test_user_can_change_locale_while_forced_password_change_is_required(): void
+    {
+        $user = $this->actor('user', [
+            'password' => 'MahlineMahline',
+            'must_change_password' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('password.force-change.edit'))
+            ->assertOk()
+            ->assertViewIs('identity.password.change')
+            ->assertSee('id="internal-locale"', false)
+            ->assertSee('name="return_to"', false);
+
+        $this->actingAs($user)
+            ->patch(route('preferences.locale.update'), [
+                'locale' => 'ar',
+                'return_to' => '/password/change-required',
+            ])
+            ->assertRedirect(url('/password/change-required'));
+
+        $this->assertSame('ar', $user->fresh()->locale);
+
+        $this->actingAs($user)
+            ->get(route('password.force-change.edit'))
+            ->assertOk()
+            ->assertSee('<html lang="ar" dir="rtl">', false);
     }
 
     public function test_forced_password_change_preserves_current_session_and_revokes_other_sessions_and_api_tokens(): void
@@ -275,10 +305,17 @@ final class ForcedPasswordChangeControllerTest extends TestCase
         $mustChangePassword = (bool) ($attributes['must_change_password'] ?? false);
         unset($attributes['must_change_password']);
 
-        $user = User::factory()->create(array_merge([
+        $userAttributes = array_merge([
             'status' => UserStatus::Active,
             'email_verified_at' => now(),
-        ], $attributes));
+        ], $attributes);
+
+        if (in_array($roleSlug, ['cooperative_admin', 'user'], true)) {
+            $cooperative = Cooperative::factory()->active()->create();
+            $userAttributes['cooperative_id'] = $cooperative->getKey();
+        }
+
+        $user = User::factory()->create($userAttributes);
 
         $user->must_change_password = $mustChangePassword;
         $user->save();

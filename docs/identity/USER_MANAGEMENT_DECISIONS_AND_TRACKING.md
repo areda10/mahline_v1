@@ -1,16 +1,20 @@
 # MAHLINE V7.0 — Cahier de décisions et plan de suivi
 ## Domaine Identity — User Management, Authentication, Security, API & Privacy
 
-- **Version :** 3.7
-- **Dernière mise à jour :** 10 novembre 2026
-- **Branche de référence :** `feature/Identity`
+- **Version :** 4.0
+- **Dernière mise à jour :** 7 décembre 2026
+- **Branche de travail auditée :** `feature/Marketplace`
 - **Dépôt :** `areda10/mahline_v1`
 - **Statut :** décisions fonctionnelles validées ; implémentation à auditer
 - **Méthode :** clarification question par question avant toute modification du code
 
-> Ce document est le registre vivant des décisions prises pendant l'audit. Il distingue les règles validées des tâches restant à réaliser. Toute nouvelle décision validée doit être ajoutée ici et commitée sur la branche `feature/Identity`.
+> Ce document est le registre vivant des décisions prises pendant l'audit. Il distingue les règles validées des tâches restant à réaliser. Toute nouvelle décision validée doit être ajoutée ici et commitée sur la branche active `feature/Marketplace`.
 
 ---
+
+## Décision V1 complémentaire — 17 novembre 2026
+
+La règle ci-dessous est prioritaire sur toute formulation antérieure de ce document qui autoriserait super_admin à créer le premier cooperative_admin, créer des comptes user, changer les rôles ou transférer des comptes. Le CRUD administratif des comptes internes est réservé à `super_admin_root`. Les rôles inférieurs disposent uniquement des droits de fiche, de consultation, d'invitation et de statut décrits explicitement dans les sections actualisées.
 
 ## 1. Objectif et règles de suivi
 
@@ -50,10 +54,11 @@ Le verrouillage de sécurité est indépendant du statut métier.
 
 ### Modification du profil
 - Tous les utilisateurs peuvent modifier leur propre profil.
-- `super_admin` peut modifier le profil d'un utilisateur dans une coopérative qui lui est attribuée.
-- `super_admin_root` peut modifier tous les profils.
-- `cooperative_admin` ne peut pas modifier le profil des autres utilisateurs.
-- Les modifications du profil ne changent pas le statut et ne révoquent pas les sessions.
+- `super_admin_root` peut modifier les fiches de tous les comptes internes gérés.
+- `super_admin` peut modifier uniquement la fiche d'un compte `user` appartenant à une coopérative qui lui est attribuée.
+- `cooperative_admin` peut modifier uniquement la fiche d'un compte `user` de sa propre coopérative, dans les champs autorisés par la Policy.
+- La modification d'une fiche opérationnelle ne confère pas un droit de création, suppression, restauration, changement de rôle ou de transfert de compte.
+- Les modifications du profil ne changent pas le statut et ne révoquent pas les sessions, sauf changement d'e-mail selon la règle dédiée.
 - Les changements sont journalisés.
 
 ### Changement d'adresse e-mail
@@ -66,17 +71,19 @@ Le verrouillage de sécurité est indépendant du statut métier.
 - Toute nouvelle adresse doit être vérifiée ; l'ancien e-mail n'est jamais restauré automatiquement.
 - Les changements sont audités (acteur, ancienne/nouvelle adresse, date).
 
-### Gestion des rôles
+### Gestion des rôles et CRUD des comptes
+- Seul `super_admin_root` peut créer, supprimer logiquement, restaurer ou effectuer le CRUD administratif des comptes `super_admin`, `cooperative_admin` et `user`.
 - `super_admin_root` peut attribuer ou retirer les rôles, sauf créer ou attribuer un second rôle root.
-- `super_admin` peut gérer uniquement `cooperative_admin` et `user` dans ses coopératives attribuées.
-- `cooperative_admin` et `user` ne gèrent aucun rôle.
+- `super_admin`, `cooperative_admin` et `user` ne peuvent ni créer/supprimer un compte, ni changer son rôle, ni modifier son affectation à une coopérative.
+- `super_admin` et `cooperative_admin` conservent uniquement les droits de consultation, de modification de fiche user et d'actions de statut/invitation expressément autorisés dans leur périmètre.
+- `users.create` est réservé à `super_admin_root`. La permission distincte `users.invite` autorise Root et super_admin à envoyer/renvoyer une invitation pending dans leur périmètre, sans autoriser la création du compte.
 - Un changement de rôle révoque toutes les sessions et tous les tokens API ; reconnexion obligatoire.
 
 ## 4. Affectation à une coopérative
 
 - Un utilisateur possède une seule coopérative principale.
-- `super_admin_root` peut effectuer tous les transferts.
-- `super_admin` peut transférer un utilisateur uniquement entre ses coopératives attribuées.
+- Seul `super_admin_root` peut effectuer ou modifier une affectation de compte.
+- `super_admin` ne peut pas transférer un compte entre ses coopératives, même lorsqu'elles lui sont toutes deux attribuées.
 - `cooperative_admin` et `user` ne peuvent pas transférer d'utilisateur.
 - Le transfert révoque toutes les sessions et tous les tokens API.
 - Les droits et le dashboard sont recalculés après reconnexion.
@@ -775,13 +782,13 @@ Poursuivre l'audit des flux Identity (création/activation, changements d'e-mail
 
 12. **Changement d'e-mail personnel :** aucune route ni action dédiée au changement d'adresse par son propriétaire n'a été repérée. Le parcours présent est l'action `update()` de `SuperAdminRoot/Http/Controllers/UserManagementController`, protégée pour root. Cela ne couvre pas la règle selon laquelle chaque rôle peut changer sa propre adresse.
 13. **Délai de vérification après changement d'e-mail :** `UserInvitationService` applique une expiration fixe de 60 minutes à toutes ses invitations. Le contrôleur root réutilise ce service après un changement d'e-mail. La décision prévoit 24 heures pour le lien de vérification de la nouvelle adresse ; le parcours actuel ne respecte donc pas ce délai.
-14. **Rôles des utilisateurs existants :** `UserManagementService::updateUserAccount()` appelle `assertSuperAdminRoot()`. Aucun autre service/action de modification de rôle d'un utilisateur existant n'a été repéré. La création par `super_admin` de comptes `cooperative_admin` et `user` est couverte, mais pas la gestion ultérieure de leurs rôles telle que décidée.
+14. **Rôles et création des comptes :** la création des comptes `super_admin`, `cooperative_admin` et `user` est réservée à `super_admin_root` dans `UserPolicy`, `CreateUserRequest` et `UserManagementService`. Les rôles inférieurs ne changent ni rôle ni affectation. `super_admin` et `cooperative_admin` peuvent uniquement modifier les fiches `user` dans leur périmètre. La permission `users.invite` couvre séparément le renvoi d'invitations pending.
 15. **Transfert de coopérative d'un utilisateur :** le changement de `cooperative_id` est effectué dans `updateUserAccount()`, réservé à root. Le service d'affectation existant concerne le pivot des coopératives attribuées aux `super_admin`, et non le transfert de la coopérative principale d'un utilisateur. Le transfert par `super_admin` entre ses coopératives attribuées n'est donc pas couvert par le parcours identifié.
 16. **Alerte de connexion depuis un nouvel appareil :** `UnusualActivityDetectionService::isNewDevice()` est disponible, mais le workflow ne l'appelle pas. `AppServiceProvider` lie `AuthenticationWorkflowHook` à `NullAuthenticationWorkflowHook`, dont le hook est vide. Aucun envoi d'alerte e-mail au nouvel appareil n'est donc réalisé par ce flux.
 17. **Pays inhabituel et OTP :** aucune implémentation de détection de pays, génération/envoi OTP, validation, consommation atomique ou limite de tentatives n'a été repérée dans les fichiers Identity inventoriés. L'enum `SecurityEventType` contient `UnusualActivityDetected`, mais cela ne constitue pas une implémentation OTP.
 18. **Message de connexion et divulgation d'information :** `AuthenticationController::login()` retourne au client le message des exceptions RuntimeException. `AuthenticationService` distingue notamment compte inexistant (404) et compte existant mais inactif / e-mail non vérifié / IP verrouillée (401 avec message distinct). Cela révèle des informations sur l'existence ou l'état d'un compte, contrairement à la règle de message générique. Les réponses doivent être uniformisées sans supprimer la journalisation interne détaillée.
 19. **Tentatives échouées et IP :** les compteurs métier par compte et par IP sont incrémentés dans le chemin du mot de passe incorrect d'un utilisateur actif et vérifié. Les comptes inexistants et certains états de compte sont traités avant cette incrémentation. La route web applique aussi `throttle:5,1`, mais la couverture de la limitation métier par IP et la résistance aux tentatives distribuées doivent être renforcées et testées.
-20. **Gestion des tokens API :** les routes API visibles exposent un test d'authentification, les endpoints de réinitialisation et la consultation des événements d'audit ; aucune route de création, liste, révocation individuelle ou révocation globale des tokens n'a été repérée. `config/sanctum.php` définit `expiration => null` ; la durée maximale de 30 jours n'est pas démontrée par une couche de création de tokens. Aucun nettoyage planifié des tokens expirés n'a été repéré dans `routes/console.php` ni dans la configuration de planification examinée.
+20. **Gestion des tokens API :** les routes de création, liste, révocation individuelle et révocation globale sont présentes dans les espaces personnels et Root. `ApiTokenService` et le modèle Sanctum imposent une expiration de 90 jours ; la migration initiale rend `expires_at` obligatoire. Les abilities restent limitées aux permissions réellement attribuées au compte et ne remplacent pas les Policies/Gates. Le nettoyage est enregistré quotidiennement dans `routes/console.php` via `identity:tokens:prune-expired`. Deux paramètres d'implémentation restent à confirmer comme règles métier V1 : quotas actifs actuels (10 Root, 5 super_admin, 5 cooperative_admin, 3 user) et purge physique 90 jours après expiration ; ces valeurs ne sont pas explicitement chiffrées dans la spécification gelée.
 21. **Déconnexion globale :** les routes de session visibles permettent la révocation individuelle et root peut révoquer une session d'un autre utilisateur. Aucun endpoint explicite de déconnexion globale personnelle ni d'administration globale des tokens n'a été repéré dans les routes examinées.
 
 ### 20.6 Couverture des tests observée
@@ -2500,3 +2507,169 @@ Il s'agit d'une divergence entre code/tests et décision validée, à corriger d
 **Limites opérationnelles :** la promotion des appareils pending inactifs dépend du scheduler Laravel exécuté chaque minute. Si l'utilisateur efface le cookie de preuve ou réinitialise son profil navigateur, le navigateur sera considéré comme un nouvel appareil ; l'identification physique persistante nécessiterait une preuve liée au matériel, telle que WebAuthn/passkey.
 
 **Statut de clôture :** Device Trust est validé par les tests ciblés, Pint et la suite complète selon les résultats communiqués par l'utilisateur. Aucun merge n'a été effectué.
+
+
+## 20.73 — Protection permanente du compte `super_admin_root` (V1)
+
+**Branche :** `feature/Marketplace`  
+**Commit applicatif de référence :** `d855a5f0f38b3049b80b3775ab45d3f588a415ad`  
+**Statut :** suite complète confirmée VERT par l'utilisateur le 18 novembre 2026.
+
+### Règles V1 confirmées
+- La toute première création du compte `super_admin_root` lui attribue le statut `active`.
+- Après sa création, le compte Root reste obligatoirement `active` ; aucun workflow ne peut le faire passer à `pending`, `inactive`, `suspended` ou `archived`.
+- Le compte Root ne peut être supprimé, ni logiquement ni physiquement, y compris par les chemins directs Eloquent protégés par l'observer.
+- Le changement de mot de passe et le changement d'adresse e-mail du compte Root restent autorisés selon leurs workflows dédiés.
+- Cette protection ne doit pas être obtenue en élargissant les droits CRUD administratifs.
+- Le rôle V2 distinct `super_admin_root_conjoin` n'est pas introduit dans V1.
+
+### Contrôles et tests associés
+- `UserObserver` bloque les changements de statut d'un compte Root et les suppressions via les événements Eloquent.
+- `UserManagementService` refuse les transitions de cycle de vie visant un compte Root.
+- Les tests couvrent les transitions de statut via les services, les mises à jour Eloquent directes, les suppressions, les routes HTTP de gestion et la création initiale.
+- Les tests artificiels qui tentaient de construire un Root dans un état invalide ont été remplacés par des scénarios utilisant des comptes Root actifs valides.
+
+### Validation locale communiquée
+- `php artisan test` — **1 528 tests réussis, 4 727 assertions, aucun échec**, résultat communiqué par l'utilisateur le 18 novembre 2026.
+- Le HEAD distant de `feature/Marketplace` a été vérifié : `d855a5f0f38b3049b80b3775ab45d3f588a415ad`.
+- Cette validation confirme la suite complète sur l'environnement local de l'utilisateur. Aucun résultat Pint n'est enregistré pour cette étape.
+- La validation ne constitue pas une garantie contre les mises à jour SQL de masse qui contournent les événements Eloquent ; les chemins de mise à jour en masse doivent rester audités séparément.
+
+### Point restant distinct
+Le changement d'e-mail self-service de Root doit disposer de son propre workflow Identity (vérification de la nouvelle adresse, révocation des sessions Web et tokens API, audit). Le service de changement d'e-mail actuellement spécifique aux clients ne doit pas être réutilisé sans adaptation dédiée.
+
+
+
+## Correctif visibilité de la liste Root — 2026-11-29
+
+La page `/root/back-office/users` permet au `super_admin_root` de retrouver les comptes internes des trois rôles opérationnels (`super_admin`, `cooperative_admin`, `user`) même lorsque le rôle est désactivé ou que le compte est en statut Pending, Inactive, Suspended ou Archived. Le statut d'un rôle ne doit pas masquer le compte dans l'outil central de diagnostic et de gestion.
+
+La liste conserve les limites métier : elle n'inclut pas le compte Root lui-même ni les comptes `customer`, qui relèvent du parcours d'achat distinct. Les comptes supprimés logiquement restent consultables via le filtre dédié.
+
+Le filtre de rôle expose également les rôles désactivés afin de pouvoir retrouver ces comptes. Les actions restent protégées par les Policies existantes : rendre un compte visible ne lui accorde aucune permission supplémentaire et ne rend pas automatiquement ses actions de gestion autorisées.
+
+Test de non-régression ajouté : `test_root_user_list_includes_internal_accounts_with_inactive_roles_and_non_active_statuses`.
+
+
+## Mise à jour visibilité Root — tous les comptes, clients inclus (2026-11-29)
+
+La décision évolue : la page `/root/back-office/users` doit présenter **tous les comptes MAHLINE**, sans filtre implicite par rôle. La liste inclut `customer`, `super_admin_root`, `super_admin`, `cooperative_admin`, `user`, comptes sans rôle, rôles désactivés, comptes non actifs et comptes supprimés (via le filtre dédié). Les filtres explicites par rôle/statut restent disponibles.
+
+La visibilité n'accorde pas automatiquement les droits de gestion. Les comptes `customer` et `super_admin_root` affichés dans la liste ne proposent pas de lien vers la fiche de gestion standard, car ces parcours ne sont pas pris en charge par ce contrôleur de détail ; l'action indique « Consultation limitée ». Les autres actions continuent de passer par les Policies et services existants.
+
+Régression ajoutée : `test_root_user_list_includes_customer_and_root_accounts`, couvrant l'affichage customer/root et le filtre de rôle customer. Tests locaux non exécutés par l'agent ; à valider sur Laragon.
+
+
+## 20.74 — Activation Root directe, validation email et mot de passe initial (2026-12-01)
+
+**Branche :** `feature/Marketplace`  
+**Périmètre :** Identity / UserManagement / Authorization / Password / SuperAdminRoot.
+
+### Décision fonctionnelle
+
+Depuis la liste `/root/back-office/users`, le `super_admin_root` dispose de l'action **« Activer + valider email »** pour les comptes ayant exactement un rôle supporté : `customer`, `user`, `cooperative_admin` ou `super_admin`. La règle ne dépend pas de l'activation du rôle ni de l'affectation à une coopérative. Les actions Root « Désactiver » et « Suspendre » sont également visibles depuis la liste pour les quatre rôles supportés lorsque le compte est actif. Le compte `super_admin_root` reste exclu et protégé.
+
+### Comportement transactionnel
+
+- Le statut passe à `active`.
+- `email_verified_at` est renseigné immédiatement par le serveur.
+- Un mot de passe temporaire initial est affecté : `MahlineMahline@1234`, stocké uniquement sous forme de hash.
+- `must_change_password` passe à `true` ; la première connexion est redirigée vers le formulaire obligatoire de changement de mot de passe.
+- Les invitations en attente et, pour les clients, les liens de vérification email encore ouverts sont révoqués via le contrat du domaine Customer ; les sessions Web et tokens API antérieurs sont révoqués.
+- Le mot de passe temporaire est d'abord contrôlé contre le mot de passe courant et les cinq derniers mots de passe ; l'ancien hash est ensuite archivé avant remplacement. Un événement d'audit dédié est ajouté sans journaliser le mot de passe.
+- Les comptes archivés doivent d'abord être restaurés ; les comptes supprimés logiquement ne sont pas activables par cette action.
+
+### Liaisons vérifiées / modifiées
+
+| Couche | Liaison |
+|---|---|
+| Vue Root | `resources/views/super-admin-root/users/index.blade.php` affiche les boutons d'activation, désactivation et suspension via les Policies `@can`. |
+| Route Root | `PATCH root.backoffice.users.activate-and-verify` dans `routes/web.php`, sous middleware Root. |
+| Contrôleur | `SuperAdminRoot/Http/Controllers/UserManagementController::activateAndVerify` autorise puis délègue au service Identity. |
+| Policy | `Authorization/Policies/UserPolicy::activateAndVerify` réserve l'action au Root et vérifie le rôle unique cible. |
+| Service | `UserManagementService::activateAndVerifyUser` verrouille le compte, effectue la transition transactionnelle, audite et révoque les anciens accès. |
+| Mot de passe | Note historique supersédée : le mot de passe temporaire partagé a été supprimé. L'activation Root génère un secret aléatoire individuel et envoie un lien de reset à usage unique ; PasswordResetService efface must_change_password après reset. Voir docs/domains/identity/IDENTITY_V1_IMPLEMENTATION_AUDIT.md. |
+| Vérification client | `CustomerRegistrationService` implémente `CustomerEmailVerificationManager` ; `AppServiceProvider` lie le contrat à ce service afin de révoquer les anciens liens sans faire accéder UserManagement directement à la table Customer. |
+| Tests | `UserManagementControllerTest::test_root_can_activate_customer_verify_email_and_force_temporary_password_change` couvre la cible customer, le hash, le statut, l'email, le flag de rotation, l'historique, les révocations des invitations et liens Customer, l'audit et le changement réel du mot de passe à la première connexion. `test_root_can_deactivate_every_supported_account_role_without_cooperative_scope` couvre les quatre rôles sans affectation de coopérative. |
+
+### Sécurité et limites
+
+Le mot de passe temporaire est commun à tous les comptes activés par cette action : il doit être communiqué au bénéficiaire par un canal séparé et changé immédiatement. Il n'est jamais affiché dans la liste, transmis par notification, ni écrit dans l'audit. Cette décision présente un risque supérieur à un secret aléatoire individuel ; une évolution recommandée est de générer un secret unique et de le remettre via un canal sécurisé.
+
+### Validation
+
+Le code et les tests ont été ajoutés sur `feature/Marketplace`. Les tests PHPUnit et Pint doivent encore être exécutés localement sur Laragon ; aucun résultat vert n'est déclaré dans cette entrée.
+
+
+## Addendum de synchronisation — profil personnel — 7 décembre 2026
+
+Le principe de la section 3 (« tous les utilisateurs peuvent modifier leur propre profil ») s'applique au rôle `super_admin` également. La Policy et les routes de profil de la branche active `feature/Marketplace` autorisent `super_admin`, `cooperative_admin` et `user` uniquement sur leur propre fiche ; `super_admin_root` reste exclu de cet espace. Les droits de gestion des fiches d'autres comptes restent ceux définis dans les sections précédentes et ne sont pas élargis.
+
+Les tests `UserProfileControllerTest` et `BackOfficeDashboardControllerTest`, puis la suite complète `php artisan test`, sont rapportés verts par l'utilisateur le 7 décembre 2026. La branche `feature/Identity` mentionnée dans les anciens en-têtes/consignes est historique ; la branche active de livraison V1 est `feature/Marketplace`.
+
+
+## Errata d'implémentation — gestion des comptes sur feature/Marketplace — 7 décembre 2026
+
+Les consignes d'en-tête mentionnant la branche `feature/Identity` et la règle initiale « CRUD Root-only » sont des décisions/états historiques. Elles ne décrivent pas la matrice d'autorisation effectivement implémentée sur la branche active `feature/Marketplace`. Pour l'état courant, la Policy `app/Domains/Identity/Authorization/Policies/UserPolicy.php` et les tests associés prévalent :
+
+- `super_admin_root` : gestion globale selon permissions.
+- `super_admin` : peut consulter l'annuaire dans son périmètre affecté et créer/inviter les comptes autorisés dans ce même périmètre, si les permissions `users.view`, `users.create` et/ou `users.invite` sont présentes. Le contrôle du scope est répété dans le service transactionnel.
+- `cooperative_admin` : peut consulter les fiches des comptes `user` de sa propre coopérative, modifier uniquement email/téléphone et déclencher un reset par lien sécurisé ; ne peut pas accéder aux autres coopératives ni créer/inviter des comptes.
+- `user` : aucun droit de gestion de comptes.
+- Self-service : `super_admin`, `cooperative_admin` et `user` peuvent consulter/modifier leur propre profil uniquement ; `super_admin_root` est exclu de cet espace.
+
+Cet errata ne réécrit pas l'historique des décisions. Il distingue la règle initiale de la règle courante retenue par le code et les tests. Toute modification ultérieure de cette matrice doit synchroniser UserPolicy, middleware/routes, Form Requests, services, tests et cette documentation.
+
+La suite complète `php artisan test` est rapportée verte par l'utilisateur le 7 décembre 2026. `vendor/bin/pint --test` et la recette navigateur restent à confirmer.
+
+
+## Rectification du workflow d'activation Root — 7 décembre 2026
+
+La section historique qui mentionne PasswordPolicy::INITIAL_TEMPORARY_PASSWORD ne décrit plus le code courant. La constante et le mot de passe partagé ont été supprimés. L'activation Root remplace le credential par un hash aléatoire individuel, envoie un lien de réinitialisation à usage unique par email, puis le reset efface must_change_password. Voir docs/domains/identity/IDENTITY_V1_IMPLEMENTATION_AUDIT.md.
+
+
+## Addendum de droits — consultation et gestion limitée des utilisateurs par cooperative_admin — 7 décembre 2026
+
+Cet addendum précise et remplace toute formulation antérieure incompatible, notamment l'errata du 7 décembre qui indiquait que `cooperative_admin` ne pouvait pas consulter les fiches d'autres utilisateurs. La règle courante est :
+
+- Le `cooperative_admin` peut consulter la liste et la fiche des comptes ayant le rôle opérationnel `user` dans sa propre coopérative.
+- Il ne peut ni consulter ni modifier les comptes d'une autre coopérative. Le périmètre est vérifié par `UserPolicy::canAccessUser()`, puis les règles de rôle cible sont appliquées.
+- Il peut modifier uniquement l'adresse e-mail et le téléphone d'un compte `user` de sa coopérative. Les champs prénom/nom et les champs d'affectation/role/statut ne sont pas modifiables par ce parcours.
+- Un changement d'e-mail déclenche le parcours de vérification de la nouvelle adresse et la révocation des accès selon le service de gestion de compte ; ce n'est pas une simple modification silencieuse.
+- Il peut déclencher l'envoi d'un lien sécurisé de réinitialisation à un compte `user` actif de sa coopérative. Le bénéficiaire reçoit le lien par e-mail et choisit lui-même son nouveau mot de passe. L'administrateur ne reçoit, ne définit et ne consulte jamais le mot de passe.
+- Il ne peut pas créer/inviter un compte, modifier une adresse personnelle, changer un rôle ou un statut, supprimer un compte ni gérer les utilisateurs d'une autre coopérative.
+- Les droits Root et Super Admin restent régis par leurs permissions et leur périmètre respectifs ; cet addendum ne les élargit ni ne les réduit.
+
+### Implémentation vérifiée sur feature/Marketplace
+
+- Policy : `app/Domains/Identity/Authorization/Policies/UserPolicy.php` — `viewAny`, `view`, `update` et `sendPasswordReset`.
+- Matrice : `config/authorization.php` — `cooperative_admin` reçoit `users.view`, `users.update` et `users.password_reset`, mais pas `users.create` ni `users.invite`.
+- Seeder : `database/seeders/PermissionSeeder.php` — permission distincte `users.password_reset`.
+- Contrôleur : `app/Domains/Identity/UserManagement/Http/Controllers/UserManagementController.php` — validation limitée aux champs autorisés et émission du lien via `PasswordResetService`.
+- Adresse : `app/Domains/Identity/Users/Http/Controllers/PersonalAddressController.php` — refus explicite de la modification de l'adresse d'un tiers par `cooperative_admin`.
+- Interface : `resources/views/backoffice/users/edit.blade.php` et `show.blade.php` — champs et actions adaptés aux droits.
+- Régression : `tests/Feature/Domains/Identity/UserManagement/Http/Controllers/UserManagementControllerTest.php` — consultation dans/hors périmètre, modification des coordonnées, refus de l'adresse et envoi/refus du reset.
+
+L'utilisateur confirme que les tests ciblés correspondants sont verts localement le 7 décembre 2026. Cette confirmation concerne ces tests exécutés par l'utilisateur ; elle ne constitue pas une exécution indépendante depuis cet audit documentaire.
+
+
+## Mise à jour des décisions — restrictions cooperative_admin — 8 décembre 2026
+
+La Policy courante de `feature/Marketplace` prévaut sur les décisions antérieures plus permissives : `cooperative_admin` ne peut pas accéder à `viewAny` (annuaire) et ne peut pas modifier la fiche d'un tiers, même si celui-ci est un compte `user` de sa coopérative. La consultation individuelle reste limitée aux comptes `user` de sa coopérative avec `users.view`. Le reset par lien sécurisé reste permis avec `users.password_reset`, jamais avec la seule permission `users.invite`. Le self-service du compte courant reste indépendant.
+
+La matrice des écrans, les routes et les tests Feature doivent être vérifiés pour ne pas exposer un annuaire ou une action de modification que la Policy refuse. Test de référence : `tests/Framework/Domains/Identity/Authorization/Policies/UserPolicyTest.php`.
+
+
+## Rectification fonctionnelle — consultation des utilisateurs par cooperative_admin — 8 décembre 2026
+
+La règle validée est que `cooperative_admin` peut consulter les comptes ayant le rôle opérationnel `user` de sa propre coopérative. En conséquence :
+
+- `viewAny` est autorisé à `cooperative_admin` avec `users.view` ; il ouvre uniquement la liste filtrée par la coopérative de l'acteur.
+- `UserManagementController::index` applique le filtre `cooperative_id = actor.cooperative_id` et limite les résultats aux comptes de rôle `user` pour ce rôle. Ce filtrage serveur est obligatoire, y compris lorsque l'utilisateur modifie les paramètres de recherche ou les filtres URL.
+- `view` autorise une fiche individuelle uniquement si la cible est un compte `user` de la même coopérative et si `users.view` est présent. Une cible d'une autre coopérative ou d'un autre rôle est refusée.
+- La consultation n'accorde pas la modification d'une fiche de tiers : `update` reste refusé au `cooperative_admin`. Les actions de reset restent séparées et nécessitent `users.password_reset`.
+- Le self-service du compte courant reste distinct de la gestion des autres utilisateurs.
+
+Cet addendum remplace les rectifications du 8 décembre qui interdisaient `viewAny` au `cooperative_admin`. Il ne modifie pas les droits de création, d'invitation, de changement de rôle/statut ou d'affectation.
+
+Test Policy de référence : `UserPolicyTest::test_cooperative_admin_can_view_users_only_in_own_cooperative`. L'exécution PHPUnit locale reste à confirmer.

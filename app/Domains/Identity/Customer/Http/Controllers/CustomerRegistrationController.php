@@ -36,7 +36,7 @@ final class CustomerRegistrationController
             $this->registration->register($request->validated());
         } catch (InvalidArgumentException $exception) {
             return back()
-                ->withErrors(['password' => $exception->getMessage()])
+                ->withErrors(['password' => __('customer.password_policy_error')])
                 ->withInput($request->safe()->except(['password', 'password_confirmation']));
         } catch (CustomerVerificationDeliveryException) {
             // Keep the public response generic. The pending account can request
@@ -45,7 +45,7 @@ final class CustomerRegistrationController
 
         return redirect()
             ->route('customer.verification.notice')
-            ->with('status', 'Si votre inscription peut être finalisée, vous recevrez un e-mail de vérification. Le lien est valable 24 heures.');
+            ->with('status', __('customer.registration_sent'));
     }
 
     public function verify(Request $request): RedirectResponse
@@ -57,12 +57,12 @@ final class CustomerRegistrationController
         if (! $verified) {
             return redirect()
                 ->route('customer.verification.notice')
-                ->with('error', 'Ce lien est invalide, expiré ou déjà utilisé. Vous pouvez demander un nouveau lien.');
+                ->with('error', __('customer.verification_invalid'));
         }
 
         return redirect()
             ->route('customer.login')
-            ->with('status', 'Votre adresse e-mail est vérifiée et votre compte client est activé. Vous pouvez vous connecter.');
+            ->with('status', __('customer.verification_success'));
     }
 
     public function resend(CustomerResendVerificationRequest $request): RedirectResponse
@@ -73,7 +73,7 @@ final class CustomerRegistrationController
             );
         } catch (TooManyRequestsHttpException) {
             return back()->withErrors([
-                'email' => 'Trop de demandes. Veuillez attendre une heure avant de réessayer.',
+                'email' => __('customer.too_many_requests'),
             ]);
         } catch (CustomerVerificationDeliveryException) {
             // Do not reveal whether an address belongs to a customer account.
@@ -81,6 +81,6 @@ final class CustomerRegistrationController
 
         return redirect()
             ->route('customer.verification.notice')
-            ->with('status', 'Si un compte client en attente correspond à cette adresse, un nouveau lien lui sera envoyé.');
+            ->with('status', __('customer.verification_resent'));
     }
 }

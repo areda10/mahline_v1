@@ -1135,3 +1135,94 @@ This rule exists to keep MAHLINE maintainable, testable, scalable and evolvable.
 **Next architectural action:**
 
 Validate this document before starting Identity Authorization.
+
+
+
+# 33. Marketplace V1 — séparation explicite Orders / Sales (amendement du 18 novembre 2026)
+
+Cette section complète et, pour les responsabilités ci-dessous, remplace les formulations antérieures des sections 10 et 11 qui plaçaient Order et OrderItem dans Sales. Elle formalise le chantier demandé pour MAHLINE V1 ; elle ne prétend pas que les domaines sont déjà implémentés.
+
+## 33.1 Sales
+
+Sales possède le parcours commercial avant et au moment du checkout :
+- panier et lignes de panier ;
+- calcul commercial préalable, validation du panier et checkout ;
+- orchestration de la demande de création de commande ;
+- échanges de décision client concernant les propositions de modification, en coordination avec Orders.
+
+Sales ne possède pas l'agrégat persistant de commande ni son cycle de vie après création.
+
+## 33.2 Orders
+
+Orders possède :
+- commande client globale ;
+- lignes de commande et instantanés historiques ;
+- segmentation de la commande en sous-commandes / segments coopératifs ;
+- cycle de vie, transitions et motifs ;
+- propositions de réduction de quantité ou de remplacement, décisions et expirations ;
+- historique immuable des décisions et changements autorisés.
+
+Le nom définitif des entités/tables de segmentation sera confirmé dans la spécification Orders avant migration.
+
+## 33.3 Inventory
+
+Inventory reste seul propriétaire des quantités physiques, mouvements, disponibilités calculées et réservations. Orders demande les opérations via un contrat ; il ne modifie jamais les tables Inventory.
+
+## 33.4 Delivery
+
+Delivery est un domaine autonome prévu : sociétés de livraison, contrats/tarifs de livraison, missions, attribution, expéditions, suivi, preuves de remise et événements d'encaissement/collecte liés au transport. Ni Sales ni Orders ne possèdent les expéditions.
+
+## 33.5 Finance et Invoicing
+
+Finance possède les opérations et documents financiers, y compris factures, paiements, commissions, transferts, reversements et rapprochements. Invoicing est, à ce stade, le sous-périmètre fonctionnel de facturation dans Finance ; aucun domaine applicatif autonome Invoicing ne doit être créé sans décision d'architecture ultérieure.
+
+## 33.6 Flux de dépendances
+
+- Sales demande la création de commande à Orders après validation commerciale.
+- Orders sollicite Inventory pour revalidation, réservation et libération.
+- Orders publie les événements métier utiles à Finance, Delivery et Communication.
+- Finance émet les factures après les conditions validées de commande et de réservation.
+- Statistics consomme des données/projections autorisées sans devenir propriétaire des données sources.
+- Incidents reçoit les signalements transversaux et leurs pièces jointes selon ses règles d'accès.
+
+Les contrats doivent être explicites, idempotents, traçables et testés. Aucun domaine ne doit écrire directement dans les tables d'un autre domaine.
+
+**Statut :** frontières de responsabilité enregistrées pour le montage V1 ; spécifications détaillées et contrats techniques à auditer avant implémentation des flux.
+
+
+# 34. État observé du dépôt — 7 décembre 2026
+
+Cette section remplace, pour la description de l'implémentation actuelle, les formulations prospectives des sections antérieures. Les sections historiques restent conservées pour la traçabilité des décisions initiales.
+
+## 34.1 Domaines et dossiers réellement présents
+
+L'arbre `app/Domains` contient : `Audit`, `Catalog`, `Categories`, `Cooperatives`, `Dashboard`, `Delivery`, `Finance`, `Identity`, `Inventory`, `Localization`, `Media`, `Notifications`, `Orders`, `Products`, `Sales` et `Statistics`. Il existe aussi des composants transversaux dans `app/Core`, `app/Shared`, `app/Support`, `app/Http`, `app/Providers` et `app/Mail`. La présence d'un dossier n'implique pas que toutes ses fonctionnalités soient complètes.
+
+## 34.2 Providers observés
+
+`bootstrap/providers.php` enregistre actuellement les providers applicatifs suivants : AppServiceProvider, DatabaseMacroServiceProvider, Audit, Catalog, Categories, Cooperatives, Delivery, Finance, Identity, Identity Authorization, Identity PermissionGate, Inventory, Localization, Media, Orders, Products et Sales. Aucun provider dédié Dashboard, Notifications ou Statistics n'apparaît dans cette liste au HEAD audité. Il faut vérifier le chargement effectif de leurs composants par routes, listeners, providers Laravel ou enregistrement explicite avant toute conclusion de livraison.
+
+## 34.3 Corrections aux anciennes spécifications
+
+- Les sections 7 à 10 décrivent des noms d'entités et tables « attendus » qui ne correspondent pas toujours au code actuel ; elles ne doivent pas servir de schéma de migration sans vérification des migrations réelles.
+- `Cooperatives`, `Catalog`, `Categories` et `Products` sont des domaines distincts dans l'arborescence courante ; les anciens passages qui regroupent Product/Category sous un seul domaine Catalog sont historiques et ne définissent plus seuls l'organisation du code.
+- `Orders` possède le cycle de commande et `Sales` le panier/checkout ; `Inventory` reste propriétaire des stocks et réservations ; `Delivery` porte les missions/livraisons ; `Finance` porte les opérations financières/facturation selon les implémentations et contrats réels. Les spécifications V1 propres à chaque domaine doivent être utilisées pour les détails.
+- Les sections prospectives concernant API tokens, CMS, Warehouses, transferts, reversements, retours, ou autres concepts ne constituent pas une preuve d'implémentation. Les statuts doivent être vérifiés dans les modèles, migrations, routes, services, vues et tests du domaine correspondant.
+
+## 34.4 Règle d'audit des frontières
+
+Pour chaque flux inter-domaines, cartographier : propriétaire de la donnée, table/migration, modèle, contrat public, événement/listener, service appelant, autorisation, transaction, idempotence et tests. Une clé étrangère ou relation Eloquent inter-domaines n'est pas automatiquement un défaut dans le monolithe modulaire hybride, mais doit avoir un propriétaire explicite et ne pas autoriser un domaine consommateur à muter directement les données d'un autre.
+
+**Statut :** document de frontières à synchroniser progressivement après l'audit de chaque domaine ; ne pas considérer l'ancien statut « Proposed for Freeze » comme une approbation finale du code courant.
+
+
+## État des frontières — 7 décembre 2026
+
+Le projet a évolué vers un monolithe modulaire hybride avec base partagée et ownership par domaine. Les dépendances se font par contrats, événements, relations Eloquent et clés étrangères ; elles ne sont pas toutes abstraites derrière des ports. Les migrations ne sont pas toutes dans `app/Domains` : plusieurs domaines métier chargent leurs migrations via leurs ServiceProviders, tandis que d'autres utilisent `database/migrations`. Cette situation est documentée dans `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`.
+
+Le contrôle d'une frontière doit suivre une mutation réelle (route/controller → policy/gate → service → contrat/événement → transaction → table propriétaire → tests). Une simple présence de contrat ou de dossier n'établit pas que toutes les écritures l'utilisent. Les rapports actuels distinguent les flux confirmés des points à vérifier.
+
+
+## Liaisons Shared — état réel — 7 décembre 2026
+
+Les contrats transversaux sont listés dans `docs/architecture/CORE_SHARED_AND_APPLICATION_AUDIT_2026-12-07.md`. Ils servent d'interfaces entre Identity, Inventory, Orders, Products, Media et Audit ; ils ne remplacent pas les propriétaires de données. Les providers Core/Domain génériques ont été retirés ; aucun chargement automatique de routes/providers de domaine n'est actif.

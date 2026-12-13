@@ -70,12 +70,12 @@ final class CooperativeTest extends TestCase
                 'name',
                 'rib',
                 'tax_id',
-                'address_id',
                 'phone',
                 'email',
                 'rc',
                 'ice',
                 'status',
+                'translations',
             ],
             $cooperative->getFillable(),
         );
@@ -113,12 +113,14 @@ final class CooperativeTest extends TestCase
             'name' => 'Coopérative Test',
             'rib' => '123456789012345678901234',
             'tax_id' => 'PAT-001',
-            'address_id' => '01JTESTADDRESS00000000000000',
             'phone' => '+212600000000',
             'email' => 'contact@example.test',
             'rc' => 'RC-001',
             'ice' => '001234567890123',
             'status' => CooperativeStatus::ACTIVE,
+            'translations' => [
+                'fr' => ['name' => 'Coopérative de test'],
+            ],
         ]);
 
         $this->assertSame(
@@ -134,11 +136,6 @@ final class CooperativeTest extends TestCase
         $this->assertSame(
             'PAT-001',
             $cooperative->tax_id,
-        );
-
-        $this->assertSame(
-            '01JTESTADDRESS00000000000000',
-            $cooperative->address_id,
         );
 
         $this->assertSame(
@@ -164,6 +161,11 @@ final class CooperativeTest extends TestCase
         $this->assertSame(
             CooperativeStatus::ACTIVE,
             $cooperative->status,
+        );
+
+        $this->assertSame(
+            ['fr' => ['name' => 'Coopérative de test']],
+            $cooperative->translations,
         );
     }
 }

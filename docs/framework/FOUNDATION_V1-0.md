@@ -302,3 +302,12 @@ Toute évolution future du framework devra respecter les principes et les conven
 * Validation des tests.
 * Documentation complète.
 * Gel officiel de la Foundation V1.0.
+
+
+## Addendum d'état — 7 décembre 2026
+
+Le gel V1.0 est un gel de référence historique du socle, pas une garantie que tous les domaines actuels sont uniformes, entièrement testés ou conformes à toutes les anciennes ambitions. La Foundation réellement présente contient également `Auth/BaseAuthenticatable`, `Http/Controllers/BaseController`, `Enums/BaseEnum`, `Enums/Contracts/BaseEnumContract`, `Enums/Traits/InteractsWithEnum`, `Enums/Exceptions/InvalidEnumValueException`, `Requests/BaseRequest` et `Resources/BaseResource`.
+
+Plusieurs bases sont des squelettes minces. `BaseModel` autorise le mass assignment (`guarded = []`) et `BaseRequest` autorise par défaut (`authorize() = true`) : chaque usage concret doit assurer explicitement validation, filtrage des champs et autorisation. Le code n'applique pas automatiquement l'architecture API-first à tous les flux HTTP.
+
+La couche Database est sous `app/Core/Database` et son provider est enregistré dans `bootstrap/providers.php`. Il enregistre `BlueprintMacros`, qui délègue à Column, Audit, AuditActor, ForeignKey, Index et SoftDelete macros. Les migrations sont hybrides, pas exclusivement locales aux dossiers de domaine.

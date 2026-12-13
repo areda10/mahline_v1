@@ -1,16 +1,16 @@
 @extends('layouts.root')
 
-@section('title', 'Créer un utilisateur')
+@section('title', __('user_management.create_title'))
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1>Créer un utilisateur</h1>
-        <p class="muted">Le compte sera créé en attente. Une invitation permettra à l’utilisateur de définir son mot de passe et de vérifier son adresse e-mail.</p>
+        <h1>{{ __('user_management.create_title') }}</h1>
+        <p class="muted">{{ __('user_management.create_intro') }}</p>
     </div>
 
     <div class="actions">
-        <a class="button button-secondary" href="{{ route('root.backoffice.dashboard') }}">Retour au tableau de bord</a>
+        <a class="button button-secondary" href="{{ route('root.backoffice.dashboard') }}">{{ __('user_management.back_dashboard') }}</a>
     </div>
 </div>
 
@@ -19,13 +19,13 @@
 @endif
 
 <section class="card" aria-labelledby="user-create-heading">
-    <h2 id="user-create-heading">Informations du compte</h2>
+    <h2 id="user-create-heading">{{ __('user_management.account_information') }}</h2>
 
     <form method="POST" action="{{ route('root.backoffice.users.store') }}">
         @csrf
 
         <div class="field">
-            <label for="first_name">Prénom</label>
+            <label for="first_name">{{ __('user_management.first_name') }}</label>
             <input
                 id="first_name"
                 name="first_name"
@@ -41,7 +41,7 @@
         </div>
 
         <div class="field">
-            <label for="last_name">Nom</label>
+            <label for="last_name">{{ __('user_management.last_name') }}</label>
             <input
                 id="last_name"
                 name="last_name"
@@ -57,7 +57,7 @@
         </div>
 
         <div class="field">
-            <label for="email">Adresse e-mail</label>
+            <label for="email">{{ __('user_management.email_address') }}</label>
             <input
                 id="email"
                 name="email"
@@ -73,7 +73,7 @@
         </div>
 
         <div class="field">
-            <label for="telephone">Téléphone</label>
+            <label for="telephone">{{ __('user_management.telephone') }}</label>
             <input
                 id="telephone"
                 name="telephone"
@@ -89,15 +89,15 @@
         </div>
 
         <div class="field">
-            <label for="role_slug">Rôle</label>
+            <label for="role_slug">{{ __('user_management.role') }}</label>
             <select id="role_slug" name="role_slug" required>
-                <option value="">Sélectionner un rôle</option>
+                <option value="">{{ __('user_management.select_role') }}</option>
                 @foreach($roles as $role)
                     <option
                         value="{{ $role->slug }}"
                         @selected(old('role_slug') === $role->slug)
                     >
-                        {{ $role->name }}
+                        {{ __('identity.roles.'.$role->slug) }}
                     </option>
                 @endforeach
             </select>
@@ -109,9 +109,9 @@
         <input type="hidden" name="status" value="pending">
 
         <div class="field" id="cooperative-field">
-            <label for="cooperative_id">Coopérative</label>
+            <label for="cooperative_id">{{ __('user_management.cooperative') }}</label>
             <select id="cooperative_id" name="cooperative_id">
-                <option value="">Sélectionner une coopérative</option>
+                <option value="">{{ __('user_management.select_cooperative') }}</option>
                 @foreach($cooperatives as $cooperative)
                     <option
                         value="{{ $cooperative->id }}"
@@ -125,7 +125,7 @@
                 <div class="field-error">{{ $message }}</div>
             @enderror
             @if($cooperatives->isEmpty())
-                <p class="muted">Aucune coopérative n'est disponible dans votre périmètre d'affectation.</p>
+                <p class="muted">{{ __('user_management.no_cooperative_available') }}</p>
             @endif
         </div>
 
@@ -135,8 +135,8 @@
         </p>
 
         <div class="actions">
-            <button class="button" type="submit">Créer le compte et envoyer l'invitation</button>
-            <a class="button button-secondary" href="{{ route('root.backoffice.users.index') }}">Annuler</a>
+            <button class="button" type="submit">{{ __('user_management.create_send_invitation') }}</button>
+            <a class="button button-secondary" href="{{ route('root.backoffice.users.index') }}">{{ __('user_management.cancel') }}</a>
         </div>
     </form>
 </section>

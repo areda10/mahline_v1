@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Identity\Authentication\Http\Controllers;
 
+use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Models\AuthenticationSession;
 use App\Domains\Identity\Authentication\Services\AuthenticationSecurityService;
 use App\Domains\Identity\Authentication\Support\DeviceTrustCookie;
@@ -30,8 +31,71 @@ final class AuthenticationControllerTest extends TestCase
     {
         parent::setUp();
 
+        // Match the same-origin Fetch Metadata header sent by browsers.
+        $this->withHeader('Sec-Fetch-Site', 'same-origin');
+
         $this->loginUrl = route('authentication.login.store');
         $this->logoutUrl = route('authentication.logout');
+    }
+
+    public function test_login_page_renders_french_customer_prompt_and_registration_link_for_french_locale(): void
+    {
+        $this->get('/authentication/login?locale=fr')
+            ->assertOk()
+            ->assertSee('<html lang="fr"', false)
+            ->assertSee('Vous êtes client ?')
+            ->assertSee('Créer un compte client')
+            ->assertSee('data-i18n="customerPrompt"', false)
+            ->assertSee('data-i18n="customerRegister"', false)
+            ->assertSee('/fr/customer/register')
+            ->assertDontSee('Are you a customer?')
+            ->assertDontSee('/en/customer/register');
+    }
+
+    public function test_login_page_renders_english_customer_prompt_and_registration_link_for_english_locale(): void
+    {
+        $this->get('/authentication/login?locale=en')
+            ->assertOk()
+            ->assertSee('<html lang="en"', false)
+            ->assertSee('Are you a customer?')
+            ->assertSee('Create a customer account')
+            ->assertSee('data-i18n="customerPrompt"', false)
+            ->assertSee('data-i18n="customerRegister"', false)
+            ->assertSee('/en/customer/register')
+            ->assertDontSee('/fr/customer/register');
+    }
+
+    public function test_login_page_renders_arabic_customer_prompt_and_registration_link_for_arabic_locale(): void
+    {
+        $this->get('/authentication/login?locale=ar')
+            ->assertOk()
+            ->assertSee('<html lang="ar"', false)
+            ->assertSee('هل أنت زبون؟')
+            ->assertSee('إنشاء حساب زبون')
+            ->assertDontSee('هل أنت عميل؟')
+            ->assertDontSee('إنشاء حساب عميل')
+            ->assertSee('data-i18n="customerPrompt"', false)
+            ->assertSee('data-i18n="customerRegister"', false)
+            ->assertSee('/ar/customer/register')
+            ->assertDontSee('Are you a customer?');
+    }
+
+    public function test_internal_password_recovery_pages_preserve_selected_locale(): void
+    {
+        $this->get('/password/forgot?locale=en')
+            ->assertOk()
+            ->assertSee('<html lang="en"', false)
+            ->assertSee('password-language')
+            ->assertSee('action="'.route('password.email', ['locale' => 'en']).'"', false)
+            ->assertSee(route('authentication.localized.login', ['locale' => 'en']));
+
+        $this->get('/password/reset?token=sample-token&email=staff%40example.com&locale=ar')
+            ->assertOk()
+            ->assertSee('<html lang="ar"', false)
+            ->assertSee('password-language')
+            ->assertSee('action="'.route('password.update', ['locale' => 'ar']).'"', false)
+            ->assertSee('sample-token')
+            ->assertSee('staff@example.com');
     }
 
     public function test_guest_cannot_logout(): void
@@ -57,6 +121,7 @@ final class AuthenticationControllerTest extends TestCase
 
         $user = User::factory()->create([
             'email' => 'logout-controller@example.com',
+            'cooperative_id' => Cooperative::factory()->active()->create()->getKey(),
             'password' => 'password',
             'status' => UserStatus::Active,
         ]);
@@ -237,6 +302,7 @@ final class AuthenticationControllerTest extends TestCase
         $user = User::factory()->create([
             'password' => 'password',
             'status' => UserStatus::Active,
+            'cooperative_id' => Cooperative::factory()->active()->create()->getKey(),
         ]);
 
         $user->roles()->attach($userRole->getKey());
@@ -252,6 +318,32 @@ final class AuthenticationControllerTest extends TestCase
         $sessionCookie = $response->getCookie(config('session.cookie'));
         $this->assertNotNull($sessionCookie);
         $this->assertGreaterThan(now()->getTimestamp(), $sessionCookie->getExpiresTime());
+    }
+
+    public function test_member_cannot_login_when_its_cooperative_is_inactive(): void
+    {
+        $cooperative = Cooperative::factory()->inactive()->create();
+        $role = Role::query()->firstOrCreate(
+            ['slug' => 'user'],
+            ['name' => 'User', 'is_active' => true],
+        );
+        $user = User::factory()->create([
+            'cooperative_id' => $cooperative->getKey(),
+            'password' => 'password',
+            'status' => UserStatus::Active,
+        ]);
+        $user->roles()->attach($role->getKey());
+
+        $response = $this->post($this->loginUrl, [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->assertDatabaseMissing('authentication_sessions', [
+            'user_id' => $user->getKey(),
+        ]);
     }
 
     public function test_super_admin_is_redirected_to_the_backoffice_dashboard_after_login(): void
@@ -290,6 +382,7 @@ final class AuthenticationControllerTest extends TestCase
         $user = User::factory()->create([
             'password' => 'password',
             'status' => UserStatus::Active,
+            'cooperative_id' => Cooperative::factory()->active()->create()->getKey(),
         ]);
         $user->roles()->attach($role->getKey());
 

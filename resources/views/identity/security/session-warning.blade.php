@@ -7,9 +7,13 @@
         );
         $sessionWarningTimeout = $sessionWarningService->inactivityTimeoutMinutes(auth()->user()) * 60;
         $sessionWarningLastActivity = $sessionWarningRecord?->last_activity_at?->timestamp;
-        $sessionWarningExtendRoute = auth()->user()->hasRole('super_admin_root')
-            ? route('root.backoffice.security.sessions.extend')
-            : route('backoffice.security.sessions.extend');
+        $sessionWarningUser = auth()->user();
+        $sessionWarningExtendRoute = match (true) {
+            $sessionWarningUser->hasRole('super_admin_root') => route('root.backoffice.security.sessions.extend'),
+            $sessionWarningUser->hasRole('customer') => route('customer.security.sessions.extend'),
+            $sessionWarningUser->hasRole('delivery_carrier') => route('delivery.security.sessions.extend'),
+            default => route('backoffice.security.sessions.extend'),
+        };
     @endphp
 
     @if($sessionWarningRecord !== null && $sessionWarningLastActivity !== null)
@@ -25,23 +29,23 @@
             data-extend-url="{{ $sessionWarningExtendRoute }}"
             data-login-url="{{ route('authentication.login') }}"
             hidden
-            style="position:fixed;inset:0;z-index:9999;background:rgba(10,25,20,.68);display:none;align-items:center;justify-content:center;padding:20px"
+            class="mahline-session-warning-overlay" style="position:fixed;inset:0;z-index:9999;background:rgba(10,25,20,.68);display:none;align-items:center;justify-content:center;padding:clamp(12px,4vw,24px)"
         >
-            <div style="width:min(100%,480px);background:#fff;border-radius:12px;padding:26px;box-shadow:0 18px 55px rgba(0,0,0,.25)">
-                <h2 id="mahline-session-warning-title" style="margin-top:0">Votre session va expirer</h2>
+            <div class="mahline-session-warning-dialog" role="document" style="box-sizing:border-box;width:min(100%,480px);max-width:100%;max-height:calc(100dvh - 24px);overflow:auto;background:#fff;border-radius:12px;padding:clamp(16px,5vw,26px);box-shadow:0 18px 55px rgba(0,0,0,.25)">
+                <h2 id="mahline-session-warning-title" style="margin-top:0">{{ __('identity.session_expiring') }}</h2>
                 <p id="mahline-session-warning-description">
-                    <span id="mahline-session-description-text">Pour protéger votre compte, votre session expirera dans</span>
+                    <span id="mahline-session-description-text">{{ __('identity.session_description') }}</span>
                     <strong id="mahline-session-countdown" aria-live="off">02:00</strong>
-                    <span id="mahline-session-reason">en raison de l’inactivité.</span>
+                    <span id="mahline-session-reason">{{ __('identity.session_inactivity') }}</span>
                 </p>
                 <p id="mahline-session-warning-error" role="alert" style="color:#9b1c1c" hidden>
-                    La prolongation n’a pas abouti. Veuillez réessayer.
+                    {{ __('identity.session_error') }}
                 </p>
-                <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end">
+                <div class="mahline-session-warning-actions" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end">
                     <form method="POST" action="{{ route('authentication.logout') }}">
                         @csrf
                         <button type="submit" style="border:1px solid #bdc8ce;border-radius:6px;padding:10px 14px;background:#fff;color:#202b36;cursor:pointer">
-                            Me déconnecter
+                            {{ __('identity.session_logout') }}
                         </button>
                     </form>
                     <button
@@ -49,11 +53,21 @@
                         type="button"
                         style="border:0;border-radius:6px;padding:10px 14px;background:#176b57;color:#fff;cursor:pointer"
                     >
-                        Continuer ma session
+                        {{ __('identity.session_continue') }}
                     </button>
                 </div>
             </div>
         </section>
+
+        <style>
+            @media (max-width: 480px) {
+                .mahline-session-warning-dialog { width: 100%; }
+                .mahline-session-warning-actions { flex-direction: column-reverse; align-items: stretch; }
+                .mahline-session-warning-actions form,
+                .mahline-session-warning-actions form button,
+                .mahline-session-warning-actions > button { width: 100%; min-height: 46px; }
+            }
+        </style>
 
         <script>
             (() => {
@@ -74,12 +88,12 @@
 
                 const messages = {
                     fr: {
-                        title: 'Votre session va expirer',
-                        description: 'Pour protéger votre compte, votre session expirera dans',
-                        reason: 'en raison de l’inactivité.',
-                        extend: 'Continuer ma session',
-                        logout: 'Me déconnecter',
-                        error: 'La prolongation n’a pas abouti. Veuillez réessayer.',
+                        title: '{{ __('identity.session_expiring') }}',
+                        description: '{{ __('identity.session_description') }}',
+                        reason: '{{ __('identity.session_inactivity') }}',
+                        extend: '{{ __('identity.session_continue') }}',
+                        logout: '{{ __('identity.session_logout') }}',
+                        error: '{{ __('identity.session_error') }}',
                     },
                     en: {
                         title: 'Your session is about to expire',

@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Domains\Identity\Customer\Services;
 
 use App\Core\Foundation\Services\BaseService;
-use App\Domains\Audit\Services\AuditService;
+use App\Domains\Audit\Contracts\AuditWriter;
 use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Customer\Contracts\CustomerEmailVerificationManager;
 use App\Domains\Identity\Customer\Exceptions\CustomerVerificationDeliveryException;
 use App\Domains\Identity\Customer\Models\CustomerEmailVerification;
 use App\Domains\Identity\Customer\Notifications\CustomerEmailVerificationNotification;
@@ -23,7 +24,7 @@ use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Throwable;
 
-final class CustomerRegistrationService extends BaseService
+final class CustomerRegistrationService extends BaseService implements CustomerEmailVerificationManager
 {
     private const VERIFICATION_EXPIRATION_HOURS = 24;
 
@@ -32,8 +33,17 @@ final class CustomerRegistrationService extends BaseService
     private const RESEND_WINDOW_SECONDS = 3600;
 
     public function __construct(
-        private readonly AuditService $audit,
+        private readonly AuditWriter $audit,
     ) {}
+
+    public function revokePendingVerifications(User $user): void
+    {
+        CustomerEmailVerification::query()
+            ->where('user_id', $user->getKey())
+            ->whereNull('used_at')
+            ->whereNull('revoked_at')
+            ->update(['revoked_at' => now()]);
+    }
 
     /**
      * Register a pending customer. A duplicate address receives the same
@@ -55,9 +65,13 @@ final class CustomerRegistrationService extends BaseService
         }
 
         $token = bin2hex(random_bytes(32));
+        $routeLocale = request()->route('locale');
+        $locale = is_string($routeLocale) && in_array($routeLocale, ['fr', 'ar', 'en'], true)
+            ? $routeLocale
+            : 'fr';
 
         try {
-            $user = DB::transaction(function () use ($attributes, $email, $password, $token): User {
+            $user = DB::transaction(function () use ($attributes, $email, $password, $token, $locale): User {
                 $role = Role::query()
                     ->where('slug', 'customer')
                     ->where('is_active', true)
@@ -78,7 +92,7 @@ final class CustomerRegistrationService extends BaseService
                     'telephone' => trim((string) $attributes['telephone']),
                     'password' => $password,
                     'status' => UserStatus::Pending,
-                    'locale' => 'fr',
+                    'locale' => $locale,
                     'timezone' => 'Africa/Casablanca',
                 ]);
 
@@ -283,12 +297,13 @@ final class CustomerRegistrationService extends BaseService
             ->value('expires_at');
 
         $verificationUrl = route('customer.verification.verify', [
+            'locale' => in_array($user->locale, ['fr', 'ar', 'en'], true) ? $user->locale : 'fr',
             'token' => $token,
         ]);
 
         try {
             Notification::route('mail', $user->email)->notify(
-                new CustomerEmailVerificationNotification($verificationUrl),
+                new CustomerEmailVerificationNotification($verificationUrl, in_array($user->locale, ['fr', 'ar', 'en'], true) ? $user->locale : 'fr'),
             );
         } catch (Throwable $exception) {
             CustomerEmailVerification::query()

@@ -6,9 +6,17 @@ namespace App\Domains\Identity\Customer\Notifications;
 
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Lang;
 
 final class CustomerEmailChangedNotification extends Notification
 {
+    private readonly ?string $preferredLocale;
+
+    public function __construct(?string $locale = null)
+    {
+        $this->preferredLocale = $locale;
+    }
+
     public function via(object $notifiable): array
     {
         return ['mail'];
@@ -16,11 +24,20 @@ final class CustomerEmailChangedNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
+        $locale = $this->recipientLocale($notifiable);
+
         return (new MailMessage)
-            ->subject('Adresse e-mail MAHLINE modifiée')
-            ->greeting('Bonjour,')
-            ->line('L’adresse e-mail associée à votre compte MAHLINE vient d’être modifiée après vérification de la nouvelle adresse.')
-            ->line('Toutes les sessions et tous les jetons API de ce compte ont été révoqués.')
-            ->line('Si vous n’êtes pas à l’origine de cette modification, contactez immédiatement le support MAHLINE.');
+            ->subject(Lang::get('notifications.email_changed_subject', [], $locale))
+            ->greeting(Lang::get('notifications.mail_greeting', [], $locale))
+            ->line(Lang::get('notifications.email_changed_intro', [], $locale))
+            ->line(Lang::get('notifications.email_changed_sessions', [], $locale))
+            ->line(Lang::get('notifications.email_changed_security', [], $locale));
+    }
+
+    private function recipientLocale(object $notifiable): string
+    {
+        $locale = $this->preferredLocale ?? $notifiable->locale ?? config('app.locale', 'fr');
+
+        return in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
     }
 }

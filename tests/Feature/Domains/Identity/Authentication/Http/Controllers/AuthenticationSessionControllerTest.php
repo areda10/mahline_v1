@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Identity\Authentication\Http\Controllers;
 
+use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Enums\KnownDeviceStatus;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authentication\Models\AuthenticationSession;
@@ -209,10 +210,10 @@ final class AuthenticationSessionControllerTest extends TestCase
         $this->travelTo(now()->startOfSecond());
 
         $root = $this->actor('super_admin_root', ['users.view']);
-        $target = $this->actor('super_admin_root');
+        $target = $this->actor('super_admin');
         $active = $this->createAuthenticationSession($target, 'root-visible-session', 'Visible target browser');
         $expired = $this->createAuthenticationSession($target, 'root-expired-session', 'Expired target browser');
-        $expired->forceFill(['last_activity_at' => now()->subMinutes(15)])->save();
+        $expired->forceFill(['last_activity_at' => now()->subMinutes(31)])->save();
 
         $this->actingAs($root)
             ->get(route('root.backoffice.users.show', $target))
@@ -331,6 +332,75 @@ final class AuthenticationSessionControllerTest extends TestCase
             ->assertSee('mahline-session-warning')
             ->assertSee('data-timeout-seconds="900"', false)
             ->assertSee(route('root.backoffice.security.sessions.extend'), false);
+    }
+
+    public function test_customer_and_carrier_layouts_use_their_own_session_extension_routes(): void
+    {
+        $customer = $this->actor('customer');
+        $customerSession = $this->createAuthenticationSession(
+            $customer,
+            Str::random(40),
+            'Customer browser',
+        );
+
+        $this->withCurrentAuthenticationSession($customer, $customerSession)
+            ->get(route('customer.security.devices.index'))
+            ->assertOk()
+            ->assertSee('mahline-session-warning')
+            ->assertSee(route('customer.security.sessions.extend'), false);
+
+        $carrier = $this->actor('delivery_carrier');
+        $carrierSession = $this->createAuthenticationSession(
+            $carrier,
+            Str::random(40),
+            'Carrier browser',
+        );
+
+        $this->withCurrentAuthenticationSession($carrier, $carrierSession)
+            ->get(route('security.password.edit'))
+            ->assertOk()
+            ->assertSee('mahline-session-warning')
+            ->assertSee(route('delivery.security.sessions.extend'), false);
+    }
+
+    public function test_customer_and_carrier_can_extend_only_their_current_sessions(): void
+    {
+        $customer = $this->actor('customer');
+        $customerSession = $this->createAuthenticationSession(
+            $customer,
+            Str::random(40),
+            'Customer browser',
+        );
+
+        $this->withCurrentAuthenticationSession($customer, $customerSession)
+            ->postJson(route('customer.security.sessions.extend'))
+            ->assertOk()
+            ->assertJson(['status' => 'extended']);
+
+        $carrier = $this->actor('delivery_carrier');
+        $carrierSession = $this->createAuthenticationSession(
+            $carrier,
+            Str::random(40),
+            'Carrier browser',
+        );
+
+        $this->withCurrentAuthenticationSession($carrier, $carrierSession)
+            ->postJson(route('delivery.security.sessions.extend'))
+            ->assertOk()
+            ->assertJson(['status' => 'extended']);
+    }
+
+    public function test_customer_and_carrier_cannot_use_each_others_session_extension_routes(): void
+    {
+        $customer = $this->actor('customer');
+        $this->actingAs($customer)
+            ->postJson(route('delivery.security.sessions.extend'))
+            ->assertForbidden();
+
+        $carrier = $this->actor('delivery_carrier');
+        $this->actingAs($carrier)
+            ->postJson(route('customer.security.sessions.extend'))
+            ->assertForbidden();
     }
 
     public function test_user_cannot_extend_a_different_active_device_session(): void
@@ -609,9 +679,13 @@ final class AuthenticationSessionControllerTest extends TestCase
      */
     private function actor(string $roleSlug, array $permissions = []): User
     {
-        $actor = User::factory()->create([
-            'status' => UserStatus::Active,
-        ]);
+        $attributes = ['status' => UserStatus::Active];
+        if (in_array($roleSlug, ['cooperative_admin', 'user'], true)) {
+            $cooperative = Cooperative::factory()->active()->create();
+            $attributes['cooperative_id'] = $cooperative->getKey();
+        }
+
+        $actor = User::factory()->create($attributes);
 
         $role = Role::query()->firstOrCreate(
             ['slug' => $roleSlug],

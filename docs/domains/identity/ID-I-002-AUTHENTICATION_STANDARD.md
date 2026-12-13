@@ -206,3 +206,8 @@ Only super_admin_root may apply or release it. While users.emergency_locked_at i
 The release action clears the emergency-lock fields and only the account-specific failed-attempt counter. It does not clear shared IP counters and never restores previously revoked sessions or API tokens. The account must authenticate again and create new API tokens.
 
 The root-only controller writes identity.authentication.emergency_lock.applied and identity.authentication.emergency_lock.released. Session and token revocations additionally write their own per-resource audit events. See ID-I-003-SESSION_STANDARD.md, ID-I-008-API_TOKEN_SPECIFICATION.md and DB-008-AUDIT_STANDARD.md.
+
+
+## Addendum de concordance — 7 décembre 2026
+
+Plusieurs sessions Web actives sont permises par utilisateur. Une nouvelle connexion n'invalide pas automatiquement les précédentes. Les révocations session courante, session sélectionnée, toutes les sessions et tokens API sont des opérations distinctes. Voir docs/domains/identity/IDENTITY_V1_IMPLEMENTATION_AUDIT.md.

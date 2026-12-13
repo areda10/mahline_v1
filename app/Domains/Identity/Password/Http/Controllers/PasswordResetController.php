@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Identity\Password\Http\Controllers;
 
 use App\Domains\Identity\Password\Exceptions\InvalidPasswordResetTokenException;
+use App\Domains\Identity\Password\Exceptions\PasswordResetDeliveryException;
 use App\Domains\Identity\Password\Http\Requests\ForgotPasswordRequest;
 use App\Domains\Identity\Password\Http\Requests\ResetPasswordRequest;
 use App\Domains\Identity\Password\Services\PasswordResetService;
@@ -12,6 +13,7 @@ use App\Domains\Identity\Users\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use InvalidArgumentException;
 
@@ -43,27 +45,25 @@ final class PasswordResetController
 
         $customerOnly = $request->routeIs('customer.password.email');
 
-        $isCustomerAccount = $user !== null
-            && $user->hasRole('customer')
-            && ! $user->hasAnyRole([
-                'super_admin_root',
-                'super_admin',
-                'cooperative_admin',
-                'user',
-            ]);
-
         if (
             $user !== null
-            && $user->status->value === 'active'
-            && ($customerOnly ? $isCustomerAccount : ! $user->hasRole('customer'))
+            && $this->passwordResetService->canRequestReset($user, $customerOnly)
         ) {
-            $this->passwordResetService->createToken(
-                user: $user,
-                customerOnly: $customerOnly,
-            );
+            try {
+                $this->passwordResetService->createToken(
+                    user: $user,
+                    customerOnly: $customerOnly,
+                );
+            } catch (PasswordResetDeliveryException $exception) {
+                // Keep the public response identical for existing and unknown accounts.
+                Log::warning('Password reset email delivery failed.', [
+                    'exception' => $exception::class,
+                    'previous_exception' => $exception->getPrevious() ? $exception->getPrevious()::class : null,
+                ]);
+            }
         }
 
-        $message = 'If the email address exists, a password reset link has been sent.';
+        $message = $customerOnly ? __('customer.reset_sent') : 'If the email address exists, a password reset link has been sent.';
 
         if ($this->wantsJson($request)) {
             return response()->json([
@@ -71,10 +71,18 @@ final class PasswordResetController
             ]);
         }
 
-        return redirect()
-            ->route($request->routeIs('customer.password.email')
-                ? 'customer.password.request'
-                : 'password.request')
+        $redirect = redirect();
+
+        if ($customerOnly) {
+            return $redirect
+                ->route('customer.password.request', [
+                    'locale' => $request->route('locale', app()->getLocale()),
+                ])
+                ->with('status', $message);
+        }
+
+        return $redirect
+            ->route('password.request')
             ->with('status', $message);
     }
 
@@ -88,42 +96,56 @@ final class PasswordResetController
                 customerOnly: $request->routeIs('customer.password.update'),
             );
         } catch (InvalidPasswordResetTokenException $exception) {
+            $message = $request->routeIs('customer.password.update')
+                ? __('customer.reset_invalid')
+                : $exception->getMessage();
+
             if ($this->wantsJson($request)) {
                 return response()->json([
-                    'message' => $exception->getMessage(),
+                    'message' => $message,
                 ], 422);
             }
 
             return back()
                 ->withErrors([
-                    'token' => $exception->getMessage(),
+                    'token' => $message,
                 ])
                 ->withInput($request->only('email', 'token'));
         } catch (InvalidArgumentException $exception) {
+            $message = $request->routeIs('customer.password.update')
+                ? __('customer.password_policy_error')
+                : $exception->getMessage();
+
             if ($this->wantsJson($request)) {
                 return response()->json([
-                    'message' => $exception->getMessage(),
+                    'message' => $message,
                 ], 422);
             }
 
             return back()
                 ->withErrors([
-                    'password' => $exception->getMessage(),
+                    'password' => $message,
                 ])
                 ->withInput($request->only('email', 'token'));
         }
 
         if ($this->wantsJson($request)) {
             return response()->json([
-                'message' => 'Password has been reset successfully.',
+                'message' => __('customer.reset_success'),
             ]);
         }
 
+        if ($request->routeIs('customer.password.update')) {
+            return redirect()
+                ->route('customer.login', [
+                    'locale' => $request->route('locale', app()->getLocale()),
+                ])
+                ->with('status', __('customer.reset_success'));
+        }
+
         return redirect()
-            ->route($request->routeIs('customer.password.update')
-                ? 'customer.login'
-                : 'authentication.login')
-            ->with('status', 'Password has been reset successfully.');
+            ->route('authentication.login')
+            ->with('status', __('customer.reset_success'));
     }
 
     private function wantsJson(Request $request): bool

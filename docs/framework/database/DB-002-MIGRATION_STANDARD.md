@@ -372,3 +372,10 @@ En appliquant systématiquement ces règles, la base de données reste homogène
 * Standardisation des index et des contraintes.
 * Intégration des règles d'audit et de Soft Delete.
 * Interdiction des `ENUM` SQL pour les états métier.
+
+
+## Rectification — état réel des migrations — 7 décembre 2026
+
+La checklist doit désormais distinguer conformité cible et état existant : Inventory, Orders, Sales, Delivery et Finance stockent leurs migrations sous `app/Domains/<Domain>/Database` et les chargent via provider ; les autres domaines métier et migrations transversales utilisent encore `database/migrations`. La localisation hors dossier de domaine est une dette d'organisation connue, pas un motif de déplacement immédiat.
+
+Pour chaque changement, contrôler l'existence et l'état de la table `migrations`, les dépendances FK, les migrations déjà appliquées, `up()` et `down()`, les moteurs MySQL réels (triggers/colonnes générées), et un rollback sur une base jetable. Les tests configurés via `phpunit.xml` ciblent MySQL `mahline_test` par défaut ; vérifier la configuration effective, car les variables d'environnement externes peuvent remplacer les valeurs non forcées.

@@ -9,9 +9,6 @@ use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Localization\Models\Address;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<Cooperative>
- */
 final class CooperativeFactory extends Factory
 {
     protected $model = Cooperative::class;
@@ -22,7 +19,6 @@ final class CooperativeFactory extends Factory
             'name' => fake()->company(),
             'rib' => fake()->numerify('########################'),
             'tax_id' => fake()->optional()->bothify('PAT-#####'),
-            'address_id' => Address::factory(),
             'phone' => fake()->numerify('+2126########'),
             'email' => fake()->unique()->safeEmail(),
             'rc' => fake()->optional()->bothify('RC-#####'),
@@ -31,31 +27,30 @@ final class CooperativeFactory extends Factory
         ];
     }
 
+    public function configure(): static
+    {
+        return $this->afterCreating(function (Cooperative $cooperative): void {
+            Address::factory()->forCooperative($cooperative)->create();
+        });
+    }
+
     public function active(): static
     {
-        return $this->state(fn (): array => [
-            'status' => CooperativeStatus::ACTIVE,
-        ]);
+        return $this->state(fn (): array => ['status' => CooperativeStatus::ACTIVE]);
     }
 
     public function suspended(): static
     {
-        return $this->state(fn (): array => [
-            'status' => CooperativeStatus::SUSPENDED,
-        ]);
+        return $this->state(fn (): array => ['status' => CooperativeStatus::SUSPENDED]);
     }
 
     public function inactive(): static
     {
-        return $this->state(fn (): array => [
-            'status' => CooperativeStatus::INACTIVE,
-        ]);
+        return $this->state(fn (): array => ['status' => CooperativeStatus::INACTIVE]);
     }
 
     public function archived(): static
     {
-        return $this->state(fn (): array => [
-            'status' => CooperativeStatus::ARCHIVED,
-        ]);
+        return $this->state(fn (): array => ['status' => CooperativeStatus::ARCHIVED]);
     }
 }

@@ -1,17 +1,17 @@
 @extends('layouts.admin')
 
-@section('title', 'Créer un catalogue')
+@section('title', __('catalogue.catalog_create'))
 
 @section('content')
 <div class="page-header">
-    <h1>Créer un catalogue</h1>
+    <h1>{{ __('catalogue.catalog_create') }}</h1>
 </div>
 
 <div class="card">
     <form method="POST"
           action="{{ route('backoffice.catalogs.store', ['cooperative' => $cooperative->getKey()]) }}">
         @csrf
-        @include('backoffice.catalogs._form', ['submitLabel' => 'Créer le catalogue'])
+        @include('backoffice.catalogs._form', ['submitLabel' => __('catalogue.catalog_create_submit')])
     </form>
 </div>
 @endsection

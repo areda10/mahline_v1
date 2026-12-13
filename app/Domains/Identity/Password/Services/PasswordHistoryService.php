@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domains\Identity\Password\Services;
 
+use App\Domains\Identity\Password\Contracts\PasswordHistoryManager;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
-final class PasswordHistoryService
+final class PasswordHistoryService implements PasswordHistoryManager
 {
     public const MAX_PREVIOUS_PASSWORDS = 5;
 

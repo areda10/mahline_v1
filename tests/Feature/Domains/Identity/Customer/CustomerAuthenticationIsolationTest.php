@@ -28,10 +28,30 @@ final class CustomerAuthenticationIsolationTest extends TestCase
 
     public function test_guest_sees_customer_login_form_with_customer_only_action(): void
     {
-        $this->get(route('customer.login'))
+        $this->get(route('customer.login', ['locale' => 'fr']))
             ->assertOk()
-            ->assertSee(route('customer.login.store'), false)
+            ->assertSee(route('customer.login.store', ['locale' => 'fr']), false)
+            ->assertSee('data-password-toggle', false)
+            ->assertSee('aria-controls="password"', false)
             ->assertDontSee(route('authentication.login.store'), false);
+    }
+
+    public function test_customer_dashboard_exposes_only_customer_domain_cards(): void
+    {
+        $customer = $this->customer();
+
+        $this->actingAs($customer)
+            ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
+            ->get(route('customer.dashboard'))
+            ->assertOk()
+            ->assertSee('customer-domain-grid', false)
+            ->assertSee('customer-domain-card', false)
+            ->assertSee(route('storefront.products.index', ['locale' => app()->getLocale()]))
+            ->assertSee(route('sales.cart.page', ['locale' => app()->getLocale()]))
+            ->assertSee(route('customer.orders.index'))
+            ->assertSee(route('customer.finance.invoices.index'))
+            ->assertSee(route('customer.profile.edit'))
+            ->assertDontSee(route('backoffice.inventory.index'));
     }
 
     public function test_customer_cannot_authenticate_through_internal_login(): void
@@ -63,7 +83,7 @@ final class CustomerAuthenticationIsolationTest extends TestCase
         ]);
         $internalUser->roles()->attach($internalRole->getKey());
 
-        $this->post(route('customer.login.store'), [
+        $this->post(route('customer.login.store', ['locale' => 'fr']), [
             'email' => $internalUser->email,
             'password' => 'MosaicRiver728!',
         ])
@@ -79,7 +99,7 @@ final class CustomerAuthenticationIsolationTest extends TestCase
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
             ->post(route('customer.logout'))
-            ->assertRedirect(route('customer.login'));
+            ->assertRedirect(route('customer.login', ['locale' => 'fr']));
 
         $this->assertGuest();
     }
@@ -171,7 +191,7 @@ final class CustomerAuthenticationIsolationTest extends TestCase
         $this->actingAs($customer)
             ->withoutMiddleware(EnsureActiveAuthenticationSession::class)
             ->post(route('customer.logout'))
-            ->assertRedirect(route('customer.login'));
+            ->assertRedirect(route('customer.login', ['locale' => 'fr']));
 
         $this->assertGuest();
     }

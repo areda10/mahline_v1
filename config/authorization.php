@@ -29,7 +29,10 @@ return [
             'cooperatives.delete',
 
             'users.view',
+            'users.update',
             'users.create',
+            'users.invite',
+            'users.password_reset',
             'users.activate',
             'users.deactivate',
             'users.suspend',
@@ -60,22 +63,50 @@ return [
             'products.delete',
             'products.restore',
             'products.force_delete',
+
+            'inventory.stock.view',
+            'inventory.stock.initialize',
+            'inventory.stock.adjust',
+            'inventory.stock.receive',
+            'inventory.movements.view',
+            'inventory.reservations.create',
+            'inventory.reservations.consume',
+            'inventory.reservations.release',
+            'inventory.quarantine.manage',
+            'inventory.quarantine.authorize_sale',
+            'inventory.quarantine.revoke_sale',
+            'inventory.count.create',
+            'inventory.count.perform',
+            'inventory.count.validate',
+            'inventory.count.cancel',
+            'inventory.threshold.manage',
+            'inventory.reports.view',
+            'inventory.reports.export',
+            'inventory.security_reports.create',
+            'inventory.security_reports.view',
+            'inventory.security_reports.manage',
+            'inventory.security_reports.close',
+            'inventory.security_reports.reopen',
+            'orders.safety_holds.resolve',
+            'delivery.missions.view',
+            'finance.invoices.view',
+            'delivery.missions.update',
         ],
 
         /*
          * Administration of assigned cooperatives.
          */
         'super_admin' => [
-            'audit.view',
-
+            'finance.invoices.view',
             'cooperatives.view',
             'cooperatives.create',
             'cooperatives.update',
-            'cooperatives.delete',
 
             'users.view',
+            'users.update',
             'users.create',
-            'users.activate',
+            'users.invite',
+            'users.password_reset',
             'users.deactivate',
             'users.suspend',
 
@@ -96,19 +127,47 @@ return [
             'products.update',
             'products.delete',
             'products.restore',
+
+            'inventory.stock.view',
+            'inventory.stock.initialize',
+            'inventory.stock.adjust',
+            'inventory.stock.receive',
+            'inventory.movements.view',
+            'inventory.reservations.create',
+            'inventory.reservations.consume',
+            'inventory.reservations.release',
+            'inventory.quarantine.manage',
+            'inventory.quarantine.authorize_sale',
+            'inventory.quarantine.revoke_sale',
+            'inventory.count.create',
+            'inventory.count.perform',
+            'inventory.count.validate',
+            'inventory.count.cancel',
+            'inventory.threshold.manage',
+            'inventory.reports.view',
+            'inventory.reports.export',
+            'inventory.security_reports.view',
+            'inventory.security_reports.manage',
+            'inventory.security_reports.close',
+            'inventory.security_reports.reopen',
+            'orders.safety_holds.resolve',
         ],
 
         /*
          * Administration of the user's own cooperative.
-         * Cooperative administrators may only consult users in their
-         * own cooperative. They cannot create or manage user accounts.
+         * Cooperative administrators may consult users and update the
+         * profile fields permitted in their own cooperative. They cannot
+         * create, delete, reassign, or change account roles/statuses.
          */
         'cooperative_admin' => [
-            'audit.view',
+            'finance.invoices.view',
             'cooperatives.view',
             'cooperatives.update',
 
             'users.view',
+            'users.update',
+            'users.password_reset',
+            // Invitations are reserved to root and super administrators.
 
             'catalogs.view',
             'catalogs.create',
@@ -127,6 +186,30 @@ return [
             'products.update',
             'products.delete',
             'products.restore',
+
+            'inventory.stock.view',
+            'inventory.stock.initialize',
+            'inventory.stock.adjust',
+            'inventory.stock.receive',
+            'inventory.movements.view',
+            'inventory.reservations.create',
+            'inventory.reservations.consume',
+            'inventory.reservations.release',
+            'inventory.quarantine.manage',
+            'inventory.quarantine.authorize_sale',
+            'inventory.quarantine.revoke_sale',
+            'inventory.count.create',
+            'inventory.count.perform',
+            'inventory.count.validate',
+            'inventory.count.cancel',
+            'inventory.threshold.manage',
+            'inventory.reports.view',
+            'inventory.reports.export',
+            'inventory.security_reports.view',
+            'inventory.security_reports.manage',
+            'inventory.security_reports.close',
+            'inventory.security_reports.reopen',
+            'orders.safety_holds.resolve',
         ],
 
         /*
@@ -137,6 +220,13 @@ return [
             'catalogs.view',
             'categories.view',
             'products.view',
+
+            'inventory.stock.view',
+            'inventory.count.perform',
+            'inventory.reservations.consume',
+            'inventory.reports.view',
+            'inventory.security_reports.create',
+            'inventory.security_reports.view_own',
         ],
 
         /*
@@ -145,6 +235,11 @@ return [
          * cooperative permissions.
          */
         'customer' => [],
+
+        'delivery_carrier' => [
+            'delivery.missions.view',
+            'delivery.missions.update',
+        ],
 
     ],
 

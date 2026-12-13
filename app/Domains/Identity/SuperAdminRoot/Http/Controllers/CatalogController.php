@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Identity\SuperAdminRoot\Http\Controllers;
 
 use App\Domains\Catalog\Models\Catalog;
+use App\Domains\Catalog\Services\CatalogPdfService;
 use App\Domains\Catalog\Services\CatalogService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Products\Models\Product;
@@ -12,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 final class CatalogController
 {
@@ -51,10 +53,10 @@ final class CatalogController
             'description' => ['nullable', 'string'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
-        $this->service->createForCooperative((string) $coop->getKey(), $data);
+        $this->service->createForCooperative((string) $coop->getKey(), $data, $request->user());
 
         return redirect()->route('root.backoffice.cooperatives.catalogs.index', ['cooperative' => $coop->getKey()])
-            ->with('success', 'Le catalogue a été créé.');
+            ->with('success', __('catalogue.catalog_created'));
     }
 
     public function show(Request $request, string $cooperative, string $catalog): View
@@ -100,10 +102,10 @@ final class CatalogController
             'description' => ['sometimes', 'nullable', 'string'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
-        $this->service->update($item, (string) $coop->getKey(), $data);
+        $this->service->update($item, (string) $coop->getKey(), $data, $request->user());
 
         return redirect()->route('root.backoffice.cooperatives.catalogs.index', ['cooperative' => $coop->getKey()])
-            ->with('success', 'Le catalogue a été mis à jour.');
+            ->with('success', __('catalogue.catalog_updated'));
     }
 
     public function destroy(Request $request, string $cooperative, string $catalog): RedirectResponse
@@ -112,10 +114,25 @@ final class CatalogController
         $coop = $this->cooperative($cooperative);
         $item = $this->service->findForCooperativeOrFail($catalog, (string) $coop->getKey());
         Gate::authorize('delete', $item);
-        $this->service->delete($item, (string) $coop->getKey());
+        $this->service->delete($item, (string) $coop->getKey(), $request->user());
 
         return redirect()->route('root.backoffice.cooperatives.catalogs.index', ['cooperative' => $coop->getKey()])
-            ->with('success', 'Le catalogue a été supprimé.');
+            ->with('success', __('catalogue.catalog_deleted'));
+    }
+
+    public function downloadPdf(Request $request, string $cooperative, string $catalog, CatalogPdfService $pdf): Response
+    {
+        $this->rootOnly($request);
+        $coop = $this->cooperative($cooperative);
+        $item = $this->service->findForCooperativeOrFail($catalog, (string) $coop->getKey());
+        Gate::authorize('downloadPdf', $item);
+
+        return response($pdf->generate($item, app()->getLocale()), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$item->slug.'.pdf"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     private function rootOnly(Request $request): void

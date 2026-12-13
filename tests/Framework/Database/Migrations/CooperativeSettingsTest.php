@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Framework\Database\Migrations;
 
 use App\Domains\Cooperatives\Models\Cooperative;
-use App\Domains\Countries\Models\Country;
-use App\Domains\Localization\Models\Address;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -126,26 +124,7 @@ final class CooperativeSettingsTest extends TestCase
 
     public function test_default_values_are_correct(): void
     {
-        $country = Country::query()->firstOrCreate(
-            ['code' => 'MA'],
-            [
-                'iso3' => 'MAR',
-                'name' => 'Morocco',
-                'native_name' => 'المغرب',
-                'phone_code' => '+212',
-                'currency' => 'MAD',
-                'locale' => 'fr',
-                'is_active' => true,
-            ],
-        );
-
-        $address = Address::factory()->create([
-            'country_id' => $country->id,
-        ]);
-
-        $cooperative = Cooperative::factory()->create([
-            'address_id' => $address->id,
-        ]);
+        $cooperative = Cooperative::factory()->create();
 
         $now = now();
 

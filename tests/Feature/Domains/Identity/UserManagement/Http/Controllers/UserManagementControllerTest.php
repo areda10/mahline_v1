@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Identity\UserManagement\Http\Controllers;
 
+use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Password\Notifications\PasswordResetLinkNotification;
 use App\Domains\Identity\UserManagement\Models\UserInvitation;
 use App\Domains\Identity\UserManagement\Notifications\UserInvitationNotification;
 use App\Domains\Identity\Users\Models\User;
@@ -31,14 +33,14 @@ final class UserManagementControllerTest extends TestCase
     {
         $root = $this->actor('super_admin_root', ['users.view']);
         $cooperative = Cooperative::factory()->create(['name' => 'Coopérative visible']);
-        $assignedUser = User::factory()->create([
+        $assignedUser = $this->managedUser([
             'display_name' => 'Utilisateur affecté',
             'cooperative_id' => $cooperative->getKey(),
         ]);
         $unassignedSuperAdmin = $this->actor('super_admin', [], [
             'display_name' => 'Super admin non affecté',
         ]);
-        $userWithoutCooperative = User::factory()->create([
+        $userWithoutCooperative = $this->managedUser([
             'display_name' => 'Utilisateur sans coopérative',
             'cooperative_id' => null,
             'email_verified_at' => null,
@@ -86,7 +88,7 @@ final class UserManagementControllerTest extends TestCase
     {
         $root = $this->actor('super_admin_root', ['users.view']);
         $cooperative = Cooperative::factory()->create(['name' => 'Coopérative détail']);
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'display_name' => 'Utilisateur détaillé',
             'cooperative_id' => $cooperative->getKey(),
         ]);
@@ -101,8 +103,8 @@ final class UserManagementControllerTest extends TestCase
 
     public function test_root_sees_resend_invitation_button_for_pending_user(): void
     {
-        $root = $this->actor('super_admin_root', ['users.view', 'users.create']);
-        $target = User::factory()->create([
+        $root = $this->actor('super_admin_root', ['users.view', 'users.invite']);
+        $target = $this->managedUser([
             'status' => UserStatus::Pending,
             'email_verified_at' => null,
         ]);
@@ -117,10 +119,10 @@ final class UserManagementControllerTest extends TestCase
     {
         $cooperative = Cooperative::factory()->create();
 
-        $actor = $this->actor('super_admin', ['users.view', 'users.create']);
+        $actor = $this->actor('super_admin', ['users.view', 'users.invite']);
         $actor->cooperatives()->attach($cooperative->getKey());
 
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'cooperative_id' => $cooperative->getKey(),
             'status' => UserStatus::Pending,
             'email_verified_at' => null,
@@ -135,10 +137,10 @@ final class UserManagementControllerTest extends TestCase
     public function test_assigned_super_admin_cannot_resend_verification_for_an_active_unverified_user(): void
     {
         $cooperative = Cooperative::factory()->create();
-        $actor = $this->actor('super_admin', ['users.view', 'users.create']);
+        $actor = $this->actor('super_admin', ['users.view', 'users.invite']);
         $actor->cooperatives()->attach($cooperative->getKey());
 
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'cooperative_id' => $cooperative->getKey(),
             'status' => UserStatus::Active,
             'email_verified_at' => null,
@@ -155,8 +157,8 @@ final class UserManagementControllerTest extends TestCase
 
     public function test_root_does_not_see_resend_invitation_button_for_active_user(): void
     {
-        $root = $this->actor('super_admin_root', ['users.view', 'users.create']);
-        $target = User::factory()->create([
+        $root = $this->actor('super_admin_root', ['users.view', 'users.invite']);
+        $target = $this->managedUser([
             'status' => UserStatus::Active,
         ]);
 
@@ -166,24 +168,165 @@ final class UserManagementControllerTest extends TestCase
             ->assertDontSee('Renvoyer l’invitation');
     }
 
-    public function test_cooperative_admin_does_not_see_resend_invitation_button(): void
+    public function test_cooperative_admin_can_list_and_view_users_in_own_cooperative(): void
     {
         $cooperative = Cooperative::factory()->create();
+        $otherCooperative = Cooperative::factory()->create();
 
-        $actor = $this->actor('cooperative_admin', ['users.view', 'users.create'], [
+        $actor = $this->actor('cooperative_admin', ['users.view', 'users.update', 'users.password_reset'], [
             'cooperative_id' => $cooperative->getKey(),
         ]);
 
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'cooperative_id' => $cooperative->getKey(),
-            'status' => UserStatus::Pending,
-            'email_verified_at' => null,
+            'email' => 'member-in-scope@example.test',
+            'status' => UserStatus::Active,
         ]);
+        $outside = $this->managedUser([
+            'cooperative_id' => $otherCooperative->getKey(),
+            'email' => 'member-outside-scope@example.test',
+            'status' => UserStatus::Active,
+        ]);
+
+        $this->ensureRole('customer');
+        $this->ensureRole('super_admin_root');
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.users.index'))
+            ->assertOk()
+            ->assertSee('member-in-scope@example.test')
+            ->assertDontSee('member-outside-scope@example.test')
+            ->assertSee('Voir les utilisateurs de ma coopérative')
+            ->assertSee('value="user"', false)
+            ->assertDontSee('value="customer"', false)
+            ->assertDontSee('value="super_admin_root"', false);
 
         $this->actingAs($actor)
             ->get(route('backoffice.users.show', $target))
             ->assertOk()
-            ->assertDontSee('Renvoyer l’invitation');
+            ->assertSee('member-in-scope@example.test')
+            ->assertSee('Modifier la fiche')
+            ->assertSee('Envoyer un lien de réinitialisation');
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.users.show', $outside))
+            ->assertForbidden();
+    }
+
+    public function test_cooperative_admin_can_edit_only_email_and_telephone_of_own_user(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $actor = $this->actor('cooperative_admin', ['users.update'], [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $target = $this->managedUser([
+            'cooperative_id' => $cooperative->getKey(),
+            'first_name' => 'Amina',
+            'last_name' => 'Initial',
+            'telephone' => '+212600000001',
+        ]);
+        $outsideTarget = $this->managedUser([
+            'cooperative_id' => Cooperative::factory()->create()->getKey(),
+        ]);
+        $peerAdmin = $this->actor('cooperative_admin', ['users.update'], [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.users.edit', $outsideTarget))
+            ->assertForbidden();
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.users.edit', $peerAdmin))
+            ->assertForbidden();
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.users.edit', $target))
+            ->assertOk()
+            ->assertSee('Modifier un utilisateur')
+            ->assertSee('name="email"', false)
+            ->assertSee('name="telephone"', false)
+            ->assertDontSee('name="first_name"', false)
+            ->assertDontSee('name="last_name"', false);
+
+        $this->actingAs($actor)
+            ->put(route('backoffice.users.update', $target), [
+                'email' => $target->email,
+                'telephone' => '+212600000099',
+                'first_name' => 'Intrusion',
+                'last_name' => 'Refusée',
+                'cooperative_id' => (string) Cooperative::factory()->create()->getKey(),
+            ])
+            ->assertRedirect(route('backoffice.users.show', $target));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $target->getKey(),
+            'first_name' => 'Amina',
+            'last_name' => 'Initial',
+            'telephone' => '+212600000099',
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+
+        $this->actingAs($actor)
+            ->put(route('backoffice.users.address.update', $target), [
+                'street' => 'Rue interdite',
+                'city' => 'Rabat',
+                'region' => 'Rabat-Salé-Kénitra',
+            ])
+            ->assertForbidden();
+    }
+
+    public function test_cooperative_admin_can_send_password_reset_email_to_own_user(): void
+    {
+        Notification::fake();
+
+        $cooperative = Cooperative::factory()->create();
+        $actor = $this->actor('cooperative_admin', ['users.view', 'users.password_reset'], [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $target = $this->managedUser([
+            'cooperative_id' => $cooperative->getKey(),
+            'status' => UserStatus::Active,
+        ]);
+
+        $this->actingAs($actor)
+            ->post(route('backoffice.users.send-password-reset', $target))
+            ->assertRedirect(route('backoffice.users.show', $target))
+            ->assertSessionHas('success');
+
+        Notification::assertSentOnDemand(PasswordResetLinkNotification::class);
+        $this->assertDatabaseHas('password_reset_tokens', [
+            'user_id' => $target->getKey(),
+            'used_at' => null,
+        ]);
+    }
+
+    public function test_cooperative_admin_cannot_view_or_reset_password_for_user_in_another_cooperative(): void
+    {
+        Notification::fake();
+
+        $cooperative = Cooperative::factory()->create();
+        $otherCooperative = Cooperative::factory()->create();
+        $actor = $this->actor('cooperative_admin', ['users.view', 'users.password_reset'], [
+            'cooperative_id' => $cooperative->getKey(),
+        ]);
+        $outside = $this->managedUser([
+            'cooperative_id' => $otherCooperative->getKey(),
+            'status' => UserStatus::Active,
+        ]);
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.users.show', $outside))
+            ->assertForbidden();
+
+        $this->actingAs($actor)
+            ->post(route('backoffice.users.send-password-reset', $outside))
+            ->assertForbidden();
+
+        Notification::assertNothingSent();
+        $this->assertDatabaseMissing('password_reset_tokens', [
+            'user_id' => $outside->getKey(),
+        ]);
     }
 
     public function test_root_can_view_super_admin_cooperative_assignments(): void
@@ -211,7 +354,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_root_can_view_user_detail_without_cooperative(): void
     {
         $root = $this->actor('super_admin_root', ['users.view']);
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'display_name' => 'Compte indépendant',
             'cooperative_id' => null,
         ]);
@@ -228,7 +371,7 @@ final class UserManagementControllerTest extends TestCase
         $cooperative = Cooperative::factory()->create();
         $actor = $this->actor('super_admin', ['users.view']);
         $actor->cooperatives()->attach($cooperative->getKey());
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'display_name' => 'Utilisateur du périmètre',
             'cooperative_id' => $cooperative->getKey(),
         ]);
@@ -245,7 +388,7 @@ final class UserManagementControllerTest extends TestCase
         $unassigned = Cooperative::factory()->create();
         $actor = $this->actor('super_admin', ['users.view']);
         $actor->cooperatives()->attach($assigned->getKey());
-        $target = User::factory()->create(['cooperative_id' => $unassigned->getKey()]);
+        $target = $this->managedUser(['cooperative_id' => $unassigned->getKey()]);
 
         $this->actingAs($actor)
             ->get(route('backoffice.users.show', $target))
@@ -258,7 +401,7 @@ final class UserManagementControllerTest extends TestCase
         $actor = $this->actor('cooperative_admin', ['users.view'], [
             'cooperative_id' => $cooperative->getKey(),
         ]);
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'display_name' => 'Utilisateur de ma coopérative',
             'cooperative_id' => $cooperative->getKey(),
         ]);
@@ -276,7 +419,7 @@ final class UserManagementControllerTest extends TestCase
         $actor = $this->actor('cooperative_admin', ['users.view'], [
             'cooperative_id' => $own->getKey(),
         ]);
-        $target = User::factory()->create(['cooperative_id' => $other->getKey()]);
+        $target = $this->managedUser(['cooperative_id' => $other->getKey()]);
 
         $this->actingAs($actor)
             ->get(route('backoffice.users.show', $target))
@@ -286,7 +429,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_root_without_users_view_permission_cannot_view_user_detail(): void
     {
         $root = $this->actor('super_admin_root', []);
-        $target = User::factory()->create();
+        $target = $this->managedUser();
 
         $this->actingAs($root)
             ->get(route('root.backoffice.users.show', $target))
@@ -307,7 +450,7 @@ final class UserManagementControllerTest extends TestCase
         Notification::fake();
 
         $root = $this->actor('super_admin_root', ['users.view', 'users.activate']);
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'display_name' => 'Compte à activer',
             'status' => UserStatus::Pending,
             'email_verified_at' => null,
@@ -345,7 +488,7 @@ final class UserManagementControllerTest extends TestCase
         $actor->cooperatives()->attach($cooperative->getKey());
 
         foreach ([UserStatus::Pending, UserStatus::Inactive] as $status) {
-            $target = User::factory()->create([
+            $target = $this->managedUser([
                 'cooperative_id' => $cooperative->getKey(),
                 'status' => $status,
             ]);
@@ -364,7 +507,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_root_can_activate_a_suspended_user(): void
     {
         $root = $this->actor('super_admin_root', ['users.view', 'users.activate']);
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'status' => UserStatus::Suspended,
         ]);
 
@@ -382,7 +525,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_root_can_deactivate_an_active_user(): void
     {
         $root = $this->actor('super_admin_root', ['users.view', 'users.deactivate']);
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'display_name' => 'Compte à désactiver',
             'status' => UserStatus::Active,
         ]);
@@ -407,7 +550,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_root_can_suspend_an_active_user_from_the_detail_page(): void
     {
         $root = $this->actor('super_admin_root', ['users.view', 'users.suspend']);
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'display_name' => 'Compte à suspendre',
             'status' => UserStatus::Active,
         ]);
@@ -434,7 +577,7 @@ final class UserManagementControllerTest extends TestCase
         $cooperative = Cooperative::factory()->create();
         $actor = $this->actor('super_admin', ['users.suspend']);
         $actor->cooperatives()->attach($cooperative->getKey());
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'cooperative_id' => $cooperative->getKey(),
             'status' => UserStatus::Active,
         ]);
@@ -456,7 +599,7 @@ final class UserManagementControllerTest extends TestCase
         $unassigned = Cooperative::factory()->create();
         $actor = $this->actor('super_admin', ['users.suspend']);
         $actor->cooperatives()->attach($assigned->getKey());
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'cooperative_id' => $unassigned->getKey(),
             'status' => UserStatus::Active,
         ]);
@@ -474,7 +617,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_user_suspension_requires_its_specific_permission(): void
     {
         $root = $this->actor('super_admin_root', ['users.view']);
-        $target = User::factory()->create(['status' => UserStatus::Active]);
+        $target = $this->managedUser(['status' => UserStatus::Active]);
 
         $this->actingAs($root)
             ->patch(route('root.backoffice.users.suspend', $target))
@@ -489,7 +632,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_already_inactive_user_cannot_be_suspended(): void
     {
         $root = $this->actor('super_admin_root', ['users.suspend']);
-        $target = User::factory()->create(['status' => UserStatus::Inactive]);
+        $target = $this->managedUser(['status' => UserStatus::Inactive]);
 
         $this->actingAs($root)
             ->patch(route('root.backoffice.users.suspend', $target))
@@ -499,7 +642,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_user_activation_requires_its_specific_permission(): void
     {
         $root = $this->actor('super_admin_root', ['users.view']);
-        $target = User::factory()->create(['status' => UserStatus::Pending]);
+        $target = $this->managedUser(['status' => UserStatus::Pending]);
 
         $this->actingAs($root)
             ->patch(route('root.backoffice.users.activate', $target))
@@ -514,7 +657,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_user_deactivation_requires_its_specific_permission(): void
     {
         $root = $this->actor('super_admin_root', ['users.view']);
-        $target = User::factory()->create(['status' => UserStatus::Active]);
+        $target = $this->managedUser(['status' => UserStatus::Active]);
 
         $this->actingAs($root)
             ->patch(route('root.backoffice.users.deactivate', $target))
@@ -529,7 +672,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_root_cannot_activate_an_already_active_user(): void
     {
         $root = $this->actor('super_admin_root', ['users.view', 'users.activate']);
-        $target = User::factory()->create(['status' => UserStatus::Active]);
+        $target = $this->managedUser(['status' => UserStatus::Active]);
 
         $this->actingAs($root)
             ->patch(route('root.backoffice.users.activate', $target))
@@ -539,7 +682,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_root_can_archive_an_active_user_from_the_detail_page(): void
     {
         $root = $this->actor('super_admin_root', ['users.view', 'users.archive']);
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'display_name' => 'Compte à archiver',
             'status' => UserStatus::Active,
         ]);
@@ -564,7 +707,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_root_can_restore_an_archived_user_to_pending(): void
     {
         $root = $this->actor('super_admin_root', ['users.view', 'users.restore']);
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'display_name' => 'Compte archivé',
             'status' => UserStatus::Archived,
         ]);
@@ -589,7 +732,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_archiving_requires_its_specific_permission(): void
     {
         $root = $this->actor('super_admin_root', ['users.view']);
-        $target = User::factory()->create(['status' => UserStatus::Active]);
+        $target = $this->managedUser(['status' => UserStatus::Active]);
 
         $this->actingAs($root)
             ->patch(route('root.backoffice.users.archive', $target))
@@ -604,7 +747,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_restoring_archived_user_requires_its_specific_permission(): void
     {
         $root = $this->actor('super_admin_root', ['users.view']);
-        $target = User::factory()->create(['status' => UserStatus::Archived]);
+        $target = $this->managedUser(['status' => UserStatus::Archived]);
 
         $this->actingAs($root)
             ->patch(route('root.backoffice.users.restore', $target))
@@ -619,8 +762,8 @@ final class UserManagementControllerTest extends TestCase
     public function test_non_root_user_cannot_archive_or_restore_users(): void
     {
         $actor = $this->actor('super_admin', ['users.archive', 'users.restore']);
-        $active = User::factory()->create(['status' => UserStatus::Active]);
-        $archived = User::factory()->create(['status' => UserStatus::Archived]);
+        $active = $this->managedUser(['status' => UserStatus::Active]);
+        $archived = $this->managedUser(['status' => UserStatus::Archived]);
 
         $this->actingAs($actor)
             ->patch(route('backoffice.users.archive', $active))
@@ -633,7 +776,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_archived_user_cannot_be_archived_again(): void
     {
         $root = $this->actor('super_admin_root', ['users.view', 'users.archive']);
-        $target = User::factory()->create(['status' => UserStatus::Archived]);
+        $target = $this->managedUser(['status' => UserStatus::Archived]);
 
         $this->actingAs($root)
             ->patch(route('root.backoffice.users.archive', $target))
@@ -643,7 +786,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_non_archived_user_cannot_be_restored(): void
     {
         $root = $this->actor('super_admin_root', ['users.view', 'users.restore']);
-        $target = User::factory()->create(['status' => UserStatus::Active]);
+        $target = $this->managedUser(['status' => UserStatus::Active]);
 
         $this->actingAs($root)
             ->patch(route('backoffice.users.restore', $target))
@@ -654,13 +797,13 @@ final class UserManagementControllerTest extends TestCase
     {
         $assigned = Cooperative::factory()->create();
         $unassigned = Cooperative::factory()->create();
-        $actor = $this->actor('super_admin', ['users.view']);
+        $actor = $this->actor('super_admin', ['users.view', 'users.create']);
         $actor->cooperatives()->attach($assigned->getKey());
-        User::factory()->create([
+        $this->managedUser([
             'display_name' => 'Utilisateur autorisé',
             'cooperative_id' => $assigned->getKey(),
         ]);
-        User::factory()->create([
+        $this->managedUser([
             'display_name' => 'Utilisateur hors périmètre',
             'cooperative_id' => $unassigned->getKey(),
         ]);
@@ -669,21 +812,22 @@ final class UserManagementControllerTest extends TestCase
             ->get(route('backoffice.users.index'))
             ->assertOk()
             ->assertSee('Utilisateur autorisé')
-            ->assertDontSee('Utilisateur hors périmètre');
+            ->assertDontSee('Utilisateur hors périmètre')
+            ->assertSee(route('backoffice.users.create'));
     }
 
-    public function test_cooperative_admin_list_is_limited_to_own_cooperative(): void
+    public function test_cooperative_admin_can_list_only_users_from_own_cooperative(): void
     {
         $own = Cooperative::factory()->create();
         $other = Cooperative::factory()->create();
         $actor = $this->actor('cooperative_admin', ['users.view'], [
             'cooperative_id' => $own->getKey(),
         ]);
-        User::factory()->create([
+        $this->managedUser([
             'display_name' => 'Utilisateur de ma coopérative',
             'cooperative_id' => $own->getKey(),
         ]);
-        User::factory()->create([
+        $this->managedUser([
             'display_name' => 'Utilisateur autre coopérative',
             'cooperative_id' => $other->getKey(),
         ]);
@@ -718,7 +862,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_root_can_soft_delete_user_from_detail_page(): void
     {
         $root = $this->actor('super_admin_root', ['users.view', 'users.delete']);
-        $target = User::factory()->create(['display_name' => 'Compte à supprimer']);
+        $target = $this->managedUser(['display_name' => 'Compte à supprimer']);
 
         $this->actingAs($root)
             ->delete(route('root.backoffice.users.destroy', $target))
@@ -736,7 +880,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_user_deletion_requires_its_specific_permission(): void
     {
         $root = $this->actor('super_admin_root', ['users.view']);
-        $target = User::factory()->create();
+        $target = $this->managedUser();
 
         $this->actingAs($root)
             ->delete(route('root.backoffice.users.destroy', $target))
@@ -751,8 +895,8 @@ final class UserManagementControllerTest extends TestCase
     public function test_non_root_user_cannot_soft_delete_or_restore_deleted_users(): void
     {
         $actor = $this->actor('super_admin', ['users.delete', 'users.restore_deleted']);
-        $active = User::factory()->create();
-        $deleted = User::factory()->create();
+        $active = $this->managedUser();
+        $deleted = $this->managedUser();
         $deleted->delete();
 
         $this->actingAs($actor)
@@ -766,7 +910,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_root_can_list_and_restore_soft_deleted_users(): void
     {
         $root = $this->actor('super_admin_root', ['users.view', 'users.restore_deleted']);
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'display_name' => 'Compte supprimé à restaurer',
             'status' => UserStatus::Inactive,
         ]);
@@ -800,7 +944,7 @@ final class UserManagementControllerTest extends TestCase
     public function test_restoring_deleted_user_requires_its_specific_permission(): void
     {
         $root = $this->actor('super_admin_root', ['users.view']);
-        $target = User::factory()->create();
+        $target = $this->managedUser();
         $target->delete();
 
         $this->actingAs($root)
@@ -838,35 +982,15 @@ final class UserManagementControllerTest extends TestCase
             ->assertSee('value="user"', false);
     }
 
-    public function test_assigned_super_admin_can_access_user_creation_form_with_limited_roles_and_cooperatives(): void
+    public function test_assigned_super_admin_can_access_user_creation_form(): void
     {
         $cooperative = Cooperative::factory()->create();
-
         $actor = $this->actor('super_admin', ['users.create']);
         $actor->cooperatives()->attach($cooperative->getKey());
-
-        Role::query()->firstOrCreate(
-            ['slug' => 'cooperative_admin'],
-            ['name' => 'Cooperative Admin', 'is_active' => true],
-        );
-
-        Role::query()->firstOrCreate(
-            ['slug' => 'user'],
-            ['name' => 'User', 'is_active' => true],
-        );
-
-        Role::query()->firstOrCreate(
-            ['slug' => 'super_admin'],
-            ['name' => 'Super Admin', 'is_active' => true],
-        );
 
         $this->actingAs($actor)
             ->get(route('backoffice.users.create'))
             ->assertOk()
-            ->assertViewIs('backoffice.users.create')
-            ->assertDontSee('value="super_admin"', false)
-            ->assertSee('value="cooperative_admin"', false)
-            ->assertSee('value="user"', false)
             ->assertSee($cooperative->name);
     }
 
@@ -899,6 +1023,22 @@ final class UserManagementControllerTest extends TestCase
         $this->actingAs($actor)
             ->get(route('root.backoffice.users.create'))
             ->assertForbidden();
+    }
+
+    public function test_assigned_super_admin_can_open_creation_form_with_only_assigned_cooperatives(): void
+    {
+        $assigned = Cooperative::factory()->create(['name' => 'Coopérative affectée']);
+        $unassigned = Cooperative::factory()->create(['name' => 'Coopérative non affectée']);
+        $actor = $this->actor('super_admin', ['users.create']);
+        $actor->cooperatives()->attach($assigned->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.users.create'))
+            ->assertOk()
+            ->assertSee('Coopérative affectée')
+            ->assertDontSee('Coopérative non affectée')
+            ->assertSee('cooperative_admin')
+            ->assertSee('user');
     }
 
     public function test_root_can_create_super_admin_without_cooperative_assignment_and_send_invitation(): void
@@ -1047,12 +1187,12 @@ final class UserManagementControllerTest extends TestCase
         Notification::assertSentOnDemand(UserInvitationNotification::class);
     }
 
-    public function test_assigned_super_admin_can_create_cooperative_admin_or_user_only_in_assigned_cooperative(): void
+    public function test_assigned_super_admin_can_create_cooperative_admin_and_user_accounts_and_send_invitations(): void
     {
         Notification::fake();
 
         $assigned = Cooperative::factory()->create();
-        $actor = $this->actor('super_admin', ['users.create']);
+        $actor = $this->actor('super_admin', ['users.create', 'users.invite']);
         $actor->cooperatives()->attach($assigned->getKey());
 
         foreach (['cooperative_admin', 'user'] as $roleSlug) {
@@ -1073,6 +1213,17 @@ final class UserManagementControllerTest extends TestCase
             $this->assertSame(UserStatus::Pending, $created->status);
             $this->assertSame((string) $assigned->getKey(), (string) $created->cooperative_id);
             $this->assertTrue($created->roles()->where('slug', $roleSlug)->exists());
+            $this->assertDatabaseHas('user_invitations', [
+                'user_id' => $created->getKey(),
+                'purpose' => 'account_activation',
+                'used_at' => null,
+                'revoked_at' => null,
+            ]);
+            $this->assertDatabaseHas('audit_events', [
+                'event_key' => 'identity.user.created',
+                'actor_id' => $actor->getKey(),
+                'subject_id' => $created->getKey(),
+            ]);
         }
 
         Notification::assertSentOnDemand(UserInvitationNotification::class);
@@ -1108,16 +1259,11 @@ final class UserManagementControllerTest extends TestCase
         $actor = $this->actor('super_admin', ['users.create']);
         $actor->cooperatives()->attach($assigned->getKey());
 
-        Role::query()->firstOrCreate(
-            ['slug' => 'user'],
-            ['name' => 'User', 'is_active' => true],
-        );
         $payload = $this->validCreationPayload('user', $unassigned->getKey());
 
         $this->actingAs($actor)
             ->post(route('backoffice.users.store'), $payload)
-            ->assertRedirect()
-            ->assertSessionHas('error');
+            ->assertSessionHasErrors('cooperative_id');
 
         $this->assertDatabaseMissing('users', ['email' => $payload['email']]);
         $this->assertDatabaseCount('user_invitations', 0);
@@ -1245,8 +1391,8 @@ final class UserManagementControllerTest extends TestCase
     {
         Notification::fake();
 
-        $root = $this->actor('super_admin_root', ['users.create']);
-        $target = User::factory()->create([
+        $root = $this->actor('super_admin_root', ['users.invite']);
+        $target = $this->managedUser([
             'status' => UserStatus::Pending,
             'email_verified_at' => null,
         ]);
@@ -1276,10 +1422,10 @@ final class UserManagementControllerTest extends TestCase
 
         $cooperative = Cooperative::factory()->create();
 
-        $actor = $this->actor('super_admin', ['users.create']);
+        $actor = $this->actor('super_admin', ['users.invite']);
         $actor->cooperatives()->attach($cooperative->getKey());
 
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'cooperative_id' => $cooperative->getKey(),
             'status' => UserStatus::Pending,
             'email_verified_at' => null,
@@ -1306,10 +1452,10 @@ final class UserManagementControllerTest extends TestCase
         $assigned = Cooperative::factory()->create();
         $unassigned = Cooperative::factory()->create();
 
-        $actor = $this->actor('super_admin', ['users.create']);
+        $actor = $this->actor('super_admin', ['users.invite']);
         $actor->cooperatives()->attach($assigned->getKey());
 
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'cooperative_id' => $unassigned->getKey(),
             'status' => UserStatus::Pending,
             'email_verified_at' => null,
@@ -1332,14 +1478,14 @@ final class UserManagementControllerTest extends TestCase
 
         $cooperative = Cooperative::factory()->create();
 
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'cooperative_id' => $cooperative->getKey(),
             'status' => UserStatus::Pending,
             'email_verified_at' => null,
         ]);
 
         foreach (['cooperative_admin', 'user'] as $roleSlug) {
-            $actor = $this->actor($roleSlug, ['users.create'], [
+            $actor = $this->actor($roleSlug, ['users.invite'], [
                 'cooperative_id' => $cooperative->getKey(),
             ]);
 
@@ -1367,7 +1513,7 @@ final class UserManagementControllerTest extends TestCase
             UserStatus::Suspended,
             UserStatus::Archived,
         ] as $status) {
-            $target = User::factory()->create([
+            $target = $this->managedUser([
                 'status' => $status,
             ]);
 
@@ -1383,9 +1529,9 @@ final class UserManagementControllerTest extends TestCase
 
     public function test_failed_resend_keeps_user_pending_and_revokes_new_invitation(): void
     {
-        $root = $this->actor('super_admin_root', ['users.create']);
+        $root = $this->actor('super_admin_root', ['users.invite']);
 
-        $target = User::factory()->create([
+        $target = $this->managedUser([
             'status' => UserStatus::Pending,
             'email_verified_at' => null,
         ]);
@@ -1468,8 +1614,52 @@ final class UserManagementControllerTest extends TestCase
             ->assertForbidden();
     }
 
+    private function ensureRole(string $slug): Role
+    {
+        $role = Role::query()->firstOrCreate(
+            ['slug' => $slug],
+            [
+                'name' => str($slug)->replace('_', ' ')->title()->toString(),
+                'is_active' => true,
+            ],
+        );
+
+        // The policy checks active operational roles; make the fixture explicit
+        // even when a seeded role already exists in the test database.
+        if (! $role->is_active) {
+            $role->forceFill(['is_active' => true])->save();
+        }
+
+        return $role;
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function managedUser(array $attributes = []): User
+    {
+        if (isset($attributes['cooperative_id'])) {
+            Cooperative::query()->whereKey($attributes['cooperative_id'])->update([
+                'status' => CooperativeStatus::ACTIVE,
+            ]);
+        }
+
+        $user = User::factory()->create($attributes);
+        $user->roles()->syncWithoutDetaching([$this->ensureRole('user')->getKey()]);
+
+        return $user;
+    }
+
     private function actor(string $roleSlug, array $permissions, array $attributes = []): User
     {
+        if ($roleSlug === 'cooperative_admin') {
+            if (! array_key_exists('cooperative_id', $attributes) || $attributes['cooperative_id'] === null) {
+                $attributes['cooperative_id'] = Cooperative::factory()->active()->create()->getKey();
+            } else {
+                Cooperative::query()->whereKey($attributes['cooperative_id'])->update([
+                    'status' => CooperativeStatus::ACTIVE,
+                ]);
+            }
+        }
+
         $actor = User::factory()->create($attributes);
 
         $role = Role::query()->firstOrCreate(

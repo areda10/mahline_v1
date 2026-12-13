@@ -1,8 +1,8 @@
 @extends('layouts.admin')
-@section('title', 'Créer une coopérative')
+@section('title', __('catalogue.coop_create'))
 @section('content')
-<div class="page-header"><h1>Créer une coopérative</h1></div>
+<div class="page-header"><h1>{{ __('catalogue.coop_create') }}</h1></div>
 <div class="card"><form method="POST" action="{{ route('backoffice.cooperatives.store') }}">@csrf
-@include('backoffice.cooperatives._form', ['submitLabel' => 'Créer la coopérative'])
+@include('backoffice.cooperatives._form', ['submitLabel' => __('catalogue.coop_create')])
 </form></div>
 @endsection

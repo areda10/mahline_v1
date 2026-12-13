@@ -79,7 +79,7 @@ final class AuthenticationSessionController
 
         return redirect()
             ->route($isRoot ? 'root.backoffice.security.sessions.index' : 'backoffice.security.sessions.index')
-            ->with('success', 'La session sélectionnée a été révoquée.');
+            ->with('success', __('identity.session_revoked'));
     }
 
     public function revokeForUser(Request $request, string $user, string $session, SessionService $service): RedirectResponse
@@ -100,7 +100,7 @@ final class AuthenticationSessionController
         }
 
         return redirect()->route('root.backoffice.users.show', $target)
-            ->with('success', 'La session sélectionnée a été révoquée.');
+            ->with('success', __('identity.session_revoked'));
     }
 
     private function logoutCurrentBrowser(Request $request): RedirectResponse
@@ -112,7 +112,7 @@ final class AuthenticationSessionController
 
         return redirect()
             ->route('authentication.login')
-            ->with('success', 'La session de ce navigateur a été révoquée. Vous êtes déconnecté.');
+            ->with('success', __('identity.browser_session_revoked'));
     }
 
     private function sessionsView(Request $request, SessionService $service): View

@@ -302,3 +302,35 @@ L'architecture de MAHLINE vise à :
 * Validation de la séparation `Core / Shared / Domains`.
 * Adoption d'une architecture modulaire orientée domaines.
 * Publication de la première version officielle.
+
+
+---
+
+# Addendum — architecture cible et architecture observée — 7 décembre 2026
+
+Les principes ci-dessus décrivent les règles de conception, pas une affirmation que le code ne contient aucune dépendance Eloquent inter-domaines. L'architecture de MAHLINE V1 est précisée par ADR-021 comme un **monolithe modulaire hybride** : base SQL partagée, domaines propriétaires de leurs données et règles, contrats publics/DTO et événements pour les intégrations, composition explicite des providers.
+
+Dans le code courant, certaines relations Eloquent, clés étrangères et intégrations de composition traversent encore des frontières de domaines. Elles ne sont pas automatiquement non conformes, mais doivent être inventoriées et justifiées individuellement. La règle « un domaine ne dépend jamais directement d'un autre » doit donc être comprise comme objectif de dépendance aux API privées : les consommateurs doivent privilégier les contrats publics, et toute exception doit être documentée.
+
+Au HEAD audité, `bootstrap/providers.php` enregistre `AppServiceProvider`, `DatabaseMacroServiceProvider`, puis les providers Audit, Catalog, Categories, Cooperatives, Delivery, Finance, Identity (Identity, Authorization et PermissionGate), Inventory, Localization, Media, Orders, Products et Sales. Dashboard, Notifications et Statistics ont des répertoires sous `app/Domains/`, mais ne sont pas enregistrés comme providers dans ce fichier. La présence d'un répertoire ne suffit pas à conclure qu'un domaine est livré : Statistics reste documentaire côté métier selon l'audit fonctionnel ; Dashboard contient du code applicatif et ses contrôleurs/tests, sans provider dédié listé ici. Notifications contient du code, mais son enregistrement/chargement doit être vérifié par ses mécanismes concrets et ne peut être déduit de `bootstrap/providers.php`.
+
+Le présent document reste le standard de principes ; l'état de conformité courant est suivi par `docs/architecture/DOMAIN_DEPENDENCY_AUDIT.md` et `docs/architecture/DOMAIN_ROADMAP.md`. Aucun statut de conformité globale n'est déduit de la seule présence de ces providers.
+
+
+### Mise à jour de l'inventaire de structure — 7 décembre 2026
+
+L'arbre Git de `feature/Marketplace` confirme les racines `app/Core`, `app/Shared`, `app/Domains`, ainsi que `app/Http`, `app/Providers`, `app/Mail` et `app/Support`. Les domaines présents sous `app/Domains` sont : Audit, Catalog, Categories, Cooperatives, Dashboard, Delivery, Finance, Identity, Inventory, Localization, Media, Notifications, Orders, Products, Sales et Statistics. Cette liste décrit les répertoires observés, pas un niveau uniforme de complétude ou d'enregistrement.
+
+Le projet utilise donc une architecture modulaire hybride, et non une structure purement théorique où chaque domaine aurait exactement les mêmes dossiers/couches. Les frontières doivent être vérifiées sur les modèles, migrations, contrats, événements, providers et appels réels. Le présent document décrit les principes ; `DOMAIN_DEPENDENCY_AUDIT.md` reste le rapport de cartographie et doit être révisé sur le HEAD après les audits de domaines.
+
+
+## Synchronisation avec le dépôt — 7 décembre 2026
+
+L'arborescence réellement utilisée est `app/Core`, `app/Shared` et `app/Domains`, mais l'application est un monolithe modulaire hybride : les migrations de plusieurs domaines (Inventory, Orders, Sales, Delivery, Finance) sont chargées depuis `app/Domains/<Domain>/Database`, tandis que les migrations Identity, Cooperatives, Localization, Catalog, Categories, Products et Media sont majoritairement dans `database/migrations`. Ne pas déplacer des migrations déjà exécutées pour uniformiser artificiellement l'arborescence.
+
+La liste des domaines observés comprend Audit, Catalog, Categories, Cooperatives, Dashboard, Delivery, Finance, Identity, Inventory, Localization, Media, Notifications, Orders, Products, Sales et Statistics. Leur niveau de code et de provider n'est pas uniforme. Voir `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md` et `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026-12-07.md` pour l'état courant.
+
+
+## Référence Core/Shared courante — 7 décembre 2026
+
+La cartographie détaillée des 28 classes Core, 11 composants Shared, providers, routes et scheduler est désormais dans `docs/architecture/CORE_SHARED_AND_APPLICATION_AUDIT_2026-12-07.md`. Les providers Core/Domain non enregistrés ont été supprimés ; les providers métier sont explicitement listés dans bootstrap/providers.php. Les macros DB sont enregistrées par BlueprintMacros uniquement.
