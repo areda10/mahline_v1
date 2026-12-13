@@ -27,6 +27,8 @@ final class MembershipRegistryTest extends TestCase
     {
         parent::setUp();
         $this->seed(RoleSeeder::class);
+        $this->seed(PermissionSeeder::class);
+        $this->seed(RolePermissionSeeder::class);
     }
 
     public function test_cooperative_admin_can_register_member_without_identity_account(): void
@@ -238,7 +240,106 @@ final class MembershipRegistryTest extends TestCase
         ]);
     }
 
-    private function userWithRole(string $roleSlug, string $cooperativeId): User
+    public function test_super_admin_can_only_read_members_of_assigned_cooperatives(): void
+    {
+        $assigned = Cooperative::factory()->active()->create();
+        $unassigned = Cooperative::factory()->active()->create();
+        $coopAdmin = $this->userWithRole('cooperative_admin', (string) $assigned->getKey());
+        $assignedMember = app(MembershipRegistryService::class)->register($coopAdmin, [
+            'member_number' => 'SUPERVISOR-ASSIGNED',
+            'first_name' => 'Salma',
+            'last_name' => 'Alaoui',
+        ]);
+        $otherAdmin = $this->userWithRole('cooperative_admin', (string) $unassigned->getKey());
+        $unassignedMember = app(MembershipRegistryService::class)->register($otherAdmin, [
+            'member_number' => 'SUPERVISOR-OTHER',
+            'first_name' => 'Youssef',
+            'last_name' => 'Bennani',
+        ]);
+
+        $superAdmin = $this->userWithRole('super_admin');
+        $superAdmin->cooperatives()->attach($assigned->getKey());
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        $this->actingAs($superAdmin)
+            ->get(route('backoffice.membership.index'))
+            ->assertOk()
+            ->assertSee('SUPERVISOR-ASSIGNED')
+            ->assertDontSee('SUPERVISOR-OTHER');
+
+        $this->actingAs($superAdmin)
+            ->get(route('backoffice.membership.show', $assignedMember->getKey()))
+            ->assertOk();
+
+        $this->actingAs($superAdmin)
+            ->get(route('backoffice.membership.show', $unassignedMember->getKey()))
+            ->assertNotFound();
+
+        $this->actingAs($superAdmin)
+            ->get(route('backoffice.membership.create'))
+            ->assertForbidden();
+
+        $this->actingAs($superAdmin)
+            ->patch(route('backoffice.membership.status', $assignedMember->getKey()), [
+                'status' => 'active',
+            ])
+            ->assertForbidden();
+    }
+
+    public function test_super_admin_root_can_read_globally_but_cannot_manage_members(): void
+    {
+        $first = Cooperative::factory()->active()->create();
+        $second = Cooperative::factory()->active()->create();
+        $firstAdmin = $this->userWithRole('cooperative_admin', (string) $first->getKey());
+        $secondAdmin = $this->userWithRole('cooperative_admin', (string) $second->getKey());
+        $firstMember = app(MembershipRegistryService::class)->register($firstAdmin, [
+            'member_number' => 'ROOT-READ-001',
+            'first_name' => 'Hajar',
+            'last_name' => 'Amrani',
+        ]);
+        $secondMember = app(MembershipRegistryService::class)->register($secondAdmin, [
+            'member_number' => 'ROOT-READ-002',
+            'first_name' => 'Karim',
+            'last_name' => 'Fassi',
+        ]);
+        $root = $this->userWithRole('super_admin_root');
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        $this->actingAs($root)
+            ->get(route('backoffice.membership.index'))
+            ->assertOk()
+            ->assertSee('ROOT-READ-001')
+            ->assertSee('ROOT-READ-002');
+
+        $this->actingAs($root)
+            ->get(route('backoffice.membership.show', $firstMember->getKey()))
+            ->assertOk();
+
+        $this->actingAs($root)
+            ->get(route('backoffice.membership.create'))
+            ->assertForbidden();
+
+        $this->actingAs($root)
+            ->patch(route('backoffice.membership.status', $secondMember->getKey()), [
+                'status' => 'active',
+            ])
+            ->assertForbidden();
+    }
+
+    public function test_super_admin_root_without_membership_view_permission_is_denied(): void
+    {
+        $root = $this->userWithRole('super_admin_root');
+        $role = Role::query()->where('slug', 'super_admin_root')->firstOrFail();
+        $permission = Permission::query()->where('slug', 'membership.view')->firstOrFail();
+        $role->permissions()->detach($permission->getKey());
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        $this->actingAs($root)
+            ->get(route('backoffice.membership.index'))
+            ->assertForbidden();
+    }
+
+    private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
         $user = User::factory()->create([
