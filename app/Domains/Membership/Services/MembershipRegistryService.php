@@ -23,9 +23,13 @@ final class MembershipRegistryService
         $cooperativeId = $this->cooperativeScope($actor, 'membership.manage');
 
         // Normalize human-entered identifiers/names before required and unique rules.
-        foreach (['member_number', 'first_name', 'last_name'] as $field) {
+        foreach (['member_number', 'first_name', 'last_name', 'telephone', 'email', 'address'] as $field) {
             if (isset($attributes[$field]) && is_string($attributes[$field])) {
                 $attributes[$field] = trim($attributes[$field]);
+
+                if ($attributes[$field] === '') {
+                    $attributes[$field] = null;
+                }
             }
         }
 
