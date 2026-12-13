@@ -148,13 +148,24 @@ final class MembershipRegistryService
         ?string $reason,
         User $actor,
     ): void {
+        $changedAt = now();
+        $latestHistory = CooperativeMemberStatusHistory::query()
+            ->where('cooperative_member_id', (string) $member->getKey())
+            ->orderByDesc('changed_at')
+            ->orderByDesc('id')
+            ->first();
+
+        if ($latestHistory?->changed_at !== null && $changedAt->lessThanOrEqualTo($latestHistory->changed_at)) {
+            $changedAt = $latestHistory->changed_at->copy()->addMicrosecond();
+        }
+
         CooperativeMemberStatusHistory::query()->create([
             'cooperative_member_id' => (string) $member->getKey(),
             'from_status' => $from,
             'to_status' => $to,
             'reason' => $reason,
             'changed_by' => (string) $actor->getKey(),
-            'changed_at' => now(),
+            'changed_at' => $changedAt,
         ]);
     }
 
