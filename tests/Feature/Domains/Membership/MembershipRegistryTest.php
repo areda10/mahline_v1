@@ -684,6 +684,20 @@ final class MembershipRegistryTest extends TestCase
         }
     }
 
+    public function test_database_prevents_physical_deletion_of_member_with_status_history(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $member = app(MembershipRegistryService::class)->register($actor, [
+            'member_number' => 'FK-HISTORY-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        $this->expectException(\\Illuminate\\Database\\QueryException::class);
+        $member->forceDelete();
+    }
+
     private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
