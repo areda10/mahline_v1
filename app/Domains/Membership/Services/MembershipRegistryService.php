@@ -106,6 +106,16 @@ final class MembershipRegistryService
             }
 
             $current = $member->status;
+            $latestHistoryStatus = CooperativeMemberStatusHistory::query()
+                ->where('cooperative_member_id', (string) $member->getKey())
+                ->orderByDesc('changed_at')
+                ->orderByDesc('id')
+                ->value('to_status');
+
+            if ($latestHistoryStatus !== null && $latestHistoryStatus !== $current) {
+                throw new LogicException('Le dernier statut de l’historique ne correspond pas au statut actuel du membre.');
+            }
+
             if ($current === $status) {
                 return $member;
             }
