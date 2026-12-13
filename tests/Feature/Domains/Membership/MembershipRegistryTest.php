@@ -194,6 +194,50 @@ final class MembershipRegistryTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_cooperative_admin_cannot_view_member_from_another_cooperative_over_http(): void
+    {
+        $first = Cooperative::factory()->active()->create();
+        $second = Cooperative::factory()->active()->create();
+        $firstAdmin = $this->userWithRole('cooperative_admin', (string) $first->getKey());
+        $secondAdmin = $this->userWithRole('cooperative_admin', (string) $second->getKey());
+        $member = app(MembershipRegistryService::class)->register($firstAdmin, [
+            'member_number' => 'HTTP-ISOLATION-001',
+            'first_name' => 'Nadia',
+            'last_name' => 'Amrani',
+        ]);
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        $this->actingAs($secondAdmin)
+            ->get(route('backoffice.membership.show', $member->getKey()))
+            ->assertNotFound();
+    }
+
+    public function test_cooperative_admin_cannot_change_status_of_another_cooperative_member_over_http(): void
+    {
+        $first = Cooperative::factory()->active()->create();
+        $second = Cooperative::factory()->active()->create();
+        $firstAdmin = $this->userWithRole('cooperative_admin', (string) $first->getKey());
+        $secondAdmin = $this->userWithRole('cooperative_admin', (string) $second->getKey());
+        $member = app(MembershipRegistryService::class)->register($firstAdmin, [
+            'member_number' => 'HTTP-ISOLATION-002',
+            'first_name' => 'Omar',
+            'last_name' => 'Khalid',
+        ]);
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        $this->actingAs($secondAdmin)
+            ->patch(route('backoffice.membership.status', $member->getKey()), [
+                'status' => 'active',
+            ])
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('cooperative_members', [
+            'id' => $member->getKey(),
+            'cooperative_id' => $first->getKey(),
+            'status' => 'pending',
+        ]);
+    }
+
     private function userWithRole(string $roleSlug, string $cooperativeId): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
