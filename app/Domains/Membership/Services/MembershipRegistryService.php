@@ -65,7 +65,7 @@ final class MembershipRegistryService
     {
         $cooperativeId = $this->cooperativeScope($actor, 'membership.decide');
         if (! in_array($status, self::STATUSES, true)) {
-            throw ValidationException::withMessages(['status' => 'Le statut demandé est invalide.']);
+            throw ValidationException::withMessages(['status' => __('membership.validation.invalid_status')]);
         }
 
         return DB::transaction(function () use ($actor, $cooperativeId, $memberId, $status, $reason): CooperativeMember {
@@ -93,12 +93,12 @@ final class MembershipRegistryService
             ];
 
             if (! in_array($status, $transitions[$current] ?? [], true)) {
-                throw ValidationException::withMessages(['status' => 'Cette transition de statut n’est pas autorisée.']);
+                throw ValidationException::withMessages(['status' => __('membership.validation.transition_not_allowed')]);
             }
 
             $reason = $reason === null ? null : trim($reason);
             if (in_array($status, ['suspended', 'resigned', 'excluded'], true) && ($reason === null || $reason === '')) {
-                throw ValidationException::withMessages(['reason' => 'Un motif est obligatoire pour ce changement de statut.']);
+                throw ValidationException::withMessages(['reason' => __('membership.validation.reason_required')]);
             }
 
             $member->forceFill([
