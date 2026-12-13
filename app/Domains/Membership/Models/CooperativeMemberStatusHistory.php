@@ -17,6 +17,11 @@ final class CooperativeMemberStatusHistory extends BaseModel
         'changed_by', 'changed_at',
     ];
 
+    public function getDateFormat(): string
+    {
+        return 'Y-m-d H:i:s.u';
+    }
+
     protected function casts(): array
     {
         return ['changed_at' => 'datetime'];
