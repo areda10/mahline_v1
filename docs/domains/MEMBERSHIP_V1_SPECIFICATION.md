@@ -2,7 +2,7 @@
 
 - Dépôt : `areda10/mahline_v1`
 - Branche de travail : `feature/Marketplace`
-- Statut : périmètre V1 validé — registre simple ; conception technique initiale en cours.
+- Statut : périmètre V1 validé — registre simple ; socle technique, écrans coopérative et consultation superviseur implémentés sur `feature/Marketplace` ; validation locale de la dernière extension d'accès en attente.
 - Objectif : gérer les personnes qui sont juridiquement ou opérationnellement membres d'une coopérative, indépendamment de leur compte de connexion MAHLINE.
 
 ## 1. Constat d'architecture préalable
@@ -65,13 +65,13 @@ Le lien vers un compte Identity est facultatif. Un dossier Membership peut exist
 | resigned | Départ à l'initiative du membre, date et motif |
 | excluded | Exclusion décidée par l'organe compétent, date et motif |
 
-Une transition de statut doit être contrôlée côté serveur, horodatée et auditée. Les transitions autorisées et autorités de décision doivent être confirmées avant implémentation.
+Une transition de statut doit être contrôlée côté serveur, horodatée et historisée. Dans le socle actuel, seul `cooperative_admin` disposant de `membership.decide` peut appliquer les transitions autorisées ; `super_admin` et `super_admin_root` sont en lecture seule.
 
 ## 5. Rôles et périmètre d'accès proposés
 
-- `cooperative_admin` : gérer les dossiers de sa propre coopérative, enregistrer les demandes et appliquer les décisions autorisées.
-- `super_admin` : consultation ou assistance uniquement dans les coopératives qui lui sont affectées, selon permissions explicites.
-- `super_admin_root` : accès administratif global uniquement si une permission plateforme dédiée l'autorise ; pas d'accès implicite à toutes les données personnelles.
+- `cooperative_admin` : gérer les dossiers de sa propre coopérative, enregistrer les demandes et appliquer les décisions autorisées (`membership.view`, `membership.manage`, `membership.decide`).
+- `super_admin` : consultation en lecture seule des seules coopératives affectées (`membership.view`).
+- `super_admin_root` : consultation globale en lecture seule uniquement avec la permission explicite `membership.view` ; pas de droit de gestion implicite.
 - `user`, `customer`, `delivery_carrier` : aucun accès au registre administratif des adhérents, sauf fonctionnalité future explicitement autorisée.
 
 La coopérative est déterminée depuis le contexte authentifié côté serveur. Un `cooperative_id` fourni par le navigateur ne peut jamais élargir le périmètre.
@@ -136,4 +136,4 @@ Governance pourra consulter les adhésions actives via un contrat Membership pou
 
 ## 11. Critère de livraison
 
-Le domaine est livrable lorsque le registre d'adhérents est utilisable de bout en bout par un administrateur de coopérative, que l'isolation et les autorisations sont prouvées par des tests, que les statuts sont historisés, et qu'aucune donnée Identity ou Cooperative existante n'est dupliquée.
+Le socle actuel couvre la création, la liste, la fiche, les transitions, l'historique et les contrôles d'accès par rôle/périmètre. La livraison V1 complète exigera aussi les tests de la dernière extension superviseur, la correction des coordonnées, l'export/impression, l'audit des données personnelles et la validation des règles statutaires propres aux coopératives.
