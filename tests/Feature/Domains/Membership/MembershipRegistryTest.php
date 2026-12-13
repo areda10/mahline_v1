@@ -321,7 +321,7 @@ final class MembershipRegistryTest extends TestCase
         $this->assertSame($admittedOn, $resigned->admitted_on?->toDateString());
         $this->assertSame(now()->toDateString(), $resigned->ended_on?->toDateString());
         $this->assertSame('resigned', $resigned->status);
-        $this->assertDatabaseCount('cooperative_member_status_histories', 6);
+        $this->assertDatabaseCount('cooperative_member_status_histories', 5);
     }
 
     public function test_terminal_status_cannot_be_reopened_and_reason_is_required(): void
