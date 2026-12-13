@@ -98,6 +98,7 @@ return [
          */
         'super_admin' => [
             'finance.invoices.view',
+            'membership.view',
             'cooperatives.view',
             'cooperatives.create',
             'cooperatives.update',
@@ -161,6 +162,9 @@ return [
          */
         'cooperative_admin' => [
             'finance.invoices.view',
+            'membership.view',
+            'membership.manage',
+            'membership.decide',
             'cooperatives.view',
             'cooperatives.update',
 
