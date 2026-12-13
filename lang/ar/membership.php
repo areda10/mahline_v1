@@ -39,6 +39,11 @@ return [
     'last_reason' => 'آخر سبب',
     'created' => 'تم تسجيل المنخرط بحالة قيد الانتظار.',
     'status_updated' => 'تم تحديث حالة المنخرط.',
+    'validation' => [
+        'invalid_status' => 'الحالة المطلوبة غير صالحة.',
+        'transition_not_allowed' => 'هذا الانتقال بين الحالات غير مسموح به.',
+        'reason_required' => 'يجب تقديم سبب لهذا التغيير في الحالة.',
+    ],
     'statuses' => [
         'pending' => 'قيد الانتظار',
         'active' => 'نشط',
