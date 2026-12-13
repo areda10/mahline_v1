@@ -215,7 +215,13 @@ Le développement fonctionnel et la préparation de la première release se pour
 - Delivery : preuves photographiques, retours et litiges restent hors V1 ; voir le registre d'implémentation pour le périmètre exact.
 - Les autres écarts et statuts sont détaillés dans les spécifications propres à chaque domaine.
 
-### Documents de référence
+#
+
+## Vision intégrale du système d'information coopératif
+
+MAHLINE vise à couvrir l'ensemble du fonctionnement d'une coopérative, au-delà de la marketplace : gouvernance et adhérents, organisation, approvisionnement, production, qualité, ressources humaines, trésorerie, comptabilité, conformité, pilotage et services SaaS. La cartographie cible, les frontières entre domaines et l'ordre de réalisation sont maintenus dans [`docs/architecture/MAHLINE_COOPERATIVE_INFORMATION_SYSTEM_DOMAIN_MAP.md`](docs/architecture/MAHLINE_COOPERATIVE_INFORMATION_SYSTEM_DOMAIN_MAP.md).
+
+## Documents de référence
 
 - `docs/domains/marketplace/FINANCE_V1_SPECIFICATION.md`
 - `docs/domains/marketplace/DELIVERY_V1_SPECIFICATION.md`
