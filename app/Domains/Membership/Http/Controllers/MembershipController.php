@@ -25,7 +25,9 @@ final class MembershipController
                     $nested->where('member_number', 'like', '%'.$search.'%')
                         ->orWhere('first_name', 'like', '%'.$search.'%')
                         ->orWhere('last_name', 'like', '%'.$search.'%')
-                        ->orWhere('telephone', 'like', '%'.$search.'%');
+                        ->orWhere('telephone', 'like', '%'.$search.'%')
+                        ->orWhere('email', 'like', '%'.$search.'%')
+                        ->orWhere('address', 'like', '%'.$search.'%');
                 });
             })
             ->when(in_array($status, ['pending', 'active', 'suspended', 'resigned', 'excluded'], true),
