@@ -708,7 +708,7 @@ final class MembershipRegistryTest extends TestCase
             'last_name' => 'El Idrissi',
         ]);
 
-        \\Illuminate\\Support\\Facades\\DB::table('users')
+        \Illuminate\Support\Facades\DB::table('users')
             ->where('id', $actor->getKey())
             ->delete();
 
