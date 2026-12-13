@@ -1095,7 +1095,7 @@ final class MembershipRegistryTest extends TestCase
                 'to_status' => $to,
                 'reason' => $reason,
                 'changed_by' => $actor->getKey(),
-                'changed_at' => $lastChangedAt = $lastChangedAt->addMicrosecond(),
+                'changed_at' => ($lastChangedAt = $lastChangedAt->addMicrosecond())->format('Y-m-d H:i:s.u'),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
