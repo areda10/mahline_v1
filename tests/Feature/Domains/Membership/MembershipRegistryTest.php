@@ -812,7 +812,7 @@ final class MembershipRegistryTest extends TestCase
             'to_status' => 'pending',
         ]);
         $this->assertDatabaseCount('cooperative_member_status_histories', 1);
-        $this->assertNull($member->fresh());
+        $this->assertNull($member->newQuery()->find($memberId));
         $this->assertNotNull($member->newQueryWithoutScopes()->withTrashed()->find($memberId));
     }
 
