@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Membership;
 
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
-use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Membership\Models\CooperativeMemberStatusHistory;
 use App\Domains\Membership\Services\MembershipRegistryService;
 use Database\Seeders\RoleSeeder;
@@ -139,7 +139,6 @@ final class MembershipRegistryTest extends TestCase
             'member_number' => 'M-005', 'first_name' => 'Omar', 'last_name' => 'Khalid',
         ]);
     }
-
 
     public function test_cooperative_admin_can_browse_and_search_only_own_cooperative_members(): void
     {
