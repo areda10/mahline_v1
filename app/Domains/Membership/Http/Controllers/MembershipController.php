@@ -44,6 +44,7 @@ final class MembershipController
 
     public function create(Request $request): View
     {
+        abort_unless($request->user()?->hasPermission('membership.manage'), 403);
         $this->cooperativeId($request);
 
         return view('backoffice.membership.create');
@@ -72,7 +73,8 @@ final class MembershipController
             ->whereKey($memberId)
             ->firstOrFail();
 
-        $canManage = $request->user()->hasPermission('membership.manage');
+        $canManage = $request->user()->hasPermission('membership.manage')
+            && $request->user()->hasPermission('membership.decide');
 
         $allowedTransitions = [
             'pending' => ['active', 'resigned', 'excluded'],
