@@ -886,6 +886,48 @@ final class MembershipRegistryTest extends TestCase
         }
     }
 
+    public function test_database_enforces_membership_terminal_date_and_required_status_reason(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $member = app(MembershipRegistryService::class)->register($actor, [
+            'member_number' => 'DB-LIFECYCLE-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        try {
+            DB::table('cooperative_members')
+                ->where('id', $member->getKey())
+                ->update(['ended_on' => now()->toDateString()]);
+
+            $this->fail('Un adhérent pending ne peut pas avoir de date de fin.');
+        } catch (QueryException) {
+            $this->assertDatabaseHas('cooperative_members', [
+                'id' => $member->getKey(),
+                'status' => 'pending',
+                'ended_on' => null,
+            ]);
+        }
+
+        try {
+            DB::table('cooperative_members')
+                ->where('id', $member->getKey())
+                ->update([
+                    'status' => 'suspended',
+                    'status_reason' => '   ',
+                ]);
+
+            $this->fail('Un statut suspendu doit avoir un motif non vide.');
+        } catch (QueryException) {
+            $this->assertDatabaseHas('cooperative_members', [
+                'id' => $member->getKey(),
+                'status' => 'pending',
+                'status_reason' => null,
+            ]);
+        }
+    }
+
     private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
