@@ -22,6 +22,7 @@ return [
          */
         'super_admin_root' => [
             'audit.view',
+            'membership.view',
 
             'cooperatives.view',
             'cooperatives.create',
