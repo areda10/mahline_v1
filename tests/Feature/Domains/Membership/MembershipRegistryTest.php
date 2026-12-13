@@ -541,7 +541,8 @@ final class MembershipRegistryTest extends TestCase
             ->get(route('backoffice.membership.index'))
             ->assertOk()
             ->assertSee('SUPERVISOR-ASSIGNED')
-            ->assertDontSee('SUPERVISOR-OTHER');
+            ->assertDontSee('SUPERVISOR-OTHER')
+            ->assertDontSee(__('membership.add_member'));
 
         $this->actingAs($superAdmin)
             ->get(route('backoffice.membership.show', $assignedMember->getKey()))
