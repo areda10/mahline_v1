@@ -39,6 +39,11 @@ return [
     'last_reason' => 'Dernier motif',
     'created' => 'Adhérent enregistré avec le statut « En attente ».',
     'status_updated' => 'Le statut de l’adhérent a été mis à jour.',
+    'validation' => [
+        'invalid_status' => 'Le statut demandé est invalide.',
+        'transition_not_allowed' => 'Cette transition de statut n’est pas autorisée.',
+        'reason_required' => 'Un motif est obligatoire pour ce changement de statut.',
+    ],
     'statuses' => [
         'pending' => 'En attente',
         'active' => 'Actif',
