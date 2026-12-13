@@ -221,8 +221,25 @@ final class MembershipRegistryTest extends TestCase
         $this->assertDatabaseCount('cooperative_member_status_histories', 3);
 
         $history = CooperativeMemberStatusHistory::query()->firstOrFail();
-        $this->expectException(LogicException::class);
-        $history->delete();
+        $originalReason = $history->reason;
+
+        try {
+            $history->reason = 'Modification interdite';
+            $history->save();
+            $this->fail('Une entrée d’historique ne doit pas pouvoir être modifiée via Eloquent.');
+        } catch (LogicException) {
+            $this->assertSame($originalReason, $history->fresh()->reason);
+        }
+
+        try {
+            $history->delete();
+            $this->fail('Une entrée d’historique ne doit pas pouvoir être supprimée via Eloquent.');
+        } catch (LogicException) {
+            $this->assertDatabaseHas('cooperative_member_status_histories', [
+                'id' => $history->getKey(),
+                'reason' => $originalReason,
+            ]);
+        }
     }
 
     public function test_status_reason_is_trimmed_and_limited_by_the_service(): void
