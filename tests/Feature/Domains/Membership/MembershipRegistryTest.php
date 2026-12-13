@@ -10,6 +10,7 @@ use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Membership\Models\CooperativeMember;
 use App\Domains\Membership\Models\CooperativeMemberStatusHistory;
 use App\Domains\Membership\Services\MembershipRegistryService;
 use Database\Seeders\PermissionSeeder;
@@ -813,7 +814,7 @@ final class MembershipRegistryTest extends TestCase
         ]);
         $this->assertDatabaseCount('cooperative_member_status_histories', 1);
         $this->assertNull($member->newQuery()->find($memberId));
-        $this->assertNotNull($member->newQueryWithoutScopes()->withTrashed()->find($memberId));
+        $this->assertNotNull(CooperativeMember::withTrashed()->find($memberId));
     }
 
     private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
