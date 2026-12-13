@@ -2,7 +2,7 @@
 
 - Dépôt : `areda10/mahline_v1`
 - Branche de travail : `feature/Marketplace`
-- Statut : spécification initiale à valider avant migrations et écrans.
+- Statut : périmètre V1 validé — registre simple ; conception technique initiale en cours.
 - Objectif : gérer les personnes qui sont juridiquement ou opérationnellement membres d'une coopérative, indépendamment de leur compte de connexion MAHLINE.
 
 ## 1. Constat d'architecture préalable
@@ -32,7 +32,7 @@ Identity reste propriétaire des comptes, identifiants de connexion, rôles, per
 - Gestion des salariés, fournisseurs ou clients.
 - Création automatique d'un compte Identity pour chaque adhérent.
 
-Ces fonctions seront traitées dans des lots dédiés après validation des règles métier et des obligations applicables aux coopératives marocaines.
+Ces fonctions sont explicitement exclues du lot V1. Elles seront traitées dans des domaines/lots dédiés après validation des règles métier et des obligations applicables aux coopératives marocaines.
 
 ## 4. Concepts métier
 
@@ -126,12 +126,13 @@ Governance pourra consulter les adhésions actives via un contrat Membership pou
 - validation MySQL, migrations fraîches et rollback ;
 - FR/EN/AR, RTL, routes, navigation et tests Feature.
 
-## 10. Décisions métier requises avant le schéma définitif
+## 10. Décisions de cadrage V1
 
-1. Le registre doit-il inclure les personnes candidates dès le dépôt de leur demande, ou uniquement les membres déjà admis ? Proposition : inclure les demandes avec le statut `pending`.
-2. Le numéro d'adhérent est-il généré automatiquement par coopérative, ou saisi/importé depuis le registre papier existant ? Proposition : génération automatique configurable, avec possibilité d'import initial.
-3. Les parts sociales et cotisations doivent-elles être intégrées dès la première version, ou reportées à un lot financier séparé ? Proposition : les reporter afin de ne pas confondre registre des membres et comptabilité.
-4. Quelles pièces justificatives sont réellement nécessaires pour une demande d'adhésion ? Proposition : ne rendre aucun document obligatoire avant validation des règles propres aux coopératives pilotes.
+- Le périmètre choisi est le **registre simple** : adhérents, demandes, statuts, coordonnées et historique.
+- Parts sociales, cotisations, échéances et paiements sont exclus de V1 et seront traités séparément.
+- Les demandes sont enregistrées dès leur dépôt avec le statut `pending`.
+- Le numéro d'adhérent est saisi/importé par l'administrateur pour permettre la reprise des registres papier existants ; il est unique au sein d'une coopérative. Une génération automatique pourra être ajoutée après retour des coopératives pilotes.
+- Aucun document d'identité ou justificatif n'est obligatoire par défaut. Les besoins documentaires seront cadrés séparément avant toute collecte.
 
 ## 11. Critère de livraison
 
