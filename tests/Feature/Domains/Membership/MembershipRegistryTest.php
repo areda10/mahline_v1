@@ -235,6 +235,8 @@ final class MembershipRegistryTest extends TestCase
             'first_name' => 'Amina',
             'last_name' => 'El Idrissi',
         ]);
+        // A pending member must first be admitted before suspension can be tested.
+        $service->changeStatus($actor, (string) $member->getKey(), 'active');
 
         try {
             $service->changeStatus($actor, (string) $member->getKey(), 'suspended', str_repeat('x', 501));
