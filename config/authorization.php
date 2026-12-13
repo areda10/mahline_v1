@@ -21,7 +21,7 @@ return [
          * Global MAHLINE platform administration.
          */
         'super_admin_root' => [
-            'audit.view',
+            'audit.view',\n\n            'membership.view',
 
             'cooperatives.view',
             'cooperatives.create',
