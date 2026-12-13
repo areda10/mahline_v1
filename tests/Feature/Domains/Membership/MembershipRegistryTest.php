@@ -82,6 +82,38 @@ final class MembershipRegistryTest extends TestCase
         }
     }
 
+    public function test_membership_detail_screen_displays_reason_guidance_in_all_locales_and_rtl_direction(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $member = app(MembershipRegistryService::class)->register($actor, [
+            'member_number' => 'LOCALE-UI-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        $originalLocale = app()->getLocale();
+
+        try {
+            foreach (['fr', 'en', 'ar'] as $locale) {
+                app()->setLocale($locale);
+
+                $response = $this->actingAs($actor)
+                    ->get(route('backoffice.membership.show', $member->getKey()));
+
+                $direction = $locale === 'ar' ? 'rtl' : 'ltr';
+
+                $response->assertOk()
+                    ->assertSee('lang="'.$locale.'" dir="'.$direction.'"', false)
+                    ->assertSee(__('membership.reason_required_for_status'))
+                    ->assertSee(__('membership.statuses.pending'));
+            }
+        } finally {
+            app()->setLocale($originalLocale);
+        }
+    }
+
     public function test_optional_contact_fields_are_trimmed_and_blank_values_become_null(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
