@@ -15,9 +15,14 @@ final class MembershipController
 {
     public function index(Request $request): View
     {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:120'],
+            'status' => ['nullable', 'string', 'in:pending,active,suspended,resigned,excluded'],
+        ]);
+
         $query = $this->scopedMembersQuery($request);
-        $search = trim((string) $request->query('search', ''));
-        $status = (string) $request->query('status', '');
+        $search = trim((string) ($filters['search'] ?? ''));
+        $status = (string) ($filters['status'] ?? '');
 
         $members = $query
             ->when($search !== '', function ($query) use ($search): void {
