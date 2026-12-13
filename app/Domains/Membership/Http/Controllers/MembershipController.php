@@ -46,7 +46,9 @@ final class MembershipController
             'members' => $members,
             'search' => $search,
             'status' => $status,
-            'canManage' => $request->user()->hasPermission('membership.manage'),
+            'canManage' => $request->user()->hasRole('cooperative_admin')
+                && $request->user()->hasPermission('membership.manage')
+                && $request->user()->cooperativeId() !== null,
         ]);
     }
 
