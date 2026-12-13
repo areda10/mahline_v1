@@ -19,7 +19,7 @@ return [
     'status' => 'Statut',
     'all_statuses' => 'Tous les statuts',
     'search' => 'Recherche',
-    'search_placeholder' => 'Numéro, nom, prénom ou téléphone',
+    'search_placeholder' => 'Numéro, nom, prénom, téléphone, e-mail ou adresse',
     'filter' => 'Filtrer',
     'reset' => 'Réinitialiser',
     'actions' => 'Actions',
