@@ -14,12 +14,11 @@ final class MembershipController
 {
     public function index(Request $request): View
     {
-        $cooperativeId = $this->cooperativeId($request);
+        $query = $this->scopedMembersQuery($request);
         $search = trim((string) $request->query('search', ''));
         $status = (string) $request->query('status', '');
 
-        $members = CooperativeMember::query()
-            ->where('cooperative_id', $cooperativeId)
+        $members = $query
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($nested) use ($search): void {
                     $nested->where('member_number', 'like', '%'.$search.'%')
@@ -35,7 +34,12 @@ final class MembershipController
             ->paginate(20)
             ->withQueryString();
 
-        return view('backoffice.membership.index', compact('members', 'search', 'status'));
+        return view('backoffice.membership.index', [
+            'members' => $members,
+            'search' => $search,
+            'status' => $status,
+            'canManage' => $request->user()->hasPermission('membership.manage'),
+        ]);
     }
 
     public function create(Request $request): View
@@ -63,12 +67,12 @@ final class MembershipController
 
     public function show(Request $request, string $memberId): View
     {
-        $cooperativeId = $this->cooperativeId($request);
-        $member = CooperativeMember::query()
+        $member = $this->scopedMembersQuery($request)
             ->with('statusHistory')
-            ->where('cooperative_id', $cooperativeId)
             ->whereKey($memberId)
             ->firstOrFail();
+
+        $canManage = $request->user()->hasPermission('membership.manage');
 
         $allowedTransitions = [
             'pending' => ['active', 'resigned', 'excluded'],
@@ -80,7 +84,7 @@ final class MembershipController
 
         return view('backoffice.membership.show', [
             'member' => $member,
-            'allowedTransitions' => $allowedTransitions[$member->status] ?? [],
+            'allowedTransitions' => $canManage ? ($allowedTransitions[$member->status] ?? []) : [],
         ]);
     }
 
@@ -109,5 +113,30 @@ final class MembershipController
         abort_if($cooperativeId === null, 403);
 
         return $cooperativeId;
+    }
+
+    private function scopedMembersQuery(Request $request): \\Illuminate\\Database\\Eloquent\\Builder
+    {
+        $actor = $request->user();
+
+        abort_unless($actor !== null && $actor->hasPermission('membership.view'), 403);
+
+        if ($actor->hasRole('cooperative_admin')) {
+            return CooperativeMember::query()
+                ->where('cooperative_id', $this->cooperativeId($request));
+        }
+
+        if ($actor->hasRole('super_admin')) {
+            $assignedCooperativeIds = $actor->cooperatives()
+                ->pluck('cooperatives.id')
+                ->map(static fn ($id): string => (string) $id)
+                ->all();
+
+            return CooperativeMember::query()->whereIn('cooperative_id', $assignedCooperativeIds);
+        }
+
+        abort_unless($actor->hasRole('super_admin_root'), 403);
+
+        return CooperativeMember::query();
     }
 }
