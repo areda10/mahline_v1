@@ -1,0 +1,154 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Membership;
+
+use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Membership\Models\CooperativeMemberStatusHistory;
+use App\Domains\Membership\Services\MembershipRegistryService;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use LogicException;
+use Tests\TestCase;
+
+final class MembershipRegistryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+    }
+
+    public function test_cooperative_admin_can_register_member_without_identity_account(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $member = app(MembershipRegistryService::class)->register($actor, [
+            'member_number' => 'ADH-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+            'telephone' => '0600000000',
+        ]);
+
+        $this->assertSame('pending', $member->status);
+        $this->assertSame((string) $cooperative->getKey(), $member->cooperative_id);
+        $this->assertDatabaseCount('cooperative_member_status_histories', 1);
+        $this->assertDatabaseHas('cooperative_member_status_histories', [
+            'cooperative_member_id' => $member->getKey(),
+            'from_status' => null,
+            'to_status' => 'pending',
+        ]);
+    }
+
+    public function test_member_number_is_unique_inside_a_cooperative_but_can_repeat_in_another(): void
+    {
+        $firstCoop = Cooperative::factory()->active()->create();
+        $secondCoop = Cooperative::factory()->active()->create();
+        $firstAdmin = $this->userWithRole('cooperative_admin', (string) $firstCoop->getKey());
+        $secondAdmin = $this->userWithRole('cooperative_admin', (string) $secondCoop->getKey());
+        $service = app(MembershipRegistryService::class);
+
+        $service->register($firstAdmin, [
+            'member_number' => 'M-001', 'first_name' => 'Sara', 'last_name' => 'Alaoui',
+        ]);
+        $service->register($secondAdmin, [
+            'member_number' => 'M-001', 'first_name' => 'Youssef', 'last_name' => 'Bennani',
+        ]);
+
+        $this->assertDatabaseCount('cooperative_members', 2);
+        $this->expectException(ValidationException::class);
+        $service->register($firstAdmin, [
+            'member_number' => 'M-001', 'first_name' => 'Other', 'last_name' => 'Person',
+        ]);
+    }
+
+    public function test_status_change_requires_reason_and_records_immutable_history(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $service = app(MembershipRegistryService::class);
+        $member = $service->register($actor, [
+            'member_number' => 'M-002', 'first_name' => 'Fatima', 'last_name' => 'Zahra',
+        ]);
+        $active = $service->changeStatus($actor, (string) $member->getKey(), 'active');
+
+        $this->assertSame('active', $active->status);
+        $this->assertNotNull($active->admitted_on);
+        $suspended = $service->changeStatus($actor, (string) $member->getKey(), 'suspended', 'Décision du conseil');
+        $this->assertSame('suspended', $suspended->status);
+        $this->assertDatabaseCount('cooperative_member_status_histories', 3);
+
+        $history = CooperativeMemberStatusHistory::query()->firstOrFail();
+        $this->expectException(LogicException::class);
+        $history->delete();
+    }
+
+    public function test_terminal_status_cannot_be_reopened_and_reason_is_required(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $service = app(MembershipRegistryService::class);
+        $member = $service->register($actor, [
+            'member_number' => 'M-003', 'first_name' => 'Hassan', 'last_name' => 'Rami',
+        ]);
+
+        try {
+            $service->changeStatus($actor, (string) $member->getKey(), 'excluded');
+            $this->fail('Le motif doit être obligatoire.');
+        } catch (ValidationException) {
+            $this->assertSame('pending', $member->fresh()->status);
+        }
+
+        $service->changeStatus($actor, (string) $member->getKey(), 'resigned', 'Départ volontaire');
+        $this->expectException(ValidationException::class);
+        $service->changeStatus($actor, (string) $member->getKey(), 'active');
+    }
+
+    public function test_cooperative_admin_cannot_access_member_from_another_cooperative(): void
+    {
+        $first = Cooperative::factory()->active()->create();
+        $second = Cooperative::factory()->active()->create();
+        $firstAdmin = $this->userWithRole('cooperative_admin', (string) $first->getKey());
+        $secondAdmin = $this->userWithRole('cooperative_admin', (string) $second->getKey());
+        $member = app(MembershipRegistryService::class)->register($firstAdmin, [
+            'member_number' => 'M-004', 'first_name' => 'Nadia', 'last_name' => 'Amrani',
+        ]);
+
+        $this->expectException(ModelNotFoundException::class);
+        app(MembershipRegistryService::class)->changeStatus($secondAdmin, (string) $member->getKey(), 'active');
+    }
+
+    public function test_non_cooperative_admin_cannot_register_members(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('user', (string) $cooperative->getKey());
+
+        $this->expectException(AuthorizationException::class);
+        app(MembershipRegistryService::class)->register($actor, [
+            'member_number' => 'M-005', 'first_name' => 'Omar', 'last_name' => 'Khalid',
+        ]);
+    }
+
+    private function userWithRole(string $roleSlug, string $cooperativeId): User
+    {
+        $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
+        $user = User::factory()->create([
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+            'cooperative_id' => $cooperativeId,
+        ]);
+        $user->roles()->attach($role->getKey());
+
+        return $user;
+    }
+}
