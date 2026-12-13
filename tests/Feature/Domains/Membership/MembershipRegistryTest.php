@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 use Tests\TestCase;
@@ -868,7 +869,7 @@ final class MembershipRegistryTest extends TestCase
 
         try {
             DB::table('cooperative_member_status_histories')->insert([
-                'id' => (string) \Illuminate\Support\Str::ulid(),
+                'id' => (string) Str::ulid(),
                 'cooperative_member_id' => $member->getKey(),
                 'from_status' => 'pending',
                 'to_status' => 'archived',
