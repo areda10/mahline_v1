@@ -1079,7 +1079,7 @@ final class MembershipRegistryTest extends TestCase
                     ->where('id', $member->getKey())
                     ->update([
                         'status' => $to,
-                        'admitted_on' => $to === 'active' ? now()->toDateString() : $member->admitted_on,
+                        'admitted_on' => in_array($to, ['active', 'suspended'], true) ? now()->toDateString() : null,
                         'ended_on' => in_array($to, ['resigned', 'excluded'], true) ? now()->toDateString() : null,
                         'status_reason' => in_array($to, ['suspended', 'resigned', 'excluded'], true) ? $reason : null,
                     ]);
