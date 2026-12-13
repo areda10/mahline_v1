@@ -47,7 +47,15 @@ final class MembershipController
 
     public function store(Request $request, MembershipRegistryService $service): RedirectResponse
     {
-        $member = $service->register($request->user(), $request->all());
+        $member = $service->register($request->user(), $request->only([
+            'member_number',
+            'first_name',
+            'last_name',
+            'telephone',
+            'email',
+            'address',
+            'requested_on',
+        ]));
 
         return redirect()->route('backoffice.membership.show', $member->getKey())
             ->with('success', __('membership.created'));
