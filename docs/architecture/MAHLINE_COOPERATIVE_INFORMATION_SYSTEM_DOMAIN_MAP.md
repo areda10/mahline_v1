@@ -46,7 +46,7 @@ Référence d'état détaillée : `docs/architecture/DOMAIN_ROADMAP_CURRENT_2026
 
 | Domaine cible | Responsabilités |
 |---|---|
-| Membership | Registre des adhérents, demandes d'adhésion, statut de membre, parts sociales, cotisations, apports, sorties et historique |
+| Membership | Registre simple des adhérents, demandes, numéros, coordonnées, statuts, sorties et historique ; sans parts sociales ni cotisations en V1 |
 | Governance | Assemblées générales, conseils, convocations, mandats, quorum, votes, procès-verbaux et décisions |
 | Organization | Sites, ateliers, unités internes, équipes, postes, responsables et organigramme |
 | CooperativeSettings | Paramètres propres à chaque coopérative, exercices, préférences et règles activées ; compléter Cooperatives si le périmètre reste simple |
@@ -169,4 +169,4 @@ Avant tout code :
 
 ## 9. Décision de périmètre
 
-Cette cartographie est la cible à long terme de MAHLINE. Elle n'autorise pas à déclarer les domaines futurs comme disponibles. La prochaine étape de code est la stabilisation de Treasury déjà commencé, puis la spécification métier de Membership et Governance, après validation du socle existant. Les domaines comptables, fiscaux et paie nécessitent une validation réglementaire marocaine avant mise en production.
+Cette cartographie est la cible à long terme de MAHLINE. Elle n'autorise pas à déclarer les domaines futurs comme disponibles. Membership V1 est engagé comme registre simple ; les prochaines étapes sont la validation des accès superviseurs, la correction des coordonnées et l'export du registre, puis la spécification métier de Governance. La stabilisation de Treasury et les contrats inter-domaines restent prioritaires avant généralisation. Les domaines comptables, fiscaux et paie nécessitent une validation réglementaire marocaine avant mise en production.
