@@ -1073,7 +1073,10 @@ final class MembershipRegistryTest extends TestCase
             'last_name' => 'El Idrissi',
         ]);
 
-        $insertHistory = function (?string $from, string $to, ?string $reason, bool $syncMemberStatus = false) use ($member, $actor): void {
+        // Keep direct SQL history entries strictly ordered, just like the domain service.
+        $lastChangedAt = now();
+
+        $insertHistory = function (?string $from, string $to, ?string $reason, bool $syncMemberStatus = false) use ($member, $actor, &$lastChangedAt): void {
             if ($syncMemberStatus) {
                 DB::table('cooperative_members')
                     ->where('id', $member->getKey())
@@ -1092,7 +1095,7 @@ final class MembershipRegistryTest extends TestCase
                 'to_status' => $to,
                 'reason' => $reason,
                 'changed_by' => $actor->getKey(),
-                'changed_at' => now(),
+                'changed_at' => $lastChangedAt = $lastChangedAt->addMicrosecond(),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
