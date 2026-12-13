@@ -82,6 +82,39 @@ final class MembershipRegistryTest extends TestCase
         }
     }
 
+    public function test_optional_contact_fields_are_trimmed_and_blank_values_become_null(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $service = app(MembershipRegistryService::class);
+
+        $member = $service->register($actor, [
+            'member_number' => 'CONTACT-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+            'telephone' => '  0600000000  ',
+            'email' => '  amina@example.test  ',
+            'address' => '  Rue 1, Casablanca  ',
+        ]);
+
+        $this->assertSame('0600000000', $member->telephone);
+        $this->assertSame('amina@example.test', $member->email);
+        $this->assertSame('Rue 1, Casablanca', $member->address);
+
+        $blankContact = $service->register($actor, [
+            'member_number' => 'CONTACT-002',
+            'first_name' => 'Youssef',
+            'last_name' => 'Bennani',
+            'telephone' => '   ',
+            'email' => '',
+            'address' => '  ',
+        ]);
+
+        $this->assertNull($blankContact->telephone);
+        $this->assertNull($blankContact->email);
+        $this->assertNull($blankContact->address);
+    }
+
     public function test_member_identifiers_and_names_are_trimmed_before_validation(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
