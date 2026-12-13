@@ -29,9 +29,9 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('cooperative_id')->references('id')->on('cooperatives')->restrictOnDelete();
-            $table->foreign('created_by')->references('id')->on('users')->nullOnDelete();
-            $table->foreign('updated_by')->references('id')->on('users')->nullOnDelete();
+            $table->foreign('cooperative_id', 'coop_members_coop_fk')->references('id')->on('cooperatives')->restrictOnDelete();
+            $table->foreign('created_by', 'coop_members_created_by_fk')->references('id')->on('users')->nullOnDelete();
+            $table->foreign('updated_by', 'coop_members_updated_by_fk')->references('id')->on('users')->nullOnDelete();
             $table->unique(['cooperative_id', 'member_number'], 'coop_members_number_unique');
             $table->index(['cooperative_id', 'status'], 'coop_members_status_index');
             $table->index(['cooperative_id', 'last_name', 'first_name'], 'coop_members_name_index');
@@ -47,8 +47,8 @@ return new class extends Migration
             $table->timestamp('changed_at');
             $table->timestamps();
 
-            $table->foreign('cooperative_member_id')->references('id')->on('cooperative_members')->restrictOnDelete();
-            $table->foreign('changed_by')->references('id')->on('users')->nullOnDelete();
+            $table->foreign('cooperative_member_id', 'coop_member_history_member_fk')->references('id')->on('cooperative_members')->restrictOnDelete();
+            $table->foreign('changed_by', 'coop_member_history_changed_by_fk')->references('id')->on('users')->nullOnDelete();
             $table->index(['cooperative_member_id', 'changed_at'], 'coop_member_history_date_index');
         });
     }
