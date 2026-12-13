@@ -858,13 +858,16 @@ Route::prefix('back-office')
 
 Route::prefix('back-office/membership')
     ->name('backoffice.membership.')
-    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:cooperative_admin'])
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:cooperative_admin,super_admin,super_admin_root'])
     ->group(function (): void {
         Route::get('/', [MembershipController::class, 'index'])->name('index');
-        Route::get('/create', [MembershipController::class, 'create'])->name('create');
-        Route::post('/', [MembershipController::class, 'store'])->name('store');
         Route::get('/{memberId}', [MembershipController::class, 'show'])->whereUlid('memberId')->name('show');
-        Route::patch('/{memberId}/status', [MembershipController::class, 'changeStatus'])->whereUlid('memberId')->name('status');
+
+        Route::middleware('role:cooperative_admin')->group(function (): void {
+            Route::get('/create', [MembershipController::class, 'create'])->name('create');
+            Route::post('/', [MembershipController::class, 'store'])->name('store');
+            Route::patch('/{memberId}/status', [MembershipController::class, 'changeStatus'])->whereUlid('memberId')->name('status');
+        });
     });
 
 Route::prefix('back-office/treasury')
