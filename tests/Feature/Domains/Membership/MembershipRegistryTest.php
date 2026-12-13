@@ -105,7 +105,8 @@ final class MembershipRegistryTest extends TestCase
                 $direction = $locale === 'ar' ? 'rtl' : 'ltr';
 
                 $response->assertOk()
-                    ->assertSee('lang="'.$locale.'" dir="'.$direction.'"', false)
+                    ->assertSee('lang="'.$locale.'"', false)
+                    ->assertSee('dir="'.$direction.'"', false)
                     ->assertSee(__('membership.reason_required_for_status'))
                     ->assertSee(__('membership.statuses.pending'));
             }
