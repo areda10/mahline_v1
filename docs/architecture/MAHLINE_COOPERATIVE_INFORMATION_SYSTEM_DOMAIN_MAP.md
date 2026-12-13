@@ -32,7 +32,8 @@ L'inventaire du code de la branche comprend 17 répertoires sous `app/Domains`. 
 | Orders | Commandes, sous-commandes, décisions, préparation et historique | Présent ; retours et propositions de modification incomplets |
 | Delivery | Transporteur, missions, expédition et COD | Présent ; retours, litiges et multi-transporteurs reportés |
 | Finance | Factures, reçus COD et allocations liés au commerce marketplace | Présent ; commissions, reversements et rapprochements à compléter |
-| Treasury | Comptes de caisse/banque, catégories, soldes et écritures coopératives | Démarré ; transferts, rapprochements et import des reversements à développer |\n| Membership | Registre des adhérents, demandes, statuts et historique | Socle initial créé ; écrans et tests Feature à compléter |
+| Treasury | Comptes de caisse/banque, catégories, soldes et écritures coopératives | Démarré ; transferts, rapprochements et import des reversements à développer |
+| Membership | Registre simple des adhérents, demandes, statuts et historique | Socle, écrans coopérative et lecture superviseur implémentés ; validation de la dernière extension en attente |
 | Audit | Journal append-only et intégrité des traces | Présent ; couverture et alertes externes à compléter |
 | Notifications | Centre de notifications utilisateur | Présent ; préférences et canaux additionnels à développer |
 | Dashboard | Vues agrégées par rôle | Présent ; indicateurs historiques limités |
