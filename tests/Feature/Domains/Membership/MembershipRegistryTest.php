@@ -766,7 +766,7 @@ final class MembershipRegistryTest extends TestCase
         ]);
 
         CooperativeMemberStatusHistory::creating(static function (): never {
-            throw new \\RuntimeException('Simulated status-history persistence failure.');
+            throw new \RuntimeException('Simulated status-history persistence failure.');
         });
 
         try {
@@ -776,7 +776,7 @@ final class MembershipRegistryTest extends TestCase
                 'active',
             );
             $this->fail('Le changement de statut doit échouer si son historique ne peut pas être écrit.');
-        } catch (\\RuntimeException $exception) {
+        } catch (\RuntimeException $exception) {
             $this->assertSame('Simulated status-history persistence failure.', $exception->getMessage());
         }
 
