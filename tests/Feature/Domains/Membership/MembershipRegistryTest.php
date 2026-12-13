@@ -928,6 +928,48 @@ final class MembershipRegistryTest extends TestCase
         }
     }
 
+    public function test_database_prevents_direct_updates_and_deletes_of_member_status_history(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $member = app(MembershipRegistryService::class)->register($actor, [
+            'member_number' => 'DB-IMMUTABLE-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        $historyId = DB::table('cooperative_member_status_histories')
+            ->where('cooperative_member_id', $member->getKey())
+            ->value('id');
+
+        try {
+            DB::table('cooperative_member_status_histories')
+                ->where('id', $historyId)
+                ->update(['reason' => 'Modification SQL interdite']);
+
+            $this->fail('MySQL doit refuser la modification directe de l’historique.');
+        } catch (QueryException) {
+            $this->assertDatabaseHas('cooperative_member_status_histories', [
+                'id' => $historyId,
+                'reason' => null,
+                'to_status' => 'pending',
+            ]);
+        }
+
+        try {
+            DB::table('cooperative_member_status_histories')
+                ->where('id', $historyId)
+                ->delete();
+
+            $this->fail('MySQL doit refuser la suppression directe de l’historique.');
+        } catch (QueryException) {
+            $this->assertDatabaseHas('cooperative_member_status_histories', [
+                'id' => $historyId,
+                'to_status' => 'pending',
+            ]);
+        }
+    }
+
     private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
