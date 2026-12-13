@@ -727,6 +727,31 @@ final class MembershipRegistryTest extends TestCase
         ]);
     }
 
+    public function test_soft_deleted_member_is_hidden_from_cooperative_membership_screens(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $member = app(MembershipRegistryService::class)->register($actor, [
+            'member_number' => 'ARCHIVED-HTTP-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        $memberId = (string) $member->getKey();
+        $member->delete();
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.membership.index', ['search' => 'ARCHIVED-HTTP-001']))
+            ->assertOk()
+            ->assertDontSee('ARCHIVED-HTTP-001');
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.membership.show', $memberId))
+            ->assertNotFound();
+    }
+
     public function test_member_registration_rolls_back_when_initial_status_history_cannot_be_written(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
