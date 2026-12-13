@@ -56,6 +56,32 @@ final class MembershipRegistryTest extends TestCase
         ]);
     }
 
+    public function test_business_validation_messages_follow_the_active_locale(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $service = app(MembershipRegistryService::class);
+        $originalLocale = app()->getLocale();
+
+        try {
+            foreach (['fr', 'en', 'ar'] as $locale) {
+                app()->setLocale($locale);
+
+                try {
+                    $service->changeStatus($actor, '01J00000000000000000000000', 'not-a-status');
+                    $this->fail('Un statut invalide doit être rejeté.');
+                } catch (ValidationException $exception) {
+                    $this->assertSame(
+                        __('membership.validation.invalid_status'),
+                        $exception->errors()['status'][0],
+                    );
+                }
+            }
+        } finally {
+            app()->setLocale($originalLocale);
+        }
+    }
+
     public function test_member_identifiers_and_names_are_trimmed_before_validation(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
