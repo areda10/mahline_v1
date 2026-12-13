@@ -694,7 +694,7 @@ final class MembershipRegistryTest extends TestCase
             'last_name' => 'El Idrissi',
         ]);
 
-        $this->expectException(\\Illuminate\\Database\\QueryException::class);
+        $this->expectException(\Illuminate\Database\QueryException::class);
         $member->forceDelete();
     }
 
