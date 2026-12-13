@@ -530,6 +530,11 @@ final class MembershipRegistryTest extends TestCase
 
         $superAdmin = $this->userWithRole('super_admin');
         $superAdmin->cooperatives()->attach($assigned->getKey());
+        $superAdminRole = Role::query()->where('slug', 'super_admin')->firstOrFail();
+        $managementPermissions = Permission::query()
+            ->whereIn('slug', ['membership.manage', 'membership.decide'])
+            ->pluck('id');
+        $superAdminRole->permissions()->syncWithoutDetaching($managementPermissions);
 
         $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
         $this->actingAs($superAdmin)
@@ -540,7 +545,8 @@ final class MembershipRegistryTest extends TestCase
 
         $this->actingAs($superAdmin)
             ->get(route('backoffice.membership.show', $assignedMember->getKey()))
-            ->assertOk();
+            ->assertOk()
+            ->assertDontSee(__('membership.change_status'));
 
         $this->actingAs($superAdmin)
             ->get(route('backoffice.membership.show', $unassignedMember->getKey()))
