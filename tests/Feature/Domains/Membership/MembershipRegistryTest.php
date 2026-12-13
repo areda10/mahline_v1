@@ -139,6 +139,61 @@ final class MembershipRegistryTest extends TestCase
         ]);
     }
 
+
+    public function test_cooperative_admin_can_browse_and_search_only_own_cooperative_members(): void
+    {
+        $first = Cooperative::factory()->active()->create();
+        $second = Cooperative::factory()->active()->create();
+        $firstAdmin = $this->userWithRole('cooperative_admin', (string) $first->getKey());
+        $secondAdmin = $this->userWithRole('cooperative_admin', (string) $second->getKey());
+        $service = app(MembershipRegistryService::class);
+        $service->register($firstAdmin, [
+            'member_number' => 'WEB-001', 'first_name' => 'Amina', 'last_name' => 'Local',
+        ]);
+        $service->register($secondAdmin, [
+            'member_number' => 'WEB-002', 'first_name' => 'Youssef', 'last_name' => 'Other',
+        ]);
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        $response = $this->actingAs($firstAdmin)->get(route('backoffice.membership.index', ['search' => 'WEB-001']));
+
+        $response->assertOk()
+            ->assertSee('WEB-001')
+            ->assertDontSee('WEB-002');
+    }
+
+    public function test_cooperative_admin_can_register_member_through_the_register_screen(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        $response = $this->actingAs($actor)->post(route('backoffice.membership.store'), [
+            'member_number' => 'WEB-003',
+            'first_name' => 'Salma',
+            'last_name' => 'Amrani',
+            'email' => 'salma@example.test',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('cooperative_members', [
+            'cooperative_id' => $cooperative->getKey(),
+            'member_number' => 'WEB-003',
+            'status' => 'pending',
+        ]);
+    }
+
+    public function test_regular_user_is_denied_membership_register_routes(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('user', (string) $cooperative->getKey());
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        $this->actingAs($actor)
+            ->get(route('backoffice.membership.index'))
+            ->assertForbidden();
+    }
+
     private function userWithRole(string $roleSlug, string $cooperativeId): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
