@@ -176,6 +176,34 @@ final class MembershipRegistryTest extends TestCase
         ]);
     }
 
+    public function test_soft_deleted_member_number_remains_reserved_in_its_cooperative(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $service = app(MembershipRegistryService::class);
+
+        $member = $service->register($actor, [
+            'member_number' => 'RETAINED-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        $member->delete();
+
+        try {
+            $service->register($actor, [
+                'member_number' => 'RETAINED-001',
+                'first_name' => 'Amina',
+                'last_name' => 'El Idrissi',
+            ]);
+            $this->fail('Un numéro d’adhérent archivé doit rester réservé pour préserver son historique.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('member_number', $exception->errors());
+        }
+
+        $this->assertSoftDeleted('cooperative_members', ['id' => $member->getKey()]);
+    }
+
     public function test_status_change_requires_reason_and_records_immutable_history(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
