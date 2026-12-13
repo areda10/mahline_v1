@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Membership\\Http\\Controllers;
+namespace App\Domains\Membership\Http\Controllers;
 
-use App\\Domains\\Membership\\Models\\CooperativeMember;
-use App\\Domains\\Membership\\Services\\MembershipRegistryService;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\View\\View;
+use App\Domains\Membership\Models\CooperativeMember;
+use App\Domains\Membership\Services\MembershipRegistryService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 final class MembershipController
 {
