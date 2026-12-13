@@ -650,6 +650,40 @@ final class MembershipRegistryTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_membership_index_and_create_screens_are_localized_in_all_supported_locales(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        $originalLocale = app()->getLocale();
+
+        try {
+            foreach (['fr', 'en', 'ar'] as $locale) {
+                app()->setLocale($locale);
+                $direction = $locale === 'ar' ? 'rtl' : 'ltr';
+
+                $this->actingAs($actor)
+                    ->get(route('backoffice.membership.index'))
+                    ->assertOk()
+                    ->assertSee('lang="'.$locale.'"', false)
+                    ->assertSee('dir="'.$direction.'"', false)
+                    ->assertSee(__('membership.title'))
+                    ->assertSee(__('membership.add_member'));
+
+                $this->actingAs($actor)
+                    ->get(route('backoffice.membership.create'))
+                    ->assertOk()
+                    ->assertSee('lang="'.$locale.'"', false)
+                    ->assertSee('dir="'.$direction.'"', false)
+                    ->assertSee(__('membership.first_name'))
+                    ->assertSee(__('membership.new_member_pending_notice'));
+            }
+        } finally {
+            app()->setLocale($originalLocale);
+        }
+    }
+
     private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
