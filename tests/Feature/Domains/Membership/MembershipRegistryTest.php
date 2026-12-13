@@ -1063,6 +1063,64 @@ final class MembershipRegistryTest extends TestCase
         ]);
     }
 
+    public function test_database_enforces_valid_membership_history_transitions_and_reasons(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $member = app(MembershipRegistryService::class)->register($actor, [
+            'member_number' => 'DB-HISTORY-TRANSITION-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        $insertHistory = function (?string $from, string $to, ?string $reason) use ($member, $actor): void {
+            DB::table('cooperative_member_status_histories')->insert([
+                'id' => (string) Str::ulid(),
+                'cooperative_member_id' => $member->getKey(),
+                'from_status' => $from,
+                'to_status' => $to,
+                'reason' => $reason,
+                'changed_by' => $actor->getKey(),
+                'changed_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        };
+
+        try {
+            $insertHistory('pending', 'suspended', 'Suspension invalide');
+            $this->fail('La transition pending vers suspended doit être refusée.');
+        } catch (QueryException) {
+            $this->assertDatabaseCount('cooperative_member_status_histories', 1);
+        }
+
+        try {
+            $insertHistory(null, 'active', null);
+            $this->fail('La première entrée historique doit être pending.');
+        } catch (QueryException) {
+            $this->assertDatabaseCount('cooperative_member_status_histories', 1);
+        }
+
+        try {
+            $insertHistory('pending', 'excluded', null);
+            $this->fail('Une exclusion doit avoir un motif dans son historique.');
+        } catch (QueryException) {
+            $this->assertDatabaseCount('cooperative_member_status_histories', 1);
+        }
+
+        $insertHistory('pending', 'active', null);
+        $this->assertDatabaseCount('cooperative_member_status_histories', 2);
+
+        $insertHistory('active', 'suspended', 'Décision du conseil');
+        $this->assertDatabaseCount('cooperative_member_status_histories', 3);
+
+        $insertHistory('suspended', 'active', null);
+        $this->assertDatabaseCount('cooperative_member_status_histories', 4);
+
+        $insertHistory('active', 'resigned', 'Départ volontaire');
+        $this->assertDatabaseCount('cooperative_member_status_histories', 5);
+    }
+
     private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
