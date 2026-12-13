@@ -970,6 +970,99 @@ final class MembershipRegistryTest extends TestCase
         }
     }
 
+    public function test_database_enforces_admission_date_and_chronological_membership_dates(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $service = app(MembershipRegistryService::class);
+
+        $member = $service->register($actor, [
+            'member_number' => 'DB-ADMISSION-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        try {
+            DB::table('cooperative_members')
+                ->where('id', $member->getKey())
+                ->update(['status' => 'active']);
+
+            $this->fail('Un adhérent actif doit obligatoirement avoir une date d’admission.');
+        } catch (QueryException) {
+            $this->assertDatabaseHas('cooperative_members', [
+                'id' => $member->getKey(),
+                'status' => 'pending',
+                'admitted_on' => null,
+            ]);
+        }
+
+        $admittedOn = now()->toDateString();
+        DB::table('cooperative_members')
+            ->where('id', $member->getKey())
+            ->update([
+                'status' => 'active',
+                'admitted_on' => $admittedOn,
+            ]);
+
+        try {
+            DB::table('cooperative_members')
+                ->where('id', $member->getKey())
+                ->update([
+                    'status' => 'suspended',
+                    'admitted_on' => null,
+                    'status_reason' => 'Décision du conseil',
+                ]);
+
+            $this->fail('Un adhérent suspendu doit conserver sa date d’admission.');
+        } catch (QueryException) {
+            $this->assertDatabaseHas('cooperative_members', [
+                'id' => $member->getKey(),
+                'status' => 'active',
+                'admitted_on' => $admittedOn,
+            ]);
+        }
+
+        try {
+            DB::table('cooperative_members')
+                ->where('id', $member->getKey())
+                ->update([
+                    'status' => 'resigned',
+                    'ended_on' => now()->subDay()->toDateString(),
+                    'status_reason' => 'Départ volontaire',
+                ]);
+
+            $this->fail('La date de sortie ne peut pas précéder la date d’admission.');
+        } catch (QueryException) {
+            $this->assertDatabaseHas('cooperative_members', [
+                'id' => $member->getKey(),
+                'status' => 'active',
+                'admitted_on' => $admittedOn,
+                'ended_on' => null,
+            ]);
+        }
+
+        $pendingMember = $service->register($actor, [
+            'member_number' => 'DB-ADMISSION-002',
+            'first_name' => 'Youssef',
+            'last_name' => 'Bennani',
+        ]);
+
+        DB::table('cooperative_members')
+            ->where('id', $pendingMember->getKey())
+            ->update([
+                'status' => 'resigned',
+                'ended_on' => now()->toDateString(),
+                'status_reason' => 'Retrait avant admission',
+            ]);
+
+        $this->assertDatabaseHas('cooperative_members', [
+            'id' => $pendingMember->getKey(),
+            'status' => 'resigned',
+            'admitted_on' => null,
+            'ended_on' => now()->toDateString(),
+        ]);
+    }
+
     private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
     {
         $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
