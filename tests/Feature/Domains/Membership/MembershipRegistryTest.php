@@ -17,7 +17,9 @@ use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 use Tests\TestCase;
@@ -694,7 +696,7 @@ final class MembershipRegistryTest extends TestCase
             'last_name' => 'El Idrissi',
         ]);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         $member->forceDelete();
     }
 
@@ -708,7 +710,7 @@ final class MembershipRegistryTest extends TestCase
             'last_name' => 'El Idrissi',
         ]);
 
-        \Illuminate\Support\Facades\DB::table('users')
+        DB::table('users')
             ->where('id', $actor->getKey())
             ->delete();
 
