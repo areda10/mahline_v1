@@ -745,7 +745,8 @@ final class MembershipRegistryTest extends TestCase
         $this->actingAs($actor)
             ->get(route('backoffice.membership.index', ['search' => 'ARCHIVED-HTTP-001']))
             ->assertOk()
-            ->assertDontSee('ARCHIVED-HTTP-001');
+            ->assertSeeText(__('membership.empty'))
+            ->assertDontSeeText('ARCHIVED-HTTP-001');
 
         $this->actingAs($actor)
             ->get(route('backoffice.membership.show', $memberId))
