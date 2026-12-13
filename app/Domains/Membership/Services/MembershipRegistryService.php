@@ -77,7 +77,7 @@ final class MembershipRegistryService
             }
 
             throw ValidationException::withMessages([
-                'member_number' => __('validation.unique', ['attribute' => __('membership.fields.member_number')]),
+                'member_number' => __('validation.unique', ['attribute' => __('membership.member_number')]),
             ]);
         }
     }
