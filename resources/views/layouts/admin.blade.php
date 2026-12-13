@@ -61,6 +61,7 @@
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; }
         th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e5eaed; vertical-align: top; }
+        html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
         th { background: #f7f9fa; font-size: 13px; }
         .badge { display: inline-block; border-radius: 20px; padding: 4px 9px; background: #e8efec; font-size: 12px; }
         .badge-inactive { background: #fbe8e8; color: #8b2020; }
