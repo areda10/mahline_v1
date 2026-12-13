@@ -730,7 +730,7 @@ final class MembershipRegistryTest extends TestCase
         $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
 
         CooperativeMemberStatusHistory::creating(static function (): never {
-            throw new \\RuntimeException('Simulated status-history persistence failure.');
+            throw new \RuntimeException('Simulated status-history persistence failure.');
         });
 
         try {
@@ -740,7 +740,7 @@ final class MembershipRegistryTest extends TestCase
                 'last_name' => 'El Idrissi',
             ]);
             $this->fail('La création doit échouer si l’historique initial ne peut pas être écrit.');
-        } catch (\\RuntimeException $exception) {
+        } catch (\RuntimeException $exception) {
             $this->assertSame('Simulated status-history persistence failure.', $exception->getMessage());
         }
 
