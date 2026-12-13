@@ -273,6 +273,57 @@ final class MembershipRegistryTest extends TestCase
         $this->assertSame('Décision du conseil', $updated->status_reason);
     }
 
+    public function test_membership_lifecycle_preserves_admission_date_and_records_terminal_date_once(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $service = app(MembershipRegistryService::class);
+        $member = $service->register($actor, [
+            'member_number' => 'LIFECYCLE-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        $this->assertNull($member->admitted_on);
+        $this->assertNull($member->ended_on);
+        $this->assertDatabaseCount('cooperative_member_status_histories', 1);
+
+        $active = $service->changeStatus($actor, (string) $member->getKey(), 'active');
+        $admittedOn = $active->admitted_on?->toDateString();
+
+        $this->assertSame(now()->toDateString(), $admittedOn);
+        $this->assertNull($active->ended_on);
+        $this->assertDatabaseCount('cooperative_member_status_histories', 2);
+
+        // Repeating the current status is an idempotent no-op.
+        $service->changeStatus($actor, (string) $member->getKey(), 'active');
+        $this->assertDatabaseCount('cooperative_member_status_histories', 2);
+
+        $suspended = $service->changeStatus(
+            $actor,
+            (string) $member->getKey(),
+            'suspended',
+            'Suspension temporaire',
+        );
+        $this->assertSame($admittedOn, $suspended->admitted_on?->toDateString());
+        $this->assertNull($suspended->ended_on);
+
+        $reactivated = $service->changeStatus($actor, (string) $member->getKey(), 'active');
+        $this->assertSame($admittedOn, $reactivated->admitted_on?->toDateString());
+        $this->assertNull($reactivated->ended_on);
+
+        $resigned = $service->changeStatus(
+            $actor,
+            (string) $member->getKey(),
+            'resigned',
+            'Départ volontaire',
+        );
+        $this->assertSame($admittedOn, $resigned->admitted_on?->toDateString());
+        $this->assertSame(now()->toDateString(), $resigned->ended_on?->toDateString());
+        $this->assertSame('resigned', $resigned->status);
+        $this->assertDatabaseCount('cooperative_member_status_histories', 6);
+    }
+
     public function test_terminal_status_cannot_be_reopened_and_reason_is_required(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
