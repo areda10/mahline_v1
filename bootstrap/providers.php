@@ -13,6 +13,7 @@ use App\Domains\Identity\Providers\IdentityServiceProvider;
 use App\Domains\Inventory\Providers\InventoryServiceProvider;
 use App\Domains\Localization\Providers\LocalizationServiceProvider;
 use App\Domains\Media\Providers\MediaServiceProvider;
+use App\Domains\Membership\Providers\MembershipServiceProvider;
 use App\Domains\Orders\Providers\OrdersServiceProvider;
 use App\Domains\Products\Providers\ProductsServiceProvider;
 use App\Domains\Sales\Providers\SalesServiceProvider;
@@ -34,7 +35,8 @@ return [
     CategoriesServiceProvider::class,
     DeliveryServiceProvider::class,
     FinanceServiceProvider::class,
-    TreasuryServiceProvider::class,\n    MembershipServiceProvider::class,
+    TreasuryServiceProvider::class,
+    MembershipServiceProvider::class,
     MediaServiceProvider::class,
     ProductsServiceProvider::class,
     SalesServiceProvider::class,
