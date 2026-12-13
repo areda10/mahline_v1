@@ -34,7 +34,7 @@ return [
     CategoriesServiceProvider::class,
     DeliveryServiceProvider::class,
     FinanceServiceProvider::class,
-    TreasuryServiceProvider::class,
+    TreasuryServiceProvider::class,\n    MembershipServiceProvider::class,
     MediaServiceProvider::class,
     ProductsServiceProvider::class,
     SalesServiceProvider::class,
