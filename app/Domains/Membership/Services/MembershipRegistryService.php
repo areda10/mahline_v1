@@ -89,6 +89,11 @@ final class MembershipRegistryService
             throw ValidationException::withMessages(['status' => __('membership.validation.invalid_status')]);
         }
 
+        $reason = $reason === null ? null : trim($reason);
+        Validator::make(['reason' => $reason], [
+            'reason' => ['nullable', 'string', 'max:500'],
+        ])->validate();
+
         return DB::transaction(function () use ($actor, $cooperativeId, $memberId, $status, $reason): CooperativeMember {
             $member = CooperativeMember::query()
                 ->where('cooperative_id', $cooperativeId)
