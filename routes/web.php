@@ -49,6 +49,7 @@ use App\Domains\Inventory\Http\Controllers\InventoryStockController;
 use App\Domains\Inventory\Http\Controllers\InventoryThresholdController;
 use App\Domains\Inventory\Http\Controllers\InventoryWorkspaceController;
 use App\Domains\Media\Http\Controllers\MediaController;
+use App\Domains\Membership\Http\Controllers\MembershipController;
 use App\Domains\Media\Http\Controllers\MediaIncidentController;
 use App\Domains\Notifications\Http\Controllers\NotificationCenterController;
 use App\Domains\Orders\Http\Controllers\CooperativeOrderController;
