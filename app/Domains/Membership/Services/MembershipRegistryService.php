@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domains\Membership\Services;
+
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Membership\Models\CooperativeMember;
+use App\Domains\Membership\Models\CooperativeMemberStatusHistory;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+final class MembershipRegistryService
+{
+    private const STATUSES = ['pending', 'active', 'suspended', 'resigned', 'excluded'];
+
+    public function register(User $actor, array $attributes): CooperativeMember
+    {
+        $cooperativeId = $this->cooperativeScope($actor);
+        $validated = Validator::make($attributes, [
+            'member_number' => [
+                'required', 'string', 'max:40',
+                Rule::unique('cooperative_members', 'member_number')
+                    ->where('cooperative_id', $cooperativeId),
+            ],
+            'first_name' => ['required', 'string', 'max:120'],
+            'last_name' => ['required', 'string', 'max:120'],
+            'telephone' => ['nullable', 'string', 'max:40'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'address' => ['nullable', 'string', 'max:2000'],
+            'requested_on' => ['nullable', 'date'],
+        ])->validate();
+
+        return DB::transaction(function () use ($actor, $cooperativeId, $validated): CooperativeMember {
+            $member = CooperativeMember::query()->create([
+                ...$validated,
+                'cooperative_id' => $cooperativeId,
+                'member_number' => trim($validated['member_number']),
+                'first_name' => trim($validated['first_name']),
+                'last_name' => trim($validated['last_name']),
+                'status' => 'pending',
+                'requested_on' => $validated['requested_on'] ?? now()->toDateString(),
+                'created_by' => (string) $actor->getKey(),
+            ]);
+
+            $this->recordStatus($member, null, 'pending', null, $actor);
+
+            return $member;
+        });
+    }
+
+    public function changeStatus(User $actor, string $memberId, string $status, ?string $reason = null): CooperativeMember
+    {
+        $cooperativeId = $this->cooperativeScope($actor);
+        if (! in_array($status, self::STATUSES, true)) {
+            throw ValidationException::withMessages(['status' => 'Le statut demandé est invalide.']);
+        }
+
+        return DB::transaction(function () use ($actor, $cooperativeId, $memberId, $status, $reason): CooperativeMember {
+            $member = CooperativeMember::query()
+                ->where('cooperative_id', $cooperativeId)
+                ->whereKey($memberId)
+                ->lockForUpdate()
+                ->first();
+
+            if ($member === null) {
+                throw (new ModelNotFoundException())->setModel(CooperativeMember::class, [$memberId]);
+            }
+
+            $current = $member->status;
+            if ($current === $status) {
+                return $member;
+            }
+
+            $transitions = [
+                'pending' => ['active', 'resigned', 'excluded'],
+                'active' => ['suspended', 'resigned', 'excluded'],
+                'suspended' => ['active', 'resigned', 'excluded'],
+                'resigned' => [],
+                'excluded' => [],
+            ];
+
+            if (! in_array($status, $transitions[$current] ?? [], true)) {
+                throw ValidationException::withMessages(['status' => 'Cette transition de statut n’est pas autorisée.']);
+            }
+
+            $reason = $reason === null ? null : trim($reason);
+            if (in_array($status, ['suspended', 'resigned', 'excluded'], true) && ($reason === null || $reason === '')) {
+                throw ValidationException::withMessages(['reason' => 'Un motif est obligatoire pour ce changement de statut.']);
+            }
+
+            $member->forceFill([
+                'status' => $status,
+                'admitted_on' => $status === 'active' ? ($member->admitted_on ?? now()->toDateString()) : $member->admitted_on,
+                'ended_on' => in_array($status, ['resigned', 'excluded'], true) ? now()->toDateString() : null,
+                'status_reason' => $reason,
+                'updated_by' => (string) $actor->getKey(),
+            ])->save();
+
+            $this->recordStatus($member, $current, $status, $reason, $actor);
+
+            return $member;
+        });
+    }
+
+    private function recordStatus(
+        CooperativeMember $member,
+        ?string $from,
+        string $to,
+        ?string $reason,
+        User $actor,
+    ): void {
+        CooperativeMemberStatusHistory::query()->create([
+            'cooperative_member_id' => (string) $member->getKey(),
+            'from_status' => $from,
+            'to_status' => $to,
+            'reason' => $reason,
+            'changed_by' => (string) $actor->getKey(),
+            'changed_at' => now(),
+        ]);
+    }
+
+    private function cooperativeScope(User $actor): string
+    {
+        if (! $actor->hasRole('cooperative_admin') || $actor->cooperativeId() === null) {
+            throw new AuthorizationException('Seul l’administrateur de la coopérative peut gérer ses adhérents.');
+        }
+
+        return $actor->cooperativeId();
+    }
+}
