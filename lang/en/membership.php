@@ -31,6 +31,7 @@ return [
     'change_status' => 'Status decision',
     'new_status' => 'New status',
     'reason' => 'Reason',
+    'reason_required_for_status' => 'Required for suspension, resignation or exclusion.',
     'update_status' => 'Update status',
     'status_history' => 'Status history',
     'date' => 'Date',
