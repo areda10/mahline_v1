@@ -225,6 +225,35 @@ final class MembershipRegistryTest extends TestCase
         $history->delete();
     }
 
+    public function test_status_reason_is_trimmed_and_limited_by_the_service(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $service = app(MembershipRegistryService::class);
+        $member = $service->register($actor, [
+            'member_number' => 'REASON-001',
+            'first_name' => 'Amina',
+            'last_name' => 'El Idrissi',
+        ]);
+
+        try {
+            $service->changeStatus($actor, (string) $member->getKey(), 'suspended', str_repeat('x', 501));
+            $this->fail('Un motif dépassant 500 caractères doit être refusé par le service.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('reason', $exception->errors());
+        }
+
+        try {
+            $service->changeStatus($actor, (string) $member->getKey(), 'suspended', '   ');
+            $this->fail('Un motif vide après normalisation doit être refusé.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('reason', $exception->errors());
+        }
+
+        $updated = $service->changeStatus($actor, (string) $member->getKey(), 'suspended', '  Décision du conseil  ');
+        $this->assertSame('Décision du conseil', $updated->status_reason);
+    }
+
     public function test_terminal_status_cannot_be_reopened_and_reason_is_required(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
