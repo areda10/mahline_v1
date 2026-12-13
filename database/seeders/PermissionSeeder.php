@@ -28,7 +28,7 @@ final class PermissionSeeder extends Seeder
             'cooperatives.update' => 'Modifier les coopératives',
             'cooperatives.delete' => 'Supprimer les coopératives',
 
-            // User management
+            // Membership\n            'membership.view' => 'Consulter le registre des adhérents dans le périmètre autorisé',\n            'membership.manage' => 'Gérer les adhérents de sa coopérative',\n            'membership.decide' => 'Décider des demandes et changements de statut des adhérents',\n\n            // User management
             'users.view' => 'Consulter les utilisateurs',
             'users.update' => 'Modifier les fiches et adresses des utilisateurs dans le périmètre autorisé',
             'users.create' => 'Créer les comptes internes dans le périmètre autorisé (Root et Super Admin)',
