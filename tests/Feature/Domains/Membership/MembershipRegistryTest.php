@@ -370,6 +370,24 @@ final class MembershipRegistryTest extends TestCase
         ]);
     }
 
+    public function test_membership_registry_rejects_invalid_status_and_oversized_search_filters(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.membership.index', ['status' => 'unknown']))
+            ->assertRedirect()
+            ->assertSessionHasErrors('status');
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.membership.index', ['search' => str_repeat('x', 121)]))
+            ->assertRedirect()
+            ->assertSessionHasErrors('search');
+    }
+
     public function test_regular_user_is_denied_membership_register_routes(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
