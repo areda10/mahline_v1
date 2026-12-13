@@ -6,6 +6,7 @@ namespace App\Domains\Membership\Http\Controllers;
 
 use App\Domains\Membership\Models\CooperativeMember;
 use App\Domains\Membership\Services\MembershipRegistryService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -117,7 +118,7 @@ final class MembershipController
         return $cooperativeId;
     }
 
-    private function scopedMembersQuery(Request $request): \Illuminate\Database\Eloquent\Builder
+    private function scopedMembersQuery(Request $request): Builder
     {
         $actor = $request->user();
 
