@@ -56,6 +56,45 @@ final class MembershipRegistryTest extends TestCase
         ]);
     }
 
+    public function test_member_identifiers_and_names_are_trimmed_before_validation(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $service = app(MembershipRegistryService::class);
+
+        $member = $service->register($actor, [
+            'member_number' => '  NORMALIZED-001  ',
+            'first_name' => '  Amina  ',
+            'last_name' => '  El Idrissi  ',
+        ]);
+
+        $this->assertSame('NORMALIZED-001', $member->member_number);
+        $this->assertSame('Amina', $member->first_name);
+        $this->assertSame('El Idrissi', $member->last_name);
+
+        try {
+            $service->register($actor, [
+                'member_number' => 'NORMALIZED-001 ',
+                'first_name' => 'Other',
+                'last_name' => 'Person',
+            ]);
+            $this->fail('Un numéro déjà utilisé ne doit pas être accepté après normalisation.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('member_number', $exception->errors());
+        }
+
+        try {
+            $service->register($actor, [
+                'member_number' => 'NORMALIZED-002',
+                'first_name' => '   ',
+                'last_name' => 'Person',
+            ]);
+            $this->fail('Un prénom composé uniquement d’espaces doit être refusé.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('first_name', $exception->errors());
+        }
+    }
+
     public function test_member_number_is_unique_inside_a_cooperative_but_can_repeat_in_another(): void
     {
         $firstCoop = Cooperative::factory()->active()->create();
