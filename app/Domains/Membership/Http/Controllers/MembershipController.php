@@ -81,8 +81,10 @@ final class MembershipController
             ->whereKey($memberId)
             ->firstOrFail();
 
-        $canManage = $request->user()->hasPermission('membership.manage')
-            && $request->user()->hasPermission('membership.decide');
+        $canManage = $request->user()->hasRole('cooperative_admin')
+            && $request->user()->hasPermission('membership.manage')
+            && $request->user()->hasPermission('membership.decide')
+            && $request->user()->cooperativeId() !== null;
 
         $allowedTransitions = [
             'pending' => ['active', 'resigned', 'excluded'],
