@@ -324,6 +324,31 @@ final class MembershipRegistryTest extends TestCase
             ->assertDontSee('WEB-002');
     }
 
+    public function test_cooperative_admin_can_search_members_by_email_and_address(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        app(MembershipRegistryService::class)->register($actor, [
+            'member_number' => 'SEARCH-EMAIL-001',
+            'first_name' => 'Salma',
+            'last_name' => 'Amrani',
+            'email' => 'salma.search@example.test',
+            'address' => 'Quartier Al Amal, Casablanca',
+        ]);
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.membership.index', ['search' => 'salma.search@example.test']))
+            ->assertOk()
+            ->assertSee('SEARCH-EMAIL-001');
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.membership.index', ['search' => 'Quartier Al Amal']))
+            ->assertOk()
+            ->assertSee('SEARCH-EMAIL-001');
+    }
+
     public function test_cooperative_admin_can_register_member_through_the_register_screen(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
