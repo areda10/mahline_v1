@@ -9,6 +9,7 @@ use App\Domains\Membership\Models\CooperativeMember;
 use App\Domains\Membership\Models\CooperativeMemberStatusHistory;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -47,22 +48,38 @@ final class MembershipRegistryService
             'requested_on' => ['nullable', 'date'],
         ])->validate();
 
-        return DB::transaction(function () use ($actor, $cooperativeId, $validated): CooperativeMember {
-            $member = CooperativeMember::query()->create([
-                ...$validated,
-                'cooperative_id' => $cooperativeId,
-                'member_number' => trim($validated['member_number']),
-                'first_name' => trim($validated['first_name']),
-                'last_name' => trim($validated['last_name']),
-                'status' => 'pending',
-                'requested_on' => $validated['requested_on'] ?? now()->toDateString(),
-                'created_by' => (string) $actor->getKey(),
+        try {
+            return DB::transaction(function () use ($actor, $cooperativeId, $validated): CooperativeMember {
+                $member = CooperativeMember::query()->create([
+                    ...$validated,
+                    'cooperative_id' => $cooperativeId,
+                    'member_number' => trim($validated['member_number']),
+                    'first_name' => trim($validated['first_name']),
+                    'last_name' => trim($validated['last_name']),
+                    'status' => 'pending',
+                    'requested_on' => $validated['requested_on'] ?? now()->toDateString(),
+                    'created_by' => (string) $actor->getKey(),
+                ]);
+
+                $this->recordStatus($member, null, 'pending', null, $actor);
+
+                return $member;
+            });
+        } catch (QueryException $exception) {
+            // The database unique index is the final guard against concurrent registrations.
+            // Convert only a collision on the cooperative/member-number index into a field error.
+            $isDuplicateKey = ($exception->errorInfo[0] ?? null) === '23000'
+                && (int) ($exception->errorInfo[1] ?? 0) === 1062;
+            $isMemberNumberCollision = str_contains($exception->getMessage(), 'coop_members_number_unique');
+
+            if (! $isDuplicateKey || ! $isMemberNumberCollision) {
+                throw $exception;
+            }
+
+            throw ValidationException::withMessages([
+                'member_number' => __('validation.unique', ['attribute' => __('membership.fields.member_number')]),
             ]);
-
-            $this->recordStatus($member, null, 'pending', null, $actor);
-
-            return $member;
-        });
+        }
     }
 
     public function changeStatus(User $actor, string $memberId, string $status, ?string $reason = null): CooperativeMember
