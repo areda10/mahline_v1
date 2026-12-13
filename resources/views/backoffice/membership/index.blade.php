@@ -8,7 +8,9 @@
         <h1>{{ __('membership.title') }}</h1>
         <p class="muted">{{ __('membership.subtitle') }}</p>
     </div>
-    <a class="button" href="{{ route('backoffice.membership.create') }}">{{ __('membership.add_member') }}</a>
+    @if ($canManage)
+        <a class="button" href="{{ route('backoffice.membership.create') }}">{{ __('membership.add_member') }}</a>
+    @endif
 </div>
 
 <section class="card">
