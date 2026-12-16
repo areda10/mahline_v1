@@ -345,3 +345,13 @@ Un contrôle structurel des 18 CSV présents a trouvé des codes uniques et aucu
 La couverture machine-readable a été actualisée dans `data/pcsc_class_coverage.csv`. Les nombres de lignes sont des volumes de fichiers candidats, non des comptes certifiés de l'annexe.
 
 **Décision : NON VALIDÉ POUR LA PRODUCTION.** Corriger la transcription simplifiée de classe 1, le schéma CSV normal de classe 6 et résoudre les anomalies ouvertes avant de construire les règles d'écritures et les tests d'intégration. Ne pas avancer à l'étape moteur comptable tant que ces corrections documentaires ne sont pas faites.
+
+
+## 16. Corrections documentaires — classe 1 simplifiée et classe 6 normal
+
+Le rapport détaillé `PCSC_AUDIT_COMPLET_CLASSES_0_9.md` a été mis à jour.
+
+- Classe 1 simplifiée : transcription portée à 34 lignes de données, sur les pages imprimées 194–195 vérifiées visuellement. La double occurrence du code 1169 est conservée et signalée comme anomalie source bloquante ; 1175 est transcrit tel qu'imprimé, sans créer 1174.
+- Classe 6 normal : les 255 lignes du CSV ont été réalignées. Toutes portent désormais `model=normal`, la colonne `source_printed_page` contient les pages 178–185, et les autres champs sont replacés dans leur colonne prévue. Le nœud `613/614` reste conservé.
+
+La couverture machine-readable a été mise à jour. Ces corrections ne lèvent pas le statut global NON VALIDÉ POUR LA PRODUCTION : les anomalies source, la collation complète Titre V et les autres écarts du rapport restent à traiter.
