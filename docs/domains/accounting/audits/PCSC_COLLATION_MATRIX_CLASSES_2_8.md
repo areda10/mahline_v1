@@ -141,10 +141,10 @@ Un balayage visuel des pages numérisées a permis de repérer les plages des ta
 
 | Classe | Modèle normal — pages imprimées | Modèle simplifié — pages imprimées | État de ce balayage |
 |---|---:|---:|---|
-| 4 | 172–174 | 201–203 | Plages localisées ; collation ligne par ligne à faire |
-| 5 | 175–176 | 204–205 | Plages localisées ; collation ligne par ligne à faire |
-| 6 | 177–184 | 206–207 | Plages localisées ; collation ligne par ligne à faire |
-| 7 | 185–189 | 208–210 | Plages localisées ; collation ligne par ligne à faire |
-| 8 | 190–191 | 211–212 | Plages localisées ; collation ligne par ligne à faire |
+| 4 | 172–174 | 201–202 | Plages localisées ; collation ligne par ligne à faire |
+| 5 | 175–176 | 203 | Plages localisées ; collation ligne par ligne à faire |
+| 6 | 177–184 | 204–206 | Plages localisées ; collation ligne par ligne à faire |
+| 7 | 185–189 | 207–208 | Plages localisées ; collation ligne par ligne à faire |
+| 8 | 190–191 | 209–210 | Plages localisées ; collation ligne par ligne à faire |
 
 Les pages 184–185 du fichier numérique contiennent la transition de chapitre et le début du modèle simplifié ; il faut toujours utiliser le numéro imprimé au pied de page pour renseigner les CSV. Les miniatures utilisées pour ce repérage ne sont pas une preuve suffisante de fidélité des libellés. Aucun statut de validation des CSV des classes 4 à 8 n'est modifié par ce repérage.
