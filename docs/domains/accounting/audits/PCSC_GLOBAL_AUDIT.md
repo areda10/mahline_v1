@@ -29,14 +29,14 @@ Liens :
 
 ### 2.2 Copie de travail secondaire
 
-Une copie complète de 297 pages est repérée sur un hébergement tiers :
+Une copie scannée complète de 302 pages a été transmise dans la conversation et vérifiée directement (empreinte SHA-256 : `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`). Elle reprend le titre PCSC et contient les pages imprimées jusqu'à la page 296 pour le titre V, puis le titre VI. Une copie de travail est également repérée sur un hébergement tiers :
 https://www.nyb.ma/wp-content/uploads/2020/08/plan-comptable-des-copp%C3%A9ratives.pdf
 
-Elle reprend le titre PCSC et l'arrêté 441-01 et permet d'identifier la structure et certaines pages du plan. Son hébergement n'est pas institutionnel. Elle est utilisable comme support de transcription candidate, pas comme preuve de conformité réglementaire.
+Cette copie complète permet désormais l'audit fonctionnel et la préparation de la transcription. Son hébergement n'est pas institutionnel : elle ne constitue pas à elle seule une preuve d'authenticité réglementaire.
 
 ### 2.3 Limite bloquante
 
-Le document institutionnel consulté confirme l'arrêté mais l'extraction disponible ne donne pas l'annexe complète. Le téléchargement ODCO est annoncé comme un fichier unique de 266 Ko, mais il n'a pas été possible de vérifier que ce fichier contient l'intégralité de l'annexe de 297 pages. La source officielle complète doit être obtenue et collationnée avant validation.
+Le document ODCO consulté confirme l'arrêté n° 441-01 et son article premier, mais le PDF institutionnel accessible est l'arrêté et ne permet pas de certifier l'authenticité de la copie scannée de 302 pages transmise ici. La pagination complète du scan a été vérifiée. Le statut reste donc : source de travail complète, authentification institutionnelle de l'annexe à confirmer avant certification du catalogue.
 
 ## 3. Couverture des classes
 
@@ -179,3 +179,31 @@ La classe 8 est corroborée dans le CGNC marocain pour les soldes d'exploitation
 Rapport détaillé : `audits/PCSC_CLASSES_0_8_9_AUDIT.md`.
 
 **Verdict global inchangé : NON VALIDÉ.** Les dix classes disposent désormais d'un fichier candidat ou d'un cadre analytique, mais le catalogue n'est pas exhaustif ni validé sur l'annexe officielle intégrale. Aucun seeder, migration ou usage en production n'est autorisé.
+
+
+## 12. Mise à jour — source intégrale vérifiée et audit fonctionnel du titre V (16 décembre 2026)
+
+La copie PDF transmise par l'utilisateur a été vérifiée directement avec les métadonnées PDF : **302 pages**, taille 16 647 983 octets, SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`. Le titre V commence à la page imprimée 211 et se termine à la page imprimée 296. L'affirmation antérieure selon laquelle le fichier s'arrêtait à la page imprimée 156 provenait d'une lecture partielle de l'index et est remplacée par cette vérification du fichier complet.
+
+Le document `audits/PCSC_TITLE_V_FUNCTIONAL_AUDIT.md` a été ajouté à la branche. Il synthétise les règles de fonctionnement des classes 1 à 8, les liens avec les domaines MAHLINE, les contrôles à prévoir et les lacunes des CSV candidats.
+
+### Résultats fonctionnels majeurs
+
+- Classe 1 : le compte 1111 dépend de l'admission juridiquement acquise et doit rester cohérent avec le registre des membres ; 3461/3462/1119 distinguent apport, capital appelé et non appelé ; 4461 porte le remboursement des parts.
+- Classe 2 : la capitalisation R&D (2210) est exceptionnelle et conditionnelle ; les amortissements, dépréciations, sorties et produits de cession doivent suivre les comptes de contrepartie PCSC.
+- Classe 3 : le stock est ventilé en marchandises, matières/fournitures, produits en cours, intermédiaires/résiduels et produits finis ; les variations de stocks sont distinctes par catégorie.
+- Classe 4 : comptes auxiliaires fournisseurs, clients, personnel, organismes sociaux, État et coopérateurs ; reclassement des soldes anormaux débiteurs/créditeurs entre classes 3 et 4.
+- Classe 5 : chèques en circulation, virements de fonds, banques, caisse, régies, crédits et soldes créditeurs ; comptes de passage à solder.
+- Classes 6 et 7 : séparation exploitation, financier et non courant, avec rattachement à l'exercice et comptes dédiés aux variations de stocks, subventions, immobilisations produites, reprises et transferts.
+- Classe 8 : comptes de calcul des résultats du CPC/ESG ; 8110 et 8140 sont facultatifs, 8171/8179 sont facultatifs, et 8800 est soldé vers 1191/1199 selon le signe du résultat.
+- Le modèle simplifié doit rester séparé du modèle normal ; le titre V renvoie aux regroupements spécifiques du modèle simplifié.
+
+### Écart juridique détecté
+
+Le PCSC de 2001 contient des références à l'ancienne loi 24-83, notamment une affectation de 2 % au fonds d'éducation et de formation. L'article 106 de la loi 112-12 abroge la loi 24-83. L'article 69 actuel maintient l'affectation de 10 % à la réserve légale jusqu'à ce qu'elle atteigne le montant du capital, puis permet les affectations du solde qu'il énumère. Il ne reprend pas l'obligation générale de 2 % telle que décrite dans le PCSC au regard de l'ancienne loi. MAHLINE doit conserver le compte 1153 dans le référentiel source, mais ne pas appliquer automatiquement ce prélèvement de 2 %.
+
+Références légales :
+- ODCO, arrêté 441-01 : https://www.odco.gov.ma/wp-content/uploads/2023/09/arrete-n-441-01-relatif-au-plan-comptable-aplicabe-aux-cooperatives.pdf
+- ODCO, loi 112-12, articles 68, 69, 71 et 106 : https://www.odco.gov.ma/wp-content/uploads/2023/09/loi-n-112.12-relative-aux-cooperatives-VF.pdf
+
+**Verdict inchangé : NON VALIDÉ.** Le titre V est désormais audité fonctionnellement, mais les fichiers CSV restent incomplets et doivent être transcrits/collationnés compte par compte, en séparant les modèles normal et simplifié. Aucun seeder, aucune migration de catalogue et aucune activation en production ne sont autorisés avant validation.
