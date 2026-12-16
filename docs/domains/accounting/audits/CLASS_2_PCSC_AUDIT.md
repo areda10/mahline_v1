@@ -178,3 +178,14 @@ Le code du Titre IV doit gouverner la transcription de la nomenclature tant que 
 - **Titre V classe 2 :** principes et fonctionnement partiellement relevés des pages imprimées 212 à 235 ; le reste de la section doit encore être parcouru.
 - **Modèle simplifié :** le cadre comptable imprimé page 155 est un tableau de situation, pas une nomenclature détaillée autonome. Les règles du Titre V indiquent de respecter la codification simplifiée et de se reporter au modèle normal pour le contenu des comptes de regroupement.
 - **Verdict :** classe 2 toujours NON VALIDÉE ; anomalie 2515/2518 bloquante, et collation exhaustive du Titre V encore nécessaire.
+
+
+## 9. Correction qualité CSV — compte 24813
+
+Le contrôle strict du parsing a détecté une largeur de ligne incorrecte pour 24813, provoquée par une virgule non échappée dans la note. La ligne a été réparée et vérifiée :
+- `label_fr` reste vide, conformément au scan PCSC ;
+- `source_printed_page=163` ;
+- statut `SOURCE_LABEL_EMPTY_CROSSWALK_SEPARATE` ;
+- le libellé d'affichage « Bons d'équipement » reste exclusivement dans `pcsc_reconciliation_operational_mappings.csv`.
+
+Après correction, les 154 lignes de ce CSV ont exactement 11 colonnes. Cette correction résout un défaut de format et renforce la séparation source/rapprochement ; elle ne vaut pas validation réglementaire de la classe 2.
