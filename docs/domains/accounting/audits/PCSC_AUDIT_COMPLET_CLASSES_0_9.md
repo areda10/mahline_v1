@@ -349,3 +349,18 @@ Cette correction répare l'alignement des colonnes ; elle ne constitue pas à el
 
 
 Contrôle complémentaire après réécriture classe 6 : un second en-tête CSV identique était présent comme première ligne de données ; il a été supprimé. Le fichier contient maintenant exactement un en-tête et 255 lignes de données. Le contrôle des colonnes porte sur les 11 champs, pas uniquement sur le nombre de séparateurs.
+
+
+## Addendum — contrôle des traductions et état actuel (16 décembre 2026)
+
+L'inspection de l'arborescence `lang/fr`, `lang/ar` et `lang/en` ne révèle aucun catalogue dédié aux libellés des comptes PCSC. Les fichiers `finance.php` existants sont des traductions d'interface relatives aux factures, reçus et paiements ; ils ne traduisent pas la nomenclature comptable.
+
+Le verdict de traduction est donc **ABSENTE / NON ÉVALUABLE**, et non « traduction vérifiée ». Un audit détaillé est consigné dans `PCSC_TRANSLATION_AUDIT.md`.
+
+Les classes 1 à 8 doivent être traitées comme deux nomenclatures autonomes (normal et simplifié). Les classes 0 et 9 restent hors nomenclature PCSC réglementaire dans l'état des preuves actuelles. La traduction ne doit commencer sur une ligne qu'après validation de son libellé français et de sa page source.
+
+État actualisé après corrections déjà intégrées :
+- classe 1 simplifiée : 34 lignes, pages imprimées 194–195 ; doublon source 1169 conservé comme anomalie non résolue ;
+- classe 6 normal : 255 lignes, colonnes réalignées, en-tête dupliqué supprimé ; les libellés ne sont pas pour autant certifiés individuellement.
+
+**Décision : NON VALIDÉ POUR LA PRODUCTION.** Aucun catalogue multilingue PCSC ne doit être activé ni présenté comme officiel avant collation française complète, traduction arabe/anglaise revue et validation comptable indépendante.
