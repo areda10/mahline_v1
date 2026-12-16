@@ -1,0 +1,72 @@
+# Matrice de collation PCSC — classes 2 à 8, modèles normal et simplifié
+
+- Dépôt : `areda10/mahline_v1`
+- Branche de travail : `feature/Marketplace`
+- Source primaire : PDF PCSC scanné transmis dans la conversation (`plan-comptable-des-coppératives.pdf`)
+- Périmètre : Titre IV, classes 2 à 8, deux modèles conservés séparément.
+- Principe : transcription officielle ≠ rapprochement ≠ traduction.
+
+## 1. Inventaire des transcriptions présentes
+
+Les nombres ci-dessous sont les lignes CSV totales, incluant titres de classe, rubriques et nœuds hiérarchiques. Ils ne représentent donc pas uniquement des comptes mouvementables.
+
+| Classe | Modèle normal — fichier / lignes | Pages imprimées | Modèle simplifié — fichier / lignes | Pages imprimées |
+|---:|---|---:|---|---:|
+| 2 | `pcsc_candidate_class_2.csv` — 154 | 162–167 | `pcsc_class_2_simplified_title_iv.csv` — 49 | 196–198 |
+| 3 | `pcsc_candidate_class_3.csv` — 130 | 167–171 | `pcsc_class_3_simplified_title_iv.csv` — 53 | 199–200 |
+| 4 | `pcsc_candidate_class_4.csv` — 74 | 173–175 | `pcsc_class_4_simplified_title_iv.csv` — 34 | 201–202 |
+| 5 | `pcsc_candidate_class_5.csv` — 33 | 176–177 | `pcsc_class_5_simplified_title_iv.csv` — 24 | 203 |
+| 6 | `pcsc_candidate_class_6.csv` — 255 | 178–185 | `pcsc_class_6_simplified_title_iv.csv` — 76 | 204–206 |
+| 7 | `pcsc_candidate_class_7.csv` — 160 | 186–190 | `pcsc_class_7_simplified_title_iv.csv` — 51 | 207–208 |
+| 8 | `pcsc_candidate_class_8.csv` — 26 | 191–192 | `pcsc_class_8_simplified_title_iv.csv` — 26 | 209–210 |
+
+## 2. Contrôles structurels exécutés sur les 14 CSV
+
+- Encodage CSV et en-têtes : fichiers lisibles avec les colonnes attendues.
+- Modèle : chaque fichier normal porte exclusivement `normal`; chaque fichier simplifié exclusivement `simplified`.
+- Unicité des codes à l'intérieur de chaque fichier : aucune duplication détectée pour les classes 2 à 8.
+- Intégrité référentielle des parents : aucun `parent_code` absent détecté.
+- Séparation des modèles : les 14 fichiers restent distincts ; aucune conversion par troncature ou fusion des codes n'a été opérée.
+
+Ces contrôles valident la structure des fichiers, pas l'exactitude de chaque libellé par rapport à l'image, ni le fonctionnement comptable du Titre V.
+
+## 3. Constats de collation à conserver
+
+### Classe 2 — compte 24813
+
+La page imprimée 163 du scan affiche le code `24813` sans libellé. La transcription officielle doit donc conserver un libellé source vide. « Bons d'équipement » est conservé uniquement comme rapprochement CGNC dans le champ de rapprochement, avec le statut `CROSSWALK_LABEL_FROM_CGNC_NOT_PRINTED_IN_PCSC_SCAN`. Ne pas présenter cette expression comme une transcription PCSC.
+
+### Classe 3 — modèle simplifié, page imprimée 200
+
+Le contrôle direct de l'image confirme que le titre est littéralement `348. DÉBITEURS DIVERS`, tandis que les lignes suivantes sont codées `3471`, `3473`, `3475`, `34751`, `34753`, `34754`, `34755`, `34756` et `3478`. Il s'agit d'une anomalie visible dans la source, pas d'une erreur OCR. Conserver les codes et l'intitulé tels qu'imprimés ; ne pas corriger en 347/348 sans rapprochement normatif indépendant.
+
+### Classe 6 — modèle normal
+
+Le CSV de 255 lignes a fait l'objet d'une réparation structurelle antérieure (en-tête et pagination). Le regroupement `613/614` est conservé tel qu'imprimé. Cette réparation ne constitue pas une validation exhaustive de chaque libellé.
+
+### Classe 8 — deux modèles
+
+Les comptes de résultats sont maintenus selon les codes et niveaux propres à chaque modèle. Les rapprochements entre les comptes synthétiques ne doivent pas conduire à fusionner les nomenclatures.
+
+## 4. Séparation obligatoire des trois couches
+
+Pour chaque compte, la suite de la collation doit maintenir les champs distincts suivants :
+
+1. **Source PCSC** : code, libellé littéral français, parent/niveau littéral, modèle, page imprimée, référence d'image.
+2. **Rapprochement** : libellé normalisé éventuel, correspondance CGNC, correction éditoriale proposée, justification, statut et source indépendante. Une correction ne remplace jamais la source.
+3. **Traduction** : libellé arabe et libellé anglais, traducteur/réviseur, statut de validation par langue. Aucun libellé traduit ne doit être injecté dans le champ français source.
+
+États de validation recommandés : `NOT_REVIEWED`, `OCR_ASSISTED`, `VISUALLY_CHECKED`, `RECONCILIATION_REQUIRED`, `TRANSLATION_DRAFT`, `TRANSLATION_REVIEWED`, `APPROVED`.
+
+## 5. Ce qui reste à terminer avant validation
+
+- Relecture visuelle individuelle de chaque ligne des classes 2 à 8, dans les deux modèles, avec contrôle des codes, accents, ponctuation, intitulés, parents et niveaux.
+- Vérification des pages imprimées et références d'image pour chaque ligne, pas seulement par plage de pages.
+- Collation des règles du Titre V compte par compte, avec comptes de contrepartie, sens débit/crédit, conditions d'utilisation et cas particuliers.
+- Construction des rapprochements séparés pour les écarts éditoriaux et les correspondances CGNC.
+- Création puis révision professionnelle des traductions arabe et anglaise à partir du français source validé.
+- Tests d'intégration après validation normative ; aucun test d'intégration n'est déclaré exécuté par la présente matrice.
+
+## 6. Verdict
+
+**NON VALIDÉ POUR LA PRODUCTION.** Les 14 fichiers des deux modèles existent et leurs contrôles structurels de base sont verts. Cela ne signifie pas que la collation visuelle exhaustive et le Titre V des classes 2 à 8 sont terminés. Les anomalies documentées restent visibles et isolées dans la couche de rapprochement. Les traductions arabe et anglaise ne sont pas certifiées.
