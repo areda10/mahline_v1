@@ -148,3 +148,16 @@ Un balayage visuel des pages numérisées a permis de repérer les plages des ta
 | 8 | 190–191 | 209–210 | Plages localisées ; collation ligne par ligne à faire |
 
 Les pages 184–185 du fichier numérique contiennent la transition de chapitre et le début du modèle simplifié ; il faut toujours utiliser le numéro imprimé au pied de page pour renseigner les CSV. Les miniatures utilisées pour ce repérage ne sont pas une preuve suffisante de fidélité des libellés. Aucun statut de validation des CSV des classes 4 à 8 n'est modifié par ce repérage.
+
+
+## 13. Classes 4 et 5 — contrôles de pagination Titre IV (16 décembre 2026)
+
+### Classe 4 — modèle normal
+
+Les pages imprimées 172, 173 et 174 ont été relues. Le CSV normal avait une pagination décalée d'une page sur les 74 lignes : les comptes de la première page étaient marqués 173 au lieu de 172, ceux de la deuxième 174 au lieu de 173, et ceux de la troisième 175 au lieu de 174. Les 74 lignes ont été réaffectées à la page où le code apparaît effectivement : 172 (classe et comptes 441–444), 173 (445–449) et 174 (450 et 470). Le statut indique une vérification visuelle de plage, pas une certification intégrale de chaque libellé.
+
+### Classe 5 — modèle normal
+
+Les pages imprimées 175 et 176 ont été relues. Le CSV normal avait également un décalage d'une page : 51–5165 appartiennent à la page 175 ; 55–5900 à la page 176. Les 33 lignes ont été corrigées et marquées comme visuellement revues. Les comptes 5141 « Banques (soldes débiteurs) » et 5146 « Chèques postaux » sont deux comptes distincts sur la page 175.
+
+Le modèle simplifié de classe 4 est réparti sur les pages 201–202 ; celui de classe 5 sur la page 203. Leurs CSV existent, mais le présent contrôle n'a pas certifié chaque ligne de ces deux fichiers.
