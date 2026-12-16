@@ -1,0 +1,210 @@
+# MAHLINE — Audit fonctionnel du titre V du PCSC
+
+- Dépôt : `areda10/mahline_v1`
+- Branche : `feature/Marketplace`
+- Source : `plan-comptable-des-coppératives.pdf`
+- PDF vérifié : 302 pages ; titre V imprimé p. 211–296
+- SHA-256 : `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
+- Verdict : **audit fonctionnel effectué ; catalogue candidat non validé et non utilisable en production**
+
+## 1. Périmètre et méthode
+
+Le titre V « Contenu et modalités de fonctionnement des comptes » décrit les comptes principaux du modèle normal. Son introduction précise que les comptes du modèle simplifié fonctionnent de manière analogue, mais qu'il faut utiliser les regroupements et codifications propres au modèle simplifié. En cas de doute, le texte recommande de se reporter au modèle normal pour comprendre le contenu des comptes regroupés.
+
+Correspondance numérique / pagination imprimée : page PDF 203 = page imprimée 212 (écart +9).
+
+| Classe | Pages imprimées | Domaine |
+|---|---:|---|
+| 1 | 213–224 | Financement permanent |
+| 2 | 225–239 | Actif immobilisé |
+| 3 | 240–254 | Actif circulant hors trésorerie |
+| 4 | 255–264 | Passif circulant hors trésorerie |
+| 5 | 265–267 | Trésorerie |
+| 6 | 268–283 | Charges |
+| 7 | 284–293 | Produits |
+| 8 | 294–296 | Comptes de résultats |
+
+Le document est un scan. Les lectures OCR douteuses doivent être revérifiées sur les images avant validation d'une ligne de compte. La copie est complète sur le plan de la pagination, mais son hébergement n'est pas institutionnel. L'arrêté ODCO n° 441-01 demeure la référence institutionnelle qui rend le PCSC applicable.
+
+## 2. Règles transversales
+
+1. **Un code présent dans l'arborescence n'est pas automatiquement mouvementable.** Distinguer classe, rubrique, poste, compte principal, divisionnaire et sous-compte.
+2. **Rattachement à l'exercice.** Gérer charges constatées d'avance, factures non parvenues, produits à recevoir, charges à payer, intérêts courus, comptes transitoires et contrepassations.
+3. **Deux modèles séparés.** Le modèle simplifié utilise des regroupements particuliers, notamment des codes terminés par 0 et des postes spécifiques avec le chiffre 7 en troisième position. Le titre IV donne les exemples 317 « Stocks divers » et 630 « Charges financières ». Ne jamais mélanger les deux modèles.
+4. **Ventilation coopérative.** Code 1 : opérations avec les membres ; code 2 : organismes coopératifs ; code 3 : tiers ; code 0 : regroupement. Le code 0 ne remplace pas une ventilation obligatoire. Conserver la dimension dans le grand livre et les états.
+
+## 3. Audit fonctionnel par classe
+
+### Classe 1 — Financement permanent
+
+Rubriques : capitaux propres (11), capitaux propres assimilés (13), dettes de financement (14), provisions durables (15), comptes de liaison (16), écarts de conversion passif (17).
+
+- **1111 Capital** : crédité des parts souscrites, en contrepartie de 3461, uniquement sur preuve que l'adhésion est juridiquement acquise. Son solde doit refléter le registre des membres. Il est débité lors du retrait, de l'exclusion ou du décès, avec le mécanisme 4461.
+- **1119** suit le capital souscrit non exigé ; **3461/3462** suivent l'apport et le capital exigé non versé.
+- **1121/1122/1123** : primes d'admission, de fusion et d'apport. La prime d'admission est fixée annuellement par l'AG et perçue une fois à l'adhésion.
+- **1130** : écarts de réévaluation ayant le caractère de capitaux propres.
+- **1140** : réserve légale. Le PCSC 2001 cite 10 % des excédents nets.
+- **1151–1155** : réserves statutaires, facultatives, fonds d'éducation/formation, provisions spéciales d'absorption des déficits, autres réserves réglementées.
+- **1161/1169**, **1181/1189**, **1191/1199** : report à nouveau, résultats en instance d'affectation, résultat net de l'exercice. 1191/1199 soldent 8800 selon le signe du résultat.
+- **1311/1319** : subventions d'investissement reçues et fraction virée au CPC. L'étalement suit les amortissements des immobilisations financées ou, pour les biens non amortissables, les règles décrites par le PCSC.
+- **1351–1358** : provisions réglementées ; ne pas déduire leur base juridique du seul intitulé.
+- **1410, 1481–1488** : emprunts obligataires et autres dettes de financement. Les dettes dont l'échéance initiale dépasse douze mois restent dans leur compte d'entrée jusqu'à extinction, sauf changement des conditions initiales.
+- **151x/155x** : provisions durables pour risques et charges ; réajustement à la clôture, puis reprise et constatation de la charge réelle à la réalisation du risque.
+- **1601/1605** : liaison siège/établissements pour comptabilités distinctes ; soldés à la clôture, hors bilan.
+- **1710/1720** : écarts de conversion passif, contrepassés à l'ouverture suivante.
+
+**Intégration MAHLINE :** liaison Membership–Accounting obligatoire. Une fiche adhérent seule ne génère aucune écriture de capital. Il faut l'admission juridiquement validée, la souscription des parts et la pièce justificative. Le départ d'un membre ouvre un calcul de remboursement contrôlé, non un remboursement immédiat automatique.
+
+### Classe 2 — Actif immobilisé
+
+- 21 : non-valeurs ; 22 : immobilisations incorporelles ; 23 : corporelles ; 24 : financières ; 25 : titres ; 27 : écarts de conversion actif ; 28 : amortissements ; 29 : provisions pour dépréciation.
+- À l'entrée : enregistrer la valeur d'apport, le coût d'acquisition ou le coût de production. À la cession : sortir valeur d'entrée et amortissements, enregistrer la valeur nette en 6512/6513/6514, le produit en 7512/7513/7514 et la créance éventuelle en 3481.
+- **2210 R&D** est exceptionnel : principe de prudence, projet individualisé, coût distinctement établi, chances sérieuses de réussite technique et rentabilité commerciale/financière. Contrepartie citée : 7142. Pas de capitalisation automatique des coûts de développement.
+- **2220** : brevets, marques, droits et valeurs similaires. Pour un brevet issu de R&D, la valeur d'entrée est plafonnée à la fraction non amortie des frais correspondants en 2210.
+- Le texte précise que les coopératives ne peuvent juridiquement être propriétaires d'un fonds commercial, tout en décrivant certains droits incorporels acquis. Traitement de 223 à faire valider avant automatisation.
+- Les amortissements relèvent de 28 ; les dépréciations de 29. Les dotations/reprises passent par les comptes de classe 6/7 correspondants. Le PCSC prévoit en principe un délai maximal de cinq exercices pour frais préliminaires/charges à répartir et R&D, sauf cas exceptionnel justifié dans l'ETIC.
+
+**Intégration MAHLINE :** registre des immobilisations avec origine, date, valeur, durée/méthode, amortissements, dépréciations, sorties et justificatifs. La capitalisation du logiciel développé en interne doit passer par une décision documentée selon les critères PCSC.
+
+### Classe 3 — Actif circulant hors trésorerie
+
+- Rubriques : stocks (31), créances (34), titres/valeurs de placement (35), écarts de conversion actif (37), dépréciations (39).
+- Stocks : marchandises (311), matières/fournitures (312), produits en cours (313), intermédiaires/résiduels (314), produits finis (315). Les variations utilisent notamment 6114, 6124, 7131, 7132, 7134, 7135 et 7136.
+- Stock initial repris à l'ouverture ; stock final établi après inventaire physique et valorisation. La variation est calculée par catégorie, hors provisions de dépréciation.
+- La rubrique 34 ne contient que des tiers débiteurs. Un solde normalement débiteur devenu créditeur à la clôture est viré vers la classe 4.
+- **341x** : avances fournisseurs, emballages à rendre, avoirs à recevoir. **342x** : clients, retenues de garantie, douteux/litigieux, effets, factures à établir. **3451** : subventions à recevoir, contrepartie 1311 (investissement), 7161 (exploitation) ou 7561 (équilibre).
+- **3461/3462/3463/3464/3467/3468** : comptes de coopérateurs débiteurs. Pour le PCSC, est coopérateur celui qui détient une part du capital de la coopérative ou de l'union.
+- **349x** : régularisations d'actif ; 3497 est exceptionnel et doit être soldé à la clôture. **350x** : titres/valeurs de placement. **3701/3702** : conversion actif, contrepassée à l'ouverture. **391x/394x/3950** : dépréciations.
+
+**Intégration MAHLINE :** Inventory doit distinguer les familles de stocks PCSC, rattacher les inventaires physiques aux variations et conserver les quantités/valorisations de clôture. Un compte de stock générique unique ne suffit pas au CPC.
+
+### Classe 4 — Passif circulant hors trésorerie
+
+- Rubriques : dettes (44), autres provisions pour risques et charges (45), écarts de conversion passif circulant (47).
+- La rubrique 44 ne contient que des tiers créditeurs. Un solde normalement créditeur devenu débiteur à la clôture doit être reclassé vers les comptes parallèles de classe 3.
+- **441x** : fournisseurs, retenues de garantie, effets à payer, factures non parvenues. Rapprochements avec 3411/3413, charges et TVA récupérable.
+- **442x** : avances clients, consignations, avoirs à établir et autres clients créditeurs.
+- **443x/444x** : rémunérations, dépôts, oppositions, charges de personnel, CNSS, retraites, mutuelles et charges sociales à payer.
+- **445x** : dettes fiscales et TVA. Réconcilier 3455/3456/4455/4456 à partir des déclarations ; reclasser un crédit de TVA en 3456 lorsque 4456 devient débiteur.
+- **4461** : capital à rembourser aux membres sortants/décédés/exclus. Le calcul décrit tient compte des parts, ristournes, versements, capital non appelé et pertes. **4462** : versements sur augmentation de capital ; **4463** : comptes courants créditeurs ; **4464** : opérations faites en commun ; **4465** : ristournes à payer.
+- **448x** : dettes sur acquisitions d'immobilisations/titres et autres créanciers. **449x** : produits constatés d'avance, intérêts à payer, répartition périodique, comptes d'attente créditeurs. **450x** : provisions. **4701/4702** : conversion passif, contrepassée à l'ouverture.
+
+**Intégration MAHLINE :** Accounts Payable, Sales, Payroll, Tax et Membership alimentent le même grand livre avec auxiliaires distincts. Les soldes anormaux ne doivent jamais être compensés silencieusement.
+
+### Classe 5 — Trésorerie
+
+- 51 : trésorerie actif ; 55 : trésorerie passif ; 5900 : dépréciation.
+- **5111/5113** : chèques/effets reçus ou remis mais non encore crédités par la banque. **5115** : compte de passage des transferts entre comptes de trésorerie, à solder en fin d'exercice.
+- **514x** : comptes dont le solde est débiteur ; entrées au débit, sorties au crédit. **5161** : caisse, solde débiteur ou nul. **5165** : régies d'avances/accréditifs avec justificatifs.
+- **5520** : effets non échus remis à l'escompte ; **5530** : crédits de trésorerie court terme ; **554x** : banques à solde créditeur. **5900** : dépréciation de trésorerie.
+
+**Intégration MAHLINE :** rapprochement bancaire, chèques en circulation, transferts internes, caisse et régies. Un transfert n'est jamais un produit/une charge ; les comptes de passage sont contrôlés à la clôture.
+
+### Classe 6 — Charges
+
+Rubriques : exploitation (61), financières (63), non courantes (65), impôts sur les résultats (67). Les charges sont enregistrées hors taxes récupérables.
+
+- **611/612** : achats revendus et achats consommés, avec achats, variations de stocks, achats d'exercices antérieurs et réductions commerciales.
+- **613/614** : locations, crédit-bail, entretien, assurance, personnel extérieur, honoraires, redevances, études, transports, missions, publicité, télécommunications, cotisations, dons, services bancaires.
+- **616** : impôts/taxes à charge de la coopérative, hors TVA récupérable et impôts sur les résultats.
+- **617** : rémunérations, charges sociales patronales et autres charges du personnel ; retenues salariales via 444/445.
+- **618** : autres charges d'exploitation, pertes irrécouvrables et opérations faites en commun ; 6185/6186 raccordés à 4464.
+- **619** : dotations d'exploitation. **631/633/638/639** : charges financières, change, escomptes et dotations. **651/656/658/659** : valeurs nettes cédées, subventions accordées, autres charges et dotations non courantes. **670** : impôts sur les résultats.
+- Les charges sont rattachées à l'exercice de consommation. Les factures non parvenues passent notamment par 4417 ; les écritures d'inventaire sont contrepassées à l'ouverture. Les charges non courantes sont classées selon leur nature/circonstances, pas seulement leur montant.
+
+**Intégration MAHLINE :** règles d'imputation par nature, exercice, TVA, caractère courant/non courant et dimension coopérative ; pas d'imputation automatique sur le seul libellé de facture.
+
+### Classe 7 — Produits
+
+Rubriques : exploitation (71), financiers (73), non courants (75).
+
+- **711** : ventes de marchandises ; **712** : ventes de biens/services produits ; sous-comptes par destination, nature, ventes d'immeubles/services, redevances, accessoires, exercices antérieurs et réductions.
+- **713** : variations de stocks des produits en cours, biens produits, services en cours, terrains/immeubles en cours et immeubles achevés.
+- **714** : immobilisations produites pour soi-même (non-valeurs, incorporelles, corporelles) ; à distinguer d'une vente.
+- **716** : subventions d'exploitation ; **718** : autres produits et opérations faites en commun ; **719** : reprises/transferts d'exploitation.
+- **732/733/738/739** : revenus de participations, gains de change, intérêts, escomptes, reprises/transferts financiers.
+- **751** : cessions d'immobilisations ; **756** : subventions d'équilibre ; **757** : reprises sur subventions d'investissement ; **758** : autres produits non courants ; **759** : reprises/transferts non courants.
+
+**Intégration MAHLINE :** séparer chiffre d'affaires, variation de stock, production immobilisée, subventions d'investissement/exploitation/équilibre et produits non courants.
+
+### Classe 8 — Comptes de résultats
+
+Les comptes de classe 8 calculent les résultats du CPC et les soldes de gestion de l'ESG ; ce ne sont pas des comptes de saisie métier ordinaires.
+
+- **8100** : résultat d'exploitation, solde les comptes des rubriques 71 et 61.
+- **8110** : marge brute, usage facultatif ; rapproche 711 et 611.
+- **8140** : valeur ajoutée, usage facultatif ; rapproche notamment 811, 712, 713, 714, 612 et 613/614.
+- **8171 ou 8179** : excédent brut / insuffisance brute d'exploitation, usage facultatif ; rapproche 814, 716, 616 et 617.
+- **8300** : résultat financier ; **8400** : résultat courant ; **8500** : résultat non courant ; **8600** : résultat avant impôts ; **8800** : résultat après impôts.
+- **1191/1199** soldent 8800 selon le signe du résultat.
+
+**Intégration MAHLINE :** comptes de calcul alimentés par une procédure de clôture versionnée. Les soldes intermédiaires facultatifs peuvent être activés sans modifier le résultat final.
+
+## 4. Écarts des CSV candidats actuels
+
+Les fichiers existants sont des candidats partiels, non des nomenclatures complètes :
+
+| Classe | CSV candidat actuel | Diagnostic |
+|---|---:|---|
+| 1 | 19 lignes | Omet les rubriques 13, 14, 15, 16, 17 et plusieurs comptes de résultat/réserves |
+| 2 | 154 lignes | À collationner compte par compte ; compléter les règles d'amortissement, sortie, dépréciation et R&D |
+| 3 | 15 lignes | Très incomplet : stocks détaillés, créances, comptes coopérateurs, régularisations, placements, conversion, provisions |
+| 4 | 12 lignes | Très incomplet : fournisseurs, clients créditeurs, personnel, organismes sociaux, État, coopérateurs, créanciers, régularisations, provisions |
+| 5 | 9 lignes | Très incomplet : chèques/effets, transferts, Trésorerie Générale, chèques postaux, régies, crédits, banques créditrices, provisions |
+| 6 | 8 lignes | Très incomplet : achats, charges externes, personnel, opérations en commun, dotations, charges financières/non courantes, impôts |
+| 7 | 6 lignes | Très incomplet : ventes, variations de stocks, immobilisations produites, subventions, reprises, produits financiers/non courants |
+| 8 | 26 lignes | Nœuds intermédiaires et comptes à vérifier ; soldes intermédiaires facultatifs |
+| 0 et 9 | candidats séparés | À auditer selon le titre IV ; le titre V ne les développe pas comme les classes 1 à 8 |
+
+## 5. Écart juridique majeur : anciennes références à la loi 24-83
+
+Le PCSC de 2001 cite encore la loi 24-83 pour la réserve légale et le fonds d'éducation/formation. Or l'article 106 de la loi 112-12 abroge la loi 24-83.
+
+L'article 69 actuel de la loi 112-12 prévoit 10 % des excédents nets à la réserve légale jusqu'à ce qu'elle atteigne le montant du capital. Le solde peut ensuite être réparti entre les membres au prorata des opérations/travail, affecté à une réserve spéciale, à une autre fin liée à l'objet coopératif ou reporté à nouveau. Il ne reprend pas l'obligation de 2 % au fonds d'éducation/formation telle que décrite dans le PCSC sous l'ancienne loi.
+
+**Décision de conception :**
+- conserver 1153 dans le catalogue source PCSC ;
+- ne pas prélever automatiquement 2 % au titre de l'ancienne loi ;
+- toute affectation à 1153 doit être justifiée par la base juridique actuelle, les statuts et la décision de l'AG ;
+- faire valider les réserves/provisions réglementées par un expert-comptable marocain.
+
+La loi 112-12, article 68, prévoit l'inventaire et les comptes annuels conformément au plan comptable des coopératives. Son article 71 impose ce plan et des états de synthèse faisant ressortir les opérations dérogeant au principe d'exclusivisme.
+
+## 6. Architecture d'intégration recommandée
+
+| Domaine | Événement source | Comptes à relier | Contrôle |
+|---|---|---|---|
+| Membership | admission validée + souscription | 3461 / 1111 ; 3462 / 1119 | registre, parts souscrites/exigées/libérées |
+| Membership | retrait/décès/exclusion approuvé | 1111 / 4461, avec 4465, 4462, 1119 et pertes | décision, ristourne, dettes, calendrier légal |
+| Inventory | réception/consommation/production | 31x, 611x, 612x, 713x | inventaire physique, catégorie, valorisation |
+| Sales | vente facturée | 3421, 711x/712x, 4455 | facture, TVA, dimension membre/tiers |
+| Purchasing | facture fournisseur | 61x, 3455, 4411 | réception, facture, TVA |
+| Treasury | encaissement/décaissement | 511x, 514x, 516x, 554x | rapprochement, comptes de passage soldés |
+| Grants | subvention | 1311/1319/757x, 716x, 756x, 3451 | objet et convention |
+| Fixed Assets | acquisition/production/cession | 2xx, 28x, 29x, 651x, 751x, 3481 | pièce, origine, amortissement, sortie |
+| Cooperative Operations | opérations en commun | 3464/4464, 6185/6186, 7185/7186 | partenaire et clé de répartition |
+| Period Close | inventaire/clôture | 349x, 449x, 39x, 45x, 59xx, 8xxx, 119x | cut-off, contrepassation, états |
+
+Les domaines opérationnels ne doivent pas écrire directement dans le grand livre. Le moteur de règles versionné produit des écritures idempotentes, liées à l'événement source, au justificatif, au modèle PCSC, à la dimension coopérative, à l'exercice et à la règle de mapping.
+
+## 7. Tests d'acceptation à prévoir
+
+1. Une fiche membre sans admission juridiquement validée ne génère aucune écriture de capital.
+2. Une admission validée génère une seule écriture 3461/1111, traçable et idempotente.
+3. L'appel de capital distingue souscrit, exigé et libéré via 3462/1119.
+4. Une sortie bloque le remboursement tant que parts, pertes, ristournes, dettes et approbations ne sont pas calculés.
+5. Un inventaire physique clôturé génère une variation par catégorie de stock.
+6. Un transfert entre comptes de trésorerie n'est ni produit ni charge ; le compte de passage est soldé.
+7. Facture sans livraison et livraison sans facture suivent deux traitements distincts.
+8. 3455/4455/4456/3456 sont réconciliés avec la déclaration de TVA.
+9. Une subvention d'investissement suit sa convention et n'est pas classée en subvention d'exploitation.
+10. Les comptes de classe 8 sont postés uniquement par la clôture.
+11. Les dimensions 1/2/3 sont conservées et les opérations non exclusives sont isolables.
+12. Le modèle simplifié n'utilise pas les comptes détaillés du modèle normal lorsque le PCSC prévoit un regroupement spécifique.
+13. Une même source métier ne génère jamais deux fois la même écriture après retry/outbox.
+
+## 8. Verdict
+
+Le titre V est exploitable comme base d'audit fonctionnel des classes 1 à 8. Les CSV candidats sont insuffisants pour la production ; l'écart juridique sur l'ancienne affectation de 2 % doit être traité dans les règles de répartition des excédents.
+
+**NE PAS ACTIVER LE CATALOGUE CANDIDAT EN PRODUCTION.** La prochaine étape est la transcription exhaustive et séparée des modèles normal et simplifié, avec une ligne par compte, parent, niveau, type, page imprimée et statut de vérification, suivie d'une collation visuelle indépendante. Aucune migration/seeder de production avant validation.
