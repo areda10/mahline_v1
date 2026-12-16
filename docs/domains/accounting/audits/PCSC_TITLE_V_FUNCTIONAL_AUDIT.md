@@ -37,23 +37,27 @@ Le document est un scan. Les lectures OCR douteuses doivent être revérifiées 
 
 ### Classe 1 — Financement permanent
 
-Rubriques : capitaux propres (11), capitaux propres assimilés (13), dettes de financement (14), provisions durables (15), comptes de liaison (16), écarts de conversion passif (17).
+Rubriques : capitaux propres (11), capitaux propres assimilés (13), dettes de financement (14), provisions durables pour risques et charges (15), comptes de liaison (16) et écarts de conversion passif (17).
 
-- **1111 Capital** : crédité des parts souscrites, en contrepartie de 3461, uniquement sur preuve que l'adhésion est juridiquement acquise. Son solde doit refléter le registre des membres. Il est débité lors du retrait, de l'exclusion ou du décès, avec le mécanisme 4461.
-- **1119** suit le capital souscrit non exigé ; **3461/3462** suivent l'apport et le capital exigé non versé.
-- **1121/1122/1123** : primes d'admission, de fusion et d'apport. La prime d'admission est fixée annuellement par l'AG et perçue une fois à l'adhésion.
+- **1111 ↔ 3461** : les parts souscrites sont enregistrées au capital seulement lorsque l'admission est juridiquement acquise et justifiée. Une fiche adhérent, une demande d'adhésion ou une préinscription ne suffit pas.
+- **1119 / 3461 / 3462** : distinguer capital souscrit non exigé, apports des membres et capital souscrit/exigé non versé. Ne jamais fusionner souscription, appel et libération.
+- **1121/1122/1123** : primes d'admission, de fusion et d'apport. La prime d'admission dépend de la décision de l'assemblée générale et ne doit pas être perçue plusieurs fois pour la même admission.
 - **1130** : écarts de réévaluation ayant le caractère de capitaux propres.
-- **1140** : réserve légale. Le PCSC 2001 cite 10 % des excédents nets.
-- **1151–1155** : réserves statutaires, facultatives, fonds d'éducation/formation, provisions spéciales d'absorption des déficits, autres réserves réglementées.
+- **1140** : réserve légale. Le PCSC 2001 contient des références historiques ; l'affectation active doit suivre la loi 112-12, notamment son article 69.
+- **1151/1152/1153/1154/1158** : réserves statutaires, facultatives, fonds d'éducation/formation, provisions spéciales pour absorption des déficits et autres réserves réglementées. **Le code 1158 est celui de la nomenclature collationnée pour les autres réserves réglementées ; ne pas le remplacer par 1155.**
 - **1161/1169**, **1181/1189**, **1191/1199** : report à nouveau, résultats en instance d'affectation, résultat net de l'exercice. 1191/1199 soldent 8800 selon le signe du résultat.
-- **1311/1319** : subventions d'investissement reçues et fraction virée au CPC. L'étalement suit les amortissements des immobilisations financées ou, pour les biens non amortissables, les règles décrites par le PCSC.
-- **1351–1358** : provisions réglementées ; ne pas déduire leur base juridique du seul intitulé.
-- **1410, 1481–1488** : emprunts obligataires et autres dettes de financement. Les dettes dont l'échéance initiale dépasse douze mois restent dans leur compte d'entrée jusqu'à extinction, sauf changement des conditions initiales.
-- **151x/155x** : provisions durables pour risques et charges ; réajustement à la clôture, puis reprise et constatation de la charge réelle à la réalisation du risque.
-- **1601/1605** : liaison siège/établissements pour comptabilités distinctes ; soldés à la clôture, hors bilan.
-- **1710/1720** : écarts de conversion passif, contrepassés à l'ouverture suivante.
+- **1311/1319** : subventions d'investissement reçues et fraction virée au CPC. L'étalement doit être relié à l'immobilisation financée, à son amortissement ou à la durée d'inaliénabilité applicable.
+- **1351/1352/1354/1355/1356/1358** : provisions réglementées ; aucune base juridique actuelle ne doit être déduite du seul libellé du compte.
+- **1410, 1481–1488** : emprunts obligataires et autres dettes de financement. Les dettes dont l'échéance initiale dépasse douze mois restent dans leur compte d'entrée jusqu'à extinction, sauf changement affectant les conditions initiales.
+- **151x/155x** : provisions durables pour risques et charges ; réexamen à chaque clôture, reprise en cas de disparition ou de réalisation du risque et constatation de la charge réelle dans le compte approprié.
+- **1601/1605** : liaison siège/établissements pour comptabilités distinctes ; contrôle de réciprocité et solde à la clôture.
+- **1710/1720** : écarts de conversion passif sur éléments stables, contrepassés à l'ouverture suivante selon le traitement PCSC.
 
-**Intégration MAHLINE :** liaison Membership–Accounting obligatoire. Une fiche adhérent seule ne génère aucune écriture de capital. Il faut l'admission juridiquement validée, la souscription des parts et la pièce justificative. Le départ d'un membre ouvre un calcul de remboursement contrôlé, non un remboursement immédiat automatique.
+**Intégration MAHLINE :** Membership–Accounting doit être lié par événements juridiquement validés, pièces justificatives et identifiants idempotents. Une sortie de membre ouvre un calcul de remboursement contrôlé ; 4461 constate la dette à rembourser, tandis que le paiement constitue une étape distincte. Le modèle simplifié conserve ses propres regroupements (notamment 116, 117, 1300, 1400 et 1500) et ne doit pas recevoir les subdivisions du modèle normal.
+
+**Contrôles et limites :** réconcilier le registre des membres, les parts souscrites/appelées/libérées, les auxiliaires 346x et les soldes 111x ; exiger décision/approbation avant remboursement ; tracer conventions de subvention, contrats de financement, calculs de provisions, comptes de liaison et écarts de conversion. L'article 69 de la loi 112-12 prévoit l'affectation de 10 % des excédents nets à la réserve légale jusqu'à atteindre le montant du capital, avec reprise du prélèvement si la réserve redescend sous ce montant. Les anciennes dispositions du PCSC liées à la loi 24-83 ne doivent pas être exécutées automatiquement.
+
+Fiche détaillée : `PCSC_CLASS_1_TITLE_V_FUNCTIONAL_AUDIT.md`. Statut : extraction fonctionnelle reprise de l'audit existant ; revue visuelle intégrale et validation comptable finale encore requises.
 
 ### Classe 2 — Actif immobilisé
 
