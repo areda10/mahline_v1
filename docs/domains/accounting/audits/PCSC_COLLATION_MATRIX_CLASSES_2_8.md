@@ -133,3 +133,18 @@ Constats confirmés sur les images :
 - Les autres rubriques visibles couvrent 31 stocks, 34 créances, 35 titres et valeurs de placement, 37 écarts de conversion actif et 39 provisions.
 
 Décision : conserver les codes imprimés du modèle simplifié et le parent technique virtuel 347 déjà décrit dans le registre de rapprochement. Ne pas renuméroter la source. Les statuts des deux CSV indiquent une revue visuelle des plages, pas une approbation ligne par ligne. Le Titre V classe 3 reste à collationner.
+
+
+## 12. Repérage des plages Titre IV restantes — classes 4 à 8 (16 décembre 2026)
+
+Un balayage visuel des pages numérisées a permis de repérer les plages des tableaux. Ce repérage sert à planifier la collation ; il ne certifie pas encore chaque ligne code/libellé/parent/niveau.
+
+| Classe | Modèle normal — pages imprimées | Modèle simplifié — pages imprimées | État de ce balayage |
+|---|---:|---:|---|
+| 4 | 172–174 | 201–203 | Plages localisées ; collation ligne par ligne à faire |
+| 5 | 175–176 | 204–205 | Plages localisées ; collation ligne par ligne à faire |
+| 6 | 177–184 | 206–207 | Plages localisées ; collation ligne par ligne à faire |
+| 7 | 185–189 | 208–210 | Plages localisées ; collation ligne par ligne à faire |
+| 8 | 190–191 | 211–212 | Plages localisées ; collation ligne par ligne à faire |
+
+Les pages 184–185 du fichier numérique contiennent la transition de chapitre et le début du modèle simplifié ; il faut toujours utiliser le numéro imprimé au pied de page pour renseigner les CSV. Les miniatures utilisées pour ce repérage ne sont pas une preuve suffisante de fidélité des libellés. Aucun statut de validation des CSV des classes 4 à 8 n'est modifié par ce repérage.
