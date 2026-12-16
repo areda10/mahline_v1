@@ -102,3 +102,18 @@ Le Titre IV normal p.164 imprime 2515 — Autres titres de participation. Le Tit
 Les critères techniques R&D sont transcrits, mais les objectifs du projet cités renvoient à la loi 24-83. La compatibilité avec la loi 112-12 doit être validée avant activation. Pour 2230, distinguer propriété d'un fonds commercial et acquisition de droits incorporels distincts ; aucune écriture automatique sans qualification juridique.
 
 **Statut classe 2 :** Titre IV normal/simplifié et Titre V vérifiés visuellement ; restent la validation professionnelle, la résolution 2515/2518, la validation juridique 2210/223, l'implémentation, les tests et contrôles de clôture.
+
+
+## 12. Hypothèse métier complémentaire sur 2515 / 2518 — non prouvée
+
+Le retour métier propose que le doublon « Autres titres de participation » soit une coquille de duplication de mise en page : le code terminal 8 serait résiduel et le libellé 2515 aurait été écrasé. Il évoque comme possibilité une catégorie de participations dans d'autres organismes coopératifs ou mutualistes/financiers.
+
+Cette explication est cohérente comme hypothèse de travail, mais elle n'est pas démontrée par les deux pages PCSC examinées. En l'absence de brouillon officiel, erratum, circulaire ou confirmation institutionnelle, MAHLINE ne doit pas inventer le libellé de 2515 ni le présenter comme officiel. Décision conservatoire :
+- conserver la transcription Titre IV : 2515 — « Autres titres de participation » ;
+- conserver séparément la règle Titre V qui vise 2518 sous le même libellé ;
+- conserver l'hypothèse dans le registre d'anomalies, avec statut non résolu ;
+- ne pas activer de mapping ni d'écriture automatique entre 2515 et 2518 avant arbitrage écrit.
+
+### Contrainte de données
+
+Ne jamais imposer une unicité sur `label_fr` seul. L'identité normative doit s'appuyer sur le code et le modèle (et, dans la couche de transcription brute, sur un identifiant d'occurrence/source afin de tolérer les duplications documentaires). L'unicité `(model, code)` ne convient qu'au catalogue opérationnel après résolution des doublons source, notamment 1169 en classe 1 simplifiée. Les libellés peuvent être identiques entre codes, niveaux ou occurrences.
