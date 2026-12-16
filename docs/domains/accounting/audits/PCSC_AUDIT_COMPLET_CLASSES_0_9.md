@@ -346,3 +346,6 @@ Contrôles après restructuration :
 - nœud `613/614` conservé comme code composé tel qu'imprimé.
 
 Cette correction répare l'alignement des colonnes ; elle ne constitue pas à elle seule une nouvelle certification de tous les libellés ou des règles du Titre V.
+
+
+Contrôle complémentaire après réécriture classe 6 : un second en-tête CSV identique était présent comme première ligne de données ; il a été supprimé. Le fichier contient maintenant exactement un en-tête et 255 lignes de données. Le contrôle des colonnes porte sur les 11 champs, pas uniquement sur le nombre de séparateurs.
