@@ -79,3 +79,20 @@ Les décisions suivantes sont intégrées sans modifier les transcriptions brute
 - **Classe 2, compte 24813 :** le libellé source PCSC reste vide ; le libellé d'affichage opérationnel devient `[Libellé absent du PCSC] Bons d'équipement (rapprochement CGNC)`. Il n'est pas injecté dans la transcription officielle.
 
 Ces choix règlent la représentation opérationnelle, mais ne constituent pas une validation juridique du texte officiel ni une certification de la collation exhaustive.
+
+
+## 8. Contrôles complémentaires des anomalies ciblées — 16 décembre 2026
+
+Registre détaillé : audits/PCSC_REGISTER_ANOMALIES_CLASSES_0_9.md ; données : data/pcsc_anomaly_register.csv.
+
+- p.165 : 2832/2833 correctement alignés ; 28331–28338 sous 2833.
+- p.169 Titre IV et p.249 Titre V : série 3461/3462/3463/3464/3467/3468 cohérente sur les pages examinées.
+- p.173 Titre IV et p.260 Titre V : 4465 = ristournes à payer ; 4464 = opérations faites en commun.
+- p.201 simplifié : 447x réellement imprimé ; p.173 normal : 448x. Ne pas fusionner les modèles.
+- p.203 : 5141 et 5146 distincts.
+- p.177 et p.185 : les codes 61211/61212 et plusieurs subdivisions 712x à cinq chiffres sont réellement imprimés. Ne pas supprimer les chiffres finaux.
+- p.190 : conserver 8171/8179 sans normalisation automatique vers un zéro terminal.
+
+Les pages imprimées 152 et 155 ne présentent pas de classe 0. Le candidat de 37 lignes est reclassé hors PCSC comme cadre interne paramétrable. La classe 9 reste également hors nomenclature obligatoire.
+
+Les transcriptions source ne sont pas modifiées par ces rapprochements. Verdict : **NON VALIDÉ POUR LA PRODUCTION**.
