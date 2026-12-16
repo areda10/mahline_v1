@@ -1,15 +1,35 @@
 code,label_fr,parent_code,hierarchy_level,account_kind,model,source_printed_page,source_url,source_type,validation_status,notes
-1,COMPTES DE FINANCEMENT PERMANENT,,1,class,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Modèle simplifié ; tableau de nomenclature du titre IV
-11,CAPITAUX PROPRES,1,2,rubrique,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
-111,Capital,11,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Regroupe la rubrique capital du modèle normal
-112,Primes d'admission de fusion et d'apport,11,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
-113,Ecarts de réévaluation,11,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
-116,Report à nouveau et résultats nets en instance d'affectation,11,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Regroupement simplifié correspondant aux comptes 116 et 118 du modèle normal
-117,Réserves diverses,11,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Regroupement simplifié des réserves du modèle normal ; détail fonctionnel à lire avec le modèle normal
-119,Résultat net de l'exercice,11,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
-13,CAPITAUX PROPRES ASSIMILES,1,2,rubrique,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
-130,Capitaux propres assimilés,13,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Regroupement simplifié des comptes de la rubrique 13 du modèle normal
-14,DETTES DE FINANCEMENT,1,2,rubrique,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
-140,Dettes de financement,14,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Regroupement simplifié des comptes de la rubrique 14 du modèle normal
-15,PROVISIONS DURABLES POUR RISQUES ET CHARGES,1,2,rubrique,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
-150,Provisions durables pour risques et charges,15,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Regroupement simplifié des comptes de la rubrique 15 du modèle normal
+1,COMPTES DE FINANCEMENT PERMANENT,,1,class,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,Modèle simplifié ; pages imprimées 194-195 du PDF fourni.
+11,CAPITAUX PROPRES,1,2,rubrique,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+111,CAPITAL,11,3,poste,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1111,Capital de la coopérative,111,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1112,Fonds de dotation,111,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1119,"Coopérateurs, capital souscrit non exigé",111,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+112,"PRIMES D’ADMISSION, DE FUSION ET D’APPORT",11,3,poste,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1120,"Primes d’admission, de fusion et d’apport",112,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+113,ECARTS DE REEVALUATION,11,3,poste,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1130,Ecarts de réévaluation,113,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+116,REPORT A NOUVEAU ET RESULTATS NETS EN INSTANCE D’AFFECTATION,11,3,poste,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1161,Report à nouveau (sur excédents),116,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1169,Résultats nets en instance d’affectation (Excédents),116,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,SOURCE_CODE_DUPLICATE_UNRESOLVED,Code 1169 également imprimé sur la ligne suivante avec un libellé déficits ; anomalie source non arbitrée.
+1168,Report à nouveau (sur déficits),116,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1169,Résultats nets en instance d’affectation (Déficits),116,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,SOURCE_CODE_DUPLICATE_UNRESOLVED,Deuxième occurrence du code 1169 telle qu’imprimée ; ne pas corriger sans source complémentaire.
+117,RESERVES DIVERSES,11,3,poste,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1171,Réserve légale,117,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1172,Réserves statutaires ou contractuelles,117,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1173,Réserves facultatives,117,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1175,Fonds d’éducation et de formation coopérative des membres,117,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,1174 absent du tableau ; 1175 conservé tel qu’imprimé.
+1176,Provisions pour absorption déficits éventuels,117,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1178,Autres réserves,117,4,compte_principal,simplified,194,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+119,RESULTAT NET DE L’EXERCICE,11,3,poste,simplified,195,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1191,Résultat net de l’exercice (Excédent),119,4,compte_principal,simplified,195,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1199,Résultat net de l’exercice (Déficit),119,4,compte_principal,simplified,195,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+13,CAPITAUX PROPRES ASSIMILES,1,2,rubrique,simplified,195,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+130,CAPITAUX PROPRES ASSIMILES,13,3,poste,simplified,195,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1300,Capitaux propres assimilés,130,4,compte_principal,simplified,195,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+14,DETTES DE FINANCEMENT,1,2,rubrique,simplified,195,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+140,DETTES DE FINANCEMENT,14,3,poste,simplified,195,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1400,Dettes de financement,140,4,compte_principal,simplified,195,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+15,PROVISIONS DURABLES POUR RISQUES ET CHARGES,1,2,rubrique,simplified,195,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+150,PROVISIONS DURABLES POUR RISQUES ET CHARGES,15,3,poste,simplified,195,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
+1500,Provisions durables pour risques et charges,150,4,compte_principal,simplified,195,plan-comptable-des-coppératives.pdf,pcsc_title_iv_scan,COLLATED_VISUAL_SOURCE,
