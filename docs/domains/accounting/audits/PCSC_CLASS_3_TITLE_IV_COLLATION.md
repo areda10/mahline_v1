@@ -3,67 +3,63 @@
 - Dépôt : `areda10/mahline_v1`
 - Branche : `feature/Marketplace`
 - Source examinée : PDF PCSC scanné transmis dans la conversation
-- Titre IV : pages imprimées 167 à 170
-- Statut : **COLLATION EN COURS — CSV candidat incomplet**
-- Fichier candidat actuel : `docs/domains/accounting/data/pcsc_candidate_class_3.csv`
+- Titre IV : pages imprimées 167 à 171
+- Fichier candidat : `docs/domains/accounting/data/pcsc_candidate_class_3.csv`
+- État : **TRANSCRIPTION DU TITRE IV RECONSTRUITE — TITRE V À COLlationner**
 
-## 1. Nomenclature de classe confirmée par le Titre IV
+## 1. Résultat de la reconstruction
 
-La page de tête de la classe 3 donne les rubriques :
-- 31 Stocks ;
-- 34 Créances de l'actif circulant ;
-- 35 Titres et valeurs de placement ;
-- 37 Écarts de conversion — actif (éléments circulants) ;
-- 39 Provisions pour dépréciation des comptes de l'actif circulant.
+Le CSV a été reconstruit à partir des pages images du Titre IV. Il contient 130 lignes de nomenclature, classe et nœuds hiérarchiques inclus.
 
-Le titre de classe est « Comptes d'actif circulant (hors trésorerie) ».
+Familles couvertes :
+- 31 — Stocks : marchandises, matières et fournitures consommables, produits en cours, produits intermédiaires et résiduels, produits finis.
+- 34 — Créances de l'actif circulant : fournisseurs débiteurs, clients, personnel, État, coopérateurs, autres débiteurs et régularisation actif.
+- 35 — Titres et valeurs de placement.
+- 37 — Écarts de conversion actif des éléments circulants.
+- 39 — Provisions pour dépréciation : stocks, créances circulantes, titres et valeurs de placement.
 
-## 2. Comptes et subdivisions lisibles dans les pages du Titre IV
+Les subdivisions de 312, 313, 314, 315, 345, 346 et 350 sont conservées comme niveaux hiérarchiques distincts.
 
-### 31 — Stocks (pages imprimées 167–168)
+## 2. Pages et traçabilité
 
-- 311 Marchandises : 3111, 3112, 3116, 3118.
-- 312 Matières et fournitures consommables : 3121, 31211, 31212, 3122, 31221, 31222, 31223, 31224, 31225, 31226, 31227, 3123, 31231, 31232, 31233, 3125, 3126, 3128.
-- 313 Produits en cours : 3131, 31311, 31312, 31317, 3134, 31341, 31342, 31343, 3135, 3138.
-- 314 Produits intermédiaires et produits résiduels : 3141, 31411, 31412, 3145, 31451, 31452, 31453, 3148.
-- 315 Produits finis : 3151, 3152, 3155, 3156, 3158.
+| Page imprimée | Contenu |
+|---:|---|
+| 167 | Classe 3, 31, 311, 312 |
+| 168 | 313, 314, 315, début de 341 |
+| 169 | 342, 343, 345, 346 |
+| 170 | 348, 349, 35, 37, 391 |
+| 171 | 394 et 395 |
 
-### 34 — Créances de l'actif circulant (pages imprimées 168–170)
+La pagination du scan correspond à la page numérique + 9. Les libellés ont été relus sur les images rendues, avec OCR comme aide et non comme preuve unique.
 
-- 341 Fournisseurs débiteurs, avances et acomptes : 3411, 3413, 3417, 3418.
-- 342 Clients et comptes rattachés : 3421, 3423, 3424, 3425, 3427, 3428.
-- 343 Personnel débiteur : 3431, 3438.
-- 345 État débiteur : 3451, 34511, 34512, 34513, 3453, 3454, 34541, 34542, 34543, 34545, 34546, 3455, 34551, 34552, 3456, 3458.
-- 346 Comptes de coopérateurs débiteurs : 3461, 3462, 3463, 3464, 3467, 3468.
-- 348 Autres débiteurs : 3481, 3482, 3487, 3488.
-- 349 Comptes de régularisation — actif : 3491, 3493, 3495, 3497.
+## 3. Contrôles de structure à exécuter localement
 
-### 35, 37 et 39 (page imprimée 170 et suite à collationner)
+Avant d'utiliser le CSV, vérifier :
+- parsing strict des 11 colonnes ;
+- unicité des codes ;
+- présence de chaque parent ;
+- niveau hiérarchique égal au nombre de chiffres du code (à l'exception des classes/rubriques dont la structure doit être vérifiée selon le schéma) ;
+- absence de comptes mouvementables supposés à partir du seul niveau.
 
-- 350 Titres et valeurs de placement : 3501, 3502, 3504, 3506, 35061, 35062, 3508.
-- 370 Écarts de conversion — actif (éléments circulants) : 3701, 3702.
-- 391 Provisions pour dépréciation des stocks : 3911, 3912, 3913, 3914, 3915.
+## 4. Points de vigilance
 
-**Attention :** la page imprimée 170 continue après 3915. Les subdivisions ultérieures de la classe 39 doivent être relevées sur les pages suivantes avant de déclarer la classe 3 exhaustive.
-
-## 3. Écart avec le CSV candidat
-
-Le fichier candidat actuel est annoncé à 15 lignes seulement. Il ne peut pas représenter la nomenclature du Titre IV : les familles 312 détaillée, 313, 314, 315, 342, 343, 345, 348, 349, 350, 370 et 391 sont absentes ou très incomplètes.
-
-Les codes 3411, 3413 et les comptes de coopérateurs présents dans le CSV ne suffisent pas à valider la classe. Le CSV doit être reconstruit depuis les pages imprimées 167–170, puis complété par les pages suivantes du Titre IV.
-
-## 4. Règles métier à ne pas déduire à ce stade
-
-- Les comptes de coopérateurs débiteurs doivent être distingués des clients et autres tiers ; ne pas les fusionner dans un compte client générique.
-- Les comptes d'État distinguent les subventions à recevoir, acomptes sur impôts, collectivités publiques et TVA récupérable.
-- Les stocks sont ventilés par nature de produits et parfois par groupes A/B ; MAHLINE ne doit pas écraser ces subdivisions dans une seule catégorie générique.
-- Les comptes 39 sont des corrections de valeur et ne doivent pas être traités comme des stocks ou créances positifs.
-- Aucun sens débit/crédit, compte mouvementable, événement de journal ou automatisme de dépréciation n'est activé sur la seule base de cette transcription.
+- Les comptes 3111/3112 et plusieurs comptes de produits sont ventilés par groupes A/B : ne pas supprimer cette distinction.
+- Les créances sur coopérateurs (346) sont séparées des clients (342) et des autres débiteurs (348).
+- Les comptes 345 distinguent subventions, impôts, TVA et collectivités publiques, dont l'ODCO.
+- Les comptes 39 sont des comptes de provisions pour dépréciation et non des actifs positifs.
+- Les subdivisions 392 et 393 ne sont pas présentes dans les pages examinées ; aucune ligne n'a été inventée.
+- Aucun sens débit/crédit, règle d'évaluation, mouvement de stock, ni événement de journal n'est activé à partir du seul Titre IV.
 
 ## 5. Modèle simplifié
 
-Le cadre comptable du modèle simplifié est présenté séparément dans le Titre IV. La page imprimée 155 est un cadre de situation, non une liste détaillée de tous les comptes. Le Titre V précise que les comptes du modèle simplifié fonctionnent de façon analogue au modèle normal, sous réserve de respecter la codification simplifiée. Les comptes de regroupement ne doivent donc pas être générés par simple troncature ou renommage non documenté.
+Le cadre simplifié est conservé séparément. La page imprimée 155 est un cadre de présentation, non la nomenclature détaillée complète. Le Titre V indique que le fonctionnement est analogue au modèle normal, sous réserve du respect de la codification simplifiée. Il faut donc collationner les comptes de regroupement simplifiés sans fusionner les deux modèles.
 
-## 6. Verdict
+## 6. Suite obligatoire — Titre V
 
-**Classe 3 : NON VALIDÉE.** Les pages imprimées 167–170 confirment une nomenclature beaucoup plus riche que le CSV actuel. Il faut reconstruire le CSV normal complet, poursuivre la collation des comptes 39 sur les pages suivantes, puis documenter les règles du Titre V avant toute règle d'écriture. Aucun seeder, migration ou activation en production.
+La classe 3 n'est pas déclarée achevée. Il reste à relever dans le Titre V les règles de fonctionnement relatives aux stocks, créances, coopérateurs débiteurs, titres de placement, écarts de conversion et provisions pour dépréciation. Les éventuelles différences de codes ou de comptes de contrepartie doivent être consignées séparément.
+
+## 7. Verdict
+
+**Titre IV : transcription reconstruite sur les pages 167–171. Classe 3 : NON VALIDÉE tant que le Titre V, le modèle simplifié et les contrôles indépendants ne sont pas terminés.**
+
+Aucun seeder, migration, activation de compte ou génération automatique d'écriture n'est autorisé par cet audit.
