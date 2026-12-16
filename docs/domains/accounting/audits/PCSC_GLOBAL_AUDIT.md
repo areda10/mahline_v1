@@ -358,3 +358,16 @@ La couverture machine-readable a été mise à jour. Ces corrections ne lèvent 
 
 
 Contrôle complémentaire après réécriture classe 6 : un second en-tête CSV identique était présent comme première ligne de données ; il a été supprimé. Le fichier contient maintenant exactement un en-tête et 255 lignes de données. Le contrôle des colonnes porte sur les 11 champs, pas uniquement sur le nombre de séparateurs.
+
+
+## Addendum — audit de traduction (16 décembre 2026)
+
+Un contrôle de l'arborescence des traductions `lang/fr`, `lang/ar` et `lang/en` a été effectué. Aucun dictionnaire dédié aux comptes PCSC n'est présent. Les fichiers `finance.php` trouvés concernent l'interface de facturation et les reçus, pas les libellés comptables du PCSC.
+
+Le statut exact est donc : **traductions PCSC arabe et anglaise absentes ; qualité de traduction non évaluable**. Le rapport détaillé `audits/PCSC_TRANSLATION_AUDIT.md` définit le modèle de données, les contrôles terminologiques et les conditions de validation.
+
+Le périmètre reste : classes 1 à 8, avec modèles normal et simplifié distincts. Les classes 0 et 9 ne sont pas confirmées comme classes réglementaires. Les anomalies 1169, 1158/1155, 24813 et 348/347 doivent rester visibles et ne pas être corrigées par traduction.
+
+Les corrections précédentes sont maintenues : classe 1 simplifiée = 34 lignes (pages imprimées 194–195) ; classe 6 normal = 255 lignes, structure CSV corrigée et doublon d'en-tête retiré. Cela ne constitue pas une validation exhaustive de tous les libellés.
+
+**Verdict maintenu : NON VALIDÉ POUR LA PRODUCTION.** Ne pas activer ni importer le catalogue avant collation intégrale, traduction contrôlée et validation comptable.
