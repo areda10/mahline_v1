@@ -393,3 +393,22 @@ Le libellé `Bons d'équipement` est maintenant enregistré comme **libellé de 
 ### Conséquence sur l'audit
 
 Les anciens constats « 1158/1155 non résolu » et « 24813 libellé inconnu » sont remplacés par des décisions de rapprochement documentées. Les écarts ne sont pas effacés : la différence entre transcription littérale et libellé opérationnel reste traçable. Les deux décisions ne suffisent pas à elles seules à certifier l'intégralité des classes 1 et 2 ni le PCSC pour la production.
+
+
+## Addendum — registre consolidé après contrôles visuels ciblés (16 décembre 2026)
+
+Le registre détaillé est ajouté dans audits/PCSC_REGISTER_ANOMALIES_CLASSES_0_9.md et sa version machine-readable dans data/pcsc_anomaly_register.csv.
+
+Corrections à la synthèse initiale :
+- Classe 0 : les tableaux Titre IV normal p.152 et simplifié p.155 contrôlés n'affichent pas de classe 0 ; le Titre V couvre les classes 1 à 8. Les 37 lignes candidates sont requalifiées comme cadre interne non normatif, sans source PCSC ni pagination officielle.
+- 2832/2833 : p.165 visuellement claire ; 28331–28338 sont sous 2833. Risque OCR, pas décalage source.
+- 346 : Titre IV p.169 et Titre V p.249 reprennent la série 3461/3462/3463/3464/3467/3468 ; inversion non constatée sur les pages examinées.
+- 446 : Titre IV p.173 et Titre V p.260 confirment 4465 — Ristournes à payer ; 4464 = opérations faites en commun.
+- 448/447 : normal p.173 utilise 448x, simplifié p.201 utilise réellement 447x ; conserver chaque codification dans son modèle.
+- 5141/5146 : deux comptes distincts confirmés p.203.
+- 611/612 et 711/712 : les codes à cinq chiffres, dont 61211/61212 et 71211/71212/71241, sont de vraies subdivisions. Aucun nettoyage automatique des chiffres finaux.
+- Classe 8 : conserver les codes littéraux, y compris 8171 et 8179 ; ne pas compléter mécaniquement par un zéro terminal.
+
+Le code compte est une chaîne (VARCHAR/STRING) dans toutes les couches. Les règles SQL doivent être écrites pour MySQL, pas copiées depuis PostgreSQL.
+
+**Verdict global maintenu : NON VALIDÉ POUR LA PRODUCTION.** Ces contrôles ciblés ne remplacent pas la collation exhaustive ni la validation professionnelle.
