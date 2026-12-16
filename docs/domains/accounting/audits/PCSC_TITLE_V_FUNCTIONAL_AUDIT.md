@@ -44,7 +44,7 @@ Rubriques : capitaux propres (11), capitaux propres assimilés (13), dettes de f
 - **1121/1122/1123** : primes d'admission, de fusion et d'apport. La prime d'admission dépend de la décision de l'assemblée générale et ne doit pas être perçue plusieurs fois pour la même admission.
 - **1130** : écarts de réévaluation ayant le caractère de capitaux propres.
 - **1140** : réserve légale. Le PCSC 2001 contient des références historiques ; l'affectation active doit suivre la loi 112-12, notamment son article 69.
-- **1151/1152/1153/1154/1158** : réserves statutaires, facultatives, fonds d'éducation/formation, provisions spéciales pour absorption des déficits et autres réserves réglementées. **Le code 1158 est celui de la nomenclature collationnée pour les autres réserves réglementées ; ne pas le remplacer par 1155.**
+- **Divergence à traiter :** Titre IV normal p.158 : 1158 « Autres réserves réglementées » ; Titre V p.218 : 1155 pour le même libellé, et renvoi 1151/1152/1155 dans les mouvements. Le catalogue suit le Titre IV (1158) ; le Titre V doit conserver son renvoi tel qu'imprimé. Ne pas fusionner ni corriger sans arbitrage.
 - **1161/1169**, **1181/1189**, **1191/1199** : report à nouveau, résultats en instance d'affectation, résultat net de l'exercice. 1191/1199 soldent 8800 selon le signe du résultat.
 - **1311/1319** : subventions d'investissement reçues et fraction virée au CPC. L'étalement doit être relié à l'immobilisation financée, à son amortissement ou à la durée d'inaliénabilité applicable.
 - **1351/1352/1354/1355/1356/1358** : provisions réglementées ; aucune base juridique actuelle ne doit être déduite du seul libellé du compte.
@@ -212,3 +212,8 @@ Les domaines opérationnels ne doivent pas écrire directement dans le grand liv
 Le titre V est exploitable comme base d'audit fonctionnel des classes 1 à 8. Les CSV candidats sont insuffisants pour la production ; l'écart juridique sur l'ancienne affectation de 2 % doit être traité dans les règles de répartition des excédents.
 
 **NE PAS ACTIVER LE CATALOGUE CANDIDAT EN PRODUCTION.** La prochaine étape est la transcription exhaustive et séparée des modèles normal et simplifié, avec une ligne par compte, parent, niveau, type, page imprimée et statut de vérification, suivie d'une collation visuelle indépendante. Aucune migration/seeder de production avant validation.
+
+
+### Addendum — vérification visuelle de la divergence 1158/1155
+
+Le PDF fourni a été rendu directement : page PDF 150 (pagination imprimée 158) confirme visuellement le compte 1158 « Autres réserves réglementées » au Titre IV normal ; page PDF 209 (pagination imprimée 218) confirme visuellement les références 1155 au Titre V. La table simplifiée du Titre IV (page imprimée 155, page PDF 147) a également été vérifiée visuellement : elle regroupe les réserves dans 117 « Réserves diverses » et ne détaille pas 1155/1158. Les règles du Titre V s'appliquent donc au modèle simplifié par analogie selon l'introduction, mais les comptes à mouvementer doivent respecter les codes regroupés du modèle simplifié.
