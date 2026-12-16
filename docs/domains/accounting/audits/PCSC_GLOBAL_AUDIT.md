@@ -255,3 +255,14 @@ Les statuts de couverture machine-readable sont dans `docs/domains/accounting/da
 Le tableau du modèle simplifié de la classe 3 a été transcrit séparément dans `docs/domains/accounting/data/pcsc_class_3_simplified_title_iv.csv` (53 lignes, pages imprimées 199–200). Le rapport associé est `docs/domains/accounting/audits/PCSC_CLASS_3_SIMPLIFIED_TITLE_IV_COLLATION.md`.
 
 La transcription relève une anomalie apparente à ne pas corriger par supposition : le libellé de regroupement « Débiteurs divers » est associé au code 348, alors que les comptes détaillés visibles portent des codes 3471, 3473, 3475, 34751, etc. Une revue visuelle indépendante doit confirmer si le code de regroupement est 347 ou 348. La classe 3 ne sera pas déclarée validée avant résolution et collation du Titre V.
+
+
+## 11. Avancement — classe 4 modèle simplifié
+
+Le Titre IV de la classe 4 du modèle simplifié a été transcrit dans `docs/domains/accounting/data/pcsc_class_4_simplified_title_iv.csv` (**34 lignes**, pages imprimées **201–202**). Le rapport dédié est `docs/domains/accounting/audits/PCSC_CLASS_4_SIMPLIFIED_TITLE_IV_COLLATION.md`.
+
+La transcription comprend les rubriques 44 (dettes du passif circulant) et 45 (autres provisions pour risques et charges), avec les postes 441, 446, 447, 449 et 450. Les subdivisions 44752, 44754, 44755, 44756 et 44758 sont rattachées au compte 4475 selon l'indentation visible du tableau.
+
+Le modèle normal et le modèle simplifié restent distincts. Le Titre V, les correspondances entre modèles et les contrôles opérationnels ne sont pas encore collationnés pour cette classe. Aucun sens de solde, règle d'écriture ou comportement automatique n'est déduit de cette nomenclature.
+
+**Verdict global inchangé : NON VALIDÉ.** Le travail continue sur les classes simplifiées restantes avant de passer à l'étape suivante.
