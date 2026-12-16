@@ -277,3 +277,14 @@ La transcription couvre 51 (trésorerie - actif : 511, 514, 516), 55 (trésoreri
 Le Titre V reste à collationner pour les règles de fonctionnement, notamment les rapprochements, comptes de passage et contrôles de clôture. Ces règles ne sont pas déduites des seuls intitulés du Titre IV.
 
 **Verdict global inchangé : NON VALIDÉ.**
+
+
+## 13. Avancement — classe 6 modèle simplifié
+
+Le Titre IV de la classe 6 du modèle simplifié a été transcrit dans `docs/domains/accounting/data/pcsc_class_6_simplified_title_iv.csv` (**76 lignes**, pages imprimées **204–206**). Le rapport dédié est `docs/domains/accounting/audits/PCSC_CLASS_6_SIMPLIFIED_TITLE_IV_COLLATION.md`.
+
+La transcription couvre les charges d'exploitation (61), financières (63), non courantes (65) et les impôts sur les résultats (67). Le regroupement imprimé `613/614` est conservé comme tel, sans le normaliser arbitrairement. Le modèle normal (255 lignes candidates) et le modèle simplifié (76 lignes) restent séparés.
+
+Le Titre V et les correspondances entre modèles restent à collationner. Les règles de débit/crédit, de stock, d'amortissement, de provision, de taxes et de clôture ne sont pas déduites de la nomenclature seule.
+
+**Verdict global inchangé : NON VALIDÉ.**
