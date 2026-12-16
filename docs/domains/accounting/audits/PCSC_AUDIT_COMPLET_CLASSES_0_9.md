@@ -364,3 +364,32 @@ Les classes 1 à 8 doivent être traitées comme deux nomenclatures autonomes (n
 - classe 6 normal : 255 lignes, colonnes réalignées, en-tête dupliqué supprimé ; les libellés ne sont pas pour autant certifiés individuellement.
 
 **Décision : NON VALIDÉ POUR LA PRODUCTION.** Aucun catalogue multilingue PCSC ne doit être activé ni présenté comme officiel avant collation française complète, traduction arabe/anglaise revue et validation comptable indépendante.
+
+
+## Addendum — arbitrage documenté des comptes 1155/1158 et 24813 (16 décembre 2026)
+
+### Classe 1 — poste 115 « Autres réserves »
+
+La confrontation visuelle du scan fourni confirme deux lectures différentes :
+- Titre IV, page imprimée 158 : le tableau affiche littéralement `1158 — Autres réserves réglementées` ;
+- Titre V, page imprimée 218 : le texte de fonctionnement indique que sont portées au crédit du compte `1155` les réserves autres que la réserve légale et celles inscrites aux comptes 1153 et 1154 ; le même paragraphe indique que les comptes 1151, 1152 et 1155 sont débités lors des prélèvements.
+
+La règle de rapprochement proposée et retenue pour le référentiel opérationnel MAHLINE est désormais :
+- `1155 — Réserves réglementées` : compte fonctionnel associé aux réserves constituées en vertu de dispositions légales/réglementaires, sur la base du Titre V ;
+- `1158 — Autres réserves` : compte distinct de réserves diverses, sans confondre son libellé opérationnel avec la lecture littérale du scan.
+
+**Traçabilité impérative :** le CSV de transcription source conserve la lecture littérale du Titre IV. La réconciliation opérationnelle est isolée dans `data/pcsc_class_1_reserve_reconciliation.csv`. Ainsi, le rapport ne prétend pas que le scan Titre IV imprime 1155, ni que le libellé littéral imprimé en 1158 est « Autres réserves ». La qualification de « coquille matérielle de l'édition » est l'explication retenue pour arbitrage, mais elle doit rester documentée comme interprétation de rapprochement, pas comme altération silencieuse de la source.
+
+### Classe 2 — compte 24813
+
+La vérification visuelle de la page imprimée 163 du Titre IV confirme la séquence :
+- 2481 — Titres immobilisés (droits de créance) ;
+- 24811 — Obligations ;
+- 24813 — code imprimé sans libellé sur le scan fourni ;
+- 24818 — Bons divers.
+
+Le libellé `Bons d'équipement` est maintenant enregistré comme **libellé de rapprochement issu du CGNC**, et non comme transcription littérale d'un libellé visible sur la page PCSC. Le CSV classe 2 porte le statut `CROSSWALK_LABEL_FROM_CGNC_NOT_PRINTED_IN_PCSC_SCAN` et une note explicite sur cette provenance. Le rattachement hiérarchique 24813 → 2481 est conservé.
+
+### Conséquence sur l'audit
+
+Les anciens constats « 1158/1155 non résolu » et « 24813 libellé inconnu » sont remplacés par des décisions de rapprochement documentées. Les écarts ne sont pas effacés : la différence entre transcription littérale et libellé opérationnel reste traçable. Les deux décisions ne suffisent pas à elles seules à certifier l'intégralité des classes 1 et 2 ni le PCSC pour la production.
