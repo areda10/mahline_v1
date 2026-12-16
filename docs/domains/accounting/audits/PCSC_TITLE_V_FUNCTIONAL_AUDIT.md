@@ -230,3 +230,28 @@ Un contrôle automatisé de parsing a été relancé sur les fichiers du modèle
 Le doublon 1169 en classe 1 simplifiée est une anomalie documentaire à préserver, mais il interdit une clé unique `(model, code)` tant qu'une décision formelle n'a pas été prise. Il doit être représenté dans la couche de transcription avec un identifiant d'occurrence/source et ne doit pas être chargé tel quel dans une table de comptes de production.
 
 Ces contrôles sont structurels. Ils ne remplacent pas la collation visuelle exhaustive ligne par ligne, la validation des règles du Titre V, les tests d'écritures, ni la revue d'un professionnel comptable marocain.
+
+
+## 9. Registre opérationnel structuré — classes 2 à 8
+
+Le fichier `data/pcsc_account_operating_rules.csv` est ajouté comme registre de travail des règles extraites de l'audit fonctionnel. Il contient 30 règles regroupées par familles de comptes, avec :
+- portée modèle normal/simplifié ;
+- comptes concernés ;
+- règle de fonctionnement ;
+- direction d'écriture indicative ou réserve explicite ;
+- événements déclencheurs ;
+- pièces justificatives attendues ;
+- pages du Titre V ;
+- statut de validation.
+
+**Tous les enregistrements portent le statut `EXTRACTED_PENDING_VISUAL_REVIEW_AND_ACCOUNTANT_APPROVAL`**, sauf le point 223 bloqué pour revue juridique. Ce registre n'est ni une autorisation de générer des écritures, ni un moteur de comptabilisation. Les règles doivent être vérifiées contre les pages exactes et chaque sous-compte avant implémentation.
+
+### Bloquants identifiés avant activation
+
+1. La règle de capitalisation 2210 et le traitement des droits incorporels 223 nécessitent validation juridique/comptable.
+2. Les contreparties et sens exacts des amortissements, dépréciations, provisions, variations de stocks et cessions doivent être mappés compte par compte.
+3. Les règles de TVA, paie, subventions et ristournes nécessitent une validation par régime et par texte marocain actuel.
+4. Les formules exactes de classe 8 et leur lien avec CPC/ESG doivent être reproduits à partir des pages 294–296 et des états de synthèse.
+5. Le modèle simplifié doit être lié à ses propres codes et comptes regroupés, jamais par copie des comptes normaux.
+
+Le registre est un artefact de préparation à la validation, pas une preuve de collation exhaustive.
