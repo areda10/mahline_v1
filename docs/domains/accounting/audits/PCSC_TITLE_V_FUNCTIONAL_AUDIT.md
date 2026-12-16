@@ -255,3 +255,8 @@ Le fichier `data/pcsc_account_operating_rules.csv` est ajouté comme registre de
 5. Le modèle simplifié doit être lié à ses propres codes et comptes regroupés, jamais par copie des comptes normaux.
 
 Le registre est un artefact de préparation à la validation, pas une preuve de collation exhaustive.
+
+
+### Addendum — Titre V classe 2 contrôlé visuellement
+
+Le Titre V classe 2 a été vérifié sur les pages imprimées 225 à 239 (PDF numérique 216–230). Les règles détaillées et écritures indicatives sont dans le registre des règles (R2-07 à R2-26). Deux blocages sont formellement identifiés : divergence 2515 au Titre IV contre 2518 au Titre V ; références légales R&D fondées sur la loi 24-83 abrogée, à requalifier au regard de la loi 112-12. Les règles restent à valider par un professionnel comptable/juridique.
