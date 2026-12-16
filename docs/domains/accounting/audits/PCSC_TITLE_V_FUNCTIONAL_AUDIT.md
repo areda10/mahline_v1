@@ -217,3 +217,16 @@ Le titre V est exploitable comme base d'audit fonctionnel des classes 1 à 8. Le
 ### Addendum — vérification visuelle de la divergence 1158/1155
 
 Le PDF fourni a été rendu directement : page PDF 150 (pagination imprimée 158) confirme visuellement le compte 1158 « Autres réserves réglementées » au Titre IV normal ; page PDF 209 (pagination imprimée 218) confirme visuellement les références 1155 au Titre V. La table simplifiée du Titre IV (page imprimée 155, page PDF 147) a également été vérifiée visuellement : elle regroupe les réserves dans 117 « Réserves diverses » et ne détaille pas 1155/1158. Les règles du Titre V s'appliquent donc au modèle simplifié par analogie selon l'introduction, mais les comptes à mouvementer doivent respecter les codes regroupés du modèle simplifié.
+
+
+## Addendum — contrôle qualité structurel des 16 référentiels (16 décembre 2026)
+
+Un contrôle automatisé de parsing a été relancé sur les fichiers du modèle normal (classes 1 à 8) et du modèle simplifié (classes 1 à 8). Résultats :
+- modèle normal : 8 fichiers présents ; codes uniques par classe ; aucun parent manquant ; modèle déclaré homogène ;
+- modèle simplifié : 8 fichiers présents ; codes uniques par classe sauf la classe 1 simplifiée qui conserve le doublon source 1169 ; aucun parent manquant ; modèle déclaré homogène ;
+- les 16 fichiers ont été parsés selon leurs guillemets CSV ; les contrôles de largeur ont détecté une ligne mal formée dans la classe 2 normale (24813), causée par une virgule non protégée dans la note ;
+- correction effectuée : champ `label_fr` de 24813 laissé vide comme dans la source, page imprimée fixée à 163, statut `SOURCE_LABEL_EMPTY_CROSSWALK_SEPARATE`, note correctement échappée ; le libellé d'affichage reste dans le fichier de rapprochement opérationnel séparé.
+
+Le doublon 1169 en classe 1 simplifiée est une anomalie documentaire à préserver, mais il interdit une clé unique `(model, code)` tant qu'une décision formelle n'a pas été prise. Il doit être représenté dans la couche de transcription avec un identifiant d'occurrence/source et ne doit pas être chargé tel quel dans une table de comptes de production.
+
+Ces contrôles sont structurels. Ils ne remplacent pas la collation visuelle exhaustive ligne par ligne, la validation des règles du Titre V, les tests d'écritures, ni la revue d'un professionnel comptable marocain.
