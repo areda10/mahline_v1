@@ -310,3 +310,39 @@ Avant de passer à la construction des règles d'écritures :
 **Décision finale : REFUS DE MISE EN PRODUCTION.** Aucun seeder, import comptable, génération automatique d'écritures ni activation de ce catalogue dans un exercice réel n'est autorisé à partir des fichiers actuels.
 
 La prochaine étape reste la correction documentaire des écarts de ce rapport. Ne pas commencer les scénarios d'écritures et les tests d'intégration tant que les classes 1 à 8 ne sont pas entièrement collationnées.
+
+
+## Addendum de correction — classe 1 simplifiée et classe 6 normal
+
+### Classe 1 — modèle simplifié (Titre IV, pages imprimées 194–195)
+
+Les pages 194 et 195 du PDF fourni ont été rendues et vérifiées visuellement. Le CSV `pcsc_class_1_simplified_title_iv.csv` a été remplacé par une transcription de 34 lignes de données (nœuds de classe, rubrique, poste et comptes détaillés), avec les pages sources 194 ou 195.
+
+La transcription comprend notamment :
+- 1111, 1112, 1119 ;
+- 1120, 1130 ;
+- 1161, 1169 (excédents), 1168 et une seconde occurrence imprimée de 1169 (déficits) ;
+- 1171, 1172, 1173, 1175, 1176, 1178 ;
+- 1191, 1199 ;
+- 1300, 1400, 1500.
+
+**Anomalie source maintenue :** la page 194 imprime deux fois le code 1169, une fois pour les résultats nets en instance d’affectation (excédents) et une fois pour les déficits. Le CSV conserve les deux lignes avec le statut `SOURCE_CODE_DUPLICATE_UNRESOLVED`. Ne pas importer ce doublon comme catalogue actif avant arbitrage documentaire. Le code 1174 n’apparaît pas ; 1175 est conservé tel qu’imprimé.
+
+La pagination erronée 155 a été remplacée par 194–195.
+
+### Classe 6 — modèle normal (CSV restructuré)
+
+Le fichier `pcsc_candidate_class_6.csv` a été restructuré sur ses 255 lignes de données :
+- champ `model` fixé à `normal` ;
+- champ `source_printed_page` renseigné avec la page imprimée extraite de l'ancien champ mal utilisé ;
+- autres colonnes conservées dans leur ordre et leur champ d'origine ;
+- pages imprimées réparties ainsi : 178 (29 lignes), 179 (34), 180 (40), 181 (31), 182 (38), 183 (28), 184 (31), 185 (24).
+
+Contrôles après restructuration :
+- 255 lignes de données conservées ;
+- 11 colonnes sur chaque ligne ;
+- `model=normal` sur toutes les lignes ;
+- aucune page source vide et toutes les pages source sont numériques ;
+- nœud `613/614` conservé comme code composé tel qu'imprimé.
+
+Cette correction répare l'alignement des colonnes ; elle ne constitue pas à elle seule une nouvelle certification de tous les libellés ou des règles du Titre V.
