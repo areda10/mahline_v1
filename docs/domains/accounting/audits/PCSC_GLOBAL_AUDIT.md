@@ -266,3 +266,14 @@ La transcription comprend les rubriques 44 (dettes du passif circulant) et 45 (a
 Le modèle normal et le modèle simplifié restent distincts. Le Titre V, les correspondances entre modèles et les contrôles opérationnels ne sont pas encore collationnés pour cette classe. Aucun sens de solde, règle d'écriture ou comportement automatique n'est déduit de cette nomenclature.
 
 **Verdict global inchangé : NON VALIDÉ.** Le travail continue sur les classes simplifiées restantes avant de passer à l'étape suivante.
+
+
+## 12. Avancement — classe 5 modèle simplifié
+
+Le Titre IV de la classe 5 du modèle simplifié a été transcrit dans `docs/domains/accounting/data/pcsc_class_5_simplified_title_iv.csv` (**24 lignes**, page imprimée **203**). Le rapport dédié est `docs/domains/accounting/audits/PCSC_CLASS_5_SIMPLIFIED_TITLE_IV_COLLATION.md`.
+
+La transcription couvre 51 (trésorerie - actif : 511, 514, 516), 55 (trésorerie - passif : 552, 554) et 59 (provisions pour dépréciation des comptes de trésorerie : 590/5900). Le modèle normal et le modèle simplifié sont conservés séparément.
+
+Le Titre V reste à collationner pour les règles de fonctionnement, notamment les rapprochements, comptes de passage et contrôles de clôture. Ces règles ne sont pas déduites des seuls intitulés du Titre IV.
+
+**Verdict global inchangé : NON VALIDÉ.**
