@@ -1,11 +1,11 @@
 class_code,class_label_fr,coverage_status,candidate_file,candidate_rows,source_type,validation_status,notes
-0,COMPTES SPECIAUX,NOT_TRANSCRIBED,,,secondary_copy,NOT_VALIDATED,"Structure confirmée par la table générale du PCSC; nomenclature détaillée non transcrite"
-1,COMPTES DE FINANCEMENT PERMANENT,CANDIDATE_PARTIAL,docs/domains/accounting/data/pcsc_candidate_class_1.csv,19,secondary_copy,NON_VALIDE_SOURCE_SECONDAIRE,"19 lignes candidates existantes; exhaustivité et collation officielle non démontrées"
-2,COMPTES D'ACTIF IMMOBILISE,CANDIDATE_TRANSCRIBED,docs/domains/accounting/data/pcsc_candidate_class_2.csv,154,secondary_copy,NON_VALIDE_SOURCE_SECONDAIRE,"154 lignes candidates; contrôles structurels documentés; collation officielle non réalisée"
-3,COMPTES D'ACTIF CIRCULANT (HORS TRESORERIE),NOT_TRANSCRIBED,,,secondary_copy,NOT_VALIDATED,"Structure générale repérée; nomenclature détaillée non transcrite"
-4,COMPTES DE PASSIF CIRCULANT (HORS TRESORERIE),NOT_TRANSCRIBED,,,secondary_copy,NOT_VALIDATED,"Structure générale repérée; nomenclature détaillée non transcrite"
-5,COMPTES DE TRESORERIE,NOT_TRANSCRIBED,,,secondary_copy,NOT_VALIDATED,"Structure générale repérée; nomenclature détaillée non transcrite"
-6,COMPTES DE CHARGES,NOT_TRANSCRIBED,,,secondary_copy,NOT_VALIDATED,"Structure générale repérée; nomenclature détaillée non transcrite"
-7,COMPTES DE PRODUITS,NOT_TRANSCRIBED,,,secondary_copy,NOT_VALIDATED,"Structure générale repérée; nomenclature détaillée non transcrite"
-8,COMPTES DE RESULTATS,NOT_TRANSCRIBED,,,secondary_copy,NOT_VALIDATED,"Structure générale repérée; nomenclature détaillée non transcrite"
-9,COMPTES ANALYTIQUES,NOT_TRANSCRIBED,,,secondary_copy,NOT_VALIDATED,"Structure générale repérée; nomenclature détaillée non transcrite"
+0,COMPTES SPECIAUX,NOT_TRANSCRIBED,,,secondary_copy,NOT_VALIDATED,Nomenclature détaillée non transcrite
+1,COMPTES DE FINANCEMENT PERMANENT,CANDIDATE_PARTIAL,docs/domains/accounting/data/pcsc_candidate_class_1.csv,19,secondary_copy,NON_VALIDE_SOURCE_SECONDAIRE,Exhaustivité non démontrée
+2,COMPTES D'ACTIF IMMOBILISE,CANDIDATE_TRANSCRIBED,docs/domains/accounting/data/pcsc_candidate_class_2.csv,154,secondary_copy,NON_VALIDE_SOURCE_SECONDAIRE,Contrôles structurels dédiés; collation officielle manquante
+3,COMPTES D'ACTIF CIRCULANT (HORS TRESORERIE),CANDIDATE_PARTIAL_USER_INPUT,docs/domains/accounting/data/pcsc_candidate_class_3.csv,15,user_input_secondary_copy_candidate,NON_VALIDE_A_COLLATIONNER,Transcription candidate construite à partir des éléments fournis; sous-comptes et exhaustivité à vérifier
+4,COMPTES DE PASSIF CIRCULANT (HORS TRESORERIE),CANDIDATE_PARTIAL_USER_INPUT,docs/domains/accounting/data/pcsc_candidate_class_4.csv,12,user_input_secondary_copy_candidate,NON_VALIDE_A_COLLATIONNER,4461/4462/4463/4465/4468 visibles dans la copie secondaire; collation complète requise
+5,COMPTES DE TRESORERIE,CANDIDATE_PARTIAL_USER_INPUT,docs/domains/accounting/data/pcsc_candidate_class_5.csv,9,user_input_secondary_copy_candidate,NON_VALIDE_A_COLLATIONNER,Comptes 5141/5161/5541 à vérifier dans le PCSC normal
+6,COMPTES DE CHARGES,CANDIDATE_PARTIAL_USER_INPUT,docs/domains/accounting/data/pcsc_candidate_class_6.csv,8,user_input_secondary_copy_candidate,NON_VALIDE_A_COLLATIONNER,Postes fournis par l'utilisateur; détail complet et nomenclature à vérifier
+7,COMPTES DE PRODUITS,CANDIDATE_PARTIAL_USER_INPUT,docs/domains/accounting/data/pcsc_candidate_class_7.csv,6,user_input_secondary_copy_candidate,NON_VALIDE_A_COLLATIONNER,716/718 à collationner spécifiquement au PCSC; ne pas déduire du PCGE
+8,COMPTES DE RESULTATS,NOT_TRANSCRIBED,,,secondary_copy,NOT_VALIDATED,Nomenclature détaillée non transcrite
+9,COMPTES ANALYTIQUES,NOT_TRANSCRIBED,,,secondary_copy,NOT_VALIDATED,Nomenclature détaillée non transcrite
