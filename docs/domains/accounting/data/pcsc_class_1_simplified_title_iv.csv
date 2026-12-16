@@ -1,0 +1,15 @@
+code,label_fr,parent_code,hierarchy_level,account_kind,model,source_printed_page,source_url,source_type,validation_status,notes
+1,COMPTES DE FINANCEMENT PERMANENT,,1,class,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Modèle simplifié ; tableau de nomenclature du titre IV
+11,CAPITAUX PROPRES,1,2,rubrique,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
+111,Capital,11,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Regroupe la rubrique capital du modèle normal
+112,Primes d'admission de fusion et d'apport,11,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
+113,Ecarts de réévaluation,11,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
+116,Report à nouveau et résultats nets en instance d'affectation,11,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Regroupement simplifié correspondant aux comptes 116 et 118 du modèle normal
+117,Réserves diverses,11,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Regroupement simplifié des réserves du modèle normal ; détail fonctionnel à lire avec le modèle normal
+119,Résultat net de l'exercice,11,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
+13,CAPITAUX PROPRES ASSIMILES,1,2,rubrique,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
+130,Capitaux propres assimilés,13,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Regroupement simplifié des comptes de la rubrique 13 du modèle normal
+14,DETTES DE FINANCEMENT,1,2,rubrique,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
+140,Dettes de financement,14,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Regroupement simplifié des comptes de la rubrique 14 du modèle normal
+15,PROVISIONS DURABLES POUR RISQUES ET CHARGES,1,2,rubrique,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,
+150,Provisions durables pour risques et charges,15,3,poste,simplified,155,plan-comptable-des-coppératives.pdf,pcsc_title_iv_framework_scan,NON_VALIDE_A_COLLATIONNER,Regroupement simplifié des comptes de la rubrique 15 du modèle normal
