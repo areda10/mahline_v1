@@ -57,3 +57,14 @@ Ces contrôles valident le parsing CSV, l'unicité des codes et l'existence des 
 **NON VALIDÉ — TRANSCRIPTION CANDIDATE / CADRE ANALYTIQUE INDICATIF.**
 
 Aucun seeder, migration ou catalogue de production ne doit être construit à partir de ces fichiers avant collation page par page avec l'annexe officielle complète, distinction des modèles normal et simplifié, contrôle des règles de fonctionnement et revue par un professionnel comptable marocain.
+
+## 6. Résultat de la vérification directe du Titre IV sur le scan fourni
+
+La lecture des pages du chapitre « Plan de comptes — modèle normal » et du chapitre « Plan de comptes — modèle simplifié » confirme que les nomenclatures réglementaires présentées commencent à la classe I et vont jusqu'à la classe VIII. Les tableaux consultés ne présentent pas de classe 0 ni de classe 9 comme classes PCSC réglementaires.
+
+Conséquences :
+- **Classe 0** : le fichier `pcsc_candidate_class_0.csv` est un référentiel interne candidat, pas une nomenclature PCSC confirmée. Il ne doit pas être inclus dans le catalogue légal normal/simplifié ni présenté comme imposé par l'arrêté.
+- **Classe 9** : le fichier `pcsc_candidate_class_9.csv` reste un cadre analytique configurable, hors nomenclature générale PCSC reproduite dans les tableaux du Titre IV. Les axes analytiques doivent être définis séparément et ne pas être confondus avec les classes légales.
+- **Classe 8** : elle est bien présente au Titre IV du modèle normal (pages imprimées 191–192) et doit rester dans le périmètre de collation des classes PCSC. Le modèle simplifié sera contrôlé dans son tableau propre.
+
+Cette conclusion est fondée sur les tableaux effectivement présents dans le scan transmis. Elle ne prétend pas qu'une coopérative ne puisse jamais utiliser des comptes internes ou analytiques hors plan général ; elle distingue leur usage interne de la nomenclature PCSC réglementaire.
