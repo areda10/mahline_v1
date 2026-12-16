@@ -323,3 +323,25 @@ Point juridique : la loi 112-12, article 69, prévoit l'affectation de 10 % des 
 **Statut de la classe 1 :** nomenclature Titre IV présente pour les deux modèles ; extraction Titre V documentée ; validation finale suspendue à la revue visuelle de toutes les pages de la source intégrale et à la validation comptable/juridique. Aucun seeder, migration ni moteur d'écritures n'est activé.
 
 **Limite de cet addendum :** le tableau et les constats des sections précédentes sont un instantané historique et contiennent des états de couverture qui doivent être relus à la lumière des mises à jour de `pcsc_class_coverage.csv`. Ne pas utiliser leurs anciens décomptes comme état actuel.
+
+
+## 15. Addendum — audit transversal des classes 0 à 9 (16 décembre 2026)
+
+Le rapport de référence détaillé est désormais `audits/PCSC_AUDIT_COMPLET_CLASSES_0_9.md`. Il remplace les anciens tableaux d'avancement historiques lorsqu'ils divergent des fichiers actuellement présents.
+
+Constats importants confirmés sur `feature/Marketplace` :
+- les classes 1 à 8 possèdent maintenant chacune un fichier candidat normal et un fichier simplifié, mais leur présence ne vaut pas validation ;
+- classe 0 : aucun tableau de classe 0 identifié dans les tableaux Titre IV contrôlés ; candidat interne non normatif ;
+- classe 9 : squelette analytique inspiré du CGNC, configurable et non obligatoire dans le catalogue PCSC ;
+- classe 1 simplifiée : CSV actuel tronqué (14 lignes) et mauvaise pagination ; les pages imprimées 194–195 du scan contiennent davantage de subdivisions ;
+- classe 1 : divergence interne 1158 au Titre IV / 1155 au Titre V, à conserver et arbitrer ;
+- classe 2 : libellé 24813 non résolu ;
+- classe 3 simplifiée : anomalie de regroupement 348/347 non résolue ;
+- classe 6 normal : colonnes décalées, la page source est placée dans le champ `model` ; fichier non importable avant correction ;
+- classe 6 : le regroupement imprimé `613/614` doit être géré explicitement par le validateur hiérarchique.
+
+Un contrôle structurel des 18 CSV présents a trouvé des codes uniques et aucun parent absent dans les données analysées. Ce contrôle a aussi révélé qu'un simple comptage de colonnes ne détectait pas le décalage sémantique de la classe 6. Les validations de schéma doivent donc être faites par nom de colonne et par valeur attendue, pas seulement par nombre de champs.
+
+La couverture machine-readable a été actualisée dans `data/pcsc_class_coverage.csv`. Les nombres de lignes sont des volumes de fichiers candidats, non des comptes certifiés de l'annexe.
+
+**Décision : NON VALIDÉ POUR LA PRODUCTION.** Corriger la transcription simplifiée de classe 1, le schéma CSV normal de classe 6 et résoudre les anomalies ouvertes avant de construire les règles d'écritures et les tests d'intégration. Ne pas avancer à l'étape moteur comptable tant que ces corrections documentaires ne sont pas faites.
