@@ -299,3 +299,14 @@ La transcription couvre les produits d'exploitation (71 : ventes de marchandises
 Le modèle normal (160 lignes candidates) et le modèle simplifié (51 lignes) restent séparés. Le Titre V et les correspondances entre modèles restent à collationner. Aucun compte mouvementable, sens de solde ou schéma d'écriture n'est déduit du seul Titre IV.
 
 **Verdict global inchangé : NON VALIDÉ.** La classe 7 a désormais ses deux transcriptions du Titre IV, mais les règles Titre V et les contrôles croisés restent à achever.
+
+
+## 15. Avancement — classe 8 modèle simplifié
+
+Le Titre IV de la classe 8 du modèle simplifié a été transcrit dans `data/pcsc_class_8_simplified_title_iv.csv` (**26 lignes**, pages imprimées **209–210**). Le rapport dédié est `audits/PCSC_CLASS_8_SIMPLIFIED_TITLE_IV_COLLATION.md`.
+
+La transcription couvre les résultats d'exploitation (81 : résultat d'exploitation, marge brute, valeur ajoutée, excédent/insuffisance brut d'exploitation), financier (83), courant (84), non courant (85), avant impôts (86) et après impôts (88). Les comptes 8171 et 8179 restent distincts, conformément au tableau.
+
+Les modèles normal et simplifié disposent désormais chacun d'une transcription du Titre IV pour la classe 8. Les règles de calcul, les comptes facultatifs, les soldes et les écritures de clôture restent à contrôler dans le Titre V et les correspondances entre modèles.
+
+**Verdict global inchangé : NON VALIDÉ.** Les transcriptions simplifiées des classes 1 à 8 sont désormais présentes dans des fichiers séparés ; le Titre V, les correspondances, les contrôles transversaux et les anomalies résiduelles doivent encore être vérifiés avant toute validation.
