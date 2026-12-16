@@ -121,3 +121,15 @@ Le contrôle direct du PDF a achevé la collation des deux modèles :
 Les codes du modèle simplifié restent distincts et ne sont pas dérivés du modèle normal. Le libellé vide de 24813 reste exclusivement source PCSC. Voir `PCSC_CLASS_2_TITLE_IV_COLLATION.md` pour la répartition des pages et les limites restantes.
 
 **Statut classe 2 : Titre IV vérifié visuellement ; Titre V, règles détaillées, tests et validation comptable restent à clôturer.**
+
+
+## 11. Classe 3 — revue visuelle Titre IV (16 décembre 2026)
+
+Le scan a été relu sur les pages imprimées 167–171 (modèle normal) et 199–200 (modèle simplifié). Les fichiers contiennent respectivement 130 et 53 lignes. Les plages de pages sont cohérentes avec les tableaux inspectés. Cette revue visuelle de plage ne vaut pas encore certification ligne par ligne des 183 couples code/libellé/parent/niveau.
+
+Constats confirmés sur les images :
+- Modèle normal : les comptes 3481, 3482, 3487 et 3488 apparaissent sous « 348. Autres débiteurs » (p. 170).
+- Modèle simplifié : le titre imprimé est « 348. Débiteurs divers », mais les enfants sont 3471, 3473, 3475, 34751, 34753–34756 et 3478 (p. 200). Le décalage est matériel et visible ; il ne s'agit pas d'une correction OCR.
+- Les autres rubriques visibles couvrent 31 stocks, 34 créances, 35 titres et valeurs de placement, 37 écarts de conversion actif et 39 provisions.
+
+Décision : conserver les codes imprimés du modèle simplifié et le parent technique virtuel 347 déjà décrit dans le registre de rapprochement. Ne pas renuméroter la source. Les statuts des deux CSV indiquent une revue visuelle des plages, pas une approbation ligne par ligne. Le Titre V classe 3 reste à collationner.
