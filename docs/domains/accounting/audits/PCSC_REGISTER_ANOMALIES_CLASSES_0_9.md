@@ -73,3 +73,8 @@ Le code compte est toujours une chaîne. Le modèle simplifié ne doit jamais ê
 Les anomalies ciblées ont été contrôlées sur les pages mentionnées. Plusieurs propositions initiales sont des risques OCR ou des différences légitimes entre modèles, pas des erreurs du texte imprimé. Les anomalies visibles (1155/1158, 1169 doublé, 24813 vide et 348/347 simplifié) restent séparées dans leurs couches source et rapprochement.
 
 **Statut global : NON VALIDÉ POUR LA PRODUCTION.** Ce contrôle ciblé ne vaut pas certification exhaustive ligne par ligne des classes 1 à 8, ni validation professionnelle du PCSC.
+
+ 
+### Classe 3 simplifiée — 348 / 347x
+
+La page imprimée 200 confirme l'anomalie source : le poste est titré 348 — Débiteurs divers, tandis que les lignes détaillées portent 3471, 3473, 3475, 34751 à 34756 et 3478. La transcription officielle conserve ces codes et le titre 348. Pour l'arbre opérationnel, le parent virtuel 347 reste retenu ; il n'est pas une ligne officielle et les codes enfants ne sont pas renumérotés en 348x.
