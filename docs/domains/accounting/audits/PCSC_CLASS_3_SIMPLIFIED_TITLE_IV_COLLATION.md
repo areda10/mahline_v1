@@ -39,3 +39,13 @@ La page porte le numéro imprimé **200** (page numérique 191 du PDF). La revue
 - Rapprochement : en attente d'une preuve normative indépendante.
 - Traduction arabe/anglais : non commencée / non validée.
 - Classe 3 simplifiée : **NON VALIDÉE POUR PRODUCTION** ; le contrôle visuel ciblé ne vaut pas certification exhaustive de toutes les lignes ni du Titre V.
+
+## 8. Rapprochement hiérarchique opérationnel accepté
+
+L'arbitrage fonctionnel distingue désormais la fidélité documentaire de la hiérarchie relationnelle exploitable. Le CSV officiel reste inchangé : le poste imprimé `348 — Débiteurs divers` et les codes imprimés `3471`, `3473`, `3475`, `34751` à `34756`, `3478` restent fidèlement transcrits.
+
+Pour la base opérationnelle, le choix retenu est de créer un **parent technique virtuel 347**, rattaché à 34, puis de rattacher 3471, 3473, 3475 et 3478 à ce parent ; les subdivisions 34751–34756 restent sous 3475. Ce parent virtuel n'est pas présenté comme une ligne du PCSC officiel. Cette option conserve tous les codes imprimés et évite de les renuméroter artificiellement en 3481, 3483, 3485 et 3488.
+
+Le mapping est isolé dans `data/pcsc_reconciliation_operational_mappings.csv`. Le champ `parent_code` de la transcription brute ne doit pas être modifié pour simuler cette correction.
+
+**Statut :** anomalie éditoriale documentée ; hiérarchie opérationnelle résolue par parent virtuel ; validation comptable/réglementaire finale toujours requise.
