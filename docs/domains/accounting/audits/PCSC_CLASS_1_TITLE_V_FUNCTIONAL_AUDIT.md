@@ -38,7 +38,7 @@ Le modèle simplifié conserve ses propres regroupements : notamment 116, 117, 1
 
 - 1130 porte les écarts de réévaluation ayant le caractère de capitaux propres.
 - 1140 porte la réserve légale.
-- Le modèle normal distingue 1151, 1152, 1153, 1154 et 1158 ; attention, le compte « autres réserves réglementées » est 1158 dans la nomenclature collationnée, pas 1155.
+- Le Titre IV (modèle normal, page imprimée 158) donne 1158 « Autres réserves réglementées ». Le Titre V (page imprimée 218) emploie pourtant 1155 dans ses modalités de fonctionnement et cite 1151, 1152 et 1155 comme comptes débités. Il existe donc une divergence interne au PCSC : conserver 1158 dans le catalogue Titre IV, ne pas créer 1155 par déduction, et enregistrer une anomalie de référence à résoudre par interprétation comptable/juridique documentée.
 - 1161/1169 portent les reports à nouveau excédentaire/déficitaire ; 1181/1189 les résultats en instance d’affectation ; 1191/1199 le résultat net de l’exercice.
 - 1191 ou 1199 reprend le solde du compte 8800 selon le signe du résultat.
 - Les réserves et résultats en attente ne doivent pas être distribués par une automatisation de routine : l’affectation dépend de la loi en vigueur, des statuts et des décisions des organes compétents.
@@ -98,7 +98,7 @@ Le moteur doit sélectionner un modèle comptable au niveau de l’exercice. Les
 ## 6. Statut et points restant à confirmer
 
 - La règle 1111 ↔ 3461 et le mécanisme de sortie 4461 sont extraits de l’audit fonctionnel Titre V déjà présent dans le dépôt.
-- La nomenclature normale doit conserver 1158 « Autres réserves réglementées » ; corriger toute occurrence 1155 utilisée à tort comme code de compte.
+- La nomenclature Titre IV doit conserver 1158 « Autres réserves réglementées » (page imprimée 158). Le Titre V renvoie à 1155 pour ce même libellé (page imprimée 218) : divergence documentaire confirmée visuellement, à ne pas résoudre par correction silencieuse.
 - Le modèle simplifié doit rester limité à ses comptes propres et utiliser le contenu du modèle normal pour interpréter les regroupements.
 - La revue visuelle page par page du Titre V intégral, la validation des correspondances détaillées et la revue par un professionnel comptable marocain restent nécessaires avant activation en production.
 
@@ -109,3 +109,10 @@ Le moteur doit sélectionner un modèle comptable au niveau de l’exercice. Les
 - PCSC, Titre V, classe 1 : pages imprimées 213–224.
 - Arrêté ODCO n° 441-01 du 26 février 2001 : https://www.odco.gov.ma/wp-content/uploads/2023/09/arrete-n-441-01-relatif-au-plan-comptable-aplicabe-aux-cooperatives.pdf
 - Loi 112-12, articles 68 à 71 et article 106 : https://www.odco.gov.ma/wp-content/uploads/2023/09/loi-n-112.12-relative-aux-cooperatives-VF.pdf
+
+
+## 8. Anomalie documentaire confirmée par comparaison visuelle des deux titres
+
+- **Titre IV, modèle normal, page imprimée 158 (page PDF 150)** : ligne explicite « 1158. Autres réserves réglementées ».
+- **Titre V, page imprimée 218 (page PDF 209)** : le texte indique « Sont portées au crédit du compte 1155 les réserves... » et précise « Les comptes 1151, 1152 et 1155 sont débités... ».
+- **Décision de collation** : le catalogue de nomenclature reste fidèle au Titre IV et conserve 1158. Le Titre V est transcrit fidèlement avec son renvoi 1155. Une table de correspondance ne doit pas assimiler automatiquement 1155 et 1158. Cette divergence doit être arbitrée avant paramétrage des écritures de réserves.
