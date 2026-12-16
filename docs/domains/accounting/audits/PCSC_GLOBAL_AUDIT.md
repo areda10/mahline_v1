@@ -288,3 +288,14 @@ La transcription couvre les charges d'exploitation (61), financières (63), non 
 Le Titre V et les correspondances entre modèles restent à collationner. Les règles de débit/crédit, de stock, d'amortissement, de provision, de taxes et de clôture ne sont pas déduites de la nomenclature seule.
 
 **Verdict global inchangé : NON VALIDÉ.**
+
+
+## 14. Avancement — classe 7 modèle simplifié
+
+Le Titre IV de la classe 7 du modèle simplifié a été transcrit dans `data/pcsc_class_7_simplified_title_iv.csv` (**51 lignes**, pages imprimées **207–208**). Le rapport dédié est `audits/PCSC_CLASS_7_SIMPLIFIED_TITLE_IV_COLLATION.md`.
+
+La transcription couvre les produits d'exploitation (71 : ventes de marchandises, biens et services, variations de stocks, immobilisations produites par la coopérative pour elle-même, subventions, autres produits et reprises/transferts), les produits financiers (73) et les produits non courants (75). Le code **7307 — Produits financiers divers** a été vérifié visuellement ; l'OCR initial avait confondu les chiffres.
+
+Le modèle normal (160 lignes candidates) et le modèle simplifié (51 lignes) restent séparés. Le Titre V et les correspondances entre modèles restent à collationner. Aucun compte mouvementable, sens de solde ou schéma d'écriture n'est déduit du seul Titre IV.
+
+**Verdict global inchangé : NON VALIDÉ.** La classe 7 a désormais ses deux transcriptions du Titre IV, mais les règles Titre V et les contrôles croisés restent à achever.
