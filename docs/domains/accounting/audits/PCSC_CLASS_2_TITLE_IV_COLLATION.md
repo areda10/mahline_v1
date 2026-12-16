@@ -33,3 +33,13 @@ Dans `data/pcsc_candidate_class_2.csv`, la ligne 24813 porte le statut `CROSSWAL
 - pas de fusion avec 24818 « Bons divers ».
 
 **Statut :** anomalie de libellé résolue par rapprochement documentaire, mais le libellé n'est pas une lecture littérale du scan PCSC. La validation réglementaire finale reste soumise à la source institutionnelle authentifiée et à une revue comptable.
+
+## 5. Libellé opérationnel non vide — sans altérer la source
+
+L'arbitrage MAHLINE retient un libellé d'affichage opérationnel non vide pour éviter qu'un compte exploitable apparaisse sans désignation dans les journaux, balances ou états :
+
+`[Libellé absent du PCSC] Bons d'équipement (rapprochement CGNC)`.
+
+Cette valeur est exclusivement un libellé opérationnel de rapprochement. La transcription officielle conserve le libellé source vide pour 24813, conformément au scan. Le compte n'est donc ni masqué ni renommé dans la source. Le mapping est enregistré dans `data/pcsc_reconciliation_operational_mappings.csv` avec la provenance et le statut explicites.
+
+L'application doit distinguer au minimum `label_source_pcsc` (vide pour ce cas) et `display_label_fr` (non vide). Il ne faut pas remplacer le premier par le second lors d'un export de conformité.
