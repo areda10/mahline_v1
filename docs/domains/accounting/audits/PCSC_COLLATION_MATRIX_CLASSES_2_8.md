@@ -96,3 +96,17 @@ Registre détaillé : audits/PCSC_REGISTER_ANOMALIES_CLASSES_0_9.md ; données :
 Les pages imprimées 152 et 155 ne présentent pas de classe 0. Le candidat de 37 lignes est reclassé hors PCSC comme cadre interne paramétrable. La classe 9 reste également hors nomenclature obligatoire.
 
 Les transcriptions source ne sont pas modifiées par ces rapprochements. Verdict : **NON VALIDÉ POUR LA PRODUCTION**.
+
+
+## 9. Contrôle de qualité CSV après correction — 16 décembre 2026
+
+Le contrôle des 16 fichiers de nomenclature (classes 1 à 8, modèles normal et simplifié) confirme :
+- 8 fichiers normal et 8 fichiers simplifié présents ;
+- chaque fichier contient exclusivement son modèle attendu ;
+- aucun parent manquant dans les fichiers contrôlés ;
+- aucun doublon de code, sauf le doublon documentaire 1169 en classe 1 simplifiée ;
+- une ligne mal formée dans le CSV normal de classe 2 a été corrigée (24813) ; après correction, les 154 lignes ont 11 colonnes.
+
+**Blocage de production :** le code 1169 apparaît deux fois en classe 1 simplifiée. Cette anomalie doit rester dans la transcription source, mais le catalogue opérationnel ne peut pas utiliser `(model, code)` comme clé unique avant arbitrage. Prévoir un identifiant d'occurrence dans la table de transcription et une table de comptes opérationnels sans doublon.
+
+Le registre structuré de 30 règles de fonctionnement (classes 2 à 8) est disponible dans `data/pcsc_account_operating_rules.csv`. Il est explicitement non validé pour exécution automatique.
