@@ -1,7 +1,7 @@
 # MAHLINE — Audit et architecture cible du domaine Accounting
 
-- Dépôt : \`areda10/mahline_v1\`
-- Branche : \`feature/Marketplace\`
+- Dépôt : `areda10/mahline_v1`
+- Branche : `feature/Marketplace`
 - Date de préparation : 16 décembre 2026
 - Statut : audit documentaire du code observé et architecture cible ; aucune migration ni fonctionnalité comptable n'est déclarée implémentée par ce document.
 - Décision produit : option A — comptabilité complète intégrée pour les coopératives.
@@ -33,15 +33,15 @@ Avant de figer les données du plan de comptes, récupérer et analyser l'annexe
 
 ### 3.1 Constat du dépôt
 
-L'arbre Git observé comprend Finance et Treasury, mais aucun répertoire \`app/Domains/Accounting\` au moment de l'audit. Aucun provider Accounting n'est déclaré dans \`bootstrap/providers.php\`, aucune migration Accounting n'a été relevée et aucune permission Accounting n'est déclarée dans \`database/seeders/PermissionSeeder.php\` ni dans la matrice \`config/authorization.php\`.
+L'arbre Git observé comprend Finance et Treasury, mais aucun répertoire `app/Domains/Accounting` au moment de l'audit. Aucun provider Accounting n'est déclaré dans `bootstrap/providers.php`, aucune migration Accounting n'a été relevée et aucune permission Accounting n'est déclarée dans `database/seeders/PermissionSeeder.php` ni dans la matrice `config/authorization.php`.
 
 ### 3.2 Treasury — responsabilité existante
 
 Fichiers examinés :
-- \`app/Domains/Treasury/README.md\`
-- \`app/Domains/Treasury/Database/Migrations/2026_12_11_000001_create_treasury_core_tables.php\`
-- \`app/Domains/Treasury/Services/TreasuryTransactionPostingService.php\`
-- \`app/Domains/Treasury/Providers/TreasuryServiceProvider.php\`
+- `app/Domains/Treasury/README.md`
+- `app/Domains/Treasury/Database/Migrations/2026_12_11_000001_create_treasury_core_tables.php`
+- `app/Domains/Treasury/Services/TreasuryTransactionPostingService.php`
+- `app/Domains/Treasury/Providers/TreasuryServiceProvider.php`
 
 Le README Treasury définit explicitement l'exclusion du grand livre en partie double, du plan comptable et de la comptabilité statutaire. Le socle actuel possède les comptes de caisse/banque, catégories, transactions et transferts, avec soldes et posting de recettes/dépenses. Le service de posting met à jour le solde du compte Treasury et crée une transaction de trésorerie.
 
@@ -50,8 +50,8 @@ Conclusion : Treasury ne doit pas être transformé en grand livre. Il reste le 
 ### 3.3 Finance — responsabilité existante
 
 Fichiers examinés :
-- \`app/Domains/Finance/README.md\`
-- \`app/Domains/Finance/Database/Migrations/2026_12_02_000001_create_finance_core_tables.php\`
+- `app/Domains/Finance/README.md`
+- `app/Domains/Finance/Database/Migrations/2026_12_02_000001_create_finance_core_tables.php`
 - modèles Invoice, InvoiceLine, CodReceipt et CodReceiptAllocation.
 
 Finance possède actuellement les documents de facturation marketplace, reçus COD et ventilations associés aux commandes. Son README identifie encore les commissions, reversements, remboursements, ledger et rapprochements comme éléments restant à compléter.
@@ -60,7 +60,7 @@ Conclusion : Finance demeure propriétaire des documents et événements financi
 
 ### 3.4 Architecture transversale existante
 
-Le dépôt utilise un monolithe modulaire Laravel, des providers par domaine, des ULID, une base SQL partagée, des services propriétaires, des contrats/événements et des scopes coopératifs. Le domaine Accounting doit suivre ces conventions, déclarer son provider dans \`bootstrap/providers.php\`, charger ses migrations depuis son provider et posséder ses tables et règles.
+Le dépôt utilise un monolithe modulaire Laravel, des providers par domaine, des ULID, une base SQL partagée, des services propriétaires, des contrats/événements et des scopes coopératifs. Le domaine Accounting doit suivre ces conventions, déclarer son provider dans `bootstrap/providers.php`, charger ses migrations depuis son provider et posséder ses tables et règles.
 
 ### 3.5 Risques à traiter avant toute mise en production
 
@@ -138,7 +138,7 @@ Règle : aucun domaine source ne doit écrire directement dans les tables Accoun
 
 ### 6.1 Arborescence indicative
 
-\`\`\`text
+```text
 app/Domains/Accounting/
   Contracts/
     AccountingEventPublisher.php
@@ -177,7 +177,7 @@ app/Domains/Accounting/
     AccountingClosingService.php
     CooperativeFinancialStatementsService.php
   README.md
-\`\`\`
+```
 
 Cette arborescence est une proposition de découpage, pas une obligation de créer tous les fichiers dès le premier incrément.
 
@@ -185,18 +185,18 @@ Cette arborescence est une proposition de découpage, pas une obligation de cré
 
 | Table cible | Responsabilité / invariants principaux |
 |---|---|
-| \`accounting_chart_versions\` | Version et provenance du PCSC chargé |
-| \`accounting_accounts\` | Comptes du plan, code unique par version et coopérative/portée |
-| \`accounting_account_mappings\` | Mapping événement/source vers comptes, versionné |
-| \`accounting_exercises\` | Exercices comptables d'une coopérative |
-| \`accounting_periods\` | Périodes et verrouillage |
-| \`accounting_journals\` | Journaux et séquences par exercice |
-| \`accounting_documents\` | Pièces et métadonnées de justificatifs |
-| \`accounting_journal_entries\` | En-têtes d'écritures, origine, statut, date et idempotence |
-| \`accounting_journal_entry_lines\` | Lignes débit/crédit, compte, libellé, tiers éventuel |
-| \`accounting_event_inbox\` | Déduplication et état de traitement des événements entrants |
-| \`accounting_closings\` | Dossier de clôture, contrôles, approbations et résultats |
-| \`accounting_audit_events\` | À utiliser uniquement si le contrat Audit existant ne couvre pas déjà les besoins |
+| `accounting_chart_versions` | Version et provenance du PCSC chargé |
+| `accounting_accounts` | Comptes du plan, code unique par version et coopérative/portée |
+| `accounting_account_mappings` | Mapping événement/source vers comptes, versionné |
+| `accounting_exercises` | Exercices comptables d'une coopérative |
+| `accounting_periods` | Périodes et verrouillage |
+| `accounting_journals` | Journaux et séquences par exercice |
+| `accounting_documents` | Pièces et métadonnées de justificatifs |
+| `accounting_journal_entries` | En-têtes d'écritures, origine, statut, date et idempotence |
+| `accounting_journal_entry_lines` | Lignes débit/crédit, compte, libellé, tiers éventuel |
+| `accounting_event_inbox` | Déduplication et état de traitement des événements entrants |
+| `accounting_closings` | Dossier de clôture, contrôles, approbations et résultats |
+| `accounting_audit_events` | À utiliser uniquement si le contrat Audit existant ne couvre pas déjà les besoins |
 
 Toutes les tables métier sont coopérative-scoped, sauf le référentiel de comptes de base qui peut être une version globale en lecture seule, instanciée/activée par coopérative. Les clés externes inter-domaines restent des références/identifiants de source et non des modèles Eloquent importés. Les contraintes et index uniques doivent inclure la portée coopérative appropriée.
 
@@ -217,13 +217,13 @@ Les contrôles critiques doivent être imposés à la fois par le service et, lo
 ## 7. Contrats d'intégration
 
 ### 7.1 Événements entrants attendus
-- \`TreasuryTransactionPostedV1\` : recette/dépense effectivement postée.
-- \`TreasuryTransferPostedV1\` : transfert interne posté ; il ne crée pas un produit/charge à lui seul.
-- \`MarketplaceInvoiceIssuedV1\` : facture émise ; comptabilisation selon règle validée, sans présumer l'encaissement.
-- \`MarketplaceRefundPostedV1\` : remboursement confirmé.
-- \`MarketplaceSettlementReceivedV1\` : reversement effectivement reçu et confirmé par la coopérative.
-- \`SupplierInvoiceValidatedV1\` : facture fournisseur validée (quand Procurement existe).
-- \`InventoryValuationPostedV1\` : variation/valorisation de stock validée (après choix de méthode et intégration Inventory/Procurement).
+- `TreasuryTransactionPostedV1` : recette/dépense effectivement postée.
+- `TreasuryTransferPostedV1` : transfert interne posté ; il ne crée pas un produit/charge à lui seul.
+- `MarketplaceInvoiceIssuedV1` : facture émise ; comptabilisation selon règle validée, sans présumer l'encaissement.
+- `MarketplaceRefundPostedV1` : remboursement confirmé.
+- `MarketplaceSettlementReceivedV1` : reversement effectivement reçu et confirmé par la coopérative.
+- `SupplierInvoiceValidatedV1` : facture fournisseur validée (quand Procurement existe).
+- `InventoryValuationPostedV1` : variation/valorisation de stock validée (après choix de méthode et intégration Inventory/Procurement).
 
 Chaque événement porte au minimum : event_id stable, version, source_domain, source_type, source_id, cooperative_id, occurred_at, accounting_date, currency, payload snapshot signé/immuable ou empreinte, et identifiant de corrélation.
 
@@ -246,25 +246,25 @@ Chaque événement porte au minimum : event_id stable, version, source_domain, s
 ## 8. Rôles et sécurité
 
 Permissions à concevoir et ajouter à la matrice d'autorisation :
-- \`accounting.view\`
-- \`accounting.accounts.manage\`
-- \`accounting.journals.manage\`
-- \`accounting.documents.manage\`
-- \`accounting.entries.create\`
-- \`accounting.entries.review\`
-- \`accounting.entries.post\`
-- \`accounting.entries.reverse\`
-- \`accounting.periods.manage\`
-- \`accounting.closing.prepare\`
-- \`accounting.closing.approve\`
-- \`accounting.reports.view\`
-- \`accounting.reports.export\`
+- `accounting.view`
+- `accounting.accounts.manage`
+- `accounting.journals.manage`
+- `accounting.documents.manage`
+- `accounting.entries.create`
+- `accounting.entries.review`
+- `accounting.entries.post`
+- `accounting.entries.reverse`
+- `accounting.periods.manage`
+- `accounting.closing.prepare`
+- `accounting.closing.approve`
+- `accounting.reports.view`
+- `accounting.reports.export`
 
 Principes :
-- \`cooperative_admin\` : accès à la comptabilité de sa seule coopérative, supervision et validation selon la délégation décidée.
+- `cooperative_admin` : accès à la comptabilité de sa seule coopérative, supervision et validation selon la délégation décidée.
 - Comptable interne/externe : futur rôle/permission dédié et limité à une coopérative ; ne pas lui donner les privilèges Identity globaux.
-- \`super_admin\` : lecture seule des coopératives explicitement affectées, sauf permission métier additionnelle approuvée.
-- \`super_admin_root\` : pas de droit implicite de modifier les livres d'une coopérative.
+- `super_admin` : lecture seule des coopératives explicitement affectées, sauf permission métier additionnelle approuvée.
+- `super_admin_root` : pas de droit implicite de modifier les livres d'une coopérative.
 - Utilisateur, client et livreur : aucun accès par défaut.
 - Le cooperative_id est résolu côté serveur depuis le contexte authentifié ; toute valeur fournie par le navigateur est ignorée ou comparée au scope autorisé.
 - Séparation des tâches : création, contrôle, posting, contrepassation et clôture peuvent être confiés à des permissions distinctes.
@@ -273,7 +273,7 @@ Les noms finaux et leur attribution devront être ajoutés ensemble dans Permiss
 
 ## 9. Interface coopérative envisagée
 
-Navigation proposée pour \`cooperative_admin\` :
+Navigation proposée pour `cooperative_admin` :
 - Comptabilité
   - Tableau de bord comptable
   - Plan comptable
@@ -355,4 +355,4 @@ Le dépôt possède déjà des domaines métiers utiles (Finance, Treasury, Inve
 
 Ne pas convertir les tables Treasury en grand livre, ne pas dupliquer les factures Finance et ne pas générer d'écritures automatiques à partir de statuts commerciaux non confirmés.
 
-Prochaine étape technique recommandée : valider la phase 0 (PCSC complet et cas comptables avec un professionnel), puis implémenter uniquement le socle Accounting et ses tests d'intégrité sur \`feature/Marketplace\`. Aucun changement à \`main\`.
+Prochaine étape technique recommandée : valider la phase 0 (PCSC complet et cas comptables avec un professionnel), puis implémenter uniquement le socle Accounting et ses tests d'intégrité sur `feature/Marketplace`. Aucun changement à `main`.
