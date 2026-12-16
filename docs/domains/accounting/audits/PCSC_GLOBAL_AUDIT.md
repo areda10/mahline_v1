@@ -10,13 +10,9 @@
 
 ## 1. Conclusion exécutive
 
-La couverture documentaire n'est pas complète. Deux fichiers candidats existent :
-- classe 1 : 19 lignes candidates ;
-- classe 2 : 154 lignes candidates, avec audit structurel dédié.
+Des fichiers candidats existent désormais pour les dix classes, mais leur niveau de maturité varie : classes 1 et 2 issues d'une copie secondaire, classes 3 à 8 constituées à partir des éléments fournis et de comparaisons documentaires, et classe 9 représentée par un cadre analytique indicatif.
 
-Les classes 0 et 3 à 9 ne disposent pas encore d'une transcription détaillée dans le dépôt. La structure générale des dix classes est repérée, mais une liste de classes et de rubriques n'est pas équivalente à une nomenclature exhaustive de comptes.
-
-Il serait incorrect de déclarer que toutes les classes sont intégrées ou validées. Ce rapport consigne explicitement l'état réel pour éviter qu'un catalogue partiel soit utilisé en comptabilité réelle.
+La présence d'un fichier pour chacune des dix classes ne signifie pas que le PCSC est intégralement transcrit ni validé. Les classes 0 et 3 à 8 restent des candidats à collationner; la classe 9 doit rester configurable et ne pas être présentée comme une nomenclature obligatoire. Le statut global demeure NON VALIDÉ.
 
 ## 2. Base réglementaire et sources
 
@@ -46,16 +42,16 @@ Le document institutionnel consulté confirme l'arrêté mais l'extraction dispo
 
 | Classe | Intitulé | État dans le dépôt |
 |---|---|---|
-| 0 | Comptes spéciaux | Non transcrite |
+| 0 | Comptes spéciaux | Candidate partielle — 37 lignes |
 | 1 | Comptes de financement permanent | Candidate partielle — 19 lignes |
 | 2 | Comptes d'actif immobilisé | Candidate transcrite — 154 lignes |
-| 3 | Comptes d'actif circulant (hors trésorerie) | Non transcrite |
-| 4 | Comptes de passif circulant (hors trésorerie) | Non transcrite |
-| 5 | Comptes de trésorerie | Non transcrite |
-| 6 | Comptes de charges | Non transcrite |
-| 7 | Comptes de produits | Non transcrite |
-| 8 | Comptes de résultats | Non transcrite |
-| 9 | Comptes analytiques | Non transcrite |
+| 3 | Actif circulant hors trésorerie | Candidate partielle — 15 lignes |
+| 4 | Passif circulant hors trésorerie | Candidate partielle — 12 lignes |
+| 5 | Trésorerie | Candidate partielle — 9 lignes |
+| 6 | Charges | Candidate partielle — 8 lignes |
+| 7 | Produits | Candidate partielle — 6 lignes |
+| 8 | Comptes de résultats | Candidate partielle — 26 lignes |
+| 9 | Comptes analytiques | Cadre indicatif configurable — 11 lignes |
 
 Le détail machine-readable est maintenu dans `docs/domains/accounting/data/pcsc_class_coverage.csv`.
 
@@ -83,16 +79,18 @@ Le détail machine-readable est maintenu dans `docs/domains/accounting/data/pcsc
 
 ### Classes 0 et 3 à 9
 
-- Aucun fichier détaillé n'est présent.
-- Aucun contrôle de doublon, hiérarchie, exhaustivité ou libellé ne peut donc être attesté.
-- Les titres généraux identifiés ne doivent pas être transformés artificiellement en comptes mouvementables.
+- Des fichiers candidats existent maintenant pour les classes 0 et 3 à 8; un cadre indicatif configurable existe pour la classe 9.
+- Les contrôles structurels CSV des classes 0 et 3 à 9 sont documentés dans les audits dédiés; ils ne constituent pas une collation réglementaire.
+- Les classes 0 et 8 ont des candidats issus des éléments utilisateur, avec contrôles hiérarchiques.
+- La classe 9 reprend des rubriques analytiques génériques inspirées du CGNC; elle ne doit pas être traitée comme une nomenclature PCSC obligatoire.
+- Les comptes de classe 8 sont des comptes de résultats/soldes; les comptes de classe 0 sont des comptes spéciaux/hors bilan. Ne pas en déduire des écritures de gestion automatiques sans les règles de fonctionnement.
 
 ## 5. Contrôles globaux de conformité — résultat
 
 | Contrôle | Résultat | Commentaire |
 |---|---|---|
-| Présence des dix classes | Partiellement documentée | Les intitulés sont repérés, mais seules 1 et 2 ont un CSV candidat |
-| Exhaustivité des comptes | ÉCHEC | Classes 0 et 3 à 9 absentes ; classe 1 non prouvée exhaustive |
+| Présence des dix classes | Fichiers candidats présents pour les dix classes | Présence de données candidates ≠ exhaustivité ni validation |
+| Exhaustivité des comptes | ÉCHEC | Classes 0 et 3 à 8 candidates partielles; classe 9 cadre indicatif; classe 1 non prouvée exhaustive |
 | Unicité globale des codes | NON ÉVALUABLE | Catalogue incomplet |
 | Cohérence parent/enfant globale | NON ÉVALUABLE | Catalogue incomplet |
 | Fidélité des libellés à l'annexe officielle | NON VALIDÉE | Source secondaire uniquement |
@@ -100,7 +98,7 @@ Le détail machine-readable est maintenu dans `docs/domains/accounting/data/pcsc
 | Sens débit/crédit | NON VALIDÉ | Ne pas déduire du seul intitulé |
 | Ventilation membres/organismes coopérateurs/tiers | À implémenter et valider | Règle PCSC à contrôler dans le document complet |
 | Mapping BL/CPC/ESG/TF/ETIC | NON VALIDÉ | Aucun mapping complet audité |
-| Modèle normal et simplifié | NON VALIDÉ | Les deux modèles doivent être collationnés séparément |
+| Modèle normal et simplifié | NON VALIDÉ | Les deux modèles doivent être transcrits et collationnés séparément; classe 9 reste configurable |
 | Validation par expert-comptable marocain | NON EFFECTUÉE | Revue professionnelle requise |
 
 ## 6. Risques à ne pas introduire
@@ -137,7 +135,7 @@ Aucune migration, aucun seeder de production et aucune activation de plan compta
 
 ## 9. Prochaine dépendance indispensable
 
-Fournir le PDF intégral officiel du PCSC (annexe complète, pas uniquement l'arrêté). Dès qu'il est disponible dans la conversation ou le dépôt, la transcription des classes 0 et 3 à 9, la vérification de la classe 1 et la collation de la classe 2 pourront être conduites de façon reproductible.
+Fournir ou obtenir le PDF intégral officiel du PCSC (annexe complète, pas uniquement l'arrêté). Il permettra la collation ligne par ligne des classes candidates, la vérification de la classe 1 et de la classe 2, et la séparation formelle des modèles normal et simplifié.
 
 
 ## 10. Mise à jour — candidats des classes 3 à 7 (16 décembre 2026)
@@ -165,3 +163,19 @@ La classe 7 appelle une vigilance particulière : le compte 716 « Subventions d
 La table de couverture a été mise à jour : les classes 3 à 7 sont maintenant en état `CANDIDATE_PARTIAL_USER_INPUT`. Les classes 0, 8 et 9 restent non transcrites.
 
 **Verdict global inchangé : NON VALIDÉ.** Le catalogue reste incomplet, la source intégrale officielle n'est pas collationnée, les modèles normal et simplifié doivent être transcrits séparément et une revue professionnelle demeure nécessaire. Aucun seeder, migration ou activation en production n'est autorisé.
+
+
+## 11. Mise à jour — intégration des classes 0, 8 et 9 (16 décembre 2026)
+
+Trois nouveaux fichiers ont été créés sur `feature/Marketplace` :
+- `data/pcsc_candidate_class_0.csv` : 37 lignes, nomenclature candidate fournie par l'utilisateur.
+- `data/pcsc_candidate_class_8.csv` : 26 lignes, nomenclature candidate fournie par l'utilisateur; les nœuds hiérarchiques intermédiaires nécessaires aux comptes détaillés ont été ajoutés et doivent être collationnés.
+- `data/pcsc_candidate_class_9.csv` : 11 lignes, squelette 90–99 de comptabilité analytique inspiré du CGNC. Ce fichier est expressément un cadre indicatif configurable, pas un plan obligatoire du PCSC.
+
+Contrôles structurels exécutés après récupération des trois fichiers depuis GitHub : 11 colonnes par ligne, codes uniques et aucun parent manquant. Résultats : classe 0 = 37 lignes; classe 8 = 26; classe 9 = 11. Ces contrôles ne prouvent pas l'exactitude réglementaire.
+
+La classe 8 est corroborée dans le CGNC marocain pour les soldes d'exploitation, financier, courant, non courant, avant impôts et après impôts. La classe 9 est laissée configurable dans MAHLINE; les axes analytiques peuvent distinguer activités, produits/services, projets et opérations avec coopérateurs, organismes coopératifs et tiers. La classe 0 doit être collationnée sans extrapolation depuis le PCGE.
+
+Rapport détaillé : `audits/PCSC_CLASSES_0_8_9_AUDIT.md`.
+
+**Verdict global inchangé : NON VALIDÉ.** Les dix classes disposent désormais d'un fichier candidat ou d'un cadre analytique, mais le catalogue n'est pas exhaustif ni validé sur l'annexe officielle intégrale. Aucun seeder, migration ou usage en production n'est autorisé.
