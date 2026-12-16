@@ -161,3 +161,27 @@ Les pages imprimées 172, 173 et 174 ont été relues. Le CSV normal avait une p
 Les pages imprimées 175 et 176 ont été relues. Le CSV normal avait également un décalage d'une page : 51–5165 appartiennent à la page 175 ; 55–5900 à la page 176. Les 33 lignes ont été corrigées et marquées comme visuellement revues. Les comptes 5141 « Banques (soldes débiteurs) » et 5146 « Chèques postaux » sont deux comptes distincts sur la page 175.
 
 Le modèle simplifié de classe 4 est réparti sur les pages 201–202 ; celui de classe 5 sur la page 203. Leurs CSV existent, mais le présent contrôle n'a pas certifié chaque ligne de ces deux fichiers.
+
+
+## 14. Classes 4 à 8 — contrôles de structure et pagination (16 décembre 2026)
+
+### Classes 4 et 5
+
+- Classe 4 normal : 74 lignes, pagination source corrigée sur les pages imprimées 172–174. Contrôle de structure : 11 colonnes, modèle normal unique, aucun code dupliqué, aucun parent manquant.
+- Classe 4 simplifiée : 34 lignes, pages 201–202 ; plage visuelle relue, mais contrôle individuel des libellés/parents et Titre V restent à faire.
+- Classe 5 normal : 33 lignes, pagination source corrigée sur les pages imprimées 175–176. Contrôle de structure : 11 colonnes, modèle normal unique, aucun code dupliqué, aucun parent manquant.
+- Classe 5 simplifiée : 24 lignes, page 203 ; plage visuelle relue, mais contrôle individuel des libellés/parents et Titre V restent à faire.
+
+### Classes 6 à 8 — correction des références de page
+
+Les références de pages des trois CSV normaux étaient décalées d'une page (+1) par rapport aux numéros imprimés du scan. Elles ont été recalées : classe 6 sur 177–184, classe 7 sur 185–189, classe 8 sur 190–191. Les lignes ont été conservées ; les statuts précisent que le contrôle individuel reste à faire. Les CSV simplifiés de ces classes n'ont pas été modifiés dans cette opération.
+
+### Défaut CSV et hiérarchie classe 6
+
+Le fichier normal de classe 6 contenait une ligne vide finale, retirée ; il reste 255 lignes de données et 11 colonnes. Le contrôle a également identifié `parent_code=613/614` sur 6137, 6141, 6143, 6144 et 6149. Ce parent n'existe pas comme code autonome dans la nomenclature. Il est inscrit comme anomalie PCSC-A15 : aucune correction ou création de parent virtuel ne sera faite avant inspection de la page imprimée et vérification de la hiérarchie source.
+
+### Contrôles de structure des classes 4 à 8
+
+Sur les fichiers contrôlés : les modèles normal/simplifié sont séparés, les codes sont sans doublons à l'intérieur de chaque fichier, et aucun parent manquant n'est détecté sauf le cas de parent composite 613/614 (classe 6, à traiter séparément). Les CSV classes 4 et 5 ont une largeur cohérente de 11 colonnes. Le fichier classe 6 normal a été assaini de sa ligne vide ; les contrôles structurels ne constituent pas une collation ligne par ligne.
+
+**Statut classes 4 à 8 : NON VALIDÉES.** Le Titre V des classes 3 à 8 n'est pas intégralement collationné ; les libellés de toutes les lignes ne sont pas encore certifiés ; les règles de comptabilisation et tests d'intégration ne sont pas complets.
