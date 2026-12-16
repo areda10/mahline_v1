@@ -76,3 +76,29 @@ Les 49 lignes du CSV simplifié ont été contrôlées visuellement ; leur statu
 - Le modèle simplifié ne détaille pas les postes du modèle normal au même niveau ; cette différence est voulue et doit être conservée.
 - Le code 24813 du modèle normal est imprimé sans libellé ; aucun équivalent ne doit être inventé dans la transcription PCSC.
 - La collation Titre IV de la classe 2 est désormais **VERIFIED VISUALLY** pour les deux modèles. Cela ne vaut pas encore validation des règles Titre V, des écritures, de l'intégration ni de la revue professionnelle.
+
+
+## 11. Contrôle visuel détaillé du Titre V — classe 2 (pages imprimées 225 à 239)
+
+Les 15 pages du Titre V ont été rendues et examinées visuellement (PDF numérique 216–230). Les règles R2-07 à R2-26 ont été ajoutées au registre structuré.
+
+- p.225 : durée supérieure à 12 mois en principe ; corrections de valeur 28/29 ; maintien des actifs totalement amortis tant qu'ils existent (sauf non-valeurs) ; sortie simultanée du coût, amortissements et provisions ; immobilisation reçue gratuitement à valeur actuelle contre 1311.
+- p.226 : frais préliminaires ; 2116/2117 limités aux activités nouvelles ou perfectionnements susceptibles de bénéficier à plus d'un exercice ; 2121 exclut transport, installation et montage, inclus dans le coût d'entrée.
+- p.227 : calcul de 2130 ; cession d'incorporels via 6512/7512 et 3481 ou trésorerie ; R&D propre uniquement, commandes de tiers exclues.
+- p.228 : critères R&D et contrepartie 7142 ; limite de valeur d'un brevet issu de R&D ; interdiction de propriété du fonds commercial mais possibilité d'acquérir certains droits incorporels.
+- p.229 : 2285 ; coût d'entrée des corporels ; cession corporels via 6513/7513 et 3481 ou trésorerie.
+- p.230–233 : terrains, constructions, installations, matériel, informatique, mobilier, cheptel, plantations ; avances 2397 ; production propre créditée à 7143.
+- p.234–235 : 2411 salarié contre 2415 adhérent ; 2481/2483/2486 ; participation coopérative 2511 ; cession titres via 6514/7514.
+- p.236 : 2710/2720 contrepassés à l'ouverture ; amortissement des non-valeurs, cinq exercices au maximum.
+- p.237–238 : dotations 6191/6391/6591, 6192/6591, 6193/6591 ; traitement des R&D échouées, marques, brevets, terrains de gisements et plantations.
+- p.239 : provisions 29 ; dotations 6194/6392/6596 ; reprises 7194/7392/7596 ; provision soldée à la sortie.
+
+### Divergence source à bloquer — 2515 / 2518
+
+Le Titre IV normal p.164 imprime 2515 — Autres titres de participation. Le Titre V p.235 décrit 2518 — Autres titres de participation. Les deux lectures sont conservées dans leurs couches respectives. Aucun mapping opérationnel ni posting ne doit arbitrer cette divergence sans décision écrite du responsable comptable et validation juridique/réglementaire.
+
+### Réserves juridiques — R&D et fonds commercial
+
+Les critères techniques R&D sont transcrits, mais les objectifs du projet cités renvoient à la loi 24-83. La compatibilité avec la loi 112-12 doit être validée avant activation. Pour 2230, distinguer propriété d'un fonds commercial et acquisition de droits incorporels distincts ; aucune écriture automatique sans qualification juridique.
+
+**Statut classe 2 :** Titre IV normal/simplifié et Titre V vérifiés visuellement ; restent la validation professionnelle, la résolution 2515/2518, la validation juridique 2210/223, l'implémentation, les tests et contrôles de clôture.
