@@ -1,0 +1,75 @@
+# Registre des anomalies et arbitrages — PCSC
+
+- Dépôt : areda10/mahline_v1
+- Branche : feature/Marketplace
+- Source de travail : PDF PCSC scanné, 302 pages
+- Date des contrôles : 16 décembre 2026
+- Version machine-readable : data/pcsc_anomaly_register.csv
+- Principe : transcription littérale PCSC ≠ rapprochement opérationnel ≠ référentiel interne MAHLINE.
+
+## 1. Résultats des contrôles visuels ciblés
+
+| ID | Classe / modèle | Pages imprimées | Conclusion | Statut |
+|---|---|---:|---|---|
+| A00 | 0 | 152, 155 | Aucun tableau de classe 0 dans les tableaux Titre IV normal/simplifié contrôlés ; Titre V couvre les classes 1 à 8. | Hors nomenclature PCSC |
+| A01 | 1 normal | 158, 218 | Divergence 1158 au Titre IV / référence 1155 au Titre V. | Rapprochement documenté |
+| A02 | 1 simplifié | 194–195 | Libellés propres au modèle et double occurrence source de 1169. | Doublon non résolu |
+| A03 | 2 normal | 163 | 24813 sans libellé PCSC. | Rapprochement documenté |
+| A04 | 2 normal | 165 | 2832/2833 correctement alignés ; 28331–28338 sous 2833. | Risque OCR seulement |
+| A05 | 3 normal | 169, 249 | Série 3461/3462/3463/3464/3467/3468 cohérente sur les pages examinées. | Inversion non confirmée |
+| A06 | 4 normal | 173, 260 | 4465 = ristournes à payer ; 4464 = opérations faites en commun. | Inversion non confirmée |
+| A07 | 4 simplifié | 201 | Le simplifié utilise réellement 447x ; le normal utilise 448x. | Codes propres aux modèles |
+| A08 | 5 simplifié | 203 | 5141 et 5146 sont deux lignes distinctes. | Pas d'anomalie confirmée |
+| A09 | 6 normal | 177 | 61211/61212 et autres subdivisions à cinq chiffres sont réelles. | Préserver les codes |
+| A10 | 7 normal | 185 | Des subdivisions à cinq chiffres existent réellement sous 712. | Préserver les codes |
+| A11 | 8 normal | 190 | 8100/8110/8140/8300/8400 coexistent avec 8171/8179. | Pas de padding |
+| A12 | 9 | — | Pas de nomenclature obligatoire de classe 9 confirmée. | Analytique configurable |
+
+Les numéros indiqués sont les numéros imprimés en pied de page, non les indices numériques du PDF.
+
+## 2. Détails et décisions
+
+### Classe 0 — exclusion du catalogue PCSC
+
+Les tableaux récapitulatifs du Titre IV, page imprimée 152 (modèle normal) et page 155 (modèle simplifié), présentent les classes 1 à 5 et aucune classe 0. Les tableaux détaillés du Titre IV et le Titre V couvrent les classes 1 à 8. La proposition de comptes 01 à 08 n'est donc pas attestée comme nomenclature PCSC par le document contrôlé.
+
+Le fichier historique pcsc_candidate_class_0.csv est requalifié comme cadre interne non normatif : model=internal, source_type=internal_user_defined_non_pcsc, validation_status=NON_NORMATIF_HORS_PC_SC ; aucune page ni URL PCSC n'est attribuée. Ses 37 lignes ne doivent pas être chargées dans le catalogue réglementaire.
+
+La recommandation de stocker les codes comme chaînes reste correcte : un code tel que 011 ne doit jamais devenir 111 par conversion numérique. La syntaxe de contrainte doit être adaptée au moteur SQL ; la syntaxe PostgreSQL avec tilde n'est pas portable vers MySQL. Le trou 07 ne peut être qualifié d'anomalie PCSC puisque la classe 0 n'est pas publiée dans les tableaux contrôlés.
+
+### Classe 2 — 2832 / 2833
+
+La page imprimée 165 distingue 2832 — Amortissements des constructions et 2833 — Amortissements des installations techniques, matériel et outillage. Les subdivisions 28321, 28323, 28325, 28327 et 28328 sont sous 2832 ; 28331, 28332, 28333 et 28338 sont sous 2833. L'alignement est lisible sur le scan. Ne pas corriger le code ou le libellé sur la base d'un OCR isolé.
+
+### Classe 3 — 346
+
+La page imprimée 169 du Titre IV donne 3461, 3462, 3463, 3464, 3467 et 3468. La page imprimée 249 du Titre V reprend cette série et ses fonctions principales. Aucune inversion n'a été constatée sur les pages contrôlées.
+
+### Classe 4 — 446 et 448/447
+
+La page imprimée 173 du Titre IV normal et la page imprimée 260 du Titre V confirment 4465 — Coopérateurs - Ristournes à payer ; 4464 désigne les opérations faites en commun.
+
+Le modèle simplifié, page imprimée 201, porte 447 — Créanciers divers et ses subdivisions 447x. Le modèle normal, page imprimée 173, porte 448 — Autres créanciers et ses subdivisions 448x. Il s'agit de codifications propres aux modèles, non d'une coquille à corriger dans le simplifié.
+
+### Classes 5 à 8 — préserver les codes littéraux
+
+- Page 203 : 5141 Banques (soldes débiteurs) et 5146 Chèques postaux sont distincts.
+- Page 177 : 61211 et 61212 sont de véritables subdivisions de 6121 ; plusieurs codes à cinq chiffres sont visibles.
+- Page 185 : les subdivisions à cinq chiffres de 7121, 7122, 7124 et 7125 sont imprimées dans le tableau.
+- Page 190 : 8171 et 8179 sont imprimés tels quels à côté de comptes terminés par zéro.
+
+Aucun nettoyage OCR ne doit supprimer automatiquement un chiffre final. Un appel de note ne peut être retiré que s'il est visuellement identifié comme tel.
+
+## 3. Modèle de données
+
+1. source_pcsc : code/libellé littéral, modèle, parent, niveau et page imprimée ;
+2. reconciliation : correspondance, libellé opérationnel, parent virtuel, justification et statut ;
+3. internal : comptes hors PCSC, notamment comptes spéciaux internes et comptabilité analytique configurable.
+
+Le code compte est toujours une chaîne. Le modèle simplifié ne doit jamais être obtenu par troncature du modèle normal.
+
+## 4. Verdict
+
+Les anomalies ciblées ont été contrôlées sur les pages mentionnées. Plusieurs propositions initiales sont des risques OCR ou des différences légitimes entre modèles, pas des erreurs du texte imprimé. Les anomalies visibles (1155/1158, 1169 doublé, 24813 vide et 348/347 simplifié) restent séparées dans leurs couches source et rapprochement.
+
+**Statut global : NON VALIDÉ POUR LA PRODUCTION.** Ce contrôle ciblé ne vaut pas certification exhaustive ligne par ligne des classes 1 à 8, ni validation professionnelle du PCSC.
