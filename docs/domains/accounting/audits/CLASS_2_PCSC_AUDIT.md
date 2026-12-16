@@ -139,3 +139,42 @@ La rubrique combinée 24/25, l'absence d'un compte 2510 dans le détail et l'uti
 </blockquote>
 
 Aucune migration, aucun seeder de production, aucune écriture comptable et aucune modification de la branche `main` ne sont inclus dans cette livraison.
+
+
+## 8. Collation directe avec le PDF transmis — Titre V
+
+Une lecture visuelle/OCR des pages imprimées 212 à 235 (pages numériques 216 à 239 environ selon le scan) apporte les règles suivantes, à considérer comme transcription de travail à collationner :
+
+- Les immobilisations sont destinées à rester durablement dans la coopérative ; le document indique en principe une durée supérieure à 12 mois. Les biens du cycle d'exploitation en sont exclus.
+- Les immobilisations entièrement amorties, hors non-valeurs, restent au bilan tant qu'elles subsistent dans la coopérative.
+- En cas de cession, disparition ou destruction, la valeur d'entrée et les amortissements/provisions correspondants sont retirés simultanément.
+- Les immobilisations reçues gratuitement sont comptabilisées à leur valeur actuelle à la date du transfert de propriété ; le texte renvoie au crédit du compte 1311.
+- Les frais préliminaires 2111/2112/2113/2114/2116/2117/2118 ont des définitions distinctes. Pour 2112, le texte décrit le passage initial par les charges, puis le transfert via les comptes de transferts de charges.
+- Les frais d'acquisition immobilisés au compte 2121 sont limités aux droits de mutation, honoraires/commissions et frais d'actes ; transport, installation et montage sont inclus dans la valeur d'entrée de l'immobilisation concernée, pas dans 2121.
+- Le compte 2210 est réservé aux dépenses de recherche appliquée et développement réalisées pour le propre compte de la coopérative. L'immobilisation est exceptionnelle et soumise à des conditions cumulatives de projet individualisé, coût distinctement établi, réussite technique et rentabilité commerciale/financière.
+- Les immobilisations corporelles sont débitées à leur entrée dans le patrimoine pour la valeur d'apport, le coût d'acquisition ou le coût de production. Les sorties appellent le retrait de la valeur d'entrée et des amortissements, avec renvoi aux comptes 6513, 7513 et 3481/trésorerie.
+- Le texte distingue les prêts au personnel coopérateur/non coopérateur et les prêts aux coopérateurs selon qu'ils agissent comme salariés (2411) ou adhérents (2415).
+- Le texte du Titre V page imprimée 235 utilise 2518 pour les autres titres de participation, alors que le Titre IV page imprimée 164 utilise 2515 : anomalie bloquante, non résolue.
+- Les écarts de conversion 2710/2720 sont calculés à la clôture sur la base du dernier cours connu ; les écritures sont contre-passées à l'ouverture de l'exercice suivant.
+- Les amortissements des non-valeurs sont à apurer le plus tôt possible et, en principe, dans un délai maximal de cinq exercices ; les primes de remboursement des obligations suivent les modalités décrites dans le texte.
+- Les frais de recherche et développement immobilisés doivent en principe être amortis en cinq exercices au maximum, sauf exception justifiée dans l'ETIC ; l'échec du projet entraîne la sortie immédiate des dépenses correspondantes selon le texte.
+- Les immobilisations corporelles sont amorties selon des taux fixés par la coopérative selon l'expérience et les usages ; le texte donne des indications spécifiques pour les terrains de gisement, plantations et cheptel.
+- Les provisions pour dépréciation sont constituées lorsque la perte de valeur n'est pas irréversible. Le texte distingue les dotations d'exploitation (6194), financières (6392) et non courantes (6596), puis les reprises (7194, 7392, 7596).
+
+Ces éléments sont des règles documentaires extraites du Titre V, pas encore des règles d'écriture automatisables. Avant implémentation, chaque règle doit être reliée à une ligne de compte validée, à un type d'événement, à une pièce justificative et à un test d'intégration. Les pages ultérieures du Titre V consacrées à la classe 2 doivent encore être collationnées pour fermer le périmètre.
+
+## 9. Nouvelle anomalie de nomenclature — compte 2515/2518
+
+| Source | Page imprimée | Code | Libellé |
+|---|---:|---:|---|
+| Titre IV — plan de comptes modèle normal | 164 | 2515 | Autres titres de participation |
+| Titre V — fonctionnement des comptes | 235 | 2518 | Autres titres de participation |
+
+Le code du Titre IV doit gouverner la transcription de la nomenclature tant que l'anomalie n'est pas résolue ; le Titre V doit gouverner la documentation du fonctionnement sans masquer la divergence. Ne pas créer les deux comptes comme s'ils étaient tous deux normatifs, ne pas renommer automatiquement 2515 en 2518, et ne pas générer d'écriture sur ce poste avant arbitrage documentaire.
+
+## 10. Statut après collation du PDF transmis
+
+- **Titre IV classe 2 :** pages imprimées 161 à 166 lues visuellement ; transcription candidate existante à comparer ligne par ligne. Le libellé de 24813 demeure illisible/absent dans la page consultée.
+- **Titre V classe 2 :** principes et fonctionnement partiellement relevés des pages imprimées 212 à 235 ; le reste de la section doit encore être parcouru.
+- **Modèle simplifié :** le cadre comptable imprimé page 155 est un tableau de situation, pas une nomenclature détaillée autonome. Les règles du Titre V indiquent de respecter la codification simplifiée et de se reporter au modèle normal pour le contenu des comptes de regroupement.
+- **Verdict :** classe 2 toujours NON VALIDÉE ; anomalie 2515/2518 bloquante, et collation exhaustive du Titre V encore nécessaire.
