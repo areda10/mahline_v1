@@ -138,3 +138,30 @@ Aucune migration, aucun seeder de production et aucune activation de plan compta
 ## 9. Prochaine dépendance indispensable
 
 Fournir le PDF intégral officiel du PCSC (annexe complète, pas uniquement l'arrêté). Dès qu'il est disponible dans la conversation ou le dépôt, la transcription des classes 0 et 3 à 9, la vérification de la classe 1 et la collation de la classe 2 pourront être conduites de façon reproductible.
+
+
+## 10. Mise à jour — candidats des classes 3 à 7 (16 décembre 2026)
+
+À la suite des éléments transmis par l'utilisateur, des CSV candidats ont été créés pour les classes 3 à 7. Ils ne sont pas présentés comme une transcription réglementaire certifiée.
+
+| Classe | Fichier | Lignes | Contrôle CSV |
+|---|---|---:|---|
+| 3 | `data/pcsc_candidate_class_3.csv` | 15 | 11 colonnes, codes uniques, parents présents |
+| 4 | `data/pcsc_candidate_class_4.csv` | 12 | 11 colonnes, codes uniques, parents présents |
+| 5 | `data/pcsc_candidate_class_5.csv` | 9 | 11 colonnes, codes uniques, parents présents |
+| 6 | `data/pcsc_candidate_class_6.csv` | 8 | 11 colonnes, codes uniques, parents présents |
+| 7 | `data/pcsc_candidate_class_7.csv` | 6 | 11 colonnes, codes uniques, parents présents |
+
+Contrôles exécutés après récupération des fichiers depuis GitHub :
+- chaque fichier des classes 3 à 7 contient exactement 11 colonnes par ligne ;
+- aucun code dupliqué dans chaque classe ;
+- aucun parent manquant dans la hiérarchie candidate ;
+- les cinq fichiers ont été relus depuis la branche cible.
+
+Ces résultats sont des contrôles structurels des CSV, pas une vérification de la fidélité des comptes à l'annexe officielle. Les lignes portent `NON_VALIDE_A_COLLATIONNER`.
+
+La classe 7 appelle une vigilance particulière : le compte 716 « Subventions d'exploitation » est attesté dans le PCGE marocain, mais cela ne suffit pas à établir sa présence et ses subdivisions exactes dans le PCSC. Il reste explicitement à collationner au PCSC.
+
+La table de couverture a été mise à jour : les classes 3 à 7 sont maintenant en état `CANDIDATE_PARTIAL_USER_INPUT`. Les classes 0, 8 et 9 restent non transcrites.
+
+**Verdict global inchangé : NON VALIDÉ.** Le catalogue reste incomplet, la source intégrale officielle n'est pas collationnée, les modèles normal et simplifié doivent être transcrits séparément et une revue professionnelle demeure nécessaire. Aucun seeder, migration ou activation en production n'est autorisé.
