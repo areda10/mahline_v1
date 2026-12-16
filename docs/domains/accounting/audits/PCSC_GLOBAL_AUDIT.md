@@ -230,3 +230,22 @@ Ces contrôles démontrent la cohérence technique de la hiérarchie déclarée,
 Les classes 0, 1, 2 et 6 n'ont pas encore été reconstruites intégralement selon cette méthode directe. Les modèles simplifiés des classes 2 à 8 restent à collationner séparément. Les règles de fonctionnement du Titre V doivent encore être relevées pour les classes 3 à 8.
 
 **Verdict global inchangé : NON VALIDÉ.** Aucun seeder, aucune migration comptable, aucune génération automatique d'écriture et aucune activation en production.
+
+## 9. Mise à jour de collation — 16 décembre 2026 (session en cours)
+
+Les transcriptions du Titre IV ont été reprises directement sur le scan fourni, avec les deux modèles séparés :
+
+| Classe | Modèle normal | Modèle simplifié | État |
+|---|---|---|---|
+| 0 | Aucun tableau de classe 0 identifié dans les tableaux du Titre IV | Aucun tableau de classe 0 identifié | Hors nomenclature PCSC confirmée ; éventuel usage interne distinct |
+| 1 | 75 lignes, pages 159–161 | 14 lignes, page 155 (fichier existant, à reprendre visuellement) | Normal collationné ; simplifié et Titre V à vérifier |
+| 2 | 154 lignes, pages 162–167 | 49 lignes, pages 196–198 | Deux modèles transcrits séparément ; Titre V et correspondances à vérifier |
+| 3–8 | Candidats normaux reconstruits dans les fichiers dédiés | À transcrire séparément | Titre V restant à relever |
+| 9 | Aucun tableau de classe 9 identifié | Aucun tableau de classe 9 identifié | Cadre analytique configurable, non normatif |
+
+### Corrections documentées
+- Classe 1 : correction des références de pages qui pointaient à tort vers le Titre V ; corrections 1111, 1158 ; retrait des codes 1353 et 1357 non présents dans le tableau vérifié ; ajout des nœuds hiérarchiques manquants 141, 160, 171 et 172.
+- Classe 2 : modèle normal référencé aux pages imprimées 162–167 ; modèle simplifié nouvellement transcrit aux pages 196–198. Le code 24813 reste à contrôler sur l'image, sans libellé inventé.
+- Classes 0 et 9 : le Titre IV du scan ne présente pas ces classes comme classes réglementaires des modèles normal et simplifié. Le fichier classe 0 reste un candidat interne non normatif ; la classe 9 reste analytique configurable.
+
+Les statuts de couverture machine-readable sont dans `docs/domains/accounting/data/pcsc_class_coverage.csv`. Le verdict global demeure **NON VALIDÉ** : il reste à collationner les modèles simplifiés des autres classes et le Titre V pour toutes les classes concernées.
