@@ -43,3 +43,36 @@ L'arbitrage MAHLINE retient un libellé d'affichage opérationnel non vide pour 
 Cette valeur est exclusivement un libellé opérationnel de rapprochement. La transcription officielle conserve le libellé source vide pour 24813, conformément au scan. Le compte n'est donc ni masqué ni renommé dans la source. Le mapping est enregistré dans `data/pcsc_reconciliation_operational_mappings.csv` avec la provenance et le statut explicites.
 
 L'application doit distinguer au minimum `label_source_pcsc` (vide pour ce cas) et `display_label_fr` (non vide). Il ne faut pas remplacer le premier par le second lors d'un export de conformité.
+
+
+## 10. Collation visuelle complète du Titre IV — classe 2
+
+Le PDF fourni a été rendu et contrôlé visuellement, en distinguant pagination numérique et pagination imprimée.
+
+### Modèle normal — pages imprimées 161 à 166
+
+Pages PDF 153 à 158 du fichier fourni :
+- p.161 : comptes 2, 21, 211, 212, 213 et début des incorporelles jusqu'à 2220 ;
+- p.162 : 223/2230, 228/2285, immobilisations corporelles 231 à 234 ;
+- p.163 : 235, 238, 239, rubrique 24/25, prêts, autres créances financières jusqu'à 24818 ;
+- p.164 : 2483 à 2588, écarts de conversion, début des amortissements jusqu'à 28118 ;
+- p.165 : 2812 à 28355 ;
+- p.166 : suite des amortissements corporels et provisions 29.
+
+Les 154 lignes du CSV normal ont été contrôlées contre ces pages. Les numéros de page source ont été corrigés selon le pied de page imprimé (les valeurs antérieures étaient décalées sur plusieurs groupes). Tous les codes ont été affectés à une page imprimée contrôlée. Le compte 24813 reste vide en libellé source à la p.163.
+
+### Modèle simplifié — pages imprimées 196 à 198
+
+Pages PDF 187 à 189 :
+- p.196 : classe 2, non-valeurs, incorporelles, début des corporelles et écart de conversion facultatif ;
+- p.197 : suite des corporelles, immobilisations financières, amortissements ;
+- p.198 : provisions pour dépréciation.
+
+Les 49 lignes du CSV simplifié ont été contrôlées visuellement ; leur statut est passé à `VERIFIED_VISUALLY_TITLE_IV_SIMPLIFIED_PAGES_196_198`.
+
+### Anomalies / décisions
+
+- La nomenclature simplifiée est bien distincte du modèle normal : les comptes 2101/2102/2103, 2230, 2270, 2310, 2320, 2330, 2340, 237x, 2400, 2810, 2823/2827, 2831–2837 et 2940 ne doivent pas être remplacés par des comptes normaux.
+- Le modèle simplifié ne détaille pas les postes du modèle normal au même niveau ; cette différence est voulue et doit être conservée.
+- Le code 24813 du modèle normal est imprimé sans libellé ; aucun équivalent ne doit être inventé dans la transcription PCSC.
+- La collation Titre IV de la classe 2 est désormais **VERIFIED VISUALLY** pour les deux modèles. Cela ne vaut pas encore validation des règles Titre V, des écritures, de l'intégration ni de la revue professionnelle.
