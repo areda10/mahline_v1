@@ -355,3 +355,6 @@ Le rapport détaillé `PCSC_AUDIT_COMPLET_CLASSES_0_9.md` a été mis à jour.
 - Classe 6 normal : les 255 lignes du CSV ont été réalignées. Toutes portent désormais `model=normal`, la colonne `source_printed_page` contient les pages 178–185, et les autres champs sont replacés dans leur colonne prévue. Le nœud `613/614` reste conservé.
 
 La couverture machine-readable a été mise à jour. Ces corrections ne lèvent pas le statut global NON VALIDÉ POUR LA PRODUCTION : les anomalies source, la collation complète Titre V et les autres écarts du rapport restent à traiter.
+
+
+Contrôle complémentaire après réécriture classe 6 : un second en-tête CSV identique était présent comme première ligne de données ; il a été supprimé. Le fichier contient maintenant exactement un en-tête et 255 lignes de données. Le contrôle des colonnes porte sur les 11 champs, pas uniquement sur le nombre de séparateurs.
