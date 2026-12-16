@@ -207,3 +207,26 @@ Références légales :
 - ODCO, loi 112-12, articles 68, 69, 71 et 106 : https://www.odco.gov.ma/wp-content/uploads/2023/09/loi-n-112.12-relative-aux-cooperatives-VF.pdf
 
 **Verdict inchangé : NON VALIDÉ.** Le titre V est désormais audité fonctionnellement, mais les fichiers CSV restent incomplets et doivent être transcrits/collationnés compte par compte, en séparant les modèles normal et simplifié. Aucun seeder, aucune migration de catalogue et aucune activation en production ne sont autorisés avant validation.
+
+## 12. Avancement de la collation directe du scan — 16 décembre 2026
+
+Les CSV du modèle normal des classes 3, 4, 5, 7 et 8 ont été reconstruits depuis les images du Titre IV du scan transmis dans la conversation. Cette reconstruction ne vaut pas validation réglementaire finale.
+
+| Classe | Lignes | Pages imprimées du Titre IV | État |
+|---|---:|---:|---|
+| 3 | 130 | 167–171 | Titre IV reconstruit ; Titre V et simplifié à faire |
+| 4 | 74 | 173–175 | Titre IV reconstruit ; Titre V et simplifié à faire |
+| 5 | 33 | 176–177 | Titre IV reconstruit ; Titre V et simplifié à faire |
+| 7 | 160 | 186–190 | Titre IV reconstruit ; Titre V et simplifié à faire |
+| 8 | 26 | 191–192 | Titre IV reconstruit ; Titre V et simplifié à faire |
+
+Contrôles CSV relancés sur les cinq fichiers depuis `feature/Marketplace` :
+- nombre de colonnes : 11 pour chaque ligne ;
+- codes dupliqués : aucun ;
+- parents manquants : aucun.
+
+Ces contrôles démontrent la cohérence technique de la hiérarchie déclarée, mais ne garantissent pas l'exactitude de chaque transcription. Une lecture OCR de la subdivision 71967/71977 de la classe 7 reste à vérifier visuellement.
+
+Les classes 0, 1, 2 et 6 n'ont pas encore été reconstruites intégralement selon cette méthode directe. Les modèles simplifiés des classes 2 à 8 restent à collationner séparément. Les règles de fonctionnement du Titre V doivent encore être relevées pour les classes 3 à 8.
+
+**Verdict global inchangé : NON VALIDÉ.** Aucun seeder, aucune migration comptable, aucune génération automatique d'écriture et aucune activation en production.
