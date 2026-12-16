@@ -70,3 +70,12 @@ Pour chaque compte, la suite de la collation doit maintenir les champs distincts
 ## 6. Verdict
 
 **NON VALIDÉ POUR LA PRODUCTION.** Les 14 fichiers des deux modèles existent et leurs contrôles structurels de base sont verts. Cela ne signifie pas que la collation visuelle exhaustive et le Titre V des classes 2 à 8 sont terminés. Les anomalies documentées restent visibles et isolées dans la couche de rapprochement. Les traductions arabe et anglaise ne sont pas certifiées.
+
+## 7. Arbitrages opérationnels ajoutés après retour métier
+
+Les décisions suivantes sont intégrées sans modifier les transcriptions brutes :
+
+- **Classe 3 simplifiée, p. 200 :** création d'un parent technique virtuel `347` pour la hiérarchie relationnelle des comptes 3471, 3473, 3475 et 3478. Les codes et le poste officiel `348 — Débiteurs divers` restent littéralement conservés. Les subdivisions 34751–34756 restent rattachées à 3475. Le mapping est dans `data/pcsc_reconciliation_operational_mappings.csv`.
+- **Classe 2, compte 24813 :** le libellé source PCSC reste vide ; le libellé d'affichage opérationnel devient `[Libellé absent du PCSC] Bons d'équipement (rapprochement CGNC)`. Il n'est pas injecté dans la transcription officielle.
+
+Ces choix règlent la représentation opérationnelle, mais ne constituent pas une validation juridique du texte officiel ni une certification de la collation exhaustive.
