@@ -34,7 +34,7 @@ Le modèle simplifié ne doit pas être obtenu en tronquant ou en copiant mécan
 - 117 regroupe les réserves de la classe 1 normale ;
 - 130 regroupe les capitaux propres assimilés de la rubrique 13 normale ;
 - 140 regroupe les dettes de financement de la rubrique 14 normale ;
-- 150 regroupe les provisions durables pour risques et charges de la rubrique 15 normale.
+- 150 regroupe les provisions durables pour risques et charges.
 
 Les comptes de regroupement simplifiés doivent conserver leur identité de modèle et ne doivent pas coexister dans un même exercice avec les comptes détaillés du modèle normal.
 
@@ -55,5 +55,12 @@ Par conséquent :
 2. La lecture du tableau est effectuée sur scan tourné ; les codes et intitulés ont été contrôlés visuellement, mais une seconde collation indépendante est nécessaire.
 3. La correspondance exacte des sous-comptes internes utilisés pour le détail auxiliaire doit être conçue comme ventilation interne MAHLINE, pas comme comptes PCSC normatifs.
 4. Aucun seeder ni mécanisme d'écritures automatiques ne doit être activé avant validation de la nomenclature et des règles par un professionnel comptable marocain.
+
+## 5. Contrôle structurel
+
+- 14 lignes de données, classe et hiérarchie comprises.
+- 11 colonnes par ligne.
+- Codes uniques ; aucun parent manquant.
+- Toutes les lignes portent le statut `NON_VALIDE_A_COLLATIONNER`.
 
 **Décision : modèle simplifié classe 1 transcrit séparément au niveau du cadre comptable ; statut candidat non validé.**
