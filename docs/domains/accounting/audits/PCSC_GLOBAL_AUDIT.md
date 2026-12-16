@@ -310,3 +310,16 @@ La transcription couvre les résultats d'exploitation (81 : résultat d'exploita
 Les modèles normal et simplifié disposent désormais chacun d'une transcription du Titre IV pour la classe 8. Les règles de calcul, les comptes facultatifs, les soldes et les écritures de clôture restent à contrôler dans le Titre V et les correspondances entre modèles.
 
 **Verdict global inchangé : NON VALIDÉ.** Les transcriptions simplifiées des classes 1 à 8 sont désormais présentes dans des fichiers séparés ; le Titre V, les correspondances, les contrôles transversaux et les anomalies résiduelles doivent encore être vérifiés avant toute validation.
+
+
+## 14. Addendum — classe 1, revue fonctionnelle du Titre V (16 décembre 2026)
+
+La fiche dédiée `PCSC_CLASS_1_TITLE_V_FUNCTIONAL_AUDIT.md` a été ajoutée sur `feature/Marketplace`. Elle reprend les règles fonctionnelles de la classe 1 déjà extraites dans l'audit Titre V et les transforme en contrôles d'acceptation MAHLINE : admission juridiquement validée avant capital, séparation souscrit/appelé/libéré, gestion contrôlée des sorties et remboursements, traitement des subventions, provisions, dettes de financement, comptes de liaison et écarts de conversion.
+
+Correction de nomenclature à préserver : le compte « Autres réserves réglementées » du modèle normal est **1158**, pas 1155. Le modèle simplifié reste distinct (notamment 116, 117, 1300, 1400 et 1500) ; ne pas injecter les subdivisions du modèle normal dans son catalogue.
+
+Point juridique : la loi 112-12, article 69, prévoit l'affectation de 10 % des excédents nets à la réserve légale jusqu'à concurrence du montant du capital et la reprise du prélèvement si la réserve repasse sous ce montant. L'article 106 abroge la loi 24-83. Les règles historiques du PCSC faisant référence à cette ancienne loi ne doivent donc pas être exécutées automatiquement sans base juridique actuelle.
+
+**Statut de la classe 1 :** nomenclature Titre IV présente pour les deux modèles ; extraction Titre V documentée ; validation finale suspendue à la revue visuelle de toutes les pages de la source intégrale et à la validation comptable/juridique. Aucun seeder, migration ni moteur d'écritures n'est activé.
+
+**Limite de cet addendum :** le tableau et les constats des sections précédentes sont un instantané historique et contiennent des états de couverture qui doivent être relus à la lumière des mises à jour de `pcsc_class_coverage.csv`. Ne pas utiliser leurs anciens décomptes comme état actuel.
