@@ -356,3 +356,131 @@ Le dépôt possède déjà des domaines métiers utiles (Finance, Treasury, Inve
 Ne pas convertir les tables Treasury en grand livre, ne pas dupliquer les factures Finance et ne pas générer d'écritures automatiques à partir de statuts commerciaux non confirmés.
 
 Prochaine étape technique recommandée : valider la phase 0 (PCSC complet et cas comptables avec un professionnel), puis implémenter uniquement le socle Accounting et ses tests d'intégrité sur `feature/Marketplace`. Aucun changement à `main`.
+
+
+## 14. Résultats détaillés de la revue documentaire du PCSC (phase 0)
+
+### 14.1 Sources et niveau de fiabilité
+
+- L'ODCO publie l'arrêté n° 441-01 et le Bulletin officiel n° 4888 du 5 avril 2001 confirme l'article premier : la comptabilité des coopératives doit suivre le document annexé, dénommé PCSC.
+- Le texte consolidé de la loi n° 112-12 publié par l'ODCO et le Bulletin officiel n° 6696 (2 août 2018) confirment l'article 71 : tenue obligatoire conformément au PCSC, responsabilité du président du conseil d'administration ou du/des gérants, possibilité de recourir à un comptable interne/externe et obligation de faire ressortir les opérations dérogeant au principe d'exclusivisme.
+- L'article 68 de la loi n° 112-12 prévoit l'inventaire de l'actif et du passif à la clôture, l'établissement des comptes annuels, leur présentation à l'assemblée générale annuelle et le dépôt des documents requis.
+- La copie complète du PCSC consultée pour analyser les chapitres et tableaux est hébergée sur un site tiers (copie de 297 pages), et non sur le serveur officiel. Elle reproduit l'arrêté et le plan complet, mais doit être collationnée avec un exemplaire officiel certifié/obtenu auprès de l'ODCO ou du CNC avant de charger des données réglementaires en production.
+
+Références :
+- ODCO, arrêté n° 441-01 : https://www.odco.gov.ma/wp-content/uploads/2023/09/arrete-n-441-01-relatif-au-plan-comptable-aplicabe-aux-cooperatives.pdf
+- Bulletin officiel n° 4888 : https://www.sgg.gov.ma/BO/bo_fr/2001/bo_4888_fr.pdf
+- ODCO, loi n° 112-12 : https://www.odco.gov.ma/wp-content/uploads/2023/09/loi-n-112.12-relative-aux-cooperatives-VF.pdf
+- Bulletin officiel n° 6696 : https://www.sgg.gov.ma/BO/bo_fr/2018/BO_6696_Fr.pdf
+- Copie de travail du PCSC complet (source secondaire, à collationner) : https://www.nyb.ma/wp-content/uploads/2020/08/plan-comptable-des-copp%C3%A9ratives.pdf
+
+### 14.2 Structure des classes et comptes
+
+Le PCSC organise les comptes de bilan dans les classes :
+- Classe 1 : financement permanent.
+- Classe 2 : actif immobilisé.
+- Classe 3 : actif circulant hors trésorerie.
+- Classe 4 : passif circulant hors trésorerie.
+- Classe 5 : trésorerie.
+- Classe 6 : charges.
+- Classe 7 : produits.
+- Classe 8 : résultats.
+- Classe 9 : comptes analytiques.
+- Classe 0 : comptes spéciaux.
+
+La codification est décimale. Les masses, rubriques, postes et comptes principaux prescrits doivent conserver leurs numéros et intitulés. Les comptes divisionnaires et sous-comptes peuvent être détaillés selon les règles du PCSC pour répondre aux besoins de la coopérative. La plateforme doit donc distinguer clairement les comptes réglementaires obligatoires des subdivisions analytiques propres à la coopérative.
+
+### 14.3 Ventilation coopérative obligatoire
+
+La ventilation des opérations doit pouvoir distinguer, au niveau des comptes principaux concernés :
+- code 1 : opérations avec les adhérents ;
+- code 2 : opérations avec les organismes coopératifs ;
+- code 3 : opérations avec les tiers / non-adhérents ;
+- code 0 : regroupement.
+
+Cette distinction est essentielle pour produire les états de créances, de dettes et le détail du CPC requis dans l'ETIC. Elle ne doit pas être un simple filtre d'écran : elle doit être portée par les comptes/codifications réglementaires et contrôlée dans le moteur de posting.
+
+Conséquence architecture :
+- les écritures doivent conserver une dimension de ventilation explicite et contrôlée ;
+- les auxiliaires tiers (adhérent, organisme coopérateur, fournisseur, client) doivent être cohérents avec la catégorie de ventilation ;
+- un compte de regroupement ne doit pas servir à masquer une opération qui exige une ventilation détaillée ;
+- les états ETIC doivent être calculés à partir des soldes ventilés, sans retraitement manuel non traçable.
+
+### 14.4 Livres et organisation comptable
+
+Le PCSC décrit notamment :
+- un manuel des procédures et de l'organisation comptable lorsqu'il est nécessaire à la compréhension et au contrôle ;
+- le livre-journal, avec enregistrement chronologique ;
+- le grand livre, avec soldes d'ouverture, mouvements débit/crédit et solde final ;
+- la balance comme état récapitulatif des soldes et mouvements ;
+- le livre d'inventaire, notamment avec transcription du bilan et du CPC ;
+- des journaux et grands livres auxiliaires selon les besoins, avec centralisation périodique et au moins mensuelle lorsque des supports auxiliaires sont utilisés.
+
+Le système peut s'organiser en journal unique, journaux divisionnaires ou système centralisateur. MAHLINE peut donc proposer plusieurs journaux spécialisés, à condition de garantir la chronologie, l'exhaustivité, la centralisation et l'égalité des mouvements entre journaux et grand livre.
+
+### 14.5 Règles d'enregistrement confirmées
+
+- Toute opération affecte au moins deux comptes.
+- Le total débit doit être égal au total crédit.
+- Les écritures sont chronologiques.
+- Le journal est tenu sans blanc ni altération.
+- Les corrections doivent laisser lisible l'écriture initiale ; la contrepassation est un mécanisme explicitement prévu.
+- Le grand livre isole les mouvements de l'exercice des soldes d'ouverture.
+- Les livres et supports doivent garantir authenticité et contrôle.
+
+Décision technique : une écriture postée sera append-only. Une correction produit une écriture correctrice/contrepassation liée à l'originale, avec motif, acteur et horodatage. Le moteur conserve l'ordre comptable et ne réutilise jamais les numéros de pièces.
+
+### 14.6 États de synthèse : normal et simplifié
+
+Le PCSC décrit deux présentations :
+- Modèle normal : cinq états indissociables — BL, CPC, ESG, TF et ETIC.
+- Modèle simplifié : quatre états — BL, CPC, TF et ETIC.
+
+Le texte du PCSC indique que le modèle simplifié est destiné aux petites coopératives selon des seuils à définir par voie réglementaire. La plateforme ne doit donc pas décider seule qu'une coopérative est éligible au modèle simplifié sur la seule base de son chiffre d'affaires, de son nombre de membres ou d'une préférence de paramétrage. Tant que les critères applicables n'ont pas été vérifiés dans les textes en vigueur, le modèle normal doit rester la référence de conception et le modèle simplifié doit être désactivé ou soumis à une validation juridique/comptable explicite.
+
+Les états BL et CPC doivent découler directement des comptes arrêtés. L'ESG et le TF sont construits à partir des comptes et des bilans d'ouverture/clôture. L'ETIC comprend des informations comptables et qualitatives, donc son workflow doit accepter des informations complémentaires validées par le responsable.
+
+### 14.7 Exercice comptable et clôture
+
+Le PCSC de travail décrit un exercice normalement de douze mois, avec possibilité d'une durée différente pour un exercice déterminé dans les limites qu'il précise. La loi n° 112-12, article 68, fixe le cadre légal actuel : l'exercice ne peut être inférieur à douze mois sauf premier/dernier exercice ou changement de date de clôture, et ne peut jamais dépasser douze mois.
+
+MAHLINE doit donc :
+- permettre une date de clôture propre à la coopérative ;
+- encadrer la création du premier et du dernier exercice ;
+- interdire tout exercice supérieur à douze mois ;
+- contrôler les chevauchements et les trous entre exercices ;
+- préparer inventaire et comptes annuels ;
+- gérer les états à présenter à l'assemblée générale et les pièces de dépôt.
+
+Le délai de production, de communication et de dépôt des documents doit être implémenté sur la base des articles applicables et des textes consolidés, après validation juridique. Ne pas coder un délai uniquement à partir d'un résumé secondaire du PCSC.
+
+### 14.8 Affectation des excédents et réserves
+
+La loi n° 112-12, article 69, fixe des règles d'affectation des excédents nets, dont la constitution d'une réserve légale à hauteur de 10 % des excédents jusqu'à atteindre le montant du capital, puis les autres affectations possibles selon les conditions légales et décisions de l'assemblée générale.
+
+Le module de clôture doit donc prévoir un dossier de proposition d'affectation, avec calcul contrôlable, décision d'assemblée générale, procès-verbal/pièce justificative, écritures d'affectation et conservation de la version initiale. Le logiciel ne doit pas affecter automatiquement le résultat sans décision requise et sans les paramètres juridiques validés.
+
+### 14.9 Conséquences immédiates pour le modèle Accounting
+
+Le schéma initial doit être enrichi avec :
+- version de PCSC et type de modèle de présentation autorisé ;
+- code réglementaire de compte et niveaux de hiérarchie ;
+- dimension de ventilation coopérative (adhérent / organisme coopérateur / tiers / regroupement) ;
+- auxiliaire tiers avec type et identité source ;
+- journaux et livres auxiliaires, centralisation ;
+- livre d'inventaire et snapshots d'états annuels ;
+- données complémentaires ETIC ;
+- dossier d'inventaire et dossier d'affectation du résultat ;
+- approbation/assemblée générale et références de procès-verbal ;
+- calendrier légal des documents et dépôts, paramétré par règle validée.
+
+### 14.10 Points restant à obtenir ou faire valider
+
+1. Obtenir auprès de l'ODCO/CNC un exemplaire officiel complet de l'annexe PCSC et vérifier son intégrité page par page.
+2. Confirmer les textes réglementaires en vigueur qui fixent, le cas échéant, les seuils du modèle simplifié.
+3. Faire valider le traitement de l'exclusivisme et les états de synthèse séparant les opérations concernées au titre de l'article 71.
+4. Faire valider les schémas d'écritures de souscription/libération/remboursement des parts, ristournes, réserve légale, subventions, stocks, production et opérations Marketplace.
+5. Faire valider les règles fiscales (TVA, retenues, taxes), les taux et les dates d'exigibilité selon chaque activité réelle ; le PCSC seul ne suffit pas à configurer la fiscalité.
+6. Faire valider les modèles normaux des états de synthèse et leurs calculs avec des cas réels anonymisés par un expert-comptable marocain.
+
+**Statut phase 0 : revue documentaire initiale effectuée ; référentiel complet officiel et validation professionnelle encore requis. Aucun plan de comptes ne doit être importé en production à ce stade.**
