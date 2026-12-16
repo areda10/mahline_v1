@@ -110,3 +110,14 @@ Le contrôle des 16 fichiers de nomenclature (classes 1 à 8, modèles normal et
 **Blocage de production :** le code 1169 apparaît deux fois en classe 1 simplifiée. Cette anomalie doit rester dans la transcription source, mais le catalogue opérationnel ne peut pas utiliser `(model, code)` comme clé unique avant arbitrage. Prévoir un identifiant d'occurrence dans la table de transcription et une table de comptes opérationnels sans doublon.
 
 Le registre structuré de 30 règles de fonctionnement (classes 2 à 8) est disponible dans `data/pcsc_account_operating_rules.csv`. Il est explicitement non validé pour exécution automatique.
+
+
+## 10. Classe 2 — collation visuelle Titre IV terminée
+
+Le contrôle direct du PDF a achevé la collation des deux modèles :
+- normal : 154 lignes, pages imprimées 161–166, références de pages corrigées ;
+- simplifié : 49 lignes, pages imprimées 196–198, 49 lignes vérifiées.
+
+Les codes du modèle simplifié restent distincts et ne sont pas dérivés du modèle normal. Le libellé vide de 24813 reste exclusivement source PCSC. Voir `PCSC_CLASS_2_TITLE_IV_COLLATION.md` pour la répartition des pages et les limites restantes.
+
+**Statut classe 2 : Titre IV vérifié visuellement ; Titre V, règles détaillées, tests et validation comptable restent à clôturer.**
