@@ -1,0 +1,8 @@
+code,label_fr,parent_code,hierarchy_level,account_kind,model,source_printed_page,source_url,source_type,validation_status,notes
+2111,Frais de constitution,,,compte_principal,normal,,,user_supplied,TRANSCRIPTION_UTILISATEUR_A_VERIFIER,"Code et libellé communiqués par l'utilisateur ; parent, niveau exact et libellé officiel à contrôler dans l'annexe PCSC"
+231,Terrains,,,poste,normal,,,user_supplied,TRANSCRIPTION_UTILISATEUR_A_VERIFIER,"Code et libellé communiqués par l'utilisateur ; subdivision et caractère mouvementable à contrôler"
+232,Constructions,,,poste,normal,,,user_supplied,TRANSCRIPTION_UTILISATEUR_A_VERIFIER,"Code et libellé communiqués par l'utilisateur ; subdivision et caractère mouvementable à contrôler"
+233,Installations techniques / matériel,,,poste,normal,,,user_supplied,TRANSCRIPTION_UTILISATEUR_A_VERIFIER,"Libellé regroupé à confirmer mot pour mot dans le PCSC"
+234,Matériel de transport,,,poste,normal,,,user_supplied,TRANSCRIPTION_UTILISATEUR_A_VERIFIER,"Code et libellé communiqués par l'utilisateur ; subdivision et caractère mouvementable à contrôler"
+235,Mobilier et matériel de bureau,,,poste,normal,,,user_supplied,TRANSCRIPTION_UTILISATEUR_A_VERIFIER,"Code et libellé communiqués par l'utilisateur ; subdivision et caractère mouvementable à contrôler"
+2510,Titres de participation,,,compte_principal,normal,,,user_supplied,TRANSCRIPTION_UTILISATEUR_A_VERIFIER,"Précision fournie : parts souscrites auprès d'unions de coopératives ou d'organismes coopératifs ; formulation complète du libellé à confirmer"
