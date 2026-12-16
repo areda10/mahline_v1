@@ -249,3 +249,9 @@ Les transcriptions du Titre IV ont été reprises directement sur le scan fourni
 - Classes 0 et 9 : le Titre IV du scan ne présente pas ces classes comme classes réglementaires des modèles normal et simplifié. Le fichier classe 0 reste un candidat interne non normatif ; la classe 9 reste analytique configurable.
 
 Les statuts de couverture machine-readable sont dans `docs/domains/accounting/data/pcsc_class_coverage.csv`. Le verdict global demeure **NON VALIDÉ** : il reste à collationner les modèles simplifiés des autres classes et le Titre V pour toutes les classes concernées.
+
+## 10. Avancement — classe 3 modèle simplifié
+
+Le tableau du modèle simplifié de la classe 3 a été transcrit séparément dans `docs/domains/accounting/data/pcsc_class_3_simplified_title_iv.csv` (53 lignes, pages imprimées 199–200). Le rapport associé est `docs/domains/accounting/audits/PCSC_CLASS_3_SIMPLIFIED_TITLE_IV_COLLATION.md`.
+
+La transcription relève une anomalie apparente à ne pas corriger par supposition : le libellé de regroupement « Débiteurs divers » est associé au code 348, alors que les comptes détaillés visibles portent des codes 3471, 3473, 3475, 34751, etc. Une revue visuelle indépendante doit confirmer si le code de regroupement est 347 ou 348. La classe 3 ne sera pas déclarée validée avant résolution et collation du Titre V.
