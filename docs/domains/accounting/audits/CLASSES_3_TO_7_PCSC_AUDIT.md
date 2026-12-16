@@ -68,12 +68,12 @@ Avant publication, il faut :
 
 ## 5. Contrôles structurels
 
-Les fichiers ont été générés avec un schéma CSV commun à 11 colonnes. Les contrôles suivants restent à exécuter sur les fichiers récupérés depuis GitHub : parsing complet, unicité des codes par classe, parent existant, cohérence des niveaux, absence de cycles et réconciliation du nombre de lignes avec les pages sources. La création des fichiers n'est pas une validation de ces contrôles.
+Les fichiers ont été récupérés depuis GitHub et contrôlés : chacun contient 11 colonnes par ligne, les codes sont uniques dans chaque classe et aucun parent déclaré n'est manquant. Les résultats sont : classe 3 = 15 lignes, classe 4 = 12, classe 5 = 9, classe 6 = 8, classe 7 = 6. Ces contrôles structurels ne démontrent pas l'exhaustivité, la fidélité à l'annexe officielle, la cohérence complète des niveaux ni l'absence de toute anomalie sémantique.
 
 ## 6. Verdict
 
 **NON VALIDÉ — TRANSCRIPTION CANDIDATE PARTIELLE.**
 
-Les classes 3 à 7 ont maintenant des fichiers candidats dans le dépôt, mais ne sont pas des nomenclatures exhaustives. Les classes 0, 8 et 9 restent à transcrire. Les classes 1 et 2 restent également non certifiées. Aucune activation en production, migration, seeder ou génération automatique d'écritures n'est autorisée à partir de ces données.
+Les classes 3 à 7 ont des fichiers candidats partiels dans le dépôt, mais ne sont pas des nomenclatures exhaustives. Les classes 0 et 8 disposent maintenant de fichiers candidats; la classe 9 dispose d'un cadre analytique indicatif configurable. Les classes 0 à 8 restent à collationner et les classes 1 et 2 restent également non certifiées. Aucune activation en production, migration, seeder ou génération automatique d'écritures n'est autorisée à partir de ces données.
 
 La validation finale nécessite l'annexe officielle complète, la collation page par page et la revue d'un professionnel comptable marocain.
