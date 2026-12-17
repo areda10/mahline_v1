@@ -283,7 +283,7 @@ Les anciens contrôles qui indiquent « aucun doublon » décrivent seulement le
 
 ### Règles structurées ajoutées
 
-Huit règles R8-01 à R8-08 ont été ajoutées dans `data/pcsc_account_operating_rules.csv` :
+Huit règles complémentaires R8-03 à R8-10 ont été ajoutées dans `data/pcsc_account_operating_rules.csv` :
 - 8100 : solde des produits 71 et charges 61 ;
 - 8110 : marge brute facultative, postes 711 et 611 ;
 - 8140 : valeur ajoutée facultative, postes 711 à 714, 612 et 613/614 ;
