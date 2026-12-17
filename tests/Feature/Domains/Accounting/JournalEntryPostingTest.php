@@ -97,4 +97,25 @@ final class JournalEntryPostingTest extends TestCase
         $entry->description = 'Modification interdite';
         $entry->save();
     }
+    public function test_posted_journal_line_cannot_be_changed_or_deleted(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $entry = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
+        $line = $entry->lines->first();
+
+        try {
+            $line->description = 'Modification interdite';
+            $line->save();
+            $this->fail('A posted journal line must be immutable.');
+        } catch (\\LogicException) {
+            $this->assertDatabaseHas('accounting_journal_lines', [
+                'id' => $line->getKey(),
+                'description' => null,
+            ]);
+        }
+
+        $this->expectException(\\LogicException::class);
+        $line->delete();
+    }
+
 }
