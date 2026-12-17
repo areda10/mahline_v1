@@ -124,7 +124,12 @@ final class CarrierCodRemittanceService
                         ->from('finance_cod_receipt_allocations as receipt_allocations')
                         ->join('finance_cod_receipts as receipts', 'receipts.id', '=', 'receipt_allocations.receipt_id')
                         ->whereColumn('receipt_allocations.cooperative_order_id', 'delivery_missions.cooperative_order_id')
-                        ->where('receipts.receipt_type', 'partial');
+                        ->where('receipts.receipt_type', 'partial')
+                        // A partial receipt is eligible only when both its
+                        // header and its immutable allocation reconcile to the
+                        // amount actually collected by this delivery mission.
+                        ->whereColumn('receipts.amount', 'delivery_missions.cod_collected_amount')
+                        ->whereColumn('receipt_allocations.amount', 'delivery_missions.cod_collected_amount');
                 })
                 ->orderBy('delivered_at')
                 ->orderBy('id')
