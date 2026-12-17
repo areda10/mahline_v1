@@ -49,7 +49,7 @@ final class CooperativeSettings extends BaseModel
         return CooperativeSettingsFactory::new();
     }
 
-    public function cooperative(): BelongsTo
+    public function accountingChartVersion(): BelongsTo\n    {\n        return $this->belongsTo(AccountingChartVersion::class, 'accounting_chart_version_id');\n    }\n\n    public function cooperative(): BelongsTo
     {
         return $this->belongsTo(
             Cooperative::class,
