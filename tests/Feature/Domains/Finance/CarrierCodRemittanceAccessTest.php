@@ -68,6 +68,7 @@ final class CarrierCodRemittanceAccessTest extends TestCase
         $this->actingAs($carrierUser)
             ->get(route('delivery.cod-remittances.index'))
             ->assertOk()
+            ->assertSee(__('finance.carrier_cod_outstanding_total'))
             ->assertSee($own->reference)
             ->assertSee('BANK-OWN-REF')
             ->assertDontSee('BANK-OTHER-REF');
