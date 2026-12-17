@@ -96,6 +96,7 @@ return [
     'carrier_remittance_declared' => 'Declared amount',
     'carrier_remittance_transfer_reference' => 'Transfer reference',
     'carrier_remittance_confirmation' => 'Verification and confirmation',
+    'carrier_remittance_allocations' => 'FIFO allocations to COD missions',
     'carrier_remittance_received' => 'Confirmed received',
     'carrier_remittance_difference' => 'Received / declared difference',
     'carrier_remittance_unapplied' => 'Unapplied balance',
