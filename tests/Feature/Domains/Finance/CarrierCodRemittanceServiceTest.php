@@ -486,8 +486,7 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         $deliveredAt,
         ?string $receiptAmount = null,
         ?string $allocationAmount = null,
-    ): DeliveryMission
-    {
+    ): DeliveryMission {
         $mission = DeliveryMission::query()->forceCreate([
             'id' => (string) Str::ulid(),
             'carrier_id' => $carrier->getKey(),
