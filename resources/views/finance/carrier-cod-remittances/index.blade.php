@@ -75,7 +75,7 @@
                                 <strong>{{ mahline_money($remittance->declared_amount) }}</strong>
                                 @if($remittance->received_amount !== null)
                                     <div>{{ __('finance.carrier_remittance_received') }} : {{ mahline_money($remittance->received_amount) }}</div>
-                                    <div class="muted">{{ __('finance.carrier_remittance_difference') }} : {{ mahline_money((float) $remittance->received_amount - (float) $remittance->declared_amount) }}</div>
+                                    <div class="muted">{{ __('finance.carrier_remittance_difference') }} : {{ mahline_money($remittance->received_difference) }}</div>
                                     <div class="muted">{{ __('finance.carrier_remittance_unapplied') }} : {{ mahline_money($remittance->unapplied_amount) }}</div>
                                 @endif
                                 @if($remittance->notes)<p class="muted">{{ $remittance->notes }}</p>@endif
