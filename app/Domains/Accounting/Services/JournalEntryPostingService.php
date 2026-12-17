@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Accounting\Services;
 
 use App\Domains\Accounting\Models\JournalEntry;
+use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -41,6 +42,13 @@ final class JournalEntryPostingService
                 $normalized['accounting_date'],
             );
 
+            // Serialize numbering per cooperative, including simultaneous posts in different periods.
+            Cooperative::query()->whereKey($normalized['cooperative_id'])->lockForUpdate()->firstOrFail();
+            $entryNumber = $this->nextEntryNumber(
+                $normalized['cooperative_id'],
+                $normalized['journal_code'],
+            );
+
             $chart = app(CooperativeAccountingConfigurationService::class)->resolveForPosting(
                 $normalized['cooperative_id'],
                 $normalized['accounting_date'],
@@ -55,6 +63,7 @@ final class JournalEntryPostingService
                 'cooperative_id' => $normalized['cooperative_id'],
                 'chart_version_id' => $chart->getKey(),
                 'journal_code' => $normalized['journal_code'],
+                'entry_number' => $entryNumber,
                 'accounting_date' => $normalized['accounting_date'],
                 'status' => 'posted',
                 'currency' => $normalized['currency'],
@@ -78,6 +87,25 @@ final class JournalEntryPostingService
 
             return $entry->load('lines');
         }, 3);
+    }
+
+    private function nextEntryNumber(string $cooperativeId, string $journalCode): string
+    {
+        $lastNumber = JournalEntry::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->where('journal_code', $journalCode)
+            ->whereNotNull('entry_number')
+            ->pluck('entry_number')
+            ->map(static function (string $number): int {
+                if (preg_match('/-(\\d+)$/', $number, $matches) !== 1) {
+                    return 0;
+                }
+
+                return (int) $matches[1];
+            })
+            ->max() ?? 0;
+
+        return $journalCode.'-'.str_pad((string) ($lastNumber + 1), 6, '0', STR_PAD_LEFT);
     }
 
     private function normalize(array $data): array
