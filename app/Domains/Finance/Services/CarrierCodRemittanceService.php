@@ -8,7 +8,6 @@ use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Finance\Models\CarrierCodRemittance;
 use App\Domains\Finance\Models\CarrierCodRemittanceAllocation;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
