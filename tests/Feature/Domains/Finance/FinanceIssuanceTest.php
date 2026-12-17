@@ -239,6 +239,44 @@ final class FinanceIssuanceTest extends TestCase
         ]);
     }
 
+    public function test_final_cod_receipt_replay_rejects_a_changed_customer_context(): void
+    {
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
+        $service = app(CodReceiptIssuanceService::class);
+        $service->issueForDeliveredSuborder($delivery);
+
+        $context = [
+            'order_id' => $delivery['order_id'],
+            'customer_id' => $delivery['customer_id'],
+            'order_reference' => $delivery['order_reference'],
+            'expected_suborder_count' => 1,
+        ];
+
+        $final = $service->issueFinalIfComplete($context);
+
+        $this->assertNotNull($final);
+        $this->assertSame('60.00', $final->amount);
+        $this->assertCount(1, $final->allocations);
+
+        $replayedContext = $context;
+        $replayedContext['customer_id'] = (string) Str::ulid();
+
+        try {
+            $service->issueFinalIfComplete($replayedContext);
+            $this->fail('Un reçu final immuable ne doit pas être réutilisé avec un autre client.');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString('reçu COD final existant', $exception->getMessage());
+        }
+
+        $this->assertDatabaseCount('finance_cod_receipts', 2);
+        $this->assertDatabaseHas('finance_cod_receipts', [
+            'id' => $final->getKey(),
+            'customer_id' => $delivery['customer_id'],
+            'amount' => '60.00',
+        ]);
+        $this->assertDatabaseCount('finance_cod_receipt_allocations', 2);
+    }
+
     public function test_invoice_document_displays_piece_quantity_and_commercial_reference_separately(): void
     {
         $snapshot = $this->invoiceSnapshot();
