@@ -59,3 +59,19 @@ Un second registre, `pcsc_title_v_number_reference_register.csv`, conserve litt�
 Pour la classe 1 du modèle normal, le registre utilise `pcsc_class_1_normal_title_v.csv` (75 lignes). Le fichier historique `pcsc_candidate_class_1.csv` ne contient que 19 lignes et est exclu de l'inventaire de référence afin de ne pas tronquer la classe. Il est conservé dans le dépôt comme artefact historique, non comme source complète.
 
 Ces résultats sont des contrôles de structure et de conservation des fichiers. Ils ne certifient pas que les 1 254 lignes sont toutes conformes au scan original ni que les écritures sont validées.
+
+
+## Arbitrages opérationnels du 17 décembre 2026
+
+Les décisions utilisateur sont intégrées dans `pcsc_reconciliation_operational_mappings.csv`, `pcsc_account_operating_rules.csv` et `pcsc_anomaly_register.csv`.
+
+- 1169 simplifié : définition opérationnelle retenue = « Résultats nets en instance d'affectation (Déficits) », sens débiteur (–). Les deux occurrences source 1169 restent conservées dans la transcription et dans le registre des occurrences ; l'occurrence Excédents n'est pas chargée comme définition opérationnelle.
+- 2515 : libellé opérationnel « Parts sociales dans d'autres coopératives et unions ». 2518 : titres détenus durablement dans des sociétés commerciales classiques. Les libellés source Titre IV restent intacts dans la couche littérale.
+- 7037 : exclu du catalogue opérationnel ; 7307 est le compte opérationnel retenu sous 730. Le code 7037 reste uniquement dans la preuve documentaire du scan.
+- EBE/IBE : modèle normal = 716 (dont 7161/7168) ajouté à la valeur ajoutée ; modèle simplifié = 7106 comme équivalent ESG ; 715 exclu de la formule.
+- 7123 : exclu du référentiel officiel Titre IV ; référence Titre V conservée uniquement pour audit.
+- Reprises sur subventions d'investissement : modèle normal = 7577 exercice et 7578 exercices antérieurs sous 757 ; modèle simplifié = 7507. 7551 exclu du référentiel principal et conservé uniquement dans la preuve Titre V.
+
+La séparation source/opérationnel est obligatoire : aucune de ces décisions ne supprime ni ne réécrit les numéros littéraux conservés pour traçabilité.
+
+Référence complète : `PCSC_USER_ARBITRATIONS_2026-12-17.md`.
