@@ -27,6 +27,16 @@ final class JournalEntry extends BaseModel
         return $this->hasMany(JournalLine::class, 'journal_entry_id')->orderBy('line_number');
     }
 
+    public function reversal(): HasMany
+    {
+        return $this->hasMany(self::class, 'reversal_of_entry_id');
+    }
+
+    public function reversedEntry(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'reversal_of_entry_id');
+    }
+
     protected static function booted(): void
     {
         self::updating(static function (JournalEntry $entry): void {
