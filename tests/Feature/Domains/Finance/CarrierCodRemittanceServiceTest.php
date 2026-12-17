@@ -128,6 +128,36 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         }
     }
 
+    public function test_remittance_period_rejects_invalid_calendar_dates(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+
+        $this->expectException(ValidationException::class);
+
+        app(CarrierCodRemittanceService::class)->declare(
+            (string) $carrier->getKey(),
+            (string) $user->getKey(),
+            '2026-02-31',
+            '2026-03-01',
+            '10.00',
+        );
+    }
+
+    public function test_remittance_period_end_cannot_precede_period_start(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+
+        $this->expectException(ValidationException::class);
+
+        app(CarrierCodRemittanceService::class)->declare(
+            (string) $carrier->getKey(),
+            (string) $user->getKey(),
+            '2026-12-10',
+            '2026-12-09',
+            '10.00',
+        );
+    }
+
     public function test_carrier_can_only_declare_its_own_remittance(): void
     {
         [$carrier] = $this->carrierWithUser();
