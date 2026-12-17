@@ -11,18 +11,10 @@ use InvalidArgumentException;
 final class JournalEntryPostingService
 {
     /**
-     * Persist a balanced, immutable journal entry.
+     * Persist a balanced journal entry using the cooperative's effective,
+     * published PCSC chart. Account codes are checked before persistence.
      *
-     * This first vertical slice deliberately does not resolve account codes
-     * against a published chart or validate accounting periods; those are
-     * separate prerequisites before production use.
-     *
-     * @param array{
-     *   cooperative_id:string,journal_code:string,accounting_date:string,
-     *   currency?:string,description?:?string,source_type?:?string,source_id?:?string,
-     *   idempotency_key:string,created_by?:?string,
-     *   lines:list<array{account_code:string,debit:string,credit:string,description?:?string,operation_category_code?:?string,auxiliary_type?:?string,auxiliary_id?:?string}>
-     * } $data
+     * @param array<string, mixed> $data
      */
     public function post(array $data): JournalEntry
     {
@@ -44,8 +36,19 @@ final class JournalEntryPostingService
                 return $existing->load('lines');
             }
 
-            $chart = app(CooperativeAccountingConfigurationService::class)->resolveForPosting(\n                $normalized['cooperative_id'],\n                $normalized['accounting_date'],\n            );\n\n            $accountGuard = app(ChartAccountPostingGuard::class);\n            foreach ($normalized['lines'] as $line) {\n                $accountGuard->assertPostable((string) $chart->getKey(), $line['account_code']);\n            }\n\n            $entry = JournalEntry::query()->create([
-                'cooperative_id' => $normalized['cooperative_id'],\n                'chart_version_id' => $chart->getKey(),
+            $chart = app(CooperativeAccountingConfigurationService::class)->resolveForPosting(
+                $normalized['cooperative_id'],
+                $normalized['accounting_date'],
+            );
+
+            $accountGuard = app(ChartAccountPostingGuard::class);
+            foreach ($normalized['lines'] as $line) {
+                $accountGuard->assertPostable((string) $chart->getKey(), $line['account_code']);
+            }
+
+            $entry = JournalEntry::query()->create([
+                'cooperative_id' => $normalized['cooperative_id'],
+                'chart_version_id' => $chart->getKey(),
                 'journal_code' => $normalized['journal_code'],
                 'accounting_date' => $normalized['accounting_date'],
                 'status' => 'posted',
@@ -88,7 +91,7 @@ final class JournalEntryPostingService
         $debitTotal = 0;
         $creditTotal = 0;
 
-        foreach (array_values($data['lines']) as $index => $line) {
+        foreach (array_values($data['lines']) as $line) {
             if (! is_array($line) || ! isset($line['account_code'])) {
                 throw new InvalidArgumentException('Each journal line must identify an account code.');
             }
