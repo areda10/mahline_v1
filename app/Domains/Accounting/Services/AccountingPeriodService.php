@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Accounting\Services;
 
 use App\Domains\Accounting\Models\AccountingPeriod;
+use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use LogicException;
@@ -18,6 +19,9 @@ final class AccountingPeriodService
         }
 
         return DB::transaction(function () use ($cooperativeId, $periodCode, $startsOn, $endsOn, $openedBy): AccountingPeriod {
+            // Lock the parent row so concurrent period creation cannot both pass an empty-range check.
+            Cooperative::query()->whereKey($cooperativeId)->lockForUpdate()->firstOrFail();
+
             $overlap = AccountingPeriod::query()
                 ->where('cooperative_id', $cooperativeId)
                 ->whereDate('starts_on', '<=', $endsOn)
