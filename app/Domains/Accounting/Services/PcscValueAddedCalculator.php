@@ -45,7 +45,7 @@ final class PcscValueAddedCalculator
         $selected = [];
         foreach ($accountBalances as $rawCode => $balance) {
             $code = (string) $rawCode;
-            if (! preg_match('/^\d{4,6}$/', $code) || $code === '7123' || str_starts_with($code, '7123')) {
+            if (! preg_match('/^\d{3,6}$/', $code) || $code === '7123' || str_starts_with($code, '7123')) {
                 continue;
             }
 
@@ -59,8 +59,10 @@ final class PcscValueAddedCalculator
         }
 
         $codes = array_keys($selected);
-        foreach ($codes as $code) {
-            foreach ($codes as $candidate) {
+        foreach ($codes as $rawCode) {
+            $code = (string) $rawCode;
+            foreach ($codes as $rawCandidate) {
+                $candidate = (string) $rawCandidate;
                 if ($candidate !== $code && str_starts_with($candidate, $code)) {
                     throw new InvalidArgumentException(sprintf(
                         'Ambiguous PCSC balance input: parent account %s and descendant %s cannot both be included.',
