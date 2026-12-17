@@ -35,6 +35,9 @@ final class PcscEsgCalculatorTest extends TestCase
     {
         $result = $this->calculator()->calculateEbeIbe('simplified', '1000.00', [
             '7161' => '100.00',
+            '7162' => '10.00',
+            '7163' => '5.00',
+            '7166' => '2.50',
             '7168' => '25.50',
             '7181' => '999.00',
             '7188' => '888.00',
@@ -43,27 +46,33 @@ final class PcscEsgCalculatorTest extends TestCase
             '6171' => '100.00',
         ]);
 
-        self::assertSame('125.50', $result['operating_subsidies']);
-        self::assertSame('1005.50', $result['ebe_ibe']);
+        self::assertSame('143.00', $result['operating_subsidies']);
+        self::assertSame('1023.00', $result['ebe_ibe']);
     }
 
     public function test_models_do_not_cross_apply_subsidy_accounts(): void
     {
         $normal = $this->calculator()->calculateEbeIbe('normal', '500.00', [
             '7161' => '40.00',
+            '7162' => '70.00',
             '7168' => '90.00',
         ]);
         $simplified = $this->calculator()->calculateEbeIbe('simplified', '500.00', [
             '7161' => '40.00',
-            '7108' => '90.00',
+            '7162' => '70.00',
+            '7163' => '5.00',
+            '7166' => '2.00',
+            '7168' => '90.00',
+            '7181' => '900.00',
+            '7108' => '999.00',
         ]);
 
-        // The normal model counts both eligible source accounts (7161 + 7168).
+        // Normal model: only 7161 and 7168 are eligible.
         self::assertSame('130.00', $normal['operating_subsidies']);
 
-        // 7108 is only a presentation aggregate (716 + 718), not a posting
-        // balance for EBE/IBE: only the detailed 7161/7168 source accounts count.
-        self::assertSame('40.00', $simplified['operating_subsidies']);
+        // Simplified model: all detailed 716 subdivisions are eligible;
+        // the 718 products and 7108 presentation aggregate are not posted.
+        self::assertSame('207.00', $simplified['operating_subsidies']);
     }
 
     public function test_rejects_unknown_model_and_float_amounts(): void
