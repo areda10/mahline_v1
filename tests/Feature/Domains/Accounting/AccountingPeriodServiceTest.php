@@ -53,6 +53,29 @@ final class AccountingPeriodServiceTest extends TestCase
         $service->assertOpenFor((string) $cooperative->getKey(), '2026-12-17');
     }
 
+    public function test_closing_period_records_actor_timestamp_and_note(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $service = app(AccountingPeriodService::class);
+        $period = $service->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
+        $closed = $service->close((string) $period->getKey(), null, 'Clôture annuelle validée');
+
+        $this->assertSame('closed', $closed->status);
+        $this->assertNotNull($closed->closed_at);
+        $this->assertSame('Clôture annuelle validée', $closed->closure_note);
+    }
+
+    public function test_rejects_closing_an_already_closed_period(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $service = app(AccountingPeriodService::class);
+        $period = $service->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
+        $service->close((string) $period->getKey());
+
+        $this->expectException(LogicException::class);
+        $service->close((string) $period->getKey());
+    }
+
     public function test_period_is_cooperative_scoped(): void
     {
         $coopA = Cooperative::factory()->active()->create();
