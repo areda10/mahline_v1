@@ -43,11 +43,19 @@ final class CodReceiptIssuanceService
                 ],
             );
 
-            if ($partial->wasRecentlyCreated) {
-                $this->notifyCustomer($partial);
+            // A replay must match the immutable receipt already issued for this
+            // suborder. firstOrCreate alone would silently accept stale amounts
+            // or ownership metadata and could make a mismatched receipt eligible
+            // for carrier remittance allocation.
+            if (
+                (string) $partial->order_id !== (string) $delivery['order_id']
+                || (string) $partial->customer_id !== (string) $delivery['customer_id']
+                || $this->minorUnits((string) $partial->amount) !== $this->minorUnits((string) $delivery['collected_amount'])
+            ) {
+                throw new \\LogicException('Le reçu COD partiel existant ne correspond pas aux données de livraison rejouées.');
             }
 
-            CodReceiptAllocation::query()->firstOrCreate(
+            $allocation = CodReceiptAllocation::query()->firstOrCreate(
                 [
                     'receipt_id' => $partial->getKey(),
                     'cooperative_order_id' => $delivery['cooperative_order_id'],
@@ -58,6 +66,17 @@ final class CodReceiptIssuanceService
                     'snapshot' => $delivery,
                 ],
             );
+
+            if (
+                (string) $allocation->cooperative_id !== (string) $delivery['cooperative_id']
+                || $this->minorUnits((string) $allocation->amount) !== $this->minorUnits((string) $delivery['collected_amount'])
+            ) {
+                throw new \\LogicException('La ventilation du reçu COD existant ne correspond pas aux données de livraison rejouées.');
+            }
+
+            if ($partial->wasRecentlyCreated) {
+                $this->notifyCustomer($partial);
+            }
 
             $final = $this->issueFinalIfCompleteWithinTransaction($delivery);
 
