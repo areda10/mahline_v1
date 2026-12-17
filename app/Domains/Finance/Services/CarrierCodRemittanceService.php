@@ -138,6 +138,7 @@ final class CarrierCodRemittanceService
 
             $remittance->forceFill([
                 'received_amount' => $receivedAmount,
+                'unapplied_amount' => $this->formatMinorUnits($remaining),
                 'status' => 'confirmed',
                 'confirmed_at' => now(),
                 'confirmed_by_user_id' => $actorUserId,
