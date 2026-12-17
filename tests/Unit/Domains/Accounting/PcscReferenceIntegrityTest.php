@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Domains\Accounting;
 
+use App\Domains\Accounting\Services\PcscEsgCalculator;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -102,7 +103,7 @@ final class PcscReferenceIntegrityTest extends TestCase
 
     public function test_715_is_not_part_of_the_operational_ebe_ibe_formula(): void
     {
-        $calculator = new \App\Domains\Accounting\Services\PcscEsgCalculator();
+        $calculator = new PcscEsgCalculator;
         $normal = $calculator->calculateEbeIbe('normal', '100.00', [
             '7161' => '10.00',
             '7151' => '900.00',

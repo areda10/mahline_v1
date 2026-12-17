@@ -12,7 +12,7 @@ final class PcscEsgCalculatorTest extends TestCase
 {
     private function calculator(): PcscEsgCalculator
     {
-        return new PcscEsgCalculator();
+        return new PcscEsgCalculator;
     }
 
     public function test_normal_model_adds_7161_and_7168_and_excludes_715(): void

@@ -21,7 +21,7 @@ final class PcscEsgCalculator
      * imputable descendants). Simplified model: 7108 and documented descendants.
      * Group/heading accounts are ignored; 715 is never included.
      *
-     * @param array<string, string> $accountBalances account code => positive amount
+     * @param  array<string, string>  $accountBalances  account code => positive amount
      * @return array{model:string,value_added:string,operating_subsidies:string,taxes:string,personnel_expenses:string,ebe_ibe:string}
      */
     public function calculateEbeIbe(string $model, string $valueAdded, array $accountBalances): array
@@ -67,6 +67,7 @@ final class PcscEsgCalculator
 
                 if (str_starts_with($code, $prefix)) {
                     $subsidies += $cents;
+
                     continue 2;
                 }
             }
@@ -95,6 +96,7 @@ final class PcscEsgCalculator
         }
 
         [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '');
+
         return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0');
     }
 
