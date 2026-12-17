@@ -245,6 +245,28 @@ final class JournalEntryPostingTest extends TestCase
         $service->reverse((string) $original->getKey(), '2026-12-19', 'reverse-003');
     }
 
+    public function test_posting_rejects_a_forged_reversal_link_or_non_opposite_lines(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $original = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
+
+        $payload = $this->payload((string) $cooperative->getKey(), 'forged-reversal-001');
+        $payload['source_type'] = 'journal_reversal';
+        $payload['source_id'] = (string) $original->getKey();
+        $payload['reversal_of_entry_id'] = (string) $original->getKey();
+
+        try {
+            app(JournalEntryPostingService::class)->post($payload);
+            $this->fail('A reversal with the original debit/credit direction must be rejected.');
+        } catch (InvalidArgumentException $exception) {
+            $this->assertStringContainsString('exact opposite', $exception->getMessage());
+        }
+
+        $this->assertDatabaseCount('accounting_journal_entries', 1);
+        $this->assertDatabaseCount('accounting_journal_lines', 2);
+    }
+
     public function test_database_prevents_direct_mutation_of_posted_entries_and_lines(): void
     {
         if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
