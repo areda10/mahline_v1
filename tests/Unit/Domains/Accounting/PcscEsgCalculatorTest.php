@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Unit\\Domains\\Accounting;
+namespace Tests\Unit\Domains\Accounting;
 
-use App\\Domains\\Accounting\\Services\\PcscEsgCalculator;
+use App\Domains\Accounting\Services\PcscEsgCalculator;
 use InvalidArgumentException;
-use PHPUnit\\Framework\\TestCase;
+use PHPUnit\Framework\TestCase;
 
 final class PcscEsgCalculatorTest extends TestCase
 {
