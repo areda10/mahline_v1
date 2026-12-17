@@ -86,14 +86,14 @@ final class CarrierCodRemittanceServiceTest extends TestCase
             $confirmed->notes = 'Modification interdite';
             $confirmed->save();
             $this->fail('Une remise confirmée ne doit pas être modifiable.');
-        } catch (\\LogicException $exception) {
+        } catch (\LogicException $exception) {
             $this->assertStringContainsString('immuable', $exception->getMessage());
         }
 
         try {
             $confirmed->delete();
             $this->fail('Une remise confirmée ne doit pas être supprimable.');
-        } catch (\\LogicException $exception) {
+        } catch (\LogicException $exception) {
             $this->assertStringContainsString('supprimée', $exception->getMessage());
         }
 
