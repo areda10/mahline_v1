@@ -368,3 +368,21 @@ Les règles détaillées **R5-04 à R5-06** ont été ajoutées. Les numéros 51
 **Statut classe 5 Titre V :** pages 265–267 relues visuellement ; règles spécifiques extraites. Validation comptable et rapprochement des modèles restent requis.
 
 **Verdict global inchangé : NON VALIDÉ POUR LA PRODUCTION.**
+
+## 23. Titre V classe 4 — collation visuelle des pages 255 à 264 (17 décembre 2026)
+
+Les pages imprimées 255–264 (PDF numérique 246–255) ont été inspectées visuellement.
+
+- **p.255–256 :** fournisseurs 4411, 4413, 4415, 4417, 4418 ; FNP 4417 contrepassées à l’ouverture ; retenues de garantie et effets à payer.
+- **p.257 :** clients créditeurs 4421, 4425, 4427, 4428 ; personnel créditeur 4432, 4433, 4434, 4437, 4438.
+- **p.258 :** organismes sociaux 4441, 4443, 4445, 4447, 4448 ; charges sociales à payer 4447 contrepassées à l’ouverture.
+- **p.259–260 :** État créditeur 4452, 4454, 4455, 4456, 4457, 4458 ; reclassement du solde débiteur de 4456 vers 3456 ; comptes de coopérateurs 4461, 4462, 4463, 4464, 4465, 4468.
+- **p.261–262 :** autres créanciers 4481, 4483, 4484, 4485, 4487, 4488 ; régularisations passif 4491, 4493, 4495, 4497. 4497 est exceptionnel et doit être apuré/soldé.
+- **p.263 :** provisions à court terme 4501, 4502, 4505, 4506, 4507, 4508 ; dotations/reprises par 6195/6393/6595 et 7195/7393/7595.
+- **p.264 :** écarts de conversion passif sur éléments circulants 4701 et 4702.
+
+Les règles détaillées **R4-07 à R4-14** ont été ajoutées au registre. La procédure de remboursement 4461 renvoie explicitement à 1111, 1119, 3462, 1169, 1189 et 4465 ; ces numéros restent inchangés et la procédure doit être validée au regard du droit coopératif actuel.
+
+**Statut classe 4 Titre V :** pages 255–264 relues visuellement ; règles spécifiques extraites. Les modèles normal/simplifié, validation comptable et tests restent à effectuer.
+
+**Verdict global inchangé : NON VALIDÉ POUR LA PRODUCTION.**
