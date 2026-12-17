@@ -15,7 +15,7 @@ final class CarrierCodRemittance extends BaseModel
 
     protected $fillable = [
         'carrier_id', 'reference', 'period_start', 'period_end',
-        'declared_amount', 'received_amount', 'status', 'declared_at',
+        'declared_amount', 'received_amount', 'unapplied_amount', 'status', 'declared_at',
         'confirmed_at', 'declared_by_user_id', 'confirmed_by_user_id',
         'transfer_reference', 'notes',
     ];
@@ -27,6 +27,7 @@ final class CarrierCodRemittance extends BaseModel
             'period_end' => 'date',
             'declared_amount' => 'decimal:2',
             'received_amount' => 'decimal:2',
+            'unapplied_amount' => 'decimal:2',
             'declared_at' => 'datetime',
             'confirmed_at' => 'datetime',
         ];
@@ -46,12 +47,12 @@ final class CarrierCodRemittance extends BaseModel
     {
         self::updating(static function (self $remittance): void {
             if ($remittance->getOriginal('status') === 'confirmed') {
-                throw new \\LogicException('Une remise COD confirmée est immuable.');
+                throw new \LogicException('Une remise COD confirmée est immuable.');
             }
         });
 
         self::deleting(static function (): never {
-            throw new \\LogicException('Une remise COD ne peut pas être supprimée.');
+            throw new \LogicException('Une remise COD ne peut pas être supprimée.');
         });
     }
 }
