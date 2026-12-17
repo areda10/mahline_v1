@@ -20,7 +20,7 @@ final class CarrierCodRemittanceController
 
         $remittances = CarrierCodRemittance::query()
             ->where('carrier_id', $carrier->getKey())
-            ->with('allocations.deliveryMission')
+            ->with('allocations.mission')
             ->orderByDesc('declared_at')
             ->orderByDesc('id')
             ->paginate(15)
@@ -45,7 +45,8 @@ final class CarrierCodRemittanceController
             'period_start' => ['required', 'date_format:Y-m-d'],
             'period_end' => ['required', 'date_format:Y-m-d', 'after_or_equal:period_start'],
             'declared_amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:999999999999.99'],
-            'transfer_reference' => ['nullable', 'string', 'max:120'],
+            'payment_method' => ['required', 'in:bank_transfer,cash'],
+            'transfer_reference' => ['nullable', 'required_if:payment_method,bank_transfer', 'string', 'max:120'],
             'notes' => ['nullable', 'string', 'max:5000'],
         ]);
 
@@ -59,6 +60,7 @@ final class CarrierCodRemittanceController
             (string) $data['declared_amount'],
             $data['transfer_reference'] ?? null,
             $data['notes'] ?? null,
+            $data['payment_method'],
         );
 
         return redirect()->route('delivery.cod-remittances.index')
@@ -88,6 +90,7 @@ final class CarrierCodRemittanceController
             $query->where(function ($builder) use ($term): void {
                 $builder->where('reference', 'like', '%'.$term.'%')
                     ->orWhere('transfer_reference', 'like', '%'.$term.'%')
+                    ->orWhere('payment_reference', 'like', '%'.$term.'%')
                     ->orWhereHas('carrier', fn ($carrier) => $carrier->where('name', 'like', '%'.$term.'%'));
             });
         }
