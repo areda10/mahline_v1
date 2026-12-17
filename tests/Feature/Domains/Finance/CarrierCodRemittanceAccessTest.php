@@ -125,6 +125,22 @@ final class CarrierCodRemittanceAccessTest extends TestCase
         ]);
     }
 
+    public function test_bank_transfer_declaration_requires_a_transfer_reference(): void
+    {
+        [$carrierUser] = $this->carrierAccount('missing-bank-reference');
+
+        $this->actingAs($carrierUser)
+            ->from(route('delivery.cod-remittances.index'))
+            ->post(route('delivery.cod-remittances.store'), [
+                'period_start' => '2026-12-01',
+                'period_end' => '2026-12-17',
+                'declared_amount' => '100.00',
+                'payment_method' => 'bank_transfer',
+            ])
+            ->assertRedirect(route('delivery.cod-remittances.index'))
+            ->assertSessionHasErrors('transfer_reference');
+    }
+
     public function test_user_without_carrier_role_cannot_open_carrier_remittance_workspace(): void
     {
         $user = $this->userWithRole('customer');
