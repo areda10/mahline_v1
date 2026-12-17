@@ -88,8 +88,10 @@ final class RootOperationsController
             ->when(trim((string) ($filters['q'] ?? '')) !== '', function ($builder) use ($filters): void {
                 $term = '%'.trim($filters['q']).'%';
                 $builder->where(function ($nested) use ($term): void {
-                    $nested->where('id', 'like', $term)
-                        ->orWhere('customer_id', 'like', $term);
+                    $nested->where('number', 'like', $term)
+                        ->orWhere('id', 'like', $term)
+                        ->orWhere('customer_id', 'like', $term)
+                        ->orWhere('snapshot->order_reference', 'like', $term);
                 });
             });
 
