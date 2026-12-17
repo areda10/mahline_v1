@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Feature\\Domains\\Accounting;
+namespace Tests\Feature\Domains\Accounting;
 
-use App\\Domains\\Accounting\\Models\\JournalEntry;
-use App\\Domains\\Accounting\\Services\\JournalEntryPostingService;
-use App\\Domains\\Cooperatives\\Models\\Cooperative;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use App\Domains\Accounting\Models\JournalEntry;
+use App\Domains\Accounting\Services\JournalEntryPostingService;
+use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
-use Tests\\TestCase;
+use Tests\TestCase;
 
 final class JournalEntryPostingTest extends TestCase
 {
@@ -93,7 +93,7 @@ final class JournalEntryPostingTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create();
         $entry = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
 
-        $this->expectException(\\LogicException::class);
+        $this->expectException(\LogicException::class);
         $entry->description = 'Modification interdite';
         $entry->save();
     }
