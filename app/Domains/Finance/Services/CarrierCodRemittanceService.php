@@ -60,7 +60,7 @@ final class CarrierCodRemittanceService
                 ->whereDate('created_at', now()->toDateString())
                 ->count() + 1;
 
-            return CarrierCodRemittance::query()->create([
+            $remittance = CarrierCodRemittance::query()->create([
                 'carrier_id' => $carrier->getKey(),
                 'reference' => 'REM-COD-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)).'-'.$sequence,
                 'period_start' => $periodStart,
@@ -74,6 +74,23 @@ final class CarrierCodRemittanceService
                 'payment_reference' => $transferReference,
                 'notes' => $notes,
             ]);
+
+            $remittance->events()->create([
+                'actor_user_id' => $actorUserId,
+                'event_type' => 'declared',
+                'occurred_at' => now(),
+                'payload' => [
+                    'reference' => $remittance->reference,
+                    'payment_method' => $paymentMethod,
+                    'payment_reference' => $transferReference,
+                    'period_start' => $periodStart,
+                    'period_end' => $periodEnd,
+                    'declared_amount' => (string) $remittance->declared_amount,
+                    'notes' => $notes,
+                ],
+            ]);
+
+            return $remittance;
         }, 3);
     }
 
@@ -168,7 +185,25 @@ final class CarrierCodRemittanceService
                 'notes' => $remittance->notes,
             ])->save();
 
-            return $remittance->refresh()->load('allocations');
+            $remittance->events()->create([
+                'actor_user_id' => $actorUserId,
+                'event_type' => 'confirmed',
+                'occurred_at' => now(),
+                'payload' => [
+                    'declared_amount' => (string) $remittance->declared_amount,
+                    'received_amount' => $receivedAmount,
+                    'difference_amount' => $this->formatSignedMinorUnits(
+                        $receivedCents - $this->minorUnits((string) $remittance->declared_amount),
+                    ),
+                    'allocated_amount' => $this->formatMinorUnits($receivedCents - $remaining),
+                    'unapplied_amount' => $this->formatMinorUnits($remaining),
+                    'allocation_count' => count($allocations),
+                    'payment_method' => $remittance->payment_method,
+                    'payment_reference' => $remittance->payment_reference,
+                ],
+            ]);
+
+            return $remittance->refresh()->load(['allocations', 'events']);
         }, 3);
     }
 
@@ -200,5 +235,10 @@ final class CarrierCodRemittanceService
     private function formatMinorUnits(int $amount): string
     {
         return intdiv($amount, 100).'.'.str_pad((string) ($amount % 100), 2, '0', STR_PAD_LEFT);
+    }
+
+    private function formatSignedMinorUnits(int $amount): string
+    {
+        return ($amount < 0 ? '-' : '').$this->formatMinorUnits(abs($amount));
     }
 }
