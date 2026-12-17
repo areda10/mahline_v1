@@ -81,6 +81,7 @@ final class CarrierCodRemittanceAccessTest extends TestCase
                 'period_start' => '2026-12-10',
                 'period_end' => '2026-12-17',
                 'declared_amount' => '75.25',
+                'payment_method' => 'bank_transfer',
                 'transfer_reference' => 'BANK-NEW-REF',
                 'notes' => 'Virement hebdomadaire',
             ])
@@ -92,6 +93,34 @@ final class CarrierCodRemittanceAccessTest extends TestCase
             'declared_by_user_id' => $carrierUser->getKey(),
             'declared_amount' => '75.25',
             'transfer_reference' => 'BANK-NEW-REF',
+            'payment_method' => 'bank_transfer',
+            'payment_reference' => 'BANK-NEW-REF',
+            'status' => 'pending',
+        ]);
+    }
+
+    public function test_carrier_can_declare_cash_handover_without_bank_reference(): void
+    {
+        [$carrierUser, $carrier] = $this->carrierAccount('cash-carrier');
+
+        $this->actingAs($carrierUser)
+            ->post(route('delivery.cod-remittances.store'), [
+                'period_start' => '2026-12-01',
+                'period_end' => '2026-12-17',
+                'declared_amount' => '250.00',
+                'payment_method' => 'cash',
+                'notes' => 'Remise en espèces au bureau MAHLINE',
+            ])
+            ->assertRedirect(route('delivery.cod-remittances.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('finance_carrier_cod_remittances', [
+            'carrier_id' => $carrier->getKey(),
+            'declared_by_user_id' => $carrierUser->getKey(),
+            'declared_amount' => '250.00',
+            'payment_method' => 'cash',
+            'payment_reference' => null,
+            'transfer_reference' => null,
             'status' => 'pending',
         ]);
     }
