@@ -52,7 +52,7 @@ final class CodReceiptIssuanceService
                 || (string) $partial->customer_id !== (string) $delivery['customer_id']
                 || $this->minorUnits((string) $partial->amount) !== $this->minorUnits((string) $delivery['collected_amount'])
             ) {
-                throw new \\LogicException('Le reçu COD partiel existant ne correspond pas aux données de livraison rejouées.');
+                throw new \LogicException('Le reçu COD partiel existant ne correspond pas aux données de livraison rejouées.');
             }
 
             $allocation = CodReceiptAllocation::query()->firstOrCreate(
@@ -71,7 +71,7 @@ final class CodReceiptIssuanceService
                 (string) $allocation->cooperative_id !== (string) $delivery['cooperative_id']
                 || $this->minorUnits((string) $allocation->amount) !== $this->minorUnits((string) $delivery['collected_amount'])
             ) {
-                throw new \\LogicException('La ventilation du reçu COD existant ne correspond pas aux données de livraison rejouées.');
+                throw new \LogicException('La ventilation du reçu COD existant ne correspond pas aux données de livraison rejouées.');
             }
 
             if ($partial->wasRecentlyCreated) {
