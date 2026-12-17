@@ -102,4 +102,4 @@ return [
     'carrier_remittance_received_amount' => 'المبلغ المستلم فعلياً',
     'carrier_remittance_confirm_action' => 'تأكيد الاستلام والتخصيص وفق الأقدم أولاً',
     'carrier_remittance_confirmed' => 'تم تأكيد استلام تحويل الدفع عند التسليم وتخصيصه وفق الأقدم أولاً.',
-];\n
+];
