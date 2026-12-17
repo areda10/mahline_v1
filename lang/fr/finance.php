@@ -108,4 +108,15 @@ return [
     'carrier_remittance_event_amounts' => 'Déclaré : :declared MAD · Reçu : :received MAD',
     'carrier_remittance_event_allocation' => 'Affecté : :allocated MAD · Non affecté : :unapplied MAD',
     'carrier_remittance_confirmed' => 'La réception de la remise COD a été confirmée et affectée selon le FIFO.',
+    'carrier_cod_balance_title' => 'Solde COD par transporteur',
+    'carrier_cod_balance_empty' => 'Aucun transporteur enregistré.',
+    'carrier_cod_collected_total' => 'COD encaissé et justifié',
+    'carrier_cod_collected_help' => 'Total des reçus partiels émis pour les livraisons du transporteur',
+    'carrier_cod_remitted_total' => 'Remises confirmées affectées',
+    'carrier_cod_remitted_help' => 'Montants reçus et affectés aux missions',
+    'carrier_cod_outstanding_total' => 'Solde COD restant dû',
+    'carrier_cod_outstanding_help' => 'Montant encaissé qui reste à remettre à MAHLINE',
+    'carrier_cod_unapplied_total' => 'Excédent non affecté',
+    'carrier_cod_unapplied_help' => 'Fonds confirmés non imputés à une mission COD',
+
 ];
