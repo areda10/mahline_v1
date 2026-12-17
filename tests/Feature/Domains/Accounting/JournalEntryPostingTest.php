@@ -278,5 +278,4 @@ final class JournalEntryPostingTest extends TestCase
             $this->assertTrue(true);
         }
     }
-
 }
