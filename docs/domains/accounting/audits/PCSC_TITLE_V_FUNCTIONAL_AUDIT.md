@@ -20,7 +20,7 @@ Correspondance numérique / pagination imprimée : page PDF 203 = page imprimée
 | 3 | 240–254 | Actif circulant hors trésorerie |
 | 4 | 255–264 | Passif circulant hors trésorerie |
 | 5 | 265–267 | Trésorerie |
-| 6 | 268–283 | Charges |
+| 6 | 268–282 | Charges |
 | 7 | 284–293 | Produits |
 | 8 | 294–296 | Comptes de résultats |
 
