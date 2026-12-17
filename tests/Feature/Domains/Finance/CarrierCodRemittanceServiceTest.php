@@ -255,6 +255,40 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         ]);
     }
 
+    public function test_fifo_remittance_allocation_cannot_be_updated_or_deleted(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $this->deliveredMission($carrier, '35.00', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '35.00');
+        $confirmed = app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '35.00',
+        );
+        $allocation = $confirmed->allocations->firstOrFail();
+
+        try {
+            $allocation->amount = '1.00';
+            $allocation->save();
+            $this->fail('Une affectation FIFO ne doit pas être modifiable.');
+        } catch (\\LogicException $exception) {
+            $this->assertStringContainsString('immuable', $exception->getMessage());
+        }
+
+        try {
+            $allocation->delete();
+            $this->fail('Une affectation FIFO ne doit pas être supprimable.');
+        } catch (\\LogicException $exception) {
+            $this->assertStringContainsString('supprimée', $exception->getMessage());
+        }
+
+        $this->assertDatabaseHas('finance_carrier_cod_remittance_allocations', [
+            'id' => $allocation->getKey(),
+            'remittance_id' => $remittance->getKey(),
+            'amount' => '35.00',
+        ]);
+    }
+
     public function test_confirmed_remittance_allocates_received_amount_to_oldest_missions_first(): void
     {
         [$carrier, $user] = $this->carrierWithUser();
