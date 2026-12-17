@@ -185,3 +185,28 @@ Le fichier normal de classe 6 contenait une ligne vide finale, retirée ; il res
 Sur les fichiers contrôlés : les modèles normal/simplifié sont séparés, les codes sont sans doublons à l'intérieur de chaque fichier, et aucun parent manquant n'est détecté sauf le cas de parent composite 613/614 (classe 6, à traiter séparément). Les CSV classes 4 et 5 ont une largeur cohérente de 11 colonnes. Le fichier classe 6 normal a été assaini de sa ligne vide ; les contrôles structurels ne constituent pas une collation ligne par ligne.
 
 **Statut classes 4 à 8 : NON VALIDÉES.** Le Titre V des classes 3 à 8 n'est pas intégralement collationné ; les libellés de toutes les lignes ne sont pas encore certifiés ; les règles de comptabilisation et tests d'intégration ne sont pas complets.
+
+
+## 15. Revue visuelle ciblée classes 6 à 8 — anomalies de transcription corrigées (17 décembre 2026)
+
+### Classe 6 normal — pages imprimées 179–180
+
+- La page 179 montre 6137 et 6141–6144 au même niveau de poste sous 61 ; la page 180 poursuit 6145–6149 au même niveau.
+- Aucun code ou regroupement imprimé 613, 614 ou 613/614 n'apparaît sur ces pages.
+- Correction de hiérarchie dans `pcsc_candidate_class_6.csv` : `parent_code=61` pour 6137 et 6141–6149. Les subdivisions 61371/61378 restent enfants de 6137 ; 61411–61416 restent enfants de 6141.
+- PCSC-A15 est clôturée par collation visuelle. Cette correction de parent ne certifie pas tous les libellés des 255 lignes de classe 6.
+
+### Classe 7 simplifiée — page imprimée 208
+
+- La source imprime littéralement `7037 — Produits financiers divers` dans la rubrique `730 — Produits financiers`.
+- Le CSV contenait auparavant `7307`, erreur de transcription, et portait à tort une note de confirmation visuelle.
+- Le code a été corrigé en `7037`, sans normalisation. PCSC-A16 enregistre le préfixe atypique et exige un arbitrage comptable avant mapping ou écriture automatique.
+
+### Classes 7 et 8 — revue OCR/visuelle de plage
+
+- Pages normal classe 7 : imprimées 185–189 ; simplifié : 207–208.
+- Pages normal classe 8 : imprimées 190–191 ; simplifié : 209–210.
+- Les tableaux et plages sont repérés. La vérification OCR et visuelle ciblée ne remplace pas encore le contrôle ligne par ligne de chaque code, libellé, parent, niveau et page dans les CSV.
+- Titre V classes 3–8, règles détaillées de débit/crédit, mapping opérationnel, traductions et tests d'intégration restent à réaliser.
+
+**Verdict inchangé : NON VALIDÉ POUR LA PRODUCTION.**
