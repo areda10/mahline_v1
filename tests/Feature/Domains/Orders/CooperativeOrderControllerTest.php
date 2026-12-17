@@ -23,6 +23,7 @@ use App\Domains\Orders\Notifications\CooperativeOrderWorkflowNotification;
 use App\Domains\Orders\Services\CooperativeOrderEscalationService;
 use App\Domains\Orders\Services\CooperativeOrderResponseService;
 use App\Domains\Orders\Services\CustomerOrderCancellationService;
+use App\Domains\Orders\Contracts\OrderDeliveryDetailsReader;
 use App\Domains\Orders\Services\OrderCreationService;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
@@ -68,6 +69,12 @@ final class CooperativeOrderControllerTest extends TestCase
         );
 
         $this->assertSame(CooperativeOrderStatus::CANCELLED, $cancelled->status);
+
+        // The cancelled suborder remains readable for Finance, but no longer
+        // contributes to the expected COD completion count.
+        $details = app(OrderDeliveryDetailsReader::class)->forSuborders([(string) $suborder->getKey()]);
+        $this->assertArrayHasKey((string) $suborder->getKey(), $details);
+        $this->assertSame(0, $details[(string) $suborder->getKey()]->cooperativeOrderCount);
 
         Event::assertDispatched(
             CooperativeOrderCancelled::class,
@@ -907,6 +914,14 @@ final class CooperativeOrderControllerTest extends TestCase
         $this->assertDatabaseHas('inventory_reservations', [
             'cooperative_order_id' => $suborder->getKey(),
             'status' => 'safety_returned',
+        ]);
+
+        $details = app(OrderDeliveryDetailsReader::class)->forSuborders([(string) $suborder->getKey()]);
+        $this->assertArrayHasKey((string) $suborder->getKey(), $details);
+        $this->assertSame(0, $details[(string) $suborder->getKey()]->cooperativeOrderCount);
+        $this->assertDatabaseMissing('finance_cod_receipts', [
+            'order_id' => $order->getKey(),
+            'receipt_type' => 'final',
         ]);
 
         $stock = InventoryStock::query()
