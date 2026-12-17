@@ -353,13 +353,17 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         string $paymentMethod = 'bank_transfer',
         ?string $paymentReference = 'VIR-TEST-001',
     ): CarrierCodRemittance {
+        $reference = $paymentMethod === 'cash' && $paymentReference === 'VIR-TEST-001'
+            ? null
+            : $paymentReference;
+
         return app(CarrierCodRemittanceService::class)->declare(
             (string) $carrier->getKey(),
             (string) $user->getKey(),
             now()->subDays(7)->toDateString(),
             now()->toDateString(),
             $amount,
-            $paymentReference,
+            $reference,
             null,
             $paymentMethod,
         );
