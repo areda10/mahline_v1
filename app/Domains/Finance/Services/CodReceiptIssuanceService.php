@@ -120,6 +120,10 @@ final class CodReceiptIssuanceService
             return null;
         }
 
+        $expectedFinalAmount = $this->formatMinorUnits(
+            $allocations->sum(fn ($allocation): int => $this->minorUnits((string) $allocation->amount)),
+        );
+
         $final = CodReceipt::query()->firstOrCreate(
             ['order_id' => $context['order_id'], 'receipt_type' => 'final'],
             [
@@ -127,20 +131,26 @@ final class CodReceiptIssuanceService
                 'number' => 'REC-'.$context['order_reference'].'-FINAL',
                 'final_key' => $context['order_id'],
                 'currency' => 'MAD',
-                'amount' => $this->formatMinorUnits(
-                    $allocations->sum(fn ($allocation): int => $this->minorUnits((string) $allocation->amount)),
-                ),
+                'amount' => $expectedFinalAmount,
                 'snapshot' => ['order_reference' => $context['order_reference'], 'kind' => 'final'],
                 'issued_at' => now(),
             ],
         );
+
+        if (
+            (string) $final->customer_id !== (string) $context['customer_id']
+            || (string) $final->currency !== 'MAD'
+            || $this->minorUnits((string) $final->amount) !== $this->minorUnits($expectedFinalAmount)
+        ) {
+            throw new \LogicException('Le reçu COD final existant ne correspond pas aux reçus partiels et au contexte de commande.');
+        }
 
         if ($final->wasRecentlyCreated) {
             $this->notifyCustomer($final);
         }
 
         foreach ($allocations as $allocation) {
-            CodReceiptAllocation::query()->firstOrCreate(
+            $finalAllocation = CodReceiptAllocation::query()->firstOrCreate(
                 [
                     'receipt_id' => $final->getKey(),
                     'cooperative_order_id' => $allocation->cooperative_order_id,
@@ -151,9 +161,22 @@ final class CodReceiptIssuanceService
                     'snapshot' => $allocation->snapshot,
                 ],
             );
+
+            if (
+                (string) $finalAllocation->cooperative_id !== (string) $allocation->cooperative_id
+                || $this->minorUnits((string) $finalAllocation->amount) !== $this->minorUnits((string) $allocation->amount)
+            ) {
+                throw new \LogicException('La ventilation du reçu COD final existant ne correspond pas aux reçus partiels.');
+            }
         }
 
-        return $final->load('allocations');
+        $final->load('allocations');
+
+        if ($final->allocations->count() !== $allocations->count()) {
+            throw new \LogicException('Les ventilations du reçu COD final ne correspondent pas à la totalité des reçus partiels.');
+        }
+
+        return $final;
     }
 
     private function notifyCustomer(CodReceipt $receipt): void
