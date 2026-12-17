@@ -34,6 +34,6 @@ final class AccountingChartVersion extends BaseModel
 
     public function isPublished(): bool
     {
-        return $this->status === 'published' && $this->validated_at !== null;
+        return $this->status === 'published'\n            && $this->validated_at !== null\n            && filled($this->validated_by)\n            && filled($this->source_sha256);
     }
 }
