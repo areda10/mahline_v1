@@ -37,7 +37,7 @@ return new class extends Migration
                 ->restrictOnDelete()
                 ->cascadeOnUpdate();
             $table->string('code', 12);
-            $table->string('label_official_fr', 255);
+            $table->string('label_official_fr', 255)->nullable();
             $table->string('label_official_ar', 255)->nullable();
             $table->string('parent_code', 12)->nullable();
             $table->unsignedTinyInteger('hierarchy_level');
