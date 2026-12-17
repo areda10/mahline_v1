@@ -354,3 +354,17 @@ Les renvois composites (notamment 613/614) restent des renvois littéraux du Tit
 **Statut classe 6 Titre V :** pages 268–282 relues visuellement ; règles R6-05 à R6-14 extraites. Les règles R6-01 à R6-04 restent génériques ; validation comptable, rapprochement normal/simplifié, intégration et tests restent à effectuer.
 
 **Verdict global inchangé : NON VALIDÉ POUR LA PRODUCTION.**
+
+## 22. Titre V classe 5 — collation visuelle des pages 265 à 267 (17 décembre 2026)
+
+Les pages imprimées 265–267 (PDF numérique 256–258) ont été inspectées visuellement.
+
+- **p.265 :** trésorerie actif/passif et corrections de valeur 59 ; chèques/valeurs à encaisser 5111, 5113, 5115 et 5118. 5111/5113 restent en transit jusqu’au crédit bancaire ; 5115 est un compte de passage à solder.
+- **p.266 :** banques et assimilés débiteurs 5141, 5143, 5146, 5148 ; caisses/régies 5161 et 5165. Le poste 514 ne regroupe que les comptes à solde débiteur.
+- **p.267 :** crédits d’escompte 5520, crédits de trésorerie 5530, banques créditeurs 5541, autres établissements financiers créditeurs 5548 ; dépréciation des comptes de trésorerie 5900, dotée par 6396 et reprise par 7396.
+
+Les règles détaillées **R5-04 à R5-06** ont été ajoutées. Les numéros 5141/5146 et 5520/5530/554x/5900 restent distincts ; aucune fusion n’est autorisée.
+
+**Statut classe 5 Titre V :** pages 265–267 relues visuellement ; règles spécifiques extraites. Validation comptable et rapprochement des modèles restent requis.
+
+**Verdict global inchangé : NON VALIDÉ POUR LA PRODUCTION.**
