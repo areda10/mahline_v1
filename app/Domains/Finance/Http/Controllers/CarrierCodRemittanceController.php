@@ -20,7 +20,7 @@ final class CarrierCodRemittanceController
 
         $remittances = CarrierCodRemittance::query()
             ->where('carrier_id', $carrier->getKey())
-            ->with('allocations.mission')
+            ->with(['allocations.mission', 'events'])
             ->orderByDesc('declared_at')
             ->orderByDesc('id')
             ->paginate(15)
@@ -79,7 +79,7 @@ final class CarrierCodRemittanceController
         ]);
 
         $query = CarrierCodRemittance::query()
-            ->with(['carrier', 'allocations.mission']);
+            ->with(['carrier', 'allocations.mission', 'events']);
 
         if (($filters['status'] ?? '') !== '') {
             $query->where('status', $filters['status']);
