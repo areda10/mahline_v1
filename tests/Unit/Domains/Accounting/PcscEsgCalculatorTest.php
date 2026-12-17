@@ -145,7 +145,6 @@ final class PcscEsgCalculatorTest extends TestCase
         self::assertSame('-140.50', $result['ebe_ibe']);
     }
 
-
     public function test_normal_model_aggregates_detailed_tax_and_personnel_accounts(): void
     {
         $result = $this->calculator()->calculateEbeIbe('normal', '1000.00', [

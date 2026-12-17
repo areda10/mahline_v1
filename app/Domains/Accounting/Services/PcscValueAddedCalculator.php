@@ -24,7 +24,7 @@ final class PcscValueAddedCalculator
      * 7123 is intentionally excluded: it is cited in Titre V but absent from
      * the Titre IV catalogues, which govern the account master.
      *
-     * @param array<string, string|array{debit:string,credit:string}> $accountBalances
+     * @param  array<string, string|array{debit:string,credit:string}>  $accountBalances
      * @return array{model:string,operating_products:string,operating_expenses:string,value_added:string}
      */
     public function calculate(string $model, array $accountBalances): array
