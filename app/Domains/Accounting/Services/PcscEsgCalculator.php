@@ -69,9 +69,9 @@ final class PcscEsgCalculator
         ];
     }
 
-    private function toCents(string $amount): int
+    private function toCents(mixed $amount): int
     {
-        if (! preg_match('/^\\d+(?:\\.\\d{1,2})?$/', $amount)) {
+        if (! is_string($amount) || ! preg_match('/^\\d+(?:\\.\\d{1,2})?$/', $amount)) {
             throw new InvalidArgumentException('Amounts must be non-negative decimal strings with at most two decimals.');
         }
 
