@@ -204,6 +204,62 @@ final class FinanceDocumentAccessTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_cooperative_admin_can_view_only_cod_receipts_for_their_cooperative(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', $cooperative);
+        $ownReceipt = $this->receiptForCooperative($this->userWithRole('customer'), $cooperative, 'REC-OWN');
+        $otherReceipt = $this->receiptForCooperative($this->userWithRole('customer'), $otherCooperative, 'REC-OTHER-COOP');
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.finance.receipts.index'))
+            ->assertOk()
+            ->assertSee('REC-OWN')
+            ->assertDontSee('REC-OTHER-COOP');
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.finance.receipts.show', $ownReceipt))
+            ->assertOk()
+            ->assertSee('REC-OWN');
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.finance.receipts.show', $otherReceipt))
+            ->assertNotFound();
+    }
+
+    public function test_super_admin_can_view_cod_receipts_only_from_assigned_cooperatives(): void
+    {
+        $admin = $this->userWithRole('super_admin');
+        $assigned = Cooperative::factory()->active()->create();
+        $unassigned = Cooperative::factory()->active()->create();
+        $admin->cooperatives()->attach($assigned->getKey());
+        $assignedReceipt = $this->receiptForCooperative($this->userWithRole('customer'), $assigned, 'REC-ASSIGNED');
+        $unassignedReceipt = $this->receiptForCooperative($this->userWithRole('customer'), $unassigned, 'REC-UNASSIGNED');
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.finance.receipts.index'))
+            ->assertOk()
+            ->assertSee('REC-ASSIGNED')
+            ->assertDontSee('REC-UNASSIGNED');
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.finance.receipts.show', $unassignedReceipt))
+            ->assertNotFound();
+    }
+
+    public function test_root_can_view_cod_receipts_from_any_cooperative(): void
+    {
+        $root = $this->userWithRole('super_admin_root');
+        $cooperative = Cooperative::factory()->active()->create();
+        $receipt = $this->receiptForCooperative($this->userWithRole('customer'), $cooperative, 'REC-ROOT-VIEW');
+
+        $this->actingAs($root)
+            ->get(route('backoffice.finance.receipts.show', $receipt))
+            ->assertOk()
+            ->assertSee('REC-ROOT-VIEW');
+    }
+
     public function test_root_can_search_cod_receipts_by_official_number_and_sees_that_number(): void
     {
         $root = $this->userWithRole('super_admin_root');
@@ -267,6 +323,33 @@ final class FinanceDocumentAccessTest extends TestCase
             'customer_id' => (string) $customer->getKey(),
             'receipt_type' => 'partial',
             'number' => $number ?? 'REC-'.substr((string) Str::ulid(), -8),
+            'currency' => 'MAD',
+            'amount' => '125.00',
+            'snapshot' => ['order_reference' => 'CMD-TEST'],
+            'issued_at' => now(),
+        ]);
+    }
+
+    private function receiptForCooperative(User $customer, Cooperative $cooperative, string $number): CodReceipt
+    {
+        $cooperativeOrderId = (string) Str::ulid();
+
+        \\Illuminate\\Support\\Facades\\DB::table('cooperative_orders')->insert([
+            'id' => $cooperativeOrderId,
+            'order_id' => (string) Str::ulid(),
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'reference' => 'SOUS-'.$number,
+            'status' => 'delivered',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return CodReceipt::query()->create([
+            'order_id' => (string) Str::ulid(),
+            'cooperative_order_id' => $cooperativeOrderId,
+            'customer_id' => (string) $customer->getKey(),
+            'receipt_type' => 'partial',
+            'number' => $number,
             'currency' => 'MAD',
             'amount' => '125.00',
             'snapshot' => ['order_reference' => 'CMD-TEST'],
