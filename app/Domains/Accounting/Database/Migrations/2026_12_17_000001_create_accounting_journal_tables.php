@@ -36,7 +36,7 @@ return new class extends Migration
 
         Schema::create('accounting_journal_lines', function (Blueprint $table): void {
             $table->ulidPrimary();
-            $table->ulid('journal_entry_id')->index();
+            $table->foreignUlid('journal_entry_id')->constrained('accounting_journal_entries')->cascadeOnDelete();
             $table->unsignedSmallInteger('line_number');
             $table->string('account_code', 12);
             $table->string('description', 500)->nullable();
