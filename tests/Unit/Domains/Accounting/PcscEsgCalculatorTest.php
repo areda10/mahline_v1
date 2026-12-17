@@ -133,6 +133,27 @@ final class PcscEsgCalculatorTest extends TestCase
         self::assertSame('539.75', $result['ebe_ibe']);
     }
 
+    public function test_negative_value_added_is_supported_in_ebe_ibe_calculation(): void
+    {
+        $result = $this->calculator()->calculateEbeIbe('normal', '-125.50', [
+            '7161' => '10.00',
+            '6161' => '5.00',
+            '6171' => '20.00',
+        ]);
+
+        self::assertSame('-125.50', $result['value_added']);
+        self::assertSame('-140.50', $result['ebe_ibe']);
+    }
+
+    public function test_negative_debit_or_credit_input_is_rejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->calculator()->calculateEbeIbe('normal', '100.00', [
+            '6161' => ['debit' => '-1.00', 'credit' => '0.00'],
+        ]);
+    }
+
     public function test_rejects_unknown_model_and_float_amounts(): void
     {
         $this->expectException(InvalidArgumentException::class);
