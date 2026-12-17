@@ -9,8 +9,11 @@ use InvalidArgumentException;
 /**
  * Pure ESG calculation helper. It does not create or post accounting entries.
  *
- * Amounts are positive debit/credit balance magnitudes expressed as decimal strings.
- * Value added is supplied by the caller after the PCSC value-added calculation.
+ * Amounts are non-negative decimal strings expressed in the natural direction
+ * of each line: credit balance for 716 subsidies; debit balances for 616 taxes
+ * and 617 personnel expenses. Contra/reversal balances must be normalized by
+ * the caller before calculation; signed/raw debit-credit balances are not
+ * accepted by this helper. Value added is supplied after its PCSC calculation.
  */
 final class PcscEsgCalculator
 {
@@ -19,8 +22,10 @@ final class PcscEsgCalculator
      *
      * Normal model: operating subsidy accounts 7161/7168 (and their
      * imputable descendants). Simplified model: all detailed 716 accounts
-     * (7161/7162/7163/7166/7168 and imputable descendants). 718 and 715
-     * are excluded; group/heading accounts are not posting balances.
+     * (7161/7162/7163/7166/7168 and imputable descendants). Taxes are limited
+     * to 6161/6165/6167/6168. Personnel accounts are 6171/6174/6176/6178 in
+     * normal and additionally 6177 in simplified. 718 and 715 are excluded;
+     * group/heading accounts are not posting balances.
      *
      * @param  array<string, string>  $accountBalances  account code => positive amount
      * @return array{model:string,value_added:string,operating_subsidies:string,taxes:string,personnel_expenses:string,ebe_ibe:string}
