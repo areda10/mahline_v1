@@ -58,8 +58,17 @@
                 @error('declared_amount')<p class="error">{{ $message }}</p>@enderror
             </div>
             <div class="field">
-                <label for="transfer_reference">{{ __('delivery.remittance_transfer_reference') }}</label>
+                <label for="payment_method">{{ __('delivery.remittance_payment_method') }}</label>
+                <select id="payment_method" name="payment_method" required>
+                    <option value="bank_transfer" @selected(old('payment_method', 'bank_transfer') === 'bank_transfer')>{{ __('delivery.remittance_bank_transfer') }}</option>
+                    <option value="cash" @selected(old('payment_method') === 'cash')>{{ __('delivery.remittance_cash') }}</option>
+                </select>
+                @error('payment_method')<p class="error">{{ $message }}</p>@enderror
+            </div>
+            <div class="field">
+                <label for="transfer_reference">{{ __('delivery.remittance_payment_reference') }}</label>
                 <input id="transfer_reference" type="text" name="transfer_reference" maxlength="120" value="{{ old('transfer_reference') }}">
+                <small class="muted">{{ __('delivery.remittance_payment_reference_help') }}</small>
                 @error('transfer_reference')<p class="error">{{ $message }}</p>@enderror
             </div>
         </div>
@@ -96,7 +105,8 @@
                         <tr>
                             <td>
                                 <strong>{{ $remittance->reference }}</strong>
-                                @if($remittance->transfer_reference)<div class="muted">{{ $remittance->transfer_reference }}</div>@endif
+                                <div class="muted">{{ $remittance->payment_method === 'cash' ? __('delivery.remittance_cash') : __('delivery.remittance_bank_transfer') }}</div>
+                                @if($remittance->payment_reference)<div class="muted">{{ $remittance->payment_reference }}</div>@endif
                                 <div class="muted">{{ $remittance->declared_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</div>
                             </td>
                             <td>{{ $remittance->period_start?->format('d/m/Y') }} — {{ $remittance->period_end?->format('d/m/Y') }}</td>
