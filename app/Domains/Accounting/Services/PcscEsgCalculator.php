@@ -36,7 +36,7 @@ final class PcscEsgCalculator
             throw new InvalidArgumentException('Unsupported PCSC model.');
         }
 
-        $valueAddedCents = $this->toCents($valueAdded);
+        $valueAddedCents = $this->toSignedCents($valueAdded);
         $subsidyPrefixes = $model === 'normal' ? ['7161', '7168'] : ['716'];
         $taxAccounts = ['6161', '6165', '6167', '6168'];
         $personnelAccounts = $model === 'normal'
@@ -129,6 +129,18 @@ final class PcscEsgCalculator
         $credit = $this->toCents($balance['credit']);
 
         return $isSubsidy ? $credit - $debit : $debit - $credit;
+    }
+
+    private function toSignedCents(mixed $amount): int
+    {
+        if (! is_string($amount) || ! preg_match('/^-?\\d+(?:\\.\\d{1,2})?$/', $amount)) {
+            throw new InvalidArgumentException('Value added must be a signed decimal string with at most two decimals.');
+        }
+
+        $negative = str_starts_with($amount, '-');
+        $unsigned = $negative ? substr($amount, 1) : $amount;
+
+        return ($negative ? -1 : 1) * $this->toCents($unsigned);
     }
 
     private function toCents(mixed $amount): int
