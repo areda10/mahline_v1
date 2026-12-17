@@ -173,6 +173,18 @@ final class FinanceDocumentAccessTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_invoice_permission_alone_does_not_grant_backoffice_cod_receipt_access(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', $cooperative);
+        $receiptPermission = Permission::query()->where('slug', 'finance.receipts.view')->firstOrFail();
+        $admin->roles()->firstOrFail()->permissions()->detach($receiptPermission->getKey());
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.finance.receipts.index'))
+            ->assertForbidden();
+    }
+
     public function test_customer_receipt_list_contains_only_their_own_receipts(): void
     {
         $customer = $this->userWithRole('customer');
@@ -299,15 +311,25 @@ final class FinanceDocumentAccessTest extends TestCase
         );
 
         if (in_array($roleSlug, ['super_admin_root', 'super_admin', 'cooperative_admin'], true)) {
-            $permission = Permission::query()->firstOrCreate(
-                ['slug' => 'finance.invoices.view'],
+            $permissions = collect([
                 [
+                    'slug' => 'finance.invoices.view',
                     'name' => 'Consulter les factures',
                     'description' => 'Consulter les factures dans le périmètre autorisé',
-                    'is_active' => true,
                 ],
-            );
-            $role->permissions()->syncWithoutDetaching([$permission->getKey()]);
+                [
+                    'slug' => 'finance.receipts.view',
+                    'name' => 'Consulter les reçus COD',
+                    'description' => 'Consulter les reçus COD dans le périmètre autorisé',
+                ],
+            ])->map(function (array $attributes): Permission {
+                return Permission::query()->firstOrCreate(
+                    ['slug' => $attributes['slug']],
+                    [...$attributes, 'is_active' => true],
+                );
+            });
+
+            $role->permissions()->syncWithoutDetaching($permissions->modelKeys());
         }
 
         $user->roles()->syncWithoutDetaching([$role->getKey()]);
