@@ -56,6 +56,7 @@
                         <th>{{ __('finance.carrier_cod_collected_total') }}</th>
                         <th>{{ __('finance.carrier_cod_remitted_total') }}</th>
                         <th>{{ __('finance.carrier_cod_outstanding_total') }}</th>
+                        <th>{{ __('finance.carrier_cod_over_remitted_total') }}</th>
                         <th>{{ __('finance.carrier_cod_unapplied_total') }}</th>
                     </tr>
                 </thead>
@@ -66,6 +67,7 @@
                             <td>{{ mahline_money($balance->collected_total) }}</td>
                             <td>{{ mahline_money($balance->remitted_total) }}</td>
                             <td><strong>{{ mahline_money($balance->outstanding_total) }}</strong></td>
+                            <td>{{ mahline_money($balance->over_remitted_total) }}</td>
                             <td>{{ mahline_money($balance->unapplied_total) }}</td>
                         </tr>
                     @endforeach
