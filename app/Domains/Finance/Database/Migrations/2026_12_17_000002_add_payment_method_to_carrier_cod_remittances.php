@@ -14,6 +14,11 @@ return new class extends Migration
             $table->string('payment_method', 24)->default('bank_transfer')->after('transfer_reference');
             $table->string('payment_reference', 120)->nullable()->after('payment_method');
         });
+
+        DB::table('finance_carrier_cod_remittances')
+            ->whereNull('payment_reference')
+            ->whereNotNull('transfer_reference')
+            ->update(['payment_reference' => DB::raw('transfer_reference')]);
     }
 
     public function down(): void
