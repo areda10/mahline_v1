@@ -10,7 +10,10 @@ use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Tests\TestCase;
 
@@ -209,4 +212,71 @@ final class JournalEntryPostingTest extends TestCase
         $this->expectException(\LogicException::class);
         $line->delete();
     }
+
+    public function test_database_prevents_direct_mutation_of_posted_entries_and_lines(): void
+    {
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            $this->markTestSkipped('Database triggers are verified on MySQL/MariaDB.');
+        }
+
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $entry = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
+        $line = $entry->lines->first();
+
+        $this->assertDatabaseTriggerRejects(
+            fn () => DB::table('accounting_journal_entries')
+                ->where('id', $entry->getKey())
+                ->update(['description' => 'SQL direct interdit'])
+        );
+
+        $this->assertDatabaseTriggerRejects(
+            fn () => DB::table('accounting_journal_entries')
+                ->where('id', $entry->getKey())
+                ->delete()
+        );
+
+        $this->assertDatabaseTriggerRejects(
+            fn () => DB::table('accounting_journal_lines')
+                ->where('id', $line->getKey())
+                ->update(['description' => 'SQL direct interdit'])
+        );
+
+        $this->assertDatabaseTriggerRejects(
+            fn () => DB::table('accounting_journal_lines')
+                ->where('id', $line->getKey())
+                ->delete()
+        );
+
+        $this->assertDatabaseTriggerRejects(
+            fn () => DB::table('accounting_journal_lines')->insert([
+                'id' => (string) Str::ulid(),
+                'journal_entry_id' => $entry->getKey(),
+                'line_number' => 3,
+                'account_code' => '5161',
+                'debit' => '1.00',
+                'credit' => '0.00',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ])
+        );
+
+        $this->assertDatabaseHas('accounting_journal_entries', [
+            'id' => $entry->getKey(),
+            'status' => 'posted',
+            'description' => 'Écriture de test équilibrée',
+        ]);
+        $this->assertDatabaseCount('accounting_journal_lines', 2);
+    }
+
+    private function assertDatabaseTriggerRejects(callable $operation): void
+    {
+        try {
+            $operation();
+            $this->fail('A database trigger should reject this mutation.');
+        } catch (QueryException) {
+            $this->assertTrue(true);
+        }
+    }
+
 }
