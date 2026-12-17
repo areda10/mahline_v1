@@ -16,11 +16,13 @@ use App\Domains\Identity\Users\Models\User;
 use App\Domains\Inventory\Models\InventoryStock;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
 use App\Domains\Orders\Enums\OrderStatus;
+use App\Domains\Orders\Events\CooperativeOrderCancelled;
 use App\Domains\Orders\Events\CooperativeOrderReadyForShipment;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Notifications\CooperativeOrderWorkflowNotification;
 use App\Domains\Orders\Services\CooperativeOrderEscalationService;
 use App\Domains\Orders\Services\CooperativeOrderResponseService;
+use App\Domains\Orders\Services\CustomerOrderCancellationService;
 use App\Domains\Orders\Services\OrderCreationService;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductUnit;
@@ -29,6 +31,7 @@ use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -45,6 +48,32 @@ final class CooperativeOrderControllerTest extends TestCase
         ProductUnit::query()->firstOrCreate(
             ['code' => 'u'],
             ['label' => 'Unité / pièce (u)', 'dimension' => 'count', 'sort_order' => 50, 'is_active' => true],
+        );
+    }
+
+    public function test_customer_cancellation_dispatches_cod_finalization_event_after_commit(): void
+    {
+        Notification::fake();
+        Event::fake([CooperativeOrderCancelled::class]);
+
+        $customer = $this->userWithRole('customer');
+        $cooperative = Cooperative::factory()->active()->create();
+        $order = $this->makeOrder($customer, $cooperative, 'CUSTOMER-CANCEL-COD-EVENT-001');
+        $suborder = $order->cooperativeOrders->firstOrFail();
+
+        $cancelled = app(CustomerOrderCancellationService::class)->cancel(
+            $suborder,
+            $customer,
+            'Annulation demandée par le client.',
+        );
+
+        $this->assertSame(CooperativeOrderStatus::CANCELLED, $cancelled->status);
+
+        Event::assertDispatched(
+            CooperativeOrderCancelled::class,
+            static fn (CooperativeOrderCancelled $event): bool => $event->cooperativeOrderId === (string) $suborder->getKey()
+                && $event->actorUserId === (string) $customer->getKey()
+                && $event->reason === 'Annulation demandée par le client.',
         );
     }
 
