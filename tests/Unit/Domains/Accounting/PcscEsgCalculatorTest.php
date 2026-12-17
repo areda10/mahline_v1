@@ -72,6 +72,29 @@ final class PcscEsgCalculatorTest extends TestCase
         $this->calculator()->calculateEbeIbe('other', '100.00', []);
     }
 
+    public function test_rejects_parent_and_descendant_subsidy_balances_together(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('parent account 7161 and descendant 71612');
+
+        $this->calculator()->calculateEbeIbe('normal', '500.00', [
+            '7161' => '100.00',
+            '71612' => '40.00',
+        ]);
+    }
+
+    public function test_sums_subdivision_balances_when_parent_balance_is_absent(): void
+    {
+        $result = $this->calculator()->calculateEbeIbe('normal', '500.00', [
+            '71612' => '40.00',
+            '71613' => '25.00',
+            '71618' => '15.00',
+            '7168' => '20.00',
+        ]);
+
+        self::assertSame('100.00', $result['operating_subsidies']);
+    }
+
     public function test_rejects_float_amounts(): void
     {
         $this->expectException(InvalidArgumentException::class);
