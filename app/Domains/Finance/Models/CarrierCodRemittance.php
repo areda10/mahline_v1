@@ -43,6 +43,13 @@ final class CarrierCodRemittance extends BaseModel
         return $this->hasMany(CarrierCodRemittanceAllocation::class, 'remittance_id');
     }
 
+    public function events(): HasMany
+    {
+        return $this->hasMany(CarrierCodRemittanceEvent::class, 'remittance_id')
+            ->orderBy('occurred_at')
+            ->orderBy('id');
+    }
+
     protected static function booted(): void
     {
         self::updating(static function (self $remittance): void {
