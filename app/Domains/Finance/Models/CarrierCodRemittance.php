@@ -17,7 +17,7 @@ final class CarrierCodRemittance extends BaseModel
         'carrier_id', 'reference', 'period_start', 'period_end',
         'declared_amount', 'received_amount', 'unapplied_amount', 'status', 'declared_at',
         'confirmed_at', 'declared_by_user_id', 'confirmed_by_user_id',
-        'transfer_reference', 'notes',
+        'transfer_reference', 'payment_method', 'payment_reference', 'notes',
     ];
 
     protected function casts(): array
