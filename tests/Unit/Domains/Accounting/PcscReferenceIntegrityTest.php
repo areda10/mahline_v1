@@ -77,6 +77,29 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertStringContainsString('7108', $ruleText);
     }
 
+    public function test_approved_operational_mappings_preserve_distinct_accounts_and_exclusions(): void
+    {
+        $rows = $this->rows('docs/domains/accounting/data/pcsc_reconciliation_operational_mappings.csv');
+        $find = static function (string $model, string $sourceCode) use ($rows): array {
+            foreach ($rows as $row) {
+                if ($row['model'] === $model && $row['source_code'] === $sourceCode) {
+                    return $row;
+                }
+            }
+
+            throw new RuntimeException('Missing operational mapping '.$model.'/'.$sourceCode);
+        };
+
+        self::assertSame('7307', $find('simplified', '7037')['operational_code']);
+        self::assertSame('730', $find('simplified', '7037')['operational_parent_code']);
+        self::assertSame('', $find('normal_and_simplified', '7123')['operational_code']);
+        self::assertSame('7577', $find('normal', '7551')['operational_code']);
+        self::assertSame('7578', $find('normal', '7578')['operational_code']);
+        self::assertSame('7507', $find('simplified', '7507')['operational_code']);
+        self::assertSame('Parts sociales dans d\'autres coopératives et unions', $find('normal', '2515')['operational_label_fr']);
+        self::assertSame('Autres titres de participation', $find('normal', '2518')['operational_label_fr']);
+    }
+
     public function test_715_is_not_part_of_the_operational_ebe_ibe_formula(): void
     {
         $calculator = new \App\Domains\Accounting\Services\PcscEsgCalculator();
