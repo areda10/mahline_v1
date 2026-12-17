@@ -117,6 +117,8 @@ return [
     'carrier_cod_outstanding_total' => 'Outstanding COD balance',
     'carrier_cod_outstanding_help' => 'Collected amount still owed to MAHLINE',
     'carrier_cod_unapplied_total' => 'Unapplied excess',
+    'carrier_cod_over_remitted_total' => 'Over-allocation to reconcile',
     'carrier_cod_unapplied_help' => 'Confirmed funds not allocated to a COD mission',
+    'carrier_cod_over_remitted_help' => 'Amount allocated to missions above collected and documented COD',
 
 ];
