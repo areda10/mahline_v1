@@ -40,3 +40,7 @@ Le registre est une copie d'audit dérivée des CSV de transcription ; il ne rem
 ## Doublon source conservé — classe 1 simplifiée
 
 Le code `1169` apparaît deux fois sur la page imprimée 194, avec deux libellés distincts : résultat net en instance d’affectation (Excédents) et (Déficits). Les deux lignes restent présentes et identifiées séparément dans le registre des occurrences. L’anomalie **PCSC-A21** interdit de choisir ou fusionner un libellé par automatisme.
+
+## Références numériques du Titre V
+
+Un second registre, `pcsc_title_v_number_reference_register.csv`, conserve littéralement la chaîne `account_codes` de chacune des règles du Titre V, avec son identifiant de règle, sa classe, son modèle, ses pages et son statut. Les listes séparées par `;` et les plages restent telles qu'écrites : elles ne sont ni dédupliquées ni développées en comptes inventés. Les numéros cités dans les textes narratifs ou les renvois d'anomalies restent également visibles dans leurs documents sources.
