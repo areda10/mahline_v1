@@ -40,3 +40,17 @@ Le socle V1 comprend les factures par sous-commande, PDF téléchargeable et ema
 ## Référence d'implémentation — 7 décembre 2026
 
 Voir docs/domains/marketplace/FINANCE_V1_IMPLEMENTATION_AUDIT.md pour les modèles immuables, séquences facture, reçus COD, dispatches, accès documents et contrats Orders/Delivery. Ce README reste le point d'entrée du domaine.
+
+
+## Remises COD globales périodiques — première couche de domaine
+
+Le registre de remise transporteur est amorcé dans `CarrierCodRemittance`, `CarrierCodRemittanceAllocation` et `CarrierCodRemittanceService`.
+
+- Le transporteur connecté déclare une remise globale pour une période, avec montant déclaré, référence de transfert et notes.
+- Un utilisateur d'administration autorisé doit ensuite confirmer le montant réellement reçu ; la confirmation est irréversible au niveau du modèle.
+- À la confirmation, les missions livrées du transporteur ayant un reçu COD partiel émis sont rapprochées par date de livraison croissante, puis ULID croissant.
+- Les affectations sont enregistrées par mission et immuables. Les transactions verrouillent la remise, le transporteur et les missions afin de sérialiser les confirmations concurrentes.
+- Si le montant reçu dépasse les créances COD encore ouvertes, le reliquat est conservé dans `unapplied_amount`, sans solder artificiellement une mission.
+- Les sommes sont calculées en centimes entiers ; aucun calcul monétaire en flottants n'est utilisé.
+
+**Limite de cette première couche :** le service et le stockage sont en place, mais les contrôleurs, autorisations d'administration, écrans transporteur/back-office, justificatifs bancaires, tests d'intégration MySQL et rapprochement bancaire restent à intégrer et valider avant mise en production. La confirmation ne doit être exposée qu'à un rôle MAHLINE habilité.
