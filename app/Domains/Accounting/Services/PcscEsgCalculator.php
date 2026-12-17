@@ -9,11 +9,11 @@ use InvalidArgumentException;
 /**
  * Pure ESG calculation helper. It does not create or post accounting entries.
  *
- * Amounts are non-negative decimal strings expressed in the natural direction
- * of each line: credit balance for 716 subsidies; debit balances for 616 taxes
- * and 617 personnel expenses. Contra/reversal balances must be normalized by
- * the caller before calculation; signed/raw debit-credit balances are not
- * accepted by this helper. Value added is supplied after its PCSC calculation.
+ * Account balances may be supplied as a legacy non-negative natural-balance
+ * string, or as ['debit' => decimal-string, 'credit' => decimal-string].
+ * Natural balance is credit-debit for 716 subsidies and debit-credit for 616
+ * taxes / 617 personnel expenses. Value added remains a signed decimal string
+ * supplied after its PCSC calculation.
  */
 final class PcscEsgCalculator
 {
@@ -27,7 +27,7 @@ final class PcscEsgCalculator
      * normal and additionally 6177 in simplified. 718 and 715 are excluded;
      * group/heading accounts are not posting balances.
      *
-     * @param  array<string, string>  $accountBalances  account code => positive amount
+     * @param  array<string, string|array{debit:string,credit:string}>  $accountBalances
      * @return array{model:string,value_added:string,operating_subsidies:string,taxes:string,personnel_expenses:string,ebe_ibe:string}
      */
     public function calculateEbeIbe(string $model, string $valueAdded, array $accountBalances): array
@@ -73,25 +73,28 @@ final class PcscEsgCalculator
                 continue;
             }
 
-            $cents = $this->toCents($amount);
-
+            $isSubsidy = false;
             foreach ($subsidyPrefixes as $prefix) {
-                if ($code === $prefix) {
-                    $subsidies += $cents;
-
-                    continue 2;
-                }
-
-                if (str_starts_with($code, $prefix)) {
-                    $subsidies += $cents;
-
-                    continue 2;
+                if ($code === $prefix || str_starts_with($code, $prefix)) {
+                    $isSubsidy = true;
+                    break;
                 }
             }
 
-            if (in_array($code, $taxAccounts, true)) {
+            $isTax = in_array($code, $taxAccounts, true);
+            $isPersonnel = in_array($code, $personnelAccounts, true);
+
+            if (! $isSubsidy && ! $isTax && ! $isPersonnel) {
+                continue;
+            }
+
+            $cents = $this->naturalBalanceCents($amount, $isSubsidy);
+
+            if ($isSubsidy) {
+                $subsidies += $cents;
+            } elseif ($isTax) {
                 $taxes += $cents;
-            } elseif (in_array($code, $personnelAccounts, true)) {
+            } elseif ($isPersonnel) {
                 $personnel += $cents;
             }
         }
@@ -104,6 +107,27 @@ final class PcscEsgCalculator
             'personnel_expenses' => $this->fromCents($personnel),
             'ebe_ibe' => $this->fromCents($valueAddedCents + $subsidies - $taxes - $personnel),
         ];
+    }
+
+    /**
+     * Returns a signed natural balance in cents.
+     * Legacy strings are positive natural balances; explicit arrays are netted
+     * according to the account's natural debit or credit direction.
+     */
+    private function naturalBalanceCents(mixed $balance, bool $isSubsidy): int
+    {
+        if (is_string($balance)) {
+            return $this->toCents($balance);
+        }
+
+        if (! is_array($balance) || array_keys($balance) !== ['debit', 'credit']) {
+            throw new InvalidArgumentException('Account balances must be decimal strings or debit/credit arrays.');
+        }
+
+        $debit = $this->toCents($balance['debit']);
+        $credit = $this->toCents($balance['credit']);
+
+        return $isSubsidy ? $credit - $debit : $debit - $credit;
     }
 
     private function toCents(mixed $amount): int
