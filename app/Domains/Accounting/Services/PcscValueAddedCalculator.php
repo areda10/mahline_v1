@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
 use InvalidArgumentException;
 
@@ -45,7 +45,7 @@ final class PcscValueAddedCalculator
         $selected = [];
         foreach ($accountBalances as $rawCode => $balance) {
             $code = (string) $rawCode;
-            if (! preg_match('/^\\d{4,6}$/', $code) || $code === '7123' || str_starts_with($code, '7123')) {
+            if (! preg_match('/^\d{4,6}$/', $code) || $code === '7123' || str_starts_with($code, '7123')) {
                 continue;
             }
 
@@ -121,7 +121,7 @@ final class PcscValueAddedCalculator
 
     private function toSignedCents(mixed $amount): int
     {
-        if (! is_string($amount) || ! preg_match('/^-?\\d+(?:\\.\\d{1,2})?$/', $amount)) {
+        if (! is_string($amount) || ! preg_match('/^-?\d+(?:\.\d{1,2})?$/', $amount)) {
             throw new InvalidArgumentException('Balances must be signed decimal strings with at most two decimals.');
         }
 
@@ -133,7 +133,7 @@ final class PcscValueAddedCalculator
 
     private function toCents(mixed $amount): int
     {
-        if (! is_string($amount) || ! preg_match('/^\\d+(?:\\.\\d{1,2})?$/', $amount)) {
+        if (! is_string($amount) || ! preg_match('/^\d+(?:\.\d{1,2})?$/', $amount)) {
             throw new InvalidArgumentException('Amounts must be non-negative decimal strings with at most two decimals.');
         }
 
