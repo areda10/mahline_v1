@@ -117,6 +117,8 @@ return [
     'carrier_cod_outstanding_total' => 'الرصيد المتبقي المستحق',
     'carrier_cod_outstanding_help' => 'المبلغ المحصل الذي لا يزال مستحقاً لـ MAHLINE',
     'carrier_cod_unapplied_total' => 'المبلغ الزائد غير المخصص',
+    'carrier_cod_over_remitted_total' => 'مبلغ التخصيص الزائد الواجب تسويته',
     'carrier_cod_unapplied_help' => 'الأموال المؤكدة التي لم تخصص لمهمة دفع عند التسليم',
+    'carrier_cod_over_remitted_help' => 'المبلغ المخصص للمهام بما يتجاوز مبالغ الدفع عند التسليم المحصلة والمثبتة',
 
 ];
