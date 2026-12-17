@@ -107,14 +107,14 @@ final class JournalEntryPostingTest extends TestCase
             $line->description = 'Modification interdite';
             $line->save();
             $this->fail('A posted journal line must be immutable.');
-        } catch (\\LogicException) {
+        } catch (\LogicException) {
             $this->assertDatabaseHas('accounting_journal_lines', [
                 'id' => $line->getKey(),
                 'description' => null,
             ]);
         }
 
-        $this->expectException(\\LogicException::class);
+        $this->expectException(\LogicException::class);
         $line->delete();
     }
 
