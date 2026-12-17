@@ -108,4 +108,15 @@ return [
     'carrier_remittance_event_amounts' => 'Declared: :declared MAD · Received: :received MAD',
     'carrier_remittance_event_allocation' => 'Allocated: :allocated MAD · Unapplied: :unapplied MAD',
     'carrier_remittance_confirmed' => 'COD remittance receipt was confirmed and allocated using FIFO.',
+    'carrier_cod_balance_title' => 'COD balance by carrier',
+    'carrier_cod_balance_empty' => 'No carrier has been registered.',
+    'carrier_cod_collected_total' => 'Collected COD with receipt',
+    'carrier_cod_collected_help' => 'Total partial receipts issued for the carrier deliveries',
+    'carrier_cod_remitted_total' => 'Confirmed remittances allocated',
+    'carrier_cod_remitted_help' => 'Funds received and allocated to missions',
+    'carrier_cod_outstanding_total' => 'Outstanding COD balance',
+    'carrier_cod_outstanding_help' => 'Collected amount still owed to MAHLINE',
+    'carrier_cod_unapplied_total' => 'Unapplied excess',
+    'carrier_cod_unapplied_help' => 'Confirmed funds not allocated to a COD mission',
+
 ];
