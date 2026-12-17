@@ -2,7 +2,7 @@
 
 ## Règle non négociable
 
-Ce registre recense les occurrences littérales des codes du Titre IV dans les deux modèles. Les codes sont conservés comme chaînes de caractères. Aucun remplissage de zéro, suppression de suffixe, renumérotation, fusion, correction OCR ou expansion de plage n'est appliqué. Les doublons et divergences entre modèles sont des occurrences distinctes.
+Ce registre recense les occurrences littérales des codes du Titre IV dans les deux modèles. Les codes sont conservés comme chaînes de caractères. Aucun remplissage de zéro, suppression de suffixe, renumérotation, fusion, correction OCR ou expansion de plage n'est appliqué. Les doublons et divergences entre modèles sont des occurrences distinctes. Chaque ligne reçoit un `source_occurrence_id` stable ; les doublons sont marqués et groupés sans déduplication.
 
 Le registre est une copie d'audit dérivée des CSV de transcription ; il ne remplace pas les fichiers sources. Les colonnes `code_literal`, `parent_literal`, `page_literal` et `source_file` gardent la valeur telle que transcrite.
 
@@ -35,3 +35,8 @@ Le registre est une copie d'audit dérivée des CSV de transcription ; il ne rem
 - La classe 0 et la classe 9 ne sont pas ajoutées au PCSC réglementaire : elles restent séparées selon les constats déjà consignés.
 
 **Statut : inventaire des occurrences créé ; collation intégrale source et approbation comptable encore requises.**
+
+
+## Doublon source conservé — classe 1 simplifiée
+
+Le code `1169` apparaît deux fois sur la page imprimée 194, avec deux libellés distincts : résultat net en instance d’affectation (Excédents) et (Déficits). Les deux lignes restent présentes et identifiées séparément dans le registre des occurrences. L’anomalie **PCSC-A21** interdit de choisir ou fusionner un libellé par automatisme.
