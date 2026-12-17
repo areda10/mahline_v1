@@ -23,8 +23,17 @@ final class CarrierCodRemittanceService
         string $declaredAmount,
         ?string $transferReference = null,
         ?string $notes = null,
+        string $paymentMethod = 'bank_transfer',
     ): CarrierCodRemittance {
         $amount = $this->minorUnits($declaredAmount);
+
+        if (! in_array($paymentMethod, ['bank_transfer', 'cash'], true)) {
+            throw ValidationException::withMessages(['payment_method' => 'Le mode de remise doit être un virement ou des espèces.']);
+        }
+
+        if ($paymentMethod === 'bank_transfer' && blank($transferReference)) {
+            throw ValidationException::withMessages(['transfer_reference' => 'La référence du virement est obligatoire.']);
+        }
         $periodStart = $this->normalizeDate($periodStart, 'period_start');
         $periodEnd = $this->normalizeDate($periodEnd, 'period_end');
 
@@ -38,7 +47,7 @@ final class CarrierCodRemittanceService
 
         return DB::transaction(function () use (
             $carrierId, $actorUserId, $periodStart, $periodEnd, $declaredAmount,
-            $transferReference, $notes,
+            $transferReference, $notes, $paymentMethod,
         ): CarrierCodRemittance {
             $carrier = DeliveryCarrier::query()->whereKey($carrierId)->where('is_active', true)->lockForUpdate()->firstOrFail();
 
@@ -59,7 +68,9 @@ final class CarrierCodRemittanceService
                 'status' => 'pending',
                 'declared_at' => now(),
                 'declared_by_user_id' => $actorUserId,
-                'transfer_reference' => $transferReference,
+                'transfer_reference' => $paymentMethod === 'bank_transfer' ? $transferReference : null,
+                'payment_method' => $paymentMethod,
+                'payment_reference' => $transferReference,
                 'notes' => $notes,
             ]);
         }, 3);
