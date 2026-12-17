@@ -102,5 +102,10 @@ return [
     'carrier_remittance_unapplied' => 'Unapplied balance',
     'carrier_remittance_received_amount' => 'Amount actually received',
     'carrier_remittance_confirm_action' => 'Confirm receipt and allocate FIFO',
+    'carrier_remittance_timeline' => 'Audit trail',
+    'carrier_remittance_event_declared' => 'Declaration recorded',
+    'carrier_remittance_event_confirmed' => 'Receipt verified and confirmed',
+    'carrier_remittance_event_amounts' => 'Declared: :declared MAD · Received: :received MAD',
+    'carrier_remittance_event_allocation' => 'Allocated: :allocated MAD · Unapplied: :unapplied MAD',
     'carrier_remittance_confirmed' => 'COD remittance receipt was confirmed and allocated using FIFO.',
 ];
