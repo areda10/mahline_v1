@@ -14,7 +14,7 @@ final class JournalEntryPostingService
      * Persist a balanced journal entry using the cooperative's effective,
      * published PCSC chart. Account codes are checked before persistence.
      *
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function post(array $data): JournalEntry
     {
