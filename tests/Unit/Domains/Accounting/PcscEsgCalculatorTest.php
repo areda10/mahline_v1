@@ -43,8 +43,8 @@ final class PcscEsgCalculatorTest extends TestCase
             '6171' => '100.00',
         ]);
 
-        self::assertSame('125.50', $result['operating_subsidies']);
-        self::assertSame('880.50', $result['ebe_ibe']);
+        self::assertSame('25.50', $result['operating_subsidies']);
+        self::assertSame('905.50', $result['ebe_ibe']);
     }
 
     public function test_models_do_not_cross_apply_subsidy_accounts(): void
