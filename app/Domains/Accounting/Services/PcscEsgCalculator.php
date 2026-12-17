@@ -120,7 +120,8 @@ final class PcscEsgCalculator
             return $this->toCents($balance);
         }
 
-        if (! is_array($balance) || array_keys($balance) !== ['debit', 'credit']) {
+        if (! is_array($balance) || count($balance) !== 2
+            || ! array_key_exists('debit', $balance) || ! array_key_exists('credit', $balance)) {
             throw new InvalidArgumentException('Account balances must be decimal strings or debit/credit arrays.');
         }
 
