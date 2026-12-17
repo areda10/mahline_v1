@@ -69,7 +69,7 @@ Pour chaque compte, la suite de la collation doit maintenir les champs distincts
 
 ## 6. Verdict
 
-**NON VALIDÉ POUR LA PRODUCTION.** Les 14 fichiers des deux modèles existent et leurs contrôles structurels de base sont verts. Cela ne signifie pas que la collation visuelle exhaustive et le Titre V des classes 2 à 8 sont terminés. Les anomalies documentées restent visibles et isolées dans la couche de rapprochement. Les traductions arabe et anglaise ne sont pas certifiées.
+**NON VALIDÉ POUR LA PRODUCTION.** Les 14 fichiers des deux modèles existent et leurs contrôles structurels de base sont verts. La revue visuelle par plages de pages du Titre V des classes 1 à 8 est désormais effectuée. Les règles spécifiques des classes 3 à 8 ont été ajoutées au registre, mais la certification ligne par ligne du Titre IV, la validation comptable de chaque règle du Titre V, le rapprochement normal/simplifié, les mappings/postings, les tests d'intégration et les traductions arabe/anglaise restent incomplets.
 
 ## 7. Arbitrages opérationnels ajoutés après retour métier
 
@@ -132,7 +132,7 @@ Constats confirmés sur les images :
 - Modèle simplifié : le titre imprimé est « 348. Débiteurs divers », mais les enfants sont 3471, 3473, 3475, 34751, 34753–34756 et 3478 (p. 200). Le décalage est matériel et visible ; il ne s'agit pas d'une correction OCR.
 - Les autres rubriques visibles couvrent 31 stocks, 34 créances, 35 titres et valeurs de placement, 37 écarts de conversion actif et 39 provisions.
 
-Décision : conserver les codes imprimés du modèle simplifié et le parent technique virtuel 347 déjà décrit dans le registre de rapprochement. Ne pas renuméroter la source. Les statuts des deux CSV indiquent une revue visuelle des plages, pas une approbation ligne par ligne. Le Titre V classe 3 reste à collationner.
+Décision : conserver les codes imprimés du modèle simplifié et le parent technique virtuel 347 déjà décrit dans le registre de rapprochement. Ne pas renuméroter la source. Les statuts des deux CSV indiquent une revue visuelle des plages, pas une approbation ligne par ligne. Le Titre V classe 3 a depuis été relu visuellement sur les pages imprimées 240–254 ; les règles R3-06 à R3-11 sont extraites, sans approbation comptable.
 
 
 ## 12. Repérage des plages Titre IV restantes — classes 4 à 8 (16 décembre 2026)
@@ -160,7 +160,7 @@ Les pages imprimées 172, 173 et 174 ont été relues. Le CSV normal avait une p
 
 Les pages imprimées 175 et 176 ont été relues. Le CSV normal avait également un décalage d'une page : 51–5165 appartiennent à la page 175 ; 55–5900 à la page 176. Les 33 lignes ont été corrigées et marquées comme visuellement revues. Les comptes 5141 « Banques (soldes débiteurs) » et 5146 « Chèques postaux » sont deux comptes distincts sur la page 175.
 
-Le modèle simplifié de classe 4 est réparti sur les pages 201–202 ; celui de classe 5 sur la page 203. Leurs CSV existent, mais le présent contrôle n'a pas certifié chaque ligne de ces deux fichiers.
+Le modèle simplifié de classe 4 est réparti sur les pages 201–202 ; celui de classe 5 sur la page 203. Leurs CSV existent, mais le contrôle individuel Titre IV reste à terminer. Le Titre V des classes 4 et 5 a depuis été relu sur les pages imprimées 255–264 et 265–267, et des règles spécifiques ont été ajoutées.
 
 
 ## 14. Classes 4 à 8 — contrôles de structure et pagination (16 décembre 2026)
@@ -184,7 +184,7 @@ Le fichier normal de classe 6 contenait une ligne vide finale, retirée ; il res
 
 Sur les fichiers contrôlés : les modèles normal/simplifié sont séparés, les codes sont sans doublons à l'intérieur de chaque fichier, et aucun parent manquant n'est détecté sauf le cas de parent composite 613/614 (classe 6, à traiter séparément). Les CSV classes 4 et 5 ont une largeur cohérente de 11 colonnes. Le fichier classe 6 normal a été assaini de sa ligne vide ; les contrôles structurels ne constituent pas une collation ligne par ligne.
 
-**Statut classes 4 à 8 : NON VALIDÉES.** Le Titre V des classes 3 à 8 n'est pas intégralement collationné ; les libellés de toutes les lignes ne sont pas encore certifiés ; les règles de comptabilisation et tests d'intégration ne sont pas complets.
+**Statut classes 4 à 8 : NON VALIDÉES.** Le Titre V a été relu visuellement par plages pour les classes 1 à 8, mais les libellés et parents du Titre IV ne sont pas tous certifiés ligne par ligne ; les règles de comptabilisation restent à approuver par un professionnel et les tests d'intégration ne sont pas complets.
 
 
 ## 15. Revue visuelle ciblée classes 6 à 8 — anomalies de transcription corrigées (17 décembre 2026)
@@ -207,7 +207,7 @@ Sur les fichiers contrôlés : les modèles normal/simplifié sont séparés, le
 - Pages normal classe 7 : imprimées 185–189 ; simplifié : 207–208.
 - Pages normal classe 8 : imprimées 190–191 ; simplifié : 209–210.
 - Les tableaux et plages sont repérés. La vérification OCR et visuelle ciblée ne remplace pas encore le contrôle ligne par ligne de chaque code, libellé, parent, niveau et page dans les CSV.
-- Titre V classes 3–8, règles détaillées de débit/crédit, mapping opérationnel, traductions et tests d'intégration restent à réaliser.
+- Le Titre V des classes 1–8 a fait l'objet d'une revue visuelle par plages. Les règles détaillées, le mapping normal/simplifié, les validations comptables, les traductions et les tests d'intégration restent à achever.
 
 **Verdict inchangé : NON VALIDÉ POUR LA PRODUCTION.**
 
@@ -230,7 +230,7 @@ Sur les fichiers contrôlés : les modèles normal/simplifié sont séparés, le
 
 ### Portée et limite
 
-Cette opération confirme les pages sources, la structure générale et les anomalies ciblées. Elle ne constitue pas encore un certificat ligne par ligne signé de chaque code, libellé, parent, niveau et ponctuation des 237 lignes classes 7 et 8, ni une validation du Titre V. Les statuts des CSV restent donc `VISUAL_PAGE_RANGE_REVIEWED_TITLE_IV_ROW_AUDIT_PENDING` (ou équivalent en attente), sans marquer les comptes `APPROVED`.
+Cette opération confirme les pages sources, la structure générale et les anomalies ciblées. Elle ne constitue pas encore un certificat ligne par ligne signé de chaque code, libellé, parent, niveau et ponctuation des 237 lignes classes 7 et 8, ni une approbation comptable des règles du Titre V. Les statuts des CSV restent donc `VISUAL_PAGE_RANGE_REVIEWED_TITLE_IV_ROW_AUDIT_PENDING` (ou équivalent en attente), sans marquer les comptes `APPROVED`.
 
 **Verdict inchangé : NON VALIDÉ POUR LA PRODUCTION.**
 
@@ -254,7 +254,7 @@ Règles structurées ajoutées dans `data/pcsc_account_operating_rules.csv` : R7
 - **PCSC-A17 — 715/716 :** Titre IV utilise 716 « Subventions d’exploitation » (normal p.186 et simplifié p.208) ; Titre V p.284 cite 715 pour le calcul de l’EBE/IBE. Ne pas renuméroter ni automatiser le SIG avant arbitrage.
 - **PCSC-A18 — 7123 :** Titre V p.286 cite 7123 « Ventes de terrains et immeubles », absent des nomenclatures Titre IV normal et simplifié contrôlées (les tableaux passent de 7122 à 7124). Ne pas créer de compte source ni d’écriture automatique sans arbitrage.
 
-**Statut classe 7 :** Titre IV visuellement revu sur la plage de pages ; anomalies et ponctuation source ciblées corrigées/documentées. Titre V partiellement extrait, mapping et règles d’écriture non approuvés.
+**Statut classe 7 :** Titre IV visuellement revu sur la plage de pages ; anomalies et ponctuation source ciblées corrigées/documentées. Titre V pages 283–293 relues visuellement et règles R7-05 à R7-15 extraites ; mapping, arbitrages et approbation comptable restent requis.
 **Statut classe 8 :** Titre IV visuellement revu sur les pages 190–191 et 209–210 ; Titre V et règles de calcul des résultats à collationner.
 
 **Verdict global : NON VALIDÉ POUR LA PRODUCTION.**
