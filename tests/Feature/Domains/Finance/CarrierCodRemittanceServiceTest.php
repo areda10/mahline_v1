@@ -72,9 +72,32 @@ final class CarrierCodRemittanceServiceTest extends TestCase
             '30.00',
         );
 
-        DB::table('finance_carrier_cod_remittance_allocations')
-            ->where('delivery_mission_id', $mission->getKey())
-            ->update(['amount' => '35.00']);
+        // Simule une anomalie historique préexistante : les allocations sont
+        // immuables après insertion, donc le scénario doit être construit à l'INSERT.
+        DB::table('finance_carrier_cod_remittance_allocations')->insert([
+            'id' => (string) Str::ulid(),
+            'remittance_id' => $remittance->getKey(),
+            'delivery_mission_id' => $mission->getKey(),
+            'amount' => '35.00',
+            'snapshot' => json_encode([
+                'delivery_mission_id' => $mission->getKey(),
+                'historical_over_allocation' => true,
+            ], JSON_THROW_ON_ERROR),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // La transition pending -> confirmed reste autorisée par le trigger.
+        DB::table('finance_carrier_cod_remittances')
+            ->where('id', $remittance->getKey())
+            ->update([
+                'status' => 'confirmed',
+                'received_amount' => '35.00',
+                'unapplied_amount' => '0.00',
+                'confirmed_at' => now(),
+                'confirmed_by_user_id' => $user->getKey(),
+                'updated_at' => now(),
+            ]);
 
         $balance = app(CarrierCodOutstandingBalanceService::class)
             ->forCarrier((string) $carrier->getKey());
