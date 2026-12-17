@@ -86,6 +86,7 @@
                 <div class="root-nav-submenu">
                     <a class="root-nav-link {{ request()->routeIs('backoffice.finance.invoices.*') ? 'is-active' : '' }}" href="{{ route('backoffice.finance.invoices.index') }}"><span class="root-nav-icon">▧</span>{{ __('root.invoices') }}</a>
                     <a class="root-nav-link {{ request()->routeIs('root.backoffice.cod-receipts.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.cod-receipts.index') }}"><span class="root-nav-icon">◉</span>{{ __('root.cod_receipts') }}</a>
+                    <a class="root-nav-link {{ request()->routeIs('root.backoffice.carrier-cod-remittances.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.carrier-cod-remittances.index') }}"><span class="root-nav-icon">⇄</span>{{ __('finance.carrier_remittances') }}</a>
                     <a class="root-nav-link {{ request()->routeIs('root.backoffice.delivery-missions.*') ? 'is-active' : '' }}" href="{{ route('root.backoffice.delivery-missions.index') }}"><span class="root-nav-icon">➤</span>{{ __('root.delivery_missions') }}</a>
                     <a class="root-nav-link" href="{{ route('root.backoffice.delivery-carrier.create') }}"><span class="root-nav-icon">＋</span>{{ __('root.create_carrier_account') }}</a>
                 </div>
