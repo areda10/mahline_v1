@@ -11,6 +11,7 @@ use App\Domains\Finance\Services\CarrierCodOutstandingBalanceService;
 use App\Domains\Finance\Services\CarrierCodRemittanceService;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
