@@ -1,0 +1,113 @@
+@extends('layouts.root')
+
+@section('title', __('finance.carrier_remittances'))
+
+@section('content')
+<div class="page-header">
+    <div>
+        <h1>{{ __('finance.carrier_remittances') }}</h1>
+        <p class="muted">{{ __('finance.carrier_remittance_intro') }}</p>
+    </div>
+    <div class="actions">
+        <span class="badge">{{ __('finance.carrier_remittance_pending_count', ['count' => $pendingCount]) }}</span>
+    </div>
+</div>
+
+<div class="card">
+    <form method="GET" action="{{ route('root.backoffice.carrier-cod-remittances.index') }}" class="form-grid">
+        <div class="field">
+            <label for="status">{{ __('finance.carrier_remittance_status') }}</label>
+            <select id="status" name="status">
+                <option value="">{{ __('finance.carrier_remittance_all') }}</option>
+                <option value="pending" @selected(($filters['status'] ?? '') === 'pending')>{{ __('finance.carrier_remittance_pending') }}</option>
+                <option value="confirmed" @selected(($filters['status'] ?? '') === 'confirmed')>{{ __('finance.carrier_remittance_confirmed') }}</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="q">{{ __('finance.carrier_remittance_search') }}</label>
+            <input id="q" type="search" name="q" maxlength="120" value="{{ $filters['q'] ?? '' }}">
+        </div>
+        <div class="field">
+            <label for="from">{{ __('finance.carrier_remittance_from') }}</label>
+            <input id="from" type="date" name="from" value="{{ $filters['from'] ?? '' }}">
+        </div>
+        <div class="field">
+            <label for="to">{{ __('finance.carrier_remittance_to') }}</label>
+            <input id="to" type="date" name="to" value="{{ $filters['to'] ?? '' }}">
+        </div>
+        <div class="actions">
+            <button class="button" type="submit">{{ __('finance.apply_filters') }}</button>
+            <a class="button button-secondary" href="{{ route('root.backoffice.carrier-cod-remittances.index') }}">{{ __('finance.clear_filters') }}</a>
+        </div>
+    </form>
+    @if($errors->any())<div class="alert alert-error" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+</div>
+
+<div class="card">
+    <h2>{{ __('finance.carrier_remittance_list') }}</h2>
+    @if($remittances->isEmpty())
+        <div class="empty">{{ __('finance.carrier_remittance_none') }}</div>
+    @else
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ __('finance.carrier_remittance_reference') }}</th>
+                        <th>{{ __('finance.carrier_remittance_carrier') }}</th>
+                        <th>{{ __('finance.carrier_remittance_period') }}</th>
+                        <th>{{ __('finance.carrier_remittance_declared') }}</th>
+                        <th>{{ __('finance.carrier_remittance_transfer_reference') }}</th>
+                        <th>{{ __('finance.carrier_remittance_confirmation') }}</th>
+                        <th>{{ __('finance.carrier_remittance_allocations') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($remittances as $remittance)
+                        <tr>
+                            <td>
+                                <strong>{{ $remittance->reference }}</strong>
+                                <div class="muted">{{ $remittance->declared_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</div>
+                                <span class="badge">{{ $remittance->status === 'pending' ? __('finance.carrier_remittance_pending') : __('finance.carrier_remittance_confirmed') }}</span>
+                            </td>
+                            <td>{{ $remittance->carrier?->name }}</td>
+                            <td>{{ $remittance->period_start?->format('d/m/Y') }} — {{ $remittance->period_end?->format('d/m/Y') }}</td>
+                            <td>
+                                <strong>{{ mahline_money($remittance->declared_amount) }}</strong>
+                                @if($remittance->received_amount !== null)
+                                    <div>{{ __('finance.carrier_remittance_received') }} : {{ mahline_money($remittance->received_amount) }}</div>
+                                    <div class="muted">{{ __('finance.carrier_remittance_difference') }} : {{ mahline_money((float) $remittance->received_amount - (float) $remittance->declared_amount) }}</div>
+                                    <div class="muted">{{ __('finance.carrier_remittance_unapplied') }} : {{ mahline_money($remittance->unapplied_amount) }}</div>
+                                @endif
+                                @if($remittance->notes)<p class="muted">{{ $remittance->notes }}</p>@endif
+                            </td>
+                            <td>{{ $remittance->transfer_reference ?: '—' }}</td>
+                            <td>
+                                @if($remittance->status === 'pending')
+                                    <form method="POST" action="{{ route('root.backoffice.carrier-cod-remittances.confirm', $remittance) }}">
+                                        @csrf
+                                        <label for="received-{{ $remittance->id }}">{{ __('finance.carrier_remittance_received_amount') }} (MAD)</label>
+                                        <input id="received-{{ $remittance->id }}" type="number" name="received_amount" min="0.01" max="999999999999.99" step="0.01" inputmode="decimal" required>
+                                        @error('received_amount')<p class="error">{{ $message }}</p>@enderror
+                                        <button class="button" type="submit">{{ __('finance.carrier_remittance_confirm_action') }}</button>
+                                    </form>
+                                @else
+                                    <div>{{ $remittance->confirmed_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</div>
+                                    <div class="muted">{{ __('finance.carrier_remittance_confirmed') }}</div>
+                                @endif
+                            </td>
+                            <td>
+                                @forelse($remittance->allocations as $allocation)
+                                    <div>{{ $allocation->deliveryMission?->id }} — {{ mahline_money($allocation->amount) }}</div>
+                                @empty
+                                    —
+                                @endforelse
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        @if($remittances->hasPages())<div class="pagination">{{ $remittances->links() }}</div>@endif
+    @endif
+</div>
+@endsection
