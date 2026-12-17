@@ -117,6 +117,8 @@ return [
     'carrier_cod_outstanding_total' => 'Solde COD restant dû',
     'carrier_cod_outstanding_help' => 'Montant encaissé qui reste à remettre à MAHLINE',
     'carrier_cod_unapplied_total' => 'Excédent non affecté',
+    'carrier_cod_over_remitted_total' => 'Sur-affectation à régulariser',
     'carrier_cod_unapplied_help' => 'Fonds confirmés non imputés à une mission COD',
+    'carrier_cod_over_remitted_help' => 'Montant affecté aux missions au-delà du COD encaissé et justifié',
 
 ];
