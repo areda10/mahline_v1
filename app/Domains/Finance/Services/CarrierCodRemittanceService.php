@@ -118,6 +118,9 @@ final class CarrierCodRemittanceService
                 ->where('carrier_id', $carrier->getKey())
                 ->where('status', 'delivered')
                 ->whereNotNull('delivered_at')
+                // Une remise ne peut solder que les COD livrés pendant sa période déclarée.
+                ->whereDate('delivered_at', '>=', $remittance->period_start)
+                ->whereDate('delivered_at', '<=', $remittance->period_end)
                 ->whereNotNull('cod_collected_amount')
                 ->whereExists(function ($query): void {
                     $query->selectRaw('1')
