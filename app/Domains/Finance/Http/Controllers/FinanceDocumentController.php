@@ -95,24 +95,56 @@ final class FinanceDocumentController
 
     public function receipts(Request $request): View
     {
-        $receipts = CodReceipt::query()
-            ->where('customer_id', (string) $request->user()->getKey())
-            ->with('allocations')
-            ->orderByDesc('issued_at')
-            ->paginate(20);
+        $user = $request->user();
+        $query = CodReceipt::query()->with('allocations');
+
+        if ($user->hasRole('customer')) {
+            $query->where('customer_id', (string) $user->getKey());
+        } else {
+            $this->scopeReceiptsToAuthorizedCooperatives($query, $user);
+        }
+
+        $receipts = $query->orderByDesc('issued_at')->orderByDesc('id')->paginate(20)->withQueryString();
 
         return view('finance.receipts.index', compact('receipts'));
     }
 
     public function receipt(Request $request, string $receiptId): View
     {
-        $receipt = CodReceipt::query()
-            ->where('customer_id', (string) $request->user()->getKey())
-            ->with('allocations')
-            ->whereKey($receiptId)
-            ->firstOrFail();
+        $user = $request->user();
+        $query = CodReceipt::query()->with('allocations')->whereKey($receiptId);
+
+        if ($user->hasRole('customer')) {
+            $query->where('customer_id', (string) $user->getKey());
+        } else {
+            $this->scopeReceiptsToAuthorizedCooperatives($query, $user);
+        }
+
+        $receipt = $query->firstOrFail();
 
         return view('finance.receipts.show', compact('receipt'));
+    }
+
+    private function scopeReceiptsToAuthorizedCooperatives($query, User $user): void
+    {
+        if ($user->hasRole('super_admin_root')) {
+            return;
+        }
+
+        if ($user->hasRole('super_admin')) {
+            $cooperativeIds = $user->cooperatives()->pluck('cooperatives.id')->all();
+        } elseif ($user->hasRole('cooperative_admin')) {
+            $cooperativeIds = [(string) $user->cooperative_id];
+        } else {
+            abort(403);
+        }
+
+        $query->whereExists(static function ($builder) use ($cooperativeIds): void {
+            $builder->selectRaw('1')
+                ->from('cooperative_orders')
+                ->whereColumn('cooperative_orders.id', 'finance_cod_receipts.cooperative_order_id')
+                ->whereIn('cooperative_orders.cooperative_id', $cooperativeIds);
+        });
     }
 
     private function scopeInvoices($query, User $user)
