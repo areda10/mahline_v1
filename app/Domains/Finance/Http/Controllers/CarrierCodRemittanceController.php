@@ -14,7 +14,7 @@ use Illuminate\View\View;
 
 final class CarrierCodRemittanceController
 {
-    public function carrierIndex(Request $request): View
+    public function carrierIndex(Request $request, CarrierCodOutstandingBalanceService $balanceService): View
     {
         $carrier = $this->carrierFor($request);
 
@@ -34,7 +34,9 @@ final class CarrierCodRemittanceController
             ->selectRaw('COALESCE(SUM(received_amount), 0) as received_total')
             ->first();
 
-        return view('delivery.cod-remittances.index', compact('carrier', 'remittances', 'summary'));
+        $codBalance = $balanceService->forCarrier((string) $carrier->getKey());
+
+        return view('delivery.cod-remittances.index', compact('carrier', 'remittances', 'summary', 'codBalance'));
     }
 
     public function store(
@@ -67,7 +69,7 @@ final class CarrierCodRemittanceController
             ->with('success', __('delivery.remittance_declared'));
     }
 
-    public function adminIndex(Request $request): View
+    public function adminIndex(Request $request, CarrierCodOutstandingBalanceService $balanceService): View
     {
         Gate::authorize('finance.carrier_cod_remittances.confirm');
 
@@ -124,7 +126,9 @@ final class CarrierCodRemittanceController
 
         $pendingCount = CarrierCodRemittance::query()->where('status', 'pending')->count();
 
-        return view('finance.carrier-cod-remittances.index', compact('remittances', 'pendingCount', 'filters'));
+        $carrierBalances = $balanceService->allCarriers();
+
+        return view('finance.carrier-cod-remittances.index', compact('remittances', 'pendingCount', 'filters', 'carrierBalances'));
     }
 
     public function confirm(
