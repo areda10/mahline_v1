@@ -48,6 +48,48 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         ]);
     }
 
+    public function test_confirmed_received_amount_is_used_even_when_it_differs_from_the_carrier_declaration(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $mission = $this->deliveredMission($carrier, '80.00', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '50.00');
+
+        $confirmed = app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '80.00',
+        );
+
+        $this->assertSame('50.00', $confirmed->declared_amount);
+        $this->assertSame('80.00', $confirmed->received_amount);
+        $this->assertDatabaseHas('finance_carrier_cod_remittance_allocations', [
+            'remittance_id' => $remittance->getKey(),
+            'delivery_mission_id' => $mission->getKey(),
+            'amount' => '80.00',
+        ]);
+    }
+
+    public function test_missions_with_the_same_delivery_timestamp_use_ulid_as_fifo_tiebreaker(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $deliveredAt = now()->subDay();
+        $firstCreated = $this->deliveredMission($carrier, '20.00', $deliveredAt);
+        $secondCreated = $this->deliveredMission($carrier, '20.00', $deliveredAt);
+        $expectedFirst = strcmp((string) $firstCreated->getKey(), (string) $secondCreated->getKey()) < 0
+            ? $firstCreated
+            : $secondCreated;
+        $remittance = $this->declare($carrier, $user, '10.00');
+
+        $confirmed = app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '10.00',
+        );
+
+        $this->assertCount(1, $confirmed->allocations);
+        $this->assertSame($expectedFirst->getKey(), $confirmed->allocations->first()->delivery_mission_id);
+    }
+
     public function test_received_amount_above_outstanding_cod_is_kept_unapplied(): void
     {
         [$carrier, $user] = $this->carrierWithUser();
