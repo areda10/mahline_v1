@@ -68,6 +68,7 @@ final class PcscValueAddedCalculatorTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->calculator()->calculate('other', []);
     }
+
     public function test_rejects_nonexistent_account_even_when_prefix_matches(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -83,5 +84,4 @@ final class PcscValueAddedCalculatorTest extends TestCase
 
         $this->calculator()->calculate('simplified', ['71243' => '100.00']);
     }
-
 }
