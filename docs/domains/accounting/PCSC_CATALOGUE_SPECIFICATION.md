@@ -100,7 +100,7 @@ Version du référentiel, source, dates d'effet, statut de validation et emprein
 ### `accounting_accounts`
 Définitions des comptes réglementaires par version : code, libellé, parent, niveau, nature, caractère mouvementable et référence de page.
 
-Contrainte : unicité de `(catalog_version_id, code)`.
+Contrainte : unicité de `(catalog_version_id, source_occurrence_id)` dans la couche de transcription. Le code PCSC seul n'est pas une clé unique tant que les doublons source ne sont pas arbitrés. Dans le catalogue opérationnel activable, une définition par code ne peut être publiée qu'après arbitrage documenté des occurrences en doublon.
 
 ### `accounting_cooperative_charts`
 Activation d'une version du catalogue pour une coopérative et un exercice. Contrainte d'unicité empêchant plusieurs plans actifs concurrents pour le même périmètre.
@@ -124,7 +124,7 @@ Un import ne peut passer au statut « validé » que si :
 1. chaque compte possède un code et un libellé exacts ;
 2. chaque compte non racine possède un parent existant ;
 3. aucun cycle n'existe dans la hiérarchie ;
-4. les codes sont uniques dans une version ;
+4. chaque occurrence source possède un identifiant technique unique ; les codes peuvent se répéter dans la transcription si le document source les répète ; toute répétition est signalée et inscrite au registre des anomalies ;
 5. la classe et le niveau correspondent à la structure de l'annexe ;
 6. les comptes mouvementables/non mouvementables sont confirmés ;
 7. la nature débit/crédit est issue d'une règle documentée et non d'une supposition ;
@@ -227,3 +227,16 @@ Références de vérification :
 La structure du PCSC et la pagination de travail sont désormais repérées. Cela ne suffit pas à autoriser la publication d'un catalogue réglementaire : il faut obtenir une copie complète de l'annexe auprès de l'ODCO ou du CNC, puis comparer la transcription à cette copie.
 
 **Décision :** la prochaine livraison documentaire sera un fichier de transcription candidate explicitement marqué « NON VALIDÉ — SOURCE SECONDAIRE », uniquement si l'utilisateur souhaite avancer avec cette copie en attendant la réponse institutionnelle. Aucun seeder de production ni activation de plan ne sera généré à partir de cette transcription.
+
+
+## 11. Politique obligatoire de conservation et de signalement des doublons
+
+La transcription PCSC est une reproduction fidèle du document : **un doublon source est conservé, jamais supprimé, fusionné ou renuméroté**.
+
+Pour chaque occurrence, conserver au minimum : `source_occurrence_id` stable, code littéral, libellé littéral, modèle, titre/section, page imprimée, position dans la page et référence de preuve visuelle. La clé d'identité de la transcription est `source_occurrence_id`, et non `(model, code)`.
+
+Chaque occurrence d'un groupe répété doit porter explicitement la mention **DOUBLON**, avec le ou les identifiants des autres occurrences. Le registre d'anomalies doit préciser le groupe, les pages, les modèles, les libellés et l'état d'arbitrage. Un doublon entre Titre IV et Titre V ou entre modèles doit également être signalé, sans supposer qu'il s'agit nécessairement du même compte opérationnel.
+
+Le rapprochement comptable est une couche distincte. Tant que le sens des occurrences n'est pas arbitré par écrit, aucun mapping, regroupement de solde ou posting automatique ne doit être déduit du seul code. Le catalogue opérationnel ne publie qu'une définition utilisable par code après arbitrage explicite, tout en conservant toutes les occurrences historiques dans la couche source.
+
+Cette règle prévaut sur toute règle générique d'unicité de code mentionnée ailleurs dans cette spécification.
