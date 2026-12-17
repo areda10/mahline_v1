@@ -108,4 +108,15 @@ return [
     'carrier_remittance_event_amounts' => 'المصرح به: :declared MAD · المستلم: :received MAD',
     'carrier_remittance_event_allocation' => 'المخصص: :allocated MAD · غير المخصص: :unapplied MAD',
     'carrier_remittance_confirmed' => 'تم تأكيد استلام تحويل الدفع عند التسليم وتخصيصه وفق الأقدم أولاً.',
+    'carrier_cod_balance_title' => 'رصيد الدفع عند التسليم حسب شركة التوصيل',
+    'carrier_cod_balance_empty' => 'لا توجد شركة توصيل مسجلة.',
+    'carrier_cod_collected_total' => 'المبالغ المحصلة والمثبتة بإيصال',
+    'carrier_cod_collected_help' => 'إجمالي الإيصالات الجزئية الصادرة عن عمليات التسليم',
+    'carrier_cod_remitted_total' => 'التحويلات المؤكدة والمخصصة',
+    'carrier_cod_remitted_help' => 'الأموال المستلمة والمخصصة للمهام',
+    'carrier_cod_outstanding_total' => 'الرصيد المتبقي المستحق',
+    'carrier_cod_outstanding_help' => 'المبلغ المحصل الذي لا يزال مستحقاً لـ MAHLINE',
+    'carrier_cod_unapplied_total' => 'المبلغ الزائد غير المخصص',
+    'carrier_cod_unapplied_help' => 'الأموال المؤكدة التي لم تخصص لمهمة دفع عند التسليم',
+
 ];
