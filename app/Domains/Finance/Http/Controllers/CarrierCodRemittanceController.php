@@ -107,6 +107,18 @@ final class CarrierCodRemittanceController
             ->paginate(20)
             ->withQueryString();
 
+        $remittances->getCollection()->each(function (CarrierCodRemittance $remittance): void {
+            $declared = $this->toMinorUnits((string) $remittance->declared_amount);
+            $received = $remittance->received_amount === null
+                ? null
+                : $this->toMinorUnits((string) $remittance->received_amount);
+
+            $remittance->setAttribute(
+                'received_difference',
+                $received === null ? null : $this->formatMinorUnits($received - $declared),
+            );
+        });
+
         $pendingCount = CarrierCodRemittance::query()->where('status', 'pending')->count();
 
         return view('finance.carrier-cod-remittances.index', compact('remittances', 'pendingCount', 'filters'));
@@ -131,6 +143,21 @@ final class CarrierCodRemittanceController
 
         return redirect()->route('root.backoffice.carrier-cod-remittances.index', request()->only(['status', 'q', 'from', 'to']))
             ->with('success', __('finance.carrier_remittance_confirmed'));
+    }
+
+    private function toMinorUnits(string $amount): int
+    {
+        [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '');
+
+        return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0');
+    }
+
+    private function formatMinorUnits(int $amount): string
+    {
+        $sign = $amount < 0 ? '-' : '';
+        $absolute = abs($amount);
+
+        return $sign.intdiv($absolute, 100).'.'.str_pad((string) ($absolute % 100), 2, '0', STR_PAD_LEFT);
     }
 
     private function carrierFor(Request $request): DeliveryCarrier
