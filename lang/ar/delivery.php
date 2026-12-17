@@ -147,4 +147,4 @@ return [
     'remittance_status' => 'الحالة',
     'remittance_confirmed' => 'مؤكد',
     'remittance_allocations' => 'التخصيص حسب المهمة',
-];\n
+];
