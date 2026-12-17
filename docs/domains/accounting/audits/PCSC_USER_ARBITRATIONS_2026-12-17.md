@@ -69,3 +69,16 @@ Mise à jour appliquée sur `feature/Marketplace` :
 **Blocage documentaire :** le fichier `pcsc_class_7_simplified_title_iv.csv` de la branche ne contient actuellement ni 7108 ni 7106 ; il présente un groupe 716 et ses subdivisions. Le test d'intégrité vérifie explicitement que 7108 n'est pas activé tant que la transcription source n'est pas réconciliée. Il faut vérifier la page imprimée 208 du scan avant de modifier la transcription littérale.
 
 Les tests ont été ajoutés mais n'ont pas été exécutés dans un environnement Laravel/PHP depuis GitHub. Le calculateur n'est pas un moteur d'écritures comptables.
+
+
+## Addendum — maintien des deux postes 716 et 718 sous l'agrégat 7108
+
+Arbitrage utilisateur : **7108 — Autres produits d'exploitation** est compris comme un agrégat de présentation opérationnel correspondant à **716 (Subventions d'exploitation) + 718 (Autres produits d'exploitation)**. Les deux postes sources sont maintenus distinctement dans le référentiel détaillé ; aucun ne doit être supprimé, fusionné dans les données de saisie ou renommé en 7108.
+
+Conséquences ESG :
+- EBE/IBE : intégrer la composante 716 (7161/7168 et subdivisions documentées) ; exclure 718.
+- Résultat d'exploitation : conserver 718 séparément et l'intégrer à l'étape correspondante du calcul, avec 719 et les charges associées selon les règles PCSC.
+- 7108 sert uniquement d'agrégat de présentation/rapprochement 716 + 718 ; il ne remplace pas les postes détaillés.
+- 7106 reste interdit.
+
+Les tests de calcul simplifié vérifient désormais que 716 est inclus et que 718 est exclu de l'EBE/IBE. La transcription Titre IV simplifiée contient bien les deux postes 716 et 718 à la page imprimée 208. Le mapping 7108 reste une agrégation opérationnelle, à ne pas importer comme compte de saisie autonome.
