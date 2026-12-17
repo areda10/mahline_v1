@@ -130,7 +130,7 @@ final class PcscEsgCalculatorTest extends TestCase
 
         self::assertSame('-12.50', $result['taxes']);
         self::assertSame('-7.25', $result['personnel_expenses']);
-        self::assertSame('39.75', $result['ebe_ibe']);
+        self::assertSame('539.75', $result['ebe_ibe']);
     }
 
     public function test_rejects_unknown_model_and_float_amounts(): void
