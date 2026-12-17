@@ -255,6 +255,56 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         ]);
     }
 
+    public function test_mysql_rejects_direct_sql_update_of_confirmed_remittance(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $this->deliveredMission($carrier, '20.00', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '20.00');
+        app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '20.00',
+        );
+
+        $this->expectException(QueryException::class);
+
+        DB::table('finance_carrier_cod_remittances')
+            ->where('id', $remittance->getKey())
+            ->update(['notes' => 'SQL bypass attempt']);
+    }
+
+    public function test_mysql_rejects_direct_sql_update_of_fifo_allocation(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $this->deliveredMission($carrier, '20.00', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '20.00');
+        $confirmed = app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '20.00',
+        );
+        $allocation = $confirmed->allocations->firstOrFail();
+
+        $this->expectException(QueryException::class);
+
+        DB::table('finance_carrier_cod_remittance_allocations')
+            ->where('id', $allocation->getKey())
+            ->update(['amount' => '1.00']);
+    }
+
+    public function test_mysql_rejects_direct_sql_delete_of_remittance_event(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $remittance = $this->declare($carrier, $user, '20.00');
+        $event = $remittance->events()->firstOrFail();
+
+        $this->expectException(QueryException::class);
+
+        DB::table('finance_carrier_cod_remittance_events')
+            ->where('id', $event->getKey())
+            ->delete();
+    }
+
     public function test_fifo_remittance_allocation_cannot_be_updated_or_deleted(): void
     {
         [$carrier, $user] = $this->carrierWithUser();
