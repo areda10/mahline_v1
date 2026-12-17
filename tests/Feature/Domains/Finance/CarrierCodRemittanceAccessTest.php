@@ -195,7 +195,9 @@ final class CarrierCodRemittanceAccessTest extends TestCase
             ->assertOk()
             ->assertSee($remittance->reference)
             ->assertSee('CASH-RECEIPT-45')
-            ->assertSee(__('delivery.remittance_cash'));
+            ->assertSee(__('delivery.remittance_cash'))
+            ->assertSee(__('finance.carrier_remittance_timeline'))
+            ->assertSee(__('finance.carrier_remittance_event_declared'));
     }
 
     public function test_root_confirmation_uses_received_amount_and_keeps_declaration_unchanged(): void
