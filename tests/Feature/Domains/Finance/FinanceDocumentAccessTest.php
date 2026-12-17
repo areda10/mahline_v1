@@ -204,6 +204,19 @@ final class FinanceDocumentAccessTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_root_can_search_cod_receipts_by_official_number_and_sees_that_number(): void
+    {
+        $root = $this->userWithRole('super_admin_root');
+        $customer = $this->userWithRole('customer');
+        $receipt = $this->receiptFor($customer, 'REC-COD-SEARCH-001');
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.cod-receipts.index', ['q' => 'REC-COD-SEARCH-001']))
+            ->assertOk()
+            ->assertSee('REC-COD-SEARCH-001')
+            ->assertDontSee((string) $receipt->getKey());
+    }
+
     public function test_customer_invoice_index_is_read_only(): void
     {
         $customer = $this->userWithRole('customer');
