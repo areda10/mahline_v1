@@ -1,0 +1,197 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Finance;
+
+use App\Domains\Delivery\Models\DeliveryCarrier;
+use App\Domains\Finance\Models\CarrierCodRemittance;
+use App\Domains\Finance\Services\CarrierCodRemittanceService;
+use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
+use App\Domains\Identity\Authorization\Models\Permission;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Users\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+final class CarrierCodRemittanceAccessTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+    }
+
+    public function test_carrier_can_declare_and_only_see_its_own_remittances(): void
+    {
+        [$carrierUser, $carrier] = $this->carrierAccount('carrier-a');
+        [$otherUser, $otherCarrier] = $this->carrierAccount('carrier-b');
+
+        $own = app(CarrierCodRemittanceService::class)->declare(
+            (string) $carrier->getKey(),
+            (string) $carrierUser->getKey(),
+            '2026-12-01',
+            '2026-12-15',
+            '125.50',
+            'BANK-OWN-REF',
+        );
+
+        app(CarrierCodRemittanceService::class)->declare(
+            (string) $otherCarrier->getKey(),
+            (string) $otherUser->getKey(),
+            '2026-12-01',
+            '2026-12-15',
+            '900.00',
+            'BANK-OTHER-REF',
+        );
+
+        $this->actingAs($carrierUser)
+            ->get(route('delivery.cod-remittances.index'))
+            ->assertOk()
+            ->assertSee($own->reference)
+            ->assertSee('BANK-OWN-REF')
+            ->assertDontSee('BANK-OTHER-REF');
+
+        $this->actingAs($carrierUser)
+            ->post(route('delivery.cod-remittances.store'), [
+                'period_start' => '2026-12-10',
+                'period_end' => '2026-12-17',
+                'declared_amount' => '75.25',
+                'transfer_reference' => 'BANK-NEW-REF',
+                'notes' => 'Virement hebdomadaire',
+            ])
+            ->assertRedirect(route('delivery.cod-remittances.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('finance_carrier_cod_remittances', [
+            'carrier_id' => $carrier->getKey(),
+            'declared_by_user_id' => $carrierUser->getKey(),
+            'declared_amount' => '75.25',
+            'transfer_reference' => 'BANK-NEW-REF',
+            'status' => 'pending',
+        ]);
+    }
+
+    public function test_user_without_carrier_role_cannot_open_carrier_remittance_workspace(): void
+    {
+        $user = $this->userWithRole('customer');
+
+        $this->actingAs($user)
+            ->get(route('delivery.cod-remittances.index'))
+            ->assertForbidden();
+    }
+
+    public function test_only_root_with_confirmation_permission_can_open_backoffice_reconciliation(): void
+    {
+        $root = $this->userWithRole('super_admin_root');
+        $this->grantRootConfirmationPermission();
+        $remittance = $this->pendingRemittance($root);
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.carrier-cod-remittances.index'))
+            ->assertOk()
+            ->assertSee($remittance->reference)
+            ->assertSee('BANK-ROOT-REF');
+
+        $superAdmin = $this->userWithRole('super_admin');
+        $this->actingAs($superAdmin)
+            ->get(route('root.backoffice.carrier-cod-remittances.index'))
+            ->assertForbidden();
+
+        $customer = $this->userWithRole('customer');
+        $this->actingAs($customer)
+            ->get(route('root.backoffice.carrier-cod-remittances.index'))
+            ->assertForbidden();
+    }
+
+    public function test_root_confirmation_uses_received_amount_and_keeps_declaration_unchanged(): void
+    {
+        $root = $this->userWithRole('super_admin_root');
+        $this->grantRootConfirmationPermission();
+        $remittance = $this->pendingRemittance($root);
+
+        $this->actingAs($root)
+            ->post(route('root.backoffice.carrier-cod-remittances.confirm', $remittance), [
+                'received_amount' => '80.25',
+            ])
+            ->assertRedirect(route('root.backoffice.carrier-cod-remittances.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('finance_carrier_cod_remittances', [
+            'id' => $remittance->getKey(),
+            'declared_amount' => '100.00',
+            'received_amount' => '80.25',
+            'status' => 'confirmed',
+            'confirmed_by_user_id' => $root->getKey(),
+        ]);
+    }
+
+    private function carrierAccount(string $prefix): array
+    {
+        $user = $this->userWithRole('delivery_carrier');
+        $carrier = DeliveryCarrier::query()->forceCreate([
+            'id' => (string) Str::ulid(),
+            'name' => 'Transporteur '.$prefix,
+            'user_id' => $user->getKey(),
+            'contact_email' => $prefix.'-'.Str::lower(Str::random(8)).'@example.test',
+            'is_global' => true,
+            'is_active' => true,
+        ]);
+
+        return [$user, $carrier];
+    }
+
+    private function pendingRemittance(User $declaredBy): CarrierCodRemittance
+    {
+        [$carrierUser, $carrier] = $this->carrierAccount('root-test');
+
+        return app(CarrierCodRemittanceService::class)->declare(
+            (string) $carrier->getKey(),
+            (string) $carrierUser->getKey(),
+            '2026-12-01',
+            '2026-12-15',
+            '100.00',
+            'BANK-ROOT-REF',
+        );
+    }
+
+    private function userWithRole(string $roleSlug): User
+    {
+        $user = User::factory()->create([
+            'email' => Str::ulid().'@example.test',
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+        ]);
+
+        $role = Role::query()->firstOrCreate(
+            ['slug' => $roleSlug],
+            ['name' => str($roleSlug)->replace('_', ' ')->title()->toString(), 'is_active' => true],
+        );
+
+        $user->roles()->syncWithoutDetaching([$role->getKey()]);
+
+        return $user;
+    }
+
+    private function grantRootConfirmationPermission(): void
+    {
+        $rootRole = Role::query()->firstOrCreate(
+            ['slug' => 'super_admin_root'],
+            ['name' => 'Super Admin Root', 'is_active' => true],
+        );
+        $permission = Permission::query()->firstOrCreate(
+            ['slug' => 'finance.carrier_cod_remittances.confirm'],
+            [
+                'name' => 'Confirmer les remises COD',
+                'description' => 'Vérifier et confirmer les remises transporteur',
+                'is_active' => true,
+            ],
+        );
+        $rootRole->permissions()->syncWithoutDetaching([$permission->getKey()]);
+    }
+}
