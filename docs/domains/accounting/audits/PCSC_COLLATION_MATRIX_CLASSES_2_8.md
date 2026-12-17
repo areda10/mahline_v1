@@ -258,3 +258,16 @@ Règles structurées ajoutées dans `data/pcsc_account_operating_rules.csv` : R7
 **Statut classe 8 :** Titre IV visuellement revu sur les pages 190–191 et 209–210 ; Titre V et règles de calcul des résultats à collationner.
 
 **Verdict global : NON VALIDÉ POUR LA PRODUCTION.**
+
+
+## 18. Décision métier — conservation et signalement explicite des doublons (17 décembre 2026)
+
+Décision utilisateur : **les doublons présents dans le PCSC doivent être conservés**. Il est interdit de supprimer, fusionner, renuméroter ou réécrire une occurrence pour rendre artificiellement les codes uniques.
+
+- Chaque ligne source répétée reçoit un `source_occurrence_id` stable et conserve son code/libellé littéral, son modèle, son titre/section, sa page imprimée, sa position et sa preuve visuelle.
+- Chaque occurrence du groupe est explicitement marquée **DOUBLON** et renvoie aux autres occurrences du même groupe.
+- La clé d'unicité de la transcription est l'identifiant d'occurrence, pas `(model, code)`.
+- Le registre `data/pcsc_anomaly_register.csv` porte la politique générale PCSC-A19. Les cas connus 1169 (classe 1 simplifiée) et 2515/2518 (classe 2 normal, divergence Titre IV/Titre V à conserver) restent documentés individuellement.
+- Les mappings et écritures automatiques d'un groupe ambigu restent bloqués jusqu'à arbitrage comptable écrit. L'arbitrage ne modifie jamais la transcription source.
+
+Les anciens contrôles qui indiquent « aucun doublon » décrivent seulement les fichiers et la date où ils ont été exécutés ; ils ne constituent pas une règle de suppression ni une validation de l'unicité normative. Un audit futur doit compter et signaler les répétitions, pas les corriger silencieusement.
