@@ -19,6 +19,52 @@ final class CarrierCodRemittanceServiceTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_declaration_and_confirmation_create_immutable_audit_events(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $this->deliveredMission($carrier, '60.00', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '50.00', 'cash', 'CASH-TRACE-001');
+
+        $this->assertDatabaseHas('finance_carrier_cod_remittance_events', [
+            'remittance_id' => $remittance->getKey(),
+            'actor_user_id' => $user->getKey(),
+            'event_type' => 'declared',
+        ]);
+        $declaredEvent = $remittance->events()->firstOrFail();
+        $this->assertSame('cash', $declaredEvent->payload['payment_method']);
+        $this->assertSame('CASH-TRACE-001', $declaredEvent->payload['payment_reference']);
+
+        $confirmed = app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '60.00',
+        );
+
+        $this->assertCount(2, $confirmed->events);
+        $confirmationEvent = $confirmed->events->last();
+        $this->assertSame('confirmed', $confirmationEvent->event_type);
+        $this->assertSame('50.00', $confirmationEvent->payload['declared_amount']);
+        $this->assertSame('60.00', $confirmationEvent->payload['received_amount']);
+        $this->assertSame('10.00', $confirmationEvent->payload['difference_amount']);
+        $this->assertSame('60.00', $confirmationEvent->payload['allocated_amount']);
+        $this->assertSame('0.00', $confirmationEvent->payload['unapplied_amount']);
+
+        try {
+            $confirmationEvent->delete();
+            $this->fail('Un événement de traçabilité ne doit pas être supprimable.');
+        } catch (\\LogicException $exception) {
+            $this->assertStringContainsString('supprimé', $exception->getMessage());
+        }
+
+        try {
+            $confirmationEvent->payload = ['tampered' => true];
+            $confirmationEvent->save();
+            $this->fail('Un événement de traçabilité ne doit pas être modifiable.');
+        } catch (\\LogicException $exception) {
+            $this->assertStringContainsString('immuable', $exception->getMessage());
+        }
+    }
+
     public function test_cash_remittance_can_be_declared_without_a_bank_reference(): void
     {
         [$carrier, $user] = $this->carrierWithUser();
