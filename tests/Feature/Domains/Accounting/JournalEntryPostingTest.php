@@ -84,6 +84,25 @@ final class JournalEntryPostingTest extends TestCase
         $this->assertDatabaseCount('accounting_journal_lines', 2);
     }
 
+    public function test_assigns_sequential_entry_numbers_per_cooperative_and_journal(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $service = app(JournalEntryPostingService::class);
+
+        $first = $service->post($this->payload((string) $cooperative->getKey(), 'numbering-001'));
+        $secondPayload = $this->payload((string) $cooperative->getKey(), 'numbering-002');
+        $secondPayload['accounting_date'] = '2026-12-18';
+        $second = $service->post($secondPayload);
+
+        $this->assertSame('OD-000001', $first->entry_number);
+        $this->assertSame('OD-000002', $second->entry_number);
+        $this->assertDatabaseHas('accounting_journal_entries', [
+            'id' => $first->getKey(),
+            'entry_number' => 'OD-000001',
+        ]);
+    }
+
     public function test_persists_the_exact_chart_version_used_for_posting(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
