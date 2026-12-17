@@ -30,7 +30,7 @@ final class CarrierCodRemittanceAccessTest extends TestCase
     public function test_carrier_can_declare_and_only_see_its_own_remittances(): void
     {
         [$carrierUser, $carrier] = $this->carrierAccount('carrier-a');
-        [$otherUser, $otherCarrier] = $this->carrierAccount('carrier-b');
+        $otherUser = $this->userWithRole('delivery_carrier');
 
         $own = app(CarrierCodRemittanceService::class)->declare(
             (string) $carrier->getKey(),
@@ -41,21 +41,16 @@ final class CarrierCodRemittanceAccessTest extends TestCase
             'BANK-OWN-REF',
         );
 
-        app(CarrierCodRemittanceService::class)->declare(
-            (string) $otherCarrier->getKey(),
-            (string) $otherUser->getKey(),
-            '2026-12-01',
-            '2026-12-15',
-            '900.00',
-            'BANK-OTHER-REF',
-        );
-
         $this->actingAs($carrierUser)
             ->get(route('delivery.cod-remittances.index'))
             ->assertOk()
             ->assertSee($own->reference)
             ->assertSee('BANK-OWN-REF')
             ->assertDontSee('BANK-OTHER-REF');
+
+        $this->actingAs($otherUser)
+            ->get(route('delivery.cod-remittances.index'))
+            ->assertNotFound();
 
         $this->actingAs($carrierUser)
             ->post(route('delivery.cod-remittances.store'), [
@@ -90,7 +85,7 @@ final class CarrierCodRemittanceAccessTest extends TestCase
     {
         $root = $this->userWithRole('super_admin_root');
         $this->grantRootConfirmationPermission();
-        $remittance = $this->pendingRemittance($root);
+        $remittance = $this->pendingRemittance();
 
         $this->actingAs($root)
             ->get(route('root.backoffice.carrier-cod-remittances.index'))
@@ -146,7 +141,7 @@ final class CarrierCodRemittanceAccessTest extends TestCase
         return [$user, $carrier];
     }
 
-    private function pendingRemittance(User $declaredBy): CarrierCodRemittance
+    private function pendingRemittance(): CarrierCodRemittance
     {
         [$carrierUser, $carrier] = $this->carrierAccount('root-test');
 
