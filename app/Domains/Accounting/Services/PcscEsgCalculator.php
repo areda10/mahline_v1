@@ -31,7 +31,7 @@ final class PcscEsgCalculator
         }
 
         $valueAddedCents = $this->toCents($valueAdded);
-        $subsidyPrefixes = $model === 'normal' ? ['7161', '7168'] : ['7108'];
+        $subsidyPrefixes = ['7161', '7168'];
 
         $subsidies = 0;
         $taxes = 0;
