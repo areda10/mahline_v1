@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domains\Accounting\Services;
+
+use App\Domains\Accounting\Models\AccountingPeriod;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+use LogicException;
+
+final class AccountingPeriodService
+{
+    public function open(string $cooperativeId, string $periodCode, string $startsOn, string $endsOn, ?string $openedBy = null): AccountingPeriod
+    {
+        if ($startsOn > $endsOn) {
+            throw new InvalidArgumentException('Accounting period start date must not be after its end date.');
+        }
+
+        return DB::transaction(function () use ($cooperativeId, $periodCode, $startsOn, $endsOn, $openedBy): AccountingPeriod {
+            $overlap = AccountingPeriod::query()
+                ->where('cooperative_id', $cooperativeId)
+                ->whereDate('starts_on', '<=', $endsOn)
+                ->whereDate('ends_on', '>=', $startsOn)
+                ->lockForUpdate()
+                ->exists();
+
+            if ($overlap) {
+                throw new LogicException('Accounting periods for the same cooperative cannot overlap.');
+            }
+
+            return AccountingPeriod::query()->create([
+                'cooperative_id' => $cooperativeId,
+                'period_code' => $periodCode,
+                'starts_on' => $startsOn,
+                'ends_on' => $endsOn,
+                'status' => 'open',
+                'opened_by' => $openedBy,
+                'opened_at' => now(),
+            ]);
+        }, 3);
+    }
+
+    public function close(string $periodId, ?string $closedBy = null, ?string $note = null): AccountingPeriod
+    {
+        return DB::transaction(function () use ($periodId, $closedBy, $note): AccountingPeriod {
+            $period = AccountingPeriod::query()->lockForUpdate()->findOrFail($periodId);
+
+            if ($period->status !== 'open') {
+                throw new LogicException('Only an open accounting period can be closed.');
+            }
+
+            $period->forceFill([
+                'status' => 'closed',
+                'closed_by' => $closedBy,
+                'closed_at' => now(),
+                'closure_note' => $note,
+            ])->save();
+
+            return $period;
+        }, 3);
+    }
+
+    public function assertOpenFor(string $cooperativeId, string $accountingDate): AccountingPeriod
+    {
+        $periods = AccountingPeriod::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->whereDate('starts_on', '<=', $accountingDate)
+            ->whereDate('ends_on', '>=', $accountingDate)
+            ->lockForUpdate()
+            ->get();
+
+        if ($periods->count() !== 1) {
+            throw new LogicException('Posting requires exactly one accounting period covering the date for this cooperative.');
+        }
+
+        $period = $periods->first();
+        $period->assertOpenFor($cooperativeId, $accountingDate);
+
+        return $period;
+    }
+}
