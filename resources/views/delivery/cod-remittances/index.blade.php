@@ -1,0 +1,122 @@
+@extends('layouts.carrier')
+
+@section('title', __('delivery.cod_remittances'))
+
+@section('content')
+<div class="page-header">
+    <div>
+        <h1>{{ __('delivery.cod_remittances') }}</h1>
+        <p class="muted">{{ __('delivery.remittance_carrier_intro') }}</p>
+    </div>
+</div>
+
+<div class="mission-stats">
+    <article class="mission-stat">
+        <span class="mission-stat-label">{{ __('delivery.remittance_total') }}</span>
+        <strong>{{ (int) ($summary->total_count ?? 0) }}</strong>
+        <span class="muted">{{ __('delivery.remittance_records') }}</span>
+    </article>
+    <article class="mission-stat">
+        <span class="mission-stat-label">{{ __('delivery.remittance_pending') }}</span>
+        <strong>{{ (int) ($summary->pending_count ?? 0) }}</strong>
+        <span class="muted">{{ __('delivery.remittance_waiting_confirmation') }}</span>
+    </article>
+    <article class="mission-stat">
+        <span class="mission-stat-label">{{ __('delivery.remittance_declared_total') }}</span>
+        <strong>{{ mahline_money($summary->declared_total ?? 0) }}</strong>
+        <span class="muted">{{ __('delivery.remittance_all_declarations') }}</span>
+    </article>
+    <article class="mission-stat">
+        <span class="mission-stat-label">{{ __('delivery.remittance_received_total') }}</span>
+        <strong>{{ mahline_money($summary->received_total ?? 0) }}</strong>
+        <span class="muted">{{ __('delivery.remittance_confirmed_only') }}</span>
+    </article>
+</div>
+
+<div class="card">
+    <h2>{{ __('delivery.remittance_declare_title') }}</h2>
+    <p class="muted">{{ __('delivery.remittance_declare_help') }}</p>
+    @if($errors->any())
+        <div class="alert alert-error" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+    @endif
+    <form method="POST" action="{{ route('delivery.cod-remittances.store') }}">
+        @csrf
+        <div class="form-grid">
+            <div class="field">
+                <label for="period_start">{{ __('delivery.remittance_period_start') }}</label>
+                <input id="period_start" type="date" name="period_start" required value="{{ old('period_start', now()->startOfMonth()->toDateString()) }}">
+                @error('period_start')<p class="error">{{ $message }}</p>@enderror
+            </div>
+            <div class="field">
+                <label for="period_end">{{ __('delivery.remittance_period_end') }}</label>
+                <input id="period_end" type="date" name="period_end" required value="{{ old('period_end', now()->toDateString()) }}">
+                @error('period_end')<p class="error">{{ $message }}</p>@enderror
+            </div>
+            <div class="field">
+                <label for="declared_amount">{{ __('delivery.remittance_declared_amount') }} (MAD)</label>
+                <input id="declared_amount" type="number" name="declared_amount" min="0.01" max="999999999999.99" step="0.01" inputmode="decimal" required value="{{ old('declared_amount') }}">
+                @error('declared_amount')<p class="error">{{ $message }}</p>@enderror
+            </div>
+            <div class="field">
+                <label for="transfer_reference">{{ __('delivery.remittance_transfer_reference') }}</label>
+                <input id="transfer_reference" type="text" name="transfer_reference" maxlength="120" value="{{ old('transfer_reference') }}">
+                @error('transfer_reference')<p class="error">{{ $message }}</p>@enderror
+            </div>
+        </div>
+        <div class="field">
+            <label for="notes">{{ __('delivery.remittance_notes') }}</label>
+            <textarea id="notes" name="notes" maxlength="5000">{{ old('notes') }}</textarea>
+            @error('notes')<p class="error">{{ $message }}</p>@enderror
+        </div>
+        <p class="muted">{{ __('delivery.remittance_declaration_warning') }}</p>
+        <button class="button" type="submit">{{ __('delivery.remittance_declare_submit') }}</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>{{ __('delivery.remittance_history') }}</h2>
+    @if($remittances->isEmpty())
+        <div class="empty">{{ __('delivery.remittance_no_records') }}</div>
+    @else
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ __('delivery.remittance_reference') }}</th>
+                        <th>{{ __('delivery.remittance_period') }}</th>
+                        <th>{{ __('delivery.remittance_declared_amount') }}</th>
+                        <th>{{ __('delivery.remittance_received_amount') }}</th>
+                        <th>{{ __('delivery.remittance_unapplied_amount') }}</th>
+                        <th>{{ __('delivery.remittance_status') }}</th>
+                        <th>{{ __('delivery.remittance_allocations') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($remittances as $remittance)
+                        <tr>
+                            <td>
+                                <strong>{{ $remittance->reference }}</strong>
+                                @if($remittance->transfer_reference)<div class="muted">{{ $remittance->transfer_reference }}</div>@endif
+                                <div class="muted">{{ $remittance->declared_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}</div>
+                            </td>
+                            <td>{{ $remittance->period_start?->format('d/m/Y') }} — {{ $remittance->period_end?->format('d/m/Y') }}</td>
+                            <td>{{ mahline_money($remittance->declared_amount) }}</td>
+                            <td>{{ $remittance->received_amount !== null ? mahline_money($remittance->received_amount) : '—' }}</td>
+                            <td>{{ mahline_money($remittance->unapplied_amount) }}</td>
+                            <td><span class="badge">{{ $remittance->status === 'pending' ? __('delivery.remittance_pending') : __('delivery.remittance_confirmed') }}</span></td>
+                            <td>
+                                @forelse($remittance->allocations as $allocation)
+                                    <div>{{ $allocation->deliveryMission?->id }} — {{ mahline_money($allocation->amount) }}</div>
+                                @empty
+                                    —
+                                @endforelse
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        @if($remittances->hasPages())<div class="pagination">{{ $remittances->links() }}</div>@endif
+    @endif
+</div>
+@endsection
