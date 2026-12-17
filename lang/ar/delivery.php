@@ -141,6 +141,7 @@ return [
     'remittance_declared' => 'تم تسجيل تصريح التحويل وهو بانتظار التحقق.',
     'remittance_history' => 'سجل التحويلات',
     'remittance_no_records' => 'لم يتم التصريح بأي تحويل حتى الآن.',
+    'remittance_reference' => 'مرجع التحويل',
     'remittance_period' => 'الفترة المصرح بها',
     'remittance_received_amount' => 'المبلغ المستلم والمؤكد',
     'remittance_unapplied_amount' => 'المبلغ غير المخصص',
