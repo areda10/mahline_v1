@@ -341,7 +341,7 @@ final class JournalEntryPostingTest extends TestCase
 
         try {
             DB::table('accounting_journal_lines')->insert([
-                'id' => (string) \\Illuminate\\Support\\Str::ulid(),
+                'id' => (string) Str::ulid(),
                 'journal_entry_id' => $entry->getKey(),
                 'line_number' => 3,
                 'account_code' => '5161',
