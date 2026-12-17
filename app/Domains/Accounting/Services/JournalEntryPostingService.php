@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
-use App\\Domains\\Accounting\\Models\\JournalEntry;
-use Illuminate\\Support\\Facades\\DB;
+use App\Domains\Accounting\Models\JournalEntry;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use JsonException;
 
@@ -95,7 +95,7 @@ final class JournalEntryPostingService
             }
 
             $accountCode = (string) $line['account_code'];
-            if (! preg_match('/^\\d{3,12}$/', $accountCode)) {
+            if (! preg_match('/^\d{3,12}$/', $accountCode)) {
                 throw new InvalidArgumentException('Journal line account codes must contain 3 to 12 digits.');
             }
 
@@ -140,7 +140,7 @@ final class JournalEntryPostingService
 
     private function toCents(mixed $amount): int
     {
-        if (! is_string($amount) || ! preg_match('/^\\d+(?:\\.\\d{1,2})?$/', $amount)) {
+        if (! is_string($amount) || ! preg_match('/^\d+(?:\.\d{1,2})?$/', $amount)) {
             throw new InvalidArgumentException('Journal amounts must be non-negative decimal strings with at most two decimals.');
         }
 
