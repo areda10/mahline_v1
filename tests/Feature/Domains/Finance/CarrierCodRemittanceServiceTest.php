@@ -52,7 +52,7 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         try {
             $confirmationEvent->delete();
             $this->fail('Un événement de traçabilité ne doit pas être supprimable.');
-        } catch (\\LogicException $exception) {
+        } catch (\LogicException $exception) {
             $this->assertStringContainsString('supprimé', $exception->getMessage());
         }
 
@@ -60,7 +60,7 @@ final class CarrierCodRemittanceServiceTest extends TestCase
             $confirmationEvent->payload = ['tampered' => true];
             $confirmationEvent->save();
             $this->fail('Un événement de traçabilité ne doit pas être modifiable.');
-        } catch (\\LogicException $exception) {
+        } catch (\LogicException $exception) {
             $this->assertStringContainsString('immuable', $exception->getMessage());
         }
     }
