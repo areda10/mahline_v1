@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\\Domains\\Accounting\\Models;
+
+use App\\Core\\Foundation\\Models\\BaseModel;
+use Illuminate\\Database\\Eloquent\\Relations\\HasMany;
+
+final class AccountingChartVersion extends BaseModel
+{
+    protected $table = 'accounting_chart_versions';
+
+    protected $fillable = [
+        'version_code', 'title', 'accounting_model', 'status', 'effective_from',
+        'effective_until', 'source_title', 'source_url', 'source_sha256',
+        'source_type', 'transcribed_by', 'validated_by', 'validated_at',
+        'validation_evidence',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'effective_from' => 'date',
+            'effective_until' => 'date',
+            'validated_at' => 'datetime',
+        ];
+    }
+
+    public function accounts(): HasMany
+    {
+        return $this->hasMany(AccountingChartAccount::class, 'chart_version_id');
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === 'published' && $this->validated_at !== null;
+    }
+}
