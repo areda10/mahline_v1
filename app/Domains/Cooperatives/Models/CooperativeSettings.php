@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Cooperatives\Models;
 
 use App\Core\Foundation\Models\BaseModel;
+use App\Domains\Accounting\Models\AccountingChartVersion;
 use Database\Factories\CooperativeSettingsFactory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,6 +21,8 @@ final class CooperativeSettings extends BaseModel
 
     protected $fillable = [
         'cooperative_id',
+        'accounting_model',
+        'accounting_chart_version_id',
         'currency',
         'locale',
         'timezone',
@@ -49,7 +52,12 @@ final class CooperativeSettings extends BaseModel
         return CooperativeSettingsFactory::new();
     }
 
-    public function accountingChartVersion(): BelongsTo\n    {\n        return $this->belongsTo(AccountingChartVersion::class, 'accounting_chart_version_id');\n    }\n\n    public function cooperative(): BelongsTo
+    public function accountingChartVersion(): BelongsTo
+    {
+        return $this->belongsTo(AccountingChartVersion::class, 'accounting_chart_version_id');
+    }
+
+    public function cooperative(): BelongsTo
     {
         return $this->belongsTo(
             Cooperative::class,
