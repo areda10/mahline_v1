@@ -67,11 +67,24 @@
             </div>
             <div class="field">
                 <label for="transfer_reference">{{ __('delivery.remittance_payment_reference') }}</label>
-                <input id="transfer_reference" type="text" name="transfer_reference" maxlength="120" value="{{ old('transfer_reference') }}">
+                <input id="transfer_reference" type="text" name="transfer_reference" maxlength="120" value="{{ old('transfer_reference') }}" @required(old('payment_method', 'bank_transfer') === 'bank_transfer')>
                 <small class="muted">{{ __('delivery.remittance_payment_reference_help') }}</small>
                 @error('transfer_reference')<p class="error">{{ $message }}</p>@enderror
             </div>
         </div>
+        <script>
+            (() => {
+                const method = document.getElementById('payment_method');
+                const reference = document.getElementById('transfer_reference');
+                if (!method || !reference) return;
+                const syncReferenceRequirement = () => {
+                    reference.required = method.value === 'bank_transfer';
+                    reference.setAttribute('aria-required', reference.required ? 'true' : 'false');
+                };
+                method.addEventListener('change', syncReferenceRequirement);
+                syncReferenceRequirement();
+            })();
+        </script>
         <div class="field">
             <label for="notes">{{ __('delivery.remittance_notes') }}</label>
             <textarea id="notes" name="notes" maxlength="5000">{{ old('notes') }}</textarea>
