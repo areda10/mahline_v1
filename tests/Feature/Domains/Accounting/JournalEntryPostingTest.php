@@ -213,6 +213,37 @@ final class JournalEntryPostingTest extends TestCase
         $line->delete();
     }
 
+    public function test_reversal_creates_opposite_posted_entry_and_same_key_retry_is_idempotent(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $original = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
+        $service = app(JournalEntryReversalService::class);
+
+        $reversal = $service->reverse((string) $original->getKey(), '2026-12-18', 'reverse-001');
+        $retry = $service->reverse((string) $original->getKey(), '2026-12-18', 'reverse-001');
+
+        $this->assertSame($reversal->getKey(), $retry->getKey());
+        $this->assertSame('posted', $reversal->status);
+        $this->assertSame((string) $original->getKey(), (string) $reversal->reversal_of_entry_id);
+        $this->assertSame('0.00', $reversal->lines[0]->debit);
+        $this->assertSame('100.00', $reversal->lines[0]->credit);
+        $this->assertDatabaseCount('accounting_journal_entries', 2);
+    }
+
+    public function test_reversal_rejects_a_different_second_reversal_request(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $original = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
+        $service = app(JournalEntryReversalService::class);
+        $service->reverse((string) $original->getKey(), '2026-12-18', 'reverse-002');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('already been reversed');
+        $service->reverse((string) $original->getKey(), '2026-12-19', 'reverse-003');
+    }
+
     public function test_database_prevents_direct_mutation_of_posted_entries_and_lines(): void
     {
         if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
