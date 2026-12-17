@@ -402,3 +402,25 @@ Les règles spécifiques **R3-06 à R3-11** ont été ajoutées. Les comptes de 
 **Statut classe 3 Titre V :** pages 240–254 relues visuellement ; règles spécifiques extraites. La validation comptable, le rapprochement normal/simplifié et les tests restent requis.
 
 **Verdict global inchangé : NON VALIDÉ POUR LA PRODUCTION.**
+
+
+## 17. Rapprochement normal / simplifié des classes 1 à 8 — 17 décembre 2026
+
+Le rapport exhaustif de comparaison occurrence par occurrence est disponible dans `PCSC_RECONCILIATION_NORMAL_SIMPLIFIED_CLASSES_1_8.md`. Il compare les codes comme chaînes exactes et conserve les libellés littéraux. Résultats :
+
+| Classe | Normal | Simplifié | Codes uniques normal | Codes uniques simplifié | Codes à libellé divergent | Codes à parent divergent |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 75 | 34 | 57 | 15 | 6 | 0 |
+| 2 | 154 | 49 | 128 | 23 | 9 | 0 |
+| 3 | 130 | 53 | 98 | 21 | 4 | 0 |
+| 4 | 74 | 34 | 52 | 12 | 7 | 0 |
+| 5 | 33 | 24 | 9 | 0 | 2 | 0 |
+| 6 | 255 | 76 | 194 | 15 | 3 | 10 |
+| 7 | 160 | 51 | 125 | 16 | 13 | 0 |
+| 8 | 26 | 26 | 0 | 0 | 15 | 0 |
+
+Les écarts de périmètre ne sont pas assimilés à des erreurs : les modèles normal et simplifié peuvent différer par granularité. Les divergences de libellé sont intégralement détaillées dans le rapport. Le rapprochement signale également que le registre d'occurrences conserve un parent simplifié composite `613/614` pour dix codes de classe 6 ; ce registre doit être resynchronisé depuis les CSV de classe avant usage opérationnel.
+
+Le registre d'anomalies contient désormais 22 entrées, PCSC-A00 à PCSC-A21. La liste et les statuts sont reproduits dans le rapport de rapprochement. L'anomalie 1169 classe 1 simplifiée reste ouverte : les deux libellés imprimés (« Excédents » et « Déficits ») sont conservés ; la préférence exprimée pour « Déficits » est enregistrée comme proposition d'arbitrage, sans suppression de l'autre occurrence.
+
+**Statut : rapprochement mécanique normal/simplifié réalisé ; certification visuelle ligne par ligne et arbitrages comptables toujours requis. NON VALIDÉ POUR LA PRODUCTION.**
