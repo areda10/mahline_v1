@@ -32,6 +32,7 @@ return [
     DatabaseMacroServiceProvider::class,
     AuditServiceProvider::class,
     CatalogServiceProvider::class,
+    AccountingServiceProvider::class,
     CategoriesServiceProvider::class,
     DeliveryServiceProvider::class,
     FinanceServiceProvider::class,
