@@ -10,6 +10,7 @@ use App\Domains\Dashboard\Http\Controllers\UserDashboardController;
 use App\Domains\Delivery\Http\Controllers\DeliveryCarrierManagementController;
 use App\Domains\Delivery\Http\Controllers\DeliveryMissionController;
 use App\Domains\Finance\Http\Controllers\FinanceDocumentController;
+use App\Domains\Finance\Http\Controllers\CarrierCodRemittanceController;
 use App\Domains\Identity\Authentication\Http\Controllers\ApiTokenManagementController;
 use App\Domains\Identity\Authentication\Http\Controllers\AuthenticationController;
 use App\Domains\Identity\Authentication\Http\Controllers\AuthenticationLockoutController;
@@ -1127,6 +1128,8 @@ Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:deliv
         Route::post('/security/sessions/extend', [AuthenticationSessionController::class, 'extend'])
             ->name('security.sessions.extend');
         Route::get('/missions', [DeliveryMissionController::class, 'index'])->name('missions.index');
+        Route::get('/cod-remittances', [CarrierCodRemittanceController::class, 'carrierIndex'])->name('cod-remittances.index');
+        Route::post('/cod-remittances', [CarrierCodRemittanceController::class, 'store'])->middleware('throttle:10,1')->name('cod-remittances.store');
         Route::get('/missions/{missionId}', [DeliveryMissionController::class, 'show'])->whereUlid('missionId')->name('missions.show');
         Route::get('/missions/{missionId}/delivery-note', [DeliveryMissionController::class, 'pdf'])->whereUlid('missionId')->name('missions.delivery-note');
         Route::post('/missions/{missionId}/picking', [DeliveryMissionController::class, 'picking'])
@@ -1144,6 +1147,12 @@ Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:super
         Route::post('/delivery-carrier', [DeliveryCarrierManagementController::class, 'store'])
             ->middleware('throttle:5,1')
             ->name('delivery-carrier.store');
+        Route::get('/finance/carrier-cod-remittances', [CarrierCodRemittanceController::class, 'adminIndex'])
+            ->middleware('can:finance.carrier_cod_remittances.confirm')
+            ->name('carrier-cod-remittances.index');
+        Route::post('/finance/carrier-cod-remittances/{remittanceId}/confirm', [CarrierCodRemittanceController::class, 'confirm'])
+            ->whereUlid('remittanceId')->middleware(['can:finance.carrier_cod_remittances.confirm', 'throttle:20,1'])
+            ->name('carrier-cod-remittances.confirm');
     });
 
 Route::patch('/preferences/locale', [LocalePreferenceController::class, 'update'])
