@@ -91,6 +91,7 @@ return [
             'orders.safety_holds.resolve',
             'delivery.missions.view',
             'finance.invoices.view',
+            'finance.carrier_cod_remittances.confirm',
             'delivery.missions.update',
         ],
 
