@@ -137,12 +137,24 @@ Les comptes de classe 8 calculent les résultats du CPC et les soldes de gestion
 
 - **8100** : résultat d'exploitation, solde les comptes des rubriques 71 et 61.
 - **8110** : marge brute, usage facultatif ; rapproche 711 et 611.
-- **8140** : valeur ajoutée, usage facultatif ; rapproche notamment 811, 712, 713, 714, 612 et 613/614.
+- **8140** : valeur ajoutée, usage facultatif. Le Titre V énumère les postes 711, 712, 713, 714, 612 et 613/614. Le compte **8110** est lui-même facultatif et solde 711 avec 611 (marge commerciale). La formule opérationnelle cohérente est donc : **VA = (711 − 611) + 712 + 713 + 714 − 612 − 613 − 614**, ou, si 8110 est effectivement calculé : **VA = 8110 + 712 + 713 + 714 − 612 − 613 − 614**. Ne jamais soustraire 611 une seconde fois lorsque 8110 est déjà utilisé. Les soldes doivent être nets des réductions commerciales et variations, avec leur sens comptable ; le calcul doit se faire à partir des soldes débit/crédit des comptes mouvementables, pas des encaissements. Cette formule opérationnelle reste à valider compte par compte sur le catalogue complet avant automatisation.
 - **8171 ou 8179** : excédent brut / insuffisance brute d'exploitation, usage facultatif ; rapproche 814, 716, 616 et 617.
 - **8300** : résultat financier ; **8400** : résultat courant ; **8500** : résultat non courant ; **8600** : résultat avant impôts ; **8800** : résultat après impôts.
 - **1191/1199** soldent 8800 selon le signe du résultat.
 
 **Intégration MAHLINE :** comptes de calcul alimentés par une procédure de clôture versionnée. Les soldes intermédiaires facultatifs peuvent être activés sans modifier le résultat final.
+
+
+### Contrôle spécifique — valeur ajoutée (8140)
+
+Le compte 8140 ne doit pas être alimenté par une valeur arbitraire ni par le chiffre d'affaires seul. Le Titre V mentionne 711, 712, 713, 714, 612 et 613/614 ; le rapprochement facultatif 8110 solde préalablement 711 et 611. La formule de calcul doit donc être appliquée sous une seule des deux formes équivalentes :
+
+- sans compte intermédiaire 8110 : (711 − 611) + 712 + 713 + 714 − 612 − 613 − 614 ;
+- avec 8110 : 8110 + 712 + 713 + 714 − 612 − 613 − 614.
+
+Les comptes de produits utilisent leur solde naturel crédit moins débit ; les comptes de charges utilisent débit moins crédit et sont retranchés. Les soldes créditeurs de comptes de charges et débiteurs de comptes de produits doivent donc réduire ou inverser leur contribution, sans être écrêtés à zéro. Les comptes parents et leurs subdivisions ne doivent jamais être additionnés ensemble.
+
+**Limite d'implémentation :** les CSV de classe 6 et 7 sont encore des transcriptions candidates dont le statut reste à collationner/valider. Le calculateur de VA par code ne doit être ajouté qu'après contrôle des comptes mouvementables exacts des deux modèles, notamment les comptes de variation et les subdivisions des ventes/achats. En attendant, PcscEsgCalculator reste un calculateur EBE/IBE recevant une VA déjà calculée ; il ne constitue pas un calculateur complet de l'ESG.
 
 ## 4. Écarts des CSV candidats actuels
 
