@@ -204,3 +204,10 @@ Le registre comparé contient 1 254 occurrences (907 normal, 347 simplifié). Ce
 5. Aucun moteur de génération d'écritures ne doit exploiter les codes conflictuels avant arbitrage.
 
 **Verdict : NON VALIDÉ POUR LA PRODUCTION.** Le rapport complète le rapprochement entre modèles mais ne remplace ni la certification visuelle ligne par ligne, ni la validation par un professionnel de la comptabilité coopérative.
+
+
+## Arbitrages utilisateur intégrés — 17 décembre 2026
+
+Les décisions opérationnelles sont maintenant consignées dans `PCSC_USER_ARBITRATIONS_2026-12-17.md` et les mappings/règles correspondants sont mis à jour : 1169 = Déficits, débiteur (–) ; 2515 = parts sociales dans d'autres coopératives et unions ; 2518 = titres dans des sociétés commerciales classiques ; 7037 exclu du catalogue opérationnel au profit de 7307 sous 730 ; EBE/IBE = 716 normal ou 7106 simplifié, avec exclusion de 715 ; 7123 exclu du référentiel officiel au profit de la primauté Titre IV ; reprises de subventions = 7577/7578 normal et 7507 simplifié, 7551 exclu du catalogue principal.
+
+Ces arbitrages ne réécrivent pas les données littérales du PDF. Les occurrences et références 7037, 7551, 7123, 715 et les deux lignes 1169 restent traçables dans les registres de preuve. Le code 7307 est une normalisation opérationnelle, pas une prétendue correction de la transcription du scan.
