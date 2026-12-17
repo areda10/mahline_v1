@@ -81,6 +81,33 @@ final class JournalEntryPostingTest extends TestCase
         $this->assertDatabaseCount('accounting_journal_lines', 2);
     }
 
+
+    public function test_persists_the_exact_chart_version_used_for_posting(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+
+        $entry = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
+
+        $this->assertNotEmpty($entry->chart_version_id);
+        $this->assertDatabaseHas('accounting_journal_entries', [
+            'id' => $entry->getKey(),
+            'chart_version_id' => $entry->chart_version_id,
+        ]);
+    }
+
+    public function test_rejects_unknown_account_code_without_persisting_entry(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $payload = $this->payload((string) $cooperative->getKey());
+        $payload['lines'][0]['account_code'] = '9999';
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('unknown, non-postable, or not validated');
+        app(JournalEntryPostingService::class)->post($payload);
+    }
+
     public function test_rejects_unbalanced_entry_without_persisting_anything(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
