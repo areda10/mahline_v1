@@ -145,6 +145,26 @@ final class PcscEsgCalculatorTest extends TestCase
         self::assertSame('-140.50', $result['ebe_ibe']);
     }
 
+
+    public function test_normal_model_aggregates_detailed_tax_and_personnel_accounts(): void
+    {
+        $result = $this->calculator()->calculateEbeIbe('normal', '1000.00', [
+            '71612' => '20.00',
+            '71613' => '10.00',
+            '61611' => '5.00',
+            '61615' => '3.00',
+            '61711' => '100.00',
+            '61715' => '25.00',
+            '61741' => '15.00',
+            '61768' => '5.00',
+        ]);
+
+        self::assertSame('30.00', $result['operating_subsidies']);
+        self::assertSame('8.00', $result['taxes']);
+        self::assertSame('145.00', $result['personnel_expenses']);
+        self::assertSame('877.00', $result['ebe_ibe']);
+    }
+
     public function test_negative_debit_or_credit_input_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
