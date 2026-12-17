@@ -97,7 +97,7 @@
                             </td>
                             <td>
                                 @forelse($remittance->allocations as $allocation)
-                                    <div>{{ $allocation->deliveryMission?->id }} — {{ mahline_money($allocation->amount) }}</div>
+                                    <div>{{ $allocation->mission?->id }} — {{ mahline_money($allocation->amount) }}</div>
                                 @empty
                                     —
                                 @endforelse
