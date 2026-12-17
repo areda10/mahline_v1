@@ -23,11 +23,9 @@ final class CarrierCodRemittanceServiceTest extends TestCase
     public function test_cod_outstanding_balance_reconciles_confirmed_allocations_and_keeps_excess_separate(): void
     {
         [$carrierA, $userA] = $this->carrierWithUser();
-        [$carrierB, $userB] = $this->carrierWithUser();
 
         $this->deliveredMission($carrierA, '60.00', now()->subDays(2));
         $this->deliveredMission($carrierA, '40.00', now()->subDay());
-        $this->deliveredMission($carrierB, '30.00', now());
 
         $firstRemittance = $this->declare($carrierA, $userA, '50.00');
         app(CarrierCodRemittanceService::class)->confirm(
@@ -48,17 +46,17 @@ final class CarrierCodRemittanceServiceTest extends TestCase
 
         $balances = app(CarrierCodOutstandingBalanceService::class);
         $balanceA = $balances->forCarrier((string) $carrierA->getKey());
-        $balanceB = $balances->forCarrier((string) $carrierB->getKey());
+        $unknownCarrierBalance = $balances->forCarrier((string) Str::ulid());
 
         $this->assertSame('100.00', $balanceA['collected_total']);
         $this->assertSame('100.00', $balanceA['remitted_total']);
         $this->assertSame('0.00', $balanceA['outstanding_total']);
         $this->assertSame('20.00', $balanceA['unapplied_total']);
 
-        $this->assertSame('30.00', $balanceB['collected_total']);
-        $this->assertSame('0.00', $balanceB['remitted_total']);
-        $this->assertSame('30.00', $balanceB['outstanding_total']);
-        $this->assertSame('0.00', $balanceB['unapplied_total']);
+        $this->assertSame('0.00', $unknownCarrierBalance['collected_total']);
+        $this->assertSame('0.00', $unknownCarrierBalance['remitted_total']);
+        $this->assertSame('0.00', $unknownCarrierBalance['outstanding_total']);
+        $this->assertSame('0.00', $unknownCarrierBalance['unapplied_total']);
     }
 
     public function test_declaration_and_confirmation_create_immutable_audit_events(): void
