@@ -22,6 +22,16 @@ final class CodReceiptIssuanceService
         }
 
         return DB::transaction(function () use ($delivery): array {
+            // Serialize all COD receipt issuance for the parent order before any
+            // consistent read (including firstOrCreate's lookup). Under MySQL's
+            // REPEATABLE READ isolation, taking this lock later could leave the
+            // transaction on a snapshot that cannot see another delivery's
+            // newly committed partial allocation during finalization.
+            Order::query()
+                ->whereKey($delivery['order_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
+
             $partial = CodReceipt::query()->firstOrCreate(
                 [
                     'cooperative_order_id' => $delivery['cooperative_order_id'],
