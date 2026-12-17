@@ -59,6 +59,46 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         $this->assertSame('0.00', $unknownCarrierBalance['unapplied_total']);
     }
 
+    public function test_several_partial_remittances_never_allocate_more_than_one_missions_collected_cod(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $mission = $this->deliveredMission($carrier, '60.00', now()->subDay());
+        $service = app(CarrierCodRemittanceService::class);
+
+        $first = $this->declare($carrier, $user, '25.00');
+        $service->confirm((string) $first->getKey(), (string) $user->getKey(), '25.00');
+
+        $middleBalance = app(CarrierCodOutstandingBalanceService::class)->forCarrier((string) $carrier->getKey());
+        $this->assertSame('60.00', $middleBalance['collected_total']);
+        $this->assertSame('25.00', $middleBalance['remitted_total']);
+        $this->assertSame('35.00', $middleBalance['outstanding_total']);
+
+        $second = $this->declare($carrier, $user, '50.00');
+        $confirmedSecond = $service->confirm((string) $second->getKey(), (string) $user->getKey(), '50.00');
+
+        $this->assertCount(1, $confirmedSecond->allocations);
+        $this->assertSame('35.00', $confirmedSecond->allocations->first()->amount);
+        $this->assertSame('15.00', $confirmedSecond->unapplied_amount);
+
+        $finalBalance = app(CarrierCodOutstandingBalanceService::class)->forCarrier((string) $carrier->getKey());
+        $this->assertSame('60.00', $finalBalance['collected_total']);
+        $this->assertSame('60.00', $finalBalance['remitted_total']);
+        $this->assertSame('0.00', $finalBalance['outstanding_total']);
+        $this->assertSame('15.00', $finalBalance['unapplied_total']);
+
+        $this->assertDatabaseCount('finance_carrier_cod_remittance_allocations', 2);
+        $this->assertDatabaseHas('finance_carrier_cod_remittance_allocations', [
+            'remittance_id' => $first->getKey(),
+            'delivery_mission_id' => $mission->getKey(),
+            'amount' => '25.00',
+        ]);
+        $this->assertDatabaseHas('finance_carrier_cod_remittance_allocations', [
+            'remittance_id' => $second->getKey(),
+            'delivery_mission_id' => $mission->getKey(),
+            'amount' => '35.00',
+        ]);
+    }
+
     public function test_declaration_and_confirmation_create_immutable_audit_events(): void
     {
         [$carrier, $user] = $this->carrierWithUser();
