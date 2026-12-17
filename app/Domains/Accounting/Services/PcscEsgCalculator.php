@@ -17,9 +17,10 @@ final class PcscEsgCalculator
     /**
      * EBE/IBE = value added + operating subsidies - taxes - personnel expenses.
      *
-     * Normal model: operating subsidy accounts 7161/7168 (and documented
-     * imputable descendants). Simplified model: 7108 and documented descendants.
-     * Group/heading accounts are ignored; 715 is never included.
+     * Normal model: operating subsidy accounts 7161/7168 (and their
+     * imputable descendants). Simplified model: all detailed 716 accounts
+     * (7161/7162/7163/7166/7168 and imputable descendants). 718 and 715
+     * are excluded; group/heading accounts are not posting balances.
      *
      * @param  array<string, string>  $accountBalances  account code => positive amount
      * @return array{model:string,value_added:string,operating_subsidies:string,taxes:string,personnel_expenses:string,ebe_ibe:string}
@@ -31,24 +32,22 @@ final class PcscEsgCalculator
         }
 
         $valueAddedCents = $this->toCents($valueAdded);
-        $subsidyPrefixes = ['7161', '7168'];
+        $subsidyPrefixes = $model === 'normal' ? ['7161', '7168'] : ['716'];
 
-        // A parent account and one of its descendants cannot both be supplied
-        // as independent balances: the parent may already include its children.
-        // Reject this ambiguous input instead of silently dropping or double-counting it.
-        foreach ($subsidyPrefixes as $prefix) {
-            if (! array_key_exists($prefix, $accountBalances)) {
+        // A parent and its descendant cannot both be supplied as independent
+        // balances: the parent may already include its children.
+        $balanceCodes = array_map('strval', array_keys($accountBalances));
+        foreach ($balanceCodes as $code) {
+            if (! preg_match('/^716\\d$/', $code)) {
                 continue;
             }
 
-            foreach (array_keys($accountBalances) as $candidateCode) {
-                $candidateCode = (string) $candidateCode;
-
-                if ($candidateCode !== $prefix && preg_match('/^\\d{5}$/', $candidateCode)
-                    && str_starts_with($candidateCode, $prefix)) {
+            foreach ($balanceCodes as $candidateCode) {
+                if ($candidateCode !== $code && preg_match('/^\\d{5}$/', $candidateCode)
+                    && str_starts_with($candidateCode, $code)) {
                     throw new InvalidArgumentException(sprintf(
                         'Ambiguous PCSC balance input: parent account %s and descendant %s cannot both be included.',
-                        $prefix,
+                        $code,
                         $candidateCode,
                     ));
                 }
