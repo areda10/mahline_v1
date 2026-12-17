@@ -102,4 +102,4 @@ return [
     'carrier_remittance_received_amount' => 'Amount actually received',
     'carrier_remittance_confirm_action' => 'Confirm receipt and allocate FIFO',
     'carrier_remittance_confirmed' => 'COD remittance receipt was confirmed and allocated using FIFO.',
-];\n
+];
