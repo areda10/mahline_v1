@@ -141,6 +141,7 @@ return [
     'remittance_declared' => 'Your COD remittance declaration was recorded and is awaiting verification.',
     'remittance_history' => 'Remittance history',
     'remittance_no_records' => 'No COD remittances have been declared yet.',
+    'remittance_reference' => 'Remittance reference',
     'remittance_period' => 'Declared period',
     'remittance_received_amount' => 'Confirmed received amount',
     'remittance_unapplied_amount' => 'Unapplied amount',
