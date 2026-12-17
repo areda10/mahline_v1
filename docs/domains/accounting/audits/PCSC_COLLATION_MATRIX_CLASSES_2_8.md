@@ -210,3 +210,26 @@ Sur les fichiers contrôlés : les modèles normal/simplifié sont séparés, le
 - Titre V classes 3–8, règles détaillées de débit/crédit, mapping opérationnel, traductions et tests d'intégration restent à réaliser.
 
 **Verdict inchangé : NON VALIDÉ POUR LA PRODUCTION.**
+
+
+## 16. Contrôle visuel complémentaire classes 7 et 8 — 17 décembre 2026
+
+### Sources relues
+
+- Classe 7 normal : pages imprimées 185–189 (PDF numérique 177–181), les cinq pages du tableau ont été rendues en haute résolution et parcourues.
+- Classe 7 simplifiée : pages imprimées 207–208 (PDF numérique 198–199), deux pages relues.
+- Classe 8 normal : pages imprimées 190–191 (PDF numérique 182–183), deux pages relues.
+- Classe 8 simplifiée : pages imprimées 209–210 (PDF numérique 200–201), deux pages relues.
+
+### Constat de transcription confirmé
+
+- Classe 7 simplifiée p.208 : code `7037 — Produits financiers divers` imprimé sous rubrique `730 — Produits financiers`. Le CSV a été corrigé de 7307 en 7037 ; le code atypique reste source-littéral et mapping/posting bloqué (PCSC-A16).
+- Classe 7 normal p.185 : le PCSC imprime `7126 — Redevances pour brevets, marques droits et valeurs similaires` sans virgule après « marques ». La transcription actuelle ajoute une virgule. Il faut conserver la ponctuation source dans la couche PCSC, et déplacer la ponctuation éditoriale dans la couche normalisée.
+- Classe 7 normal : plusieurs différences de niveau et de détail avec le simplifié sont visibles et attendues (subdivisions 7121x/7122x, comptes de variation et transferts de charges). Ne pas dériver le simplifié du normal.
+- Classe 8 : le normal et le simplifié affichent les comptes de résultats avec des codes de groupe et comptes terminaux distincts. Le 8171/8179 est source-littéral dans les deux modèles ; aucune conversion en 81710/81790 n'est autorisée.
+
+### Portée et limite
+
+Cette opération confirme les pages sources, la structure générale et les anomalies ciblées. Elle ne constitue pas encore un certificat ligne par ligne signé de chaque code, libellé, parent, niveau et ponctuation des 237 lignes classes 7 et 8, ni une validation du Titre V. Les statuts des CSV restent donc `VISUAL_PAGE_RANGE_REVIEWED_TITLE_IV_ROW_AUDIT_PENDING` (ou équivalent en attente), sans marquer les comptes `APPROVED`.
+
+**Verdict inchangé : NON VALIDÉ POUR LA PRODUCTION.**
