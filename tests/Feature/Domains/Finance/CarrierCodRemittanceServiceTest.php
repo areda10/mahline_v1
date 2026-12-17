@@ -385,6 +385,56 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         );
     }
 
+    public function test_mission_with_a_partial_receipt_amount_mismatch_is_not_eligible_for_remittance(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $mission = $this->deliveredMission(
+            $carrier,
+            '30.00',
+            now()->subDay(),
+            receiptAmount: '29.00',
+            allocationAmount: '30.00',
+        );
+        $remittance = $this->declare($carrier, $user, '30.00');
+
+        $confirmed = app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '30.00',
+        );
+
+        $this->assertCount(0, $confirmed->allocations);
+        $this->assertSame('30.00', $confirmed->unapplied_amount);
+        $this->assertDatabaseMissing('finance_carrier_cod_remittance_allocations', [
+            'delivery_mission_id' => $mission->getKey(),
+        ]);
+    }
+
+    public function test_mission_with_a_partial_allocation_amount_mismatch_is_not_eligible_for_remittance(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $mission = $this->deliveredMission(
+            $carrier,
+            '30.00',
+            now()->subDay(),
+            receiptAmount: '30.00',
+            allocationAmount: '29.00',
+        );
+        $remittance = $this->declare($carrier, $user, '30.00');
+
+        $confirmed = app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '30.00',
+        );
+
+        $this->assertCount(0, $confirmed->allocations);
+        $this->assertSame('30.00', $confirmed->unapplied_amount);
+        $this->assertDatabaseMissing('finance_carrier_cod_remittance_allocations', [
+            'delivery_mission_id' => $mission->getKey(),
+        ]);
+    }
+
     public function test_only_missions_with_an_issued_partial_cod_receipt_are_eligible(): void
     {
         [$carrier, $user] = $this->carrierWithUser();
@@ -430,7 +480,13 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         return [$carrier, $user];
     }
 
-    private function deliveredMission(DeliveryCarrier $carrier, string $amount, $deliveredAt): DeliveryMission
+    private function deliveredMission(
+        DeliveryCarrier $carrier,
+        string $amount,
+        $deliveredAt,
+        ?string $receiptAmount = null,
+        ?string $allocationAmount = null,
+    ): DeliveryMission
     {
         $mission = DeliveryMission::query()->forceCreate([
             'id' => (string) Str::ulid(),
@@ -451,7 +507,7 @@ final class CarrierCodRemittanceServiceTest extends TestCase
             'receipt_type' => 'partial',
             'number' => 'REC-'.Str::upper(Str::random(16)),
             'currency' => 'MAD',
-            'amount' => $amount,
+            'amount' => $receiptAmount ?? $amount,
             'snapshot' => json_encode(['mission_id' => $mission->getKey()], JSON_THROW_ON_ERROR),
             'issued_at' => now(),
             'created_at' => now(),
@@ -463,7 +519,7 @@ final class CarrierCodRemittanceServiceTest extends TestCase
             'receipt_id' => $receiptId,
             'cooperative_order_id' => $mission->cooperative_order_id,
             'cooperative_id' => (string) Str::ulid(),
-            'amount' => $amount,
+            'amount' => $allocationAmount ?? $amount,
             'snapshot' => json_encode(['mission_id' => $mission->getKey()], JSON_THROW_ON_ERROR),
             'created_at' => now(),
             'updated_at' => now(),
