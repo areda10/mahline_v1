@@ -81,7 +81,6 @@ final class JournalEntryPostingTest extends TestCase
         $this->assertDatabaseCount('accounting_journal_lines', 2);
     }
 
-
     public function test_persists_the_exact_chart_version_used_for_posting(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
