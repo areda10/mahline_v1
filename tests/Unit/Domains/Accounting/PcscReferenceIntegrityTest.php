@@ -60,10 +60,13 @@ final class PcscReferenceIntegrityTest extends TestCase
         ));
 
         self::assertNotContains('7106', $codes);
-        self::assertNotContains('7108', $codes, '7108 must not be activated until the Titre IV transcription is reconciled.');
+        self::assertContains('716', $codes);
+        self::assertContains('718', $codes);
+        self::assertNotContains('7108', $codes, '7108 is a reporting aggregation, not a replacement for the source posts.');
         self::assertCount(1, $mapping);
         self::assertSame('7108', $mapping[0]['operational_code']);
-        self::assertSame('approved_esg_mapping_pending_source_reconciliation', $mapping[0]['mapping_type']);
+        self::assertSame('approved_reporting_aggregation_pending_source_reconciliation', $mapping[0]['mapping_type']);
+        self::assertStringContainsString('716 + 718', $mapping[0]['operational_label_fr']);
     }
 
     public function test_7106_is_not_referenced_by_the_operating_rules(): void
@@ -75,7 +78,8 @@ final class PcscReferenceIntegrityTest extends TestCase
         ));
 
         self::assertStringNotContainsString('7106', $ruleText);
-        self::assertStringContainsString('7108', $ruleText);
+        self::assertStringContainsString('718', $ruleText);
+        self::assertStringNotContainsString('7106', $ruleText);
     }
 
     public function test_approved_operational_mappings_preserve_distinct_accounts_and_exclusions(): void
@@ -109,7 +113,8 @@ final class PcscReferenceIntegrityTest extends TestCase
             '7151' => '900.00',
         ]);
         $simplified = $calculator->calculateEbeIbe('simplified', '100.00', [
-            '7108' => '10.00',
+            '7161' => '10.00',
+            '7181' => '900.00',
             '7151' => '900.00',
         ]);
 
