@@ -91,6 +91,7 @@ return [
             'orders.safety_holds.resolve',
             'delivery.missions.view',
             'finance.invoices.view',
+            'finance.receipts.view',
             'finance.carrier_cod_remittances.confirm',
             'delivery.missions.update',
         ],
@@ -100,6 +101,7 @@ return [
          */
         'super_admin' => [
             'finance.invoices.view',
+            'finance.receipts.view',
             'membership.view',
             'cooperatives.view',
             'cooperatives.create',
@@ -164,6 +166,7 @@ return [
          */
         'cooperative_admin' => [
             'finance.invoices.view',
+            'finance.receipts.view',
             'membership.view',
             'membership.manage',
             'membership.decide',
