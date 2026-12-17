@@ -84,7 +84,13 @@ final class CarrierCodRemittanceService
                 ->where('status', 'delivered')
                 ->whereNotNull('delivered_at')
                 ->whereNotNull('cod_collected_amount')
-                ->whereHas('cooperativeOrder', static fn (Builder $query) => $query->whereHas('codReceiptAllocations'))
+                ->whereExists(function ($query): void {
+                    $query->selectRaw('1')
+                        ->from('finance_cod_receipt_allocations as receipt_allocations')
+                        ->join('finance_cod_receipts as receipts', 'receipts.id', '=', 'receipt_allocations.receipt_id')
+                        ->whereColumn('receipt_allocations.cooperative_order_id', 'delivery_missions.cooperative_order_id')
+                        ->where('receipts.receipt_type', 'partial');
+                })
                 ->orderBy('delivered_at')
                 ->orderBy('id')
                 ->lockForUpdate()
@@ -99,9 +105,10 @@ final class CarrierCodRemittanceService
                 }
 
                 $collected = $this->minorUnits((string) $mission->cod_collected_amount);
-                $alreadyRemitted = (int) CarrierCodRemittanceAllocation::query()
+                $alreadyRemitted = CarrierCodRemittanceAllocation::query()
                     ->where('delivery_mission_id', $mission->getKey())
-                    ->sum(DB::raw('CAST(ROUND(amount * 100, 0) AS UNSIGNED)'));
+                    ->get(['amount'])
+                    ->sum(fn (CarrierCodRemittanceAllocation $allocation): int => $this->minorUnits((string) $allocation->amount));
 
                 $outstanding = max(0, $collected - $alreadyRemitted);
 
