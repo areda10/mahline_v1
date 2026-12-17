@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Finance\\Services;
+namespace App\Domains\Finance\Services;
 
-use Illuminate\\Support\\Collection;
-use Illuminate\\Support\\Facades\\DB;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 final class CarrierCodOutstandingBalanceService
 {
@@ -96,8 +96,8 @@ final class CarrierCodOutstandingBalanceService
     {
         $amount = trim($amount);
 
-        if (! preg_match('/^\\d{1,14}(?:\\.\\d{1,2})?$/', $amount)) {
-            throw new \\LogicException('Montant COD agrégé invalide.');
+        if (! preg_match('/^\d{1,14}(?:\.\d{1,2})?$/', $amount)) {
+            throw new \LogicException('Montant COD agrégé invalide.');
         }
 
         [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '');
