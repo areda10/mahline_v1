@@ -260,3 +260,19 @@ Le registre est un artefact de préparation à la validation, pas une preuve de 
 ### Addendum — Titre V classe 2 contrôlé visuellement
 
 Le Titre V classe 2 a été vérifié sur les pages imprimées 225 à 239 (PDF numérique 216–230). Les règles détaillées et écritures indicatives sont dans le registre des règles (R2-07 à R2-26). Deux blocages sont formellement identifiés : divergence 2515 au Titre IV contre 2518 au Titre V ; références légales R&D fondées sur la loi 24-83 abrogée, à requalifier au regard de la loi 112-12. Les règles restent à valider par un professionnel comptable/juridique.
+
+
+## Décisions utilisateur intégrées — 17 décembre 2026
+
+Les règles opérationnelles ont été alignées sur les arbitrages explicites :
+
+- 1169 simplifié : Déficits, sens débiteur (–), seule définition opérationnelle ; les deux occurrences source sont préservées.
+- 2515 : parts sociales dans d'autres coopératives et unions ; 2518 : titres durables dans des sociétés commerciales classiques.
+- 7037 n'est pas chargé opérationnellement ; le compte opérationnel corrigé est 7307 sous 730.
+- Pour l'ESG, 716 (normal) ou 7106 (simplifié) s'ajoute à la valeur ajoutée pour EBE/IBE ; 715 est exclu.
+- 7123 n'est pas créé dans le référentiel officiel, le Titre IV primant.
+- 7551 n'est pas créé ; normal = 7577/7578 ; simplifié = 7507.
+
+Les règles R2-21, R7-06, R7-12 et R7-15 sont mises à jour. Les statuts PCSC-A02, A14, A16, A17, A18, A20 et A21 reflètent l'arbitrage. Les numéros source sont conservés dans la piste d'audit.
+
+Les vérifications techniques suivantes restent ouvertes : présence et rattachement exacts de 7106 et 7507 dans le Titre IV simplifié ; implémentation et tests du calcul ESG ; validation du sens débiteur et du mapping de 1169 dans le moteur comptable.
