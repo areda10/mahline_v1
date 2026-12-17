@@ -147,4 +147,4 @@ return [
     'remittance_status' => 'Status',
     'remittance_confirmed' => 'Confirmed',
     'remittance_allocations' => 'Allocations by mission',
-];\n
+];
