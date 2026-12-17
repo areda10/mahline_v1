@@ -21,11 +21,28 @@ final class PcscReferenceIntegrityTest extends TestCase
 
         try {
             $headers = fgetcsv($handle);
+            if ($headers === false || $headers === [null]) {
+                throw new RuntimeException('PCSC reference file has no CSV header: '.$relativePath);
+            }
+
             $rows = [];
+            $recordNumber = 1;
 
             while (($values = fgetcsv($handle)) !== false) {
+                $recordNumber++;
+
                 if ($values === [null]) {
                     continue;
+                }
+
+                if (count($values) > count($headers)) {
+                    throw new RuntimeException(sprintf(
+                        'Malformed PCSC CSV row in %s at record %d: expected %d columns, got %d. Check unquoted commas.',
+                        $relativePath,
+                        $recordNumber,
+                        count($headers),
+                        count($values),
+                    ));
                 }
 
                 $rows[] = array_combine($headers, array_pad($values, count($headers), null));
