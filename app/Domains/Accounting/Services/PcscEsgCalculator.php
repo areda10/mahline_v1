@@ -33,6 +33,28 @@ final class PcscEsgCalculator
         $valueAddedCents = $this->toCents($valueAdded);
         $subsidyPrefixes = ['7161', '7168'];
 
+        // A parent account and one of its descendants cannot both be supplied
+        // as independent balances: the parent may already include its children.
+        // Reject this ambiguous input instead of silently dropping or double-counting it.
+        foreach ($subsidyPrefixes as $prefix) {
+            if (! array_key_exists($prefix, $accountBalances)) {
+                continue;
+            }
+
+            foreach (array_keys($accountBalances) as $candidateCode) {
+                $candidateCode = (string) $candidateCode;
+
+                if ($candidateCode !== $prefix && preg_match('/^\\d{5}$/', $candidateCode)
+                    && str_starts_with($candidateCode, $prefix)) {
+                    throw new InvalidArgumentException(sprintf(
+                        'Ambiguous PCSC balance input: parent account %s and descendant %s cannot both be included.',
+                        $prefix,
+                        $candidateCode,
+                    ));
+                }
+            }
+        }
+
         $subsidies = 0;
         $taxes = 0;
         $personnel = 0;
@@ -47,20 +69,7 @@ final class PcscEsgCalculator
 
             foreach ($subsidyPrefixes as $prefix) {
                 if ($code === $prefix) {
-                    $hasPostedDescendants = false;
-
-                    foreach (array_keys($accountBalances) as $candidateCode) {
-                        $candidateCode = (string) $candidateCode;
-
-                        if ($candidateCode !== $prefix && str_starts_with($candidateCode, $prefix)) {
-                            $hasPostedDescendants = true;
-                            break;
-                        }
-                    }
-
-                    if (! $hasPostedDescendants) {
-                        $subsidies += $cents;
-                    }
+                    $subsidies += $cents;
 
                     continue 2;
                 }
