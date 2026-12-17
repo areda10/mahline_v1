@@ -48,7 +48,8 @@ final class JournalEntryPostingTest extends TestCase
 
         app(AccountingPeriodService::class)->open($cooperativeId, 'FY2026', '2026-01-01', '2026-12-31');
 
-        app(CooperativeAccountingConfigurationService::class)->configure(\n            $cooperativeId,
+        app(CooperativeAccountingConfigurationService::class)->configure(
+            $cooperativeId,
             'normal',
             (string) $chart->getKey(),
         );
