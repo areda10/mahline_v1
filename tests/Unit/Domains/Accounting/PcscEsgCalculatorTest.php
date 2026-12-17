@@ -31,27 +31,27 @@ final class PcscEsgCalculatorTest extends TestCase
         self::assertSame('910.25', $result['ebe_ibe']);
     }
 
-    public function test_simplified_model_uses_7108_and_five_digit_descendants_only(): void
+    public function test_simplified_model_preserves_716_subsidies_and_excludes_718_other_products(): void
     {
         $result = $this->calculator()->calculateEbeIbe('simplified', '1000.00', [
-            '7108' => '100.00',
-            '71081' => '25.50',
-            '7106' => '999.00',
-            '7161' => '888.00',
+            '7161' => '100.00',
+            '7168' => '25.50',
+            '7181' => '999.00',
+            '7188' => '888.00',
             '715' => '777.00',
             '6161' => '20.00',
             '6171' => '100.00',
         ]);
 
-        self::assertSame('25.50', $result['operating_subsidies']);
-        self::assertSame('905.50', $result['ebe_ibe']);
+        self::assertSame('125.50', $result['operating_subsidies']);
+        self::assertSame('1025.50', $result['ebe_ibe']);
     }
 
     public function test_models_do_not_cross_apply_subsidy_accounts(): void
     {
         $normal = $this->calculator()->calculateEbeIbe('normal', '500.00', [
             '7161' => '40.00',
-            '7108' => '90.00',
+            '7168' => '90.00',
         ]);
         $simplified = $this->calculator()->calculateEbeIbe('simplified', '500.00', [
             '7161' => '40.00',
