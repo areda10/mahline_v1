@@ -24,6 +24,8 @@ final class CarrierCodRemittanceService
         ?string $notes = null,
     ): CarrierCodRemittance {
         $amount = $this->minorUnits($declaredAmount);
+        $periodStart = $this->normalizeDate($periodStart, 'period_start');
+        $periodEnd = $this->normalizeDate($periodEnd, 'period_end');
 
         if ($amount <= 0) {
             throw ValidationException::withMessages(['declared_amount' => 'Le montant déclaré doit être strictement positif.']);
@@ -155,6 +157,18 @@ final class CarrierCodRemittanceService
 
             return $remittance->refresh()->load('allocations');
         }, 3);
+    }
+
+    private function normalizeDate(string $value, string $field): string
+    {
+        $value = trim($value);
+        $date = CarbonImmutable::createFromFormat('!Y-m-d', $value);
+
+        if ($date === false || $date->format('Y-m-d') !== $value) {
+            throw ValidationException::withMessages([$field => 'La date doit respecter le format AAAA-MM-JJ.']);
+        }
+
+        return $date->toDateString();
     }
 
     private function minorUnits(string $amount): int
