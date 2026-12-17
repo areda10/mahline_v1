@@ -89,6 +89,7 @@
             <nav class="carrier-nav" aria-label="{{ __('navigation.carrier_space') }}">
                 @include('layouts.partials.language-select', ['id' => 'internal-locale', 'labelKey' => 'navigation.language', 'preferenceAction' => route('preferences.locale.update'), 'dark' => true])@include('notifications._bell')
                 <a href="{{ route('delivery.missions.index') }}" @if(request()->routeIs('delivery.missions.index')) aria-current="page" @endif>{{ __('navigation.missions') }}</a>
+                <a href="{{ route('delivery.cod-remittances.index') }}" @if(request()->routeIs('delivery.cod-remittances.*')) aria-current="page" @endif>{{ __('delivery.cod_remittances') }}</a>
                 <a href="{{ route('security.password.edit') }}">{{ __('navigation.carrier_security') }}</a>
                 <form method="POST" action="{{ route('authentication.logout') }}">
                     @csrf
