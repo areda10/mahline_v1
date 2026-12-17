@@ -27,6 +27,27 @@ final class CarrierCodRemittanceAccessTest extends TestCase
         $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
     }
 
+    public function test_confirmation_permission_is_seeded_for_root_only(): void
+    {
+        $this->seed([
+            RoleSeeder::class,
+            PermissionSeeder::class,
+            RolePermissionSeeder::class,
+        ]);
+
+        $permission = Permission::query()
+            ->where('slug', 'finance.carrier_cod_remittances.confirm')
+            ->firstOrFail();
+
+        $rootRole = Role::query()->where('slug', 'super_admin_root')->firstOrFail();
+        $superAdminRole = Role::query()->where('slug', 'super_admin')->firstOrFail();
+        $cooperativeAdminRole = Role::query()->where('slug', 'cooperative_admin')->firstOrFail();
+
+        $this->assertTrue($rootRole->permissions()->whereKey($permission->getKey())->exists());
+        $this->assertFalse($superAdminRole->permissions()->whereKey($permission->getKey())->exists());
+        $this->assertFalse($cooperativeAdminRole->permissions()->whereKey($permission->getKey())->exists());
+    }
+
     public function test_carrier_can_declare_and_only_see_its_own_remittances(): void
     {
         [$carrierUser, $carrier] = $this->carrierAccount('carrier-a');
