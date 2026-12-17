@@ -271,3 +271,38 @@ Décision utilisateur : **les doublons présents dans le PCSC doivent être cons
 - Les mappings et écritures automatiques d'un groupe ambigu restent bloqués jusqu'à arbitrage comptable écrit. L'arbitrage ne modifie jamais la transcription source.
 
 Les anciens contrôles qui indiquent « aucun doublon » décrivent seulement les fichiers et la date où ils ont été exécutés ; ils ne constituent pas une règle de suppression ni une validation de l'unicité normative. Un audit futur doit compter et signaler les répétitions, pas les corriger silencieusement.
+
+## 19. Titre V classe 8 — comptes de résultats et chaîne de clôture (17 décembre 2026)
+
+### Sources contrôlées
+
+- Classe 8 Titre V : pages imprimées 294–296 (PDF numérique 285–287), inspection visuelle haute résolution.
+- La page 294 définit les rubriques de résultats : 81 exploitation, 83 financier, 84 courant, 85 non courant, 86 avant impôts et 88 après impôts.
+- La page 295 décrit 8100 résultat d'exploitation, 8110 marge brute facultative, 8140 valeur ajoutée facultative, 8171 (ou 8179) EBE/IBE facultatif, puis 8300 résultat financier et 8400 résultat courant.
+- La page 296 décrit 8500 résultat non courant, 8600 résultat avant impôts et 8800 résultat après impôts ; 8800 est soldé vers 1191 en cas d'excédent ou 1199 en cas de déficit.
+
+### Règles structurées ajoutées
+
+Huit règles R8-01 à R8-08 ont été ajoutées dans `data/pcsc_account_operating_rules.csv` :
+- 8100 : solde des produits 71 et charges 61 ;
+- 8110 : marge brute facultative, postes 711 et 611 ;
+- 8140 : valeur ajoutée facultative, postes 711 à 714, 612 et 613/614 ;
+- 8171 ou 8179 : EBE/IBE facultatif ; références explicites à 814, 716, 616, 617 puis à 8100, 718, 719, 618 et 619 ;
+- 8300 : solde des produits 73 et charges 63 ;
+- 8400 : somme algébrique des résultats 8100 et 8300 ;
+- 8500 : solde des produits 75 et charges 65 ; 8600 : résultat avant impôts après 8400 et 8500 ;
+- 8800 : résultat après impôts, puis solde vers 1191 (excédent) ou 1199 (déficit).
+
+Ces règles sont des extractions documentaires, pas des écritures de production approuvées. Les comptes facultatifs 8110, 8140 et 8171/8179 doivent rester désactivés tant qu'une politique de présentation n'est pas choisie et validée. Les formules, signes, comptes de contrepartie, arrondis, impôts et écritures d'affectation doivent être testés et approuvés avant automatisation.
+
+### Conservation stricte des numéros et conflit 715/716
+
+- Le Titre V p.295 imprime explicitement `8171 (ou 8179)` : conserver cette alternative, sans ajout de zéro ni normalisation.
+- Le Titre V p.295 cite `716 — Subventions d'exploitation` dans la chaîne EBE/IBE ; le Titre V p.284 cite `715` pour le même poste, tandis que le Titre IV normal p.186 et simplifié p.208 imprime `716`.
+- PCSC-A17 est complétée avec cette contradiction interne du Titre V. Les deux références 715 et 716 restent conservées dans leurs contextes ; le calcul automatique de l'EBE/IBE demeure bloqué.
+- Le renvoi `613/614` p.295 est conservé comme renvoi composite littéral. Il ne crée pas de compte 613/614 et n'autorise aucune renumérotation de 6137 ou 6141–6149.
+
+**Statut classe 8 Titre V :** pages 294–296 relues et règles R8-01 à R8-08 extraites. Validation comptable, réconciliation de modèles, collation intégrale ligne par ligne du Titre IV, mapping et tests d'intégration restent requis.
+
+**Verdict global inchangé : NON VALIDÉ POUR LA PRODUCTION.**
+
