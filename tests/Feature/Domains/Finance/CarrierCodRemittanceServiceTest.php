@@ -37,6 +37,9 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         );
 
         $secondRemittance = $this->declare($carrierA, $userA, '70.00');
+        $pendingBalance = app(CarrierCodOutstandingBalanceService::class)->forCarrier((string) $carrierA->getKey());
+        $this->assertSame('50.00', $pendingBalance['outstanding_total']);
+
         app(CarrierCodRemittanceService::class)->confirm(
             (string) $secondRemittance->getKey(),
             (string) $userA->getKey(),
