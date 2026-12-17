@@ -271,14 +271,14 @@ final class CarrierCodRemittanceServiceTest extends TestCase
             $allocation->amount = '1.00';
             $allocation->save();
             $this->fail('Une affectation FIFO ne doit pas être modifiable.');
-        } catch (\\LogicException $exception) {
+        } catch (\LogicException $exception) {
             $this->assertStringContainsString('immuable', $exception->getMessage());
         }
 
         try {
             $allocation->delete();
             $this->fail('Une affectation FIFO ne doit pas être supprimable.');
-        } catch (\\LogicException $exception) {
+        } catch (\LogicException $exception) {
             $this->assertStringContainsString('supprimée', $exception->getMessage());
         }
 
