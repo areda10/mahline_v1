@@ -196,6 +196,8 @@ final class CarrierCodRemittanceAccessTest extends TestCase
             ->assertSee($remittance->reference)
             ->assertSee('CASH-RECEIPT-45')
             ->assertSee(__('delivery.remittance_cash'))
+            ->assertSee(__('finance.carrier_cod_balance_title'))
+            ->assertSee(__('finance.carrier_cod_outstanding_total'))
             ->assertSee(__('finance.carrier_remittance_timeline'))
             ->assertSee(__('finance.carrier_remittance_event_declared'));
     }
