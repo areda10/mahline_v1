@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Unit\\Domains\\Accounting;
+namespace Tests\Unit\Domains\Accounting;
 
-use PHPUnit\\Framework\\TestCase;
+use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 final class PcscReferenceIntegrityTest extends TestCase
@@ -68,7 +68,7 @@ final class PcscReferenceIntegrityTest extends TestCase
     public function test_7106_is_not_referenced_by_the_operating_rules(): void
     {
         $rows = $this->rows('docs/domains/accounting/data/pcsc_account_operating_rules.csv');
-        $ruleText = implode("\\n", array_map(
+        $ruleText = implode("\n", array_map(
             static fn (array $row): string => implode(' ', $row),
             $rows
         ));
@@ -79,7 +79,7 @@ final class PcscReferenceIntegrityTest extends TestCase
 
     public function test_715_is_not_part_of_the_operational_ebe_ibe_formula(): void
     {
-        $calculator = new \\App\\Domains\\Accounting\\Services\\PcscEsgCalculator();
+        $calculator = new \App\Domains\Accounting\Services\PcscEsgCalculator();
         $normal = $calculator->calculateEbeIbe('normal', '100.00', [
             '7161' => '10.00',
             '7151' => '900.00',
