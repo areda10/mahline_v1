@@ -71,6 +71,6 @@ final class PcscEsgCalculatorTest extends TestCase
     public function test_rejects_float_amounts(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->calculator()->calculateEbeIbe('normal', '100.00', ['7161' => (string) 1.25]);
+        $this->calculator()->calculateEbeIbe('normal', '100.00', ['7161' => 1.25]);
     }
 }
