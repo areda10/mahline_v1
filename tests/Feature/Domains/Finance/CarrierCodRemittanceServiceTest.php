@@ -56,7 +56,32 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         $this->assertSame('0.00', $unknownCarrierBalance['collected_total']);
         $this->assertSame('0.00', $unknownCarrierBalance['remitted_total']);
         $this->assertSame('0.00', $unknownCarrierBalance['outstanding_total']);
+        $this->assertSame('0.00', $unknownCarrierBalance['over_remitted_total']);
         $this->assertSame('0.00', $unknownCarrierBalance['unapplied_total']);
+    }
+
+    public function test_balance_exposes_historical_over_allocation_instead_of_hiding_it(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $mission = $this->deliveredMission($carrier, '30.00', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '30.00');
+        app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '30.00',
+        );
+
+        DB::table('finance_carrier_cod_remittance_allocations')
+            ->where('delivery_mission_id', $mission->getKey())
+            ->update(['amount' => '35.00']);
+
+        $balance = app(CarrierCodOutstandingBalanceService::class)
+            ->forCarrier((string) $carrier->getKey());
+
+        $this->assertSame('30.00', $balance['collected_total']);
+        $this->assertSame('35.00', $balance['remitted_total']);
+        $this->assertSame('0.00', $balance['outstanding_total']);
+        $this->assertSame('5.00', $balance['over_remitted_total']);
     }
 
     public function test_several_partial_remittances_never_allocate_more_than_one_missions_collected_cod(): void
