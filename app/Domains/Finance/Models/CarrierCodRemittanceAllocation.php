@@ -32,10 +32,10 @@ final class CarrierCodRemittanceAllocation extends BaseModel
     protected static function booted(): void
     {
         self::updating(static function (): never {
-            throw new \\LogicException('Une affectation FIFO de remise COD est immuable.');
+            throw new \LogicException('Une affectation FIFO de remise COD est immuable.');
         });
         self::deleting(static function (): never {
-            throw new \\LogicException('Une affectation FIFO de remise COD ne peut pas être supprimée.');
+            throw new \LogicException('Une affectation FIFO de remise COD ne peut pas être supprimée.');
         });
     }
 }
