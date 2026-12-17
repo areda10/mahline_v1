@@ -386,3 +386,19 @@ Les règles détaillées **R4-07 à R4-14** ont été ajoutées au registre. La 
 **Statut classe 4 Titre V :** pages 255–264 relues visuellement ; règles spécifiques extraites. Les modèles normal/simplifié, validation comptable et tests restent à effectuer.
 
 **Verdict global inchangé : NON VALIDÉ POUR LA PRODUCTION.**
+
+## 24. Titre V classe 3 — collation visuelle des pages 240 à 254 (17 décembre 2026)
+
+Les pages imprimées 240–254 (PDF numérique 231–245) ont été inspectées visuellement.
+
+- **p.240–244 :** stocks : 3111, 3112, 3116, 3118 ; 3121, 3122, 3123, 3125, 3126, 3128 ; 3131, 3134, 3135, 3138 ; 3141, 3145, 3148 ; 3151, 3152, 3155, 3156, 3158. Renvois aux variations 6114, 6124, 7131–7136 et à la production immobilisée 7143 ; règles immobilières spécifiques 31259/31359.
+- **p.245–247 :** fournisseurs débiteurs 3411, 3413, 3417, 3418 ; clients 3421, 3423, 3424, 3425, 3427, 3428 ; cut-off et apurement des avances/consignations.
+- **p.248–249 :** personnel 3431/3438 ; État débiteur 3451, 3453, 3454, 3455, 3456, 3458 ; coopérateurs débiteurs 3461, 3462, 3463, 3464, 3467, 3468.
+- **p.250–252 :** autres débiteurs 3481, 3482, 3487, 3488 ; régularisations actives 3491, 3493, 3495, 3497 ; titres de placement 3501, 3502, 3504, 3506, 3508 ; écarts de conversion actif 3701 et 3702.
+- **p.253–254 :** dépréciations des stocks 3911–3915 ; créances 3941, 3942, 3943, 3946, 3948 ; titres et valeurs de placement 3950, avec dotations/reprises 6394/7394.
+
+Les règles spécifiques **R3-06 à R3-11** ont été ajoutées. Les comptes de stocks, de créances et de placement restent séparés ; les numéros spéciaux 31259 et 31359 sont conservés tels qu’imprimés.
+
+**Statut classe 3 Titre V :** pages 240–254 relues visuellement ; règles spécifiques extraites. La validation comptable, le rapprochement normal/simplifié et les tests restent requis.
+
+**Verdict global inchangé : NON VALIDÉ POUR LA PRODUCTION.**
