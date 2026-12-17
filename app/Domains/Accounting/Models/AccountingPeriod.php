@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Accounting\Models;
 
 use App\Core\Foundation\Models\BaseModel;
+use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
@@ -24,7 +25,7 @@ final class AccountingPeriod extends BaseModel
 
     public function cooperative(): BelongsTo
     {
-        return $this->belongsTo(\App\Domains\Cooperatives\Models\Cooperative::class, 'cooperative_id');
+        return $this->belongsTo(Cooperative::class, 'cooperative_id');
     }
 
     public function assertOpenFor(string $cooperativeId, string $accountingDate): void

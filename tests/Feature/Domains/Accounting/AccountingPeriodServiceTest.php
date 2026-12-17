@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Accounting;
 
-use App\Domains\Accounting\Models\AccountingPeriod;
 use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
 use LogicException;
@@ -17,7 +17,7 @@ final class AccountingPeriodServiceTest extends TestCase
 
     public function test_opens_non_overlapping_period_for_cooperative(): void
     {
-        $cooperative = \App\Domains\Cooperatives\Models\Cooperative::factory()->active()->create();
+        $cooperative = Cooperative::factory()->active()->create();
         $period = app(AccountingPeriodService::class)->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
 
         $this->assertSame('open', $period->status);
@@ -26,7 +26,7 @@ final class AccountingPeriodServiceTest extends TestCase
 
     public function test_rejects_overlapping_periods_for_same_cooperative(): void
     {
-        $cooperative = \App\Domains\Cooperatives\Models\Cooperative::factory()->active()->create();
+        $cooperative = Cooperative::factory()->active()->create();
         $service = app(AccountingPeriodService::class);
         $service->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
 
@@ -36,7 +36,7 @@ final class AccountingPeriodServiceTest extends TestCase
 
     public function test_rejects_invalid_date_range(): void
     {
-        $cooperative = \App\Domains\Cooperatives\Models\Cooperative::factory()->active()->create();
+        $cooperative = Cooperative::factory()->active()->create();
 
         $this->expectException(InvalidArgumentException::class);
         app(AccountingPeriodService::class)->open((string) $cooperative->getKey(), 'INVALID', '2026-12-31', '2026-01-01');
@@ -44,7 +44,7 @@ final class AccountingPeriodServiceTest extends TestCase
 
     public function test_closed_period_blocks_posting_date(): void
     {
-        $cooperative = \App\Domains\Cooperatives\Models\Cooperative::factory()->active()->create();
+        $cooperative = Cooperative::factory()->active()->create();
         $service = app(AccountingPeriodService::class);
         $period = $service->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
         $service->close((string) $period->getKey());
@@ -55,8 +55,8 @@ final class AccountingPeriodServiceTest extends TestCase
 
     public function test_period_is_cooperative_scoped(): void
     {
-        $coopA = \App\Domains\Cooperatives\Models\Cooperative::factory()->active()->create();
-        $coopB = \App\Domains\Cooperatives\Models\Cooperative::factory()->active()->create();
+        $coopA = Cooperative::factory()->active()->create();
+        $coopB = Cooperative::factory()->active()->create();
         $service = app(AccountingPeriodService::class);
         $service->open((string) $coopA->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
 
