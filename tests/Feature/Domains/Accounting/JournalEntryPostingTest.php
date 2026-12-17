@@ -14,6 +14,41 @@ final class JournalEntryPostingTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function configureChart(string $cooperativeId): void
+    {
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-NORMAL-'.uniqid(),
+            'title' => 'PCSC modèle normal',
+            'accounting_model' => 'normal',
+            'status' => 'published',
+            'source_title' => 'PCSC test source',
+            'source_sha256' => str_repeat('d', 64),
+            'validated_by' => 'Validation de test',
+            'validated_at' => now(),
+        ]);
+
+        foreach ([
+            ['code' => '5161', 'label' => 'Banques'],
+            ['code' => '7111', 'label' => 'Ventes de marchandises'],
+        ] as $item) {
+            AccountingChartAccount::query()->create([
+                'chart_version_id' => $chart->getKey(),
+                'code' => $item['code'],
+                'label_official_fr' => $item['label'],
+                'hierarchy_level' => 4,
+                'account_kind' => 'compte_principal',
+                'is_postable' => true,
+                'validation_status' => 'validated',
+            ]);
+        }
+
+        app(CooperativeAccountingConfigurationService::class)->configure(
+            $cooperativeId,
+            'normal',
+            (string) $chart->getKey(),
+        );
+    }
+
     private function payload(string $cooperativeId, string $key = 'journal-test-001'): array
     {
         return [
@@ -31,7 +66,7 @@ final class JournalEntryPostingTest extends TestCase
 
     public function test_posts_balanced_entry_and_persists_both_sides(): void
     {
-        $cooperative = Cooperative::factory()->active()->create();
+        $cooperative = Cooperative::factory()->active()->create();\n        $this->configureChart((string) $cooperative->getKey());
         $entry = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
 
         $this->assertSame('posted', $entry->status);
@@ -44,7 +79,7 @@ final class JournalEntryPostingTest extends TestCase
 
     public function test_rejects_unbalanced_entry_without_persisting_anything(): void
     {
-        $cooperative = Cooperative::factory()->active()->create();
+        $cooperative = Cooperative::factory()->active()->create();\n        $this->configureChart((string) $cooperative->getKey());
         $payload = $this->payload((string) $cooperative->getKey());
         $payload['lines'][1]['credit'] = '99.99';
 
@@ -61,7 +96,7 @@ final class JournalEntryPostingTest extends TestCase
 
     public function test_same_idempotency_key_and_payload_returns_existing_entry(): void
     {
-        $cooperative = Cooperative::factory()->active()->create();
+        $cooperative = Cooperative::factory()->active()->create();\n        $this->configureChart((string) $cooperative->getKey());
         $service = app(JournalEntryPostingService::class);
         $payload = $this->payload((string) $cooperative->getKey());
 
@@ -75,7 +110,7 @@ final class JournalEntryPostingTest extends TestCase
 
     public function test_rejects_reuse_of_idempotency_key_with_different_payload(): void
     {
-        $cooperative = Cooperative::factory()->active()->create();
+        $cooperative = Cooperative::factory()->active()->create();\n        $this->configureChart((string) $cooperative->getKey());
         $service = app(JournalEntryPostingService::class);
         $service->post($this->payload((string) $cooperative->getKey()));
         $payload = $this->payload((string) $cooperative->getKey());
@@ -89,7 +124,7 @@ final class JournalEntryPostingTest extends TestCase
 
     public function test_journal_entry_is_immutable_after_posting(): void
     {
-        $cooperative = Cooperative::factory()->active()->create();
+        $cooperative = Cooperative::factory()->active()->create();\n        $this->configureChart((string) $cooperative->getKey());
         $entry = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
 
         $this->expectException(\LogicException::class);
@@ -99,7 +134,7 @@ final class JournalEntryPostingTest extends TestCase
 
     public function test_posted_journal_line_cannot_be_changed_or_deleted(): void
     {
-        $cooperative = Cooperative::factory()->active()->create();
+        $cooperative = Cooperative::factory()->active()->create();\n        $this->configureChart((string) $cooperative->getKey());
         $entry = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
         $line = $entry->lines->first();
 
