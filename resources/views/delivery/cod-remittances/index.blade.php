@@ -12,6 +12,29 @@
 
 <div class="mission-stats">
     <article class="mission-stat">
+        <span class="mission-stat-label">{{ __('finance.carrier_cod_collected_total') }}</span>
+        <strong>{{ mahline_money($codBalance['collected_total']) }}</strong>
+        <span class="muted">{{ __('finance.carrier_cod_collected_help') }}</span>
+    </article>
+    <article class="mission-stat">
+        <span class="mission-stat-label">{{ __('finance.carrier_cod_remitted_total') }}</span>
+        <strong>{{ mahline_money($codBalance['remitted_total']) }}</strong>
+        <span class="muted">{{ __('finance.carrier_cod_remitted_help') }}</span>
+    </article>
+    <article class="mission-stat">
+        <span class="mission-stat-label">{{ __('finance.carrier_cod_outstanding_total') }}</span>
+        <strong>{{ mahline_money($codBalance['outstanding_total']) }}</strong>
+        <span class="muted">{{ __('finance.carrier_cod_outstanding_help') }}</span>
+    </article>
+    <article class="mission-stat">
+        <span class="mission-stat-label">{{ __('finance.carrier_cod_unapplied_total') }}</span>
+        <strong>{{ mahline_money($codBalance['unapplied_total']) }}</strong>
+        <span class="muted">{{ __('finance.carrier_cod_unapplied_help') }}</span>
+    </article>
+</div>
+
+<div class="mission-stats">
+    <article class="mission-stat">
         <span class="mission-stat-label">{{ __('delivery.remittance_total') }}</span>
         <strong>{{ (int) ($summary->total_count ?? 0) }}</strong>
         <span class="muted">{{ __('delivery.remittance_records') }}</span>
