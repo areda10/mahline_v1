@@ -58,8 +58,12 @@ final class PcscEsgCalculatorTest extends TestCase
             '7108' => '90.00',
         ]);
 
-        self::assertSame('40.00', $normal['operating_subsidies']);
-        self::assertSame('90.00', $simplified['operating_subsidies']);
+        // The normal model counts both eligible source accounts (7161 + 7168).
+        self::assertSame('130.00', $normal['operating_subsidies']);
+
+        // 7108 is only a presentation aggregate (716 + 718), not a posting
+        // balance for EBE/IBE: only the detailed 7161/7168 source accounts count.
+        self::assertSame('40.00', $simplified['operating_subsidies']);
     }
 
     public function test_rejects_unknown_model_and_float_amounts(): void
