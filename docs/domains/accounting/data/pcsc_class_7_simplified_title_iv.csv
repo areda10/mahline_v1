@@ -40,7 +40,7 @@
 "730","PRODUITS FINANCIERS","73","3","group","simplified","208","","conversation_pdf_scan_title_iv","COLLATED_TITLE_IV_PENDING_TITLE_V",""
 "7302","Produits des titres","730","4","account","simplified","208","","conversation_pdf_scan_title_iv","COLLATED_TITLE_IV_PENDING_TITLE_V",""
 "7303","Gains de change","730","4","account","simplified","208","","conversation_pdf_scan_title_iv","COLLATED_TITLE_IV_PENDING_TITLE_V",""
-"7307","Produits financiers divers","730","4","account","simplified","208","","conversation_pdf_scan_title_iv","COLLATED_TITLE_IV_PENDING_TITLE_V","Code confirmé visuellement sur le scan"
+"7037","Produits financiers divers","730","4","account","simplified","208","","conversation_pdf_scan_title_iv","SOURCE_CODE_VISUALLY_CONFIRMED_ANOMALY_PARENT_PREFIX_MISMATCH","Code littéralement imprimé 7037 sous la rubrique 730 ; ne pas normaliser en 7307"
 "7308","Produits financiers des exercices antérieurs","730","4","account","simplified","208","","conversation_pdf_scan_title_iv","COLLATED_TITLE_IV_PENDING_TITLE_V",""
 "7309","Reprises financières, transferts de charges financières","730","4","account","simplified","208","","conversation_pdf_scan_title_iv","COLLATED_TITLE_IV_PENDING_TITLE_V",""
 "75","PRODUITS NON COURANTS","7","2","group","simplified","208","","conversation_pdf_scan_title_iv","COLLATED_TITLE_IV_PENDING_TITLE_V",""
