@@ -104,6 +104,21 @@
                                 @empty
                                     —
                                 @endforelse
+                                @if($remittance->events->isNotEmpty())
+                                    <details class="mt-2">
+                                        <summary>{{ __('finance.carrier_remittance_timeline') }}</summary>
+                                        @foreach($remittance->events as $event)
+                                            <div class="muted">
+                                                {{ $event->event_type === 'declared' ? __('finance.carrier_remittance_event_declared') : __('finance.carrier_remittance_event_confirmed') }}
+                                                · {{ $event->occurred_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') }}
+                                                @if($event->event_type === 'confirmed')
+                                                    <div>{{ __('finance.carrier_remittance_event_amounts', ['declared' => $event->payload['declared_amount'] ?? '—', 'received' => $event->payload['received_amount'] ?? '—']) }}</div>
+                                                    <div>{{ __('finance.carrier_remittance_event_allocation', ['allocated' => $event->payload['allocated_amount'] ?? '—', 'unapplied' => $event->payload['unapplied_amount'] ?? '—']) }}</div>
+                                                @endif
+                                            </div>
+                                        @endforeach
+                                    </details>
+                                @endif
                             </td>
                         </tr>
                     @endforeach
