@@ -102,5 +102,10 @@ return [
     'carrier_remittance_unapplied' => 'الرصيد غير المخصص',
     'carrier_remittance_received_amount' => 'المبلغ المستلم فعلياً',
     'carrier_remittance_confirm_action' => 'تأكيد الاستلام والتخصيص وفق الأقدم أولاً',
+    'carrier_remittance_timeline' => 'سجل التتبع',
+    'carrier_remittance_event_declared' => 'تم تسجيل التصريح',
+    'carrier_remittance_event_confirmed' => 'تم التحقق من الاستلام وتأكيده',
+    'carrier_remittance_event_amounts' => 'المصرح به: :declared MAD · المستلم: :received MAD',
+    'carrier_remittance_event_allocation' => 'المخصص: :allocated MAD · غير المخصص: :unapplied MAD',
     'carrier_remittance_confirmed' => 'تم تأكيد استلام تحويل الدفع عند التسليم وتخصيصه وفق الأقدم أولاً.',
 ];
