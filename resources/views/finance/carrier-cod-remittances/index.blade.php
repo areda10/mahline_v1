@@ -80,7 +80,10 @@
                                 @endif
                                 @if($remittance->notes)<p class="muted">{{ $remittance->notes }}</p>@endif
                             </td>
-                            <td>{{ $remittance->transfer_reference ?: '—' }}</td>
+                            <td>
+                                <div>{{ $remittance->payment_method === 'cash' ? __('delivery.remittance_cash') : __('delivery.remittance_bank_transfer') }}</div>
+                                <div class="muted">{{ $remittance->payment_reference ?: '—' }}</div>
+                            </td>
                             <td>
                                 @if($remittance->status === 'pending')
                                     <form method="POST" action="{{ route('root.backoffice.carrier-cod-remittances.confirm', $remittance) }}">
