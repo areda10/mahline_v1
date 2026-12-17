@@ -46,7 +46,26 @@ final class PcscEsgCalculator
             $cents = $this->toCents($amount);
 
             foreach ($subsidyPrefixes as $prefix) {
-                if ($code === $prefix || str_starts_with($code, $prefix)) {
+                if ($code === $prefix) {
+                    $hasPostedDescendants = false;
+
+                    foreach (array_keys($accountBalances) as $candidateCode) {
+                        $candidateCode = (string) $candidateCode;
+
+                        if ($candidateCode !== $prefix && str_starts_with($candidateCode, $prefix)) {
+                            $hasPostedDescendants = true;
+                            break;
+                        }
+                    }
+
+                    if (! $hasPostedDescendants) {
+                        $subsidies += $cents;
+                    }
+
+                    continue 2;
+                }
+
+                if (str_starts_with($code, $prefix)) {
                     $subsidies += $cents;
                     continue 2;
                 }
