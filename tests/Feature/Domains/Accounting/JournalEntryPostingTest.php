@@ -279,4 +279,81 @@ final class JournalEntryPostingTest extends TestCase
         }
     }
 
+    public function test_database_rejects_direct_update_of_posted_journal_entry(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $entry = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
+
+        try {
+            DB::table('accounting_journal_entries')->where('id', $entry->getKey())->update([
+                'description' => 'Modification SQL interdite',
+            ]);
+            $this->fail('The database must reject direct updates to posted entries.');
+        } catch (QueryException) {
+            $this->assertDatabaseMissing('accounting_journal_entries', [
+                'id' => $entry->getKey(),
+                'description' => 'Modification SQL interdite',
+            ]);
+        }
+    }
+
+    public function test_database_rejects_direct_delete_of_posted_journal_entry(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $entry = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
+
+        try {
+            DB::table('accounting_journal_entries')->where('id', $entry->getKey())->delete();
+            $this->fail('The database must reject direct deletion of posted entries.');
+        } catch (QueryException) {
+            $this->assertDatabaseHas('accounting_journal_entries', ['id' => $entry->getKey()]);
+            $this->assertDatabaseCount('accounting_journal_lines', 2);
+        }
+    }
+
+    public function test_database_rejects_direct_mutation_of_posted_journal_lines(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $entry = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
+        $line = $entry->lines->first();
+
+        try {
+            DB::table('accounting_journal_lines')->where('id', $line->getKey())->update([
+                'description' => 'Modification SQL interdite',
+            ]);
+            $this->fail('The database must reject direct updates to posted lines.');
+        } catch (QueryException) {
+            $this->assertDatabaseMissing('accounting_journal_lines', [
+                'id' => $line->getKey(),
+                'description' => 'Modification SQL interdite',
+            ]);
+        }
+
+        try {
+            DB::table('accounting_journal_lines')->where('id', $line->getKey())->delete();
+            $this->fail('The database must reject direct deletion of posted lines.');
+        } catch (QueryException) {
+            $this->assertDatabaseHas('accounting_journal_lines', ['id' => $line->getKey()]);
+        }
+
+        try {
+            DB::table('accounting_journal_lines')->insert([
+                'id' => (string) \\Illuminate\\Support\\Str::ulid(),
+                'journal_entry_id' => $entry->getKey(),
+                'line_number' => 3,
+                'account_code' => '5161',
+                'debit' => '1.00',
+                'credit' => '0.00',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $this->fail('The database must reject adding lines to posted entries.');
+        } catch (QueryException) {
+            $this->assertDatabaseCount('accounting_journal_lines', 2);
+        }
+    }
+
 }
