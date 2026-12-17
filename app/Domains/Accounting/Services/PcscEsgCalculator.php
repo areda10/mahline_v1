@@ -33,6 +33,10 @@ final class PcscEsgCalculator
 
         $valueAddedCents = $this->toCents($valueAdded);
         $subsidyPrefixes = $model === 'normal' ? ['7161', '7168'] : ['716'];
+        $taxAccounts = ['6161', '6165', '6167', '6168'];
+        $personnelAccounts = $model === 'normal'
+            ? ['6171', '6174', '6176', '6178']
+            : ['6171', '6174', '6176', '6177', '6178'];
 
         // A parent and its descendant cannot both be supplied as independent
         // balances: the parent may already include its children.
@@ -80,9 +84,9 @@ final class PcscEsgCalculator
                 }
             }
 
-            if (str_starts_with($code, '616')) {
+            if (in_array($code, $taxAccounts, true)) {
                 $taxes += $cents;
-            } elseif (str_starts_with($code, '617')) {
+            } elseif (in_array($code, $personnelAccounts, true)) {
                 $personnel += $cents;
             }
         }
