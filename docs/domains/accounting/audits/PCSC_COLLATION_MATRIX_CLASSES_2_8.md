@@ -332,3 +332,25 @@ Tous les numéros, y compris ceux qui semblent atypiques, répétés, absents d�
 **Statut classe 7 Titre V :** pages 283–293 relues visuellement ; règles R7-05 à R7-15 extraites. Le rapprochement des modèles, l’arbitrage des anomalies A17, A18 et A20, l’approbation comptable et les tests d’intégration restent requis.
 
 **Verdict global inchangé : NON VALIDÉ POUR LA PRODUCTION.**
+
+## 21. Titre V classe 6 — collation visuelle des pages 268 à 282 (17 décembre 2026)
+
+Les pages imprimées 268–282 (PDF numérique 259–273) ont été inspectées visuellement. La classe 7 commence p.283 ; la plage Titre V classe 6 est donc p.268–282.
+
+- **p.268–270 :** principes de classement des charges par nature ; ventilation 61/63/65/67 ; rattachement à l’exercice ; charges constatées d’avance 3491, charges à payer 4491, fournisseurs factures non parvenues 4417 ; renvois de transferts de charges vers 714, 7197, 7397 et 7597.
+- **p.271–273 :** inventaire permanent ou inventaire intermittent ; achats 6111, 6112, 6114, 6118, 6119 et 6121, 6122, 6123, 6124, 6125, 6126, 6128, 6129 ; règles TVA récupérable/non récupérable et variation de stocks.
+- **p.274–275 :** charges externes 6131–6137 et 6141–6149 ; impôts/taxes 6161, 6165, 6167, 6168 ; distinction des frais de mission des administrateurs courants/non courants (6184/6584).
+- **p.276–277 :** personnel 6171, 6174, 6176, 6178 ; autres charges 6181, 6182, 6184, 6185, 6186, 6188 ; dotations d’exploitation 6191–6196 et 6198 ; contreparties d’amortissements/provisions.
+- **p.278–279 :** charges financières 6311, 6318, 6331, 6338, 6382, 6385, 6386, 6388, 6391–6396 et 6398 ; traitement des escomptes accordés et des pertes de change.
+- **p.280–281 :** charges non courantes 6512, 6513, 6514, 6518 ; subventions accordées 6561/6568 ; autres charges non courantes 6581–6588 selon subdivisions imprimées ; dotations non courantes 6591, 6594, 6595, 6596 et 6598.
+- **p.282 :** impôts sur les résultats 6701, 6705 et 6708 ; les pénalités des rappels d’impôts sur les résultats sont renvoyées au poste 658.
+
+Les règles détaillées **R6-05 à R6-14** sont ajoutées au registre des règles de fonctionnement. Elles sont extraites du scan et restent soumises à validation comptable. Les écritures types ne sont pas encore approuvées pour automatisation.
+
+### Règle transversale de conservation
+
+Les renvois composites (notamment 613/614) restent des renvois littéraux du Titre V. Ils ne créent aucun numéro de compte supplémentaire et ne modifient pas les comptes individuels transcrits au Titre IV. Les références 714, 7197, 7397, 7597, 3491, 4491 et 4417 sont conservées telles qu’imprimées.
+
+**Statut classe 6 Titre V :** pages 268–282 relues visuellement ; règles R6-05 à R6-14 extraites. Les règles R6-01 à R6-04 restent génériques ; validation comptable, rapprochement normal/simplifié, intégration et tests restent à effectuer.
+
+**Verdict global inchangé : NON VALIDÉ POUR LA PRODUCTION.**
