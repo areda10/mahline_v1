@@ -30,7 +30,7 @@ final class CodReceiptCancellationFinalizationTest extends TestCase
         $order = Order::query()->create([
             'customer_id' => (string) $customer->getKey(),
             'reference' => 'CMD-COD-CANCEL-001',
-            'status' => OrderStatus::DELIVERED,
+            'status' => OrderStatus::COMPLETED,
             'currency' => 'MAD',
             'items_subtotal' => '100.00',
             'delivery_total' => '0.00',
