@@ -19,6 +19,91 @@ final class CarrierCodRemittanceServiceTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_cash_remittance_can_be_declared_without_a_bank_reference(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+
+        $remittance = $this->declare($carrier, $user, '35.00', 'cash');
+
+        $this->assertSame('cash', $remittance->payment_method);
+        $this->assertNull($remittance->payment_reference);
+        $this->assertNull($remittance->transfer_reference);
+        $this->assertSame('pending', $remittance->status);
+    }
+
+    public function test_cash_remittance_can_keep_an_optional_handover_reference(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+
+        $remittance = $this->declare($carrier, $user, '35.00', 'cash', 'RECU-CAISSE-001');
+
+        $this->assertSame('cash', $remittance->payment_method);
+        $this->assertSame('RECU-CAISSE-001', $remittance->payment_reference);
+        $this->assertNull($remittance->transfer_reference);
+    }
+
+    public function test_bank_transfer_remittance_requires_a_reference_at_service_level(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+
+        $this->expectException(ValidationException::class);
+
+        app(CarrierCodRemittanceService::class)->declare(
+            (string) $carrier->getKey(),
+            (string) $user->getKey(),
+            now()->subDay()->toDateString(),
+            now()->toDateString(),
+            '35.00',
+            null,
+            null,
+            'bank_transfer',
+        );
+    }
+
+    public function test_bank_transfer_remittance_persists_its_reference_in_both_compatibility_fields(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+
+        $remittance = $this->declare($carrier, $user, '35.00', 'bank_transfer', 'VIR-2026-001');
+
+        $this->assertSame('bank_transfer', $remittance->payment_method);
+        $this->assertSame('VIR-2026-001', $remittance->payment_reference);
+        $this->assertSame('VIR-2026-001', $remittance->transfer_reference);
+    }
+
+    public function test_confirmed_remittance_cannot_be_updated_or_deleted(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $this->deliveredMission($carrier, '35.00', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '35.00');
+        $confirmed = app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '35.00',
+        );
+
+        try {
+            $confirmed->notes = 'Modification interdite';
+            $confirmed->save();
+            $this->fail('Une remise confirmée ne doit pas être modifiable.');
+        } catch (\\LogicException $exception) {
+            $this->assertStringContainsString('immuable', $exception->getMessage());
+        }
+
+        try {
+            $confirmed->delete();
+            $this->fail('Une remise confirmée ne doit pas être supprimable.');
+        } catch (\\LogicException $exception) {
+            $this->assertStringContainsString('supprimée', $exception->getMessage());
+        }
+
+        $this->assertDatabaseHas('finance_carrier_cod_remittances', [
+            'id' => $confirmed->getKey(),
+            'status' => 'confirmed',
+            'notes' => null,
+        ]);
+    }
+
     public function test_confirmed_remittance_allocates_received_amount_to_oldest_missions_first(): void
     {
         [$carrier, $user] = $this->carrierWithUser();
@@ -261,14 +346,22 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         return $mission;
     }
 
-    private function declare(DeliveryCarrier $carrier, User $user, string $amount): CarrierCodRemittance
-    {
+    private function declare(
+        DeliveryCarrier $carrier,
+        User $user,
+        string $amount,
+        string $paymentMethod = 'bank_transfer',
+        ?string $paymentReference = 'VIR-TEST-001',
+    ): CarrierCodRemittance {
         return app(CarrierCodRemittanceService::class)->declare(
             (string) $carrier->getKey(),
             (string) $user->getKey(),
             now()->subDays(7)->toDateString(),
             now()->toDateString(),
             $amount,
+            $paymentReference,
+            null,
+            $paymentMethod,
         );
     }
 }
