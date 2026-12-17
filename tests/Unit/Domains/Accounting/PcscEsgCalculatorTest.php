@@ -103,6 +103,36 @@ final class PcscEsgCalculatorTest extends TestCase
         self::assertSame('136.00', $simplified['ebe_ibe']);
     }
 
+    public function test_explicit_debit_credit_balances_net_using_account_natural_direction(): void
+    {
+        $result = $this->calculator()->calculateEbeIbe('normal', '1000.00', [
+            '7161' => ['debit' => '20.00', 'credit' => '100.00'],
+            '7168' => ['debit' => '5.00', 'credit' => '15.00'],
+            '6161' => ['debit' => '50.00', 'credit' => '10.00'],
+            '6165' => ['debit' => '8.00', 'credit' => '18.00'],
+            '6171' => ['debit' => '200.00', 'credit' => '25.00'],
+            '6174' => ['debit' => '10.00', 'credit' => '30.00'],
+        ]);
+
+        self::assertSame('90.00', $result['operating_subsidies']);
+        self::assertSame('30.00', $result['taxes']);
+        self::assertSame('155.00', $result['personnel_expenses']);
+        self::assertSame('905.00', $result['ebe_ibe']);
+    }
+
+    public function test_explicit_credit_balance_on_expense_reduces_ebe_deduction(): void
+    {
+        $result = $this->calculator()->calculateEbeIbe('normal', '500.00', [
+            '6161' => ['debit' => '0.00', 'credit' => '12.50'],
+            '6171' => ['debit' => '0.00', 'credit' => '7.25'],
+            '7161' => ['debit' => '0.00', 'credit' => '20.00'],
+        ]);
+
+        self::assertSame('-12.50', $result['taxes']);
+        self::assertSame('-7.25', $result['personnel_expenses']);
+        self::assertSame('39.75', $result['ebe_ibe']);
+    }
+
     public function test_rejects_unknown_model_and_float_amounts(): void
     {
         $this->expectException(InvalidArgumentException::class);
