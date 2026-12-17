@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
-use App\\Domains\\Accounting\\Models\\AccountingChartAccount;
+use App\Domains\Accounting\Models\AccountingChartAccount;
 use InvalidArgumentException;
 
 final class ChartAccountPostingGuard
