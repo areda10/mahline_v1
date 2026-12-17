@@ -65,7 +65,7 @@ final class JournalEntryPostingService
                 'journal_code' => $normalized['journal_code'],
                 'entry_number' => $entryNumber,
                 'accounting_date' => $normalized['accounting_date'],
-                'status' => 'posted',
+                'status' => 'draft',
                 'currency' => $normalized['currency'],
                 'description' => $normalized['description'],
                 'source_type' => $normalized['source_type'],
@@ -84,6 +84,12 @@ final class JournalEntryPostingService
                     'line_number' => $index + 1,
                 ]);
             }
+
+            // The database only permits lines to be added while the entry is draft.
+            // Posting is the final transition, after every line has been persisted.
+            $entry->status = 'posted';
+            $entry->posted_at = now();
+            $entry->save();
 
             return $entry->load('lines');
         }, 3);
