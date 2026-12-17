@@ -141,6 +141,7 @@ return [
     'remittance_declared' => 'Votre déclaration de remise COD a été enregistrée. Elle reste en attente de vérification.',
     'remittance_history' => 'Historique des remises',
     'remittance_no_records' => 'Aucune remise COD déclarée pour le moment.',
+    'remittance_reference' => 'Référence de remise',
     'remittance_period' => 'Période déclarée',
     'remittance_received_amount' => 'Montant reçu confirmé',
     'remittance_unapplied_amount' => 'Montant non affecté',
