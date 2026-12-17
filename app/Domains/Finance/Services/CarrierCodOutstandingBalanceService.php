@@ -75,13 +75,14 @@ final class CarrierCodOutstandingBalanceService
                 $row->collected_total = $this->formatMinorUnits($collected);
                 $row->remitted_total = $this->formatMinorUnits($remitted);
                 $row->outstanding_total = $this->formatMinorUnits(max(0, $collected - $remitted));
+                $row->over_remitted_total = $this->formatMinorUnits(max(0, $remitted - $collected));
                 $row->unapplied_total = $this->formatMinorUnits($unapplied);
 
                 return $row;
             });
     }
 
-    /** @return array{collected_total:string,remitted_total:string,outstanding_total:string,unapplied_total:string} */
+    /** @return array{collected_total:string,remitted_total:string,outstanding_total:string,over_remitted_total:string,unapplied_total:string} */
     public function forCarrier(string $carrierId): array
     {
         $row = $this->allCarriers()->firstWhere('carrier_id', $carrierId);
@@ -90,6 +91,7 @@ final class CarrierCodOutstandingBalanceService
             'collected_total' => $row->collected_total ?? '0.00',
             'remitted_total' => $row->remitted_total ?? '0.00',
             'outstanding_total' => $row->outstanding_total ?? '0.00',
+            'over_remitted_total' => $row->over_remitted_total ?? '0.00',
             'unapplied_total' => $row->unapplied_total ?? '0.00',
         ];
     }
