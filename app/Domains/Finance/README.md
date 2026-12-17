@@ -53,10 +53,13 @@ Le registre de remise transporteur est amorcé dans `CarrierCodRemittance`, `Car
 - Si le montant reçu dépasse les créances COD encore ouvertes, le reliquat est conservé dans `unapplied_amount`, sans solder artificiellement une mission.
 - Les sommes sont calculées en centimes entiers ; aucun calcul monétaire en flottants n'est utilisé.
 
-**Limites et décisions de cette première couche :**
+**État de l'intégration HTTP et limites restantes :**
 
-- Le service et le stockage sont présents ; un premier fichier de tests d'intégration couvre le FIFO, les montants partiels, les excédents non affectés, le rejeu de confirmation et le contrôle de propriété du transporteur. Ces tests ont été ajoutés mais ne sont pas encore exécutés/validés dans l'environnement MySQL local.
+- Les routes transporteur sont sous le rôle `delivery_carrier`. Le transporteur ne peut consulter et déclarer que les remises rattachées à son compte actif et à l'unique transporteur global.
+- L'écran transporteur permet la déclaration périodique (période, montant déclaré, référence de virement, notes) et la consultation de l'historique.
+- L'écran de rapprochement est réservé à `super_admin_root` et à la permission `finance.carrier_cod_remittances.confirm`. Cette permission est ajoutée au seeder et à la matrice du rôle Root uniquement ; la confirmation est également vérifiée dans le contrôleur.
+- Les tests d'intégration couvrent le FIFO, les montants partiels, les écarts déclaré/reçu, les excédents non affectés, le rejeu, les dates invalides, l'isolation transporteur et l'accès Root. Ils sont ajoutés mais leur exécution complète sur MySQL et Pint reste à valider.
 - Le filtre sur le reçu de type partial est intentionnel : chaque livraison émet d'abord un reçu partiel par sous-commande ; le reçu final est une consolidation des mêmes ventilations, pas une nouvelle preuve d'encaissement. Il ne faut donc pas additionner les deux types de reçus.
-- period_start et period_end décrivent la période déclarée, mais le FIFO actuel porte sur toutes les créances COD ouvertes du transporteur, y compris les plus anciennes antérieures au début de cette période. Cette règle permet d'apurer les arriérés en priorité et doit être conservée comme règle métier explicite.
-- Les contrôleurs, routes, politiques/autorisations d'administration, écrans transporteur/back-office, justificatifs bancaires, relevés de soldes et rapprochement bancaire restent à intégrer. À ce stade, aucune route n'expose la confirmation ; le service ne constitue pas à lui seul une frontière d'autorisation.
-- Avant mise en production, compléter les tests MySQL (notamment concurrence), faire tourner Pint et les suites Finance/Delivery, puis auditer l'ensemble des permissions et des vues.
+- `period_start` et `period_end` décrivent la période déclarée, mais le FIFO porte sur toutes les créances COD ouvertes du transporteur, y compris les plus anciennes antérieures au début de cette période, afin d'apurer les arriérés en priorité.
+- Restent à développer : dépôt et vérification des justificatifs bancaires, relevé agrégé des soldes dus par transporteur, historique de rapprochement exportable et mécanisme contrôlé de correction/contre-passation. Les remises et allocations confirmées restent immuables.
+- Avant mise en production, compléter les tests de concurrence, faire tourner Pint et les suites Finance/Delivery, puis auditer l'ensemble des permissions et des vues.
