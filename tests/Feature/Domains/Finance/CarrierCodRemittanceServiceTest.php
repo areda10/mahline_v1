@@ -66,14 +66,9 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         [$carrier, $user] = $this->carrierWithUser();
         $mission = $this->deliveredMission($carrier, '30.00', now()->subDay());
         $remittance = $this->declare($carrier, $user, '30.00');
-        app(CarrierCodRemittanceService::class)->confirm(
-            (string) $remittance->getKey(),
-            (string) $user->getKey(),
-            '30.00',
-        );
-
-        // Simule une anomalie historique préexistante : les allocations sont
-        // immuables après insertion, donc le scénario doit être construit à l'INSERT.
+        // Simule une anomalie historique préexistante avant confirmation :
+        // l'affectation est insérée une seule fois, puis la remise passe à confirmed.
+        // On ne doit pas appeler confirm(), qui créerait déjà l'affectation FIFO normale.
         DB::table('finance_carrier_cod_remittance_allocations')->insert([
             'id' => (string) Str::ulid(),
             'remittance_id' => $remittance->getKey(),
