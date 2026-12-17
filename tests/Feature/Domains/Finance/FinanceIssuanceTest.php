@@ -210,6 +210,35 @@ final class FinanceIssuanceTest extends TestCase
         app(CodReceiptIssuanceService::class)->issueForDeliveredSuborder($delivery);
     }
 
+    public function test_cod_receipt_replay_rejects_a_changed_collected_amount_for_the_same_suborder(): void
+    {
+        $service = app(CodReceiptIssuanceService::class);
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
+        [$partial] = $service->issueForDeliveredSuborder($delivery);
+
+        $replayed = $delivery;
+        $replayed['expected_amount'] = '59.00';
+        $replayed['collected_amount'] = '59.00';
+
+        try {
+            $service->issueForDeliveredSuborder($replayed);
+            $this->fail('Un rejeu avec un montant différent ne doit pas réutiliser silencieusement le reçu immuable.');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString('reçu COD partiel existant', $exception->getMessage());
+        }
+
+        $this->assertDatabaseCount('finance_cod_receipts', 1);
+        $this->assertDatabaseHas('finance_cod_receipts', [
+            'id' => $partial->getKey(),
+            'amount' => '60.00',
+        ]);
+        $this->assertDatabaseHas('finance_cod_receipt_allocations', [
+            'receipt_id' => $partial->getKey(),
+            'cooperative_order_id' => $delivery['cooperative_order_id'],
+            'amount' => '60.00',
+        ]);
+    }
+
     public function test_invoice_document_displays_piece_quantity_and_commercial_reference_separately(): void
     {
         $snapshot = $this->invoiceSnapshot();
