@@ -96,6 +96,7 @@ return [
     'carrier_remittance_declared' => 'Montant déclaré',
     'carrier_remittance_transfer_reference' => 'Référence du virement',
     'carrier_remittance_confirmation' => 'Vérification et confirmation',
+    'carrier_remittance_allocations' => 'Affectations FIFO aux missions COD',
     'carrier_remittance_received' => 'Reçu confirmé',
     'carrier_remittance_difference' => 'Écart reçu / déclaré',
     'carrier_remittance_unapplied' => 'Reliquat non affecté',
