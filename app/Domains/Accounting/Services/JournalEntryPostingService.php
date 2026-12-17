@@ -7,7 +7,6 @@ namespace App\Domains\Accounting\Services;
 use App\Domains\Accounting\Models\JournalEntry;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
-use JsonException;
 
 final class JournalEntryPostingService
 {

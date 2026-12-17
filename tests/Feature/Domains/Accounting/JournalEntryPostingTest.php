@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Accounting;
 
-use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -97,6 +96,7 @@ final class JournalEntryPostingTest extends TestCase
         $entry->description = 'Modification interdite';
         $entry->save();
     }
+
     public function test_posted_journal_line_cannot_be_changed_or_deleted(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
@@ -117,5 +117,4 @@ final class JournalEntryPostingTest extends TestCase
         $this->expectException(\LogicException::class);
         $line->delete();
     }
-
 }

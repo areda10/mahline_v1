@@ -1,8 +1,8 @@
 <?php
 
 use App\Core\Database\Providers\DatabaseMacroServiceProvider;
-use App\Domains\Audit\Providers\AuditServiceProvider;
 use App\Domains\Accounting\Providers\AccountingServiceProvider;
+use App\Domains\Audit\Providers\AuditServiceProvider;
 use App\Domains\Catalog\Providers\CatalogServiceProvider;
 use App\Domains\Categories\Providers\CategoriesServiceProvider;
 use App\Domains\Cooperatives\Providers\CooperativesServiceProvider;
