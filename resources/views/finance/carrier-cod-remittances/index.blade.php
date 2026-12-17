@@ -56,7 +56,7 @@
                         <th>{{ __('finance.carrier_remittance_carrier') }}</th>
                         <th>{{ __('finance.carrier_remittance_period') }}</th>
                         <th>{{ __('finance.carrier_remittance_declared') }}</th>
-                        <th>{{ __('finance.carrier_remittance_transfer_reference') }}</th>
+                        <th>{{ __('delivery.remittance_payment_reference') }}</th>
                         <th>{{ __('finance.carrier_remittance_confirmation') }}</th>
                         <th>{{ __('finance.carrier_remittance_allocations') }}</th>
                     </tr>
