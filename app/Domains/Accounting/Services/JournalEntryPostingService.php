@@ -37,6 +37,8 @@ final class JournalEntryPostingService
                 return $existing->load('lines');
             }
 
+            $this->assertValidReversal($normalized);
+
             app(AccountingPeriodService::class)->assertOpenFor(
                 $normalized['cooperative_id'],
                 $normalized['accounting_date'],
@@ -94,6 +96,60 @@ final class JournalEntryPostingService
 
             return $entry->load('lines');
         }, 3);
+    }
+
+    /**
+     * A reversal link is reserved for a genuine, exact counter-entry.
+     * This prevents callers from attaching arbitrary entries to an original.
+     *
+     * @param  array<string, mixed>  $normalized
+     */
+    private function assertValidReversal(array $normalized): void
+    {
+        $reversalOfEntryId = $normalized['reversal_of_entry_id'];
+
+        if ($reversalOfEntryId === null) {
+            if ($normalized['source_type'] === 'journal_reversal') {
+                throw new InvalidArgumentException('A journal reversal must identify the original entry.');
+            }
+
+            return;
+        }
+
+        if ($normalized['source_type'] !== 'journal_reversal'
+            || $normalized['source_id'] !== $reversalOfEntryId) {
+            throw new InvalidArgumentException('A reversal must reference its original entry as its source.');
+        }
+
+        $original = JournalEntry::query()
+            ->with('lines')
+            ->lockForUpdate()
+            ->findOrFail($reversalOfEntryId);
+
+        if ($original->status !== 'posted'
+            || (string) $original->cooperative_id !== $normalized['cooperative_id']
+            || $original->journal_code !== $normalized['journal_code']
+            || $original->currency !== $normalized['currency']) {
+            throw new InvalidArgumentException('A reversal must match a posted original entry in the same cooperative, journal, and currency.');
+        }
+
+        $originalLines = $original->lines;
+        if ($originalLines->count() !== count($normalized['lines'])) {
+            throw new InvalidArgumentException('A reversal must contain the exact opposite of every original journal line.');
+        }
+
+        foreach ($originalLines as $index => $originalLine) {
+            $reversalLine = $normalized['lines'][$index];
+
+            if ($reversalLine['account_code'] !== $originalLine->account_code
+                || $reversalLine['debit'] !== (string) $originalLine->credit
+                || $reversalLine['credit'] !== (string) $originalLine->debit
+                || $reversalLine['operation_category_code'] !== $originalLine->operation_category_code
+                || $reversalLine['auxiliary_type'] !== $originalLine->auxiliary_type
+                || $reversalLine['auxiliary_id'] !== $originalLine->auxiliary_id) {
+                throw new InvalidArgumentException('A reversal must contain the exact opposite of every original journal line.');
+            }
+        }
     }
 
     private function nextEntryNumber(string $cooperativeId, string $journalCode): string
