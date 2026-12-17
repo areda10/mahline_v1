@@ -33,14 +33,17 @@ final class PcscValueAddedCalculator
             throw new InvalidArgumentException('Unsupported PCSC model.');
         }
 
-        $productPrefixes = ['711', '712', '713', '714'];
-        $expensePrefixes = ['611', '612'];
-        foreach (range(1, 7) as $suffix) {
-            $expensePrefixes[] = '613'.$suffix;
-        }
-        foreach (range(1, 9) as $suffix) {
-            $expensePrefixes[] = '614'.$suffix;
-        }
+        // Exact Titre IV posting-account allowlists. Prefix matching alone can
+        // accidentally admit fictitious accounts such as 71199.
+        $validCodes = $model === 'normal'
+            ? [
+            '611', '612', '711', '712', '713', '714', '6111', '6112', '6114', '6118', '6119', '6121', '61211', '61212', '6122', '61221', '61222', '61223', '61224', '61225', '61226', '61227', '6123', '61231', '61232', '61233', '6124', '61241', '61242', '61243', '61245', '6125', '61251', '61252', '61253', '61254', '6126', '61261', '61262', '61263', '6128', '6129', '61291', '61292', '61293', '61295', '61296', '61298', '6131', '61311', '61312', '61313', '61314', '61315', '61316', '61317', '61318', '6132', '61321', '61322', '6133', '61331', '61332', '61335', '6134', '61341', '61343', '61345', '61348', '6135', '61351', '61352', '61353', '6136', '61361', '61365', '61367', '6137', '61371', '61378', '6141', '61411', '61413', '61415', '61416', '6142', '61421', '61425', '61426', '61428', '6143', '61431', '61433', '61435', '61436', '61437', '6144', '61441', '61442', '61443', '61444', '61446', '61447', '61448', '6145', '61451', '61455', '61456', '6146', '61461', '61462', '6147', '61471', '61472', '61473', '6148', '6149', '7111', '7113', '7118', '7119', '7121', '71211', '71212', '71217', '7122', '71221', '71222', '7124', '71241', '71242', '71243', '7125', '71251', '71252', '71253', '7126', '7127', '71271', '71272', '71273', '71275', '71276', '71278', '7128', '7129', '71291', '71292', '71294', '71295', '71298', '7131', '71311', '71312', '71317', '7132', '71321', '71322', '71327', '7134', '71341', '71342', '71343', '7135', '7136', '7141', '7142', '7143', '7148'
+        ]
+            : [
+            '611', '612', '711', '712', '713', '714', '6111', '6114', '6118', '6119', '6121', '6122', '6123', '6124', '6125', '6126', '6128', '6129', '6131', '6132', '6133', '6134', '6135', '6136', '6137', '6141', '6142', '6143', '6144', '6145', '6146', '6147', '6148', '6149', '7111', '7118', '7119', '7121', '7122', '7124', '7125', '7126', '7127', '7128', '7129', '7131', '7132', '7134', '7135', '7136', '7138', '7141', '7148'
+        ];
+
+        $validCodeSet = array_fill_keys($validCodes, true);
 
         $selected = [];
         foreach ($accountBalances as $rawCode => $balance) {
@@ -49,12 +52,21 @@ final class PcscValueAddedCalculator
                 continue;
             }
 
-            $isProduct = $this->matchesPrefix($code, $productPrefixes);
-            $isExpense = $this->matchesPrefix($code, $expensePrefixes);
-            if (! $isProduct && ! $isExpense) {
+            $isInValueAddedScope = $this->matchesPrefix($code, ['611', '612', '613', '614', '711', '712', '713', '714']);
+            if (! $isInValueAddedScope) {
                 continue;
             }
 
+            // 7123 and all its subdivisions are explicitly absent from Titre IV.
+            if ($code === '7123' || str_starts_with($code, '7123')) {
+                continue;
+            }
+
+            if (! isset($validCodeSet[$code])) {
+                throw new InvalidArgumentException(sprintf('Unknown or non-posting PCSC account for the %s model: %s.', $model, $code));
+            }
+
+            $isProduct = str_starts_with($code, '7');
             $selected[$code] = ['balance' => $balance, 'product' => $isProduct];
         }
 
