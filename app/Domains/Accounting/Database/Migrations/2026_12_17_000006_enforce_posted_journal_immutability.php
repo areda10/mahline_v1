@@ -28,8 +28,27 @@ CREATE TRIGGER accounting_journal_entries_prevent_posted_update
 BEFORE UPDATE ON accounting_journal_entries
 FOR EACH ROW
 BEGIN
+    DECLARE v_line_count BIGINT DEFAULT 0;
+    DECLARE v_debit DECIMAL(16,2) DEFAULT 0.00;
+    DECLARE v_credit DECIMAL(16,2) DEFAULT 0.00;
+
     IF OLD.status = 'posted' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Posted journal entries are immutable';
+    END IF;
+
+    IF NEW.status = 'posted' AND OLD.status <> 'posted' THEN
+        SELECT COUNT(*), COALESCE(SUM(debit), 0), COALESCE(SUM(credit), 0)
+        INTO v_line_count, v_debit, v_credit
+        FROM accounting_journal_lines
+        WHERE journal_entry_id = NEW.id;
+
+        IF v_line_count < 2
+            OR v_debit <= 0
+            OR v_debit <> v_credit
+            OR v_debit <> NEW.total_debit
+            OR v_credit <> NEW.total_credit THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Journal entry must be balanced before posting';
+        END IF;
     END IF;
 END
 SQL);
@@ -50,6 +69,12 @@ CREATE TRIGGER accounting_journal_lines_prevent_posted_insert
 BEFORE INSERT ON accounting_journal_lines
 FOR EACH ROW
 BEGIN
+    IF NEW.debit < 0 OR NEW.credit < 0
+        OR (NEW.debit > 0 AND NEW.credit > 0)
+        OR (NEW.debit = 0 AND NEW.credit = 0) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Journal line must have one positive debit or credit';
+    END IF;
+
     IF EXISTS (
         SELECT 1 FROM accounting_journal_entries
         WHERE id = NEW.journal_entry_id AND status = 'posted'
@@ -64,6 +89,12 @@ CREATE TRIGGER accounting_journal_lines_prevent_posted_update
 BEFORE UPDATE ON accounting_journal_lines
 FOR EACH ROW
 BEGIN
+    IF NEW.debit < 0 OR NEW.credit < 0
+        OR (NEW.debit > 0 AND NEW.credit > 0)
+        OR (NEW.debit = 0 AND NEW.credit = 0) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Journal line must have one positive debit or credit';
+    END IF;
+
     IF EXISTS (
         SELECT 1 FROM accounting_journal_entries
         WHERE id = OLD.journal_entry_id AND status = 'posted'
