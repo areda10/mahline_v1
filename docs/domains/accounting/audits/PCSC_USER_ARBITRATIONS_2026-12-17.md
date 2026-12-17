@@ -15,7 +15,7 @@ Les arbitrages ci-dessous déterminent le **référentiel opérationnel** et les
 | 2518 | **Autres titres de participation** : actions/parts détenues durablement dans des sociétés commerciales classiques (SA, SARL, SAS, etc.). | Libellé Titre IV brut conservé ; définition opérationnelle distincte. |
 | 7037 | **7307 — Produits financiers divers**, enfant de 730. | 7037 reste uniquement dans la preuve de transcription ; il est interdit dans le catalogue opérationnel et les écritures. |
 | ESG — modèle normal | **716**, notamment 7161/7168, ajouté à la valeur ajoutée pour l'EBE/IBE. | Référence Titre V 715 conservée documentairement mais non utilisée dans la formule. |
-| ESG — modèle simplifié | **7106** comme équivalent ESG simplifié de 716. | Mapping opérationnel communiqué ; contrôler le catalogue simplifié avant import. |
+| ESG — modèle simplifié | **7108** et ses éventuelles subdivisions à cinq chiffres comme rattachement des subventions d'exploitation dans le modèle simplifié. | Mapping opérationnel communiqué ; contrôler le catalogue simplifié avant import. |
 | 715 | Exclu de la formule EBE/IBE ; aucun compte opérationnel créé à partir de cette référence. | Référence du Titre V conservée comme trace documentaire. |
 | 7123 | Exclu du référentiel officiel Titre IV et du mapping CPC/ESG. | Référence Titre V p.286 conservée uniquement dans le registre documentaire. |
 | Reprises de subventions d'investissement — normal | **7577** pour l'exercice ; **7578** pour les exercices antérieurs, sous 757. | 7551 n'est pas chargé opérationnellement ; sa lecture Titre V reste conservée dans la piste source. |
@@ -27,13 +27,13 @@ Les arbitrages ci-dessous déterminent le **référentiel opérationnel** et les
 2. La clé d'occurrence source reste `source_occurrence_id`. La clé de compte opérationnel est distincte et ne doit pas importer les occurrences conflictuelles.
 3. Un mapping opérationnel doit contenir modèle, classe, code source, code opérationnel, libellé opérationnel, statut d'approbation et justification.
 4. Le compte 7307 doit satisfaire le préfixe parent-enfant : parent 730, code enfant 7307.
-5. La formule EBE/IBE doit être paramétrée par modèle : normal = 716 ; simplifié = 7106 ; 715 exclu.
+5. La formule EBE/IBE doit être paramétrée par modèle : normal = 7161/7168 ; simplifié = 7108 et ses subdivisions documentées ; 715 exclu.
 6. Le Titre IV prévaut pour le catalogue réglementaire et le mapping CPC/ESG. Les références Titre V absentes du Titre IV ne créent pas de comptes réglementaires.
 7. Le mapping 2515/2518 doit être validé par des tests de non-confusion : les deux comptes ont des définitions et justificatifs différents.
 
 ## Contrôles de validation encore nécessaires
 
-- Vérifier dans la nomenclature simplifiée la présence matérielle du compte 7106 avant de l'importer comme compte de grand livre ; à défaut, conserver le mapping ESG dans une couche de présentation sans créer un compte de saisie.
+- Vérifier et corriger la transcription Titre IV simplifiée pour 7108 et ses éventuelles subdivisions avant activation du mapping ou import dans le catalogue. Le contrôle actuel ne trouve pas 7108.
 - Vérifier que 7507 existe bien dans la nomenclature simplifiée Titre IV avant de l'utiliser comme compte de grand livre.
 - Implémenter les formules ESG dans un moteur versionné et tester les deux modèles sur des balances de référence.
 - Ajouter tests d'intégrité : 7307 enfant de 730 ; interdiction opérationnelle de 7037, 7551, 7123 et 715 en formule EBE ; unicité opérationnelle de 1169 ; séparation 2515/2518.
@@ -47,8 +47,25 @@ Les arbitrages ci-dessous déterminent le **référentiel opérationnel** et les
 Contrôle structurel effectué sur `pcsc_class_7_simplified_title_iv.csv` après intégration :
 
 - `7507` est présent sous le parent `750` dans la nomenclature simplifiée (libellé source imprimé : « Produits non courants divers »). L'affectation opérationnelle à la reprise de subventions d'investissement est donc un override de libellé fonctionnel, pas une transcription du libellé source.
-- `7106` est absent du CSV Titre IV simplifié actuellement collationné. En conséquence, **7106 reste un mapping ESG/presentation-only** : ne pas créer de compte de grand livre 7106 ni l'importer dans le catalogue réglementaire tant qu'une source Titre IV validée ne confirme pas son existence. Le fichier de mapping le signale explicitement.
-- Le Titre IV simplifié contient bien un groupe `716` avec `7161`, `7162`, `7163`, `7166` et `7168`. Ce sont les comptes littéralement transcrits et ils ne sont pas remplacés dans la source.
+- `7106` n'est pas un compte à utiliser et a été retiré des mappings et règles ESG. L'arbitrage opérationnel cible `7108` et ses subdivisions, mais `7108` est absent du CSV Titre IV simplifié actuellement collationné. Le mapping 7108 est donc marqué en attente de rapprochement source et ne doit pas être activé dans le grand livre. Le fichier de mapping le signale explicitement.
+- La transcription Titre IV simplifiée actuellement collationnée contient un groupe `716` avec `7161`, `7162`, `7163`, `7166` et `7168`, mais ne contient pas `7108`. Cette divergence avec l'arbitrage opérationnel 7108 doit être résolue par vérification visuelle de la page imprimée 208 avant toute activation ; les lignes sources existantes ne sont pas supprimées ni renumérotées.
 - `7037` reste littéralement dans le CSV de transcription, mais le mapping opérationnel sélectionne uniquement `7307` sous `730`. Le catalogue opérationnel ne doit jamais importer `7037`.
 
-Ce contrôle confirme la cohérence du mapping parent de 7307 et la présence de 7507, mais ne valide pas l'existence réglementaire de 7106. Le moteur ESG doit appliquer le mapping simplifié 7106 uniquement à la couche de calcul jusqu'à preuve documentaire supplémentaire.
+Ce contrôle confirme la cohérence du mapping parent de 7307 et la présence de 7507. Il ne valide pas encore le rattachement simplifié 7108, absent de la transcription Titre IV courante. Le calcul ESG accepte la règle 7108, mais le catalogue simplifié reste bloqué jusqu'à résolution de la divergence documentaire.
+
+
+## Addendum — arbitrage ESG simplifié 7108
+
+L'utilisateur confirme que, dans le modèle simplifié du Titre IV, les subventions d'exploitation relèvent de **7108 — Autres produits d'exploitation**, ou de subdivisions à cinq chiffres sous 7108. Le compte 7106 n'existe pas dans cette nomenclature et ne doit être ni créé ni utilisé.
+
+Mise à jour appliquée sur `feature/Marketplace` :
+- mapping opérationnel remplacé par 7108, avec statut `approved_esg_mapping_pending_source_reconciliation` ;
+- règles R7-06, R7-12 et R8-06 mises à jour pour le modèle simplifié ;
+- calculateur ESG pur ajouté, sans écriture ni posting : EBE/IBE = valeur ajoutée + subventions d'exploitation − impôts et taxes − charges de personnel ;
+- modèle normal : 7161/7168 ; modèle simplifié : 7108 et descendants documentés ; 715 exclu ;
+- calcul en centimes entiers, sans float, et prévention du double comptage d'un compte parent et de ses subdivisions ;
+- tests unitaires ajoutés pour les deux modèles, l'isolation des comptes, l'exclusion de 715, la précision monétaire et l'intégrité du mapping.
+
+**Blocage documentaire :** le fichier `pcsc_class_7_simplified_title_iv.csv` de la branche ne contient actuellement ni 7108 ni 7106 ; il présente un groupe 716 et ses subdivisions. Le test d'intégrité vérifie explicitement que 7108 n'est pas activé tant que la transcription source n'est pas réconciliée. Il faut vérifier la page imprimée 208 du scan avant de modifier la transcription littérale.
+
+Les tests ont été ajoutés mais n'ont pas été exécutés dans un environnement Laravel/PHP depuis GitHub. Le calculateur n'est pas un moteur d'écritures comptables.
