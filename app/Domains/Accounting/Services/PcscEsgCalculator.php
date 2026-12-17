@@ -43,17 +43,24 @@ final class PcscEsgCalculator
             ? ['6171', '6174', '6176', '6178']
             : ['6171', '6174', '6176', '6177', '6178'];
 
-        // A parent and its descendant cannot both be supplied as independent
-        // balances: the parent may already include its children.
-        $balanceCodes = array_map('strval', array_keys($accountBalances));
-        foreach ($balanceCodes as $code) {
-            if (! preg_match('/^716\\d$/', $code)) {
+        // Parent and descendant balances must never be aggregated together.
+        $eligibleCodes = [];
+        foreach (array_keys($accountBalances) as $rawCode) {
+            $code = (string) $rawCode;
+            if (! preg_match('/^\\d{4,5}$/', $code)) {
                 continue;
             }
 
-            foreach ($balanceCodes as $candidateCode) {
-                if ($candidateCode !== $code && preg_match('/^\\d{5}$/', $candidateCode)
-                    && str_starts_with($candidateCode, $code)) {
+            if ($this->matchesAnyPrefix($code, $subsidyPrefixes)
+                || $this->matchesAnyPrefix($code, $taxAccounts)
+                || $this->matchesAnyPrefix($code, $personnelAccounts)) {
+                $eligibleCodes[] = $code;
+            }
+        }
+
+        foreach ($eligibleCodes as $code) {
+            foreach ($eligibleCodes as $candidateCode) {
+                if ($candidateCode !== $code && str_starts_with($candidateCode, $code)) {
                     throw new InvalidArgumentException(sprintf(
                         'Ambiguous PCSC balance input: parent account %s and descendant %s cannot both be included.',
                         $code,
@@ -81,8 +88,8 @@ final class PcscEsgCalculator
                 }
             }
 
-            $isTax = in_array($code, $taxAccounts, true);
-            $isPersonnel = in_array($code, $personnelAccounts, true);
+            $isTax = $this->matchesAnyPrefix($code, $taxAccounts);
+            $isPersonnel = $this->matchesAnyPrefix($code, $personnelAccounts);
 
             if (! $isSubsidy && ! $isTax && ! $isPersonnel) {
                 continue;
@@ -114,6 +121,18 @@ final class PcscEsgCalculator
      * Legacy strings are positive natural balances; explicit arrays are netted
      * according to the account's natural debit or credit direction.
      */
+    /** @param list<string> $prefixes */
+    private function matchesAnyPrefix(string $code, array $prefixes): bool
+    {
+        foreach ($prefixes as $prefix) {
+            if ($code === $prefix || str_starts_with($code, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function naturalBalanceCents(mixed $balance, bool $isSubsidy): int
     {
         if (is_string($balance)) {
