@@ -36,6 +36,11 @@ final class JournalEntryPostingService
                 return $existing->load('lines');
             }
 
+            app(AccountingPeriodService::class)->assertOpenFor(
+                $normalized['cooperative_id'],
+                $normalized['accounting_date'],
+            );
+
             $chart = app(CooperativeAccountingConfigurationService::class)->resolveForPosting(
                 $normalized['cooperative_id'],
                 $normalized['accounting_date'],
