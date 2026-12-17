@@ -40,6 +40,10 @@ final class CarrierCodRemittanceService
         ): CarrierCodRemittance {
             $carrier = DeliveryCarrier::query()->whereKey($carrierId)->where('is_active', true)->lockForUpdate()->firstOrFail();
 
+            if ((string) $carrier->user_id !== $actorUserId) {
+                throw ValidationException::withMessages(['carrier' => 'Le transporteur ne peut déclarer que ses propres remises.']);
+            }
+
             $sequence = (int) CarrierCodRemittance::query()
                 ->whereDate('created_at', now()->toDateString())
                 ->count() + 1;
