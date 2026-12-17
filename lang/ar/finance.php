@@ -96,6 +96,7 @@ return [
     'carrier_remittance_declared' => 'المبلغ المصرح به',
     'carrier_remittance_transfer_reference' => 'مرجع التحويل',
     'carrier_remittance_confirmation' => 'التحقق والتأكيد',
+    'carrier_remittance_allocations' => 'تخصيصات التحويل لمهام الدفع عند التسليم',
     'carrier_remittance_received' => 'المبلغ المستلم المؤكد',
     'carrier_remittance_difference' => 'الفرق بين المستلم والمصرح به',
     'carrier_remittance_unapplied' => 'الرصيد غير المخصص',
