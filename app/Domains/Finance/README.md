@@ -53,4 +53,10 @@ Le registre de remise transporteur est amorcé dans `CarrierCodRemittance`, `Car
 - Si le montant reçu dépasse les créances COD encore ouvertes, le reliquat est conservé dans `unapplied_amount`, sans solder artificiellement une mission.
 - Les sommes sont calculées en centimes entiers ; aucun calcul monétaire en flottants n'est utilisé.
 
-**Limite de cette première couche :** le service et le stockage sont en place, mais les contrôleurs, autorisations d'administration, écrans transporteur/back-office, justificatifs bancaires, tests d'intégration MySQL et rapprochement bancaire restent à intégrer et valider avant mise en production. La confirmation ne doit être exposée qu'à un rôle MAHLINE habilité.
+**Limites et décisions de cette première couche :**
+
+- Le service et le stockage sont présents ; un premier fichier de tests d'intégration couvre le FIFO, les montants partiels, les excédents non affectés, le rejeu de confirmation et le contrôle de propriété du transporteur. Ces tests ont été ajoutés mais ne sont pas encore exécutés/validés dans l'environnement MySQL local.
+- Le filtre sur le reçu de type partial est intentionnel : chaque livraison émet d'abord un reçu partiel par sous-commande ; le reçu final est une consolidation des mêmes ventilations, pas une nouvelle preuve d'encaissement. Il ne faut donc pas additionner les deux types de reçus.
+- period_start et period_end décrivent la période déclarée, mais le FIFO actuel porte sur toutes les créances COD ouvertes du transporteur, y compris les plus anciennes antérieures au début de cette période. Cette règle permet d'apurer les arriérés en priorité et doit être conservée comme règle métier explicite.
+- Les contrôleurs, routes, politiques/autorisations d'administration, écrans transporteur/back-office, justificatifs bancaires, relevés de soldes et rapprochement bancaire restent à intégrer. À ce stade, aucune route n'expose la confirmation ; le service ne constitue pas à lui seul une frontière d'autorisation.
+- Avant mise en production, compléter les tests MySQL (notamment concurrence), faire tourner Pint et les suites Finance/Delivery, puis auditer l'ensemble des permissions et des vues.
