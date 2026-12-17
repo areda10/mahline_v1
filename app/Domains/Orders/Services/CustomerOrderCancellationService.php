@@ -6,6 +6,7 @@ namespace App\Domains\Orders\Services;
 
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Orders\Enums\CooperativeOrderStatus;
+use App\Domains\Orders\Events\CooperativeOrderCancelled;
 use App\Domains\Orders\Models\CooperativeOrder;
 use App\Domains\Orders\Models\Order;
 use App\Domains\Orders\Models\OrderStatusHistory;
@@ -116,6 +117,15 @@ final class CustomerOrderCancellationService
 
             return $locked->refresh();
         }, 3);
+
+        // Dispatch only after the cancellation transaction has committed. Finance
+        // listens to this event to re-evaluate whether the immutable final COD
+        // receipt can now be issued with the reduced expected suborder count.
+        event(new CooperativeOrderCancelled(
+            cooperativeOrderId: (string) $cancelledSuborder->getKey(),
+            actorUserId: (string) $customer->getKey(),
+            reason: $reason,
+        ));
 
         return $cancelledSuborder->load(['order', 'cooperative']);
     }
