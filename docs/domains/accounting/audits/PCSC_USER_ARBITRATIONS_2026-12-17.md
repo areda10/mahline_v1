@@ -40,3 +40,15 @@ Les arbitrages ci-dessous déterminent le **référentiel opérationnel** et les
 - Exécuter les tests Laravel et une revue comptable finale. Aucun test d'exécution applicative n'a été lancé dans cette mise à jour documentaire.
 
 **Statut : arbitrages documentaires intégrés ; validation technique du moteur comptable et validation professionnelle encore requises. NON VALIDÉ POUR LA PRODUCTION.**
+
+
+## Résultat du contrôle des fichiers Titre IV simplifiés
+
+Contrôle structurel effectué sur `pcsc_class_7_simplified_title_iv.csv` après intégration :
+
+- `7507` est présent sous le parent `750` dans la nomenclature simplifiée (libellé source imprimé : « Produits non courants divers »). L'affectation opérationnelle à la reprise de subventions d'investissement est donc un override de libellé fonctionnel, pas une transcription du libellé source.
+- `7106` est absent du CSV Titre IV simplifié actuellement collationné. En conséquence, **7106 reste un mapping ESG/presentation-only** : ne pas créer de compte de grand livre 7106 ni l'importer dans le catalogue réglementaire tant qu'une source Titre IV validée ne confirme pas son existence. Le fichier de mapping le signale explicitement.
+- Le Titre IV simplifié contient bien un groupe `716` avec `7161`, `7162`, `7163`, `7166` et `7168`. Ce sont les comptes littéralement transcrits et ils ne sont pas remplacés dans la source.
+- `7037` reste littéralement dans le CSV de transcription, mais le mapping opérationnel sélectionne uniquement `7307` sous `730`. Le catalogue opérationnel ne doit jamais importer `7037`.
+
+Ce contrôle confirme la cohérence du mapping parent de 7307 et la présence de 7507, mais ne valide pas l'existence réglementaire de 7106. Le moteur ESG doit appliquer le mapping simplifié 7106 uniquement à la couche de calcul jusqu'à preuve documentaire supplémentaire.
