@@ -108,7 +108,7 @@ final class CarrierCodRemittanceAccessTest extends TestCase
     {
         $root = $this->userWithRole('super_admin_root');
         $this->grantRootConfirmationPermission();
-        $remittance = $this->pendingRemittance($root);
+        $remittance = $this->pendingRemittance();
 
         $this->actingAs($root)
             ->post(route('root.backoffice.carrier-cod-remittances.confirm', $remittance), [
