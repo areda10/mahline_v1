@@ -387,6 +387,38 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         ]);
     }
 
+    public function test_confirmation_allocates_only_missions_delivered_inside_declared_period(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $outsidePeriod = $this->deliveredMission($carrier, '40.00', now()->subDays(4));
+        $insidePeriod = $this->deliveredMission($carrier, '60.00', now()->subDays(2));
+
+        $remittance = app(CarrierCodRemittanceService::class)->declare(
+            (string) $carrier->getKey(),
+            (string) $user->getKey(),
+            now()->subDays(3)->toDateString(),
+            now()->subDay()->toDateString(),
+            '100.00',
+            'VIR-PERIOD-001',
+        );
+
+        $confirmed = app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '100.00',
+        );
+
+        $this->assertCount(1, $confirmed->allocations);
+        $this->assertSame($insidePeriod->getKey(), $confirmed->allocations->first()->delivery_mission_id);
+        $this->assertSame('60.00', $confirmed->allocations->first()->amount);
+        $this->assertSame('40.00', $confirmed->unapplied_amount);
+
+        $this->assertDatabaseMissing('finance_carrier_cod_remittance_allocations', [
+            'remittance_id' => $remittance->getKey(),
+            'delivery_mission_id' => $outsidePeriod->getKey(),
+        ]);
+    }
+
     public function test_confirmed_received_amount_is_used_even_when_it_differs_from_the_carrier_declaration(): void
     {
         [$carrier, $user] = $this->carrierWithUser();
