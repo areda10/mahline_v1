@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Finance;
+
+use App\Domains\Delivery\Models\DeliveryCarrier;
+use App\Domains\Delivery\Models\DeliveryMission;
+use App\Domains\Finance\Models\CarrierCodRemittance;
+use App\Domains\Finance\Services\CarrierCodRemittanceService;
+use App\Domains\Identity\Users\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+final class CarrierCodRemittanceServiceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_confirmed_remittance_allocates_received_amount_to_oldest_missions_first(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $oldest = $this->deliveredMission($carrier, '60.00', now()->subDays(3));
+        $newest = $this->deliveredMission($carrier, '50.00', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '150.00');
+
+        $confirmed = app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '80.00',
+        );
+
+        $this->assertSame('confirmed', $confirmed->status);
+        $this->assertSame('150.00', $confirmed->declared_amount);
+        $this->assertSame('80.00', $confirmed->received_amount);
+        $this->assertSame('0.00', $confirmed->unapplied_amount);
+        $this->assertDatabaseHas('finance_carrier_cod_remittance_allocations', [
+            'remittance_id' => $remittance->getKey(),
+            'delivery_mission_id' => $oldest->getKey(),
+            'amount' => '60.00',
+        ]);
+        $this->assertDatabaseHas('finance_carrier_cod_remittance_allocations', [
+            'remittance_id' => $remittance->getKey(),
+            'delivery_mission_id' => $newest->getKey(),
+            'amount' => '20.00',
+        ]);
+    }
+
+    public function test_received_amount_above_outstanding_cod_is_kept_unapplied(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $mission = $this->deliveredMission($carrier, '75.25', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '100.00');
+
+        $confirmed = app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '100.00',
+        );
+
+        $this->assertSame('75.25', $confirmed->allocations->first()->amount);
+        $this->assertSame('24.75', $confirmed->unapplied_amount);
+        $this->assertDatabaseHas('finance_carrier_cod_remittance_allocations', [
+            'remittance_id' => $remittance->getKey(),
+            'delivery_mission_id' => $mission->getKey(),
+            'amount' => '75.25',
+        ]);
+    }
+
+    public function test_confirmation_is_not_replayed_or_allocated_twice(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $this->deliveredMission($carrier, '40.00', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '40.00');
+        $service = app(CarrierCodRemittanceService::class);
+
+        $service->confirm((string) $remittance->getKey(), (string) $user->getKey(), '40.00');
+
+        try {
+            $service->confirm((string) $remittance->getKey(), (string) $user->getKey(), '40.00');
+            $this->fail('Une remise déjà confirmée ne doit pas être traitée une seconde fois.');
+        } catch (ValidationException) {
+            $this->assertDatabaseCount('finance_carrier_cod_remittance_allocations', 1);
+        }
+    }
+
+    public function test_carrier_can_only_declare_its_own_remittance(): void
+    {
+        [$carrier] = $this->carrierWithUser();
+        $anotherUser = User::factory()->create(['email_verified_at' => now()]);
+
+        $this->expectException(ValidationException::class);
+
+        app(CarrierCodRemittanceService::class)->declare(
+            (string) $carrier->getKey(),
+            (string) $anotherUser->getKey(),
+            now()->toDateString(),
+            now()->toDateString(),
+            '10.00',
+        );
+    }
+
+    public function test_only_missions_with_an_issued_partial_cod_receipt_are_eligible(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $mission = DeliveryMission::query()->forceCreate([
+            'id' => (string) Str::ulid(),
+            'carrier_id' => $carrier->getKey(),
+            'cooperative_order_id' => (string) Str::ulid(),
+            'status' => 'delivered',
+            'cod_expected_amount' => '30.00',
+            'cod_collected_amount' => '30.00',
+            'delivered_at' => now()->subDay(),
+        ]);
+        $remittance = $this->declare($carrier, $user, '30.00');
+
+        $confirmed = app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '30.00',
+        );
+
+        $this->assertCount(0, $confirmed->allocations);
+        $this->assertSame('30.00', $confirmed->unapplied_amount);
+        $this->assertDatabaseMissing('finance_carrier_cod_remittance_allocations', [
+            'delivery_mission_id' => $mission->getKey(),
+        ]);
+    }
+
+    /**
+     * @return array{DeliveryCarrier, User}
+     */
+    private function carrierWithUser(): array
+    {
+        $user = User::factory()->create(['email_verified_at' => now()]);
+        $carrier = DeliveryCarrier::query()->forceCreate([
+            'id' => (string) Str::ulid(),
+            'name' => 'Transporteur COD test',
+            'user_id' => $user->getKey(),
+            'contact_email' => 'carrier-'.Str::lower(Str::random(10)).'@example.test',
+            'is_global' => true,
+            'is_active' => true,
+        ]);
+
+        return [$carrier, $user];
+    }
+
+    private function deliveredMission(DeliveryCarrier $carrier, string $amount, $deliveredAt): DeliveryMission
+    {
+        $mission = DeliveryMission::query()->forceCreate([
+            'id' => (string) Str::ulid(),
+            'carrier_id' => $carrier->getKey(),
+            'cooperative_order_id' => (string) Str::ulid(),
+            'status' => 'delivered',
+            'cod_expected_amount' => $amount,
+            'cod_collected_amount' => $amount,
+            'delivered_at' => $deliveredAt,
+        ]);
+
+        $receiptId = (string) Str::ulid();
+        DB::table('finance_cod_receipts')->insert([
+            'id' => $receiptId,
+            'order_id' => (string) Str::ulid(),
+            'cooperative_order_id' => $mission->cooperative_order_id,
+            'customer_id' => (string) Str::ulid(),
+            'receipt_type' => 'partial',
+            'number' => 'REC-'.Str::upper(Str::random(16)),
+            'currency' => 'MAD',
+            'amount' => $amount,
+            'snapshot' => json_encode(['mission_id' => $mission->getKey()], JSON_THROW_ON_ERROR),
+            'issued_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('finance_cod_receipt_allocations')->insert([
+            'id' => (string) Str::ulid(),
+            'receipt_id' => $receiptId,
+            'cooperative_order_id' => $mission->cooperative_order_id,
+            'cooperative_id' => (string) Str::ulid(),
+            'amount' => $amount,
+            'snapshot' => json_encode(['mission_id' => $mission->getKey()], JSON_THROW_ON_ERROR),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $mission;
+    }
+
+    private function declare(DeliveryCarrier $carrier, User $user, string $amount): CarrierCodRemittance
+    {
+        return app(CarrierCodRemittanceService::class)->declare(
+            (string) $carrier->getKey(),
+            (string) $user->getKey(),
+            now()->subDays(7)->toDateString(),
+            now()->toDateString(),
+            $amount,
+        );
+    }
+}
