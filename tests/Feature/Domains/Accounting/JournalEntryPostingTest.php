@@ -6,6 +6,7 @@ namespace Tests\Feature\Domains\Accounting;
 
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Cooperatives\Models\Cooperative;
@@ -45,7 +46,9 @@ final class JournalEntryPostingTest extends TestCase
             ]);
         }
 
-        app(AccountingPeriodService::class)->open($cooperativeId, 'FY2026', '2026-01-01', '2026-12-31');\n\n        app(CooperativeAccountingConfigurationService::class)->configure(\n            $cooperativeId,
+        app(AccountingPeriodService::class)->open($cooperativeId, 'FY2026', '2026-01-01', '2026-12-31');
+
+        app(CooperativeAccountingConfigurationService::class)->configure(\n            $cooperativeId,
             'normal',
             (string) $chart->getKey(),
         );
