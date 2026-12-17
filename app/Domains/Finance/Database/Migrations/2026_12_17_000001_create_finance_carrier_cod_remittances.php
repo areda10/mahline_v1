@@ -18,6 +18,7 @@ return new class extends Migration
             $table->date('period_end');
             $table->decimal('declared_amount', 14, 2);
             $table->decimal('received_amount', 14, 2)->nullable();
+            $table->decimal('unapplied_amount', 14, 2)->default(0);
             $table->string('status', 20)->default('pending');
             $table->timestamp('declared_at');
             $table->timestamp('confirmed_at')->nullable();
