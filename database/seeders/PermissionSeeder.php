@@ -17,6 +17,7 @@ final class PermissionSeeder extends Seeder
 
             // Finance
             'finance.invoices.view' => 'Consulter les factures dans le périmètre autorisé',
+            'finance.receipts.view' => 'Consulter les reçus COD dans le périmètre autorisé',
             'finance.carrier_cod_remittances.confirm' => 'Vérifier et confirmer les remises COD des transporteurs',
 
             // Delivery
