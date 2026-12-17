@@ -247,7 +247,7 @@ Pages imprimées 283–286 (PDF numérique 274–277) relues visuellement.
 - Les réductions commerciales déjà déduites sur facture ne sont pas comptabilisées séparément. Les escomptes de règlement sont traités en charges financières, non en réduction du produit.
 - Les postes 711–714 sont utilisés pour la valeur ajoutée ; le Titre V cite 715 pour l’EBE/IBE, puis 718–719 pour le résultat d’exploitation. Le calcul automatique reste bloqué par le conflit 715/716.
 
-Règles structurées ajoutées dans `data/pcsc_account_operating_rules.csv` : R7-01 à R7-05. Elles sont extraites du scan mais restent en attente de validation comptable et de réconciliation des modèles.
+Règles structurées ajoutées dans `data/pcsc_account_operating_rules.csv` : R7-05 à R7-09. Elles sont extraites du scan mais restent en attente de validation comptable et de réconciliation des modèles.
 
 ### Anomalies nouvellement consignées
 
