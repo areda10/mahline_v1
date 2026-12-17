@@ -288,3 +288,35 @@ Les règles opérationnelles ont été alignées sur les arbitrages explicites :
 Les règles R2-21, R7-06, R7-12 et R7-15 sont mises à jour. Les statuts PCSC-A02, A14, A16, A17, A18, A20 et A21 reflètent l'arbitrage. Les numéros source sont conservés dans la piste d'audit.
 
 Les vérifications techniques suivantes restent ouvertes : présence et rattachement exacts de 7106 et 7507 dans le Titre IV simplifié ; implémentation et tests du calcul ESG ; validation du sens débiteur et du mapping de 1169 dans le moteur comptable.
+
+
+## Addendum — collation visuelle ciblée des classes 6 et 7 (17 décembre 2026)
+
+Le fichier source original a été contrôlé par lecture directe de ses propriétés PDF : **302 pages numériques**. Les pages de nomenclature ont été rendues depuis ce fichier, et les numéros imprimés ont été relevés dans les pieds de page.
+
+### Pages du Titre IV contrôlées
+
+- Modèle normal, classe 6 : pages imprimées 177 à 184 (PDF 169 à 176).
+- Modèle normal, classe 7 : pages imprimées 185 à 189 (PDF 177 à 181).
+- Modèle simplifié, classe 6 : pages imprimées 204 à 206 (PDF 195 à 197).
+- Modèle simplifié, classe 7 : pages imprimées 207 à 208 (PDF 198 à 199).
+
+Les quatre CSV existants contiennent respectivement 255, 160, 76 et 51 lignes de données ; aucune ligne mal formée n'a été détectée lors du parsing CSV. Ce contrôle structurel ne signifie pas que chaque libellé et chaque compte de toutes les classes 6 et 7 ont reçu une validation individuelle exhaustive.
+
+### Observations de collation utiles au calcul ESG
+
+1. En normal, la page imprimée 179 montre 6137 et 6141 à 6144 directement rattachés à 61, et non à des rubriques numériques 613 ou 614. La page 180 poursuit les comptes 6145 à 6149, puis 616 et 617.
+2. En simplifié, 613/614 est bien une rubrique de regroupement ; ses comptes 6131 à 6137 et 6141 à 6149 sont détaillés sur les pages 204–205.
+3. En normal, les comptes 6161, 6167, 6171, 6174 et 6176 possèdent des subdivisions. Le calcul EBE/IBE ne doit donc pas se limiter aux soldes des seuls comptes parents lorsque les écritures sont portées sur les subdivisions.
+4. En simplifié, 6177 — Rémunération du Directeur est un compte distinct de la classe 6 ; le normal porte la rémunération du directeur dans la subdivision 61715 de 6171.
+5. Les pages imprimées 185–186 confirment les postes normaux 711, 712, 713 et 714. La nomenclature ne contient pas 7123. Le Titre V peut citer ce code, mais il n'est pas ajouté au catalogue opérationnel du Titre IV.
+6. Les comptes 7119 et 7129 sont des réductions accordées sur ventes ; leurs soldes doivent conserver leur sens réel (généralement débiteur) afin de réduire les produits sans écrêtage.
+
+### Conséquence technique
+
+- PcscValueAddedCalculator calcule la VA à partir des soldes des comptes détaillés des familles 711–714, diminués des familles 611–612 et 6131–6137 / 6141–6149. Il exclut explicitement 7123.
+- PcscEsgCalculator agrège désormais aussi les subdivisions admissibles de 616 et 617, en plus des subdivisions 716 déjà prises en charge.
+- Les deux calculateurs refusent le cumul d'un compte parent et de l'un de ses descendants dans une même entrée, afin d'éviter le double comptage.
+- Les comptes de regroupement non numériques 613/614 et les postes de synthèse ne sont pas des comptes de mouvement.
+
+**Limite restante :** ces calculateurs sont des fonctions pures de calcul de soldes, pas un moteur de comptabilité. Les listes d'admissibilité doivent encore être raccordées à un référentiel PCSC validé et les résultats doivent être couverts par les tests exécutés localement. Ne pas activer de génération d'écritures ou de clôture de production sur cette seule base.
