@@ -7,6 +7,7 @@ namespace Tests\Feature\Domains\Finance;
 use App\Domains\Delivery\Models\DeliveryCarrier;
 use App\Domains\Delivery\Models\DeliveryMission;
 use App\Domains\Finance\Models\CarrierCodRemittance;
+use App\Domains\Finance\Services\CarrierCodOutstandingBalanceService;
 use App\Domains\Finance\Services\CarrierCodRemittanceService;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
