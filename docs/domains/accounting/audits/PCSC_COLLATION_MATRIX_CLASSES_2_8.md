@@ -306,3 +306,29 @@ Ces règles sont des extractions documentaires, pas des écritures de production
 
 **Verdict global inchangé : NON VALIDÉ POUR LA PRODUCTION.**
 
+
+## 20. Titre V classe 7 — collation visuelle des pages 287 à 293 (17 décembre 2026)
+
+Les pages imprimées 287–293 (PDF numérique 278–284) ont été relues visuellement. Cette plage complète la lecture précédente des pages 283–286 et permet d’extraire les subdivisions et règles suivantes, sans normaliser les numéros :
+
+- **p.287 :** variation de stocks/production stockée et déstockée via 7131 à 7134 ; renvoi explicite de 7135 et 7136 aux commentaires des comptes 3135 et 3155 ; immobilisations produites par la coopérative 7141, 7142, 7143 et 7148 ; subventions d’exploitation 7161 et 7168.
+- **p.288 :** autres produits d’exploitation 7181, 7182, 7185, 7186 et 7188 ; reprises/transferts d’exploitation 7191 à 7198. Le texte précise que 7197 n’est pas un compte de correction des erreurs d’imputation et que les éléments à immobiliser passent par 714.
+- **p.289 :** précisions de fonctionnement des reprises d’amortissements/provisions et transferts 719x ; produits de participations et titres immobilisés 7321, 7325, 7328.
+- **p.290 :** gains de change 7331 et 7338 ; intérêts et autres produits financiers 7381, 7383, 7384, 7385, 7386, 7388 ; reprises/transferts financiers 7391 à 7398.
+- **p.291 :** produits de cession d’immobilisations 7512, 7513, 7514, 7518 ; le texte distingue le traitement de 7514 pour les droits de propriété.
+- **p.292 :** subventions d’équilibre 7561 et 7568 ; sous le titre 757, les codes imprimés sont littéralement 7551 et 7578 ; autres produits non courants 7581, 7582, 7583, 7585, 7586, 7588.
+- **p.293 :** reprises non courantes et transferts de charges 7591, 7594, 7595, 7596, 7597 et 7598.
+
+Les règles détaillées **R7-10 à R7-15** ont été ajoutées au registre `data/pcsc_account_operating_rules.csv`. Elles restent des extractions documentaires soumises à validation comptable ; les contreparties et automatisations sensibles ne sont pas réputées approuvées.
+
+### Nouvelle anomalie PCSC-A20 — code 7551 sous le titre 757
+
+Le scan p.292 imprime `7551` puis `7578` sous le titre de poste `757`. Le numéro `7551` est conservé tel quel. Aucune correction supposée en `7571` n’est autorisée. L’anomalie bloque le mapping et le posting automatiques des subdivisions jusqu’à arbitrage écrit.
+
+### Décision de numérotation rappelée
+
+Tous les numéros, y compris ceux qui semblent atypiques, répétés, absents d’une autre nomenclature ou en désaccord avec un titre de regroupement, restent inchangés dans la transcription PCSC. La couche de rapprochement peut signaler un conflit, jamais réécrire le numéro source.
+
+**Statut classe 7 Titre V :** pages 283–293 relues visuellement ; règles R7-05 à R7-15 extraites. Le rapprochement des modèles, l’arbitrage des anomalies A17, A18 et A20, l’approbation comptable et les tests d’intégration restent requis.
+
+**Verdict global inchangé : NON VALIDÉ POUR LA PRODUCTION.**
