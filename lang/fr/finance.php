@@ -102,4 +102,4 @@ return [
     'carrier_remittance_received_amount' => 'Montant réellement reçu',
     'carrier_remittance_confirm_action' => 'Confirmer la réception et affecter en FIFO',
     'carrier_remittance_confirmed' => 'La réception de la remise COD a été confirmée et affectée selon le FIFO.',
-];\n
+];
