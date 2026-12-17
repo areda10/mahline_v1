@@ -77,7 +77,7 @@ final class CarrierCodRemittanceController
         ]);
 
         $query = CarrierCodRemittance::query()
-            ->with(['carrier', 'allocations.deliveryMission']);
+            ->with(['carrier', 'allocations.mission']);
 
         if (($filters['status'] ?? '') !== '') {
             $query->where('status', $filters['status']);
