@@ -1,0 +1,37 @@
+# Registre de préservation des numéros PCSC — classes 1 à 8
+
+## Règle non négociable
+
+Ce registre recense les occurrences littérales des codes du Titre IV dans les deux modèles. Les codes sont conservés comme chaînes de caractères. Aucun remplissage de zéro, suppression de suffixe, renumérotation, fusion, correction OCR ou expansion de plage n'est appliqué. Les doublons et divergences entre modèles sont des occurrences distinctes.
+
+Le registre est une copie d'audit dérivée des CSV de transcription ; il ne remplace pas les fichiers sources. Les colonnes `code_literal`, `parent_literal`, `page_literal` et `source_file` gardent la valeur telle que transcrite.
+
+## Sources et dénombrement
+
+| Modèle | Classe | Fichier | Lignes | Codes | Doublons internes |
+|---|---:|---|---:|---:|---|
+| normal | 1 | `pcsc_class_1_normal_title_v.csv` | 75 | 75 | aucun |
+| normal | 2 | `pcsc_candidate_class_2.csv` | 154 | 154 | aucun |
+| normal | 3 | `pcsc_candidate_class_3.csv` | 130 | 130 | aucun |
+| normal | 4 | `pcsc_candidate_class_4.csv` | 74 | 74 | aucun |
+| normal | 5 | `pcsc_candidate_class_5.csv` | 33 | 33 | aucun |
+| normal | 6 | `pcsc_candidate_class_6.csv` | 255 | 255 | aucun |
+| normal | 7 | `pcsc_candidate_class_7.csv` | 160 | 160 | aucun |
+| normal | 8 | `pcsc_candidate_class_8.csv` | 26 | 26 | aucun |
+| simplified | 1 | `pcsc_class_1_simplified_title_iv.csv` | 34 | 34 | 1169×2 |
+| simplified | 2 | `pcsc_class_2_simplified_title_iv.csv` | 49 | 49 | aucun |
+| simplified | 3 | `pcsc_class_3_simplified_title_iv.csv` | 53 | 53 | aucun |
+| simplified | 4 | `pcsc_class_4_simplified_title_iv.csv` | 34 | 34 | aucun |
+| simplified | 5 | `pcsc_class_5_simplified_title_iv.csv` | 24 | 24 | aucun |
+| simplified | 6 | `pcsc_class_6_simplified_title_iv.csv` | 76 | 76 | aucun |
+| simplified | 7 | `pcsc_class_7_simplified_title_iv.csv` | 51 | 51 | aucun |
+| simplified | 8 | `pcsc_class_8_simplified_title_iv.csv` | 26 | 26 | aucun |
+
+## Limites
+
+- Le contrôle vérifie l'exhaustivité des lignes présentes dans les fichiers de transcription, pas l'exhaustivité par rapport au scan page par page.
+- Les références du Titre V, renvois narratifs, plages et codes cités dans les anomalies sont traités dans leurs registres respectifs ; ils ne sont pas transformés en nouveaux comptes Titre IV.
+- Les modèles normal et simplifié ne sont jamais fusionnés.
+- La classe 0 et la classe 9 ne sont pas ajoutées au PCSC réglementaire : elles restent séparées selon les constats déjà consignés.
+
+**Statut : inventaire des occurrences créé ; collation intégrale source et approbation comptable encore requises.**
