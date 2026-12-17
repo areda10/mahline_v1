@@ -173,6 +173,31 @@ final class CarrierCodRemittanceAccessTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_root_reconciliation_displays_cash_handover_and_optional_receipt_reference(): void
+    {
+        $root = $this->userWithRole('super_admin_root');
+        $this->grantRootConfirmationPermission();
+        [$carrierUser, $carrier] = $this->carrierAccount('cash-root-test');
+
+        $remittance = app(CarrierCodRemittanceService::class)->declare(
+            (string) $carrier->getKey(),
+            (string) $carrierUser->getKey(),
+            '2026-12-01',
+            '2026-12-17',
+            '45.00',
+            'CASH-RECEIPT-45',
+            null,
+            'cash',
+        );
+
+        $this->actingAs($root)
+            ->get(route('root.backoffice.carrier-cod-remittances.index'))
+            ->assertOk()
+            ->assertSee($remittance->reference)
+            ->assertSee('CASH-RECEIPT-45')
+            ->assertSee(__('delivery.remittance_cash'));
+    }
+
     public function test_root_confirmation_uses_received_amount_and_keeps_declaration_unchanged(): void
     {
         $root = $this->userWithRole('super_admin_root');
