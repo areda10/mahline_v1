@@ -44,3 +44,18 @@ Le code `1169` apparaît deux fois sur la page imprimée 194, avec deux libellé
 ## Références numériques du Titre V
 
 Un second registre, `pcsc_title_v_number_reference_register.csv`, conserve littéralement la chaîne `account_codes` de chacune des règles du Titre V, avec son identifiant de règle, sa classe, son modèle, ses pages et son statut. Les listes séparées par `;` et les plages restent telles qu'écrites : elles ne sont ni dédupliquées ni développées en comptes inventés. Les numéros cités dans les textes narratifs ou les renvois d'anomalies restent également visibles dans leurs documents sources.
+
+## Résultat du contrôle d'occurrences (17 décembre 2026)
+
+- Titre IV modèle normal : **907 occurrences** sur les classes 1 à 8.
+- Titre IV modèle simplifié : **347 occurrences** sur les classes 1 à 8.
+- Total Titre IV : **1 254 occurrences**, chacune avec un identifiant stable `source_occurrence_id`.
+- Titre V : **96 références de règles** conservées dans un registre distinct.
+- Un doublon interne confirmé dans la transcription : code `1169` en classe 1 simplifiée, deux lignes et deux libellés différents, documenté par **PCSC-A21**.
+- Contrôle des fichiers : 14 colonnes cohérentes pour le registre Titre IV, 11 pour le registre Titre V, 10 pour le registre d'anomalies et 12 pour les règles ; aucun identifiant de règle dupliqué.
+
+### Fichier de référence pour la classe 1 normale
+
+Pour la classe 1 du modèle normal, le registre utilise `pcsc_class_1_normal_title_v.csv` (75 lignes). Le fichier historique `pcsc_candidate_class_1.csv` ne contient que 19 lignes et est exclu de l'inventaire de référence afin de ne pas tronquer la classe. Il est conservé dans le dépôt comme artefact historique, non comme source complète.
+
+Ces résultats sont des contrôles de structure et de conservation des fichiers. Ils ne certifient pas que les 1 254 lignes sont toutes conformes au scan original ni que les écritures sont validées.
