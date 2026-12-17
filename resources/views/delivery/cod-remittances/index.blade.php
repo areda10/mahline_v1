@@ -27,6 +27,11 @@
         <span class="muted">{{ __('finance.carrier_cod_outstanding_help') }}</span>
     </article>
     <article class="mission-stat">
+        <span class="mission-stat-label">{{ __('finance.carrier_cod_over_remitted_total') }}</span>
+        <strong>{{ mahline_money($codBalance['over_remitted_total']) }}</strong>
+        <span class="muted">{{ __('finance.carrier_cod_over_remitted_help') }}</span>
+    </article>
+    <article class="mission-stat">
         <span class="mission-stat-label">{{ __('finance.carrier_cod_unapplied_total') }}</span>
         <strong>{{ mahline_money($codBalance['unapplied_total']) }}</strong>
         <span class="muted">{{ __('finance.carrier_cod_unapplied_help') }}</span>
