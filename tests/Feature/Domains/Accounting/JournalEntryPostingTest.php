@@ -9,6 +9,7 @@ use App\Domains\Accounting\Models\AccountingChartVersion;
 use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
+use App\Domains\Accounting\Services\JournalEntryReversalService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
