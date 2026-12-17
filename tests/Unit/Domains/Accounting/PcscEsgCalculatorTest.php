@@ -75,6 +75,34 @@ final class PcscEsgCalculatorTest extends TestCase
         self::assertSame('207.00', $simplified['operating_subsidies']);
     }
 
+    public function test_tax_and_personnel_accounts_are_exact_and_model_specific(): void
+    {
+        $balances = [
+            '6161' => '10.00',
+            '6165' => '20.00',
+            '6167' => '3.00',
+            '6168' => '4.00',
+            '6169' => '900.00', // Not a listed PCSC posting account.
+            '6171' => '100.00',
+            '6174' => '20.00',
+            '6176' => '5.00',
+            '6177' => '700.00', // Present in simplified Titre IV, not normal.
+            '6178' => '2.00',
+            '6179' => '800.00', // Not a listed PCSC posting account.
+        ];
+
+        $normal = $this->calculator()->calculateEbeIbe('normal', '1000.00', $balances);
+        $simplified = $this->calculator()->calculateEbeIbe('simplified', '1000.00', $balances);
+
+        self::assertSame('37.00', $normal['taxes']);
+        self::assertSame('127.00', $normal['personnel_expenses']);
+        self::assertSame('836.00', $normal['ebe_ibe']);
+
+        self::assertSame('37.00', $simplified['taxes']);
+        self::assertSame('827.00', $simplified['personnel_expenses']);
+        self::assertSame('136.00', $simplified['ebe_ibe']);
+    }
+
     public function test_rejects_unknown_model_and_float_amounts(): void
     {
         $this->expectException(InvalidArgumentException::class);
