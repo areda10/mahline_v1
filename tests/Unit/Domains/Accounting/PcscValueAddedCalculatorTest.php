@@ -68,4 +68,20 @@ final class PcscValueAddedCalculatorTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->calculator()->calculate('other', []);
     }
+    public function test_rejects_nonexistent_account_even_when_prefix_matches(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown or non-posting PCSC account for the normal model: 71199');
+
+        $this->calculator()->calculate('normal', ['71199' => '100.00']);
+    }
+
+    public function test_rejects_normal_model_subdivision_not_present_in_simplified_catalogue(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown or non-posting PCSC account for the simplified model: 71243');
+
+        $this->calculator()->calculate('simplified', ['71243' => '100.00']);
+    }
+
 }
