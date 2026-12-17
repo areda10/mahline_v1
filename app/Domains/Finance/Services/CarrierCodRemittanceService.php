@@ -99,6 +99,14 @@ final class CarrierCodRemittanceService
                 ->lockForUpdate()
                 ->get();
 
+            $alreadyRemittedByMission = CarrierCodRemittanceAllocation::query()
+                ->whereIn('delivery_mission_id', $missions->modelKeys())
+                ->get(['delivery_mission_id', 'amount'])
+                ->groupBy('delivery_mission_id')
+                ->map(fn ($missionAllocations): int => $missionAllocations->sum(
+                    fn (CarrierCodRemittanceAllocation $allocation): int => $this->minorUnits((string) $allocation->amount),
+                ));
+
             $remaining = $receivedCents;
             $allocations = [];
 
@@ -108,10 +116,7 @@ final class CarrierCodRemittanceService
                 }
 
                 $collected = $this->minorUnits((string) $mission->cod_collected_amount);
-                $alreadyRemitted = CarrierCodRemittanceAllocation::query()
-                    ->where('delivery_mission_id', $mission->getKey())
-                    ->get(['amount'])
-                    ->sum(fn (CarrierCodRemittanceAllocation $allocation): int => $this->minorUnits((string) $allocation->amount));
+                $alreadyRemitted = $alreadyRemittedByMission->get($mission->getKey(), 0);
 
                 $outstanding = max(0, $collected - $alreadyRemitted);
 
