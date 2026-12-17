@@ -233,3 +233,28 @@ Sur les fichiers contrôlés : les modèles normal/simplifié sont séparés, le
 Cette opération confirme les pages sources, la structure générale et les anomalies ciblées. Elle ne constitue pas encore un certificat ligne par ligne signé de chaque code, libellé, parent, niveau et ponctuation des 237 lignes classes 7 et 8, ni une validation du Titre V. Les statuts des CSV restent donc `VISUAL_PAGE_RANGE_REVIEWED_TITLE_IV_ROW_AUDIT_PENDING` (ou équivalent en attente), sans marquer les comptes `APPROVED`.
 
 **Verdict inchangé : NON VALIDÉ POUR LA PRODUCTION.**
+
+
+## 17. Titre V classe 7 — extraction des règles et conflits documentaires (17 décembre 2026)
+
+Pages imprimées 283–286 (PDF numérique 274–277) relues visuellement.
+
+### Règles métier extraites
+
+- Classe 7 enregistre les produits de l’exercice par nature : exploitation (71), financiers (73), non courants (75), y compris produits calculés et produits d’exercices antérieurs non enregistrés auparavant. Les encaissements de créances et emprunts ne sont pas des produits.
+- Reconnaissance du produit : livraison des fournitures ou exécution de la prestation. Cut-off de clôture : produits anticipés sur biens non livrés/prestations non réalisées à éliminer via 4491 ; produits acquis non encore facturés à constater via 3427.
+- Les ventes 7121–7125 sont ventilées selon nature/territoire ; 7126 concerne les redevances de droits ; 7127 les activités annexes ; 7128 les exercices antérieurs ; 7129 les réductions commerciales accordées après facture.
+- Les réductions commerciales déjà déduites sur facture ne sont pas comptabilisées séparément. Les escomptes de règlement sont traités en charges financières, non en réduction du produit.
+- Les postes 711–714 sont utilisés pour la valeur ajoutée ; le Titre V cite 715 pour l’EBE/IBE, puis 718–719 pour le résultat d’exploitation. Le calcul automatique reste bloqué par le conflit 715/716.
+
+Règles structurées ajoutées dans `data/pcsc_account_operating_rules.csv` : R7-01 à R7-05. Elles sont extraites du scan mais restent en attente de validation comptable et de réconciliation des modèles.
+
+### Anomalies nouvellement consignées
+
+- **PCSC-A17 — 715/716 :** Titre IV utilise 716 « Subventions d’exploitation » (normal p.186 et simplifié p.208) ; Titre V p.284 cite 715 pour le calcul de l’EBE/IBE. Ne pas renuméroter ni automatiser le SIG avant arbitrage.
+- **PCSC-A18 — 7123 :** Titre V p.286 cite 7123 « Ventes de terrains et immeubles », absent des nomenclatures Titre IV normal et simplifié contrôlées (les tableaux passent de 7122 à 7124). Ne pas créer de compte source ni d’écriture automatique sans arbitrage.
+
+**Statut classe 7 :** Titre IV visuellement revu sur la plage de pages ; anomalies et ponctuation source ciblées corrigées/documentées. Titre V partiellement extrait, mapping et règles d’écriture non approuvés.
+**Statut classe 8 :** Titre IV visuellement revu sur les pages 190–191 et 209–210 ; Titre V et règles de calcul des résultats à collationner.
+
+**Verdict global : NON VALIDÉ POUR LA PRODUCTION.**
