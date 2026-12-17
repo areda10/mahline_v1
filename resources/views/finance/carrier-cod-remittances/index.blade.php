@@ -44,6 +44,38 @@
 </div>
 
 <div class="card">
+    <h2>{{ __('finance.carrier_cod_balance_title') }}</h2>
+    @if($carrierBalances->isEmpty())
+        <div class="empty">{{ __('finance.carrier_cod_balance_empty') }}</div>
+    @else
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ __('finance.carrier_remittance_carrier') }}</th>
+                        <th>{{ __('finance.carrier_cod_collected_total') }}</th>
+                        <th>{{ __('finance.carrier_cod_remitted_total') }}</th>
+                        <th>{{ __('finance.carrier_cod_outstanding_total') }}</th>
+                        <th>{{ __('finance.carrier_cod_unapplied_total') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($carrierBalances as $balance)
+                        <tr>
+                            <td>{{ $balance->carrier_name }}</td>
+                            <td>{{ mahline_money($balance->collected_total) }}</td>
+                            <td>{{ mahline_money($balance->remitted_total) }}</td>
+                            <td><strong>{{ mahline_money($balance->outstanding_total) }}</strong></td>
+                            <td>{{ mahline_money($balance->unapplied_total) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</div>
+
+<div class="card">
     <h2>{{ __('finance.carrier_remittance_list') }}</h2>
     @if($remittances->isEmpty())
         <div class="empty">{{ __('finance.carrier_remittance_none') }}</div>
