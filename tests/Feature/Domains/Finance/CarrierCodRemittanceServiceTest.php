@@ -23,7 +23,7 @@ final class CarrierCodRemittanceServiceTest extends TestCase
     {
         [$carrier, $user] = $this->carrierWithUser();
 
-        $remittance = $this->declare($carrier, $user, '35.00', 'cash');
+        $remittance = $this->declare($carrier, $user, '35.00', 'cash', null);
 
         $this->assertSame('cash', $remittance->payment_method);
         $this->assertNull($remittance->payment_reference);
@@ -353,17 +353,13 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         string $paymentMethod = 'bank_transfer',
         ?string $paymentReference = 'VIR-TEST-001',
     ): CarrierCodRemittance {
-        $reference = $paymentMethod === 'cash' && $paymentReference === 'VIR-TEST-001'
-            ? null
-            : $paymentReference;
-
         return app(CarrierCodRemittanceService::class)->declare(
             (string) $carrier->getKey(),
             (string) $user->getKey(),
             now()->subDays(7)->toDateString(),
             now()->toDateString(),
             $amount,
-            $reference,
+            $paymentReference,
             null,
             $paymentMethod,
         );
