@@ -51,7 +51,7 @@
 @forelse($receipts as $receipt)
     @php($customer = $customers->get((string) $receipt->customer_id))
     <tr>
-        <td data-label="{{ __('root.receipt') }}"><code>{{ $receipt->getKey() }}</code></td>
+        <td data-label="{{ __('root.receipt') }}"><code>{{ $receipt->number }}</code></td>
         <td data-label="{{ __('root.customer') }}">{{ $customer?->display_name ?? __('root.customer_fallback') }}<div class="muted">{{ $customer?->email ?? '' }}</div></td>
         <td data-label="{{ __('root.amount_collected') }}"><strong>{{ mahline_money($receipt->amount) }}</strong></td>
         <td data-label="{{ __('root.allocations') }}">{{ $receipt->allocations->count() }}<details><summary>{{ __('root.details') }}</summary>@foreach($receipt->allocations as $allocation)<div>{{ mahline_money($allocation->amount) }} <small class="muted">{{ $allocation->snapshot['order_reference'] ?? $allocation->snapshot['cooperative_order_reference'] ?? '' }}</small></div>@endforeach</details></td>
