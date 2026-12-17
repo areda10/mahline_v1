@@ -32,11 +32,16 @@ return new class extends Migration
 
         Schema::create('finance_carrier_cod_remittance_allocations', function (Blueprint $table): void {
             $table->ulidPrimary();
-            $table->foreignUlid('remittance_id')
-                ->constrained('finance_carrier_cod_remittances', 'fccra_remittance_fk')
+            $table->ulid('remittance_id');
+            $table->foreign('remittance_id', 'fccra_remittance_fk')
+                ->references('id')
+                ->on('finance_carrier_cod_remittances')
                 ->restrictOnDelete();
-            $table->foreignUlid('delivery_mission_id')
-                ->constrained('delivery_missions', 'fccra_mission_fk')
+
+            $table->ulid('delivery_mission_id');
+            $table->foreign('delivery_mission_id', 'fccra_mission_fk')
+                ->references('id')
+                ->on('delivery_missions')
                 ->restrictOnDelete();
             $table->decimal('amount', 14, 2);
             $table->json('snapshot')->nullable();
