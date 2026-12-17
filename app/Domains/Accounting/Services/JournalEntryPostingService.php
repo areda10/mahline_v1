@@ -44,8 +44,8 @@ final class JournalEntryPostingService
                 return $existing->load('lines');
             }
 
-            $entry = JournalEntry::query()->create([
-                'cooperative_id' => $normalized['cooperative_id'],
+            $chart = app(CooperativeAccountingConfigurationService::class)->resolveForPosting(\n                $normalized['cooperative_id'],\n                $normalized['accounting_date'],\n            );\n\n            $accountGuard = app(ChartAccountPostingGuard::class);\n            foreach ($normalized['lines'] as $line) {\n                $accountGuard->assertPostable((string) $chart->getKey(), $line['account_code']);\n            }\n\n            $entry = JournalEntry::query()->create([
+                'cooperative_id' => $normalized['cooperative_id'],\n                'chart_version_id' => $chart->getKey(),
                 'journal_code' => $normalized['journal_code'],
                 'accounting_date' => $normalized['accounting_date'],
                 'status' => 'posted',
