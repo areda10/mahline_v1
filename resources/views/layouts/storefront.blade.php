@@ -8,7 +8,11 @@
     @php($seoTitle = trim($__env->yieldContent('title', __('storefront.shop'))))
     @php($seoDescription = trim($__env->yieldContent('meta_description', __('storefront.store_desc'))))
     @php($storefrontRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true, 'status' => true, 'headers' => true]))
-    @if (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))<meta name="robots" content="noindex,nofollow">@endif
+    @if (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
+        <meta name="robots" content="noindex,nofollow">
+    @elseif (request()->routeIs('storefront.products.index') && array_intersect(array_keys(request()->query()), ['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort']) !== [])
+        <meta name="robots" content="noindex,follow">
+    @endif
     <title>{{ $seoTitle }} — MAHLINE</title>
     <meta name="description" content="{{ $seoDescription }}">
     @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
@@ -27,6 +31,10 @@
         @php($seoRouteParameters = $storefrontRouteParameters)
         @php($seoCurrentLocale = request()->route('locale', app()->getLocale()))
         @php($seoPrimaryDomain = rtrim((string) config('app.url'), '/'))
+        @php($seoIsFilteredShop = request()->routeIs('storefront.products.index') && array_intersect(array_keys(request()->query()), ['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort']) !== [])
+        @if (request()->routeIs('storefront.products.index') && ! $seoIsFilteredShop && (int) request()->query('page', 1) > 1)
+            @php($seoRouteParameters['page'] = (int) request()->query('page'))
+        @endif
         {{-- Canonical URLs use the configured primary domain and omit filters, sort and pagination query strings. --}}
         <link rel="canonical" href="{{ rtrim((string) config('app.url'), '/') . route($seoRoute, array_merge($seoRouteParameters, ['locale' => $seoCurrentLocale]), false) }}">
         @php($seoAvailableLocales = ['fr', 'ar', 'en'])
