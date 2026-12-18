@@ -1,7 +1,8 @@
 @extends('layouts.storefront')
 
+@php($productSeoDescription = $product->localized_description ?: ($product->localized_name.' — '.__('storefront.store_desc')))
 @section('title', $product->localized_name.' — '.$product->cooperative->localized_name)
-@section('meta_description', \Illuminate\Support\Str::limit(trim(strip_tags((string) ($product->localized_description ?: __('storefront.product_description_fallback', ['product' => $product->localized_name, 'cooperative' => $product->cooperative->localized_name])))), 155))
+@section('meta_description', \Illuminate\Support\Str::limit(trim(strip_tags((string) $productSeoDescription)), 155))
 
 @section('content')
 @php
@@ -9,9 +10,9 @@
         '@context' => 'https://schema.org',
         '@type' => 'Product',
         'name' => $product->localized_name,
-        'description' => \Illuminate\Support\Str::limit(strip_tags((string) $product->localized_description), 500),
+        'description' => \Illuminate\Support\Str::limit(strip_tags((string) $productSeoDescription), 500),
         'url' => rtrim((string) config('app.url'), '/') . route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
-        'brand' => ['@type' => 'Brand', 'name' => $product->cooperative->localized_name],
+        'manufacturer' => ['@type' => 'Organization', 'name' => $product->cooperative->localized_name],
     ];
     if ($product->primaryImage || $product->images->isNotEmpty()) {
         $schemaImage = $product->primaryImage ?? $product->images->first();
@@ -22,7 +23,6 @@
             '@type' => 'Offer',
             'priceCurrency' => 'MAD',
             'price' => (string) $product->price,
-            'availability' => 'https://schema.org/InStock',
             'url' => $productSchema['url'],
         ];
     }
