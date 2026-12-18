@@ -9,7 +9,7 @@
     '@context' => 'https://schema.org',
     '@type' => 'Product',
     'name' => $product->localized_name,
-    'description' => \\Illuminate\\Support\\Str::limit(strip_tags((string) ($product->localized_description ?: ($product->localized_name.' — '.__('storefront.store_desc')))), 500),
+    'description' => \Illuminate\Support\Str::limit(strip_tags((string) ($product->localized_description ?: ($product->localized_name.' — '.__('storefront.store_desc')))), 500),
     'url' => rtrim((string) config('app.url'), '/') . route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
     'manufacturer' => ['@type' => 'Organization', 'name' => $product->cooperative->localized_name],
     'image' => ($product->primaryImage || $product->images->isNotEmpty())
