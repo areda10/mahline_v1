@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Accounting\Services;
 
 use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Cooperatives\Models\CooperativeSettings;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -18,6 +19,9 @@ final class CooperativeAccountingConfigurationService
         }
 
         return DB::transaction(function () use ($cooperativeId, $accountingModel, $chartVersionId): CooperativeSettings {
+            // Serialize first-time settings creation and chart changes against postings.
+            Cooperative::query()->whereKey($cooperativeId)->lockForUpdate()->firstOrFail();
+
             $chart = AccountingChartVersion::query()
                 ->whereKey($chartVersionId)
                 ->lockForUpdate()
