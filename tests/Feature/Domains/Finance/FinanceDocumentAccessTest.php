@@ -357,11 +357,27 @@ final class FinanceDocumentAccessTest extends TestCase
 
     private function receiptForCooperative(User $customer, Cooperative $cooperative, string $number): CodReceipt
     {
+        $orderId = (string) Str::ulid();
         $cooperativeOrderId = (string) Str::ulid();
+
+        DB::table('orders')->insert([
+            'id' => $orderId,
+            'customer_id' => (string) $customer->getKey(),
+            'reference' => 'CMD-'.$number,
+            'status' => 'completed',
+            'currency' => 'MAD',
+            'items_subtotal' => '125.00',
+            'delivery_total' => '0.00',
+            'grand_total' => '125.00',
+            'delivery_address_snapshot' => json_encode(['label' => 'Adresse de test'], JSON_THROW_ON_ERROR),
+            'placed_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
         DB::table('cooperative_orders')->insert([
             'id' => $cooperativeOrderId,
-            'order_id' => (string) Str::ulid(),
+            'order_id' => $orderId,
             'cooperative_id' => (string) $cooperative->getKey(),
             'reference' => 'SOUS-'.$number,
             'status' => 'delivered',
@@ -370,7 +386,7 @@ final class FinanceDocumentAccessTest extends TestCase
         ]);
 
         return CodReceipt::query()->create([
-            'order_id' => (string) Str::ulid(),
+            'order_id' => $orderId,
             'cooperative_order_id' => $cooperativeOrderId,
             'customer_id' => (string) $customer->getKey(),
             'receipt_type' => 'partial',
