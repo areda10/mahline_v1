@@ -330,7 +330,9 @@ final class FinanceDocumentAccessTest extends TestCase
                 );
             });
 
-            $role->permissions()->syncWithoutDetaching($permissions->modelKeys());
+            $role->permissions()->syncWithoutDetaching(
+                $permissions->map(fn (Permission $permission): string => (string) $permission->getKey())->all(),
+            );
         }
 
         $user->roles()->syncWithoutDetaching([$role->getKey()]);
