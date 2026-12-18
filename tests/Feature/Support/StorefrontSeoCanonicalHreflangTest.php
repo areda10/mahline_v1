@@ -23,6 +23,28 @@ final class StorefrontSeoCanonicalHreflangTest extends TestCase
             ->assertDontSee('canonical" href="https://mahline.com/fr/boutique?q=', false);
     }
 
+
+    public function test_filtered_shop_pages_are_noindex_follow_and_canonicalize_to_the_unfiltered_shop(): void
+    {
+        config(['app.url' => 'https://mahline.com']);
+
+        $this->get('/fr/boutique?q=artisanat&sort=price_asc&page=2')
+            ->assertOk()
+            ->assertSee('<meta name="robots" content="noindex,follow">', false)
+            ->assertSee('<link rel="canonical" href="https://mahline.com/fr/boutique">', false)
+            ->assertDontSee('canonical" href="https://mahline.com/fr/boutique?', false);
+    }
+
+    public function test_unfiltered_paginated_shop_page_has_a_self_referencing_canonical(): void
+    {
+        config(['app.url' => 'https://mahline.com']);
+
+        $this->get('/fr/boutique?page=2')
+            ->assertOk()
+            ->assertDontSee('<meta name="robots" content="noindex,follow">', false)
+            ->assertSee('<link rel="canonical" href="https://mahline.com/fr/boutique?page=2">', false);
+    }
+
     public function test_cooperative_hreflang_only_advertises_existing_name_translations(): void
     {
         config(['app.url' => 'https://mahline.com']);
