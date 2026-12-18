@@ -6,11 +6,12 @@
 
 @section('content')
 @php
+    $productSeoDescription = $product->localized_description ?: ($product->localized_name.' — '.__('storefront.store_desc'));
     $productSchema = [
         '@context' => 'https://schema.org',
         '@type' => 'Product',
         'name' => $product->localized_name,
-        'description' => \\Illuminate\\Support\\Str::limit(strip_tags((string) $productSeoDescription), 500),
+        'description' => \Illuminate\Support\Str::limit(strip_tags((string) $productSeoDescription), 500),
         'url' => rtrim((string) config('app.url'), '/') . route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
         'manufacturer' => ['@type' => 'Organization', 'name' => $product->cooperative->localized_name],
         'image' => ($product->primaryImage || $product->images->isNotEmpty())
@@ -23,9 +24,8 @@
             'url' => rtrim((string) config('app.url'), '/') . route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
         ] : null,
     ];
-    $productSchema = array_filter($productSchema, fn ($value) => $value !== null);
+    echo '<script type="application/ld+json">'.json_encode(array_filter($productSchema, fn ($value) => $value !== null), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).'</script>';
 @endphp
-<script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 <div style="margin-bottom:18px;font-size:12px"><a href="{{ route('storefront.products.index') }}" style="color:#52675c">{{ __('storefront.shop_breadcrumb') }}</a> <span class="shop-muted">/</span> {{ $product->localized_name }}</div>
 
 <div class="shop-product-detail" style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:34px;align-items:start">
