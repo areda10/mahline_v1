@@ -7,6 +7,7 @@ namespace App\Domains\Finance\Http\Controllers;
 use App\Domains\Finance\Models\CodReceipt;
 use App\Domains\Finance\Models\Invoice;
 use App\Domains\Finance\Services\InvoicePdfService;
+use App\Domains\Finance\Services\CodReceiptPdfService;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -126,6 +127,28 @@ final class FinanceDocumentController
         $this->limitReceiptAmountsToVisibleAllocations(collect([$receipt]), $user);
 
         return view('finance.receipts.show', compact('receipt'));
+    }
+
+    public function receiptPdf(Request $request, string $receiptId, CodReceiptPdfService $pdf): Response
+    {
+        $user = $request->user();
+        $query = CodReceipt::query()->whereKey($receiptId);
+
+        if ($user->hasRole('customer')) {
+            $query->where('customer_id', (string) $user->getKey())->with('allocations');
+        } else {
+            $this->scopeReceiptsToAuthorizedCooperatives($query, $user);
+        }
+
+        $receipt = $query->firstOrFail();
+        $this->limitReceiptAmountsToVisibleAllocations(collect([$receipt]), $user);
+
+        return response($pdf->render($receipt, app()->getLocale()), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$receipt->number.'.pdf"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     /**
