@@ -9,6 +9,7 @@ use App\Domains\Finance\Models\Invoice;
 use App\Domains\Finance\Services\InvoicePdfService;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -160,7 +161,7 @@ final class FinanceDocumentController
      * The persisted amount on a final receipt is order-wide. Backoffice users
      * must only see the subtotal represented by allocations in their scope.
      *
-     * @param \Illuminate\Support\Collection<int, CodReceipt> $receipts
+     * @param  Collection<int, CodReceipt>  $receipts
      */
     private function limitReceiptAmountsToVisibleAllocations($receipts, User $user): void
     {
