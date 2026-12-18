@@ -58,11 +58,8 @@ final class SitemapController
             ->get(['id', 'cooperative_id', 'translations']);
 
         foreach ($publishedProducts as $product) {
-            $cooperativeLocales = $this->availableLocales($product->cooperative?->translations);
             foreach ($this->availableLocales($product->translations) as $locale) {
-                if (in_array($locale, $cooperativeLocales, true)) {
-                    $urls[] = $baseUrl.'/'.$locale.'/boutique/produits/'.$product->getKey();
-                }
+                $urls[] = $baseUrl.'/'.$locale.'/boutique/produits/'.$product->getKey();
             }
         }
 
