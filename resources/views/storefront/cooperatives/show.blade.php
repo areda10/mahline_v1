@@ -7,7 +7,7 @@
         ?: data_get($cooperative->translations, app()->getLocale().'.description')
         ?: data_get($cooperative->translations, 'fr.description')
         ?: data_get($cooperative->translations, 'en.description')
-        ?: __('storefront.cooperative_description_fallback', ['cooperative' => $cooperative->localized_name]);
+        ?: ($cooperative->localized_name.' — '.__('storefront.store_desc'));
 @endphp
 @section('title', $cooperative->localized_name)
 @section('meta_description', \Illuminate\Support\Str::limit(trim(strip_tags((string) $cooperativeSeoDescription)), 155))
