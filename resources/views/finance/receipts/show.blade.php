@@ -1,4 +1,4 @@
-@extends('layouts.customer')
+@extends(request()->routeIs('customer.*') ? 'layouts.customer' : (auth()->user()?->hasRole('super_admin_root') ? 'layouts.root' : 'layouts.admin'))
 
 @section('title', __('finance.payment_receipt').' '.$receipt->number)
 
