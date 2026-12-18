@@ -198,6 +198,7 @@ final class FinanceDocumentAccessTest extends TestCase
             ->get(route('customer.finance.receipts.index'))
             ->assertOk()
             ->assertSee($ownReceipt->number)
+            ->assertSee(route('customer.finance.receipts.show', $ownReceipt), false)
             ->assertDontSee('REC-OTHER');
     }
 
@@ -230,6 +231,7 @@ final class FinanceDocumentAccessTest extends TestCase
             ->get(route('backoffice.finance.receipts.index'))
             ->assertOk()
             ->assertSee('REC-OWN')
+            ->assertSee(route('backoffice.finance.receipts.show', $ownReceipt), false)
             ->assertDontSee('REC-OTHER-COOP');
 
         $this->actingAs($admin)
