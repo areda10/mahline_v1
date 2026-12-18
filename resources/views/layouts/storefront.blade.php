@@ -23,15 +23,29 @@
         <meta name="twitter:description" content="{{ $seoDescription }}">
     @endunless
     @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
-        <link rel="canonical" href="{{ url()->current() }}">
         @php($seoRoute = request()->route()->getName())
         @php($seoRouteParameters = $storefrontRouteParameters)
-        {{-- Route::view() stores its view name as a default parameter; it must never leak into public URLs. --}}
-        @php($seoQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : (request()->routeIs('storefront.cooperatives.show') ? request()->only(['section']) : []))
+        @php($seoCurrentLocale = request()->route('locale', app()->getLocale()))
+        {{-- Canonical URLs use the configured primary domain and omit filters, sort and pagination query strings. --}}
+        <link rel="canonical" href="{{ rtrim((string) config('app.url'), '/') . route($seoRoute, array_merge($seoRouteParameters, ['locale' => $seoCurrentLocale]), false) }}">
+        @php($seoAvailableLocales = ['fr', 'ar', 'en'])
+        {{-- Product/cooperative content may fall back to its source language; hreflang must only claim a real translation. --}}
+        @if (request()->routeIs('storefront.products.show'))
+            @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (is_string(data_get($product->translations, $locale.'.name')) && trim(data_get($product->translations, $locale.'.name')) !== ''))))
+        @elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show'))
+            @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (is_string(data_get($cooperative->translations, $locale.'.name')) && trim(data_get($cooperative->translations, $locale.'.name')) !== ''))))
+            @if (request()->routeIs('storefront.cooperatives.categories.show'))
+                @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (is_string(data_get($selectedCategory->translations, $locale.'.name')) && trim(data_get($selectedCategory->translations, $locale.'.name')) !== ''))))
+            @endif
+        @endif
         @foreach (['fr' => 'fr-MA', 'ar' => 'ar-MA', 'en' => 'en-MA'] as $seoLocale => $hreflang)
-            <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ route($seoRoute, array_merge($seoRouteParameters, $seoQuery, ['locale' => $seoLocale])) }}">
+            @if (in_array($seoLocale, $seoAvailableLocales, true))
+                <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ route($seoRoute, array_merge($seoRouteParameters, ['locale' => $seoLocale])) }}">
+            @endif
         @endforeach
-        <link rel="alternate" hreflang="x-default" href="{{ route($seoRoute, array_merge($seoRouteParameters, $seoQuery, ['locale' => 'fr'])) }}">
+        @if (in_array('fr', $seoAvailableLocales, true))
+            <link rel="alternate" hreflang="x-default" href="{{ route($seoRoute, array_merge($seoRouteParameters, ['locale' => 'fr'])) }}">
+        @endif
     @endunless
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
