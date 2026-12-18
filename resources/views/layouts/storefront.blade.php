@@ -8,8 +8,8 @@
     @php($seoTitle = trim($__env->yieldContent('title', __('storefront.shop'))))
     @php($seoDescription = trim($__env->yieldContent('meta_description', __('storefront.store_desc'))))
     @php($seoImageUrl = null)
-    @if (request()->routeIs('storefront.products.show') && isset($product) && ($product->primaryImage || $product->images->isNotEmpty()))
-        @php($seoImage = $product->primaryImage ?? $product->images->first())
+    @if (request()->routeIs('storefront.products.show') && isset($product))
+        @php($seoImage = $product->primaryImage ?? $product->images->first() ?? $product->cooperative->logo)
         @php($seoImageUrl = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $seoImage, 'variant' => 'large'], false))
     @elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show') && isset($coverImage) && $coverImage)
         @php($seoImageUrl = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $coverImage, 'variant' => 'large'], false))
@@ -23,7 +23,7 @@
     <title>{{ $seoTitle }} — MAHLINE</title>
     <meta name="description" content="{{ $seoDescription }}">
     @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
-        <meta property="og:type" content="website">
+        <meta property="og:type" content="{{ request()->routeIs('storefront.products.show') ? 'product' : 'website' }}">
         <meta property="og:site_name" content="MAHLINE">
         <meta property="og:title" content="{{ $seoTitle }} — MAHLINE">
         <meta property="og:description" content="{{ $seoDescription }}">
