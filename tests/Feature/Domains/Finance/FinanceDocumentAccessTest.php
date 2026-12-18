@@ -356,7 +356,7 @@ final class FinanceDocumentAccessTest extends TestCase
     {
         $cooperativeOrderId = (string) Str::ulid();
 
-        \\Illuminate\\Support\\Facades\\DB::table('cooperative_orders')->insert([
+        \Illuminate\Support\Facades\DB::table('cooperative_orders')->insert([
             'id' => $cooperativeOrderId,
             'order_id' => (string) Str::ulid(),
             'cooperative_id' => (string) $cooperative->getKey(),
