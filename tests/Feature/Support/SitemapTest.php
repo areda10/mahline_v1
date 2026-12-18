@@ -30,6 +30,8 @@ final class SitemapTest extends TestCase
             ->assertSee('<loc>https://mahline.com/ar</loc>', false)
             ->assertSee('<loc>https://mahline.com/en</loc>', false)
             ->assertSee('<loc>https://mahline.com/fr/cooperatives/'.$published->getKey().'</loc>', false)
+            ->assertDontSee('<loc>https://mahline.com/ar/cooperatives/'.$published->getKey().'</loc>', false)
+            ->assertDontSee('<loc>https://mahline.com/en/cooperatives/'.$published->getKey().'</loc>', false)
             ->assertDontSee((string) $unpublished->getKey(), false)
             ->assertDontSee('/customer/', false)
             ->assertDontSee('/panier', false)
