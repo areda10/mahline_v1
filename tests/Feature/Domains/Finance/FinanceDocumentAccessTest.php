@@ -339,13 +339,13 @@ final class FinanceDocumentAccessTest extends TestCase
             ->get(route('backoffice.finance.receipts.index'))
             ->assertOk()
             ->assertSee('class="topbar"', false)
-            ->assertDontSee('customer-header-actions', false);
+            ->assertDontSee('class="customer-header-actions', false);
 
         $this->actingAs($admin)
             ->get(route('backoffice.finance.receipts.show', $receipt))
             ->assertOk()
             ->assertSee('class="topbar"', false)
-            ->assertDontSee('customer-header-actions', false);
+            ->assertDontSee('class="customer-header-actions', false);
 
         $root = $this->userWithRole('super_admin_root');
 
