@@ -96,15 +96,16 @@ final class FinanceDocumentController
     public function receipts(Request $request): View
     {
         $user = $request->user();
-        $query = CodReceipt::query()->with('allocations');
+        $query = CodReceipt::query();
 
         if ($user->hasRole('customer')) {
-            $query->where('customer_id', (string) $user->getKey());
+            $query->where('customer_id', (string) $user->getKey())->with('allocations');
         } else {
             $this->scopeReceiptsToAuthorizedCooperatives($query, $user);
         }
 
         $receipts = $query->orderByDesc('issued_at')->orderByDesc('id')->paginate(20)->withQueryString();
+        $this->limitReceiptAmountsToVisibleAllocations($receipts->getCollection(), $user);
 
         return view('finance.receipts.index', compact('receipts'));
     }
@@ -112,39 +113,80 @@ final class FinanceDocumentController
     public function receipt(Request $request, string $receiptId): View
     {
         $user = $request->user();
-        $query = CodReceipt::query()->with('allocations')->whereKey($receiptId);
+        $query = CodReceipt::query()->whereKey($receiptId);
 
         if ($user->hasRole('customer')) {
-            $query->where('customer_id', (string) $user->getKey());
+            $query->where('customer_id', (string) $user->getKey())->with('allocations');
         } else {
             $this->scopeReceiptsToAuthorizedCooperatives($query, $user);
         }
 
         $receipt = $query->firstOrFail();
+        $this->limitReceiptAmountsToVisibleAllocations(collect([$receipt]), $user);
 
         return view('finance.receipts.show', compact('receipt'));
     }
 
-    private function scopeReceiptsToAuthorizedCooperatives($query, User $user): void
+    /**
+     * Scope both receipt visibility and its eager-loaded breakdown. Final COD
+     * receipts can aggregate allocations from several cooperatives; filtering
+     * only the parent receipt would otherwise expose every cooperative's lines.
+     *
+     * @return list<string>|null Null means unrestricted root access.
+     */
+    private function scopeReceiptsToAuthorizedCooperatives($query, User $user): ?array
     {
         if ($user->hasRole('super_admin_root')) {
-            return;
+            $query->with('allocations');
+
+            return null;
         }
 
         if ($user->hasRole('super_admin')) {
-            $cooperativeIds = $user->cooperatives()->pluck('cooperatives.id')->all();
+            $cooperativeIds = $user->cooperatives()->pluck('cooperatives.id')->map(fn ($id): string => (string) $id)->all();
         } elseif ($user->hasRole('cooperative_admin')) {
-            $cooperativeIds = [(string) $user->cooperative_id];
+            $cooperativeIds = $user->cooperative_id === null ? [] : [(string) $user->cooperative_id];
         } else {
             abort(403);
         }
 
-        $query->whereExists(static function ($builder) use ($cooperativeIds): void {
-            $builder->selectRaw('1')
-                ->from('cooperative_orders')
-                ->whereColumn('cooperative_orders.id', 'finance_cod_receipts.cooperative_order_id')
-                ->whereIn('cooperative_orders.cooperative_id', $cooperativeIds);
-        });
+        $query->whereHas('allocations', static fn ($allocations) => $allocations->whereIn('cooperative_id', $cooperativeIds))
+            ->with(['allocations' => static fn ($allocations) => $allocations->whereIn('cooperative_id', $cooperativeIds)]);
+
+        return $cooperativeIds;
+    }
+
+    /**
+     * The persisted amount on a final receipt is order-wide. Backoffice users
+     * must only see the subtotal represented by allocations in their scope.
+     *
+     * @param \Illuminate\Support\Collection<int, CodReceipt> $receipts
+     */
+    private function limitReceiptAmountsToVisibleAllocations($receipts, User $user): void
+    {
+        if ($user->hasRole('customer') || $user->hasRole('super_admin_root')) {
+            return;
+        }
+
+        foreach ($receipts as $receipt) {
+            $minorUnits = $receipt->allocations->sum(
+                fn ($allocation): int => $this->amountToMinorUnits((string) $allocation->amount),
+            );
+
+            $receipt->setAttribute('amount', $this->formatMinorUnits($minorUnits));
+        }
+    }
+
+    private function amountToMinorUnits(string $amount): int
+    {
+        [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '');
+
+        return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0');
+    }
+
+    private function formatMinorUnits(int $amount): string
+    {
+        return intdiv($amount, 100).'.'.str_pad((string) ($amount % 100), 2, '0', STR_PAD_LEFT);
     }
 
     private function scopeInvoices($query, User $user)
