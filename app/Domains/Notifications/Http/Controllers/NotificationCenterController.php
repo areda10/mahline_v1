@@ -73,7 +73,7 @@ final class NotificationCenterController extends BaseController
             || str_starts_with($path, '//')
             // Browsers normalize backslashes as URL separators. Reject them,
             // including encoded leading separators, to prevent scheme-relative redirects.
-            || str_contains($path, '\\\\')
+            || str_contains($path, '\\')
             || preg_match('/^\\/(?:%2f|%5c)/i', $path) === 1
         ) {
             return redirect()->route('notifications.index')
