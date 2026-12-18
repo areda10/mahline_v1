@@ -59,7 +59,7 @@
                         <td data-label="{{ __('finance.type') }}"><span class="customer-receipt-type">{{ $receipt->receipt_type === 'final' ? __('finance.final_consolidated') : __('finance.partial') }}</span></td>
                         <td data-label="{{ __('finance.date') }}">{{ $receipt->issued_at?->locale(app()->getLocale())->translatedFormat('d M Y H:i') ?? '—' }}</td>
                         <td data-label="{{ __('finance.amount_collected') }}"><span class="customer-receipt-amount">{{ mahline_money($receipt->amount, $receipt->currency) }}</span></td>
-                        <td><a class="customer-receipt-action" href="{{ route('customer.finance.receipts.show', $receipt) }}">{{ __('finance.view_receipt') }}</a></td>
+                        <td><a class="customer-receipt-action" href="{{ route(request()->routeIs('customer.*') ? 'customer.finance.receipts.show' : 'backoffice.finance.receipts.show', $receipt) }}">{{ __('finance.view_receipt') }}</a></td>
                     </tr>
                 @empty
                     <tr><td class="customer-receipts-empty" colspan="5">{{ __('finance.no_receipts') }}</td></tr>
