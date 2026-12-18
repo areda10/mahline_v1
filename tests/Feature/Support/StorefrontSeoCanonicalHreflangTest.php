@@ -23,7 +23,6 @@ final class StorefrontSeoCanonicalHreflangTest extends TestCase
             ->assertDontSee('canonical" href="https://mahline.com/fr/boutique?q=', false);
     }
 
-
     public function test_filtered_shop_pages_are_noindex_follow_and_canonicalize_to_the_unfiltered_shop(): void
     {
         config(['app.url' => 'https://mahline.com']);
