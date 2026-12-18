@@ -496,3 +496,37 @@ La visibilité Marketplace est désormais conditionnée par une approbation expl
 Code ajouté sur `feature/Marketplace` : route `/sitemap.xml`, contrôleur dynamique et tests feature. Le sitemap cible les pages institutionnelles localisées, la boutique, les fiches produits admissibles et les coopératives publiées actives. Les catégories sont ajoutées lorsqu'elles sont actives et associées à des produits de coopératives publiées. L'URL de base provient de `APP_URL` (`config('app.url')`).
 
 **Validation locale en attente :** tests `SitemapTest`, liste de route, syntaxe/Pint, puis tests storefront de non-régression. Ne pas considérer le lot terminé avant les résultats verts.
+
+
+## 18. Lot B/H — Canonical et hreflang conditionnel (18 décembre 2026)
+
+**Implémentation sur `feature/Marketplace` :**
+- Les canonical du storefront utilisent désormais `APP_URL` comme domaine principal et reconstruisent l'URL de route sans paramètres de recherche, filtres, tri ni pagination.
+- L'URL Open Graph utilise également le domaine configuré et le chemin courant sans query string.
+- Les pages institutionnelles statiques conservent leurs hreflang FR/AR/EN, car leurs contenus sont disponibles dans les trois dictionnaires.
+- Les fiches produits ne publient que les hreflang correspondant à une traduction non vide du nom du produit ; le français représente le contenu source.
+- Les fiches coopératives ne déclarent que les langues disposant d'une traduction du nom de la coopérative. Les pages de catégorie coopérative appliquent aussi le contrôle de traduction du nom de la catégorie.
+- Ajout de tests ciblés pour canonical sur domaine principal, exclusion des paramètres et hreflang de fiche coopérative.
+
+**Fichier principal :** `resources/views/layouts/storefront.blade.php`  
+**Test ajouté :** `tests/Feature/Support/StorefrontSeoCanonicalHreflangTest.php`
+
+| Vérification | État code | Validation locale |
+|---|---|---|
+| Canonical domaine APP_URL | Implémenté | À exécuter |
+| Canonical sans query string | Implémenté | À exécuter |
+| Open Graph URL domaine principal | Implémenté | À exécuter |
+| Hreflang produit selon traduction | Implémenté | À exécuter |
+| Hreflang coopérative/catégorie selon traduction | Implémenté | À exécuter |
+| Tests canonical/hreflang | Ajoutés | À exécuter |
+
+**Commandes locales :**
+```bash
+php artisan optimize:clear
+php artisan test tests/Feature/Support/StorefrontSeoCanonicalHreflangTest.php
+php artisan test tests/Feature/Domains/Products/StorefrontLocaleRoutingTest.php
+php artisan test tests/Feature/Support/SitemapTest.php
+vendor/bin/pint --test resources/views/layouts/storefront.blade.php tests/Feature/Support/StorefrontSeoCanonicalHreflangTest.php
+```
+
+Tests et Pint non exécutés à distance ; lot en attente de validation Laragon.
