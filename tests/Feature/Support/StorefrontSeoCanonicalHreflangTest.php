@@ -25,6 +25,8 @@ final class StorefrontSeoCanonicalHreflangTest extends TestCase
 
     public function test_cooperative_hreflang_only_advertises_existing_name_translations(): void
     {
+        config(['app.url' => 'https://mahline.com']);
+
         $cooperative = Cooperative::factory()->active()->create([
             'translations' => [
                 'ar' => ['name' => 'تعاونية عربية'],
