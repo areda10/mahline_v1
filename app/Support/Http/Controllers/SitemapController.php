@@ -47,11 +47,14 @@ final class SitemapController
                     $simple->whereNotNull('unit_id')
                         ->whereNotNull('price')
                         ->whereDoesntHave('variants', static fn (Builder $variants) => $variants->withTrashed());
-                })->orWhereHas('activeVariants', static fn (Builder $variants) => $variants
-                    ->whereNotNull('unit_id')
-                    ->whereHas('unit')
-                    ->where(fn (Builder $price) => $price->whereNotNull('price')
-                        ->orWhereHas('product', static fn (Builder $parent) => $parent->whereNotNull('price')));
+                })->orWhereHas('activeVariants', static function (Builder $variants): void {
+                    $variants->whereNotNull('unit_id')
+                        ->whereHas('unit')
+                        ->where(function (Builder $price): void {
+                            $price->whereNotNull('price')
+                                ->orWhereHas('product', static fn (Builder $parent) => $parent->whereNotNull('price'));
+                        });
+                });
             })
             ->get(['id']);
 
