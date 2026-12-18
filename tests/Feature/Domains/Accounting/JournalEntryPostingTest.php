@@ -232,6 +232,19 @@ final class JournalEntryPostingTest extends TestCase
         $this->assertDatabaseCount('accounting_journal_entries', 2);
     }
 
+    public function test_reversal_same_key_with_different_date_is_rejected(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $original = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
+        $service = app(JournalEntryReversalService::class);
+        $service->reverse((string) $original->getKey(), '2026-12-18', 'reverse-date-001');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('different reversal request');
+        $service->reverse((string) $original->getKey(), '2026-12-19', 'reverse-date-001');
+    }
+
     public function test_reversal_rejects_a_different_second_reversal_request(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
