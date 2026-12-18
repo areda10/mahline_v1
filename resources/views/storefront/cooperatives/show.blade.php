@@ -1,9 +1,47 @@
 @extends('layouts.storefront')
 
+@php
+    $cooperativeSeoDescription = data_get($cooperative->translations, app()->getLocale().'.introduction')
+        ?: data_get($cooperative->translations, 'fr.introduction')
+        ?: data_get($cooperative->translations, 'en.introduction')
+        ?: data_get($cooperative->translations, app()->getLocale().'.description')
+        ?: data_get($cooperative->translations, 'fr.description')
+        ?: data_get($cooperative->translations, 'en.description')
+        ?: __('storefront.cooperative_description_fallback', ['cooperative' => $cooperative->localized_name]);
+@endphp
 @section('title', $cooperative->localized_name)
-@section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) data_get($cooperative->translations, app()->getLocale().'.introduction', data_get($cooperative->translations, 'fr.introduction', ''))), 155))
+@section('meta_description', \Illuminate\Support\Str::limit(trim(strip_tags((string) $cooperativeSeoDescription)), 155))
 
 @section('content')
+@php
+    $cooperativeSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => $cooperative->localized_name,
+        'description' => \Illuminate\Support\Str::limit(strip_tags((string) $cooperativeSeoDescription), 500),
+        'url' => rtrim((string) config('app.url'), '/') . route('storefront.cooperatives.show', ['locale' => app()->getLocale(), 'cooperative' => $cooperative], false),
+    ];
+    if ($cooperative->logo) {
+        $cooperativeSchema['logo'] = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $cooperative->logo, 'variant' => 'medium'], false);
+    }
+    if ($coverImage) {
+        $cooperativeSchema['image'] = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $coverImage, 'variant' => 'large'], false);
+    }
+    if ($cooperative->phone) {
+        $cooperativeSchema['telephone'] = $cooperative->phone;
+    }
+    if ($address = $cooperative->address) {
+        $cooperativeSchema['address'] = array_filter([
+            '@type' => 'PostalAddress',
+            'streetAddress' => collect([$address->number, $address->street, $address->floor])->filter()->implode(' '),
+            'postalCode' => $address->postal_code,
+            'addressLocality' => $address->city,
+            'addressRegion' => $address->region,
+            'addressCountry' => $address->country?->name,
+        ]);
+    }
+@endphp
+<script type="application/ld+json">@json($cooperativeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
 <header class="shop-coop-hero">
     @if ($coverImage)
         <img src="{{ route('media.variant', ['media' => $coverImage, 'variant' => 'large']) }}" alt="{{ $cooperative->localized_name }}" class="shop-coop-cover">
