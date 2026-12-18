@@ -31,6 +31,7 @@ return [
     'type' => 'النوع',
     'date' => 'التاريخ',
     'amount_collected' => 'المبلغ المحصل',
+    'download_pdf' => 'تحميل إيصال PDF',
     'view_receipt' => 'عرض الإيصال',
     'no_receipts' => 'لا توجد إيصالات في الوقت الحالي.',
     'final_consolidated' => 'نهائي موحد',
