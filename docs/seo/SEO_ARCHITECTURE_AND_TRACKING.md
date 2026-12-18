@@ -530,3 +530,16 @@ vendor/bin/pint --test resources/views/layouts/storefront.blade.php tests/Featur
 ```
 
 Tests et Pint non exécutés à distance ; lot en attente de validation Laragon.
+
+
+### Contrôle complémentaire — éligibilité des URLs du sitemap (18 décembre 2026)
+
+Le sitemap a été renforcé pour éviter les URLs de fiches sans traduction réelle et les pages catégories qui ne correspondent pas au périmètre public de la coopérative :
+
+- Les fiches coopératives n'ajoutent que le français source et les langues dont le nom traduit est renseigné.
+- Les fiches produits suivent la disponibilité des traductions du produit, conformément à la règle hreflang de la fiche.
+- Les catégories doivent être actives, reliées à au moins un produit réellement visible selon les mêmes critères de publication, d'activité, d'unité et de prix que la boutique.
+- Une catégorie propre à une coopérative ne peut être rattachée dans le sitemap qu'à des produits de cette coopérative ; une catégorie globale peut être proposée pour chaque coopérative disposant d'un produit visible.
+- Les URLs de catégorie ne sont générées que pour l'intersection des langues disponibles de la catégorie et de la coopérative.
+
+Un test vérifie désormais qu'une fiche coopérative sans traduction arabe/anglaise n'est pas ajoutée dans ces langues. Validation PHPUnit et Pint locale encore requise ; le code ne doit pas être considéré comme validé avant exécution sous Laragon.
