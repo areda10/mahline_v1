@@ -65,7 +65,17 @@ final class NotificationCenterController extends BaseController
             && ! in_array($normalizedHost, $allowedHosts, true)
             && ! $isLocalPrivateIp;
 
-        if ($hasUntrustedHost || ! is_string($path) || $path === '' || ! str_starts_with($path, '/') || str_starts_with($path, '//')) {
+        if (
+            $hasUntrustedHost
+            || ! is_string($path)
+            || $path === ''
+            || ! str_starts_with($path, '/')
+            || str_starts_with($path, '//')
+            // Browsers normalize backslashes as URL separators. Reject them,
+            // including encoded leading separators, to prevent scheme-relative redirects.
+            || str_contains($path, '\\\\')
+            || preg_match('/^\\/(?:%2f|%5c)/i', $path) === 1
+        ) {
             return redirect()->route('notifications.index')
                 ->with('success', __('notifications.marked_read'));
         }
