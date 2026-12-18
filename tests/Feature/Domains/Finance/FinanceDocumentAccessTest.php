@@ -314,6 +314,20 @@ final class FinanceDocumentAccessTest extends TestCase
             ->assertDontSee((string) $receipt->getKey());
     }
 
+    public function test_root_global_cod_receipt_screen_is_not_available_to_other_roles(): void
+    {
+        $customer = $this->userWithRole('customer');
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperativeAdmin = $this->userWithRole('cooperative_admin', $cooperative);
+        $superAdmin = $this->userWithRole('super_admin');
+
+        foreach ([$customer, $cooperativeAdmin, $superAdmin] as $user) {
+            $this->actingAs($user)
+                ->get(route('root.backoffice.cod-receipts.index'))
+                ->assertForbidden();
+        }
+    }
+
     public function test_customer_invoice_index_is_read_only(): void
     {
         $customer = $this->userWithRole('customer');
