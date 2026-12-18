@@ -167,6 +167,26 @@ final class NotificationCenterTest extends TestCase
         $this->assertNotNull($notification->fresh()->read_at);
     }
 
+    public function test_opening_notification_with_backslash_based_external_destination_returns_to_notification_center(): void
+    {
+        $owner = User::factory()->create();
+        $notification = $owner->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => 'customer_notice',
+            'data' => [
+                'title' => 'Notice',
+                'url' => '/\\\\evil.example/phishing',
+            ],
+        ]);
+
+        Auth::login($owner);
+
+        $response = app(NotificationCenterController::class)->open($notification->getKey());
+
+        $this->assertSame(route('notifications.index'), $response->getTargetUrl());
+        $this->assertNotNull($notification->fresh()->read_at);
+    }
+
     public function test_opening_notification_without_internal_destination_returns_to_notification_center(): void
     {
         $owner = User::factory()->create();
