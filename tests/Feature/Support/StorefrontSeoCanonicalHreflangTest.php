@@ -39,7 +39,8 @@ final class StorefrontSeoCanonicalHreflangTest extends TestCase
         $response->assertSee('hreflang="fr-MA"', false)
             ->assertSee('hreflang="ar-MA"', false)
             ->assertDontSee('hreflang="en-MA"', false)
-            ->assertSee('hreflang="x-default"', false)
+            ->assertSee('hreflang="x-default" href="https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'"', false)
+            ->assertDontSee('href="http://localhost/ar/cooperatives/', false)
             ->assertSee('rel="canonical" href="https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'"', false);
     }
 }
