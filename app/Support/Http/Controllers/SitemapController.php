@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\\Support\\Http\\Controllers;
+namespace App\Support\Http\Controllers;
 
-use App\\Domains\\Categories\\Models\\Category;
-use App\\Domains\\Cooperatives\\Enums\\CooperativeStatus;
-use App\\Domains\\Cooperatives\\Models\\Cooperative;
-use App\\Domains\\Products\\Models\\Product;
-use Illuminate\\Database\\Eloquent\\Builder;
-use Illuminate\\Http\\Response;
-use Illuminate\\Support\\Facades\\URL;
+use App\Domains\Categories\Models\Category;
+use App\Domains\Cooperatives\Enums\CooperativeStatus;
+use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Products\Models\Product;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\URL;
 
 final class SitemapController
 {
