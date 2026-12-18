@@ -63,8 +63,8 @@ use App\Domains\Products\Http\Controllers\ProductVariantController as Backoffice
 use App\Domains\Sales\Http\Controllers\SalesCartController;
 use App\Domains\Sales\Http\Controllers\SalesCartPageController;
 use App\Domains\Treasury\Http\Controllers\TreasuryController;
-use App\Support\Http\Controllers\StorefrontContactController;
 use App\Support\Http\Controllers\SitemapController;
+use App\Support\Http\Controllers\StorefrontContactController;
 use App\Support\Http\Middleware\SetStorefrontLocale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;

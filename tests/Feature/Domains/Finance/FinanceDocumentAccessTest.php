@@ -15,6 +15,7 @@ use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -356,7 +357,7 @@ final class FinanceDocumentAccessTest extends TestCase
     {
         $cooperativeOrderId = (string) Str::ulid();
 
-        \Illuminate\Support\Facades\DB::table('cooperative_orders')->insert([
+        DB::table('cooperative_orders')->insert([
             'id' => $cooperativeOrderId,
             'order_id' => (string) Str::ulid(),
             'cooperative_id' => (string) $cooperative->getKey(),
