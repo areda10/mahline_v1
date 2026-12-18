@@ -10,7 +10,9 @@
     @php($seoImageUrl = null)
     @if (request()->routeIs('storefront.products.show') && isset($product))
         @php($seoImage = $product->primaryImage ?? $product->images->first() ?? $product->cooperative->logo)
-        @php($seoImageUrl = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $seoImage, 'variant' => 'large'], false))
+        @if ($seoImage)
+            @php($seoImageUrl = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $seoImage, 'variant' => 'large'], false))
+        @endif
     @elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show') && isset($coverImage) && $coverImage)
         @php($seoImageUrl = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $coverImage, 'variant' => 'large'], false))
     @endif
