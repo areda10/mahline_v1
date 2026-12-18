@@ -6,6 +6,7 @@ namespace Tests\Feature\Domains\Finance;
 
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Finance\Models\CodReceipt;
+use App\Domains\Finance\Models\CodReceiptAllocation;
 use App\Domains\Finance\Models\Invoice;
 use App\Domains\Finance\Models\InvoiceLine;
 use App\Domains\Finance\Services\InvoicePdfService;
