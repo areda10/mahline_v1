@@ -63,7 +63,8 @@ use App\Domains\Products\Http\Controllers\ProductVariantController as Backoffice
 use App\Domains\Sales\Http\Controllers\SalesCartController;
 use App\Domains\Sales\Http\Controllers\SalesCartPageController;
 use App\Domains\Treasury\Http\Controllers\TreasuryController;
-use App\Support\Http\Controllers\StorefrontContactController;\nuse App\Support\Http\Controllers\SitemapController;
+use App\Support\Http\Controllers\StorefrontContactController;
+use App\Support\Http\Controllers\SitemapController;
 use App\Support\Http\Middleware\SetStorefrontLocale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
@@ -146,7 +147,9 @@ Route::prefix('customer')
             });
     });
 
-Route::get('/sitemap.xml', SitemapController::class)->name('seo.sitemap');\n\nRoute::permanentRedirect('/contact', '/fr/contact');
+Route::get('/sitemap.xml', SitemapController::class)->name('seo.sitemap');
+
+Route::permanentRedirect('/contact', '/fr/contact');
 Route::permanentRedirect('/tarifs', '/fr/tarifs');
 Route::permanentRedirect('/a-propos', '/fr/a-propos');
 Route::permanentRedirect('/solution', '/fr/solution');
