@@ -38,7 +38,7 @@ final class SitemapTest extends TestCase
 
     public function test_sitemap_route_is_registered_and_not_localized(): void
     {
-        $this->assertTrue(route()->has('seo.sitemap'));
+        $this->assertSame('/sitemap.xml', route('seo.sitemap', [], false));
 
         $this->get('/fr/sitemap.xml')->assertNotFound();
     }
