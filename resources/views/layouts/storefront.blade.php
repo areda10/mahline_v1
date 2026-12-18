@@ -26,6 +26,7 @@
         @php($seoRoute = request()->route()->getName())
         @php($seoRouteParameters = $storefrontRouteParameters)
         @php($seoCurrentLocale = request()->route('locale', app()->getLocale()))
+        @php($seoPrimaryDomain = rtrim((string) config('app.url'), '/'))
         {{-- Canonical URLs use the configured primary domain and omit filters, sort and pagination query strings. --}}
         <link rel="canonical" href="{{ rtrim((string) config('app.url'), '/') . route($seoRoute, array_merge($seoRouteParameters, ['locale' => $seoCurrentLocale]), false) }}">
         @php($seoAvailableLocales = ['fr', 'ar', 'en'])
@@ -40,11 +41,11 @@
         @endif
         @foreach (['fr' => 'fr-MA', 'ar' => 'ar-MA', 'en' => 'en-MA'] as $seoLocale => $hreflang)
             @if (in_array($seoLocale, $seoAvailableLocales, true))
-                <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ route($seoRoute, array_merge($seoRouteParameters, ['locale' => $seoLocale])) }}">
+                <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $seoPrimaryDomain . route($seoRoute, array_merge($seoRouteParameters, ['locale' => $seoLocale]), false) }}">
             @endif
         @endforeach
         @if (in_array('fr', $seoAvailableLocales, true))
-            <link rel="alternate" hreflang="x-default" href="{{ route($seoRoute, array_merge($seoRouteParameters, ['locale' => 'fr'])) }}">
+            <link rel="alternate" hreflang="x-default" href="{{ $seoPrimaryDomain . route($seoRoute, array_merge($seoRouteParameters, ['locale' => 'fr']), false) }}">
         @endif
     @endunless
     @vite(['resources/css/app.css', 'resources/js/app.js'])
