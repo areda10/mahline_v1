@@ -10,6 +10,7 @@ use App\Domains\Finance\Models\CodReceiptAllocation;
 use App\Domains\Finance\Models\Invoice;
 use App\Domains\Finance\Models\InvoiceLine;
 use App\Domains\Finance\Services\InvoicePdfService;
+use App\Domains\Finance\Services\CodReceiptPdfService;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Permission;
 use App\Domains\Identity\Authorization\Models\Role;
@@ -185,6 +186,71 @@ final class FinanceDocumentAccessTest extends TestCase
         $this->actingAs($admin)
             ->get(route('backoffice.finance.receipts.index'))
             ->assertForbidden();
+    }
+
+    public function test_customer_can_download_only_their_own_cod_receipt_pdf(): void
+    {
+        $customer = $this->userWithRole('customer');
+        $otherCustomer = $this->userWithRole('customer');
+        $ownReceipt = $this->receiptFor($customer, 'REC-PDF-OWN');
+        $otherReceipt = $this->receiptFor($otherCustomer, 'REC-PDF-OTHER');
+
+        $this->actingAs($customer)
+            ->get(route('customer.finance.receipts.pdf', $ownReceipt))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Cache-Control', 'private, no-store')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Content-Disposition', 'attachment; filename="REC-PDF-OWN.pdf"');
+
+        $this->actingAs($customer)
+            ->get(route('customer.finance.receipts.pdf', $otherReceipt))
+            ->assertNotFound();
+    }
+
+    public function test_backoffice_receipt_pdf_obeys_cooperative_scope_and_download_headers(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', $cooperative);
+        $receipt = $this->finalReceiptForCooperatives(
+            $this->userWithRole('customer'),
+            $cooperative,
+            $otherCooperative,
+            'REC-PDF-SCOPED',
+        );
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.finance.receipts.pdf', $receipt))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Cache-Control', 'private, no-store')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $unrelated = $this->receiptForCooperative(
+            $this->userWithRole('customer'),
+            $otherCooperative,
+            'REC-PDF-UNRELATED',
+        );
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.finance.receipts.pdf', $unrelated))
+            ->assertNotFound();
+    }
+
+    public function test_receipt_pdf_renderer_embeds_local_logo_and_uses_receipt_snapshot(): void
+    {
+        $receipt = $this->receiptFor($this->userWithRole('customer'), 'REC-PDF-HTML');
+        $html = app(CodReceiptPdfService::class)->renderHtml($receipt, 'fr');
+        $logoPath = public_path('images/branding/mahline-logo.jpg');
+
+        $this->assertFileExists($logoPath);
+        $this->assertStringContainsString(
+            'src="data:image/jpeg;base64,'.base64_encode((string) file_get_contents($logoPath)).'"',
+            $html,
+        );
+        $this->assertStringContainsString('REC-PDF-HTML', $html);
+        $this->assertStringContainsString('CMD-TEST', $html);
     }
 
     public function test_customer_receipt_list_contains_only_their_own_receipts(): void
