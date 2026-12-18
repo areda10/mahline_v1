@@ -156,7 +156,7 @@ final class SitemapController
     /**
      * French is the source language; other locales require a non-empty translated name.
      *
-     * @param array<string, mixed>|null $translations
+     * @param  array<string, mixed>|null  $translations
      * @return list<string>
      */
     private function availableLocales(?array $translations): array
