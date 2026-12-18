@@ -172,7 +172,7 @@ Selon le type de page, vérifier :
 | SEO-002 | Title et description | Présents, uniques et localisés | À faire |
 | SEO-003 | Canonical | Absolue et correcte | À faire |
 | SEO-004 | Hreflang | Locales réellement publiées uniquement | À faire |
-| SEO-005 | Sitemap | XML valide, pages publiques uniquement | À faire |
+| SEO-005 | Sitemap | XML valide, pages publiques uniquement | En cours — code ajouté, validation locale requise |
 | SEO-006 | Pages privées | Non indexables et accès protégé | À faire |
 | SEO-007 | Panier/checkout | Non indexables | À faire |
 | SEO-008 | Produit publié | Fiche accessible et métadonnées cohérentes | À faire |
@@ -489,3 +489,10 @@ La visibilité Marketplace est désormais conditionnée par une approbation expl
 - Les données privées et historiques sont conservées ; retirer la publication ne supprime ni coopérative, ni produit, ni commande.
 
 État de validation : code intégré sur `feature/Marketplace`, tests ajoutés mais à exécuter localement. Ne pas considérer cette fonctionnalité comme validée en production avant migration, tests ciblés et audit SEO de déploiement.
+
+
+## 13. Lot C — Sitemap XML dynamique (18 décembre 2026)
+
+Code ajouté sur `feature/Marketplace` : route `/sitemap.xml`, contrôleur dynamique et tests feature. Le sitemap cible les pages institutionnelles localisées, la boutique, les fiches produits admissibles et les coopératives publiées actives. Les catégories sont ajoutées lorsqu'elles sont actives et associées à des produits de coopératives publiées. L'URL de base provient de `APP_URL` (`config('app.url')`).
+
+**Validation locale en attente :** tests `SitemapTest`, liste de route, syntaxe/Pint, puis tests storefront de non-régression. Ne pas considérer le lot terminé avant les résultats verts.
