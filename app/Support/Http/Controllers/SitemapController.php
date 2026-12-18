@@ -54,7 +54,6 @@ final class SitemapController
                             ->orWhereHas('product', static fn (Builder $parent) => $parent->whereNotNull('price')));
                 });
             })
-            ->with('cooperative:id,translations')
             ->get(['id', 'cooperative_id', 'translations']);
 
         foreach ($publishedProducts as $product) {
