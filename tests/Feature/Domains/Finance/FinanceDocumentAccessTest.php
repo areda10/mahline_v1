@@ -273,6 +273,33 @@ final class FinanceDocumentAccessTest extends TestCase
             ->assertSee('REC-ROOT-VIEW');
     }
 
+    public function test_cooperative_admin_sees_only_its_allocations_and_amount_on_a_consolidated_receipt(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', $cooperative);
+        $customer = $this->userWithRole('customer');
+        $receipt = $this->finalReceiptForCooperatives(
+            $customer,
+            $cooperative,
+            $otherCooperative,
+            'REC-FINAL-SCOPED',
+        );
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.finance.receipts.show', $receipt))
+            ->assertOk()
+            ->assertViewHas('receipt', function (CodReceipt $visibleReceipt) use ($cooperative): bool {
+                return (string) $visibleReceipt->amount === '125.00'
+                    && $visibleReceipt->allocations->count() === 1
+                    && (string) $visibleReceipt->allocations->first()->cooperative_id === (string) $cooperative->getKey()
+                    && $visibleReceipt->allocations->contains(
+                        fn (CodReceiptAllocation $allocation): bool => ($allocation->snapshot['cooperative_order_reference'] ?? null) === 'SOUS-REC-FINAL-OWN',
+                    );
+            })
+            ->assertDontSee('SOUS-REC-FINAL-OTHER');
+    }
+
     public function test_root_can_search_cod_receipts_by_official_number_and_sees_that_number(): void
     {
         $root = $this->userWithRole('super_admin_root');
@@ -396,6 +423,79 @@ final class FinanceDocumentAccessTest extends TestCase
             'snapshot' => ['order_reference' => 'CMD-TEST'],
             'issued_at' => now(),
         ]);
+    }
+
+    private function finalReceiptForCooperatives(
+        User $customer,
+        Cooperative $cooperative,
+        Cooperative $otherCooperative,
+        string $number,
+    ): CodReceipt {
+        $orderId = (string) Str::ulid();
+        $cooperativeOrderIds = [(string) Str::ulid(), (string) Str::ulid()];
+
+        DB::table('orders')->insert([
+            'id' => $orderId,
+            'customer_id' => (string) $customer->getKey(),
+            'reference' => 'CMD-'.$number,
+            'status' => 'completed',
+            'currency' => 'MAD',
+            'items_subtotal' => '250.00',
+            'delivery_total' => '0.00',
+            'grand_total' => '250.00',
+            'delivery_address_snapshot' => json_encode(['label' => 'Adresse de test'], JSON_THROW_ON_ERROR),
+            'placed_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        foreach ([
+            [$cooperativeOrderIds[0], $cooperative, 'SOUS-REC-FINAL-OWN'],
+            [$cooperativeOrderIds[1], $otherCooperative, 'SOUS-REC-FINAL-OTHER'],
+        ] as [$cooperativeOrderId, $owner, $reference]) {
+            DB::table('cooperative_orders')->insert([
+                'id' => $cooperativeOrderId,
+                'order_id' => $orderId,
+                'cooperative_id' => (string) $owner->getKey(),
+                'reference' => $reference,
+                'status' => 'delivered',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $receipt = CodReceipt::query()->create([
+            'order_id' => $orderId,
+            'cooperative_order_id' => $cooperativeOrderIds[0],
+            'customer_id' => (string) $customer->getKey(),
+            'receipt_type' => 'final',
+            'number' => $number,
+            'currency' => 'MAD',
+            'amount' => '250.00',
+            'snapshot' => ['order_reference' => 'CMD-'.$number, 'kind' => 'final'],
+            'issued_at' => now(),
+        ]);
+
+        foreach ([
+            [$cooperativeOrderIds[0], $cooperative, 'SOUS-REC-FINAL-OWN'],
+            [$cooperativeOrderIds[1], $otherCooperative, 'SOUS-REC-FINAL-OTHER'],
+        ] as [$cooperativeOrderId, $owner, $reference]) {
+            CodReceiptAllocation::query()->create([
+                'receipt_id' => $receipt->getKey(),
+                'cooperative_order_id' => $cooperativeOrderId,
+                'cooperative_id' => (string) $owner->getKey(),
+                'amount' => '125.00',
+                'snapshot' => [
+                    'cooperative_order_reference' => $reference,
+                    'items_subtotal' => '125.00',
+                    'delivery_fee' => '0.00',
+                    'grand_total' => '125.00',
+                    'items' => [],
+                ],
+            ]);
+        }
+
+        return $receipt;
     }
 
     private function invoiceFor(User $customer, ?Cooperative $cooperative = null): Invoice
