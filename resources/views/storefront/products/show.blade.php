@@ -1,9 +1,33 @@
 @extends('layouts.storefront')
 
-@section('title', $product->localized_name)
-@section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) $product->localized_description), 155))
+@section('title', $product->localized_name.' — '.$product->cooperative->localized_name)
+@section('meta_description', \Illuminate\Support\Str::limit(trim(strip_tags((string) ($product->localized_description ?: __('storefront.product_description_fallback', ['product' => $product->localized_name, 'cooperative' => $product->cooperative->localized_name])))), 155))
 
 @section('content')
+@php
+    $productSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $product->localized_name,
+        'description' => \Illuminate\Support\Str::limit(strip_tags((string) $product->localized_description), 500),
+        'url' => rtrim((string) config('app.url'), '/') . route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
+        'brand' => ['@type' => 'Brand', 'name' => $product->cooperative->localized_name],
+    ];
+    if ($product->primaryImage || $product->images->isNotEmpty()) {
+        $schemaImage = $product->primaryImage ?? $product->images->first();
+        $productSchema['image'] = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $schemaImage, 'variant' => 'large'], false);
+    }
+    if (! $hasVariants && $product->price !== null) {
+        $productSchema['offers'] = [
+            '@type' => 'Offer',
+            'priceCurrency' => 'MAD',
+            'price' => (string) $product->price,
+            'availability' => 'https://schema.org/InStock',
+            'url' => $productSchema['url'],
+        ];
+    }
+@endphp
+<script type="application/ld+json">@json($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
 <div style="margin-bottom:18px;font-size:12px"><a href="{{ route('storefront.products.index') }}" style="color:#52675c">{{ __('storefront.shop_breadcrumb') }}</a> <span class="shop-muted">/</span> {{ $product->localized_name }}</div>
 
 <div class="shop-product-detail" style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:34px;align-items:start">
