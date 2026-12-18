@@ -149,6 +149,25 @@ final class ProductStorefrontTest extends TestCase
         $this->assertNotSame((string) $cooperative->getKey(), (string) $otherCooperative->getKey());
     }
 
+    public function test_cooperative_storefront_outputs_description_and_organization_structured_data(): void
+    {
+        [, , $cooperative] = $this->publishedProduct('Produit vitrine SEO');
+        $cooperative->forceFill([
+            'translations' => ['fr' => [
+                'name' => 'Coopérative SEO',
+                'introduction' => 'Une coopérative spécialisée dans les produits locaux.',
+            ]],
+        ])->save();
+
+        $this->get(route('storefront.cooperatives.show', ['locale' => 'fr', 'cooperative' => $cooperative]))
+            ->assertOk()
+            ->assertSee('<title>Coopérative SEO — MAHLINE</title>', false)
+            ->assertSee('name="description" content="Une coopérative spécialisée dans les produits locaux."', false)
+            ->assertSee('"@type":"Organization"', false)
+            ->assertSee('"name":"Coopérative SEO"', false)
+            ->assertSee('"description":"Une coopérative spécialisée dans les produits locaux."', false);
+    }
+
     public function test_cooperative_storefront_about_section_shows_intro_phone_address_and_google_maps_link(): void
     {
         [, , $cooperative] = $this->publishedProduct('Produit vitrine');
@@ -176,6 +195,24 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('+212 600 000 000')
             ->assertSee('Rue des coopératives')
             ->assertSee('https://www.google.com/maps/search/?api=1&amp;query=', false);
+    }
+
+    public function test_product_detail_outputs_complete_search_metadata_and_product_structured_data(): void
+    {
+        [$product, , $cooperative] = $this->publishedProduct('Miel SEO', ['price' => '85.00']);
+        $product->forceFill([
+            'translations' => ['fr' => ['name' => 'Miel SEO', 'description' => 'Miel naturel récolté localement.']],
+        ])->save();
+
+        $this->get(route('storefront.products.show', ['locale' => 'fr', 'product' => (string) $product->getRouteKey()]))
+            ->assertOk()
+            ->assertSee('<title>Miel SEO — '.$cooperative->localized_name.' — MAHLINE</title>', false)
+            ->assertSee('name="description" content="Miel naturel récolté localement."', false)
+            ->assertSee('property="og:title" content="Miel SEO — '.$cooperative->localized_name.' — MAHLINE"', false)
+            ->assertSee('"@type":"Product"', false)
+            ->assertSee('"manufacturer":{"@type":"Organization","name":"'.$cooperative->localized_name.'"}', false)
+            ->assertSee('"priceCurrency":"MAD"', false)
+            ->assertSee('"price":"85.00"', false);
     }
 
     public function test_product_detail_uses_the_selected_locale_for_product_heading(): void
