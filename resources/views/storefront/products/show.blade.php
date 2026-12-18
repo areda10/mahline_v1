@@ -4,6 +4,7 @@
 @section('title', $product->localized_name.' — '.$product->cooperative->localized_name)
 @section('meta_description', \Illuminate\Support\Str::limit(trim(strip_tags((string) $productSeoDescription)), 155))
 
+@section('content')
 @php
     $productSchema = [
         '@context' => 'https://schema.org',
@@ -27,7 +28,6 @@
     }
 @endphp
 
-@section('content')
 <script type="application/ld+json">@json($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
 <div style="margin-bottom:18px;font-size:12px"><a href="{{ route('storefront.products.index') }}" style="color:#52675c">{{ __('storefront.shop_breadcrumb') }}</a> <span class="shop-muted">/</span> {{ $product->localized_name }}</div>
 
