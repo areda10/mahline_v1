@@ -325,6 +325,36 @@ final class FinanceDocumentAccessTest extends TestCase
         $this->assertDatabaseCount('finance_invoices', 0);
     }
 
+    public function test_backoffice_receipt_pages_use_the_correct_role_layout(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $admin = $this->userWithRole('cooperative_admin', $cooperative);
+        $receipt = $this->receiptForCooperative(
+            $this->userWithRole('customer'),
+            $cooperative,
+            'REC-ADMIN-LAYOUT',
+        );
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.finance.receipts.index'))
+            ->assertOk()
+            ->assertSee('class="topbar"', false)
+            ->assertDontSee('customer-header-actions', false);
+
+        $this->actingAs($admin)
+            ->get(route('backoffice.finance.receipts.show', $receipt))
+            ->assertOk()
+            ->assertSee('class="topbar"', false)
+            ->assertDontSee('customer-header-actions', false);
+
+        $root = $this->userWithRole('super_admin_root');
+
+        $this->actingAs($root)
+            ->get(route('backoffice.finance.receipts.show', $receipt))
+            ->assertOk()
+            ->assertSee('id="root-shell"', false);
+    }
+
     private function userWithRole(string $roleSlug, ?Cooperative $cooperative = null): User
     {
         $user = User::factory()->create([
