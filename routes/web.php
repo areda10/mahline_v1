@@ -1176,6 +1176,7 @@ Route::middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:custo
         Route::get('/invoices/{invoiceId}/pdf', [FinanceDocumentController::class, 'invoicePdf'])->whereUlid('invoiceId')->name('invoices.pdf');
         Route::get('/receipts', [FinanceDocumentController::class, 'receipts'])->name('receipts.index');
         Route::get('/receipts/{receiptId}', [FinanceDocumentController::class, 'receipt'])->whereUlid('receiptId')->name('receipts.show');
+        Route::get('/receipts/{receiptId}/pdf', [FinanceDocumentController::class, 'receiptPdf'])->whereUlid('receiptId')->name('receipts.pdf');
     });
 
 Route::middleware([
@@ -1197,4 +1198,5 @@ Route::middleware([
 ])->prefix('backoffice/finance')->name('backoffice.finance.')->group(function (): void {
     Route::get('/receipts', [FinanceDocumentController::class, 'receipts'])->name('receipts.index');
     Route::get('/receipts/{receiptId}', [FinanceDocumentController::class, 'receipt'])->whereUlid('receiptId')->name('receipts.show');
+    Route::get('/receipts/{receiptId}/pdf', [FinanceDocumentController::class, 'receiptPdf'])->whereUlid('receiptId')->name('receipts.pdf');
 });
