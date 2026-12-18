@@ -31,6 +31,7 @@ return [
     'type' => 'Type',
     'date' => 'Date',
     'amount_collected' => 'Montant encaissé',
+    'download_pdf' => 'Télécharger le reçu PDF',
     'view_receipt' => 'Consulter le reçu',
     'no_receipts' => 'Aucun reçu disponible pour le moment.',
     'final_consolidated' => 'Final consolidé',
