@@ -6,21 +6,24 @@
 
 @section('content')
 <?php
+
+use Illuminate\Support\Str;
+
 echo '<script type="application/ld+json">'.json_encode(array_filter([
     '@context' => 'https://schema.org',
     '@type' => 'Product',
     'name' => $product->localized_name,
-    'description' => \Illuminate\Support\Str::limit(strip_tags((string) ($product->localized_description ?: ($product->localized_name.' — '.__('storefront.store_desc')))), 500),
-    'url' => rtrim((string) config('app.url'), '/') . route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
+    'description' => Str::limit(strip_tags((string) ($product->localized_description ?: ($product->localized_name.' — '.__('storefront.store_desc')))), 500),
+    'url' => rtrim((string) config('app.url'), '/').route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
     'manufacturer' => ['@type' => 'Organization', 'name' => $product->cooperative->localized_name],
     'image' => ($product->primaryImage || $product->images->isNotEmpty())
-        ? rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $product->primaryImage ?? $product->images->first(), 'variant' => 'large'], false)
+        ? rtrim((string) config('app.url'), '/').route('media.variant', ['media' => $product->primaryImage ?? $product->images->first(), 'variant' => 'large'], false)
         : null,
     'offers' => (! $hasVariants && $product->price !== null) ? [
         '@type' => 'Offer',
         'priceCurrency' => 'MAD',
         'price' => (string) $product->price,
-        'url' => rtrim((string) config('app.url'), '/') . route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
+        'url' => rtrim((string) config('app.url'), '/').route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
     ] : null,
 ], fn ($value) => $value !== null), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).'</script>';
 ?>
