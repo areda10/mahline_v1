@@ -16,7 +16,7 @@
         <meta property="og:site_name" content="MAHLINE">
         <meta property="og:title" content="{{ $seoTitle }} — MAHLINE">
         <meta property="og:description" content="{{ $seoDescription }}">
-        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:url" content="{{ rtrim((string) config('app.url'), '/') . '/' . ltrim(request()->path(), '/') }}">
         <meta property="og:locale" content="{{ ['fr' => 'fr_MA', 'ar' => 'ar_MA', 'en' => 'en_US'][app()->getLocale()] ?? 'fr_MA' }}">
         <meta name="twitter:card" content="summary">
         <meta name="twitter:title" content="{{ $seoTitle }} — MAHLINE">
