@@ -175,7 +175,7 @@ final class NotificationCenterTest extends TestCase
             'type' => 'customer_notice',
             'data' => [
                 'title' => 'Notice',
-                'url' => '/\\\\evil.example/phishing',
+                'url' => '/\\evil.example/phishing',
             ],
         ]);
 
