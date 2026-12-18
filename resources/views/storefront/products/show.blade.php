@@ -5,23 +5,27 @@
 @section('meta_description', \Illuminate\Support\Str::limit(trim(strip_tags((string) $productSeoDescription)), 155))
 
 @section('content')
-<script type="application/ld+json">@json(array_filter([
-    '@context' => 'https://schema.org',
-    '@type' => 'Product',
-    'name' => $product->localized_name,
-    'description' => \Illuminate\Support\Str::limit(strip_tags((string) $productSeoDescription), 500),
-    'url' => rtrim((string) config('app.url'), '/') . route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
-    'manufacturer' => ['@type' => 'Organization', 'name' => $product->cooperative->localized_name],
-    'image' => ($product->primaryImage || $product->images->isNotEmpty())
-        ? rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $product->primaryImage ?? $product->images->first(), 'variant' => 'large'], false)
-        : null,
-    'offers' => (! $hasVariants && $product->price !== null) ? [
-        '@type' => 'Offer',
-        'priceCurrency' => 'MAD',
-        'price' => (string) $product->price,
+@php
+    $productSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $product->localized_name,
+        'description' => \\Illuminate\\Support\\Str::limit(strip_tags((string) $productSeoDescription), 500),
         'url' => rtrim((string) config('app.url'), '/') . route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
-    ] : null,
-], fn ($value) => $value !== null), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+        'manufacturer' => ['@type' => 'Organization', 'name' => $product->cooperative->localized_name],
+        'image' => ($product->primaryImage || $product->images->isNotEmpty())
+            ? rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $product->primaryImage ?? $product->images->first(), 'variant' => 'large'], false)
+            : null,
+        'offers' => (! $hasVariants && $product->price !== null) ? [
+            '@type' => 'Offer',
+            'priceCurrency' => 'MAD',
+            'price' => (string) $product->price,
+            'url' => rtrim((string) config('app.url'), '/') . route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
+        ] : null,
+    ];
+    $productSchema = array_filter($productSchema, fn ($value) => $value !== null);
+@endphp
+<script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 <div style="margin-bottom:18px;font-size:12px"><a href="{{ route('storefront.products.index') }}" style="color:#52675c">{{ __('storefront.shop_breadcrumb') }}</a> <span class="shop-muted">/</span> {{ $product->localized_name }}</div>
 
 <div class="shop-product-detail" style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:34px;align-items:start">
