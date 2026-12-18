@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Support;
+
+use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+final class StorefrontSeoCanonicalHreflangTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_canonical_uses_configured_primary_domain_and_ignores_query_parameters(): void
+    {
+        config(['app.url' => 'https://mahline.com']);
+
+        $this->get('/fr/boutique?q=artisanat&page=2')
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="https://mahline.com/fr/boutique">', false)
+            ->assertDontSee('canonical" href="http://localhost', false)
+            ->assertDontSee('canonical" href="https://mahline.com/fr/boutique?q=', false);
+    }
+
+    public function test_cooperative_hreflang_only_advertises_existing_name_translations(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create([
+            'translations' => [
+                'ar' => ['name' => 'تعاونية عربية'],
+            ],
+        ]);
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+
+        $response = $this->get('/fr/cooperatives/'.$cooperative->getKey())->assertOk();
+
+        $response->assertSee('hreflang="fr-MA"', false)
+            ->assertSee('hreflang="ar-MA"', false)
+            ->assertDontSee('hreflang="en-MA"', false)
+            ->assertSee('hreflang="x-default"', false)
+            ->assertSee('rel="canonical" href="https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'"', false);
+    }
+}
