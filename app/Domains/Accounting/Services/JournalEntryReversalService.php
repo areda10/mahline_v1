@@ -27,6 +27,11 @@ final class JournalEntryReversalService
             $existingReversal = $original->reversal()->lockForUpdate()->first();
             if ($existingReversal !== null) {
                 if ($existingReversal->idempotency_key === $idempotencyKey) {
+                    if ($existingReversal->accounting_date->toDateString() !== $reversalDate
+                        || $existingReversal->created_by !== $createdBy) {
+                        throw new InvalidArgumentException('Idempotency key already used with a different reversal request.');
+                    }
+
                     return $existingReversal->load('lines');
                 }
 
