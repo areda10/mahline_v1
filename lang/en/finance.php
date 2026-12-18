@@ -31,6 +31,7 @@ return [
     'type' => 'Type',
     'date' => 'Date',
     'amount_collected' => 'Amount collected',
+    'download_pdf' => 'Download receipt PDF',
     'view_receipt' => 'View receipt',
     'no_receipts' => 'No receipts available at this time.',
     'final_consolidated' => 'Final consolidated',
