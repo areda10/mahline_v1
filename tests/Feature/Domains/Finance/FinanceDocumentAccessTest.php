@@ -413,7 +413,7 @@ final class FinanceDocumentAccessTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        return CodReceipt::query()->create([
+        $receipt = CodReceipt::query()->create([
             'order_id' => $orderId,
             'cooperative_order_id' => $cooperativeOrderId,
             'customer_id' => (string) $customer->getKey(),
@@ -421,9 +421,29 @@ final class FinanceDocumentAccessTest extends TestCase
             'number' => $number,
             'currency' => 'MAD',
             'amount' => '125.00',
-            'snapshot' => ['order_reference' => 'CMD-TEST'],
+            'snapshot' => [
+                'order_reference' => 'CMD-'.$number,
+                'cooperative_order_reference' => 'SOUS-'.$number,
+                'kind' => 'partial',
+                'cooperative_order_id' => $cooperativeOrderId,
+            ],
             'issued_at' => now(),
         ]);
+
+        $receipt->allocations()->create([
+            'cooperative_order_id' => $cooperativeOrderId,
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'amount' => '125.00',
+            'snapshot' => [
+                'cooperative_order_reference' => 'SOUS-'.$number,
+                'items_subtotal' => '125.00',
+                'delivery_fee' => '0.00',
+                'grand_total' => '125.00',
+                'items' => [],
+            ],
+        ]);
+
+        return $receipt;
     }
 
     private function finalReceiptForCooperatives(
