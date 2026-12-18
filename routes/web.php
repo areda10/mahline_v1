@@ -146,7 +146,7 @@ Route::prefix('customer')
             });
     });
 
-Route::permanentRedirect('/contact', '/fr/contact');
+Route::get('/sitemap.xml', SitemapController::class)->name('seo.sitemap');\n\nRoute::permanentRedirect('/contact', '/fr/contact');
 Route::permanentRedirect('/tarifs', '/fr/tarifs');
 Route::permanentRedirect('/a-propos', '/fr/a-propos');
 Route::permanentRedirect('/solution', '/fr/solution');
