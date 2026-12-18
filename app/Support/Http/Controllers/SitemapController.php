@@ -72,7 +72,10 @@ final class SitemapController
                         ->whereNotNull('marketplace_published_at'));
             })
             ->whereHas('products', function (Builder $products): void {
-                $products->where('products.is_active', true)
+                $products->where(function (Builder $ownership): void {
+                    $ownership->whereNull('categories.cooperative_id')
+                        ->orWhereColumn('products.cooperative_id', 'categories.cooperative_id');
+                })->where('products.is_active', true)
                     ->whereHas('cooperative', static fn (Builder $cooperative) => $cooperative
                         ->where('status', CooperativeStatus::ACTIVE)
                         ->whereNotNull('marketplace_published_at'))
