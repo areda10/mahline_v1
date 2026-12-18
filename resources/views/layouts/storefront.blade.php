@@ -7,6 +7,13 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php($seoTitle = trim($__env->yieldContent('title', __('storefront.shop'))))
     @php($seoDescription = trim($__env->yieldContent('meta_description', __('storefront.store_desc'))))
+    @php($seoImageUrl = null)
+    @if (request()->routeIs('storefront.products.show') && isset($product) && ($product->primaryImage || $product->images->isNotEmpty()))
+        @php($seoImage = $product->primaryImage ?? $product->images->first())
+        @php($seoImageUrl = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $seoImage, 'variant' => 'large'], false))
+    @elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show') && isset($coverImage) && $coverImage)
+        @php($seoImageUrl = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $coverImage, 'variant' => 'large'], false))
+    @endif
     @php($storefrontRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true, 'status' => true, 'headers' => true]))
     @if (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
         <meta name="robots" content="noindex,nofollow">
@@ -22,7 +29,11 @@
         <meta property="og:description" content="{{ $seoDescription }}">
         <meta property="og:url" content="{{ rtrim((string) config('app.url'), '/') . '/' . ltrim(request()->path(), '/') }}">
         <meta property="og:locale" content="{{ ['fr' => 'fr_MA', 'ar' => 'ar_MA', 'en' => 'en_US'][app()->getLocale()] ?? 'fr_MA' }}">
-        <meta name="twitter:card" content="summary">
+        @if ($seoImageUrl)
+            <meta property="og:image" content="{{ $seoImageUrl }}">
+            <meta name="twitter:image" content="{{ $seoImageUrl }}">
+        @endif
+        <meta name="twitter:card" content="{{ $seoImageUrl ? 'summary_large_image' : 'summary' }}">
         <meta name="twitter:title" content="{{ $seoTitle }} — MAHLINE">
         <meta name="twitter:description" content="{{ $seoDescription }}">
     @endunless
