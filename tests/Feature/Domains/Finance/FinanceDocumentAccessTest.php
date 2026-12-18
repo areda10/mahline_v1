@@ -470,6 +470,7 @@ final class FinanceDocumentAccessTest extends TestCase
             'cooperative_order_id' => $cooperativeOrderIds[0],
             'customer_id' => (string) $customer->getKey(),
             'receipt_type' => 'final',
+            'final_key' => $orderId,
             'number' => $number,
             'currency' => 'MAD',
             'amount' => '250.00',
