@@ -34,9 +34,9 @@
         <h1>{{ __('finance.payment_receipt') }}</h1>
         <p class="muted" style="margin:0">{{ __('finance.receipt_proof') }}</p>
     </div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <div class="actions">
         <span class="receipt-type">{{ $receipt->receipt_type === 'final' ? __('finance.final_receipt') : __('finance.partial_receipt') }}</span>
-        <a class="btn btn-primary" href="{{ route(request()->routeIs('customer.*') ? 'customer.finance.receipts.pdf' : 'backoffice.finance.receipts.pdf', $receipt) }}">{{ __('finance.download_pdf') }}</a>
+        <a class="button" href="{{ route(request()->routeIs('customer.*') ? 'customer.finance.receipts.pdf' : 'backoffice.finance.receipts.pdf', $receipt) }}">{{ __('finance.download_pdf') }}</a>
     </div>
 </div>
 
