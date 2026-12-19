@@ -46,7 +46,7 @@ BEGIN
               AND (source_hash IS NULL OR source_hash NOT REGEXP '^[A-Fa-f0-9]{64}$')
         )
     ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Accounting chart cannot be published without complete validation metadata, valid account source hashes, and valid effective dates';
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid chart validation metadata, account hash, or effective dates';
     END IF;
 END
 SQL);
@@ -75,7 +75,7 @@ BEGIN
               AND (source_hash IS NULL OR source_hash NOT REGEXP '^[A-Fa-f0-9]{64}$')
         )
     ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Accounting chart cannot be published without complete validation metadata, valid account source hashes, and valid effective dates';
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid chart validation metadata, account hash, or effective dates';
     END IF;
 END
 SQL);
