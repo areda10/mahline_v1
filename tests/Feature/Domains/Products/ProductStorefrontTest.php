@@ -513,6 +513,11 @@ final class ProductStorefrontTest extends TestCase
         ]);
         $product->categories()->attach($category);
         config(['app.url' => 'https://mahline.com']);
+        $categoryUrl = 'https://mahline.com'.route('storefront.cooperatives.categories.show', [
+            'locale' => 'fr',
+            'cooperative' => $cooperative,
+            'category' => $category,
+        ], false);
 
         $response = $this->get(route('storefront.cooperatives.categories.show', [
             'locale' => 'fr',
@@ -521,6 +526,9 @@ final class ProductStorefrontTest extends TestCase
         ]));
 
         $response->assertOk()
+            ->assertSee('<link rel="canonical" href="'.$categoryUrl.'">', false)
+            ->assertSee('<meta property="og:url" content="'.$categoryUrl.'">', false)
+            ->assertSee('"url":"'.$categoryUrl.'"', false)
             ->assertSee('<title>Produits du terroir — Coopérative du terroir — MAHLINE</title>', false)
             ->assertSee('<h1 class="shop-title">Produits du terroir</h1>', false)
             ->assertSee('name="description" content="Sélection de produits artisanaux de la coopérative."', false)
