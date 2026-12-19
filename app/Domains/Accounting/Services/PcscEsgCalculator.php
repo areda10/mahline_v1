@@ -39,27 +39,50 @@ final class PcscEsgCalculator
         }
 
         $valueAddedCents = $this->toSignedCents($valueAdded);
-        $subsidyPrefixes = $model === 'normal' ? ['7161', '7168'] : ['716'];
+        $subsidyAccounts = $model === 'normal'
+            ? ['7161', '71612', '71613', '71618', '7168']
+            : ['7161', '7162', '7163', '7166', '7168'];
         $taxAccounts = $model === 'normal'
-            ? ['6161', '6165', '6167', '6168', '61515']
+            ? ['6161', '61611', '61612', '61515', '6165', '6167', '61671', '61673', '61678', '6168']
             : ['6161', '6165', '6167', '6168'];
         $personnelAccounts = $model === 'normal'
-            ? ['6171', '6174', '6176', '6178']
+            ? ['6171', '61711', '61712', '61713', '61714', '61715', '6174', '61741', '61742', '61743', '61744', '61745', '6176', '61761', '61762', '61763', '61764', '61765', '61766', '61768', '6178']
             : ['6171', '6174', '6176', '6177', '6178'];
 
-        // Parent and descendant balances must never be aggregated together.
+        $subsidySet = array_fill_keys($subsidyAccounts, true);
+        $taxSet = array_fill_keys($taxAccounts, true);
+        $personnelSet = array_fill_keys($personnelAccounts, true);
+        $validSet = $subsidySet + $taxSet + $personnelSet;
+
+        // 61615 is a CGNC crosswalk, never a PCSC posting code. The literal
+        // PCSC local-tax code is 61515 in the normal model only.
+        $relevantPrefixes = $model === 'normal'
+            ? ['7161', '7168', '6161', '6165', '6167', '6168', '61515', '6171', '6174', '6176', '6178']
+            : ['7161', '7162', '7163', '7166', '7168', '6161', '6165', '6167', '6168', '6171', '6174', '6176', '6177', '6178'];
+
+        // Only exact Titre IV posting accounts may contribute. Prefixes are
+        // used to reject malformed descendants, not to admit arbitrary codes.
         $eligibleCodes = [];
         foreach (array_keys($accountBalances) as $rawCode) {
             $code = (string) $rawCode;
-            if (! preg_match('/^\\d{4,5}$/', $code)) {
+            if (! preg_match('/^\\d{4,5}$/', $code) || $code === '61615'
+                || ($model === 'simplified' && $code === '61515')) {
                 continue;
             }
 
-            if ($this->matchesAnyPrefix($code, $subsidyPrefixes)
-                || $this->matchesAnyPrefix($code, $taxAccounts)
-                || $this->matchesAnyPrefix($code, $personnelAccounts)) {
-                $eligibleCodes[] = $code;
+            if (! $this->matchesAnyPrefix($code, $relevantPrefixes)) {
+                continue;
             }
+
+            if (! isset($validSet[$code])) {
+                throw new InvalidArgumentException(sprintf(
+                    'Unknown or non-posting PCSC account for the %s model: %s.',
+                    $model,
+                    $code,
+                ));
+            }
+
+            $eligibleCodes[] = $code;
         }
 
         // PCSC source exception A22: 61515 is printed under parent 6161,
@@ -94,16 +117,13 @@ final class PcscEsgCalculator
                 continue;
             }
 
-            $isSubsidy = false;
-            foreach ($subsidyPrefixes as $prefix) {
-                if ($code === $prefix || str_starts_with($code, $prefix)) {
-                    $isSubsidy = true;
-                    break;
-                }
+            if ($code === '61615' || ($model === 'simplified' && $code === '61515')) {
+                continue;
             }
 
-            $isTax = $this->matchesAnyPrefix($code, $taxAccounts);
-            $isPersonnel = $this->matchesAnyPrefix($code, $personnelAccounts);
+            $isSubsidy = isset($subsidySet[$code]);
+            $isTax = isset($taxSet[$code]);
+            $isPersonnel = isset($personnelSet[$code]);
 
             if (! $isSubsidy && ! $isTax && ! $isPersonnel) {
                 continue;
