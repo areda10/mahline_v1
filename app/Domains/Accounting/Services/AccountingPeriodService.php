@@ -15,6 +15,9 @@ final class AccountingPeriodService
 {
     public function open(string $cooperativeId, string $periodCode, string $startsOn, string $endsOn, ?string $openedBy = null): AccountingPeriod
     {
+        $this->assertValidDate($startsOn, 'starts_on');
+        $this->assertValidDate($endsOn, 'ends_on');
+
         if ($startsOn > $endsOn) {
             throw new InvalidArgumentException('Accounting period start date must not be after its end date.');
         }
@@ -78,6 +81,8 @@ final class AccountingPeriodService
 
     public function assertOpenFor(string $cooperativeId, string $accountingDate): AccountingPeriod
     {
+        $this->assertValidDate($accountingDate, 'accounting_date');
+
         $periods = AccountingPeriod::query()
             ->where('cooperative_id', $cooperativeId)
             ->whereDate('starts_on', '<=', $accountingDate)
@@ -93,5 +98,12 @@ final class AccountingPeriodService
         $period->assertOpenFor($cooperativeId, $accountingDate);
 
         return $period;
+    }
+    private function assertValidDate(string $date, string $field): void
+    {
+        $parsed = \\DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        if ($parsed === false || $parsed->format('Y-m-d') !== $date) {
+            throw new InvalidArgumentException('Invalid date for accounting field '.$field.'. Expected YYYY-MM-DD.');
+        }
     }
 }
