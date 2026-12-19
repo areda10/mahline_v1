@@ -34,6 +34,19 @@ final class StorefrontSeoCanonicalHreflangTest extends TestCase
             ->assertDontSee('canonical" href="https://mahline.com/fr/boutique?', false);
     }
 
+    public function test_shop_collection_schema_url_matches_canonical_for_filtered_and_paginated_pages(): void
+    {
+        config(['app.url' => 'https://mahline.com']);
+
+        $filtered = $this->get('/fr/boutique?q=artisanat&page=2');
+        $filtered->assertOk()
+            ->assertSee('"url":"https://mahline.com/fr/boutique"', false);
+
+        $paginated = $this->get('/fr/boutique?page=2');
+        $paginated->assertOk()
+            ->assertSee('"url":"https://mahline.com/fr/boutique?page=2"', false);
+    }
+
     public function test_unfiltered_paginated_shop_page_has_a_self_referencing_canonical(): void
     {
         config(['app.url' => 'https://mahline.com']);
