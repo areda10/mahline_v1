@@ -146,12 +146,6 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertSame('CLOSED_SOURCE_VARIANTS_PRESERVED', $byId['PCSC-A27']['status']);
     }
 
-
-
-
-
-
-
     public function test_class_5_treasury_accounts_keep_5141_and_5146_distinct(): void
     {
         $normal = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_5.csv');
@@ -586,7 +580,6 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertSame('PC des immobilisations incorporelles', $pcMapping[0]['source_label_fr']);
         self::assertStringContainsString('Produits des cessions', $pcMapping[0]['operational_label_fr']);
     }
-
 
     public function test_class_8_normal_and_simplified_catalogues_keep_identical_codes_and_817_variant(): void
     {
