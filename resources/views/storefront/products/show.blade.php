@@ -10,6 +10,7 @@
 use Illuminate\Support\Str;
 
 $productUrl = rtrim((string) config('app.url'), '/').route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false);
+$shopUrl = rtrim((string) config('app.url'), '/').route('storefront.products.index', ['locale' => app()->getLocale()], false);
 $productOfferPrices = $product->activeVariants
     ->map(fn ($variant) => $variant->price ?? $product->price)
     ->filter(fn ($price) => $price !== null)
@@ -30,6 +31,24 @@ $productOffers = $product->activeVariants->isNotEmpty()
         'url' => $productUrl,
     ] : null);
 
+echo '<script type="application/ld+json">'.json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'BreadcrumbList',
+    'itemListElement' => [
+        [
+            '@type' => 'ListItem',
+            'position' => 1,
+            'name' => __('storefront.shop_breadcrumb'),
+            'item' => $shopUrl,
+        ],
+        [
+            '@type' => 'ListItem',
+            'position' => 2,
+            'name' => $product->localized_name,
+            'item' => $productUrl,
+        ],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).'</script>';
 echo '<script type="application/ld+json">'.json_encode(array_filter([
     '@context' => 'https://schema.org',
     '@type' => 'Product',
@@ -43,7 +62,13 @@ echo '<script type="application/ld+json">'.json_encode(array_filter([
     'offers' => $productOffers,
 ], fn ($value) => $value !== null), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).'</script>';
 ?>
-<div style="margin-bottom:18px;font-size:12px"><a href="{{ route('storefront.products.index') }}" style="color:#52675c">{{ __('storefront.shop_breadcrumb') }}</a> <span class="shop-muted">/</span> {{ $product->localized_name }}</div>
+<nav aria-label="{{ __('storefront.shop_breadcrumb') }}" style="margin-bottom:18px;font-size:12px">
+    <ol style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none;padding:0;margin:0">
+        <li><a href="{{ route('storefront.products.index') }}" style="color:#52675c">{{ __('storefront.shop_breadcrumb') }}</a></li>
+        <li aria-hidden="true" class="shop-muted">/</li>
+        <li aria-current="page">{{ $product->localized_name }}</li>
+    </ol>
+</nav>
 
 <div class="shop-product-detail" style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:34px;align-items:start">
     <section>
