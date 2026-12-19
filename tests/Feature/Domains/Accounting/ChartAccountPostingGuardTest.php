@@ -168,4 +168,49 @@ final class ChartAccountPostingGuardTest extends TestCase
             $this->assertStringContainsString('immutable', strtolower($exception->getMessage()));
         }
     }
+    public function test_database_rejects_direct_publication_without_validation_metadata(): void
+    {
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            $this->markTestSkipped('Accounting chart publication triggers require MySQL or MariaDB.');
+        }
+
+        try {
+            DB::table('accounting_chart_versions')->insert([
+                'id' => (string) Str::ulid(),
+                'version_code' => 'PCSC-INVALID-PUBLISH',
+                'title' => 'Invalid chart',
+                'accounting_model' => 'normal',
+                'status' => 'published',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $this->fail('A chart without validation metadata must not be inserted as published.');
+        } catch (QueryException $exception) {
+            $this->assertStringContainsString('validation metadata', strtolower($exception->getMessage()));
+        }
+    }
+
+    public function test_database_rejects_draft_to_published_without_validation_metadata(): void
+    {
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            $this->markTestSkipped('Accounting chart publication triggers require MySQL or MariaDB.');
+        }
+
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-INVALID-TRANSITION',
+            'title' => 'Draft chart',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+        ]);
+
+        try {
+            DB::table('accounting_chart_versions')
+                ->where('id', $chart->getKey())
+                ->update(['status' => 'published']);
+            $this->fail('A draft chart without validation metadata must not be published.');
+        } catch (QueryException $exception) {
+            $this->assertStringContainsString('validation metadata', strtolower($exception->getMessage()));
+        }
+    }
+
 }
