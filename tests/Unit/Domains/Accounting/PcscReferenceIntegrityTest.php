@@ -153,6 +153,71 @@ final class PcscReferenceIntegrityTest extends TestCase
 
 
 
+
+    public function test_class_4_normal_and_simplified_codes_preserve_4464_4465_and_447x_448x(): void
+    {
+        $normal = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_4.csv');
+        $simplified = $this->rows('docs/domains/accounting/data/pcsc_class_4_simplified_title_iv.csv');
+
+        self::assertCount(74, $normal);
+        self::assertCount(34, $simplified);
+
+        $normalByCode = array_column($normal, null, 'code');
+        $simplifiedByCode = array_column($simplified, null, 'code');
+        self::assertSame('172', $normalByCode['4']['source_printed_page']);
+        self::assertSame('201', $simplifiedByCode['4']['source_printed_page']);
+        self::assertSame('Opérations faites en commun', $normalByCode['4464']['label_fr']);
+        self::assertSame('Ristournes à payer', $normalByCode['4465']['label_fr']);
+
+        self::assertArrayHasKey('4481', $normalByCode);
+        self::assertArrayNotHasKey('4472', $normalByCode);
+        self::assertArrayHasKey('4472', $simplifiedByCode);
+        self::assertArrayHasKey('4475', $simplifiedByCode);
+        self::assertArrayNotHasKey('4481', $simplifiedByCode);
+
+        $normalCodes = array_keys($normalByCode);
+        $simplifiedCodes = array_keys($simplifiedByCode);
+        self::assertCount(52, array_diff($normalCodes, $simplifiedCodes));
+        self::assertCount(12, array_diff($simplifiedCodes, $normalCodes));
+
+        $sharedCodes = array_intersect($normalCodes, $simplifiedCodes);
+        $labelDifferences = [];
+        $parentDifferences = [];
+        foreach ($sharedCodes as $code) {
+            if ($normalByCode[$code]['label_fr'] !== $simplifiedByCode[$code]['label_fr']) {
+                $labelDifferences[] = $code;
+            }
+            if ($normalByCode[$code]['parent_code'] !== $simplifiedByCode[$code]['parent_code']) {
+                $parentDifferences[] = $code;
+            }
+        }
+        self::assertCount(7, $labelDifferences);
+        self::assertSame([], $parentDifferences);
+
+        $anomalies = array_column(
+            $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv'),
+            null,
+            'anomaly_id',
+        );
+        self::assertSame('CLOSED_NO_SOURCE_ANOMALY', $anomalies['PCSC-A06']['status']);
+        self::assertSame('CLOSED_MODEL_SPECIFIC_CODES_CONFIRMED', $anomalies['PCSC-A07']['status']);
+    }
+
+    public function test_class_4_title_v_rules_are_visually_collated_and_4461_legal_review_remains(): void
+    {
+        $rules = $this->rows('docs/domains/accounting/data/pcsc_account_operating_rules.csv');
+        $classFourRules = array_values(array_filter(
+            $rules,
+            static fn (array $row): bool => str_starts_with($row['rule_id'], 'R4-'),
+        ));
+
+        self::assertCount(14, $classFourRules);
+        $rulesById = array_column($classFourRules, null, 'rule_id');
+        self::assertSame('VERIFIED_VISUALLY_PENDING_ACCOUNTANT_APPROVAL', $rulesById['R4-05']['validation_status']);
+        self::assertSame('VERIFIED_VISUALLY_BLOCKED_LEGAL_REVIEW', $rulesById['R4-11']['validation_status']);
+        self::assertSame('VERIFIED_VISUALLY_PENDING_ACCOUNTANT_APPROVAL', $rulesById['R4-14']['validation_status']);
+    }
+
     public function test_class_3_catalogues_preserve_348_source_heading_and_virtual_347_parent(): void
     {
         $normal = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_3.csv');
