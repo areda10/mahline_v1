@@ -60,4 +60,14 @@ final class CooperativeAccountingConfigurationServiceTest extends TestCase
         app(CooperativeAccountingConfigurationService::class)
             ->configure((string) $cooperative->getKey(), 'normal', (string) $chart->getKey());
     }
+
+    public function test_rejects_impossible_calendar_date_when_resolving_chart_for_posting(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid accounting date for chart resolution');
+
+        app(CooperativeAccountingConfigurationService::class)
+            ->resolveForPosting('01J00000000000000000000000', '2026-02-30');
+    }
+
 }
