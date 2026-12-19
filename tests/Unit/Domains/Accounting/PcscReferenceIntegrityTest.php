@@ -151,6 +151,87 @@ final class PcscReferenceIntegrityTest extends TestCase
 
 
 
+
+    public function test_class_2_catalogues_preserve_blank_24813_source_and_operational_crosswalk(): void
+    {
+        $normal = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_2.csv');
+        $simplified = $this->rows('docs/domains/accounting/data/pcsc_class_2_simplified_title_iv.csv');
+
+        self::assertCount(154, $normal);
+        self::assertCount(49, $simplified);
+
+        $normalByCode = array_column($normal, null, 'code');
+        $simplifiedByCode = array_column($simplified, null, 'code');
+        self::assertSame('', $normalByCode['24813']['label_fr']);
+        self::assertSame('2481', $normalByCode['24813']['parent_code']);
+        self::assertSame('163', $normalByCode['24813']['source_printed_page']);
+        self::assertSame('CROSSWALK_LABEL_FROM_CGNC_NOT_PRINTED_IN_PCSC_SCAN', $normalByCode['24813']['validation_status']);
+
+        $normalCodes = array_keys($normalByCode);
+        $simplifiedCodes = array_keys($simplifiedByCode);
+        self::assertCount(128, array_diff($normalCodes, $simplifiedCodes));
+        self::assertCount(23, array_diff($simplifiedCodes, $normalCodes));
+
+        $sharedCodes = array_intersect($normalCodes, $simplifiedCodes);
+        $labelDifferences = [];
+        $parentDifferences = [];
+        foreach ($sharedCodes as $code) {
+            if ($normalByCode[$code]['label_fr'] !== $simplifiedByCode[$code]['label_fr']) {
+                $labelDifferences[] = $code;
+            }
+            if ($normalByCode[$code]['parent_code'] !== $simplifiedByCode[$code]['parent_code']) {
+                $parentDifferences[] = $code;
+            }
+        }
+        self::assertCount(9, $labelDifferences);
+        self::assertSame([], $parentDifferences);
+
+        $mappings = $this->rows('docs/domains/accounting/data/pcsc_reconciliation_operational_mappings.csv');
+        $findMapping = static fn (string $code): array => array_values(array_filter(
+            $mappings,
+            static fn (array $row): bool => $row['model'] === 'normal'
+                && $row['class_code'] === '2'
+                && $row['source_code'] === $code,
+        ));
+        $mapping24813 = $findMapping('24813');
+        self::assertCount(1, $mapping24813);
+        self::assertSame('', $mapping24813[0]['source_label_fr']);
+        self::assertStringContainsString('[Libellé absent du PCSC]', $mapping24813[0]['operational_label_fr']);
+        self::assertStringContainsString('Bons d'équipement', $mapping24813[0]['operational_label_fr']);
+
+        $mapping2515 = $findMapping('2515');
+        $mapping2518 = $findMapping('2518');
+        self::assertCount(1, $mapping2515);
+        self::assertCount(1, $mapping2518);
+        self::assertStringContainsString('coopératives', $mapping2515[0]['operational_label_fr']);
+        self::assertStringContainsString('sociétés commerciales', $mapping2518[0]['operational_label_fr']);
+
+        $anomalies = array_column(
+            $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv'),
+            null,
+            'anomaly_id',
+        );
+        self::assertSame('CLOSED_SOURCE_LABEL_ABSENCE_CONFIRMED', $anomalies['PCSC-A03']['status']);
+    }
+
+    public function test_class_2_title_v_rules_are_visually_verified_with_legal_blockers_preserved(): void
+    {
+        $rules = $this->rows('docs/domains/accounting/data/pcsc_account_operating_rules.csv');
+        $classTwoRules = array_values(array_filter(
+            $rules,
+            static fn (array $row): bool => str_starts_with($row['rule_id'], 'R2-'),
+        ));
+
+        self::assertCount(26, $classTwoRules);
+        $rulesById = array_column($classTwoRules, null, 'rule_id');
+        self::assertSame('VERIFIED_VISUALLY_PENDING_ACCOUNTANT_APPROVAL', $rulesById['R2-01']['validation_status']);
+        self::assertSame('VERIFIED_VISUALLY_PENDING_ACCOUNTANT_APPROVAL', $rulesById['R2-02']['validation_status']);
+        self::assertSame('BLOCKED_LEGAL_REVIEW', $rulesById['R2-04']['validation_status']);
+        self::assertSame('VERIFIED_VISUALLY_BLOCKED_LEGAL_REVIEW', $rulesById['R2-13']['validation_status']);
+        self::assertSame('BLOCKED_LEGAL_REVIEW', $rulesById['R2-15']['validation_status']);
+        self::assertSame('VERIFIED_VISUALLY_PENDING_ACCOUNTANT_APPROVAL', $rulesById['R2-26']['validation_status']);
+    }
+
     public function test_class_1_source_pages_a01_and_duplicate_1169_arbitration_are_preserved(): void
     {
         $normal = $this->rows('docs/domains/accounting/data/pcsc_class_1_normal_title_v.csv');
