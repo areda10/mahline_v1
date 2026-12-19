@@ -400,3 +400,19 @@ Points confirmés :
 - placements, écarts de conversion actif et provisions : 350x, 3701/3702, 391x/394x/3950 ; contrepasser les écarts à l'ouverture et distinguer dépréciation réversible et perte définitive (p.253–254).
 
 A13 est clôturée : le Titre IV simplifié imprime 348 « Débiteurs divers » au-dessus des subdivisions littérales 3471, 3473, 3475, 34751, 34753–34756 et 3478. La transcription conserve 348 et les codes 347x ; le parent virtuel opérationnel 347 est documenté séparément, sans renumérotation.
+
+
+## Classe 4 — collation fonctionnelle visuelle du Titre V
+
+Le Titre V de la classe 4 a été collationné sur les pages imprimées **255 à 264** (PDF numérique 246 à 255). Les règles R4-01 à R4-14 sont visuellement vérifiées ; R4-11 demeure bloquée pour revue juridique de la séquence de remboursement du capital des coopérateurs.
+
+Points confirmés :
+- fournisseurs 441x : factures, retenues de garantie, effets à payer et factures non parvenues ; 4417 se contre-passe à l'ouverture (p.255–256) ;
+- clients créditeurs 442x : avances reçues, consignations d'emballages et avoirs à établir ; 4421 est apuré à la facturation, 4427 à l'émission de l'avoir (p.257) ;
+- personnel et organismes sociaux 443x/444x : séparer rémunérations, oppositions, dépôts et charges sociales ; 4447 constate les charges sociales à payer et se contre-passe à l'ouverture (p.257–258) ;
+- État/TVA 445x : rapprocher 4455 TVA facturée, 4456 TVA due et 3455/3456 TVA récupérable/crédit de TVA ; si 4456 devient débiteur, virer vers 3456 (p.259–260) ;
+- coopérateurs créditeurs : 4464 = opérations faites en commun ; 4465 = ristournes à payer ; 4461 suit la sortie du coopérateur avec prise en compte du capital, pertes et ristournes (p.260–261) ; A06 est confirmée, A14 et la revue juridique restent applicables ;
+- autres créanciers 448x en normal ; le modèle simplifié imprime 447x, différence de modèle confirmée par A07 (p.261–262) ;
+- régularisations 449x, provisions à court terme 450x et écarts de conversion passif 4701/4702 (p.262–264) ; 4497 est transitoire et doit être soldé à la clôture.
+
+Les codes 447x simplifiés ne doivent jamais être renumérotés en 448x normaux. Les provisions 450x doivent être distinguées des provisions durables de classe 1.
