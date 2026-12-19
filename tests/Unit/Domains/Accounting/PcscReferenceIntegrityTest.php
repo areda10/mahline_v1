@@ -150,6 +150,79 @@ final class PcscReferenceIntegrityTest extends TestCase
     }
 
 
+
+    public function test_class_1_source_pages_a01_and_duplicate_1169_arbitration_are_preserved(): void
+    {
+        $normal = $this->rows('docs/domains/accounting/data/pcsc_class_1_normal_title_v.csv');
+        $simplified = $this->rows('docs/domains/accounting/data/pcsc_class_1_simplified_title_iv.csv');
+
+        self::assertCount(75, $normal);
+        self::assertCount(34, $simplified);
+
+        $normalByCode = array_column($normal, null, 'code');
+        self::assertArrayHasKey('1158', $normalByCode);
+        self::assertArrayNotHasKey('1155', $normalByCode);
+        self::assertSame('158', $normalByCode['1158']['source_printed_page']);
+        self::assertSame(['158', '159', '160'], array_values(array_unique(array_column($normal, 'source_printed_page'))));
+
+        $duplicates = array_values(array_filter(
+            $simplified,
+            static fn (array $row): bool => $row['code'] === '1169',
+        ));
+        self::assertCount(2, $duplicates);
+        self::assertStringContainsString('Excédents', $duplicates[0]['label_fr']);
+        self::assertStringContainsString('Déficits', $duplicates[1]['label_fr']);
+        self::assertSame('SOURCE_CODE_DUPLICATE_PRESERVED_ARBITRATED', $duplicates[0]['validation_status']);
+        self::assertSame('SOURCE_CODE_DUPLICATE_PRESERVED_ARBITRATED', $duplicates[1]['validation_status']);
+
+        $occurrences = $this->rows('docs/domains/accounting/data/pcsc_number_preservation_register.csv');
+        $occurrencesById = array_column($occurrences, null, 'source_occurrence_id');
+        self::assertSame('1169', $occurrencesById['TIV-S-C01-0013']['code_literal']);
+        self::assertSame('1169', $occurrencesById['TIV-S-C01-0015']['code_literal']);
+        self::assertSame('DUP-SIMPLIFIED-C01-1169', $occurrencesById['TIV-S-C01-0013']['duplicate_group_id']);
+        self::assertSame('DUP-SIMPLIFIED-C01-1169', $occurrencesById['TIV-S-C01-0015']['duplicate_group_id']);
+
+        $mappings = $this->rows('docs/domains/accounting/data/pcsc_reconciliation_operational_mappings.csv');
+        $deficitMapping = array_values(array_filter(
+            $mappings,
+            static fn (array $row): bool => $row['model'] === 'simplified'
+                && $row['class_code'] === '1'
+                && $row['source_code'] === '1169',
+        ));
+        self::assertCount(1, $deficitMapping);
+        self::assertStringContainsString('Déficits', $deficitMapping[0]['operational_label_fr']);
+
+        $anomalies = array_column(
+            $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv'),
+            null,
+            'anomaly_id',
+        );
+        self::assertSame('CLOSED_WITH_DOCUMENTARY_RESERVATION', $anomalies['PCSC-A01']['status']);
+        self::assertSame('158;218', $anomalies['PCSC-A01']['source_printed_pages']);
+        self::assertSame('218', $anomalies['PCSC-A01']['page_titre_v']);
+        self::assertSame('CLOSED_ARBITRATED_MASTER_MAPPING_APPROVED', $anomalies['PCSC-A02']['status']);
+        self::assertSame('CLOSED_ALIAS_OF_A02', $anomalies['PCSC-A21']['status']);
+
+        $reserve = $this->rows('docs/domains/accounting/data/pcsc_class_1_reserve_reconciliation.csv');
+        self::assertSame('218', $reserve[0]['page_titre_v']);
+        self::assertStringContainsString('prose', $reserve[0]['label_reference_titre_v']);
+    }
+
+    public function test_class_1_title_v_rules_are_visually_collated(): void
+    {
+        $rules = $this->rows('docs/domains/accounting/data/pcsc_account_operating_rules.csv');
+        $classOneRules = array_values(array_filter(
+            $rules,
+            static fn (array $row): bool => str_starts_with($row['rule_id'], 'R1-'),
+        ));
+
+        self::assertCount(9, $classOneRules);
+        foreach ($classOneRules as $rule) {
+            self::assertSame('VERIFIED_VISUALLY_PENDING_ACCOUNTANT_APPROVAL', $rule['validation_status']);
+            self::assertStringNotContainsString('225', $rule['title_v_printed_pages']);
+        }
+    }
+
     public function test_class_7_catalogues_preserve_literal_normal_and_simplified_source_codes(): void
     {
         $normal = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_7.csv');
