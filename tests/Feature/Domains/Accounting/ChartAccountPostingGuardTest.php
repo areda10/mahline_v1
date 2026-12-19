@@ -348,4 +348,54 @@ final class ChartAccountPostingGuardTest extends TestCase
             $this->assertStringContainsString('immutable', strtolower($exception->getMessage()));
         }
     }
+
+    public function test_database_rejects_published_chart_with_invalid_source_hash_or_effective_dates(): void
+    {
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            $this->markTestSkipped('Accounting chart publication triggers require MySQL or MariaDB.');
+        }
+
+        $invalidCharts = [
+            [
+                'version_code' => 'PCSC-BAD-HASH',
+                'source_sha256' => 'not-a-sha256',
+                'effective_from' => '2001-01-01',
+                'effective_until' => '2001-12-31',
+                'expected_message' => 'validation metadata',
+            ],
+            [
+                'version_code' => 'PCSC-BAD-DATES',
+                'source_sha256' => str_repeat('a', 64),
+                'effective_from' => '2002-12-31',
+                'effective_until' => '2002-01-01',
+                'expected_message' => 'effective dates',
+            ],
+        ];
+
+        foreach ($invalidCharts as $invalidChart) {
+            try {
+                DB::table('accounting_chart_versions')->insert([
+                    'id' => (string) Str::ulid(),
+                    'version_code' => $invalidChart['version_code'],
+                    'title' => 'Invalid published chart',
+                    'accounting_model' => 'normal',
+                    'status' => 'published',
+                    'source_sha256' => $invalidChart['source_sha256'],
+                    'validated_by' => 'Validation comptable',
+                    'validated_at' => now(),
+                    'effective_from' => $invalidChart['effective_from'],
+                    'effective_until' => $invalidChart['effective_until'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                $this->fail('Invalid publication metadata must be rejected by the database.');
+            } catch (QueryException $exception) {
+                $this->assertStringContainsString(
+                    $invalidChart['expected_message'],
+                    strtolower($exception->getMessage())
+                );
+            }
+        }
+    }
+
 }
