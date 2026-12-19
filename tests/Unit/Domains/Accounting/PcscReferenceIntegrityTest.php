@@ -152,6 +152,76 @@ final class PcscReferenceIntegrityTest extends TestCase
 
 
 
+
+    public function test_class_3_catalogues_preserve_348_source_heading_and_virtual_347_parent(): void
+    {
+        $normal = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_3.csv');
+        $simplified = $this->rows('docs/domains/accounting/data/pcsc_class_3_simplified_title_iv.csv');
+
+        self::assertCount(130, $normal);
+        self::assertCount(53, $simplified);
+
+        $normalByCode = array_column($normal, null, 'code');
+        $simplifiedByCode = array_column($simplified, null, 'code');
+        self::assertSame('348', $simplifiedByCode['3471']['parent_code']);
+        self::assertSame('348', $simplifiedByCode['3473']['parent_code']);
+        self::assertSame('348', $simplifiedByCode['3478']['parent_code']);
+        self::assertSame('348', $simplifiedByCode['348']['code']);
+        self::assertSame('200', $simplifiedByCode['3471']['source_printed_page']);
+
+        $normalCodes = array_keys($normalByCode);
+        $simplifiedCodes = array_keys($simplifiedByCode);
+        self::assertCount(98, array_diff($normalCodes, $simplifiedCodes));
+        self::assertCount(21, array_diff($simplifiedCodes, $normalCodes));
+
+        $sharedCodes = array_intersect($normalCodes, $simplifiedCodes);
+        $labelDifferences = [];
+        $parentDifferences = [];
+        foreach ($sharedCodes as $code) {
+            if ($normalByCode[$code]['label_fr'] !== $simplifiedByCode[$code]['label_fr']) {
+                $labelDifferences[] = $code;
+            }
+            if ($normalByCode[$code]['parent_code'] !== $simplifiedByCode[$code]['parent_code']) {
+                $parentDifferences[] = $code;
+            }
+        }
+        self::assertCount(4, $labelDifferences);
+        self::assertSame([], $parentDifferences);
+
+        $mappings = $this->rows('docs/domains/accounting/data/pcsc_reconciliation_operational_mappings.csv');
+        $virtualParent = array_values(array_filter(
+            $mappings,
+            static fn (array $row): bool => $row['model'] === 'simplified'
+                && $row['class_code'] === '3'
+                && $row['source_code'] === '347'
+                && $row['mapping_type'] === 'mapping_virtual_parent',
+        ));
+        self::assertCount(1, $virtualParent);
+        self::assertSame('348', $virtualParent[0]['source_parent_code']);
+        self::assertSame('347', $virtualParent[0]['operational_parent_code']);
+
+        $anomalies = array_column(
+            $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv'),
+            null,
+            'anomaly_id',
+        );
+        self::assertSame('CLOSED_SOURCE_ANOMALY_WITH_VIRTUAL_PARENT', $anomalies['PCSC-A13']['status']);
+    }
+
+    public function test_class_3_title_v_rules_are_visually_collated(): void
+    {
+        $rules = $this->rows('docs/domains/accounting/data/pcsc_account_operating_rules.csv');
+        $classThreeRules = array_values(array_filter(
+            $rules,
+            static fn (array $row): bool => str_starts_with($row['rule_id'], 'R3-'),
+        ));
+
+        self::assertCount(11, $classThreeRules);
+        foreach ($classThreeRules as $rule) {
+            self::assertSame('VERIFIED_VISUALLY_PENDING_ACCOUNTANT_APPROVAL', $rule['validation_status']);
+        }
+    }
+
     public function test_class_2_catalogues_preserve_blank_24813_source_and_operational_crosswalk(): void
     {
         $normal = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_2.csv');
