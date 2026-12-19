@@ -27,7 +27,7 @@ Les comptes divisionnaires visibles dans le scan ont été conservés, notamment
 
 - La page imprimée 178 confirme le code 61296 — RRR obtenus sur achats de travaux, études et prestations de services.
 - La page imprimée 180 montre littéralement `61515 — Taxes locales` sous `6161`. Le CSV source conserve désormais `61515`. Le CGNC donne `61615 — Taxes locales` : ce code est enregistré uniquement comme rapprochement opérationnel externe, sans réécrire le code PCSC.
-- Le groupe `613/614` est imprimé comme rubrique commune : 6131–6136 restent sous ce regroupement ; 6137 et 6141–6149 sont rattachés à 61 dans le modèle normal, conformément à A15.
+- Le groupe `613/614` est imprimé explicitement comme regroupement commun à la page 178. Les lignes 6131–6137 et 6141–6149 sont ses subdivisions ; leurs comptes divisionnaires restent rattachés à leur compte parent. L'ancienne correction A15 qui rattachait directement 6137 et 6141–6149 à 61 était erronée : elle a été rectifiée après réinspection haute résolution des pages 178–180.
 - Les abréviations du scan (DEA, DEP, DE, DAE, DNC) sont désormais conservées littéralement dans les libellés source des comptes divisionnaires ; les développements sont séparés dans `pcsc_reconciliation_operational_mappings.csv`.
 
 ## 4. Limites
