@@ -27,7 +27,7 @@ Les comptes 716 et 718 sont bien présents dans le Titre IV du PCSC consulté. L
 
 ## Corrections après collation visuelle
 
-- La page imprimée 187 confirme **71967 — TCE charges du personnel** ; le candidat 71977 était erroné. Aucun code 71977 n'est déduit du compte générique 7197 du Titre V.
+- La page imprimée 187 confirme **71967 — TCE. charges du personnel** (point après `TCE`) ; le candidat 71977 était erroné. Aucun code 71977 n'est déduit du compte générique 7197 du Titre V.
 - Les libellés source des comptes 7512/7513/7514/7518 sont les abréviations **PC** ; 75911/75912/75913 conservent **RAE** ; 75962/75963 conservent **RNC**. Les développements sont placés séparément dans les mappings opérationnels.
 - Les graphies non accentuées des intitulés en capitales, « Etudes » (71242/71252) et « plus values » (75942) sont reproduites telles qu'imprimées.
 
