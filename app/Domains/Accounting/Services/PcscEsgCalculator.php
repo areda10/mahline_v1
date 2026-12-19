@@ -62,6 +62,16 @@ final class PcscEsgCalculator
             }
         }
 
+        // PCSC source exception A22: 61515 is printed under parent 6161,
+        // despite not sharing its numeric prefix. Do not aggregate both balances.
+        if ($model === 'normal'
+            && in_array('6161', $eligibleCodes, true)
+            && in_array('61515', $eligibleCodes, true)) {
+            throw new InvalidArgumentException(
+                'Ambiguous PCSC balance input: parent account 6161 and descendant 61515 cannot both be included.'
+            );
+        }
+
         foreach ($eligibleCodes as $code) {
             foreach ($eligibleCodes as $candidateCode) {
                 if ($candidateCode !== $code && str_starts_with($candidateCode, $code)) {
