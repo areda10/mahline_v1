@@ -476,7 +476,7 @@ Le schéma initial doit être enrichi avec :
 
 ### 14.10 Points restant à obtenir ou faire valider
 
-1. Obtenir auprès de l'ODCO/CNC un exemplaire officiel complet de l'annexe PCSC et vérifier son intégrité page par page.
+1. Une copie de travail complète de 302 pages est disponible (SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`) et a servi à la collation. Confirmer auprès de l'ODCO/CNC qu'elle correspond à l'annexe officielle et obtenir, si possible, un exemplaire institutionnel pour la comparaison finale.
 2. Confirmer les textes réglementaires en vigueur qui fixent, le cas échéant, les seuils du modèle simplifié.
 3. Faire valider le traitement de l'exclusivisme et les états de synthèse séparant les opérations concernées au titre de l'article 71.
 4. Faire valider les schémas d'écritures de souscription/libération/remboursement des parts, ristournes, réserve légale, subventions, stocks, production et opérations Marketplace.
