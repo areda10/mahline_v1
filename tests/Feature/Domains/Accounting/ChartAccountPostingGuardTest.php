@@ -348,5 +348,4 @@ final class ChartAccountPostingGuardTest extends TestCase
             $this->assertStringContainsString('immutable', strtolower($exception->getMessage()));
         }
     }
-
 }
