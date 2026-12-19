@@ -23,7 +23,7 @@ final class JournalEntryPostingTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function configureChart(string $cooperativeId): void
+    private function configureChart(string $cooperativeId, string $numberingPrefix = 'OD'): void
     {
         $chart = AccountingChartVersion::query()->create([
             'version_code' => 'PCSC-NORMAL-'.uniqid(),
@@ -80,6 +80,7 @@ final class JournalEntryPostingTest extends TestCase
             'code' => 'OD',
             'label' => 'Opérations diverses',
             'type' => 'miscellaneous',
+            'numbering_prefix' => $numberingPrefix,
         ]);
     }
 
@@ -129,6 +130,20 @@ final class JournalEntryPostingTest extends TestCase
             'id' => $first->getKey(),
             'entry_number' => 'OD-000001',
         ]);
+    }
+
+    public function test_uses_the_configured_journal_numbering_prefix(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey(), 'ODX');
+
+        $entry = app(JournalEntryPostingService::class)->post(
+            $this->payload((string) $cooperative->getKey(), 'custom-prefix-001'),
+        );
+
+        $this->assertSame('ODX-000001', $entry->entry_number);
+        $this->assertSame('posted', $entry->status);
+        $this->assertNotNull($entry->posted_at);
     }
 
     public function test_persists_the_exact_chart_version_used_for_posting(): void
