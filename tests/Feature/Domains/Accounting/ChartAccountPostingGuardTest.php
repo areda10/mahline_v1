@@ -39,6 +39,7 @@ final class ChartAccountPostingGuardTest extends TestCase
             'account_kind' => 'compte_principal',
             'is_postable' => true,
             'validation_status' => 'validated',
+            'source_hash' => str_repeat('a', 64),
         ]);
 
         $chart->update(['status' => 'published']);
@@ -69,6 +70,66 @@ final class ChartAccountPostingGuardTest extends TestCase
             'account_kind' => 'compte_principal',
             'is_postable' => true,
             'validation_status' => 'transcribed',
+        ]);
+
+        $chart->update(['status' => 'published']);
+
+        $this->expectException(InvalidArgumentException::class);
+        app(ChartAccountPostingGuard::class)->assertPostable((string) $chart->getKey(), '5161');
+    }
+
+    public function test_rejects_validated_postable_account_without_source_hash(): void
+    {
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-MISSING-ACCOUNT-HASH',
+            'title' => 'PCSC modèle normal',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+            'source_title' => 'Annexe PCSC',
+            'source_sha256' => str_repeat('a', 64),
+            'validated_by' => 'Validation comptable',
+            'validated_at' => now(),
+        ]);
+
+        AccountingChartAccount::query()->create([
+            'chart_version_id' => $chart->getKey(),
+            'code' => '5161',
+            'label_official_fr' => 'Banques',
+            'hierarchy_level' => 4,
+            'account_kind' => 'compte_principal',
+            'is_postable' => true,
+            'validation_status' => 'validated',
+            'source_hash' => null,
+        ]);
+
+        $chart->update(['status' => 'published']);
+
+        $this->expectException(InvalidArgumentException::class);
+        app(ChartAccountPostingGuard::class)->assertPostable((string) $chart->getKey(), '5161');
+    }
+
+    public function test_rejects_validated_postable_account_with_malformed_source_hash(): void
+    {
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-MALFORMED-ACCOUNT-HASH',
+            'title' => 'PCSC modèle normal',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+            'source_title' => 'Annexe PCSC',
+            'source_sha256' => str_repeat('b', 64),
+            'validated_by' => 'Validation comptable',
+            'validated_at' => now(),
+        ]);
+
+        AccountingChartAccount::query()->create([
+            'chart_version_id' => $chart->getKey(),
+            'code' => '5161',
+            'label_official_fr' => 'Banques',
+            'hierarchy_level' => 4,
+            'account_kind' => 'compte_principal',
+            'is_postable' => true,
+            'validation_status' => 'validated',
+            'source_hash' => 'not-a-sha256',
         ]);
 
         $chart->update(['status' => 'published']);
