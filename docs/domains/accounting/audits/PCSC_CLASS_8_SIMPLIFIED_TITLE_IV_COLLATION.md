@@ -2,6 +2,7 @@
 
 - Dépôt : `areda10/mahline_v1`
 - Branche : `feature/Marketplace`
+- Source : PDF de travail complet, 302 pages ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
 - Pages imprimées : **209–210** (pages numériques 200–201 du PDF)
 - Modèle : **simplifié**, distinct du modèle normal
 - Statut : **TITRE IV SIMPLIFIÉ ET TITRE V COLLATIONNÉS — TESTS ET APPROBATION COMPTABLE EN ATTENTE**
@@ -25,6 +26,6 @@ Les pages 209 et 210 du scan ont été lues visuellement. Les codes 8171 (« Exc
 
 ## Limites
 
-Les règles de calcul, l'ordre de solde, le caractère facultatif des postes et les écritures de clôture sont désormais collationnés au Titre V (p.294–296). Le rapprochement normal/simplifié et la validation technique du moteur de calcul restent à effectuer.
+Les règles de calcul, l'ordre de solde, le caractère facultatif des postes et les écritures de clôture sont désormais collationnés au Titre V (p.294–296). Le rapprochement normal/simplifié est documenté : mêmes 26 codes et parents, seul le libellé du regroupement 817 diffère. La validation technique du moteur de calcul reste à effectuer.
 
 **Décision :** les 26 lignes simplifiées sont collationnées visuellement sur les pages 209–210 ; le Titre V est également collationné. Les contrôles croisés, tests techniques et l'approbation comptable restent requis.
