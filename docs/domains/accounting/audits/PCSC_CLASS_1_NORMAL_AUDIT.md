@@ -22,7 +22,7 @@ Le CSV contient la classe, ses rubriques, postes et comptes principaux explicite
 - 112 Primes d'admission, de fusion et d'apport : 1121 Primes d'admission ; 1122 Primes de fusion ; 1123 Primes d'apport.
 - 113 Écarts de réévaluation : 1130 Écarts de réévaluation.
 - 114 Réserve légale : 1140 Réserve légale.
-- 115 Autres réserves : 1151 Réserves statutaires ou contractuelles ; 1152 Réserves facultatives ; 1153 Fonds d'éducation et de formation coopérative des membres ; 1154 Provisions spéciales pour absorption de déficits éventuels ; 1155 Autres réserves réglementées.
+- 115 Autres réserves : 1151 Réserves statutaires ou contractuelles ; 1152 Réserves facultatives ; 1153 Fonds d'éducation et de formation coopérative des membres ; 1154 Provisions spéciales pour absorption de déficits éventuels ; 1155 référence Titre V à vérifier (non activable comme compte).
 - 116 Report à nouveau : 1161 Report à nouveau (sur excédents) ; 1169 Report à nouveau (sur déficits).
 - 118 Résultats nets en instance d'affectation : 1181 Excédents ; 1189 Déficits.
 - 119 Résultat net de l'exercice : 1191 Excédents ; 1199 Déficits.
@@ -67,7 +67,7 @@ Le CSV contient la classe, ses rubriques, postes et comptes principaux explicite
 - 1151 : réserves constituées en vertu de dispositions statutaires ou contractuelles ; les prélèvements sont limités aux cas décrits par le PCSC et les décisions légales/réglementaires.
 - 1152 : réserves décidées par l'assemblée générale pour une fin en rapport avec l'objet de la coopérative, hors affectations relevant des comptes 1153, 1154 et 1155.
 - 1154 : fraction des excédents affectée à une provision spéciale destinée à absorber des déficits éventuels ; utilisation sur décision de l'assemblée générale après constatation du déficit, avec articulation au compte 1189.
-- 1155 : réserves réglementées autres que celles classées en 1153 et 1154 ; le PCSC interdit que les prélèvements sur réserves constituées deviennent une distribution aux membres.
+- 1155 : référence du Titre V p.218 associée aux réserves réglementées ; A01 reste ouverte. Ne pas créer ni activer 1155 comme compte opérationnel avant vérification croisée sur le fascicule imprimé. Le code principal Titre IV demeure 1158 — Autres réserves réglementées (p.158).
 - 1161/1169 distinguent le report excédentaire du report déficitaire. Le report à nouveau représente le résultat dont l'affectation a été reportée par l'assemblée générale.
 - 1181/1189 portent les résultats nets antérieurs en instance d'affectation à la clôture ; 1191/1199 soldent le compte 8800 selon que le résultat après impôts est excédentaire ou déficitaire.
 
@@ -131,3 +131,8 @@ Décision de conception :
 ## 6. Décision
 
 Classe 1 modèle normal : **TRANSCRIPTION CANDIDATE EFFECTUÉE À PARTIR DES PAGES 213–224**. Elle doit encore être rapprochée de la nomenclature du titre IV et du modèle simplifié. Pas de migration, seeder ni écriture automatique en production à ce stade.
+
+
+## Addendum — réserve 1155 / 1158
+
+A01 est maintenue **OUVERTE**. Le compte 1158 reste le code principal littéralement imprimé au Titre IV, page 158. La référence 1155 rencontrée au Titre V, page 218, est conservée comme renvoi documentaire `ref_titre_v=1155`, `statut=a_verifier`. Aucun compte opérationnel 1155 ne doit être créé/activé et aucune fusion avec 1158 n'est autorisée avant vérification visuelle directe du passage du Titre V et consignation de la page imprimée et de la preuve.
