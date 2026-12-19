@@ -424,3 +424,33 @@ Les écarts de périmètre ne sont pas assimilés à des erreurs : les modèles 
 Le registre d'anomalies contient désormais 22 entrées, PCSC-A00 à PCSC-A21. La liste et les statuts sont reproduits dans le rapport de rapprochement. L'anomalie 1169 classe 1 simplifiée reste ouverte : les deux libellés imprimés (« Excédents » et « Déficits ») sont conservés ; la préférence exprimée pour « Déficits » est enregistrée comme proposition d'arbitrage, sans suppression de l'autre occurrence.
 
 **Statut : rapprochement mécanique normal/simplifié réalisé ; certification visuelle ligne par ligne et arbitrages comptables toujours requis. NON VALIDÉ POUR LA PRODUCTION.**
+
+
+## 12. Décision méthodologique confirmée — 19 décembre 2026
+
+L'utilisateur valide la conservation des transcriptions littérales et la séparation des mappings opérationnels. Cette règle s'applique à toutes les classes et aux deux modèles.
+
+- La transcription PCSC est conservée comme preuve source ; aucun arbitrage métier ne modifie les codes ou libellés bruts.
+- Les anomalies et doublons restent visibles et traçables par occurrence.
+- Les mappings, libellés fonctionnels et normalisations éventuelles vivent dans la couche opérationnelle, avec justification et statut.
+- Le catalogue de saisie n'active que les comptes approuvés ; la présence d'une ligne dans la transcription ne suffit pas.
+
+### Comptage exact du fichier des lignes explicitement en attente
+
+Recomptage du fichier PCSC_EXPLICIT_UNVALIDATED_ROWS.csv sur la branche feature/Marketplace :
+
+| Périmètre | Lignes en attente |
+|---|---:|
+| Classe 1 — normal, source secondaire à authentifier | 18 |
+| Classe 6 — normal, audit individuel des lignes en attente | 255 |
+| Classe 7 — normal, audit individuel des lignes en attente | 159 |
+| Classe 8 — normal, audit individuel des lignes en attente | 26 |
+| **Total** | **458** |
+
+Les 440 lignes des classes 6 à 8 sont en attente d'audit individuel. Les 18 lignes de classe 1 restent en attente d'authentification de la source officielle. Ce fichier ne couvre pas les lignes simplifiées en attente de validation, notamment les 76 lignes de classe 6 simplifiée et les 51 lignes de classe 7 simplifiée signalées dans leurs rapports de collation.
+
+### Écart de comptage à résoudre avant certification
+
+La matrice présente encore 160 lignes pour la classe 7 normale, alors que le CSV explicite d'attente en contient 159. Cet écart d'une ligne doit être réconcilié à partir des fichiers de transcription et des identifiants d'occurrence ; aucune ligne ne doit être ajoutée ou supprimée pour forcer artificiellement l'égalité. Le total 458 est le décompte du CSV d'attente, pas une certification exhaustive du PCSC.
+
+**Statut : méthode approuvée ; contrôles ligne par ligne et validation professionnelle toujours requis ; NON VALIDÉ POUR LA PRODUCTION.**
