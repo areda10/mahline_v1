@@ -11,6 +11,9 @@ use InvalidArgumentException;
 
 final class JournalEntryPostingService
 {
+    /** Maximum value representable by DECIMAL(14, 2), expressed in cents. */
+    private const MAX_AMOUNT_CENTS = 99_999_999_999_999;
+
     /**
      * Persist a balanced journal entry using the cooperative's effective,
      * published PCSC chart. Account codes are checked before persistence.
@@ -229,6 +232,11 @@ final class JournalEntryPostingService
                 throw new InvalidArgumentException('Each journal line must contain either a positive debit or a positive credit, never both.');
             }
 
+            if ($debit > self::MAX_AMOUNT_CENTS - $debitTotal
+                || $credit > self::MAX_AMOUNT_CENTS - $creditTotal) {
+                throw new InvalidArgumentException('Journal entry totals exceed the database DECIMAL(14, 2) limit.');
+            }
+
             $debitTotal += $debit;
             $creditTotal += $credit;
             $lines[] = [
@@ -270,8 +278,17 @@ final class JournalEntryPostingService
         }
 
         [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '');
+        $normalizedWhole = ltrim($whole, '0');
+        $normalizedWhole = $normalizedWhole === '' ? '0' : $normalizedWhole;
 
-        return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0');
+        // DECIMAL(14, 2) stores at most 12 integer digits. Compare as strings
+        // before casting so oversized input cannot overflow a PHP integer.
+        if (strlen($normalizedWhole) > 12
+            || (strlen($normalizedWhole) === 12 && strcmp($normalizedWhole, '999999999999') > 0)) {
+            throw new InvalidArgumentException('Journal amounts exceed the database DECIMAL(14, 2) limit.');
+        }
+
+        return ((int) $normalizedWhole * 100) + (int) str_pad($fraction, 2, '0');
     }
 
     private function fromCents(int $amount): string
