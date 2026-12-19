@@ -12,8 +12,8 @@
 | ID | Classe / modèle | Pages imprimées | Conclusion | Statut |
 |---|---|---:|---|---|
 | A00 | 0 | 152, 155 | Aucun tableau de classe 0 dans les tableaux Titre IV normal/simplifié contrôlés ; Titre V couvre les classes 1 à 8. | Hors nomenclature PCSC |
-| A01 | 1 normal | 158, 218 | Divergence 1158 au Titre IV / référence 1155 au Titre V. | Rapprochement documenté |
-| A02 | 1 simplifié | 194–195 | Libellés propres au modèle et double occurrence source de 1169. | Doublon non résolu |
+| A01 | 1 normal | 158, 218 | 1158 au Titre IV / référence 1155 au Titre V. | **OUVERTE — vérification croisée Titre V requise** |
+| A02 | 1 simplifié | 194–195 | Double occurrence source de 1169 (Excédents / Déficits). | **ARBITRÉE — fiche maîtresse ; mapping opérationnel approuvé** |
 | A03 | 2 normal | 163 | 24813 sans libellé PCSC. | Rapprochement documenté |
 | A04 | 2 normal | 165 | 2832/2833 correctement alignés ; 28331–28338 sous 2833. | Risque OCR seulement |
 | A05 | 3 normal | 169, 249 | Série 3461/3462/3463/3464/3467/3468 cohérente sur les pages examinées. | Inversion non confirmée |
@@ -70,7 +70,7 @@ Le code compte est toujours une chaîne. Le modèle simplifié ne doit jamais ê
 
 ## 4. Verdict
 
-Les anomalies ciblées ont été contrôlées sur les pages mentionnées. Plusieurs propositions initiales sont des risques OCR ou des différences légitimes entre modèles, pas des erreurs du texte imprimé. Les anomalies visibles (1155/1158, 1169 doublé, 24813 vide et 348/347 simplifié) restent séparées dans leurs couches source et rapprochement.
+Les anomalies ciblées ont été contrôlées sur les pages mentionnées. Plusieurs propositions initiales sont des risques OCR ou des différences légitimes entre modèles, pas des erreurs du texte imprimé. Les anomalies visibles (1155/1158, 1169 doublé, 24813 vide et 348/347 simplifié) restent séparées dans leurs couches source et rapprochement. A01 demeure ouverte. A02 est la fiche maîtresse du doublon source 1169 ; A21 est conservée comme alias historique de A02 et n'est pas comptée comme anomalie distincte.
 
 **Statut global : NON VALIDÉ POUR LA PRODUCTION.** Ce contrôle ciblé ne vaut pas certification exhaustive ligne par ligne des classes 1 à 8, ni validation professionnelle du PCSC.
 
@@ -97,3 +97,27 @@ Le code 07 absent de cette liste n'est pas une anomalie PCSC : aucune classe 0 P
 **Limite :** cette conclusion établit uniquement que la classe 0 n'apparaît pas dans les tableaux récapitulatifs du PDF fourni. Elle ne certifie pas l'authenticité ni l'exhaustivité juridique de ce scan et ne valide pas les 37 comptes comme référentiel réglementaire.
 
 **Statut classe 0 : TRAITÉE — HORS PCSC / CADRE INTERNE NON NORMATIF.** Prochaine étape : classe 1, avec contrôle séparé du Titre IV normal et simplifié, des occurrences source 1169 et du rapprochement 1155/1158.
+
+
+## Addendum — fiabilisation du registre classe 1 (19 décembre 2026)
+
+### A01 — 1155 / 1158 : ouverte
+
+- **Code principal Titre IV :** 1158 — Autres réserves réglementées (page imprimée 158).
+- **Référence croisée Titre V :** 1155 (page imprimée 218), conservée avec `ref_titre_v=1155` et `statut=a_verifier`.
+- Ne pas créer/activer 1155 comme compte opérationnel et ne pas fusionner les deux entrées à ce stade.
+- Contrôle obligatoire : relire directement dans le fascicule imprimé, volume II, l'entrée du poste 115 au Titre V ; consigner le libellé exact, le numéro de page imprimé et la preuve visuelle. Le statut reste **OUVERT** jusqu'à ce contrôle.
+
+### A02 — 1169 simplifié : fiche maîtresse arbitrée
+
+- Conserver les deux lignes brutes 1169 (Excédents et Déficits) comme deux occurrences source distinctes.
+- Le mapping opérationnel unique approuvé retient 1169 — Résultats nets en instance d'affectation (Déficits), sens débiteur (–).
+- Aucune occurrence brute n'est supprimée ou écrasée.
+
+### A21 — alias de A02, non comptabilisé
+
+- Conserver l'identifiant historique PCSC-A21 et son lien `duplicate_of=PCSC-A02`.
+- A21 décrit exactement le même défaut source que A02 ; il est clôturé comme doublon de registre, pas supprimé.
+- Exclure les fiches ayant `duplicate_of` non vide des compteurs d'anomalies maîtresses et des exports CSV de fiches maîtresses. L'occurrence source 1169 reste, elle, conservée dans la couche de transcription et n'est pas exclue des exports de transcription.
+
+**Comptage classe 1 pour le registre :** A01 = 1 anomalie ouverte ; A02 = 1 fiche maîtresse arbitrée ; A21 = 0 anomalie supplémentaire (alias). Les deux occurrences source 1169 restent comptées dans la couche documentaire, indépendamment du nombre de fiches d'anomalies.
