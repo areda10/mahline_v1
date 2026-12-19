@@ -298,6 +298,31 @@ final class JournalEntryPostingTest extends TestCase
         );
 
         $this->assertDatabaseTriggerRejects(
+            fn () => DB::table('accounting_journal_entries')->insert([
+                'id' => (string) Str::ulid(),
+                'cooperative_id' => $cooperative->getKey(),
+                'journal_code' => 'OD',
+                'entry_number' => 'OD-999999',
+                'accounting_date' => '2026-12-17',
+                'status' => 'posted',
+                'currency' => 'MAD',
+                'idempotency_key' => 'direct-posted-insert',
+                'payload_hash' => str_repeat('a', 64),
+                'total_debit' => '10.00',
+                'total_credit' => '10.00',
+                'posted_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ])
+        );
+
+        $this->assertDatabaseTriggerRejects(
+            fn () => DB::table('accounting_journal_entries')
+                ->where('id', $entry->getKey())
+                ->update(['total_debit' => '999.00'])
+        );
+
+        $this->assertDatabaseTriggerRejects(
             fn () => DB::table('accounting_journal_entries')
                 ->where('id', $entry->getKey())
                 ->delete()
