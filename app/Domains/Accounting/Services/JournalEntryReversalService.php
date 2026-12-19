@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domains\Accounting\Services;
 
 use App\Domains\Accounting\Models\JournalEntry;
+use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -17,10 +19,10 @@ final class JournalEntryReversalService
             // used by posting, so reversal and posting cannot deadlock on these rows.
             $cooperativeId = JournalEntry::query()->whereKey($entryId)->value('cooperative_id');
             if ($cooperativeId === null) {
-                throw (new \\Illuminate\\Database\\Eloquent\\ModelNotFoundException())->setModel(JournalEntry::class, [$entryId]);
+                throw (new ModelNotFoundException)->setModel(JournalEntry::class, [$entryId]);
             }
 
-            \\App\\Domains\\Cooperatives\\Models\\Cooperative::query()
+            Cooperative::query()
                 ->whereKey($cooperativeId)
                 ->lockForUpdate()
                 ->firstOrFail();

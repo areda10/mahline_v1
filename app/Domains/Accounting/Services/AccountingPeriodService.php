@@ -6,6 +6,7 @@ namespace App\Domains\Accounting\Services;
 
 use App\Domains\Accounting\Models\AccountingPeriod;
 use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use LogicException;
@@ -51,7 +52,7 @@ final class AccountingPeriodService
             // Resolve the owner first, then lock cooperative before period, matching posting/open/configure.
             $cooperativeId = AccountingPeriod::query()->whereKey($periodId)->value('cooperative_id');
             if ($cooperativeId === null) {
-                throw (new \\Illuminate\\Database\\Eloquent\\ModelNotFoundException())->setModel(AccountingPeriod::class, [$periodId]);
+                throw (new ModelNotFoundException)->setModel(AccountingPeriod::class, [$periodId]);
             }
 
             Cooperative::query()->whereKey($cooperativeId)->lockForUpdate()->firstOrFail();
