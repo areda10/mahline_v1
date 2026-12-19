@@ -140,6 +140,17 @@
 
 
 @php
+    $shopHasFilters = array_intersect(
+        array_keys(request()->query()),
+        ['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort'],
+    ) !== [];
+    $shopCanonicalParameters = ['locale' => app()->getLocale()];
+    if (! $shopHasFilters && (int) request()->query('page', 1) > 1) {
+        $shopCanonicalParameters['page'] = (int) request()->query('page');
+    }
+    $shopCanonicalUrl = rtrim((string) config('app.url'), '/')
+        . route('storefront.products.index', $shopCanonicalParameters, false);
+
     $shopItemList = $products->getCollection()
         ->values()
         ->map(static fn ($product, $index) => [
@@ -159,7 +170,7 @@
     '@type' => 'CollectionPage',
     'name' => __('storefront.store_title'),
     'description' => __('storefront.store_desc'),
-    'url' => request()->fullUrl(),
+    'url' => $shopCanonicalUrl,
     'mainEntity' => [
         '@type' => 'ItemList',
         'numberOfItems' => count($shopItemList),
