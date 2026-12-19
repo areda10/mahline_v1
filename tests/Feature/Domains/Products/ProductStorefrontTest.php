@@ -233,6 +233,40 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('"price":"85.00"', false);
     }
 
+    public function test_product_detail_outputs_aggregate_offer_for_active_variants_only(): void
+    {
+        [$product] = $this->publishedProduct('Huile avec variantes', ['price' => '90.00']);
+        ProductVariant::factory()->for($product)->create([
+            'label' => '250 ml',
+            'normalized_label' => '250 ml',
+            'price' => '35.00',
+            'unit_id' => $this->unitId,
+            'is_active' => true,
+        ]);
+        ProductVariant::factory()->for($product)->create([
+            'label' => '500 ml',
+            'normalized_label' => '500 ml',
+            'price' => '60.00',
+            'unit_id' => $this->unitId,
+            'is_active' => true,
+        ]);
+        ProductVariant::factory()->for($product)->create([
+            'label' => '1 litre désactivé',
+            'normalized_label' => '1 litre desactive',
+            'price' => '100.00',
+            'unit_id' => $this->unitId,
+            'is_active' => false,
+        ]);
+
+        $this->get(route('storefront.products.show', ['locale' => 'fr', 'product' => (string) $product->getRouteKey()]))
+            ->assertOk()
+            ->assertSee('"@type":"AggregateOffer"', false)
+            ->assertSee('"lowPrice":"35.00"', false)
+            ->assertSee('"highPrice":"60.00"', false)
+            ->assertSee('"offerCount":2', false)
+            ->assertDontSee('"highPrice":"100.00"', false);
+    }
+
     public function test_product_detail_without_any_image_omits_social_and_structured_image_metadata(): void
     {
         [$product] = $this->publishedProduct('Produit sans visuel SEO');
