@@ -65,6 +65,7 @@ final class ChartAccountPostingGuardTest extends TestCase
     {
         $chart = new AccountingChartVersion([
             'status' => 'published',
+            'accounting_model' => 'normal',
             'validated_by' => 'Validation comptable',
             'validated_at' => now(),
             'source_sha256' => str_repeat('a', 64),
