@@ -17,6 +17,10 @@ $productOfferPrices = $product->activeVariants
     ->map(fn ($price) => (float) $price);
 // MAHLINE V1 is Morocco-only: storefront prices and structured offers are always MAD.
 $productCurrency = 'MAD';
+$productSeoImage = $product->primaryImage ?? $product->images->first() ?? $product->cooperative->logo;
+$productSeoImageUrl = $productSeoImage
+    ? rtrim((string) config('app.url'), '/').route('media.variant', ['media' => $productSeoImage, 'variant' => 'large'], false)
+    : null;
 $productOffers = $product->activeVariants->isNotEmpty()
     ? ($productOfferPrices->isNotEmpty() ? [
         '@type' => 'AggregateOffer',
@@ -62,9 +66,7 @@ echo '<script type="application/ld+json">'.json_encode(array_filter([
         '@id' => rtrim((string) config('app.url'), '/').route('storefront.cooperatives.show', ['locale' => app()->getLocale(), 'cooperative' => $product->cooperative], false).'#organization',
         'name' => $product->cooperative->localized_name,
     ],
-    'image' => ($product->primaryImage || $product->images->isNotEmpty())
-        ? rtrim((string) config('app.url'), '/').route('media.variant', ['media' => $product->primaryImage ?? $product->images->first(), 'variant' => 'large'], false)
-        : null,
+    'image' => $productSeoImageUrl,
     'offers' => $productOffers,
 ], fn ($value) => $value !== null), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).'</script>';
 ?>
