@@ -78,3 +78,22 @@ Les anomalies ciblées ont été contrôlées sur les pages mentionnées. Plusie
 ### Classe 3 simplifiée — 348 / 347x
 
 La page imprimée 200 confirme l'anomalie source : le poste est titré 348 — Débiteurs divers, tandis que les lignes détaillées portent 3471, 3473, 3475, 34751 à 34756 et 3478. La transcription officielle conserve ces codes et le titre 348. Pour l'arbre opérationnel, le parent virtuel 347 reste retenu ; il n'est pas une ligne officielle et les codes enfants ne sont pas renumérotés en 348x.
+
+## Revue séquentielle — classe 0 (19 décembre 2026)
+
+**Décision : A00 clôturée pour le périmètre PCSC ; classe 0 exclue du catalogue réglementaire.**
+
+Contrôle visuel direct du PDF source fourni :
+- page imprimée 152 (page numérique PDF 144), tableau récapitulatif du modèle normal : les classes récapitulées commencent à 1 ; aucune classe 0 n'est présentée ;
+- page imprimée 155 (page numérique PDF 147), tableau récapitulatif du modèle simplifié : les classes récapitulées commencent à 1 ; aucune classe 0 n'est présentée ;
+- cohérence avec le périmètre du Titre V déjà collationné : règles couvrant les classes 1 à 8, sans classe 0.
+
+Le fichier `data/pcsc_candidate_class_0.csv` contient **37 lignes candidates** (racine 0 et codes 01 à 082). Elles restent intégralement conservées comme cadre interne MAHLINE : `model=internal`, `source_type=internal_user_defined_non_pcsc`, `validation_status=NON_NORMATIF_HORS_PC_SC`. Elles ne doivent pas être importées dans le catalogue PCSC réglementaire, utilisées comme comptes PCSC officiels, ni recevoir une référence de page PCSC fictive.
+
+Le code 07 absent de cette liste n'est pas une anomalie PCSC : aucune classe 0 PCSC n'étant établie par les tableaux contrôlés, il n'existe pas de séquence réglementaire de classe 0 à compléter. Les codes restent des chaînes afin de préserver les zéros initiaux (ex. 01, 011).
+
+**Contrôles de sortie :** 37/37 lignes conservées ; aucune ligne candidate supprimée ou renumérotée ; aucune entrée classe 0 à créer dans le catalogue réglementaire ; séparation source/interne respectée.
+
+**Limite :** cette conclusion établit uniquement que la classe 0 n'apparaît pas dans les tableaux récapitulatifs du PDF fourni. Elle ne certifie pas l'authenticité ni l'exhaustivité juridique de ce scan et ne valide pas les 37 comptes comme référentiel réglementaire.
+
+**Statut classe 0 : TRAITÉE — HORS PCSC / CADRE INTERNE NON NORMATIF.** Prochaine étape : classe 1, avec contrôle séparé du Titre IV normal et simplifié, des occurrences source 1169 et du rapprochement 1155/1158.
