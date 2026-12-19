@@ -15,7 +15,8 @@ $productOfferPrices = $product->activeVariants
     ->map(fn ($variant) => $variant->price ?? $product->price)
     ->filter(fn ($price) => $price !== null)
     ->map(fn ($price) => (float) $price);
-$productCurrency = strtoupper(trim((string) ($product->currency ?: 'MAD')));
+// MAHLINE V1 is Morocco-only: storefront prices and structured offers are always MAD.
+$productCurrency = 'MAD';
 $productOffers = $product->activeVariants->isNotEmpty()
     ? ($productOfferPrices->isNotEmpty() ? [
         '@type' => 'AggregateOffer',
