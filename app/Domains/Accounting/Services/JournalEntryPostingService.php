@@ -81,7 +81,8 @@ final class JournalEntryPostingService
 
             $accountGuard = app(ChartAccountPostingGuard::class);
             foreach ($normalized['lines'] as $line) {
-                $accountGuard->assertPostable((string) $chart->getKey(), $line['account_code']);
+                $account = $accountGuard->assertPostable((string) $chart->getKey(), $line['account_code']);
+                $accountGuard->assertLineDimensions($account, $line);
             }
 
             $entry = JournalEntry::query()->create([
