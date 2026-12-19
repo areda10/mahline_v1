@@ -561,6 +561,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         $simplifiedByCode = array_column($simplified, null, 'code');
 
         self::assertArrayHasKey('71967', $normalByCode);
+        self::assertSame('TCE. charges du personnel', $normalByCode['71967']['label_fr']);
         self::assertArrayNotHasKey('71977', $normalByCode);
         self::assertSame('7197', $normalByCode['71967']['parent_code']);
         self::assertSame('PC des immobilisations incorporelles', $normalByCode['7512']['label_fr']);
