@@ -654,7 +654,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertContains('7168', $codes);
     }
 
-    public function test_simplified_7108_mapping_is_pending_and_not_loaded_without_source_row(): void
+    public function test_simplified_7108_is_presentation_aggregation_only_and_not_postable(): void
     {
         $sourceRows = $this->rows('docs/domains/accounting/data/pcsc_class_7_simplified_title_iv.csv');
         $mappingRows = $this->rows('docs/domains/accounting/data/pcsc_reconciliation_operational_mappings.csv');
@@ -673,8 +673,11 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertNotContains('7108', $codes, '7108 is a reporting aggregation, not a replacement for the source posts.');
         self::assertCount(1, $mapping);
         self::assertSame('7108', $mapping[0]['operational_code']);
-        self::assertSame('approved_reporting_aggregation_pending_source_reconciliation', $mapping[0]['mapping_type']);
+        self::assertSame('presentation_aggregation_only_not_postable', $mapping[0]['mapping_type']);
+        self::assertSame('USER_ARBITRATION_APPROVED_2026-12-17', $mapping[0]['validation_status']);
+        self::assertSame('', $mapping[0]['source_printed_page']);
         self::assertStringContainsString('716 + 718', $mapping[0]['operational_label_fr']);
+        self::assertStringContainsString('non postable', strtolower($mapping[0]['operational_label_fr']));
     }
 
     public function test_7106_is_not_referenced_by_the_operating_rules(): void
