@@ -372,12 +372,12 @@ final class ProductStorefrontTest extends TestCase
 
     public function test_related_product_cards_display_the_lowest_eligible_variant_price(): void
     {
-        [$product] = $this->publishedProduct('Produit principal');
+        [$product, , $cooperative] = $this->publishedProduct('Produit principal');
 
         [$related] = $this->publishedProduct('Huile liée avec variantes', [
             'price' => null,
             'unit_id' => null,
-        ]);
+        ], true, $cooperative);
         ProductVariant::factory()->for($related)->create([
             'label' => 'Petit format',
             'normalized_label' => 'petit format',
