@@ -150,6 +150,22 @@ Le registre comparé contient 1 254 occurrences (907 normal, 347 simplifié). Ce
 - Parents différents pour un même code :
   - Aucun.
 
+### Rapprochement fonctionnel normal / simplifié (sans renumérotation)
+
+| Fonction | Modèle normal | Modèle simplifié | Traitement du rapprochement |
+|---|---|---|---|
+| Ventes de marchandises | 7111, 7113, 7118, 7119 | 7111, 7118, 7119 | 7113 (ventes à l'étranger) n'existe qu'en normal ; les libellés 7111 et 7119 diffèrent entre modèles. |
+| Ventes de biens et services | 7121, 7122, 7124, 7125, 7126, 7127, 7128, 7129 avec subdivisions | 7121, 7122, 7124, 7125, 7126, 7127, 7128, 7129 sans détail divisionnaire | Codes principaux communs ; conserver les subdivisions propres au modèle normal. 7123, cité au Titre V, est exclu du catalogue (A18). |
+| Variations de stocks | 7131, 7132, 7134, 7135, 7136 et subdivisions | 7131, 7132, 7134, 7135, 7136, 7138 | Le simplifié ajoute 7138 pour les exercices antérieurs. Le libellé Titre V de 7135 diffère du Titre IV (A27). |
+| Immobilisations produites | 7141, 7142, 7143, 7148 | 7141, 7148 | Le modèle normal détaille les immobilisations incorporelles et corporelles. |
+| Subventions d'exploitation | 7161, 7168 et subdivisions 71612/71613/71618 | 7161, 7162, 7163, 7166, 7168 | Les deux modèles distinguent les subventions ; le détail primes/cotisations diffère. Le Titre V cite 715, mais l'arbitrage A17 retient 716. |
+| Autres produits d'exploitation | 7181, 7182, 7185, 7186, 7188 | 7181, 7188 | Le normal distingue jetons de présence, revenus immobiliers et opérations en commun ; le simplifié agrège. |
+| Reprises et transferts d'exploitation | 7191–7198 et subdivisions, dont 71967 | 7191, 7198 | Le normal détaille les reprises/transferts ; 71967 est le code source littéral pour les TCE charges du personnel (A26). |
+| Produits financiers | 732, 733, 738, 739 et subdivisions | 730, 7302, 7303, 7037, 7308, 7309 | 7037 est le code source imprimé sous 730 ; le mapping opérationnel 7307 reste distinct (A16). |
+| Produits non courants | 751, 756, 757, 758, 759 et subdivisions | 750, 7501, 7506, 7507, 7508, 7509 | Rapprochement par nature ; 7577/7578 normal et 7507 simplifié suivent A20 et R7-15. |
+
+Le Titre V de la classe 7 a été collationné visuellement sur les pages imprimées 283–293. Les écarts 753 (Titre V seulement), 7135, 7161/7168 et 7191/7192 sont tracés sous A27 ; les divergences 715/716, 7123 et 7551/7571 restent sous A17, A18 et A20. Les listes normal et simplifiée restent distinctes et aucun compte Titre V absent du Titre IV n'est ajouté automatiquement.
+
 ## Classe 8
 
 - Occurrences : normal 26 ; simplifié 26.
