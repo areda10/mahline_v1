@@ -13,8 +13,11 @@
         @if ($seoImage)
             @php($seoImageUrl = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $seoImage, 'variant' => 'large'], false))
         @endif
-    @elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show') && isset($coverImage) && $coverImage)
-        @php($seoImageUrl = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $coverImage, 'variant' => 'large'], false))
+    @elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show') && isset($cooperative))
+        @php($seoImage = (isset($coverImage) ? $coverImage : null) ?? $cooperative->logo)
+        @if ($seoImage)
+            @php($seoImageUrl = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $seoImage, 'variant' => 'large'], false))
+        @endif
     @endif
     @php($storefrontRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true, 'status' => true, 'headers' => true]))
     @if (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
