@@ -633,7 +633,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         }
 
         $rulesById = array_column($classEightRules, null, 'rule_id');
-        self::assertStringContainsString('ne jamais déduire 611 deux fois', $rulesById['R8-05']['operating_rule']);
+        self::assertStringContainsString('Ne jamais déduire 611 deux fois', $rulesById['R8-05']['operating_rule']);
         self::assertStringContainsString('715 est exclu', $rulesById['R8-06']['operating_rule']);
         self::assertStringContainsString('1191', $rulesById['R8-10']['operating_rule']);
         self::assertStringContainsString('1199', $rulesById['R8-10']['operating_rule']);
