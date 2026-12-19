@@ -47,29 +47,22 @@ Les arbitrages ci-dessous déterminent le **référentiel opérationnel** et les
 Contrôle structurel effectué sur `pcsc_class_7_simplified_title_iv.csv` après intégration :
 
 - `7507` est présent sous le parent `750` dans la nomenclature simplifiée (libellé source imprimé : « Produits non courants divers »). L'affectation opérationnelle à la reprise de subventions d'investissement est donc un override de libellé fonctionnel, pas une transcription du libellé source.
-- `7106` n'est pas un compte à utiliser et a été retiré des mappings et règles ESG. L'arbitrage opérationnel cible `7108` et ses subdivisions, mais `7108` est absent du CSV Titre IV simplifié actuellement collationné. Le mapping 7108 est donc marqué en attente de rapprochement source et ne doit pas être activé dans le grand livre. Le fichier de mapping le signale explicitement.
-- La transcription Titre IV simplifiée actuellement collationnée contient un groupe `716` avec `7161`, `7162`, `7163`, `7166` et `7168`, mais ne contient pas `7108`. Cette divergence avec l'arbitrage opérationnel 7108 doit être résolue par vérification visuelle de la page imprimée 208 avant toute activation ; les lignes sources existantes ne sont pas supprimées ni renumérotées.
+- `7106` n'est pas un compte à utiliser. `7108` est uniquement l'agrégat de présentation 716+718 ; il n'est pas importé dans le grand livre. Le Titre IV simplifié présente 716 et 718 séparément.
+- La transcription Titre IV simplifiée contient un groupe `716` avec `7161`, `7162`, `7163`, `7166` et `7168`, ainsi que `718` séparément ; l'absence de `7108` est conforme à son rôle d'agrégat de présentation.
 - `7037` reste littéralement dans le CSV de transcription, mais le mapping opérationnel sélectionne uniquement `7307` sous `730`. Le catalogue opérationnel ne doit jamais importer `7037`.
 
 Ce contrôle confirme la cohérence du mapping parent de 7307 et la présence de 7507. L'absence de 7108 dans le Titre IV simplifié est confirmée et conforme à l'arbitrage : il s'agit d'un agrégat de présentation 716+718, non d'un compte de saisie. Le calcul EBE/IBE inclut 716 et exclut 718.
 
 
-## Addendum — arbitrage ESG simplifié 7108
+## Addendum — clarification définitive de l'agrégat simplifié 7108
 
-L'utilisateur confirme que, dans le modèle simplifié du Titre IV, les subventions d'exploitation relèvent de **7108 — Autres produits d'exploitation**, ou de subdivisions à cinq chiffres sous 7108. Le compte 7106 n'existe pas dans cette nomenclature et ne doit être ni créé ni utilisé.
+L'arbitrage est désormais interprété sans ambiguïté : **7108 est un agrégat de présentation correspondant à 716 (subventions d'exploitation) + 718 (autres produits d'exploitation)**. Ce n'est pas un compte source du Titre IV simplifié, ni un compte de saisie, ni un compte de grand livre à créer.
 
-Mise à jour appliquée sur `feature/Marketplace` :
-- mapping opérationnel remplacé par 7108, avec statut `approved_esg_mapping_pending_source_reconciliation` ;
-- règles R7-06, R7-12 et R8-06 mises à jour pour le modèle simplifié ;
-- calculateur ESG pur ajouté, sans écriture ni posting : EBE/IBE = valeur ajoutée + subventions d'exploitation − impôts et taxes − charges de personnel ;
-- modèle normal : 7161/7168 ; modèle simplifié : 7108 et descendants documentés ; 715 exclu ;
-- calcul en centimes entiers, sans float, et prévention du double comptage d'un compte parent et de ses subdivisions ;
-- tests unitaires ajoutés pour les deux modèles, l'isolation des comptes, l'exclusion de 715, la précision monétaire et l'intégrité du mapping.
-
-**Contrôle source terminé :** le fichier `pcsc_class_7_simplified_title_iv.csv` contient 716 et ses subdivisions, ainsi que 718 séparément ; l'absence de 7108 est attendue et vérifiée sur la page imprimée 208.
-
-Les tests ont été ajoutés mais n'ont pas été exécutés dans un environnement Laravel/PHP depuis GitHub. Le calculateur n'est pas un moteur d'écritures comptables.
-
+- EBE/IBE simplifié : inclure 716 et ses subdivisions ; exclure 718.
+- Résultat d'exploitation : intégrer ensuite 718 et les reprises/transferts 719, moins les charges 618/619.
+- 7108 peut être affiché dans un état de synthèse comme agrégat 716+718, sans écriture directe.
+- 7106 est inexistant dans le PCSC et reste interdit.
+- La page imprimée 208 a été vérifiée : le Titre IV simplifié présente 716 et 718 séparément ; l'absence de 7108 dans le catalogue source est conforme.
 
 ## Addendum — maintien des deux postes 716 et 718 sous l'agrégat 7108
 
