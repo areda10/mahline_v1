@@ -52,6 +52,14 @@ final class PcscValueAddedCalculatorTest extends TestCase
         self::assertSame('655.00', $result['value_added']);
     }
 
+    public function test_rejects_non_postable_heading_balance_even_without_descendants(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown or non-posting PCSC account for the normal model: 611');
+
+        $this->calculator()->calculate('normal', ['611' => '100.00']);
+    }
+
     public function test_rejects_parent_and_descendant_balances_together(): void
     {
         $this->expectException(InvalidArgumentException::class);
