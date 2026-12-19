@@ -65,31 +65,41 @@ final class ProductStorefrontController
             $products->where('cooperative_id', $filters['cooperative_id']);
         }
 
-        if (isset($filters['min_price'])) {
-            $minimum = $filters['min_price'];
-            $products->where(function (Builder $query) use ($minimum): void {
-                $query->where('price', '>=', $minimum)
-                    ->orWhereHas('activeVariants', static fn (Builder $variants) => $variants
-                        ->where('price', '>=', $minimum));
+        $eligibleVariantPrice = ProductVariant::query()
+            ->selectRaw('MIN(COALESCE(product_variants.price, products.price))')
+            ->whereColumn('product_variants.product_id', 'products.id')
+            ->where('product_variants.is_active', true)
+            ->whereNotNull('product_variants.unit_id')
+            ->whereHas('unit')
+            ->where(function (Builder $price): void {
+                $price->whereNotNull('product_variants.price')
+                    ->orWhereNotNull('products.price');
             });
+
+        $displayPriceSql = 'COALESCE(('.$eligibleVariantPrice->toSql().'), products.price)';
+
+        if (isset($filters['min_price'])) {
+            $products->whereRaw($displayPriceSql.' >= ?', [
+                ...$eligibleVariantPrice->getBindings(),
+                $filters['min_price'],
+            ]);
         }
 
         if (isset($filters['max_price'])) {
-            $maximum = $filters['max_price'];
-            $products->where(function (Builder $query) use ($maximum): void {
-                $query->where('price', '<=', $maximum)
-                    ->orWhereHas('activeVariants', static fn (Builder $variants) => $variants
-                        ->where('price', '<=', $maximum));
-            });
+            $products->whereRaw($displayPriceSql.' <= ?', [
+                ...$eligibleVariantPrice->getBindings(),
+                $filters['max_price'],
+            ]);
         }
 
         if (in_array($filters['sort'] ?? '', ['price_asc', 'price_desc'], true)) {
-            $products->withMin('activeVariants', 'price');
+            $products->select('products.*')
+                ->selectSub($eligibleVariantPrice, 'storefront_min_variant_price');
         }
 
         match ($filters['sort'] ?? 'newest') {
-            'price_asc' => $products->orderByRaw('COALESCE(active_variants_min_price, products.price) ASC')->orderBy('name'),
-            'price_desc' => $products->orderByRaw('COALESCE(active_variants_min_price, products.price) DESC')->orderBy('name'),
+            'price_asc' => $products->orderByRaw('COALESCE(storefront_min_variant_price, products.price) ASC')->orderBy('name'),
+            'price_desc' => $products->orderByRaw('COALESCE(storefront_min_variant_price, products.price) DESC')->orderBy('name'),
             'name' => $products->orderBy('name'),
             default => $products->latest(),
         };
