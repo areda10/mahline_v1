@@ -320,7 +320,16 @@ final class PcscReferenceIntegrityTest extends TestCase
         ));
         self::assertCount(1, $virtualParent);
         self::assertSame('348', $virtualParent[0]['source_parent_code']);
-        self::assertSame('347', $virtualParent[0]['operational_parent_code']);
+        self::assertSame('347', $virtualParent[0]['operational_code']);
+        self::assertSame('34', $virtualParent[0]['operational_parent_code']);
+        $childMapping = array_values(array_filter(
+            $mappings,
+            static fn (array $row): bool => $row['model'] === 'simplified'
+                && $row['class_code'] === '3'
+                && $row['source_code'] === '3471',
+        ));
+        self::assertCount(1, $childMapping);
+        self::assertSame('347', $childMapping[0]['operational_parent_code']);
 
         $anomalies = array_column(
             $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv'),
