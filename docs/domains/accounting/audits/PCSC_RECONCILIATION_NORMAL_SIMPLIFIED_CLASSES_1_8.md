@@ -168,27 +168,29 @@ Le Titre V de la classe 7 a été collationné visuellement sur les pages imprim
 
 ## Classe 8
 
-- Occurrences : normal 26 ; simplifié 26.
-- Codes présents uniquement en normal (0) : aucun.
-- Codes présents uniquement en simplifié (0) : aucun.
-- Libellés différents pour un même code :
-  - **8** — normal : `COMPTES DE RÉSULTATS` ; simplifié : `COMPTES DE RESULTATS`.
-  - **81** — normal : `RÉSULTAT D'EXPLOITATION` ; simplifié : `RESULTAT D'EXPLOITATION`.
-  - **83** — normal : `RÉSULTAT FINANCIER` ; simplifié : `RESULTAT FINANCIER`.
-  - **84** — normal : `RÉSULTAT COURANT` ; simplifié : `RESULTAT COURANT`.
-  - **85** — normal : `RÉSULTAT NON COURANT` ; simplifié : `RESULTAT NON COURANT`.
-  - **86** — normal : `RÉSULTAT AVANT IMPÔTS` ; simplifié : `RESULTAT AVANT IMPOTS`.
-  - **88** — normal : `RÉSULTAT APRÈS IMPÔTS` ; simplifié : `RESULTAT APRES IMPOTS`.
-  - **810** — normal : `RÉSULTAT D'EXPLOITATION` ; simplifié : `RESULTAT D'EXPLOITATION`.
-  - **814** — normal : `VALEUR AJOUTÉE` ; simplifié : `VALEUR AJOUTEE`.
-  - **817** — normal : `EXCÉDENT BRUT D'EXPLOITATION` ; simplifié : `EXCEDENT BRUT D'EXPLOITATION OU INSUFFISANCE BRUTE D'EXPLOITATION`.
-  - **830** — normal : `RÉSULTAT FINANCIER` ; simplifié : `RESULTAT FINANCIER`.
-  - **840** — normal : `RÉSULTAT COURANT` ; simplifié : `RESULTAT COURANT`.
-  - **850** — normal : `RÉSULTAT NON COURANT` ; simplifié : `RESULTAT NON COURANT`.
-  - **860** — normal : `RÉSULTAT AVANT IMPÔTS` ; simplifié : `RESULTAT AVANT IMPOTS`.
-  - **880** — normal : `RÉSULTAT APRÈS IMPÔTS` ; simplifié : `RESULTAT APRES IMPOTS`.
-- Parents différents pour un même code :
-  - Aucun.
+- Occurrences Titre IV : **26 normal** (pages 190–191) et **26 simplifié** (pages 209–210).
+- Codes présents uniquement en normal : **aucun** ; uniquement en simplifié : **aucun**.
+- Parents divergents : **aucun**.
+- Libellé divergent : **817** uniquement :
+  - normal : `EXCEDENT BRUT D'EXPLOITATION` ;
+  - simplifié : `EXCEDENT BRUT D'EXPLOITATION OU INSUFFISANCE BRUTE D'EXPLOITATION`.
+- Les deux modèles conservent les comptes terminaux **8171** (excédent) et **8179** (insuffisance) comme comptes distincts.
+
+### Fonctionnement du Titre V (pages imprimées 294–296)
+
+| Compte | Fonction | Règle de solde |
+|---|---|---|
+| 8100 | Résultat d'exploitation | Solde les produits 71 et charges 61. |
+| 8110 | Marge brute, facultatif | Solde 711 et 611 si cette présentation est activée. |
+| 8140 | Valeur ajoutée, facultatif | Utilise soit 8110, soit (711–611), puis 712+713+714–612–613/614 ; ne jamais déduire 611 deux fois. |
+| 8171 / 8179 | EBE / IBE, facultatif | Solde 814, 716, 616 et 617 ; le signe détermine le compte terminal. |
+| 8300 | Résultat financier | Solde 73 et 63. |
+| 8400 | Résultat courant | Solde 8100 et 8300. |
+| 8500 | Résultat non courant | Solde 75 et 65. |
+| 8600 | Résultat avant impôts | Solde 8400 et 8500. |
+| 8800 | Résultat après impôts | Solde 8600 et 670, puis 1191 (excédent) ou 1199 (déficit). |
+
+8110, 8140, 8171 et 8179 sont facultatifs ; aucun ne doit être imposé à toutes les coopératives. L'affectation du résultat après 8800 reste soumise au droit coopératif actuel et aux décisions valides d'affectation.
 
 ## Anomalies déjà inscrites au registre
 
@@ -217,12 +219,20 @@ Le Titre V de la classe 7 a été collationné visuellement sur les pages imprim
 | PCSC-A20 | 7 / normal | 292 | 7551;7578 | SOURCE_LITERAL_CODE_HIERARCHY_CONFLICT_UNRESOLVED | Conserver les deux numéros 7551 et 7578 tels qu’imprimés, avec leur contexte et leurs pages. Ne pas corriger 7551 en 7571, ne pas créer de compte de remplacement et bloquer tout mapping/posting automatique de ces subdivisions jusqu’à arbitrage comptable écrit ou preuve primaire complémentaire. |
 | PCSC-A21 | 1 / simplified | 194 | 1169 | SOURCE_DUPLICATE_CODE_CONFLICT_UNRESOLVED | Attribuer deux source_occurrence_id distincts ; afficher les deux libellés et le statut DOUBLON/CONFLIT. Ne pas dédupliquer, choisir un libellé, créer un suffixe ou générer un posting automatique sur 1169 avant arbitrage comptable documenté. |
 
+| PCSC-A22 | 6 / normal | 180 | 61515;61615 | CLOSED_WITH_DOCUMENTARY_RESERVATION | Le PCSC imprime 61515 — Taxes locales ; 61615 reste un rapprochement CGNC externe. Le calcul EBE/IBE normal inclut 61515 et exclut 61615. |
+| PCSC-A23 | 6 / normal | 181–184 | DEA;DEP;DE;DAE;DNC | CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS | Restaurer les abréviations imprimées ; développements dans les mappings opérationnels. |
+| PCSC-A24 | 6 / normal | 177–184 | 61211;61212;61221;61222;61251;61341;6137;6512;6513;6514;6518;6584;65942;612;616;63;631;638;639;651;656;67;670;6141 | CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS | Restaurer les libellés littéraux, VNA et la graphie des intitulés en capitales. |
+| PCSC-A25 | 6 / normal+simplified | 179;204–205;274 | 6137;6143 | CLOSED_SOURCE_VARIANTS_PRESERVED | Conserver séparément les variantes Titre IV/Titre V de 6137 et 6143. |
+| PCSC-A26 | 7 / normal | 185–189 | 71967;7512;7513;7514;7518;75911;75912;75913;75942;75962;75963 | CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS | Le scan imprime 71967, PC, RAE et RNC ; conserver ces formes et développer uniquement dans les mappings. |
+| PCSC-A27 | 7 / normal+simplified | 283–288 | 753;7135;7161;7168;7191;7192 | CLOSED_SOURCE_VARIANTS_PRESERVED | 753 est cité au Titre V seulement ; préserver les variantes de libellé entre Titre IV et Titre V. |
+| PCSC-A28 | 8 / normal | 190–191 | 8;81;810;811;814;817;83;830;84;840;85;850;86;860;88;880 | CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS | Retirer les accents ajoutés aux intitulés en capitales, absents du scan normal. |
+
 ## Points nouveaux issus du rapprochement mécanique
 
 - Les différences de périmètre normal/simplifié sont nombreuses et ne doivent pas être traitées comme des omissions : les modèles ont des structures et comptes différents. Elles nécessitent seulement vérification des tableaux sources si elles contredisent une page déjà relue.
 - Les différences de libellé comprennent des variantes de ponctuation, d'accents, de casse et des différences sémantiques. Ne pas les normaliser dans les champs source.
 - Classe 1 : le code 1169 est unique dans le modèle normal avec le libellé « Report à nouveau (sur déficits) », mais apparaît deux fois dans le modèle simplifié avec deux libellés opposés, dont « Résultats nets en instance d'affectation (Déficits) ». La mention de l'utilisateur « 1169 — Résultats nets en instance d'affectation (Déficits) » est conservée comme proposition d'arbitrage ; elle ne permet pas d'effacer l'occurrence « Excédents » déjà présente dans le scan.
-- Classe 6 : le registre d'occurrences présente encore un parent simplifié « 613/614 » pour 6137 et 6141–6149, tandis que l'audit indique une correction du CSV normal uniquement. Il faut vérifier et synchroniser le registre depuis les CSV source réels avant tout usage de la hiérarchie. Le présent rapport ne corrige aucun parent.
+- Classe 6 : la différence de hiérarchie est désormais vérifiée : en normal, 6131–6136 restent sous 613/614 tandis que 6137 et 6141–6149 sont rattachés à 61 ; en simplifié, 6131–6137 et 6141–6149 restent sous 613/614. Les deux structures sont conservées et testées.
 - Classe 8 : mêmes codes présents dans les deux modèles ; plusieurs intitulés diffèrent par les accents et certains par leur contenu (« 817 » notamment). Les variantes restent distinctes.
 
 ## Décisions à prendre avant paramétrage
@@ -238,6 +248,6 @@ Le Titre V de la classe 7 a été collationné visuellement sur les pages imprim
 
 ## Arbitrages utilisateur intégrés — 17 décembre 2026
 
-Les décisions opérationnelles sont maintenant consignées dans `PCSC_USER_ARBITRATIONS_2026-12-17.md` et les mappings/règles correspondants sont mis à jour : 1169 = Déficits, débiteur (–) ; 2515 = parts sociales dans d'autres coopératives et unions ; 2518 = titres dans des sociétés commerciales classiques ; 7037 exclu du catalogue opérationnel au profit de 7307 sous 730 ; EBE/IBE = 716 normal ou 7106 simplifié, avec exclusion de 715 ; 7123 exclu du référentiel officiel au profit de la primauté Titre IV ; reprises de subventions = 7577/7578 normal et 7507 simplifié, 7551 exclu du catalogue principal.
+Les décisions opérationnelles sont maintenant consignées dans `PCSC_USER_ARBITRATIONS_2026-12-17.md` et les mappings/règles correspondants sont mis à jour : 1169 = Déficits, débiteur (–) ; 2515 = parts sociales dans d'autres coopératives et unions ; 2518 = titres dans des sociétés commerciales classiques ; 7037 exclu du catalogue opérationnel au profit de 7307 sous 730 ; EBE/IBE = 716 normal et simplifié, avec exclusion de 715 ; 7108 simplifié est uniquement un agrégat de présentation de 716 + 718, non un compte de saisie ; 7123 exclu du référentiel officiel au profit de la primauté Titre IV ; reprises de subventions = 7577/7578 normal et 7507 simplifié, 7551 exclu du catalogue principal.
 
 Ces arbitrages ne réécrivent pas les données littérales du PDF. Les occurrences et références 7037, 7551, 7123, 715 et les deux lignes 1169 restent traçables dans les registres de preuve. Le code 7307 est une normalisation opérationnelle, pas une prétendue correction de la transcription du scan.
