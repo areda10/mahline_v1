@@ -1,7 +1,7 @@
 # Classe 2 — collation Titre IV : arbitrage du compte 24813
 
 - Branche : `feature/Marketplace`
-- Source : scan PCSC de 302 pages fourni dans la conversation.
+- Source : PDF complet transmis dans la conversation, 302 pages ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`.
 - Page contrôlée : page imprimée 163 (page numérique 155 du PDF de travail).
 - Modèle : normal.
 
