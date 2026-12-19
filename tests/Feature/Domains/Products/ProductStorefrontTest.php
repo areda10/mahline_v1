@@ -408,12 +408,12 @@ final class ProductStorefrontTest extends TestCase
         // Inspect only the related-product card. A page-wide assertion can
         // fail because an unrelated part of the layout contains the same amount.
         $previousLibxmlState = libxml_use_internal_errors(true);
-        $document = new \\DOMDocument();
+        $document = new \DOMDocument();
         $document->loadHTML($response->getContent() ?? '');
         libxml_clear_errors();
         libxml_use_internal_errors($previousLibxmlState);
 
-        $xpath = new \\DOMXPath($document);
+        $xpath = new \DOMXPath($document);
         $cards = $xpath->query(
             '//article[contains(concat(" ", normalize-space(@class), " "), " shop-card ")][.//h3[normalize-space()="Huile liée avec variantes"]]',
         );
@@ -421,7 +421,7 @@ final class ProductStorefrontTest extends TestCase
         $this->assertNotFalse($cards);
         $this->assertSame(1, $cards->length);
 
-        $cardText = preg_replace('/\\s+/u', ' ', $cards->item(0)->textContent);
+        $cardText = preg_replace('/\s+/u', ' ', $cards->item(0)->textContent);
         $this->assertStringContainsString('35,00 DH', $cardText);
         $this->assertStringNotContainsString('5,00 DH', $cardText);
     }
