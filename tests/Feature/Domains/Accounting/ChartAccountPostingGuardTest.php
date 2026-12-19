@@ -104,8 +104,8 @@ final class ChartAccountPostingGuardTest extends TestCase
 
         $chart->update(['status' => 'published']);
 
-        $this->expectException(InvalidArgumentException::class);
-        app(ChartAccountPostingGuard::class)->assertPostable((string) $chart->getKey(), '5161');
+        $this->expectException(QueryException::class);
+        $chart->update(['status' => 'published']);
     }
 
     public function test_rejects_validated_postable_account_with_malformed_source_hash(): void
@@ -134,8 +134,8 @@ final class ChartAccountPostingGuardTest extends TestCase
 
         $chart->update(['status' => 'published']);
 
-        $this->expectException(InvalidArgumentException::class);
-        app(ChartAccountPostingGuard::class)->assertPostable((string) $chart->getKey(), '5161');
+        $this->expectException(QueryException::class);
+        $chart->update(['status' => 'published']);
     }
 
     public function test_rejects_grouping_account_even_when_catalog_is_published(): void
@@ -192,6 +192,7 @@ final class ChartAccountPostingGuardTest extends TestCase
             'account_kind' => 'compte_principal',
             'is_postable' => true,
             'validation_status' => 'validated',
+            'source_hash' => str_repeat('c', 64),
         ]);
 
         $chart->update(['status' => 'published']);
@@ -300,6 +301,7 @@ final class ChartAccountPostingGuardTest extends TestCase
             'account_kind' => 'compte_principal',
             'is_postable' => true,
             'validation_status' => 'validated',
+            'source_hash' => str_repeat('c', 64),
         ]);
 
         $chart->update(['status' => 'published']);
@@ -344,6 +346,7 @@ final class ChartAccountPostingGuardTest extends TestCase
             'account_kind' => 'compte_principal',
             'is_postable' => true,
             'validation_status' => 'validated',
+            'source_hash' => str_repeat('c', 64),
         ]);
 
         $draft = AccountingChartVersion::query()->create([
@@ -386,6 +389,7 @@ final class ChartAccountPostingGuardTest extends TestCase
             'account_kind' => 'compte_principal',
             'is_postable' => true,
             'validation_status' => 'validated',
+            'source_hash' => str_repeat('c', 64),
         ]);
 
         $published = AccountingChartVersion::query()->create([
