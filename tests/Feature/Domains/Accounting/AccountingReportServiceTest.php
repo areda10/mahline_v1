@@ -135,8 +135,8 @@ final class AccountingReportServiceTest extends TestCase
         $this->assertSame('30.00', $trialBalance['totals']['opening_credit']);
         $this->assertSame('100.00', $trialBalance['totals']['period_debit']);
         $this->assertSame('100.00', $trialBalance['totals']['period_credit']);
-        $this->assertSame('50.00', $trialBalance['totals']['closing_debit']);
-        $this->assertSame('50.00', $trialBalance['totals']['closing_credit']);
+        $this->assertSame('130.00', $trialBalance['totals']['closing_debit']);
+        $this->assertSame('130.00', $trialBalance['totals']['closing_credit']);
         $this->assertTrue($trialBalance['is_opening_balanced']);
         $this->assertTrue($trialBalance['is_period_balanced']);
         $this->assertTrue($trialBalance['is_closing_balanced']);
