@@ -120,4 +120,4 @@ Le moteur doit sélectionner un modèle comptable au niveau de l’exercice. Les
 
 ## Addendum — statut A01 confirmé (19 décembre 2026)
 
-Le renvoi Titre V 1155 est une référence croisée en attente, non un compte opérationnel validé. Le code principal Titre IV reste 1158. Contrôle requis : lecture directe du passage du poste 115 dans le volume II du fascicule imprimé ; relever le libellé exact, la page imprimée et joindre la preuve visuelle. Depuis la lecture directe de la page 218, `A01=CLOSED_WITH_DOCUMENTARY_RESERVATION` et `1155=ref_titre_v/prose_only_non_operational`.
+Le renvoi Titre V 1155 a été vérifié directement à la page imprimée 218 : il apparaît dans une phrase sur les réserves et les comptes débités, sans libellé autonome de compte. Le code principal Titre IV reste 1158. A01 est clôturée avec réserve documentaire ; `1155=ref_titre_v/prose_only_non_operational`.
