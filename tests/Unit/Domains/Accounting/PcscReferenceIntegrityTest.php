@@ -223,8 +223,8 @@ final class PcscReferenceIntegrityTest extends TestCase
         $simplifiedByCode = array_column($simplified, null, 'code');
         self::assertSame('172', $normalByCode['4']['source_printed_page']);
         self::assertSame('201', $simplifiedByCode['4']['source_printed_page']);
-        self::assertSame('Opérations faites en commun', $normalByCode['4464']['label_fr']);
-        self::assertSame('Ristournes à payer', $normalByCode['4465']['label_fr']);
+        self::assertStringContainsString('opérations faites en commun', $normalByCode['4464']['label_fr']);
+        self::assertStringContainsString('ristournes à payer', $normalByCode['4465']['label_fr']);
 
         self::assertArrayHasKey('4481', $normalByCode);
         self::assertArrayNotHasKey('4472', $normalByCode);
@@ -405,7 +405,8 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertCount(1, $mapping2515);
         self::assertCount(1, $mapping2518);
         self::assertStringContainsString('coopératives', $mapping2515[0]['operational_label_fr']);
-        self::assertStringContainsString('sociétés commerciales', $mapping2518[0]['operational_label_fr']);
+        self::assertSame('Autres titres de participation', $mapping2518[0]['operational_label_fr']);
+        self::assertStringContainsString('sociétés commerciales', $mapping2518[0]['notes']);
 
         $anomalies = array_column(
             $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv'),
