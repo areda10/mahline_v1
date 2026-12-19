@@ -370,6 +370,40 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('90,00 DH', false);
     }
 
+    public function test_related_product_cards_display_the_lowest_eligible_variant_price(): void
+    {
+        [$product] = $this->publishedProduct('Produit principal');
+
+        [$related] = $this->publishedProduct('Huile liée avec variantes', [
+            'price' => null,
+            'unit_id' => null,
+        ]);
+        ProductVariant::factory()->for($related)->create([
+            'label' => 'Petit format',
+            'normalized_label' => 'petit format',
+            'price' => '35.00',
+            'unit_id' => $this->unitId,
+            'is_active' => true,
+        ]);
+        ProductVariant::factory()->for($related)->create([
+            'label' => 'Variante sans unité',
+            'normalized_label' => 'variante sans unite',
+            'price' => '5.00',
+            'unit_id' => null,
+            'is_active' => true,
+        ]);
+
+        $this->get(route('storefront.products.show', [
+            'locale' => 'fr',
+            'product' => (string) $product->getRouteKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('Huile liée avec variantes')
+            ->assertSee('À partir de')
+            ->assertSee('35,00 DH')
+            ->assertDontSee('5,00 DH');
+    }
+
     public function test_product_detail_without_any_image_omits_social_and_structured_image_metadata(): void
     {
         [$product] = $this->publishedProduct('Produit sans visuel SEO');
