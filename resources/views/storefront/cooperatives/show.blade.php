@@ -98,7 +98,7 @@
         @endif
         <div>
             <span class="shop-eyebrow">{{ __('storefront.cooperative_showcase') }}</span>
-            <h1 class="shop-title">{{ $cooperative->localized_name }}</h1>
+            <h1 class="shop-title">{{ $isCooperativeCategoryPage ? $selectedCategory->localized_name : $cooperative->localized_name }}</h1>
         </div>
     </div>
 </header>
