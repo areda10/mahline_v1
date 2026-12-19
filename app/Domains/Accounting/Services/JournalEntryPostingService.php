@@ -110,7 +110,7 @@ final class JournalEntryPostingService
                 'total_debit' => $normalized['total_debit'],
                 'total_credit' => $normalized['total_credit'],
                 'created_by' => $normalized['created_by'],
-                'posted_at' => now(),
+                'posted_at' => null,
             ]);
 
             foreach ($normalized['lines'] as $index => $line) {
