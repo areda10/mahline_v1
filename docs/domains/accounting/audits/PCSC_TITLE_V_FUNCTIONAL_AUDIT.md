@@ -337,3 +337,22 @@ Le Titre V de la classe 6 a été relu sur les pages imprimées 268 à 282 (PDF 
 La pagination imprimée de la classe 6 s'arrête à la page 282 ; la page 283 ouvre la classe 7. Les codes 6196, 6396 et 6596 sont lisibles sur le scan et ne doivent pas être remplacés par les lectures OCR erronées contenant « % ». Le compte normal `61515` est inclus dans la règle R6-08 et le calcul EBE/IBE ; le `61615` du CGNC reste une correspondance externe, jamais un code PCSC.
 
 **Limite :** cette collation confirme le texte et les règles décrites par le Titre V ; elle ne constitue pas une approbation d'expert-comptable, ni une validation de paramétrage automatique. Les règles anciennes qui renvoient à la loi 24-83 doivent être confrontées au droit coopératif actuel avant activation.
+
+
+## Classe 7 — collation fonctionnelle visuelle du Titre V
+
+Le Titre V de la classe 7 a été collationné sur les pages imprimées **283 à 293** (PDF numérique 274 à 284). Les règles R7-01 à R7-15 du registre des règles de fonctionnement ont été rapprochées des pages originales. Les règles non arbitrées sont désormais marquées `VERIFIED_VISUALLY_PENDING_ACCOUNTANT_APPROVAL`; les arbitrages utilisateurs A17, A18, A20 et les règles R7-06, R7-09, R7-12, R7-15 restent préservés.
+
+Points importants confirmés :
+- rattachement des produits à l'exercice ; produits anticipés éliminés via 4491 et produits acquis non facturés constatés via 3427 (p.285) ;
+- ventes de marchandises, ventes de biens et services, réductions postérieures à facture, et absence de comptabilisation séparée des réductions déjà sur facture (p.285–286) ;
+- 7123 et 753 sont cités au Titre V mais absents du Titre IV ; ils restent exclus du catalogue opérationnel (A18 et A27) ;
+- 7131–7134 : stock initial au débit, stock final au crédit ; 7135/7136 renvoient aux commentaires des comptes 3135/3155 (p.286–287) ; le libellé Titre V de 7135 diffère du Titre IV (A27) ;
+- immobilisations produites par la coopérative (714), subventions d'exploitation (7161/7168), autres produits (718) et reprises/transferts (719) (p.287–289) ;
+- 718 n'entre pas dans le calcul de la valeur ajoutée ; les produits d'exploitation 718/719 interviennent dans le résultat d'exploitation ; les règles de calcul ESG arbitrées pour 716 restent prioritaires (A17) ;
+- produits financiers 732/733/738/739, dont 7386 pour les escomptes obtenus même déduits directement des factures d'achat (p.289–291) ;
+- produits non courants : 751, 756, 757, 758, 759 ; le Titre V imprime 7551 sous 757, tandis que le Titre IV normal imprime 7571 (A20) ; 7514 est limité aux valeurs conférant un droit de propriété (postes 251 et 258) (p.291–293).
+
+Le code 7197 est décrit comme transfert de charges générique au Titre V ; le Titre IV normal imprime la subdivision littérale 71967 pour les TCE charges du personnel (A26). Le Titre V ne permet pas de remplacer ce code par 71977.
+
+**Limite :** les règles sont collationnées à la source, mais elles ne constituent pas une approbation d'expert-comptable ni une validation de paramétrage automatique. Le poste 753 et les variantes de libellés restent tracés dans A27.
