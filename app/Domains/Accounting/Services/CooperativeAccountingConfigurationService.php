@@ -58,7 +58,7 @@ final class CooperativeAccountingConfigurationService
 
     public function resolveForPosting(string $cooperativeId, string $accountingDate): AccountingChartVersion
     {
-        $parsedDate = \\DateTimeImmutable::createFromFormat('!Y-m-d', $accountingDate);
+        $parsedDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $accountingDate);
         if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $accountingDate) {
             throw new InvalidArgumentException('Invalid accounting date for chart resolution. Expected a real date in YYYY-MM-DD format.');
         }
