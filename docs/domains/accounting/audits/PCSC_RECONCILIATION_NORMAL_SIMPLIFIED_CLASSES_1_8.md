@@ -15,7 +15,7 @@ Le registre comparé contient 1 254 occurrences (907 normal, 347 simplifié). Ce
 | 3 | 130 | 53 | 98 | 21 | 4 | 0 | — |
 | 4 | 74 | 34 | 52 | 12 | 7 | 0 | — |
 | 5 | 33 | 24 | 9 | 0 | 2 | 0 | — |
-| 6 | 255 | 76 | 194 | 15 | 3 | 10 | — |
+| 6 | 255 | 76 | 194 | 15 | 3 | 0 | — |
 | 7 | 160 | 51 | 125 | 16 | 13 | 0 | — |
 | 8 | 26 | 26 | 0 | 0 | 15 | 0 | — |
 
@@ -110,14 +110,14 @@ Le rapprochement comporte 128 codes uniquement normal, 23 uniquement simplifiés
 ## Classe 6
 
 - Occurrences Titre IV collationnées visuellement : normal **255** (pages imprimées 177–184) ; simplifié **76** (pages imprimées 204–206).
-- Codes uniquement normal : **194** ; uniquement simplifié : **15** ; libellés divergents pour un même code : **3** ; parents divergents : **10**.
+- Codes uniquement normal : **194** ; uniquement simplifié : **15** ; libellés divergents pour un même code : **3** ; parents divergents : **0**.
 - Codes uniquement normal : 631, 633, 638, 639, 651, 656, 658, 659, 6112, 6182, 6184, 6185, 6186, 6311, 6318, 6331, 6338, 6382, 6385, 6386, 6391, 6392, 6393, 6394, 6396, 6398, 6512, 6513, 6514, 6518, 6561, 6568, 6581, 6582, 6583, 6584, 6585, 6586, 6588, 6591, 6594, 6595, 6596, 6598, 61211, 61212, 61221, 61222, 61223, 61224, 61225, 61226, 61227, 61231, 61232, 61233, 61241, 61242, 61243, 61245, 61251, 61252, 61253, 61254, 61261, 61262, 61263, 61291, 61292, 61293, 61295, 61296, 61298, 61311, 61312, 61313, 61314, 61315, 61316, 61317, 61318, 61321, 61322, 61331, 61332, 61335, 61341, 61343, 61345, 61348, 61351, 61352, 61353, 61361, 61365, 61367, 61371, 61378, 61411, 61413, 61415, 61416, 61421, 61425, 61426, 61428, 61431, 61433, 61435, 61436, 61437, 61441, 61442, 61443, 61444, 61446, 61447, 61448, 61451, 61455, 61456, 61461, 61462, 61471, 61472, 61473, 61611, 61612, 61615, 61671, 61673, 61678, 61711, 61712, 61713, 61714, 61715, 61741, 61742, 61743, 61744, 61745, 61761, 61762, 61763, 61764, 61765, 61766, 61768, 61911, 61912, 61921, 61922, 61923, 61928, 61931, 61932, 61933, 61934, 61935, 61938, 61942, 61943, 61955, 61957, 61961, 61964, 61981, 61984, 63111, 63113, 63114, 63115, 63118, 65811, 65812, 65831, 65833, 65861, 65862, 65863, 65911, 65912, 65913, 65941, 65942, 65944, 65945, 65946, 65948, 65955, 65957, 65962, 65963.
 - Codes uniquement simplifié : 630, 650, 6177, 6183, 6187, 6301, 6303, 6307, 6308, 6309, 6501, 6506, 6507, 6508, 6509.
 - Libellés divergents :
   - **6111** — normal : `Achats de marchandises (groupe A)` ; simplifié : `Achats de marchandises`.
   - **6114** — normal : `Variation de stocks de marchandises` ; simplifié : `Variation des stocks de marchandises`.
   - **6125** — normal : `Achats non stockés de matières et fournitures` ; simplifié : `Achats non stockés de matières et de fournitures`.
-- Parents divergents : **6137 et 6141–6149** sont rattachés à 61 en normal, mais au nœud imprimé 613/614 en simplifié. Ne pas homogénéiser les parents source.
+- Parents divergents : **aucun**. Le regroupement imprimé `613/614` est conservé comme parent de 6131–6137 et 6141–6149 dans les deux modèles.
   
 ### Rapprochement fonctionnel normal / simplifié (sans renumérotation)
 
@@ -125,7 +125,7 @@ Le rapprochement comporte 128 codes uniquement normal, 23 uniquement simplifiés
 |---|---|---|---|
 | Achats revendus | 6111, 6112, 6114, 6118, 6119 | 6111, 6114, 6118, 6119 | 6111 simplifié regroupe les groupes A et B du modèle normal. |
 | Achats consommés | 6121–6129, avec sous-comptes 5 chiffres en normal | 6121–6129 sans détail divisionnaire | Même famille ; conserver le détail normal et ne pas le fabriquer en simplifié. |
-| Charges externes | 6131–6137 et 6141–6149 | 6131–6137 et 6141–6149 sous 613/614 | Codes de postes partagés ; en normal, 6131–6136 restent sous le regroupement 613/614, tandis que 6137 et 6141–6149 sont rattachés à 61 (A15). En simplifié, 6131–6137 et 6141–6149 restent sous 613/614. Cette différence de hiérarchie est une donnée source à conserver. Le Titre V ajoute « concessions » au libellé 6137 et écrit « réception » au singulier pour 6143 ; voir A25. |
+| Charges externes | 6131–6137 et 6141–6149 | 6131–6137 et 6141–6149 sous 613/614 | Le regroupement imprimé `613/614` est conservé comme parent hiérarchique commun dans les deux modèles. Les codes et libellés restent distincts par modèle et par titre ; le Titre V ajoute « concessions » au libellé 6137 et écrit « réception » au singulier pour 6143 ; voir A25. |
 | Impôts et taxes | 6161, 6165, 6167, 6168, détails normal supplémentaires | mêmes comptes 6161, 6165, 6167, 6168 | Famille identique ; le détail normal 61611/61612/61515 n'est pas à inventer dans le simplifié. |
 | Personnel | 6171, 6174, 6176, 6178 ; 61715 dans 6171 | 6171, 6174, 6176, 6177, 6178 | 6177 simplifié est une ligne dédiée « Rémunération du Directeur » ; en normal le Directeur est inclus dans 6171 par la subdivision 61715. |
 | Autres charges d'exploitation | 6181, 6182, 6184, 6185, 6186, 6188 | 6181, 6183, 6187, 6188 | 6183 simplifié regroupe les frais des administrateurs sans la distinction 6184/6584 du normal ; 6187 simplifié n'a pas d'équivalent normal exact établi. Ne pas forcer de mapping automatique. |
