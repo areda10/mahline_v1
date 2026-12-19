@@ -214,7 +214,7 @@ Recherche effectuée le 16 décembre 2026 :
 - La page institutionnelle du ministère des Finances consacrée aux normes adoptées par le CNC mentionne explicitement le « Plan comptable des Coopératives », adopté le 17 janvier 2001 et mis en vigueur par l'arrêté n° 441-01 du 26 février 2001.
 - Le Bulletin officiel n° 4888 du 5 avril 2001 confirme l'article premier de l'arrêté : la comptabilité des coopératives doit être tenue conformément au document annexé à l'original de l'arrêté, dénommé PCSC.
 - La page ODCO de téléchargement présente un fichier unique de 266 Ko. La consultation web de cette page ne permet pas de confirmer que le fichier téléchargeable contient les 297 pages de l'annexe complète ; le lien du fichier n'a pas pu être inspecté dans cette session.
-- Une copie PDF complète de 297 pages est accessible sur un hébergement tiers. Son texte reprend le titre PCSC, l'arrêté 441-01 et la structure du plan. Elle permet de préparer une transcription de travail et de repérer les pages des comptes, mais son hébergement n'est pas institutionnel : elle reste une source secondaire non certifiée.
+- Une copie de travail complète de **302 pages** a été transmise dans la conversation et vérifiée par comptage des pages et empreinte SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`. Elle reprend le titre PCSC, l'arrêté 441-01 et la structure du plan ; elle permet la collation page par page. Son origine institutionnelle n'est toutefois pas établie dans cette session : elle reste une copie de travail non certifiée.
 
 Références de vérification :
 - Ministère des Finances, page « Normes adoptées par le CNC » : https://www.finances.gov.ma/fr/Nos-metiers/Pages/cnc-normes.aspx
@@ -224,9 +224,9 @@ Références de vérification :
 
 ### Conséquence pour le projet
 
-La structure du PCSC et la pagination de travail sont désormais repérées. Cela ne suffit pas à autoriser la publication d'un catalogue réglementaire : il faut obtenir une copie complète de l'annexe auprès de l'ODCO ou du CNC, puis comparer la transcription à cette copie.
+La copie de travail complète de 302 pages permet désormais la collation détaillée. Cela ne suffit pas à autoriser la publication d'un catalogue réglementaire : il faut encore confirmer sa conformité à l'annexe officielle auprès de l'ODCO ou du CNC.
 
-**Décision :** la prochaine livraison documentaire sera un fichier de transcription candidate explicitement marqué « NON VALIDÉ — SOURCE SECONDAIRE », uniquement si l'utilisateur souhaite avancer avec cette copie en attendant la réponse institutionnelle. Aucun seeder de production ni activation de plan ne sera généré à partir de cette transcription.
+**Décision :** poursuivre la collation avec le PDF de travail 302 pages, en conservant le statut « SOURCE DE TRAVAIL — ORIGINE OFFICIELLE À CONFIRMER ». Aucun seeder de production ni activation de plan ne sera généré avant la comparaison à la source officielle et l'approbation comptable.
 
 
 ## 11. Politique obligatoire de conservation et de signalement des doublons
