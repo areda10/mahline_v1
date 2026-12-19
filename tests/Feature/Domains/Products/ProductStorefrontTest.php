@@ -74,6 +74,28 @@ final class ProductStorefrontTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_public_shop_outputs_collection_and_item_list_structured_data_for_visible_products(): void
+    {
+        [$visible] = $this->publishedProduct('Miel SEO boutique');
+        [$hidden, , $unpublishedCooperative] = $this->publishedProduct('Produit coopérative caché');
+        $unpublishedCooperative->forceFill(['marketplace_published_at' => null])->save();
+
+        $response = $this->get(route('storefront.products.index', ['locale' => 'fr']));
+
+        $response->assertOk()
+            ->assertSee('"@type":"CollectionPage"', false)
+            ->assertSee('"@type":"ItemList"', false)
+            ->assertSee('"name":"Miel SEO boutique"', false)
+            ->assertSee('"url":"'.route('storefront.products.show', [
+                'locale' => 'fr',
+                'product' => $visible,
+            ]).'"', false)
+            ->assertDontSee('"name":"Produit coopérative caché"', false)
+            ->assertSee('"numberOfItems":1', false);
+
+        $this->assertNotSame((string) $visible->getKey(), (string) $hidden->getKey());
+    }
+
     public function test_public_shop_product_card_wires_the_add_to_cart_action_for_guests(): void
     {
         [$product] = $this->publishedProduct('Miel prêt à ajouter');
