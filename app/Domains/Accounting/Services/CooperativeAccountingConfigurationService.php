@@ -35,13 +35,17 @@ final class CooperativeAccountingConfigurationService
                 throw new InvalidArgumentException('The selected accounting chart does not match the cooperative accounting model.');
             }
 
-            $settings = CooperativeSettings::query()
+            // cooperative_id is unique even across soft-deleted rows. Reuse and
+            // restore an existing settings row instead of attempting a duplicate insert.
+            $settings = CooperativeSettings::withTrashed()
                 ->where('cooperative_id', $cooperativeId)
                 ->lockForUpdate()
                 ->first();
 
             if ($settings === null) {
                 $settings = new CooperativeSettings(['cooperative_id' => $cooperativeId]);
+            } elseif ($settings->trashed()) {
+                $settings->restore();
             }
 
             $settings->accounting_model = $accountingModel;
