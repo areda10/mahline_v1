@@ -338,11 +338,11 @@ final class ProductStorefrontTest extends TestCase
             ->assertDontSee('2 litres supprimé');
     }
 
-    public function test_product_detail_uses_the_product_price_and_currency_for_unpriced_active_variants(): void
+    public function test_product_detail_uses_the_parent_price_and_mad_currency_for_unpriced_active_variants(): void
     {
         [$product] = $this->publishedProduct('Produit variante au prix parent', [
             'price' => '90.00',
-            'currency' => 'EUR',
+            'currency' => 'MAD',
             'unit_id' => null,
         ]);
         ProductVariant::factory()->for($product)->create([
@@ -359,12 +359,14 @@ final class ProductStorefrontTest extends TestCase
         ]))
             ->assertOk()
             ->assertSee('"@type":"AggregateOffer"', false)
-            ->assertSee('"priceCurrency":"EUR"', false)
+            ->assertSee('"priceCurrency":"MAD"', false)
+            ->assertDontSee('"priceCurrency":"EUR"', false)
             ->assertSee('"lowPrice":"90.00"', false)
             ->assertSee('"highPrice":"90.00"', false)
             ->assertSee('"offerCount":1', false)
             ->assertSee('data-price="90.00"', false)
-            ->assertSee('Format standard —', false);
+            ->assertSee('Format standard —', false)
+            ->assertSee('90,00 DH', false);
     }
 
     public function test_product_detail_without_any_image_omits_social_and_structured_image_metadata(): void
