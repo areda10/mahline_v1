@@ -39,6 +39,8 @@ final class AccountingChartAccount extends BaseModel
     {
         return $this->is_postable
             && $this->validation_status === 'validated'
+            && is_string($this->source_hash)
+            && preg_match('/\\A[a-fA-F0-9]{64}\\z/', $this->source_hash) === 1
             && $this->chartVersion?->isPublished() === true;
     }
 }
