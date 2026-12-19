@@ -26,6 +26,6 @@ Les pages 209 et 210 du scan ont été lues visuellement. Les codes 8171 (« Exc
 
 ## Limites
 
-Les règles de calcul, l'ordre de solde, le caractère facultatif des postes et les écritures de clôture sont désormais collationnés au Titre V (p.294–296). Le rapprochement normal/simplifié est documenté : mêmes 26 codes et parents, seul le libellé du regroupement 817 diffère. La validation technique du moteur de calcul reste à effectuer.
+Les règles de calcul, l'ordre de solde, le caractère facultatif des postes et les écritures de clôture sont désormais collationnés au Titre V (p.294–296). Le rapprochement normal/simplifié est documenté : mêmes 26 codes et parents, seul le libellé du regroupement 817 diffère. Le moteur pur `PcscResultCalculator` est implémenté pour 8100/8300/8400/8500/8600/8800 et 8110 facultatif ; il ne poste aucune écriture. Les indicateurs 8140 et 8171/8179 relèvent des calculateurs spécialisés. La validation CI reste à effectuer.
 
-**Décision :** les 26 lignes simplifiées sont collationnées visuellement sur les pages 209–210 ; le Titre V est également collationné. Les contrôles croisés, tests techniques et l'approbation comptable restent requis.
+**Décision :** les 26 lignes simplifiées sont collationnées visuellement sur les pages 209–210 ; le Titre V est également collationné. Le moteur de calcul pur est implémenté ; tests CI et approbation comptable indépendante restent requis. L'écriture de clôture et l'affectation du résultat ne sont pas automatisées.
