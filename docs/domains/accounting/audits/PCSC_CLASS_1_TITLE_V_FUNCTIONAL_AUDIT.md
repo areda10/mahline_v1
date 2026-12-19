@@ -115,4 +115,9 @@ Le moteur doit sélectionner un modèle comptable au niveau de l’exercice. Les
 
 - **Titre IV, modèle normal, page imprimée 158 (page PDF 150)** : ligne explicite « 1158. Autres réserves réglementées ».
 - **Titre V, page imprimée 218 (page PDF 209)** : le texte indique « Sont portées au crédit du compte 1155 les réserves... » et précise « Les comptes 1151, 1152 et 1155 sont débités... ».
-- **Décision de collation** : le catalogue de nomenclature reste fidèle au Titre IV et conserve 1158. Le Titre V est transcrit fidèlement avec son renvoi 1155. Une table de correspondance ne doit pas assimiler automatiquement 1155 et 1158. Cette divergence doit être arbitrée avant paramétrage des écritures de réserves.
+- **Décision de collation** : le catalogue de nomenclature reste fidèle au Titre IV et conserve 1158. Le Titre V est transcrit fidèlement avec son renvoi 1155. Une table de correspondance ne doit pas assimiler automatiquement 1155 et 1158. A01 demeure ouverte ; aucun mapping opérationnel vers 1155 ne doit être activé avant vérification directe et documentée du Titre V.
+
+
+## Addendum — statut A01 confirmé (19 décembre 2026)
+
+Le renvoi Titre V 1155 est une référence croisée en attente, non un compte opérationnel validé. Le code principal Titre IV reste 1158. Contrôle requis : lecture directe du passage du poste 115 dans le volume II du fascicule imprimé ; relever le libellé exact, la page imprimée et joindre la preuve visuelle. Jusqu'à cette revue, `A01=OPEN` et `1155=ref_titre_v/a_verifier`.
