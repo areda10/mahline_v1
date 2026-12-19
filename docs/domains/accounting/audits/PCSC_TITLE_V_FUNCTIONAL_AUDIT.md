@@ -320,3 +320,20 @@ Les quatre CSV existants contiennent respectivement 255, 160, 76 et 51 lignes de
 - Les comptes de regroupement non numériques 613/614 et les postes de synthèse ne sont pas des comptes de mouvement.
 
 **Limite restante :** ces calculateurs sont des fonctions pures de calcul de soldes, pas un moteur de comptabilité. Les listes d'admissibilité doivent encore être raccordées à un référentiel PCSC validé et les résultats doivent être couverts par les tests exécutés localement. Ne pas activer de génération d'écritures ou de clôture de production sur cette seule base.
+
+
+## Classe 6 — collation fonctionnelle visuelle du Titre V
+
+Le Titre V de la classe 6 a été relu sur les pages imprimées 268 à 282 (PDF numérique 259 à 273). Les règles R6-01 à R6-14 du fichier pcsc_account_operating_rules.csv ont été rapprochées des pages correspondantes ; leur statut est passé à « VERIFIED_VISUALLY_PENDING_ACCOUNTANT_APPROVAL ». La revue confirme notamment :
+
+- classification des charges en 61, 63, 65 et 67 ; charges hors taxes récupérables ; distinction entre charges, remboursements de dettes et immobilisations (p.268) ;
+- rattachement à l'exercice de consommation, charges constatées d'avance 3491, charges à payer via le tiers concerné ou 4491, réimputation par 714/7197/7397/7597 et annulation des provisions par 719/739/759 (p.270–271) ;
+- achats, TVA récupérable, stocks, réductions commerciales et cut-off factures/livraisons (p.272–274) ;
+- charges externes, frais des administrateurs selon caractère courant/non courant, impôts et taxes (p.274–275) ;
+- charges de personnel et dettes salariales/sociales (p.276) ; autres charges d'exploitation et contrepartie 4464 pour 6185/6186 (p.276–277) ;
+- dotations 619, 639 et 659 avec les comptes correcteurs/provisions correspondants (p.277–281) ; charges financières, cessions, subventions accordées et charges non courantes (p.279–281) ;
+- impôts sur les résultats 6701/6705/6708 et exclusion des pénalités du compte 6708 vers le poste 658 (p.282).
+
+La pagination imprimée de la classe 6 s'arrête à la page 282 ; la page 283 ouvre la classe 7. Les codes 6196, 6396 et 6596 sont lisibles sur le scan et ne doivent pas être remplacés par les lectures OCR erronées contenant « % ».
+
+**Limite :** cette collation confirme le texte et les règles décrites par le Titre V ; elle ne constitue pas une approbation d'expert-comptable, ni une validation de paramétrage automatique. Les règles anciennes qui renvoient à la loi 24-83 doivent être confrontées au droit coopératif actuel avant activation.
