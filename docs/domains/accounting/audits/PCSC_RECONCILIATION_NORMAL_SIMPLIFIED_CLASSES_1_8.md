@@ -53,6 +53,20 @@ Le registre comparé contient 1 254 occurrences (907 normal, 347 simplifié). Ce
 - Parents différents pour un même code :
   - Aucun.
 
+### Rapprochement fonctionnel normal / simplifié
+
+| Fonction | Modèle normal | Modèle simplifié | Traitement |
+|---|---|---|---|
+| Non-valeurs | 211–213 et subdivisions | 210/2101–2103 | Regroupement simplifié conservé ; les frais 2121 et 2125 restent distincts en normal. |
+| Incorporelles | 221–228 et subdivisions | 223/2230, 227/2270 | Les subdivisions détaillées normales ne sont pas tronquées automatiquement. |
+| Corporelles | 231–239 et subdivisions | 2310,2320,2330,237x | Le modèle normal distingue chaque catégorie ; le simplifié regroupe par nature. |
+| Financières | 241,248,251,258 | 240/2400 | A14 distingue opérationnellement 2515 (participations coopératives) et 2518 (sociétés commerciales) ; ne pas créer 2518 comme compte Titre IV si absent. |
+| Conversion actif | 271/2710,272/2720 | 27 facultatif | Le simplifié indique la rubrique 27 facultative sans détail de compte. |
+| Amortissements | 281–283 et subdivisions | 2810,2827,2837 | Les comptes correcteurs restent propres à chaque modèle. |
+| Dépréciations | 294/295 et subdivisions | 294/2940 | Conserver la distinction entre amortissement systématique et dépréciation réversible. |
+
+Le rapprochement comporte 128 codes uniquement normal, 23 uniquement simplifiés, 9 libellés différents et aucun parent divergent. Le code 24813 est imprimé sans libellé (A03) ; « Bons d'équipement » est uniquement un libellé opérationnel issu du CGNC, jamais une transcription PCSC.
+
 ## Classe 3
 
 - Occurrences : normal 130 ; simplifié 53.
