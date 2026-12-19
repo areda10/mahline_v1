@@ -2,7 +2,6 @@
 
 - Dépôt : `areda10/mahline_v1`
 - Branche : `feature/Marketplace`
-- Source de travail : scan PDF transmis dans la conversation
 - Pages imprimées : **207–208** (pages numériques 198–199 du PDF)
 - Modèle : **simplifié**, conservé distinct du modèle normal
 - Source : PDF de travail complet, 302 pages ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
@@ -15,7 +14,7 @@ Le fichier `data/pcsc_class_7_simplified_title_iv.csv` contient 51 lignes, hiér
 | Rubrique | Comptes et subdivisions transcrits |
 |---|---|
 | 71 — Produits d'exploitation | 711, 712, 713, 714, 716, 718, 719 |
-| 73 — Produits financiers | 730 ; 7302, 7303, 7307, 7308, 7309 |
+| 73 — Produits financiers | 730 ; 7302, 7303, 7037, 7308, 7309 |
 | 75 — Produits non courants | 750 ; 7501, 7506, 7507, 7508, 7509 |
 
 ## Contrôles visuels et transcription
@@ -28,9 +27,8 @@ Le fichier `data/pcsc_class_7_simplified_title_iv.csv` contient 51 lignes, hiér
 
 ## Limites
 
-Cette étape collationne uniquement le Titre IV du modèle simplifié. Elle ne valide pas encore :
-- les règles de fonctionnement du Titre V pour la classe 7 ;
-- les correspondances entre modèles normal et simplifié ;
+Les Titres IV et V sont collationnés. Le rapprochement fonctionnel normal/simplifié est documenté dans le registre dédié, mais les contrôles techniques indépendants et l'approbation comptable restent à effectuer :
+
 - les comptes mouvementables, les sens de solde ou les écritures automatiques ;
 - la validation réglementaire finale de la source et du catalogue.
 
