@@ -313,6 +313,13 @@ final class ProductStorefrontTest extends TestCase
             'is_active' => true,
         ]);
         ProductVariant::factory()->for($product)->create([
+            'label' => '750 ml au prix parent',
+            'normalized_label' => '750 ml au prix parent',
+            'price' => null,
+            'unit_id' => $this->unitId,
+            'is_active' => true,
+        ]);
+        ProductVariant::factory()->for($product)->create([
             'label' => '1 litre désactivé',
             'normalized_label' => '1 litre desactive',
             'price' => '100.00',
@@ -332,8 +339,8 @@ final class ProductStorefrontTest extends TestCase
             ->assertOk()
             ->assertSee('"@type":"AggregateOffer"', false)
             ->assertSee('"lowPrice":"35.00"', false)
-            ->assertSee('"highPrice":"60.00"', false)
-            ->assertSee('"offerCount":2', false)
+            ->assertSee('"highPrice":"90.00"', false)
+            ->assertSee('"offerCount":3', false)
             ->assertDontSee('"highPrice":"100.00"', false)
             ->assertDontSee('"highPrice":"200.00"', false)
             ->assertDontSee('2 litres supprimé');
