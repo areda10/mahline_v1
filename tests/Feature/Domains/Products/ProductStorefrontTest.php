@@ -408,7 +408,7 @@ final class ProductStorefrontTest extends TestCase
         // Inspect only the related-product card. A page-wide assertion can
         // fail because an unrelated part of the layout contains the same amount.
         $previousLibxmlState = libxml_use_internal_errors(true);
-        $document = new \DOMDocument();
+        $document = new \DOMDocument;
         $document->loadHTML($response->getContent() ?? '');
         libxml_clear_errors();
         libxml_use_internal_errors($previousLibxmlState);
