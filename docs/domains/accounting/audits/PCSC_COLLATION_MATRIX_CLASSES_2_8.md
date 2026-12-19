@@ -488,3 +488,17 @@ Corrections synchronisées sur `feature/Marketplace` :
 Après synchronisation, les 255 lignes normales et 76 lignes simplifiées de classe 6 ont **zéro divergence de parent** dans le rapprochement mécanique ; les 3 divergences de libellé et les différences de périmètre (194 codes uniquement normaux, 15 uniquement simplifiés) restent documentées. Les anciens constats de parent divergent à 10 dans les sections datées du 17 décembre sont conservés comme historique et sont supersédés par le présent addendum.
 
 Le contrôle structurel du CSV normal après correction donne 255 lignes de données, 11 colonnes, aucun code dupliqué, aucun parent manquant et aucune ligne de classe 6 dans le fichier des lignes explicitement non validées. Cela ne remplace pas l'exécution de PHPUnit sur le dépôt ni l'approbation comptable indépendante ; le domaine n'est donc pas encore déclaré validé pour la production.
+
+## 19. Addendum — synchronisation du registre et corrections de transcription (19 décembre 2026)
+
+Le registre pcsc_number_preservation_register.csv a été contrôlé contre les 16 catalogues Titre IV (classes 1 à 8, modèles normal et simplifié). Huit lignes d'en-tête répétées ont été retirées et huit occurrences restaurées : 2958 (classe 2 normal), 2940 (classe 2 simplifié), 6708 (classe 6 normal et simplifié), 7598 (classe 7 normal), 7509 (classe 7 simplifié) et 8800 (classe 8 normal et simplifié). Le registre contient toujours **1 254 occurrences** ; aucun en-tête parasite ni identifiant dupliqué ; les 16 groupes correspondent exactement aux CSV sources sur code, libellé, parent, niveau, type, page et statut.
+
+Corrections connexes :
+- Classe 6 : A15 corrigée ; le parent commun imprimé « 613/614 » est conservé pour 6131–6137 et 6141–6149 ; zéro divergence de parent entre modèles.
+- Classe 7 : 71967 porte le libellé littéral « TCE. charges du personnel », avec le point après TCE ; 12 divergences de libellé normal/simplifié.
+- Classe 8 : une seule divergence de libellé normal/simplifié, au regroupement 817 ; les 26 codes et parents sont identiques.
+- Classe 1 : le catalogue normal canonique est pcsc_class_1_normal_title_v.csv (nom historique, données Titre IV p.158–160) ; 1123 est transcrit « primes d'apport » avec p minuscule. Le fichier secondaire pcsc_candidate_class_1.csv est marqué supersédé et le fichier des lignes explicitement non validées est vide.
+
+Le rapprochement normal/simplifié a été corrigé : classe 6 = 0 divergence de parent ; classe 7 = 12 divergences de libellé ; classe 8 = 1 divergence de libellé. Les tests couvrent désormais l'intégrité intégrale du registre de préservation, la ponctuation de 71967 et le libellé 817.
+
+PcscEsgCalculator applique des listes exactes de comptes Titre IV et exclut le crosswalk CGNC 61615. PcscResultCalculator implémente les soldes de classe 8 et le calcul facultatif 8110, sans poster d'écritures. La suite CI complète et l'approbation comptable/juridique restent à réussir ; ce travail ne constitue pas encore une validation de production.
