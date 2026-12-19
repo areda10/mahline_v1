@@ -454,3 +454,21 @@ Les 440 lignes des classes 6 à 8 sont en attente d'audit individuel. Les 18 lig
 L'écart apparent entre les 160 lignes de la classe 7 normale dans la matrice et les 159 lignes en attente est expliqué par une ligne déjà classée séparément dans le CSV source : le compte 7126 (libellé « Redevances pour brevets, marques droits et valeurs similaires », page imprimée 185), dont la lecture littérale et la ponctuation ont été visuellement confirmées (`SOURCE_LITERAL_VISUALLY_CONFIRMED_PUNCTUATION`). Cette ligne n'est donc pas dans le CSV des lignes en attente d'audit individuel. Le total 458 reste le décompte du fichier d'attente, pas une certification exhaustive du PCSC.
 
 **Statut : méthode approuvée ; contrôles ligne par ligne et validation professionnelle toujours requis ; NON VALIDÉ POUR LA PRODUCTION.**
+
+
+## 13. Chaîne de preuve documentaire — vérification externe du 19 décembre 2026
+
+Une vérification des publications accessibles en ligne distingue désormais trois niveaux de preuve :
+
+1. **Bulletin officiel / Secrétariat général du gouvernement (source officielle)** : le BO n° 4888 du 5 avril 2001 publie l'arrêté n° 441-01. Le texte de l'article premier renvoie au document annexé à l'original, intitulé « Plan comptable spécifique aux coopératives ». Le PDF du BO consulté reproduit l'arrêté, mais pas l'annexe comptable complète.
+2. **ODCO (site institutionnel)** : la page ODCO présente le téléchargement de l'arrêté ; le fichier PDF directement lié consulté ne contient que l'extrait du Bulletin officiel relatif à l'arrêté. Il ne fournit donc pas, dans ce fichier, les 297 pages de l'annexe.
+3. **Copie complète de 297 pages hébergée sur nyb.ma** : elle contient le plan, les deux modèles, les titres IV et V et la pagination imprimée utilisée par la collation. Cette copie est utile pour les vérifications visuelles et la comparaison, mais son hébergement n'est pas celui du BO ni de l'ODCO ; elle reste une copie secondaire tant que son identité avec l'annexe originale n'est pas authentifiée.
+
+Conséquence : la copie complète peut servir de support de contrôle visuel provisoire, mais elle ne suffit pas à lever le statut NON_VALIDE_SOURCE_SECONDAIRE de la classe 1 ni à déclarer le référentiel juridiquement certifié. Il faut obtenir ou faire confirmer l'annexe officielle complète par l'ODCO, le CNC, le SGG ou un professionnel compétent disposant de l'exemplaire authentique.
+
+Références consultées :
+- Bulletin officiel n° 4888, SGG : https://www.sgg.gov.ma/BO/bo_fr/2001/bo_4888_fr.pdf
+- Page ODCO de l'arrêté : https://www.odco.gov.ma/download/arrete-n-441-01-relatif-au-plan-comptable-aplicabe-aux-cooperatives/
+- Copie complète secondaire de 297 pages : https://www.nyb.ma/wp-content/uploads/2020/08/plan-comptable-des-copp%C3%A9ratives.pdf
+
+**Statut documentaire : arrêté publié officiellement ; annexe complète repérée en copie secondaire, authentification de l'annexe toujours en attente.**
