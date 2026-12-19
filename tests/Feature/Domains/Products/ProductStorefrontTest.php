@@ -370,6 +370,61 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('90,00 DH', false);
     }
 
+    public function test_shop_price_filters_and_sorting_use_the_displayed_eligible_variant_price(): void
+    {
+        [$variantProduct] = $this->publishedProduct('Huile à variantes', [
+            'price' => '90.00',
+            'unit_id' => null,
+        ]);
+        ProductVariant::factory()->for($variantProduct)->create([
+            'label' => 'Format éligible',
+            'normalized_label' => 'format eligible',
+            'price' => '30.00',
+            'unit_id' => $this->unitId,
+            'is_active' => true,
+        ]);
+        ProductVariant::factory()->for($variantProduct)->create([
+            'label' => 'Variante invalide moins chère',
+            'normalized_label' => 'variante invalide moins chere',
+            'price' => '5.00',
+            'unit_id' => null,
+            'is_active' => true,
+        ]);
+        [$simpleProduct] = $this->publishedProduct('Savon prix simple', [
+            'price' => '40.00',
+        ]);
+
+        $minimumFilter = $this->get(route('storefront.products.index', [
+            'locale' => 'fr',
+            'min_price' => '35',
+        ]));
+        $minimumFilter->assertOk()
+            ->assertDontSee('Huile à variantes')
+            ->assertSee('Savon prix simple');
+
+        $maximumFilter = $this->get(route('storefront.products.index', [
+            'locale' => 'fr',
+            'max_price' => '35',
+        ]));
+        $maximumFilter->assertOk()
+            ->assertSee('Huile à variantes')
+            ->assertDontSee('Savon prix simple');
+
+        $sorted = $this->get(route('storefront.products.index', [
+            'locale' => 'fr',
+            'sort' => 'price_asc',
+        ]));
+        $sorted->assertOk();
+
+        $variantPosition = strpos($sorted->getContent(), 'Huile à variantes');
+        $simplePosition = strpos($sorted->getContent(), 'Savon prix simple');
+
+        $this->assertNotFalse($variantPosition);
+        $this->assertNotFalse($simplePosition);
+        $this->assertLessThan($simplePosition, $variantPosition);
+        $this->assertNotSame((string) $variantProduct->getKey(), (string) $simpleProduct->getKey());
+    }
+
     public function test_related_product_cards_display_the_lowest_eligible_variant_price(): void
     {
         [$product, , $cooperative] = $this->publishedProduct('Produit principal', [
