@@ -21,7 +21,7 @@ final class ChartAccountPostingGuardTest extends TestCase
             'version_code' => 'PCSC-2001-NORMAL-DRAFT',
             'title' => 'PCSC modèle normal',
             'accounting_model' => 'normal',
-            'status' => 'published',
+            'status' => 'draft',
             'source_title' => 'Annexe PCSC',
             'source_sha256' => str_repeat('a', 64),
             'validated_by' => 'Validation comptable',
@@ -38,6 +38,8 @@ final class ChartAccountPostingGuardTest extends TestCase
             'validation_status' => 'validated',
         ]);
 
+        $chart->update(['status' => 'published']);
+
         $resolved = app(ChartAccountPostingGuard::class)->assertPostable((string) $chart->getKey(), '5161');
 
         $this->assertSame($account->getKey(), $resolved->getKey());
@@ -49,7 +51,7 @@ final class ChartAccountPostingGuardTest extends TestCase
             'version_code' => 'PCSC-2001-NORMAL-REVIEW',
             'title' => 'PCSC modèle normal',
             'accounting_model' => 'normal',
-            'status' => 'published',
+            'status' => 'draft',
             'source_title' => 'Annexe PCSC',
             'source_sha256' => str_repeat('b', 64),
             'validated_by' => 'Validation comptable',
@@ -66,6 +68,8 @@ final class ChartAccountPostingGuardTest extends TestCase
             'validation_status' => 'transcribed',
         ]);
 
+        $chart->update(['status' => 'published']);
+
         $this->expectException(InvalidArgumentException::class);
         app(ChartAccountPostingGuard::class)->assertPostable((string) $chart->getKey(), '5161');
     }
@@ -76,7 +80,7 @@ final class ChartAccountPostingGuardTest extends TestCase
             'version_code' => 'PCSC-2001-NORMAL-GROUP',
             'title' => 'PCSC modèle normal',
             'accounting_model' => 'normal',
-            'status' => 'published',
+            'status' => 'draft',
             'source_title' => 'Annexe PCSC',
             'source_sha256' => str_repeat('c', 64),
             'validated_by' => 'Validation comptable',
@@ -93,7 +97,72 @@ final class ChartAccountPostingGuardTest extends TestCase
             'validation_status' => 'validated',
         ]);
 
+        $chart->update(['status' => 'published']);
+
         $this->expectException(InvalidArgumentException::class);
         app(ChartAccountPostingGuard::class)->assertPostable((string) $chart->getKey(), '51');
     }
+    public function test_published_chart_and_its_accounts_are_immutable_at_database_level(): void
+    {
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            $this->markTestSkipped('Published chart database triggers require MySQL or MariaDB.');
+        }
+
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-IMMUTABLE-TEST',
+            'title' => 'PCSC modèle normal',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+            'source_title' => 'Annexe PCSC',
+            'source_sha256' => str_repeat('f', 64),
+            'validated_by' => 'Validation comptable',
+            'validated_at' => now(),
+        ]);
+
+        $account = AccountingChartAccount::query()->create([
+            'chart_version_id' => $chart->getKey(),
+            'code' => '5161',
+            'label_official_fr' => 'Banques',
+            'hierarchy_level' => 4,
+            'account_kind' => 'compte_principal',
+            'is_postable' => true,
+            'validation_status' => 'validated',
+        ]);
+
+        $chart->update(['status' => 'published']);
+
+        try {
+            DB::table('accounting_chart_accounts')->where('id', $account->getKey())->update(['label_official_fr' => 'Altéré']);
+            $this->fail('A published chart account must not be modified.');
+        } catch (\\Illuminate\\Database\\QueryException $exception) {
+            $this->assertStringContainsString('immutable', strtolower($exception->getMessage()));
+        }
+
+        try {
+            DB::table('accounting_chart_accounts')->insert([
+                'id' => (string) \\Illuminate\\Support\\Str::ulid(),
+                'chart_version_id' => $chart->getKey(),
+                'code' => '5162',
+                'hierarchy_level' => 4,
+                'account_kind' => 'compte_principal',
+                'is_postable' => true,
+                'is_collective' => false,
+                'operation_split_required' => false,
+                'validation_status' => 'validated',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $this->fail('A published chart must not accept new accounts.');
+        } catch (\\Illuminate\\Database\\QueryException $exception) {
+            $this->assertStringContainsString('published', strtolower($exception->getMessage()));
+        }
+
+        try {
+            DB::table('accounting_chart_versions')->where('id', $chart->getKey())->update(['title' => 'Altéré']);
+            $this->fail('A published chart version must not be modified.');
+        } catch (\\Illuminate\\Database\\QueryException $exception) {
+            $this->assertStringContainsString('immutable', strtolower($exception->getMessage()));
+        }
+    }
+
 }
