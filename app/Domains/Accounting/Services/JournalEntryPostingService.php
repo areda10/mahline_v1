@@ -176,7 +176,7 @@ final class JournalEntryPostingService
         }
     }
 
-    private function nextEntryNumber(string $cooperativeId, string $journalCode): string
+    private function nextEntryNumber(string $cooperativeId, string $journalCode, string $numberingPrefix): string
     {
         $lastNumber = JournalEntry::query()
             ->where('cooperative_id', $cooperativeId)
@@ -192,7 +192,7 @@ final class JournalEntryPostingService
             })
             ->max() ?? 0;
 
-        return $journalCode.'-'.str_pad((string) ($lastNumber + 1), 6, '0', STR_PAD_LEFT);
+        return $numberingPrefix.'-'.str_pad((string) ($lastNumber + 1), 6, '0', STR_PAD_LEFT);
     }
 
     private function normalize(array $data): array
