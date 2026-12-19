@@ -47,6 +47,7 @@ final class JournalEntryPostingTest extends TestCase
                 'account_kind' => 'compte_principal',
                 'is_postable' => true,
                 'validation_status' => 'validated',
+                'source_hash' => str_repeat('d', 64),
             ]);
         }
 
