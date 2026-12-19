@@ -234,6 +234,71 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertStringContainsString('Produits des cessions', $pcMapping[0]['operational_label_fr']);
     }
 
+
+    public function test_class_8_normal_and_simplified_catalogues_keep_identical_codes_and_817_variant(): void
+    {
+        $normal = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_8.csv');
+        $simplified = $this->rows('docs/domains/accounting/data/pcsc_class_8_simplified_title_iv.csv');
+
+        self::assertCount(26, $normal);
+        self::assertCount(26, $simplified);
+
+        $normalByCode = array_column($normal, null, 'code');
+        $simplifiedByCode = array_column($simplified, null, 'code');
+        self::assertEqualsCanonicalizing(array_keys($normalByCode), array_keys($simplifiedByCode));
+
+        foreach (array_keys($normalByCode) as $code) {
+            self::assertSame($normalByCode[$code]['parent_code'], $simplifiedByCode[$code]['parent_code']);
+        }
+
+        self::assertSame("EXCEDENT BRUT D'EXPLOITATION", $normalByCode['817']['label_fr']);
+        self::assertSame("EXCEDENT BRUT D'EXPLOITATION OU INSUFFISANCE BRUTE D'EXPLOITATION", $simplifiedByCode['817']['label_fr']);
+        self::assertArrayHasKey('8171', $normalByCode);
+        self::assertArrayHasKey('8179', $normalByCode);
+        self::assertArrayHasKey('8171', $simplifiedByCode);
+        self::assertArrayHasKey('8179', $simplifiedByCode);
+    }
+
+    public function test_class_8_title_v_rules_preserve_optional_result_accounts_and_closing_order(): void
+    {
+        $rules = $this->rows('docs/domains/accounting/data/pcsc_account_operating_rules.csv');
+        $classEightRules = array_values(array_filter(
+            $rules,
+            static fn (array $row): bool => str_starts_with($row['rule_id'], 'R8-'),
+        ));
+
+        self::assertCount(10, $classEightRules);
+        foreach ($classEightRules as $rule) {
+            self::assertStringNotContainsString('297', $rule['title_v_printed_pages']);
+            self::assertContains($rule['validation_status'], [
+                'VERIFIED_VISUALLY_PENDING_ACCOUNTANT_APPROVAL',
+                'USER_ARBITRATION_APPROVED_ESG_MAPPING',
+            ]);
+        }
+
+        $rulesById = array_column($classEightRules, null, 'rule_id');
+        self::assertStringContainsString('ne jamais déduire 611 deux fois', $rulesById['R8-05']['operating_rule']);
+        self::assertStringContainsString('715 est exclu', $rulesById['R8-06']['operating_rule']);
+        self::assertStringContainsString('1191', $rulesById['R8-10']['operating_rule']);
+        self::assertStringContainsString('1199', $rulesById['R8-10']['operating_rule']);
+    }
+
+    public function test_class_8_anomaly_a28_is_closed_and_no_normal_rows_remain_pending(): void
+    {
+        $anomalies = array_column(
+            $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv'),
+            null,
+            'anomaly_id',
+        );
+        self::assertSame('CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS', $anomalies['PCSC-A28']['status']);
+
+        $pending = $this->rows('docs/domains/accounting/audits/PCSC_EXPLICIT_UNVALIDATED_ROWS.csv');
+        self::assertNotContains(
+            'docs/domains/accounting/data/pcsc_candidate_class_8.csv',
+            array_column($pending, 'source_file'),
+        );
+    }
+
     public function test_normal_model_contains_operating_subsidy_accounts_7161_and_7168(): void
     {
         $rows = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_7.csv');
