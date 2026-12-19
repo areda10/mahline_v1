@@ -6,8 +6,8 @@ namespace Tests\Feature\Domains\Accounting;
 
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
-use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
+use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Accounting\Services\JournalEntryReversalService;

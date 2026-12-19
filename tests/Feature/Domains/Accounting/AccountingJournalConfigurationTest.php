@@ -7,6 +7,8 @@ namespace Tests\Feature\Domains\Accounting;
 use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Tests\TestCase;
 
@@ -89,8 +91,8 @@ final class AccountingJournalConfigurationTest extends TestCase
         ]);
 
         // A historical entry code is sufficient to lock the prefix policy.
-        \Illuminate\Support\Facades\DB::table('accounting_journal_entries')->insert([
-            'id' => (string) \Illuminate\Support\Str::ulid(),
+        DB::table('accounting_journal_entries')->insert([
+            'id' => (string) Str::ulid(),
             'cooperative_id' => $cooperativeId,
             'journal_code' => 'OD',
             'entry_number' => 'OD-000001',
