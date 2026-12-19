@@ -274,7 +274,7 @@ final class ProductStorefrontTest extends TestCase
 
     public function test_product_detail_outputs_complete_search_metadata_and_product_structured_data(): void
     {
-        [$product, , $cooperative] = $this->publishedProduct('Miel SEO', ['price' => '85.00']);
+        [$product, , $cooperative] = $this->publishedProduct('Miel SEO', ['price' => '85.00', 'currency' => 'EUR']);
         $product->forceFill([
             'translations' => ['fr' => ['name' => 'Miel SEO', 'description' => 'Miel naturel récolté localement.']],
         ])->save();
@@ -290,7 +290,7 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('<li aria-current="page">Miel SEO</li>', false)
             ->assertSee('"@type":"Product"', false)
             ->assertSee('"manufacturer":{"@type":"Organization","@id":"'.rtrim((string) config('app.url'), '/').route('storefront.cooperatives.show', ['locale' => 'fr', 'cooperative' => $cooperative], false).'#organization","name":"'.$cooperative->localized_name.'"}', false)
-            ->assertSee('"priceCurrency":"MAD"', false)
+            ->assertSee('"priceCurrency":"EUR"', false)
             ->assertSee('"price":"85.00"', false);
     }
 
