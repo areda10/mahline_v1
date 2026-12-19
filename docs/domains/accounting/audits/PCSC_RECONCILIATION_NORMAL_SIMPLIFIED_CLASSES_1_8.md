@@ -33,7 +33,7 @@ Le registre comparé contient 1 254 occurrences (907 normal, 347 simplifié). Ce
   - **1199** — normal : `Résultat net de l'exercice (Déficits)` ; simplifié : `Résultat net de l’exercice (Déficit)`.
 - Parents différents pour un même code :
   - Aucun.
-- Doublons d'occurrence : 1169.
+- Doublons d'occurrence : 1169 (deux occurrences simplifiées conservées, IDs TIV-S-C01-0013 et TIV-S-C01-0015). Arbitrage A02 : l'occurrence Déficits est la seule définition opérationnelle retenue, sens débiteur ; l'occurrence Excédents reste dans la source. A01 : Titre IV 1158 p.158 ; Titre V cite 1155 en prose p.218 sans libellé autonome ; 1158 seul compte opérationnel.
 
 ## Classe 2
 
