@@ -409,3 +409,24 @@ La réinspection haute résolution du PDF complet de 302 pages a confirmé que l
 Les corrections sont synchronisées dans le candidat normal, le registre de préservation des occurrences, le registre des anomalies, les rapports de collation et le test `PcscReferenceIntegrityTest`. Le rapprochement de classe 6 est maintenant de 255 lignes normales et 76 simplifiées, avec 194 codes uniquement normaux, 15 uniquement simplifiés, 3 divergences de libellé et **aucune divergence de parent**. Les 14 règles R6 du Titre V restent en attente d'approbation comptable indépendante.
 
 Un contrôle CI du commit précédent a échoué à l'étape de formatage PHP à cause de trois chaînes de test mal délimitées par des apostrophes. Ces chaînes ont été corrigées dans le commit suivant ; un nouveau contrôle CI est en cours. Le statut global reste **NON VALIDÉ POUR LA PRODUCTION** jusqu'à réussite des tests, contrôle du catalogue réellement importé, validation des autres classes et approbation comptable/juridique requise.
+
+
+## Addendum — état de collation, registre et calculateurs (19 décembre 2026)
+
+### Source et transcription
+
+Le PDF complet de 302 pages a été matérialisé et son SHA-256 vérifié : `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`. La classe 6 a été corrigée sur le regroupement source `613/614` : 6131–6137 et 6141–6149 en dépendent dans les deux modèles ; A15 est requalifiée et le rapprochement de classe 6 compte désormais zéro divergence de parent.
+
+La classe 7 conserve le code source `71967` et son libellé exact « TCE. charges du personnel » (point après TCE). La classe 8 conserve 26 codes dans chaque modèle, mêmes parents et une seule divergence de libellé au regroupement 817.
+
+La classe 1 normale utilise le catalogue canonique `pcsc_class_1_normal_title_v.csv` (nom historique, contenu Titre IV p.158–160). Le code 1123 est transcrit « primes d'apport » avec p minuscule. Le fichier `pcsc_candidate_class_1.csv` est un ancien doublon secondaire désormais marqué `SUPERSEDED_NOT_AUTHORITATIVE`; les 18 lignes qu'il faisait apparaître dans le fichier des lignes non validées ont été retirées. Le fichier explicite des lignes non validées ne contient plus de données.
+
+### Registre de préservation des occurrences
+
+Huit lignes d'en-tête parasites ont été retirées du registre et huit occurrences manquantes restaurées : 2958, 2940, 6708 dans les deux modèles, 7598, 7509 et 8800 dans les deux modèles. Le registre reste à **1 254 occurrences**, sans en-tête parasite ni identifiant dupliqué ; les 16 groupes (classes 1 à 8, normal et simplifié) correspondent aux catalogues Titre IV sur code, libellé, parent, niveau, type, page et statut. Les deux occurrences simplifiées du code 1169 restent distinctes.
+
+### Calculs et limites
+
+`PcscEsgCalculator` utilise désormais des listes exactes de comptes Titre IV ; le code de rapprochement CGNC 61615 est exclu et le code PCSC littéral 61515 est conservé pour le modèle normal. `PcscResultCalculator` implémente les soldes 8100, 8300, 8400, 8500, 8600 et 8800, le 8110 facultatif, ainsi que le compte indicatif 1191/1199 selon le signe. Il ne poste aucune écriture. Les calculateurs 8140 et 8171/8179 restent spécialisés.
+
+Le contrôle CI complet est en cours après les corrections de tests et de calculateurs. Le domaine ne doit pas être déclaré validé pour la production avant réussite de la suite complète, validation des écritures de clôture et approbation comptable/juridique indépendante. L'affectation du résultat doit respecter le droit coopératif actuel et les décisions valides de la coopérative.
