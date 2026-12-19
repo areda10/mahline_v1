@@ -1,19 +1,1 @@
 source_file,code,label_fr,parent_code,hierarchy_level,account_kind,model,source_printed_page,validation_status,notes
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,1,COMPTES DE FINANCEMENT PERMANENT,,1,class,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,Intitulé relevé dans la copie de travail; contrôle officiel requis
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,11,CAPITAUX PROPRES,1,2,rubrique,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,111,CAPITAL,11,3,poste,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,1111,Capital de la coopérative,111,4,compte_principal,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,Libellé relevé de la transcription indexée
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,1112,Fonds de dotation,111,4,compte_principal,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,1119,"Coopérateurs, capital souscrit non exigé",111,4,compte_principal,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,1121,Primes d'admission,112,4,compte_principal,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,1122,Primes de fusion,112,4,compte_principal,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,1123,Primes d'apport,112,4,compte_principal,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,113,ECARTS DE REEVALUATION,11,3,poste,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,1130,Ecarts de réévaluation,113,4,compte_principal,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,114,RESERVE LEGALE,11,3,poste,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,1140,Réserve légale,114,4,compte_principal,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,115,AUTRES RESERVES,11,3,poste,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,1151,Reserves statutaires ou contractuelles,115,4,compte_principal,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,1152,Réserves facultatives,115,4,compte_principal,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,1153,Fonds d'éducation et de formation coopérative des membres,115,4,compte_principal,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
-docs/domains/accounting/data/pcsc_candidate_class_1.csv,1154,Provisions spéciales pour absorption de déficits éventuels,115,4,compte_principal,normal,158,NON_VALIDE_SOURCE_SECONDAIRE,
