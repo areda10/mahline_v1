@@ -15,13 +15,15 @@ final class CooperativeAccountingConfigurationServiceTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function chart(string $model = 'normal', string $status = 'published'): AccountingChartVersion
+    private function chart(string $model = 'normal', string $status = 'published', ?string $effectiveFrom = null, ?string $effectiveUntil = null): AccountingChartVersion
     {
         return AccountingChartVersion::query()->create([
             'version_code' => 'PCSC-'.strtoupper($model).'-'.strtoupper($status).'-'.uniqid(),
             'title' => 'PCSC '.$model,
             'accounting_model' => $model,
             'status' => $status,
+            'effective_from' => $effectiveFrom,
+            'effective_until' => $effectiveUntil,
             'source_title' => 'PCSC source',
             'source_sha256' => str_repeat('a', 64),
             'validated_by' => 'Expert comptable',
@@ -59,6 +61,51 @@ final class CooperativeAccountingConfigurationServiceTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         app(CooperativeAccountingConfigurationService::class)
             ->configure((string) $cooperative->getKey(), 'normal', (string) $chart->getKey());
+    }
+
+
+    public function test_resolves_chart_on_both_effective_date_boundaries(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $chart = $this->chart('normal', 'published', '2026-01-01', '2026-12-31');
+        $service = app(CooperativeAccountingConfigurationService::class);
+
+        $service->configure((string) $cooperative->getKey(), 'normal', (string) $chart->getKey());
+
+        $this->assertSame(
+            $chart->getKey(),
+            $service->resolveForPosting((string) $cooperative->getKey(), '2026-01-01')->getKey(),
+        );
+        $this->assertSame(
+            $chart->getKey(),
+            $service->resolveForPosting((string) $cooperative->getKey(), '2026-12-31')->getKey(),
+        );
+    }
+
+    public function test_rejects_accounting_date_before_chart_effective_date(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $chart = $this->chart('normal', 'published', '2026-01-01', '2026-12-31');
+        $service = app(CooperativeAccountingConfigurationService::class);
+        $service->configure((string) $cooperative->getKey(), 'normal', (string) $chart->getKey());
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('not yet effective');
+
+        $service->resolveForPosting((string) $cooperative->getKey(), '2025-12-31');
+    }
+
+    public function test_rejects_accounting_date_after_chart_effective_date(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $chart = $this->chart('normal', 'published', '2026-01-01', '2026-12-31');
+        $service = app(CooperativeAccountingConfigurationService::class);
+        $service->configure((string) $cooperative->getKey(), 'normal', (string) $chart->getKey());
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('no longer effective');
+
+        $service->resolveForPosting((string) $cooperative->getKey(), '2027-01-01');
     }
 
     public function test_rejects_impossible_calendar_date_when_resolving_chart_for_posting(): void
