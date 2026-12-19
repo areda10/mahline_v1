@@ -28,7 +28,7 @@ final class JournalEntryPostingTest extends TestCase
             'version_code' => 'PCSC-NORMAL-'.uniqid(),
             'title' => 'PCSC modèle normal',
             'accounting_model' => 'normal',
-            'status' => 'published',
+            'status' => 'draft',
             'source_title' => 'PCSC test source',
             'source_sha256' => str_repeat('d', 64),
             'validated_by' => 'Validation de test',
@@ -49,6 +49,8 @@ final class JournalEntryPostingTest extends TestCase
                 'validation_status' => 'validated',
             ]);
         }
+
+        $chart->update(['status' => 'published']);
 
         app(AccountingPeriodService::class)->open($cooperativeId, 'FY2026', '2026-01-01', '2026-12-31');
 
