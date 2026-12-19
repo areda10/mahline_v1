@@ -101,7 +101,7 @@ final class AccountingPeriodService
     }
     private function assertValidDate(string $date, string $field): void
     {
-        $parsed = \\DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
         if ($parsed === false || $parsed->format('Y-m-d') !== $date) {
             throw new InvalidArgumentException('Invalid date for accounting field '.$field.'. Expected YYYY-MM-DD.');
         }

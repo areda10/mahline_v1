@@ -180,7 +180,7 @@ final class JournalEntryPostingService
             ->whereNotNull('entry_number')
             ->pluck('entry_number')
             ->map(static function (string $number): int {
-                if (preg_match('/-(\\d+)$/', $number, $matches) !== 1) {
+                if (preg_match('/-(\d+)$/', $number, $matches) !== 1) {
                     return 0;
                 }
 
@@ -200,7 +200,7 @@ final class JournalEntryPostingService
         }
 
         $accountingDate = $data['accounting_date'];
-        $parsedDate = \\DateTimeImmutable::createFromFormat('!Y-m-d', $accountingDate);
+        $parsedDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $accountingDate);
         if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $accountingDate) {
             throw new InvalidArgumentException('Invalid accounting_date. Expected a real date in YYYY-MM-DD format.');
         }
