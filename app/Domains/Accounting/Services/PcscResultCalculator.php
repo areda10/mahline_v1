@@ -30,6 +30,7 @@ final class PcscResultCalculator
      * @param  array<string, string>  $rubricBalances
      * @return array{
      *     model:string,
+     *     8110:?string,
      *     8100:string,
      *     8300:string,
      *     8400:string,
@@ -55,6 +56,8 @@ final class PcscResultCalculator
             'non_current_products_75',
             'non_current_expenses_65',
             'income_taxes_670',
+            'merchandise_sales_711',
+            'resale_purchases_611',
         ];
 
         foreach (array_keys($rubricBalances) as $rubric) {
@@ -63,7 +66,16 @@ final class PcscResultCalculator
             }
         }
 
+        $hasMerchandiseSales = array_key_exists('merchandise_sales_711', $rubricBalances);
+        $hasResalePurchases = array_key_exists('resale_purchases_611', $rubricBalances);
+        if ($hasMerchandiseSales !== $hasResalePurchases) {
+            throw new InvalidArgumentException('Optional 8110 margin requires both 711 sales and 611 resale purchases.');
+        }
+
         $balance = fn (string $rubric): int => $this->toSignedCents($rubricBalances[$rubric] ?? '0.00');
+        $grossMargin = $hasMerchandiseSales
+            ? $balance('merchandise_sales_711') - $balance('resale_purchases_611')
+            : null;
 
         $operatingResult = $balance('operating_products_71') - $balance('operating_expenses_61');
         $financialResult = $balance('financial_products_73') - $balance('financial_expenses_63');
@@ -80,6 +92,7 @@ final class PcscResultCalculator
 
         return [
             'model' => $model,
+            '8110' => $grossMargin === null ? null : $this->fromCents($grossMargin),
             '8100' => $this->fromCents($operatingResult),
             '8300' => $this->fromCents($financialResult),
             '8400' => $this->fromCents($currentResult),
