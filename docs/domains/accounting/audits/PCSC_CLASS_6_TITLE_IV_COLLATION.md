@@ -71,3 +71,8 @@ La collation des pages imprimées 177 à 184 a identifié des développements ou
 - 65942 : conservation de la graphie imprimée « plus - values ».
 
 Les corrections sont des rectifications de la transcription MAHLINE, pas des modifications du PCSC. Les libellés développés ne remplacent jamais les libellés bruts.
+
+
+## 9. Graphie littérale des intitulés en capitales
+
+La comparaison des titres de rubriques et postes sur les pages 177, 180, 182, 183 et 184 a conduit à retirer des accents ajoutés lors de la normalisation typographique : notamment MATIERES, FINANCIERES, IMPOTS, INTERETS, CEDEES et ACCORDEES. La transcription suit la graphie visible du scan, même lorsque les capitales sont dépourvues d'accents. La même règle est appliquée au modèle simplifié (pages 204–206), y compris à « Etudes » et au libellé de 6137 sans virgule.
