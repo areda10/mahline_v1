@@ -215,6 +215,23 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('"price":"85.00"', false);
     }
 
+    public function test_product_detail_without_any_image_omits_social_and_structured_image_metadata(): void
+    {
+        [$product] = $this->publishedProduct('Produit sans visuel SEO');
+
+        $response = $this->get(route('storefront.products.show', [
+            'locale' => 'fr',
+            'product' => (string) $product->getRouteKey(),
+        ]));
+
+        $response->assertOk()
+            ->assertSee('<meta name="twitter:card" content="summary">', false)
+            ->assertDontSee('property="og:image"', false)
+            ->assertDontSee('name="twitter:image"', false)
+            ->assertDontSee('"image":', false)
+            ->assertSee('"@type":"Product"', false);
+    }
+
     public function test_product_detail_uses_the_selected_locale_for_product_heading(): void
     {
         [$product] = $this->publishedProduct('Miel de montagne');
