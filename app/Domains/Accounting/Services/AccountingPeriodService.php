@@ -48,7 +48,17 @@ final class AccountingPeriodService
     public function close(string $periodId, ?string $closedBy = null, ?string $note = null): AccountingPeriod
     {
         return DB::transaction(function () use ($periodId, $closedBy, $note): AccountingPeriod {
+            // Resolve the owner first, then lock cooperative before period, matching posting/open/configure.
+            $cooperativeId = AccountingPeriod::query()->whereKey($periodId)->value('cooperative_id');
+            if ($cooperativeId === null) {
+                throw (new \\Illuminate\\Database\\Eloquent\\ModelNotFoundException())->setModel(AccountingPeriod::class, [$periodId]);
+            }
+
+            Cooperative::query()->whereKey($cooperativeId)->lockForUpdate()->firstOrFail();
             $period = AccountingPeriod::query()->lockForUpdate()->findOrFail($periodId);
+            if ((string) $period->cooperative_id !== (string) $cooperativeId) {
+                throw new LogicException('Accounting period cooperative changed during closure.');
+            }
 
             if ($period->status !== 'open') {
                 throw new LogicException('Only an open accounting period can be closed.');
