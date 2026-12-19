@@ -68,10 +68,18 @@ final class JournalEntryPostingService
                 $normalized['accounting_date'],
             );
 
+            // Journal configuration is cooperative-scoped and shares the cooperative lock.
+            // Resolve it before numbering so the configured prefix is the sole numbering source.
+            $journal = app(AccountingJournalConfigurationService::class)->assertActive(
+                $normalized['cooperative_id'],
+                $normalized['journal_code'],
+            );
+
             // The cooperative lock also serializes numbering across periods and journals.
             $entryNumber = $this->nextEntryNumber(
                 $normalized['cooperative_id'],
                 $normalized['journal_code'],
+                $journal->numbering_prefix,
             );
 
             $chart = app(CooperativeAccountingConfigurationService::class)->resolveForPosting(
