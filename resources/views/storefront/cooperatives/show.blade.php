@@ -52,6 +52,26 @@
         ]);
     }
 
+    $shopUrl = rtrim((string) config('app.url'), '/') . route('storefront.products.index', ['locale' => app()->getLocale()], false);
+    $cooperativeBreadcrumb = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => __('storefront.shop_breadcrumb'),
+                'item' => $shopUrl,
+            ],
+            [
+                '@type' => 'ListItem',
+                'position' => 2,
+                'name' => $cooperative->localized_name,
+                'item' => $cooperativeUrl,
+            ],
+        ],
+    ];
+
     if ($isCooperativeCategoryPage) {
         $categoryUrl = rtrim((string) config('app.url'), '/') . route('storefront.cooperatives.categories.show', [
             'locale' => app()->getLocale(),
@@ -86,6 +106,17 @@
     }
 @endphp
 <script type="application/ld+json">@json($isCooperativeCategoryPage ? $categorySchema : $cooperativeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+@if ($isCooperativeCategoryPage)
+    @php
+        $cooperativeBreadcrumb['itemListElement'][] = [
+            '@type' => 'ListItem',
+            'position' => 3,
+            'name' => $selectedCategory->localized_name,
+            'item' => $categoryUrl,
+        ];
+    @endphp
+@endif
+<script type="application/ld+json">@json($cooperativeBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
 <header class="shop-coop-hero">
     @if ($coverImage)
         <img src="{{ route('media.variant', ['media' => $coverImage, 'variant' => 'large']) }}" alt="{{ $cooperative->localized_name }}" class="shop-coop-cover">
