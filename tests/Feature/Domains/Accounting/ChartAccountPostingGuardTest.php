@@ -168,6 +168,7 @@ final class ChartAccountPostingGuardTest extends TestCase
             $this->assertStringContainsString('immutable', strtolower($exception->getMessage()));
         }
     }
+
     public function test_database_rejects_direct_publication_without_validation_metadata(): void
     {
         if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
@@ -212,5 +213,4 @@ final class ChartAccountPostingGuardTest extends TestCase
             $this->assertStringContainsString('validation metadata', strtolower($exception->getMessage()));
         }
     }
-
 }
