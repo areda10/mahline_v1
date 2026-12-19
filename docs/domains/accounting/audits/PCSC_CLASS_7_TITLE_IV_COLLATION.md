@@ -2,9 +2,10 @@
 
 - Branche : `feature/Marketplace`
 - Source : scan PCSC transmis dans la conversation
-- Titre IV : pages imprimées 186 à 190
+- Titre IV : pages imprimées 185 à 189 (pages numériques 177 à 181 du PDF)
 - CSV : `docs/domains/accounting/data/pcsc_candidate_class_7.csv`
-- État : **TRANSCRIPTION DU TITRE IV RECONSTRUITE — TITRE V À COLlationner**
+- Source : PDF de travail complet, 302 pages ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
+- État : **TITRE IV NORMAL COLLATIONNÉ VISUELLEMENT — TITRE V ET RAPPROCHEMENT À TERMINER**
 
 ## Résultat
 
@@ -19,17 +20,18 @@ Les comptes 716 et 718 sont bien présents dans le Titre IV du PCSC consulté. L
 
 | Page imprimée | Contenu |
 |---:|---|
-| 186 | 711 et début 712 |
-| 187 | Fin 712, 713, 714, 716 |
-| 188 | 718, 719, 732, 733 |
-| 189 | 738, 739, 751, 756 |
-| 190 | 757, 758, 759 |
+| 185 | 711 et début 712 |
+| 186 | Fin 712, 713, 714, 716 |
+| 187 | 718, 719, 732, 733 |
+| 188 | 738, 739, 751, 756 |
+| 189 | 757, 758, 759 |
 
-## Anomalies à vérifier visuellement
+## Corrections après collation visuelle
 
-- Une ligne OCR du Titre V / Titre IV semble lire `71967` pour les transferts de charges du personnel, alors que la série des subdivisions 7197 et la structure attendue peuvent faire penser à `71977`. Le CSV provisoire retient `71977`, mais cette lecture n'est pas certifiée : comparer le glyphe sur la page image avant publication.
-- Le libellé exact de certaines abréviations (« PC », « RAE », « RNC », « TCE ») est conservé en version développée dans le CSV lorsque la lecture est suffisamment claire ; les intitulés abrégés doivent être comparés à l'image avant certification.
+- La page imprimée 187 confirme **71967 — TCE charges du personnel** ; le candidat 71977 était erroné. Aucun code 71977 n'est déduit du compte générique 7197 du Titre V.
+- Les libellés source des comptes 7512/7513/7514/7518 sont les abréviations **PC** ; 75911/75912/75913 conservent **RAE** ; 75962/75963 conservent **RNC**. Les développements sont placés séparément dans les mappings opérationnels.
+- Les graphies non accentuées des intitulés en capitales, « Etudes » (71242/71252) et « plus values » (75942) sont reproduites telles qu'imprimées.
 
 ## Limites et verdict
 
-Le Titre V, le modèle simplifié et les contrôles indépendants restent à effectuer. **Classe 7 : Titre IV reconstitué, classe non validée.** Les comptes 7 ne doivent pas déclencher automatiquement des écritures de vente, de subvention ou de clôture avant validation des règles de fonctionnement.
+Le Titre IV normal est collationné visuellement sur les pages 185–189 (160 lignes). Le Titre V, le modèle simplifié, le rapprochement normal/simplifié et les contrôles indépendants restent à effectuer. **Classe 7 : transcription normale du Titre IV collationnée, classe non validée globalement.**
