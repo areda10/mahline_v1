@@ -1,10 +1,10 @@
 # Audit de collation — classe 5 PCSC (modèle normal)
 
 - Branche : `feature/Marketplace`
-- Source : scan PCSC transmis dans la conversation
+- Source : PDF complet transmis dans la conversation, 302 pages ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
 - Titre IV : pages imprimées 176–177
 - CSV : `docs/domains/accounting/data/pcsc_candidate_class_5.csv`
-- État : **TRANSCRIPTION DU TITRE IV RECONSTRUITE — TITRE V À COLlationner**
+- État : **TITRE IV NORMAL + SIMPLIFIÉ ET TITRE V COLLATIONNÉS — APPROBATION COMPTABLE EN ATTENTE**
 
 ## Résultat
 
