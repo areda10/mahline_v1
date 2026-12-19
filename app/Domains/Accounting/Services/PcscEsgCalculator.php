@@ -23,7 +23,7 @@ final class PcscEsgCalculator
      * Normal model: operating subsidy accounts 7161/7168 (and their
      * imputable descendants). Simplified model: all detailed 716 accounts
      * (7161/7162/7163/7166/7168 and imputable descendants). Taxes are limited
-     * to 6161/6165/6167/6168. Personnel accounts are 6171/6174/6176/6178 in
+     * to 6161/6165/6167/6168 in both models, plus the normal-only 61515 source code. Personnel accounts are 6171/6174/6176/6178 in
      * normal and additionally 6177 in simplified. Normal-model 61515 is the literal
      * PCSC local-tax account under 6161; CGNC crosswalk 61615 is not a PCSC code.
      * 718 and 715 are excluded;
