@@ -28,7 +28,7 @@ Les comptes divisionnaires visibles dans le scan ont été conservés, notamment
 - Le scan/OCR présente une ambiguïté sur une subdivision des RRR du compte 6129 (lecture possible 61296) ; le CSV la transcrit 61296.
 - La page imprimée 180 montre littéralement `61515 — Taxes locales` sous `6161`. Le CSV source conserve désormais `61515`. Le CGNC donne `61615 — Taxes locales` : ce code est enregistré uniquement comme rapprochement opérationnel externe, sans réécrire le code PCSC.
 - Le groupe de comptes « 613/614 » est transcrit comme rubrique de regroupement commune, avec les subdivisions 6131 à 6137 et 6141 à 6149. Vérifier que le format d'import du référentiel accepte ce code composé ou le représenter comme regroupement non imputable.
-- Les abréviations du scan (DEA, DEP, DAE, DNC) ont été développées dans les libellés. Comparer les libellés exacts de l'annexe avant certification.
+- Les abréviations du scan (DEA, DEP, DE, DAE, DNC) sont désormais conservées littéralement dans les libellés source des comptes divisionnaires ; les développements sont séparés dans `pcsc_reconciliation_operational_mappings.csv`.
 
 ## 4. Limites
 
@@ -53,3 +53,8 @@ Le CGNC consulté présente `61615 — Taxes locales` sous `6161`. Le Titre V du
 - statut : clôture sous réserve documentaire, car le rapprochement externe ne prouve pas un erratum officiel du PCSC.
 
 Le mapping est conservé dans `data/pcsc_reconciliation_operational_mappings.csv` et l'anomalie A22 dans `data/pcsc_anomaly_register.csv`.
+
+
+## 7. Anomalie A23 — abréviations source restaurées
+
+Le contrôle visuel des pages imprimées 181 à 184 a confirmé que plusieurs libellés divisionnaires utilisent les abréviations `DEA`, `DEP`, `DE`, `DAE` et `DNC`. Les développements antérieurs dans le CSV étaient utiles comme explications, mais violaient la règle de transcription littérale. Les 33 libellés concernés ont été restaurés dans `pcsc_candidate_class_6.csv`; les développements restent disponibles séparément dans `pcsc_reconciliation_operational_mappings.csv`. Les lignes restent dans le fichier de contrôle individuel jusqu'à l'achèvement de la revue complète de classe 6.
