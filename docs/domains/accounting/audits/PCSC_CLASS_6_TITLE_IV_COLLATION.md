@@ -5,7 +5,7 @@
 - Pages imprimées : 177 à 184 (pages numériques 169 à 176 du PDF)
 - CSV : `docs/domains/accounting/data/pcsc_candidate_class_6.csv`
 - Lignes de nomenclature : 255
-- État : **TRANSCRIPTION DU TITRE IV NORMAL COLLATIONNÉE VISUELLEMENT — TITRE V ET MODÈLE SIMPLIFIÉ ENCORE À COLlationner**
+- État : **TITRE IV NORMAL + TITRE IV SIMPLIFIÉ + TITRE V ET RAPPROCHEMENT COLLATIONNÉS — TESTS TECHNIQUES ET APPROBATION COMPTABLE EN ATTENTE**
 
 ## 1. Familles relevées
 
@@ -32,13 +32,11 @@ Les comptes divisionnaires visibles dans le scan ont été conservés, notamment
 
 ## 4. Limites
 
-Ce travail reconstitue le Titre IV, pas le fonctionnement comptable. Il ne définit pas les règles de débit/crédit, les méthodes de valorisation des stocks, les calculs d'amortissement/provisions, la TVA, ni les schémas de clôture. Ces éléments doivent être tirés du Titre V et des textes réglementaires pertinents, sans extrapolation.
-
-Le modèle simplifié doit être relevé dans sa propre table, avec ses propres codes et comptes de regroupement. Il ne doit pas être obtenu en tronquant les codes normaux.
+Le Titre V de la classe 6 a été collationné visuellement sur les pages imprimées 268–282 ; les règles R6-01 à R6-14 sont tracées dans pcsc_account_operating_rules.csv. Le modèle simplifié a été relevé séparément (76 lignes, pages 204–206) et le rapprochement fonctionnel normal/simplifié est documenté dans PCSC_RECONCILIATION_NORMAL_SIMPLIFIED_CLASSES_1_8.md. Les variantes 6137/6143 sont préservées sous A25. Les règles demeurent soumises à approbation comptable indépendante.
 
 ## 5. Verdict intermédiaire
 
-**Titre IV — modèle normal : transcription des 255 lignes collationnée visuellement sur les pages imprimées 177 à 184.** Les codes, libellés source, niveaux et rattachements ont été relus sur le PDF complet. Cette validation est limitée à cette section : la classe 6 et le domaine comptable ne sont pas encore validés tant que le Titre V, le modèle simplifié, les correspondances et les contrôles indépendants ne sont pas terminés. Aucun seeder, migration ou moteur d'écriture ne doit être activé sur cette seule transcription.
+**Périmètre documentaire classe 6 : complet.** Les 255 lignes du modèle normal, les 76 lignes du modèle simplifié, les 14 règles de fonctionnement du Titre V et le rapprochement intermodèles sont collationnés. La clôture technique reste conditionnée aux tests automatisés, à la vérification du catalogue importé et à l'approbation d'un professionnel comptable. Aucun chart ne doit être publié avant ces étapes.
 
 
 ## 6. Anomalie A22 — code imprimé 61515 / rapprochement CGNC 61615
