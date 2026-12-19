@@ -422,6 +422,19 @@ final class ProductStorefrontTest extends TestCase
         $this->assertNotFalse($variantPosition);
         $this->assertNotFalse($simplePosition);
         $this->assertLessThan($simplePosition, $variantPosition);
+
+        $descending = $this->get(route('storefront.products.index', [
+            'locale' => 'fr',
+            'sort' => 'price_desc',
+        ]));
+        $descending->assertOk();
+
+        $descendingVariantPosition = strpos($descending->getContent(), 'Huile à variantes');
+        $descendingSimplePosition = strpos($descending->getContent(), 'Savon prix simple');
+
+        $this->assertNotFalse($descendingVariantPosition);
+        $this->assertNotFalse($descendingSimplePosition);
+        $this->assertLessThan($descendingVariantPosition, $descendingSimplePosition);
         $this->assertNotSame((string) $variantProduct->getKey(), (string) $simpleProduct->getKey());
     }
 
