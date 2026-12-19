@@ -550,6 +550,11 @@ final class ProductStorefrontTest extends TestCase
             'cooperative' => $cooperative,
         ], false);
         $pageUrl = $baseUrl.'?page=2';
+        $arabicPageUrl = 'https://mahline.com'.route('storefront.cooperatives.show', [
+            'locale' => 'ar',
+            'cooperative' => $cooperative,
+            'page' => 2,
+        ], false);
 
         $this->get(route('storefront.cooperatives.show', [
             'locale' => 'fr',
@@ -560,7 +565,7 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('<link rel="canonical" href="'.$pageUrl.'">', false)
             ->assertSee('<meta property="og:url" content="'.$pageUrl.'">', false)
             ->assertSee('hreflang="fr-MA" href="'.$pageUrl.'"', false)
-            ->assertSee('hreflang="ar-MA" href="'.$baseUrl.'/ar?'.'page=2', false)
+            ->assertSee('hreflang="ar-MA" href="'.$arabicPageUrl.'"', false)
             ->assertSee('hreflang="x-default" href="'.$pageUrl.'"', false);
     }
 
