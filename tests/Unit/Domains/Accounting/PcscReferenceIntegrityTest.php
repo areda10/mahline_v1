@@ -111,6 +111,29 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertSame([], $parentDifferences, 'Normal and simplified models both retain the printed 613/614 parent grouping.');
     }
 
+    public function test_class_1_normal_legacy_candidate_is_superseded_and_pending_list_is_empty(): void
+    {
+        $catalogue = $this->rows('docs/domains/accounting/data/pcsc_class_1_normal_title_v.csv');
+        $byCode = [];
+        foreach ($catalogue as $row) {
+            $byCode[$row['code']] = $row;
+        }
+
+        self::assertCount(75, $catalogue);
+        self::assertSame("primes d'apport", $byCode['1123']['label_fr']);
+        self::assertSame('Réserves statutaires ou contractuelles', $byCode['1151']['label_fr']);
+
+        $pending = $this->rows('docs/domains/accounting/audits/PCSC_EXPLICIT_UNVALIDATED_ROWS.csv');
+        self::assertSame([], $pending);
+
+        $legacy = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_1.csv');
+        self::assertCount(19, $legacy);
+        self::assertSame(
+            ['SUPERSEDED_NOT_AUTHORITATIVE'],
+            array_values(array_unique(array_column($legacy, 'validation_status'))),
+        );
+    }
+
     public function test_number_preservation_register_matches_all_titre_iv_source_catalogues_without_header_rows(): void
     {
         $register = $this->rows('docs/domains/accounting/data/pcsc_number_preservation_register.csv');
