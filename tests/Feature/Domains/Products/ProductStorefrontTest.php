@@ -295,6 +295,39 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('"price":"85.00"', false);
     }
 
+    public function test_product_detail_uses_canonical_and_only_real_translation_hreflang_urls(): void
+    {
+        [$product] = $this->publishedProduct('Produit SEO multilingue');
+        $product->forceFill([
+            'translations' => [
+                'en' => ['name' => 'Multilingual SEO product'],
+            ],
+        ])->save();
+
+        config(['app.url' => 'https://mahline.com']);
+        $productKey = (string) $product->getRouteKey();
+        $canonicalUrl = 'https://mahline.com'.route('storefront.products.show', [
+            'locale' => 'fr',
+            'product' => $productKey,
+        ], false);
+        $englishUrl = 'https://mahline.com'.route('storefront.products.show', [
+            'locale' => 'en',
+            'product' => $productKey,
+        ], false);
+
+        $this->get(route('storefront.products.show', [
+            'locale' => 'fr',
+            'product' => $productKey,
+        ]))
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="'.$canonicalUrl.'">', false)
+            ->assertSee('<meta property="og:url" content="'.$canonicalUrl.'">', false)
+            ->assertSee('hreflang="fr-MA" href="'.$canonicalUrl.'"', false)
+            ->assertSee('hreflang="en-MA" href="'.$englishUrl.'"', false)
+            ->assertSee('hreflang="x-default" href="'.$canonicalUrl.'"', false)
+            ->assertDontSee('hreflang="ar-MA"', false);
+    }
+
     public function test_product_detail_outputs_aggregate_offer_for_active_variants_only(): void
     {
         [$product] = $this->publishedProduct('Huile avec variantes', ['price' => '90.00']);
