@@ -1,7 +1,6 @@
 # Audit de collation — classe 7 PCSC (modèle normal)
 
 - Branche : `feature/Marketplace`
-- Source : scan PCSC transmis dans la conversation
 - Titre IV : pages imprimées 185 à 189 (pages numériques 177 à 181 du PDF)
 - CSV : `docs/domains/accounting/data/pcsc_candidate_class_7.csv`
 - Source : PDF de travail complet, 302 pages ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
@@ -34,4 +33,4 @@ Les comptes 716 et 718 sont bien présents dans le Titre IV du PCSC consulté. L
 
 ## Limites et verdict
 
-Le Titre IV normal (160 lignes, p.185–189), le Titre IV simplifié (51 lignes, p.207–208) et le Titre V (p.283–293, règles R7-01 à R7-15) sont collationnés visuellement. Le rapprochement normal/simplifié et les contrôles techniques indépendants restent à effectuer. **Classe 7 : source collationnée, validation globale et approbation comptable encore requises.**
+Le Titre IV normal (160 lignes, p.185–189), le Titre IV simplifié (51 lignes, p.207–208) et le Titre V (p.283–293, règles R7-01 à R7-15) sont collationnés visuellement. Le rapprochement fonctionnel normal/simplifié est documenté dans le registre dédié ; les tests automatisés et les contrôles techniques indépendants restent à effectuer. **Classe 7 : source collationnée, validation globale et approbation comptable encore requises.**
