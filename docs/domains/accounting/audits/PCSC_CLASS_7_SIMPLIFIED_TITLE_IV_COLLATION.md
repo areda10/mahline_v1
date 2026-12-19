@@ -6,7 +6,7 @@
 - Pages imprimées : **207–208** (pages numériques 198–199 du PDF)
 - Modèle : **simplifié**, conservé distinct du modèle normal
 - Source : PDF de travail complet, 302 pages ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
-- Statut : **TITRE IV SIMPLIFIÉ COLLATIONNÉ VISUELLEMENT — TITRE V À TERMINER**
+- Statut : **TITRE IV SIMPLIFIÉ ET TITRE V COLLATIONNÉS — RAPPROCHEMENT ET SIGN-OFF COMPTABLE À TERMINER**
 
 ## Résultat de transcription
 
@@ -34,4 +34,4 @@ Cette étape collationne uniquement le Titre IV du modèle simplifié. Elle ne v
 - les comptes mouvementables, les sens de solde ou les écritures automatiques ;
 - la validation réglementaire finale de la source et du catalogue.
 
-**Décision :** les 51 lignes du Titre IV simplifié sont collationnées visuellement sur les pages 207–208. La classe 7 reste non validée globalement jusqu'à l'achèvement du Titre V et des contrôles transversaux.
+**Décision :** les 51 lignes du Titre IV simplifié sont collationnées visuellement sur les pages 207–208. Le Titre V de la classe 7 a été collationné visuellement sur les pages 283–293 (règles R7-01 à R7-15). Le rapprochement normal/simplifié et les contrôles techniques indépendants restent à effectuer ; la validation comptable indépendante est requise.
