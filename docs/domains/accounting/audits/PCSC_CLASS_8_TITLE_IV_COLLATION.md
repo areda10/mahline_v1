@@ -1,10 +1,10 @@
 # Audit de collation — classe 8 PCSC (modèle normal)
 
 - Branche : `feature/Marketplace`
-- Source : scan PCSC transmis dans la conversation
-- Titre IV : pages imprimées 191 à 192
+- Source : PDF de travail complet, 302 pages ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
+- Titre IV : pages imprimées 190 à 191 (pages numériques 182 à 183 du PDF)
 - CSV : `docs/domains/accounting/data/pcsc_candidate_class_8.csv`
-- État : **TRANSCRIPTION DU TITRE IV RECONSTRUITE — Titre V à collationner**
+- État : **TITRE IV NORMAL ET SIMPLIFIÉ + TITRE V COLLATIONNÉS — TESTS ET APPROBATION COMPTABLE EN ATTENTE**
 
 ## Résultat
 
@@ -28,4 +28,4 @@ Le cadre simplifié doit être étudié séparément. Il ne faut pas supposer qu
 
 ## Verdict
 
-**Titre IV : transcription reconstruite. Classe 8 : NON VALIDÉE avant collation du Titre V, du modèle simplifié, des correspondances aux états de synthèse et des règles de calcul.**
+**Les 26 lignes normales (p.190–191), les 26 lignes simplifiées (p.209–210) et les règles Titre V R8-01 à R8-10 (p.294–296) sont collationnées. Le rapprochement est documenté ; tests techniques, moteur de calcul et approbation comptable restent à valider.**
