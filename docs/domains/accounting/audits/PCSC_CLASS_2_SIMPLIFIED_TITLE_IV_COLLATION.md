@@ -1,6 +1,6 @@
 # Audit de collation — classe 2 PCSC (modèle simplifié)
 
-- Source de travail : scan PCSC fourni, Titre IV « Plan de comptes — modèle simplifié ».
+- Source de travail : PDF complet transmis dans la conversation, 302 pages ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`.
 - Pages imprimées : 196 à 198 (pages numériques 187 à 189).
 - Fichier : `docs/domains/accounting/data/pcsc_class_2_simplified_title_iv.csv`
 - Lignes : 49.
@@ -20,7 +20,7 @@
 - La rubrique 27 est indiquée facultative ; aucun compte détaillé de conversion n'a été ajouté en l'absence de détail lisible dans le tableau.
 
 ## Réserves
-La transcription reste à vérifier visuellement contre le scan et à rapprocher des règles de fonctionnement du Titre V. Aucun sens débit/crédit, calcul d'amortissement ou de dépréciation, ni écriture de cession n'est déduit de cette nomenclature.
+La transcription des 49 lignes a été collationnée visuellement contre le scan. Les règles de fonctionnement du Titre V ont également été collationnées aux pages 225–239 ; les restrictions juridiques et l'approbation comptable indépendante restent requises. Aucun sens débit/crédit, calcul d'amortissement ou de dépréciation, ni écriture de cession n'est déduit de cette nomenclature.
 
 ## Verdict
-**Modèle simplifié — Titre IV transcrit, non validé globalement** tant que le Titre V, les correspondances et les contrôles indépendants ne sont pas achevés.
+**Modèle simplifié — 49 lignes Titre IV collationnées visuellement ; Titre V p.225–239 collationné.** Le rapprochement normal/simplifié est documenté ; validation comptable et revue juridique restent requises.
