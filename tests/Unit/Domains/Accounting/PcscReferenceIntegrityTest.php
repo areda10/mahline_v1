@@ -77,9 +77,9 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertSame('Achats de matières premières A', $normalByCode['61211']['label_fr']);
         self::assertSame('Achats de matières premières B', $normalByCode['61212']['label_fr']);
         self::assertSame('VNA des immobilisations incorporelles cédées', $normalByCode['6512']['label_fr']);
-        self::assertSame('61', $normalByCode['6137']['parent_code']);
+        self::assertSame('613/614', $normalByCode['6137']['parent_code']);
         self::assertSame('613/614', $normalByCode['6131']['parent_code']);
-        self::assertSame('61', $normalByCode['6141']['parent_code']);
+        self::assertSame('613/614', $normalByCode['6141']['parent_code']);
         self::assertSame('Taxes locales', $normalByCode['61515']['label_fr']);
         self::assertSame('6161', $normalByCode['61515']['parent_code']);
         self::assertNotContains('61615', array_keys($normalByCode), '61615 is a CGNC crosswalk, not a PCSC source account.');
@@ -108,11 +108,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         }
 
         self::assertEqualsCanonicalizing(['6111', '6114', '6125'], $labelDifferences);
-        self::assertCount(10, $parentDifferences);
-        self::assertEqualsCanonicalizing(
-            ['6137', '6141', '6142', '6143', '6144', '6145', '6146', '6147', '6148', '6149'],
-            $parentDifferences,
-        );
+        self::assertSame([], $parentDifferences, 'Normal and simplified models both retain the printed 613/614 parent grouping.');
     }
 
     public function test_class_6_title_v_operating_rules_are_visually_verified_but_require_accountant_approval(): void
