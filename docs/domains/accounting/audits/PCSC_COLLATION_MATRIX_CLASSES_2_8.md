@@ -472,3 +472,19 @@ Références consultées :
 - Copie complète secondaire de 297 pages : https://www.nyb.ma/wp-content/uploads/2020/08/plan-comptable-des-copp%C3%A9ratives.pdf
 
 **Statut documentaire : arrêté publié officiellement ; annexe complète repérée en copie secondaire, authentification de l'annexe toujours en attente.**
+
+
+## 18. Addendum — réinspection définitive du regroupement 613/614 (19 décembre 2026)
+
+La réinspection haute résolution du PDF complet de 302 pages a invalidé l'interprétation historique A15 reproduite aux sections 14, 15 et 17 ci-dessus. La page imprimée 178 affiche explicitement le regroupement **« 613/614. AUTRES CHARGES EXTERNES »**. Les pages imprimées 179 et 180 montrent 6134–6137 et 6141–6149 alignés comme subdivisions de ce regroupement ; leurs subdivisions à cinq chiffres restent enfants de leur compte de niveau inférieur.
+
+Corrections synchronisées sur `feature/Marketplace` :
+- `pcsc_candidate_class_6.csv` : parent `613/614` restauré pour 6137 et 6141–6149 ;
+- `pcsc_number_preservation_register.csv` : dix occurrences normales resynchronisées ;
+- `pcsc_anomaly_register.csv` : A15 requalifiée en `CLOSED_SOURCE_GROUP_PARENT_RESTORED` ;
+- `PCSC_CLASS_6_TITLE_IV_COLLATION.md` et `PCSC_RECONCILIATION_NORMAL_SIMPLIFIED_CLASSES_1_8.md` : interprétation corrigée ;
+- `PcscReferenceIntegrityTest.php` : assertions de parent normal/simplifié corrigées et statut A15 contrôlé.
+
+Après synchronisation, les 255 lignes normales et 76 lignes simplifiées de classe 6 ont **zéro divergence de parent** dans le rapprochement mécanique ; les 3 divergences de libellé et les différences de périmètre (194 codes uniquement normaux, 15 uniquement simplifiés) restent documentées. Les anciens constats de parent divergent à 10 dans les sections datées du 17 décembre sont conservés comme historique et sont supersédés par le présent addendum.
+
+Le contrôle structurel du CSV normal après correction donne 255 lignes de données, 11 colonnes, aucun code dupliqué, aucun parent manquant et aucune ligne de classe 6 dans le fichier des lignes explicitement non validées. Cela ne remplace pas l'exécution de PHPUnit sur le dépôt ni l'approbation comptable indépendante ; le domaine n'est donc pas encore déclaré validé pour la production.
