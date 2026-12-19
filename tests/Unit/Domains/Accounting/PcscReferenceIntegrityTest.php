@@ -395,7 +395,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertCount(1, $mapping24813);
         self::assertSame('', $mapping24813[0]['source_label_fr']);
         self::assertStringContainsString('[Libellé absent du PCSC]', $mapping24813[0]['operational_label_fr']);
-        self::assertStringContainsString('Bons d'équipement', $mapping24813[0]['operational_label_fr']);
+        self::assertStringContainsString("Bons d'équipement", $mapping24813[0]['operational_label_fr']);
 
         $mapping2515 = $findMapping('2515');
         $mapping2518 = $findMapping('2518');
@@ -518,8 +518,8 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertArrayNotHasKey('71977', $normalByCode);
         self::assertSame('7197', $normalByCode['71967']['parent_code']);
         self::assertSame('PC des immobilisations incorporelles', $normalByCode['7512']['label_fr']);
-        self::assertSame('RAE de l'immobilisation en non valeurs', $normalByCode['75911']['label_fr']);
-        self::assertSame('RNC sur provisions pour dépréciation de l'actif immobilisé', $normalByCode['75962']['label_fr']);
+        self::assertSame("RAE de l'immobilisation en non valeurs", $normalByCode['75911']['label_fr']);
+        self::assertSame("RNC sur provisions pour dépréciation de l'actif immobilisé", $normalByCode['75962']['label_fr']);
 
         self::assertArrayHasKey('7037', $simplifiedByCode);
         self::assertArrayNotHasKey('7307', $simplifiedByCode);
