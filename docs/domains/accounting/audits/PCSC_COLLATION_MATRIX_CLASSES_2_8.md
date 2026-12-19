@@ -451,6 +451,6 @@ Les 440 lignes des classes 6 à 8 sont en attente d'audit individuel. Les 18 lig
 
 ### Écart de comptage à résoudre avant certification
 
-La matrice présente encore 160 lignes pour la classe 7 normale, alors que le CSV explicite d'attente en contient 159. Cet écart d'une ligne doit être réconcilié à partir des fichiers de transcription et des identifiants d'occurrence ; aucune ligne ne doit être ajoutée ou supprimée pour forcer artificiellement l'égalité. Le total 458 est le décompte du CSV d'attente, pas une certification exhaustive du PCSC.
+L'écart apparent entre les 160 lignes de la classe 7 normale dans la matrice et les 159 lignes en attente est expliqué par une ligne déjà classée séparément dans le CSV source : le compte 7126 (libellé « Redevances pour brevets, marques droits et valeurs similaires », page imprimée 185), dont la lecture littérale et la ponctuation ont été visuellement confirmées (`SOURCE_LITERAL_VISUALLY_CONFIRMED_PUNCTUATION`). Cette ligne n'est donc pas dans le CSV des lignes en attente d'audit individuel. Le total 458 reste le décompte du fichier d'attente, pas une certification exhaustive du PCSC.
 
 **Statut : méthode approuvée ; contrôles ligne par ligne et validation professionnelle toujours requis ; NON VALIDÉ POUR LA PRODUCTION.**
