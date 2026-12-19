@@ -213,4 +213,94 @@ final class ChartAccountPostingGuardTest extends TestCase
             $this->assertStringContainsString('validation metadata', strtolower($exception->getMessage()));
         }
     }
+    public function test_database_rejects_deleting_published_chart_and_published_account(): void
+    {
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            $this->markTestSkipped('Published chart database triggers require MySQL or MariaDB.');
+        }
+
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-IMMUTABLE-DELETE',
+            'title' => 'PCSC modèle normal',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+            'source_title' => 'Annexe PCSC',
+            'source_sha256' => str_repeat('d', 64),
+            'validated_by' => 'Validation comptable',
+            'validated_at' => now(),
+        ]);
+
+        $account = AccountingChartAccount::query()->create([
+            'chart_version_id' => $chart->getKey(),
+            'code' => '5161',
+            'label_official_fr' => 'Banques',
+            'hierarchy_level' => 4,
+            'account_kind' => 'compte_principal',
+            'is_postable' => true,
+            'validation_status' => 'validated',
+        ]);
+
+        $chart->update(['status' => 'published']);
+
+        try {
+            DB::table('accounting_chart_accounts')->where('id', $account->getKey())->delete();
+            $this->fail('A published chart account must not be deleted.');
+        } catch (QueryException $exception) {
+            $this->assertStringContainsString('cannot be deleted', strtolower($exception->getMessage()));
+        }
+
+        try {
+            DB::table('accounting_chart_versions')->where('id', $chart->getKey())->delete();
+            $this->fail('A published chart version must not be deleted.');
+        } catch (QueryException $exception) {
+            $this->assertStringContainsString('cannot be deleted', strtolower($exception->getMessage()));
+        }
+    }
+
+    public function test_database_rejects_moving_an_account_out_of_a_published_chart(): void
+    {
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            $this->markTestSkipped('Published chart database triggers require MySQL or MariaDB.');
+        }
+
+        $published = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-IMMUTABLE-MOVE',
+            'title' => 'PCSC modèle normal',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+            'source_title' => 'Annexe PCSC',
+            'source_sha256' => str_repeat('e', 64),
+            'validated_by' => 'Validation comptable',
+            'validated_at' => now(),
+        ]);
+
+        $account = AccountingChartAccount::query()->create([
+            'chart_version_id' => $published->getKey(),
+            'code' => '5161',
+            'label_official_fr' => 'Banques',
+            'hierarchy_level' => 4,
+            'account_kind' => 'compte_principal',
+            'is_postable' => true,
+            'validation_status' => 'validated',
+        ]);
+
+        $draft = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-DRAFT-MOVE',
+            'title' => 'PCSC brouillon',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+        ]);
+
+        $published->update(['status' => 'published']);
+
+        try {
+            DB::table('accounting_chart_accounts')
+                ->where('id', $account->getKey())
+                ->update(['chart_version_id' => $draft->getKey()]);
+            $this->fail('An account must not be moved out of a published chart.');
+        } catch (QueryException $exception) {
+            $this->assertStringContainsString('immutable', strtolower($exception->getMessage()));
+        }
+    }
+
 }
