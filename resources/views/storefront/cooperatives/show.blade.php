@@ -9,17 +9,28 @@
         ?: data_get($cooperative->translations, 'en.description')
         ?: ($cooperative->localized_name.' — '.__('storefront.store_desc'));
 @endphp
-@section('title', $cooperative->localized_name)
-@section('meta_description', \Illuminate\Support\Str::limit(trim(strip_tags((string) $cooperativeSeoDescription)), 155))
+@php
+    $isCooperativeCategoryPage = request()->routeIs('storefront.cooperatives.categories.show');
+    $storefrontSeoTitle = $isCooperativeCategoryPage
+        ? $selectedCategory->localized_name.' — '.$cooperative->localized_name
+        : $cooperative->localized_name;
+    $categorySeoDescription = $selectedCategory?->localized_description
+        ?: ($selectedCategory ? $selectedCategory->localized_name.' — '.$cooperative->localized_name : null);
+    $storefrontSeoDescription = $isCooperativeCategoryPage
+        ? ($categorySeoDescription ?: $cooperativeSeoDescription)
+        : $cooperativeSeoDescription;
+@endphp
+@section('title', $storefrontSeoTitle)
+@section('meta_description', \Illuminate\Support\Str::limit(trim(strip_tags((string) $storefrontSeoDescription)), 155))
 
 @section('content')
 @php
+    $cooperativeUrl = rtrim((string) config('app.url'), '/') . route('storefront.cooperatives.show', ['locale' => app()->getLocale(), 'cooperative' => $cooperative], false);
     $cooperativeSchema = [
-        '@context' => 'https://schema.org',
         '@type' => 'Organization',
+        '@id' => $cooperativeUrl.'#organization',
         'name' => $cooperative->localized_name,
-        'description' => \Illuminate\Support\Str::limit(strip_tags((string) $cooperativeSeoDescription), 500),
-        'url' => rtrim((string) config('app.url'), '/') . route('storefront.cooperatives.show', ['locale' => app()->getLocale(), 'cooperative' => $cooperative], false),
+        'url' => $cooperativeUrl,
     ];
     if ($cooperative->logo) {
         $cooperativeSchema['logo'] = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $cooperative->logo, 'variant' => 'medium'], false);
@@ -40,8 +51,41 @@
             'addressCountry' => $address->country?->name,
         ]);
     }
+
+    if ($isCooperativeCategoryPage) {
+        $categoryUrl = rtrim((string) config('app.url'), '/') . route('storefront.cooperatives.categories.show', [
+            'locale' => app()->getLocale(),
+            'cooperative' => $cooperative,
+            'category' => $selectedCategory,
+        ], false);
+        $categorySchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'CollectionPage',
+            'name' => $storefrontSeoTitle,
+            'description' => \Illuminate\Support\Str::limit(strip_tags((string) $storefrontSeoDescription), 500),
+            'url' => $categoryUrl,
+            'isPartOf' => ['@id' => $cooperativeUrl.'#organization'],
+            'mainEntity' => [
+                '@type' => 'ItemList',
+                'numberOfItems' => $products->total(),
+                'itemListElement' => $products->getCollection()->values()->map(fn ($item, $index) => [
+                    '@type' => 'ListItem',
+                    'position' => (($products->currentPage() - 1) * $products->perPage()) + $index + 1,
+                    'url' => rtrim((string) config('app.url'), '/') . route('storefront.products.show', [
+                        'locale' => app()->getLocale(),
+                        'product' => $item,
+                    ], false),
+                    'name' => $item->localized_name,
+                ])->all(),
+            ],
+        ];
+    } else {
+        $cooperativeSchema['@context'] = 'https://schema.org';
+        $cooperativeSchema['description'] = \Illuminate\Support\Str::limit(strip_tags((string) $cooperativeSeoDescription), 500);
+        $cooperativeSchema['url'] = $cooperativeUrl;
+    }
 @endphp
-<script type="application/ld+json">@json($cooperativeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+<script type="application/ld+json">@json($isCooperativeCategoryPage ? $categorySchema : $cooperativeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
 <header class="shop-coop-hero">
     @if ($coverImage)
         <img src="{{ route('media.variant', ['media' => $coverImage, 'variant' => 'large']) }}" alt="{{ $cooperative->localized_name }}" class="shop-coop-cover">
