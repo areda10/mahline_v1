@@ -181,6 +181,45 @@ final class JournalEntryPostingTest extends TestCase
         app(JournalEntryPostingService::class)->post($payload);
     }
 
+    public function test_rejects_invalid_currency_and_journal_metadata_before_persistence(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $payload = $this->payload((string) $cooperative->getKey());
+        $payload['currency'] = 'mad';
+
+        try {
+            app(JournalEntryPostingService::class)->post($payload);
+            $this->fail('A lowercase currency code must be rejected.');
+        } catch (InvalidArgumentException $exception) {
+            $this->assertStringContainsString('three-letter uppercase', $exception->getMessage());
+        }
+
+        $payload = $this->payload((string) $cooperative->getKey(), 'source-pair-001');
+        $payload['source_type'] = 'invoice';
+
+        try {
+            app(JournalEntryPostingService::class)->post($payload);
+            $this->fail('A source type without a source ID must be rejected.');
+        } catch (InvalidArgumentException $exception) {
+            $this->assertStringContainsString('source_type and source_id', $exception->getMessage());
+        }
+
+        $this->assertDatabaseCount('accounting_journal_entries', 0);
+    }
+
+    public function test_rejects_incomplete_auxiliary_reference_on_journal_line(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $payload = $this->payload((string) $cooperative->getKey());
+        $payload['lines'][0]['auxiliary_type'] = 'member';
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('auxiliary_type and auxiliary_id');
+        app(JournalEntryPostingService::class)->post($payload);
+    }
+
     public function test_same_idempotency_key_and_payload_returns_existing_entry(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
