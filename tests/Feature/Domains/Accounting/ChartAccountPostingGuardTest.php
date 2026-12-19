@@ -49,6 +49,30 @@ final class ChartAccountPostingGuardTest extends TestCase
         $this->assertSame($account->getKey(), $resolved->getKey());
     }
 
+    public function test_chart_is_not_considered_published_with_malformed_source_hash(): void
+    {
+        $chart = new AccountingChartVersion([
+            'status' => 'published',
+            'validated_by' => 'Validation comptable',
+            'validated_at' => now(),
+            'source_sha256' => 'not-a-sha256',
+        ]);
+
+        $this->assertFalse($chart->isPublished());
+    }
+
+    public function test_chart_is_considered_published_with_valid_source_hash(): void
+    {
+        $chart = new AccountingChartVersion([
+            'status' => 'published',
+            'validated_by' => 'Validation comptable',
+            'validated_at' => now(),
+            'source_sha256' => str_repeat('a', 64),
+        ]);
+
+        $this->assertTrue($chart->isPublished());
+    }
+
     public function test_rejects_account_not_validated_even_if_marked_postable(): void
     {
         $chart = AccountingChartVersion::query()->create([
