@@ -176,7 +176,6 @@ final class PcscEsgCalculatorTest extends TestCase
         self::assertSame('97.00', $result['ebe_ibe']);
     }
 
-
     public function test_normal_model_rejects_parent_6161_and_literal_child_61515_together(): void
     {
         $this->expectException(InvalidArgumentException::class);
