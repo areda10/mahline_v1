@@ -34,6 +34,14 @@ final class AccountingPeriodServiceTest extends TestCase
         $service->open((string) $cooperative->getKey(), 'H2-2026', '2026-07-01', '2026-12-31');
     }
 
+    public function test_rejects_impossible_calendar_date(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+
+        $this->expectException(InvalidArgumentException::class);
+        app(AccountingPeriodService::class)->open((string) $cooperative->getKey(), 'FY2026', '2026-02-30', '2026-12-31');
+    }
+
     public function test_rejects_invalid_date_range(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
