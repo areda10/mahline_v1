@@ -370,3 +370,19 @@ Règles confirmées :
 - **8800** solde 8600 et les comptes issus de 670, puis se solde vers 1191 (excédent) ou 1199 (déficit) (p.296).
 
 Les postes optionnels 8110, 8140, 8171 et 8179 ne doivent pas être rendus obligatoires dans la configuration de toutes les coopératives. L'affectation ultérieure du résultat (réserves, ristournes, report) ne doit pas être automatisée sur la seule base de ce PCSC ancien ; elle dépend du droit coopératif en vigueur et des décisions régulièrement approuvées.
+
+
+## Classe 2 — collation fonctionnelle visuelle du Titre V
+
+Le Titre V de la classe 2 a été collationné sur les pages imprimées **225 à 239** (PDF numérique 216 à 230). Les règles R2-01 à R2-26 ont été rapprochées des pages originales. Les règles de capitalisation, amortissement, dépréciation et cession sont documentées ; R2-04 et R2-15 restent bloquées pour revue juridique du fonds commercial, et R2-13 reste bloquée pour examen de la compatibilité des références historiques à la loi 24-83 avec le droit coopératif actuel.
+
+Points confirmés :
+- les immobilisations sont destinées à rester durablement dans la coopérative ; la durée est en principe supérieure à 12 mois ; un actif entièrement amorti reste au bilan tant qu'il subsiste, sauf non-valeurs ; la sortie impose le retrait simultané du coût, des amortissements et des provisions correspondants (p.225) ;
+- les frais de transport, installation et montage sont inclus dans le coût d'entrée, pas dans 2121 ; 2121 se limite aux droits de mutation, honoraires/commissions et frais d'actes ; 2125 porte les frais d'émission d'emprunts (p.226–227) ;
+- la prime de remboursement 2130 est la différence entre valeur de remboursement et prix d'émission (p.227) ;
+- les cessions d'immobilisations incorporelles soldent la valeur d'entrée et amortissements ; la VNC est débitée en 6512, le produit crédité en 7512, contrepartie créance 3481 ou trésorerie (p.227) ;
+- 2210 ne reçoit que les dépenses de R&D pour compte propre ; capitalisation exceptionnelle uniquement si projet individualisé, coût distinct et chances sérieuses de succès technique et de rentabilité ; 2220 est plafonné aux frais R&D non amortis (p.227–228) ;
+- le Titre V énonce une restriction de propriété du fonds commercial pour les coopératives tout en permettant des droits incorporels distincts ; R2-04/R2-15 restent sous avis juridique (p.228) ;
+- les immobilisations corporelles, financières, conversions actif, amortissements et dépréciations sont détaillés p.229–239 ; distinguer amortissement systématique et dépréciation réversible.
+
+La nomenclature Titre IV normale contient 24813 sans libellé imprimé (p.163) ; A03 est clôturée avec le libellé source vide et le rapprochement opérationnel CGNC séparé. Les définitions opérationnelles 2515/2518 suivent l'arbitrage A14 et ne doivent pas altérer les libellés sources.
