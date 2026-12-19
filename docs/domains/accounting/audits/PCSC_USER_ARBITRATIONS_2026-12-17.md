@@ -82,3 +82,25 @@ Conséquences ESG :
 - 7106 reste interdit.
 
 Les tests de calcul simplifié vérifient désormais que 716 est inclus et que 718 est exclu de l'EBE/IBE. La transcription Titre IV simplifiée contient bien les deux postes 716 et 718 à la page imprimée 208. Le mapping 7108 reste une agrégation opérationnelle, à ne pas importer comme compte de saisie autonome.
+
+
+## Addendum — validation du principe de conservation des sources (19 décembre 2026)
+
+L'utilisateur valide explicitement le principe suivant : **conserver toutes les transcriptions littérales PCSC et séparer strictement les mappings opérationnels**.
+
+### Règles désormais obligatoires
+
+1. La couche de transcription est une preuve documentaire : code, libellé, modèle, titre/section, page imprimée, position, occurrence et référence visuelle sont conservés tels que relevés dans la source.
+2. Une anomalie visible, un doublon ou un code atypique n'est jamais corrigé, supprimé, fusionné, renuméroté ou réécrit dans cette couche à la suite d'un arbitrage opérationnel.
+3. Les décisions opérationnelles sont enregistrées séparément dans les fichiers de rapprochement/mapping, avec code source, code opérationnel, modèle, justification, statut et référence de décision.
+4. Le catalogue comptable MAHLINE ne charge que les comptes dont l'admissibilité opérationnelle est explicitement établie. Une ligne conservée dans la preuve source n'est pas automatiquement un compte mouvementable.
+5. Toute correction future de transcription exige une preuve visuelle traçable et une nouvelle validation documentaire ; elle ne peut pas être déduite d'un mapping opérationnel.
+6. Les doublons de source sont identifiés par occurrence (source_occurrence_id) et non éliminés par une contrainte d'unicité sur le couple modèle/code.
+
+### Périmètre de cette validation
+
+Cette approbation valide la **méthode de travail**, pas l'exactitude juridique du PDF, la totalité des libellés, les règles du Titre V, les mappings en attente, ni l'aptitude du référentiel à être utilisé en production. Les statuts individuels de validation restent inchangés tant que les contrôles correspondants ne sont pas terminés.
+
+Référence de suivi : PCSC_EXPLICIT_UNVALIDATED_ROWS.csv et PCSC_COLLATION_MATRIX_CLASSES_2_8.md.
+
+**Statut : principe de conservation et de séparation approuvé par l'utilisateur le 19 décembre 2026 ; référentiel PCSC toujours NON VALIDÉ POUR LA PRODUCTION.**
