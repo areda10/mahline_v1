@@ -501,8 +501,12 @@ final class ProductStorefrontTest extends TestCase
         $category = Category::factory()->global()->create(['name' => 'Catégorie paginée']);
         $products = [];
         for ($index = 1; $index <= 13; $index++) {
-            [$product] = $this->publishedProduct('Produit pagination '.$index);
-            $product->forceFill(['cooperative_id' => $cooperative->getKey()])->save();
+            [$product] = $this->publishedProduct(
+                'Produit pagination '.$index,
+                [],
+                true,
+                $cooperative,
+            );
             $product->categories()->attach($category);
             $products[] = $product;
         }
@@ -572,13 +576,17 @@ final class ProductStorefrontTest extends TestCase
             ->assertDontSee('"@type":"Organization","name":"Coopérative du terroir"', false);
     }
 
-    private function publishedProduct(string $name, array $productAttributes = [], bool $activeCooperative = true): array
-    {
-        $cooperative = $activeCooperative
+    private function publishedProduct(
+        string $name,
+        array $productAttributes = [],
+        bool $activeCooperative = true,
+        ?Cooperative $cooperative = null,
+    ): array {
+        $cooperative ??= $activeCooperative
             ? Cooperative::factory()->active()->create()
             : Cooperative::factory()->inactive()->create();
 
-        if ($activeCooperative) {
+        if ($activeCooperative && $cooperative->marketplace_published_at === null) {
             $cooperative->forceFill(['marketplace_published_at' => now()])->save();
         }
 
