@@ -105,7 +105,7 @@ Le moteur doit sélectionner un modèle comptable au niveau de l’exercice. Les
 ## 7. Sources
 
 - PCSC, Titre IV, classe 1 normal : pages imprimées 158–160.
-- PCSC, Titre IV, classe 1 simplifié : page imprimée 155.
+- PCSC, Titre IV, classe 1 simplifié : cadre page imprimée 155 et nomenclature détaillée pages 194–195.
 - PCSC, Titre V, classe 1 : pages imprimées 213–224.
 - Arrêté ODCO n° 441-01 du 26 février 2001 : https://www.odco.gov.ma/wp-content/uploads/2023/09/arrete-n-441-01-relatif-au-plan-comptable-aplicabe-aux-cooperatives.pdf
 - Loi 112-12, articles 68 à 71 et article 106 : https://www.odco.gov.ma/wp-content/uploads/2023/09/loi-n-112.12-relative-aux-cooperatives-VF.pdf
