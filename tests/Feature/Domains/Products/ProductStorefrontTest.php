@@ -528,6 +528,42 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('"numberOfItems":13', false);
     }
 
+    public function test_cooperative_storefront_pagination_uses_self_referencing_canonical_and_hreflang_urls(): void
+    {
+        [, , $cooperative] = $this->publishedProduct('Produit vitrine paginée');
+        $cooperative->forceFill([
+            'translations' => ['ar' => ['name' => 'تعاونية']],
+        ])->save();
+
+        for ($index = 1; $index <= 13; $index++) {
+            $this->publishedProduct(
+                'Produit vitrine pagination '.$index,
+                [],
+                true,
+                $cooperative,
+            );
+        }
+
+        config(['app.url' => 'https://mahline.com']);
+        $baseUrl = 'https://mahline.com'.route('storefront.cooperatives.show', [
+            'locale' => 'fr',
+            'cooperative' => $cooperative,
+        ], false);
+        $pageUrl = $baseUrl.'?page=2';
+
+        $this->get(route('storefront.cooperatives.show', [
+            'locale' => 'fr',
+            'cooperative' => $cooperative,
+            'page' => 2,
+        ]))
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="'.$pageUrl.'">', false)
+            ->assertSee('<meta property="og:url" content="'.$pageUrl.'">', false)
+            ->assertSee('hreflang="fr-MA" href="'.$pageUrl.'"', false)
+            ->assertSee('hreflang="ar-MA" href="'.$baseUrl.'/ar?'.'page=2', false)
+            ->assertSee('hreflang="x-default" href="'.$pageUrl.'"', false);
+    }
+
     public function test_cooperative_category_page_outputs_category_specific_metadata_and_collection_schema(): void
     {
         [$product, , $cooperative] = $this->publishedProduct('Produit de la catégorie SEO');
