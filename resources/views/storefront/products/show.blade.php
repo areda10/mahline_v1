@@ -15,10 +15,11 @@ $productOfferPrices = $product->activeVariants
     ->map(fn ($variant) => $variant->price ?? $product->price)
     ->filter(fn ($price) => $price !== null)
     ->map(fn ($price) => (float) $price);
+$productCurrency = strtoupper(trim((string) ($product->currency ?: 'MAD')));
 $productOffers = $product->activeVariants->isNotEmpty()
     ? ($productOfferPrices->isNotEmpty() ? [
         '@type' => 'AggregateOffer',
-        'priceCurrency' => 'MAD',
+        'priceCurrency' => $productCurrency,
         'lowPrice' => number_format($productOfferPrices->min(), 2, '.', ''),
         'highPrice' => number_format($productOfferPrices->max(), 2, '.', ''),
         'offerCount' => $productOfferPrices->count(),
@@ -26,7 +27,7 @@ $productOffers = $product->activeVariants->isNotEmpty()
     ] : null)
     : ($product->price !== null ? [
         '@type' => 'Offer',
-        'priceCurrency' => 'MAD',
+        'priceCurrency' => $productCurrency,
         'price' => (string) $product->price,
         'url' => $productUrl,
     ] : null);
