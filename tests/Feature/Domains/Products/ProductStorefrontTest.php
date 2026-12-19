@@ -290,7 +290,8 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('<li aria-current="page">Miel SEO</li>', false)
             ->assertSee('"@type":"Product"', false)
             ->assertSee('"manufacturer":{"@type":"Organization","@id":"'.rtrim((string) config('app.url'), '/').route('storefront.cooperatives.show', ['locale' => 'fr', 'cooperative' => $cooperative], false).'#organization","name":"'.$cooperative->localized_name.'"}', false)
-            ->assertSee('"priceCurrency":"EUR"', false)
+            ->assertSee('"priceCurrency":"MAD"', false)
+            ->assertDontSee('"priceCurrency":"EUR"', false)
             ->assertSee('"price":"85.00"', false);
     }
 
