@@ -460,6 +460,7 @@ final class ProductStorefrontTest extends TestCase
 
         $response->assertOk()
             ->assertSee('<title>Produits du terroir — Coopérative du terroir — MAHLINE</title>', false)
+            ->assertSee('<h1 class="shop-title">Produits du terroir</h1>', false)
             ->assertSee('name="description" content="Sélection de produits artisanaux de la coopérative."', false)
             ->assertSee('"@type":"CollectionPage"', false)
             ->assertSee('"name":"Produits du terroir — Coopérative du terroir"', false)
