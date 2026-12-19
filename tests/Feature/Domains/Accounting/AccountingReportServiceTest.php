@@ -8,6 +8,7 @@ use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
 use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
 use App\Domains\Accounting\Services\AccountingReportService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
@@ -58,6 +59,12 @@ final class AccountingReportServiceTest extends TestCase
             'normal',
             (string) $chart->getKey(),
         );
+
+        app(AccountingJournalConfigurationService::class)->create($cooperativeId, [
+            'code' => 'OD',
+            'label' => 'Opérations diverses',
+            'type' => 'miscellaneous',
+        ]);
     }
 
     private function payload(string $cooperativeId, string $key, string $date, string $amount = '100.00'): array
