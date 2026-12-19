@@ -22,7 +22,7 @@ Le CSV contient la classe, ses rubriques, postes et comptes principaux explicite
 - 112 Primes d'admission, de fusion et d'apport : 1121 Primes d'admission ; 1122 Primes de fusion ; 1123 Primes d'apport.
 - 113 Écarts de réévaluation : 1130 Écarts de réévaluation.
 - 114 Réserve légale : 1140 Réserve légale.
-- 115 Autres réserves : 1151 Réserves statutaires ou contractuelles ; 1152 Réserves facultatives ; 1153 Fonds d'éducation et de formation coopérative des membres ; 1154 Provisions spéciales pour absorption de déficits éventuels ; 1155 référence Titre V à vérifier (non activable comme compte).
+- 115 Autres réserves : 1151 Réserves statutaires ou contractuelles ; 1152 Réserves facultatives ; 1153 Fonds d'éducation et de formation coopérative des membres ; 1154 Provisions spéciales pour absorption de déficits éventuels ; 1155 référence Titre V confirmée en prose p.218, sans libellé autonome (non activable comme compte).
 - 116 Report à nouveau : 1161 Report à nouveau (sur excédents) ; 1169 Report à nouveau (sur déficits).
 - 118 Résultats nets en instance d'affectation : 1181 Excédents ; 1189 Déficits.
 - 119 Résultat net de l'exercice : 1191 Excédents ; 1199 Déficits.
