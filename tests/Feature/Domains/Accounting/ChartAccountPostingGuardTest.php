@@ -102,8 +102,6 @@ final class ChartAccountPostingGuardTest extends TestCase
             'source_hash' => null,
         ]);
 
-        $chart->update(['status' => 'published']);
-
         $this->expectException(QueryException::class);
         $chart->update(['status' => 'published']);
     }
@@ -131,8 +129,6 @@ final class ChartAccountPostingGuardTest extends TestCase
             'validation_status' => 'validated',
             'source_hash' => 'not-a-sha256',
         ]);
-
-        $chart->update(['status' => 'published']);
 
         $this->expectException(QueryException::class);
         $chart->update(['status' => 'published']);
