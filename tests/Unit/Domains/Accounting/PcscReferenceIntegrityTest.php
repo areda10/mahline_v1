@@ -138,13 +138,99 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertStringContainsString('lots', $nonCurrentRule['operating_rule']);
     }
 
-    public function test_class_6_anomaly_register_has_well_formed_closed_a24_and_a25_records(): void
+    public function test_class_6_and_class_7_anomaly_register_has_well_formed_closed_records(): void
     {
         $rows = $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv');
         $byId = array_column($rows, null, 'anomaly_id');
 
         self::assertSame('CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS', $byId['PCSC-A24']['status']);
         self::assertSame('CLOSED_SOURCE_VARIANTS_PRESERVED', $byId['PCSC-A25']['status']);
+        self::assertSame('CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS', $byId['PCSC-A26']['status']);
+        self::assertSame('CLOSED_SOURCE_VARIANTS_PRESERVED', $byId['PCSC-A27']['status']);
+    }
+
+
+    public function test_class_7_catalogues_preserve_literal_normal_and_simplified_source_codes(): void
+    {
+        $normal = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_7.csv');
+        $simplified = $this->rows('docs/domains/accounting/data/pcsc_class_7_simplified_title_iv.csv');
+
+        self::assertCount(160, $normal);
+        self::assertCount(51, $simplified);
+
+        $normalByCode = array_column($normal, null, 'code');
+        $simplifiedByCode = array_column($simplified, null, 'code');
+
+        self::assertArrayHasKey('71967', $normalByCode);
+        self::assertArrayNotHasKey('71977', $normalByCode);
+        self::assertSame('7197', $normalByCode['71967']['parent_code']);
+        self::assertSame('PC des immobilisations incorporelles', $normalByCode['7512']['label_fr']);
+        self::assertSame('RAE de l'immobilisation en non valeurs', $normalByCode['75911']['label_fr']);
+        self::assertSame('RNC sur provisions pour dépréciation de l'actif immobilisé', $normalByCode['75962']['label_fr']);
+
+        self::assertArrayHasKey('7037', $simplifiedByCode);
+        self::assertArrayNotHasKey('7307', $simplifiedByCode);
+        self::assertSame('730', $simplifiedByCode['7037']['parent_code']);
+        self::assertSame('SOURCE_CODE_VISUALLY_CONFIRMED_ANOMALY_PARENT_PREFIX_MISMATCH', $simplifiedByCode['7037']['validation_status']);
+
+        $normalCodes = array_keys($normalByCode);
+        $simplifiedCodes = array_keys($simplifiedByCode);
+        self::assertCount(125, array_diff($normalCodes, $simplifiedCodes));
+        self::assertCount(16, array_diff($simplifiedCodes, $normalCodes));
+
+        $sharedCodes = array_intersect($normalCodes, $simplifiedCodes);
+        $labelDifferences = [];
+        $parentDifferences = [];
+        foreach ($sharedCodes as $code) {
+            if ($normalByCode[$code]['label_fr'] !== $simplifiedByCode[$code]['label_fr']) {
+                $labelDifferences[] = $code;
+            }
+            if ($normalByCode[$code]['parent_code'] !== $simplifiedByCode[$code]['parent_code']) {
+                $parentDifferences[] = $code;
+            }
+        }
+
+        self::assertCount(12, $labelDifferences);
+        self::assertSame([], $parentDifferences);
+    }
+
+    public function test_class_7_title_v_rules_and_source_variants_are_visually_verified(): void
+    {
+        $rules = $this->rows('docs/domains/accounting/data/pcsc_account_operating_rules.csv');
+        $classSevenRules = array_values(array_filter(
+            $rules,
+            static fn (array $row): bool => str_starts_with($row['rule_id'], 'R7-'),
+        ));
+
+        self::assertCount(15, $classSevenRules);
+        foreach ($classSevenRules as $rule) {
+            self::assertStringNotContainsString('294', $rule['title_v_printed_pages']);
+            self::assertContains($rule['validation_status'], [
+                'VERIFIED_VISUALLY_PENDING_ACCOUNTANT_APPROVAL',
+                'USER_ARBITRATION_APPROVED_ESG_MAPPING',
+                'USER_ARBITRATION_APPROVED_EXCLUDED_FROM_OFFICIAL_CATALOG',
+                'USER_ARBITRATION_APPROVED_OPERATIONAL_MAPPING',
+            ]);
+        }
+
+        $anomalies = array_column(
+            $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv'),
+            null,
+            'anomaly_id',
+        );
+        self::assertSame('CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS', $anomalies['PCSC-A26']['status']);
+        self::assertSame('CLOSED_SOURCE_VARIANTS_PRESERVED', $anomalies['PCSC-A27']['status']);
+
+        $mappings = $this->rows('docs/domains/accounting/data/pcsc_reconciliation_operational_mappings.csv');
+        $pcMapping = array_values(array_filter(
+            $mappings,
+            static fn (array $row): bool => $row['model'] === 'normal'
+                && $row['class_code'] === '7'
+                && $row['source_code'] === '7512',
+        ));
+        self::assertCount(1, $pcMapping);
+        self::assertSame('PC des immobilisations incorporelles', $pcMapping[0]['source_label_fr']);
+        self::assertStringContainsString('Produits des cessions', $pcMapping[0]['operational_label_fr']);
     }
 
     public function test_normal_model_contains_operating_subsidy_accounts_7161_and_7168(): void
