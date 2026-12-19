@@ -423,7 +423,7 @@ final class ProductStorefrontTest extends TestCase
 
         $cardText = preg_replace('/\s+/u', ' ', $cards->item(0)->textContent);
         $this->assertStringContainsString('35,00 DH', $cardText);
-        $this->assertStringNotContainsString('5,00 DH', $cardText);
+        $this->assertDoesNotMatchRegularExpression('/(?<![0-9])5,00 DH(?![0-9])/u', $cardText);
     }
 
     public function test_product_detail_without_any_image_omits_social_and_structured_image_metadata(): void
