@@ -34,10 +34,15 @@ final class AccountingChartVersion extends BaseModel
 
     public function isPublished(): bool
     {
+        $effectiveFrom = $this->effective_from;
+        $effectiveUntil = $this->effective_until;
+
         return $this->status === 'published'
+            && in_array($this->accounting_model, ['normal', 'simplified'], true)
             && $this->validated_at !== null
             && filled($this->validated_by)
             && is_string($this->source_sha256)
-            && preg_match('/\\A[a-fA-F0-9]{64}\\z/', $this->source_sha256) === 1;
+            && preg_match('/\\A[a-fA-F0-9]{64}\\z/', $this->source_sha256) === 1
+            && ($effectiveFrom === null || $effectiveUntil === null || $effectiveFrom->lte($effectiveUntil));
     }
 }
