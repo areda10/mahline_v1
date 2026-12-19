@@ -20,11 +20,11 @@ Les comptes terminaux 8100, 8110, 8140, 8171, 8179, 8300, 8400, 8500, 8600 et 88
 
 ## Limites fonctionnelles
 
-Les comptes de classe 8 sont des soldes/intermédiaires de gestion. Ils ne doivent pas être traités comme des comptes de vente ou d'encaissement. Leur calcul dépend des comptes des classes 6 et 7 et des règles de regroupement, de clôture et de présentation du PCSC. Aucune formule de calcul ni écriture de clôture n'est activée sur la seule base du Titre IV.
+Les comptes de classe 8 sont des soldes/intermédiaires de gestion, pas des comptes de vente ou d'encaissement. Les formules de calcul et l'ordre de clôture ont été collationnés au Titre V (p.294–296), mais aucun moteur de calcul de résultats ni aucune écriture de clôture ne sont encore implémentés ou activés.
 
 ## Modèle simplifié
 
-Le cadre simplifié doit être étudié séparément. Il ne faut pas supposer que les comptes de résultats simplifiés sont obtenus en tronquant les codes du modèle normal.
+Le modèle simplifié a été collationné dans un fichier séparé. Les deux modèles ont les mêmes 26 codes et parents ; seul le libellé du regroupement 817 diffère. Voir le rapprochement normal/simplifié.
 
 ## Verdict
 
