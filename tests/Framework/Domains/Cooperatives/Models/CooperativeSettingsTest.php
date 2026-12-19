@@ -61,6 +61,8 @@ final class CooperativeSettingsTest extends TestCase
         self::assertSame(
             [
                 'cooperative_id',
+                'accounting_model',
+                'accounting_chart_version_id',
                 'currency',
                 'locale',
                 'timezone',
