@@ -82,6 +82,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertSame('613/614', $normalByCode['6131']['parent_code']);
         self::assertSame('61', $normalByCode['6141']['parent_code']);
         self::assertSame('Taxes locales', $normalByCode['61515']['label_fr']);
+        self::assertNotContains('61615', array_keys($normalByCode), '61615 is a CGNC crosswalk, not a PCSC source account.');
 
         self::assertSame('Rémunération du Directeur', $simplifiedByCode['6177']['label_fr']);
         self::assertArrayHasKey('6183', $simplifiedByCode);
