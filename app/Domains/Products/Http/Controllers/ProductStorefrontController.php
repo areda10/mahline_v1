@@ -147,7 +147,18 @@ final class ProductStorefrontController
         $productModel = $query->firstOrFail();
 
         $relatedProducts = Product::query()
-            ->with(['primaryImage', 'unit', 'activeVariants'])
+            ->with([
+                'primaryImage',
+                'unit',
+                'activeVariants' => static fn (HasMany $variants) => $variants
+                    ->whereNotNull('unit_id')
+                    ->whereHas('unit')
+                    ->where(function (Builder $price) {
+                        $price->whereNotNull('price')
+                            ->orWhereHas('product', static fn (Builder $parent) => $parent->whereNotNull('price'));
+                    })
+                    ->with('unit'),
+            ])
             ->where('id', '!=', $productModel->getKey())
             ->where('cooperative_id', $productModel->cooperative_id)
             ->where('is_active', true);
