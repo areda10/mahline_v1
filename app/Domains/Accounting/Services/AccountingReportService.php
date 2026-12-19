@@ -292,6 +292,7 @@ final class AccountingReportService
             throw new InvalidArgumentException('Database returned an invalid accounting decimal amount.');
         }
         $cents = ((int) $matches[2] * 100) + (int) str_pad($matches[3] ?? '0', 2, '0');
+
         return ($matches[1] ?? '') === '-' ? -$cents : $cents;
     }
 

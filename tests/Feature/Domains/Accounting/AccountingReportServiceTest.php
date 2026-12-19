@@ -6,6 +6,7 @@ namespace Tests\Feature\Domains\Accounting;
 
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\AccountingReportService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
@@ -84,7 +85,7 @@ final class AccountingReportServiceTest extends TestCase
         $posting->post($this->payload($cooperativeId, 'report-opening', '2026-01-05', '50.00'));
         $posting->post($this->payload($cooperativeId, 'report-current', '2026-12-17', '100.00'));
         app(JournalEntryReversalService::class)->reverse(
-            (string) \App\Domains\Accounting\Models\JournalEntry::query()
+            (string) JournalEntry::query()
                 ->where('idempotency_key', 'report-current')
                 ->value('id'),
             '2026-12-18',
@@ -160,7 +161,6 @@ final class AccountingReportServiceTest extends TestCase
         $this->assertSame('0.00', $report['totals']['period_debit']);
         $this->assertSame('0.00', $report['totals']['period_credit']);
     }
-
 
     public function test_reports_never_mix_different_currencies(): void
     {
