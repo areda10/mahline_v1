@@ -176,6 +176,18 @@ final class PcscEsgCalculatorTest extends TestCase
         self::assertSame('97.00', $result['ebe_ibe']);
     }
 
+
+    public function test_normal_model_rejects_parent_6161_and_literal_child_61515_together(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('parent account 6161 and descendant 61515');
+
+        $this->calculator()->calculateEbeIbe('normal', '100.00', [
+            '6161' => '10.00',
+            '61515' => '3.00',
+        ]);
+    }
+
     public function test_simplified_model_does_not_import_normal_only_pcsc_61515(): void
     {
         $result = $this->calculator()->calculateEbeIbe('simplified', '100.00', [
