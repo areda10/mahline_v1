@@ -1,10 +1,10 @@
 # Audit de collation — classe 4 PCSC (modèle normal)
 
 - Branche : `feature/Marketplace`
-- Source : scan PCSC transmis dans la conversation
-- Titre IV : pages imprimées 173 à 175
+- Source : PDF complet transmis dans la conversation, 302 pages ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
+- Titre IV : pages imprimées 172 à 174
 - CSV : `docs/domains/accounting/data/pcsc_candidate_class_4.csv`
-- État : **TRANSCRIPTION DU TITRE IV RECONSTRUITE — TITRE V À COLlationner**
+- État : **TITRE IV NORMAL + SIMPLIFIÉ ET TITRE V COLLATIONNÉS — APPROBATION COMPTABLE EN ATTENTE**
 
 ## 1. Résultat
 
@@ -20,9 +20,9 @@ Les comptes 46, 48 et 49 ne sont pas créés car ils ne figurent pas dans la nom
 
 | Page imprimée | Contenu |
 |---:|---|
-| 173 | 441 à 444 |
-| 174 | 445 à 449 |
-| 175 | 450 et 470 |
+| 172 | 441 à 444 |
+| 173 | 445 à 449 |
+| 174 | 450 et 470 |
 
 Les subdivisions des comptes 4411, 4452 et 4454 sont conservées.
 
@@ -36,7 +36,7 @@ Les subdivisions des comptes 4411, 4452 et 4454 sont conservées.
 
 ## 4. Limites
 
-La transcription est fondée sur le scan fourni. Le Titre V doit encore être collationné pour les règles de fonctionnement, notamment les dettes coopérateurs, les provisions et les écarts de conversion. Le modèle simplifié reste séparé et doit être vérifié indépendamment.
+Les 74 lignes normales p.172–174 et les 34 lignes simplifiées p.201–202 sont collationnées visuellement. Le Titre V p.255–264 est également collationné ; les règles R4-01 à R4-14 sont documentées. La séquence de remboursement des coopérateurs reste bloquée pour revue juridique. Le modèle simplifié reste séparé et doit être vérifié indépendamment.
 
 ## 5. Verdict
 
