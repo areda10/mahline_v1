@@ -154,6 +154,63 @@ final class PcscReferenceIntegrityTest extends TestCase
 
 
 
+
+    public function test_class_5_treasury_accounts_keep_5141_and_5146_distinct(): void
+    {
+        $normal = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_5.csv');
+        $simplified = $this->rows('docs/domains/accounting/data/pcsc_class_5_simplified_title_iv.csv');
+
+        self::assertCount(33, $normal);
+        self::assertCount(24, $simplified);
+
+        $normalByCode = array_column($normal, null, 'code');
+        $simplifiedByCode = array_column($simplified, null, 'code');
+        self::assertSame('Banques (soldes débiteurs)', $normalByCode['5141']['label_fr']);
+        self::assertSame('Chèques postaux', $normalByCode['5146']['label_fr']);
+        self::assertArrayHasKey('5141', $simplifiedByCode);
+        self::assertArrayHasKey('5146', $simplifiedByCode);
+
+        $normalCodes = array_keys($normalByCode);
+        $simplifiedCodes = array_keys($simplifiedByCode);
+        self::assertCount(9, array_diff($normalCodes, $simplifiedCodes));
+        self::assertSame([], array_diff($simplifiedCodes, $normalCodes));
+
+        $sharedCodes = array_intersect($normalCodes, $simplifiedCodes);
+        $labelDifferences = [];
+        $parentDifferences = [];
+        foreach ($sharedCodes as $code) {
+            if ($normalByCode[$code]['label_fr'] !== $simplifiedByCode[$code]['label_fr']) {
+                $labelDifferences[] = $code;
+            }
+            if ($normalByCode[$code]['parent_code'] !== $simplifiedByCode[$code]['parent_code']) {
+                $parentDifferences[] = $code;
+            }
+        }
+        self::assertCount(2, $labelDifferences);
+        self::assertSame([], $parentDifferences);
+
+        $anomalies = array_column(
+            $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv'),
+            null,
+            'anomaly_id',
+        );
+        self::assertSame('CLOSED_SOURCE_CODES_DISTINCT_CONFIRMED', $anomalies['PCSC-A08']['status']);
+    }
+
+    public function test_class_5_title_v_rules_are_visually_collated(): void
+    {
+        $rules = $this->rows('docs/domains/accounting/data/pcsc_account_operating_rules.csv');
+        $classFiveRules = array_values(array_filter(
+            $rules,
+            static fn (array $row): bool => str_starts_with($row['rule_id'], 'R5-'),
+        ));
+
+        self::assertCount(6, $classFiveRules);
+        foreach ($classFiveRules as $rule) {
+            self::assertSame('VERIFIED_VISUALLY_PENDING_ACCOUNTANT_APPROVAL', $rule['validation_status']);
+        }
+    }
+
     public function test_class_4_normal_and_simplified_codes_preserve_4464_4465_and_447x_448x(): void
     {
         $normal = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_4.csv');
