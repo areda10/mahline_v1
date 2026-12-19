@@ -35,9 +35,9 @@ final class PcscReferenceIntegrityTest extends TestCase
                     continue;
                 }
 
-                if (count($values) > count($headers)) {
+                if (count($values) !== count($headers)) {
                     throw new RuntimeException(sprintf(
-                        'Malformed PCSC CSV row in %s at record %d: expected %d columns, got %d. Check unquoted commas.',
+                        'Malformed PCSC CSV row in %s at record %d: expected exactly %d columns, got %d. Check missing fields, trailing delimiters, or unquoted commas.',
                         $relativePath,
                         $recordNumber,
                         count($headers),
@@ -45,13 +45,105 @@ final class PcscReferenceIntegrityTest extends TestCase
                     ));
                 }
 
-                $rows[] = array_combine($headers, array_pad($values, count($headers), null));
+                $rows[] = array_combine($headers, $values);
             }
 
             return $rows;
         } finally {
             fclose($handle);
         }
+    }
+
+
+    public function test_class_6_normal_and_simplified_catalogues_preserve_their_distinct_source_structures(): void
+    {
+        $normal = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_6.csv');
+        $simplified = $this->rows('docs/domains/accounting/data/pcsc_class_6_simplified_title_iv.csv');
+
+        self::assertCount(255, $normal);
+        self::assertCount(76, $simplified);
+
+        $normalByCode = [];
+        foreach ($normal as $row) {
+            $normalByCode[$row['code']] = $row;
+            self::assertStringStartsWith('VERIFIED_VISUALLY_', $row['validation_status']);
+        }
+
+        $simplifiedByCode = [];
+        foreach ($simplified as $row) {
+            $simplifiedByCode[$row['code']] = $row;
+            self::assertSame('VERIFIED_VISUALLY_TITLE_IV_SIMPLIFIED_ROW_COLLATION', $row['validation_status']);
+        }
+
+        self::assertSame('Achats de matières premières A', $normalByCode['61211']['label_fr']);
+        self::assertSame('Achats de matières premières B', $normalByCode['61212']['label_fr']);
+        self::assertSame('VNA des immobilisations incorporelles cédées', $normalByCode['6512']['label_fr']);
+        self::assertSame('61', $normalByCode['6137']['parent_code']);
+        self::assertSame('613/614', $normalByCode['6131']['parent_code']);
+        self::assertSame('61', $normalByCode['6141']['parent_code']);
+        self::assertSame('Taxes locales', $normalByCode['61515']['label_fr']);
+
+        self::assertSame('Rémunération du Directeur', $simplifiedByCode['6177']['label_fr']);
+        self::assertArrayHasKey('6183', $simplifiedByCode);
+        self::assertArrayHasKey('6187', $simplifiedByCode);
+        self::assertSame('613/614', $simplifiedByCode['6137']['parent_code']);
+        self::assertSame('613/614', $simplifiedByCode['6141']['parent_code']);
+
+        $normalCodes = array_keys($normalByCode);
+        $simplifiedCodes = array_keys($simplifiedByCode);
+        self::assertCount(194, array_diff($normalCodes, $simplifiedCodes));
+        self::assertCount(15, array_diff($simplifiedCodes, $normalCodes));
+
+        $sharedCodes = array_intersect($normalCodes, $simplifiedCodes);
+        $labelDifferences = [];
+        $parentDifferences = [];
+        foreach ($sharedCodes as $code) {
+            if ($normalByCode[$code]['label_fr'] !== $simplifiedByCode[$code]['label_fr']) {
+                $labelDifferences[] = $code;
+            }
+            if ($normalByCode[$code]['parent_code'] !== $simplifiedByCode[$code]['parent_code']) {
+                $parentDifferences[] = $code;
+            }
+        }
+
+        self::assertEqualsCanonicalizing(['6111', '6114', '6125'], $labelDifferences);
+        self::assertCount(10, $parentDifferences);
+        self::assertEqualsCanonicalizing(
+            ['6137', '6141', '6142', '6143', '6144', '6145', '6146', '6147', '6148', '6149'],
+            $parentDifferences,
+        );
+    }
+
+    public function test_class_6_title_v_operating_rules_are_visually_verified_but_require_accountant_approval(): void
+    {
+        $rules = $this->rows('docs/domains/accounting/data/pcsc_account_operating_rules.csv');
+        $classSixRules = array_values(array_filter(
+            $rules,
+            static fn (array $row): bool => str_starts_with($row['rule_id'], 'R6-'),
+        ));
+
+        self::assertCount(14, $classSixRules);
+        foreach ($classSixRules as $rule) {
+            self::assertSame('VERIFIED_VISUALLY_PENDING_ACCOUNTANT_APPROVAL', $rule['validation_status']);
+            self::assertStringNotContainsString('283', $rule['title_v_printed_pages']);
+        }
+
+        $nonCurrentRule = array_values(array_filter(
+            $classSixRules,
+            static fn (array $rule): bool => $rule['rule_id'] === 'R6-13',
+        ))[0];
+
+        self::assertStringContainsString('dédits', $nonCurrentRule['operating_rule']);
+        self::assertStringContainsString('lots', $nonCurrentRule['operating_rule']);
+    }
+
+    public function test_class_6_anomaly_register_has_well_formed_closed_a24_and_a25_records(): void
+    {
+        $rows = $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv');
+        $byId = array_column($rows, null, 'anomaly_id');
+
+        self::assertSame('CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS', $byId['PCSC-A24']['status']);
+        self::assertSame('CLOSED_SOURCE_VARIANTS_PRESERVED', $byId['PCSC-A25']['status']);
     }
 
     public function test_normal_model_contains_operating_subsidy_accounts_7161_and_7168(): void
