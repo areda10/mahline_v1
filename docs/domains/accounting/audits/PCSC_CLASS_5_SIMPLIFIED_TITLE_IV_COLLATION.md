@@ -5,7 +5,7 @@
 - Page imprimée contrôlée : **203** (page PDF numérique 194)
 - Fichier : `docs/domains/accounting/data/pcsc_class_5_simplified_title_iv.csv`
 - Nombre de lignes : **24**, classe et hiérarchie comprises
-- Statut : **COLLATED_TITLE_IV_PENDING_TITLE_V**
+- Statut : **TITRE IV SIMPLIFIÉ ET TITRE V COLLATIONNÉS — APPROBATION COMPTABLE EN ATTENTE**
 
 ## Périmètre transcrit
 
