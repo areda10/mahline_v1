@@ -2,10 +2,10 @@
 
 - Dépôt : `areda10/mahline_v1`
 - Branche : `feature/Marketplace`
-- Source examinée : PDF PCSC scanné transmis dans la conversation
+- Source examinée : PDF PCSC complet de 302 pages transmis dans la conversation ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
 - Titre IV : pages imprimées 167 à 171
 - Fichier candidat : `docs/domains/accounting/data/pcsc_candidate_class_3.csv`
-- État : **TRANSCRIPTION DU TITRE IV RECONSTRUITE — TITRE V À COLlationner**
+- État : **TITRE IV NORMAL + SIMPLIFIÉ ET TITRE V COLLATIONNÉS — APPROBATION COMPTABLE EN ATTENTE**
 
 ## 1. Résultat de la reconstruction
 
@@ -63,3 +63,8 @@ La classe 3 n'est pas déclarée achevée. Il reste à relever dans le Titre V l
 **Titre IV : transcription reconstruite sur les pages 167–171. Classe 3 : NON VALIDÉE tant que le Titre V, le modèle simplifié et les contrôles indépendants ne sont pas terminés.**
 
 Aucun seeder, migration, activation de compte ou génération automatique d'écriture n'est autorisé par cet audit.
+
+
+## 7. Statut final de collation de la source
+
+Les 130 lignes normales des pages 167–171 et les 53 lignes simplifiées des pages 199–200 ont été relues visuellement sur le PDF complet. Le Titre V pages 240–254 a également été collationné (règles R3-01 à R3-11). L'anomalie 348/347 du modèle simplifié est confirmée et arbitrée sous A13 : le titre source 348 est conservé ; un parent technique virtuel 347 structure les comptes 3471, 3473, 3475, 34751, 34753–34756 et 3478. Aucun code source n'est renuméroté. L'approbation comptable indépendante et les tests d'intégration restent requis.
