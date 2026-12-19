@@ -396,6 +396,43 @@ final class ProductStorefrontTest extends TestCase
         $dashboardResponse = $this->get(route('customer.dashboard'));
     }
 
+    public function test_cooperative_category_seo_uses_only_locales_translated_by_both_cooperative_and_category(): void
+    {
+        [, , $cooperative] = $this->publishedProduct('Produit catégorie SEO');
+        $cooperative->forceFill([
+            'translations' => [
+                'ar' => ['name' => 'تعاونية'],
+            ],
+        ])->save();
+
+        $product = Product::query()
+            ->where('cooperative_id', $cooperative->getKey())
+            ->firstOrFail();
+        $category = Category::factory()->global()->create([
+            'name' => 'Catégorie SEO',
+            'translations' => [
+                'en' => ['name' => 'SEO category'],
+            ],
+        ]);
+        $product->categories()->attach($category);
+
+        config(['app.url' => 'https://mahline.com']);
+
+        $response = $this->get(route('storefront.cooperatives.categories.show', [
+            'locale' => 'fr',
+            'cooperative' => $cooperative,
+            'category' => $category,
+        ]));
+
+        $response->assertOk()
+            ->assertSee('<link rel="canonical" href="https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'/categories/'.$category->getKey().'">', false)
+            ->assertSee('hreflang="fr-MA"', false)
+            ->assertDontSee('hreflang="ar-MA"', false)
+            ->assertDontSee('hreflang="en-MA"', false)
+            ->assertSee('hreflang="x-default"', false)
+            ->assertSee('Catégorie SEO');
+    }
+
     private function publishedProduct(string $name, array $productAttributes = [], bool $activeCooperative = true): array
     {
         $cooperative = $activeCooperative
