@@ -318,6 +318,14 @@ final class ProductStorefrontTest extends TestCase
             'unit_id' => $this->unitId,
             'is_active' => false,
         ]);
+        $deletedVariant = ProductVariant::factory()->for($product)->create([
+            'label' => '2 litres supprimé',
+            'normalized_label' => '2 litres supprime',
+            'price' => '200.00',
+            'unit_id' => $this->unitId,
+            'is_active' => true,
+        ]);
+        $deletedVariant->delete();
 
         $this->get(route('storefront.products.show', ['locale' => 'fr', 'product' => (string) $product->getRouteKey()]))
             ->assertOk()
@@ -325,7 +333,9 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('"lowPrice":"35.00"', false)
             ->assertSee('"highPrice":"60.00"', false)
             ->assertSee('"offerCount":2', false)
-            ->assertDontSee('"highPrice":"100.00"', false);
+            ->assertDontSee('"highPrice":"100.00"', false)
+            ->assertDontSee('"highPrice":"200.00"', false)
+            ->assertDontSee('2 litres supprimé');
     }
 
     public function test_product_detail_without_any_image_omits_social_and_structured_image_metadata(): void
