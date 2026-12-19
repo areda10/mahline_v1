@@ -4,8 +4,8 @@
 - Titre IV : cadre comptable modèle simplifié
 - Page imprimée contrôlée : 155
 - Page numérique du fichier : 147
-- Fichier : `data/pcsc_class_1_simplified_title_iv.csv`
-- Statut : transcription candidate du tableau de nomenclature ; les pages de fonctionnement du titre V décrivent principalement le modèle normal.
+- Cadre simplifié : page imprimée 155 (14 entrées hiérarchiques) ; nomenclature détaillée : `data/pcsc_class_1_simplified_title_iv.csv` (34 occurrences, pages imprimées 194–195).
+- Statut : cadre de la page 155 collationné visuellement ; nomenclature détaillée des pages 194–195 collationnée séparément ; approbation comptable indépendante encore requise.
 
 ## 1. Nomenclature lue sur le tableau
 
@@ -52,7 +52,7 @@ Par conséquent :
 ## 4. Limites et validations restantes
 
 1. La page 155 est un tableau de cadre comptable, pas une fiche détaillée de fonctionnement ; les descriptions et règles détaillées doivent être héritées du modèle normal conformément à l'introduction du titre V.
-2. La lecture du tableau est effectuée sur scan tourné ; les codes et intitulés ont été contrôlés visuellement, mais une seconde collation indépendante est nécessaire.
+2. La lecture du tableau-cadre est effectuée sur scan tourné et collationnée visuellement ; une seconde revue indépendante reste recommandée.
 3. La correspondance exacte des sous-comptes internes utilisés pour le détail auxiliaire doit être conçue comme ventilation interne MAHLINE, pas comme comptes PCSC normatifs.
 4. Aucun seeder ni mécanisme d'écritures automatiques ne doit être activé avant validation de la nomenclature et des règles par un professionnel comptable marocain.
 
@@ -61,6 +61,10 @@ Par conséquent :
 - 14 lignes de données, classe et hiérarchie comprises.
 - 11 colonnes par ligne.
 - Codes uniques ; aucun parent manquant.
-- Toutes les lignes portent le statut `NON_VALIDE_A_COLLATIONNER`.
+- Les 14 entrées du cadre p.155 sont des rubriques de présentation ; elles ne doivent pas être confondues avec les 34 occurrences détaillées p.194–195.
 
-**Décision : modèle simplifié classe 1 transcrit séparément au niveau du cadre comptable ; statut candidat non validé.**
+**Décision : cadre simplifié p.155 et nomenclature détaillée p.194–195 conservés séparément. Les 34 occurrences détaillées sont collationnées ; les deux occurrences 1169 restent dans la source, avec arbitrage A02 en faveur de Déficits pour l'usage opérationnel.**
+
+## 6. Nomenclature détaillée Titre IV — pages 194–195
+
+La liste détaillée simplifiée contient 34 occurrences. Le code **1169** est imprimé deux fois : une occurrence « Excédents » et une occurrence « Déficits ». Elles sont conservées sans déduplication avec les identifiants de source `TIV-S-C01-0013` et `TIV-S-C01-0015` dans `pcsc_number_preservation_register.csv`. L'arbitrage A02 retient uniquement l'occurrence **Déficits** comme définition opérationnelle unique, sens débiteur. L'occurrence Excédents reste dans la transcription historique.
