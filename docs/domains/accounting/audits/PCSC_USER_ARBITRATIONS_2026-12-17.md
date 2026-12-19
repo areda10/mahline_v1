@@ -15,7 +15,7 @@ Les arbitrages ci-dessous déterminent le **référentiel opérationnel** et les
 | 2518 | **Autres titres de participation** : actions/parts détenues durablement dans des sociétés commerciales classiques (SA, SARL, SAS, etc.). | Libellé Titre IV brut conservé ; définition opérationnelle distincte. |
 | 7037 | **7307 — Produits financiers divers**, enfant de 730. | 7037 reste uniquement dans la preuve de transcription ; il est interdit dans le catalogue opérationnel et les écritures. |
 | ESG — modèle normal | **716**, notamment 7161/7168, ajouté à la valeur ajoutée pour l'EBE/IBE. | Référence Titre V 715 conservée documentairement mais non utilisée dans la formule. |
-| ESG — modèle simplifié | **7108** et ses éventuelles subdivisions à cinq chiffres comme rattachement des subventions d'exploitation dans le modèle simplifié. | Mapping opérationnel communiqué ; contrôler le catalogue simplifié avant import. |
+| ESG — modèle simplifié | **716** (subventions) est inclus dans l'EBE/IBE ; **718** (autres produits) est exclu de l'EBE/IBE et intervient ensuite dans le résultat d'exploitation. **7108** est uniquement un agrégat de présentation 716+718, jamais un compte de saisie. | Le Titre IV simplifié contient 716 et 718 séparément ; ne pas créer 7108 comme compte opérationnel. |
 | 715 | Exclu de la formule EBE/IBE ; aucun compte opérationnel créé à partir de cette référence. | Référence du Titre V conservée comme trace documentaire. |
 | 7123 | Exclu du référentiel officiel Titre IV et du mapping CPC/ESG. | Référence Titre V p.286 conservée uniquement dans le registre documentaire. |
 | Reprises de subventions d'investissement — normal | **7577** pour l'exercice ; **7578** pour les exercices antérieurs, sous 757. | 7551 n'est pas chargé opérationnellement ; sa lecture Titre V reste conservée dans la piste source. |
@@ -27,13 +27,13 @@ Les arbitrages ci-dessous déterminent le **référentiel opérationnel** et les
 2. La clé d'occurrence source reste `source_occurrence_id`. La clé de compte opérationnel est distincte et ne doit pas importer les occurrences conflictuelles.
 3. Un mapping opérationnel doit contenir modèle, classe, code source, code opérationnel, libellé opérationnel, statut d'approbation et justification.
 4. Le compte 7307 doit satisfaire le préfixe parent-enfant : parent 730, code enfant 7307.
-5. La formule EBE/IBE doit être paramétrée par modèle : normal = 7161/7168 ; simplifié = 7108 et ses subdivisions documentées ; 715 exclu.
+5. La formule EBE/IBE doit inclure les subventions 716 dans les deux modèles, exclure 718 de l'EBE/IBE, puis intégrer 718 au résultat d'exploitation ; 7108 est un agrégat de présentation uniquement ; 715 est exclu.
 6. Le Titre IV prévaut pour le catalogue réglementaire et le mapping CPC/ESG. Les références Titre V absentes du Titre IV ne créent pas de comptes réglementaires.
 7. Le mapping 2515/2518 doit être validé par des tests de non-confusion : les deux comptes ont des définitions et justificatifs différents.
 
 ## Contrôles de validation encore nécessaires
 
-- Vérifier et corriger la transcription Titre IV simplifiée pour 7108 et ses éventuelles subdivisions avant activation du mapping ou import dans le catalogue. Le contrôle actuel ne trouve pas 7108.
+- Ne pas ajouter 7108 à la transcription Titre IV simplifiée : son absence est conforme à la source ; 7108 reste un agrégat de présentation 716+718, pas un compte de saisie.
 - Vérifier que 7507 existe bien dans la nomenclature simplifiée Titre IV avant de l'utiliser comme compte de grand livre.
 - Implémenter les formules ESG dans un moteur versionné et tester les deux modèles sur des balances de référence.
 - Ajouter tests d'intégrité : 7307 enfant de 730 ; interdiction opérationnelle de 7037, 7551, 7123 et 715 en formule EBE ; unicité opérationnelle de 1169 ; séparation 2515/2518.
@@ -51,7 +51,7 @@ Contrôle structurel effectué sur `pcsc_class_7_simplified_title_iv.csv` après
 - La transcription Titre IV simplifiée actuellement collationnée contient un groupe `716` avec `7161`, `7162`, `7163`, `7166` et `7168`, mais ne contient pas `7108`. Cette divergence avec l'arbitrage opérationnel 7108 doit être résolue par vérification visuelle de la page imprimée 208 avant toute activation ; les lignes sources existantes ne sont pas supprimées ni renumérotées.
 - `7037` reste littéralement dans le CSV de transcription, mais le mapping opérationnel sélectionne uniquement `7307` sous `730`. Le catalogue opérationnel ne doit jamais importer `7037`.
 
-Ce contrôle confirme la cohérence du mapping parent de 7307 et la présence de 7507. Il ne valide pas encore le rattachement simplifié 7108, absent de la transcription Titre IV courante. Le calcul ESG accepte la règle 7108, mais le catalogue simplifié reste bloqué jusqu'à résolution de la divergence documentaire.
+Ce contrôle confirme la cohérence du mapping parent de 7307 et la présence de 7507. L'absence de 7108 dans le Titre IV simplifié est confirmée et conforme à l'arbitrage : il s'agit d'un agrégat de présentation 716+718, non d'un compte de saisie. Le calcul EBE/IBE inclut 716 et exclut 718.
 
 
 ## Addendum — arbitrage ESG simplifié 7108
@@ -66,7 +66,7 @@ Mise à jour appliquée sur `feature/Marketplace` :
 - calcul en centimes entiers, sans float, et prévention du double comptage d'un compte parent et de ses subdivisions ;
 - tests unitaires ajoutés pour les deux modèles, l'isolation des comptes, l'exclusion de 715, la précision monétaire et l'intégrité du mapping.
 
-**Blocage documentaire :** le fichier `pcsc_class_7_simplified_title_iv.csv` de la branche ne contient actuellement ni 7108 ni 7106 ; il présente un groupe 716 et ses subdivisions. Le test d'intégrité vérifie explicitement que 7108 n'est pas activé tant que la transcription source n'est pas réconciliée. Il faut vérifier la page imprimée 208 du scan avant de modifier la transcription littérale.
+**Contrôle source terminé :** le fichier `pcsc_class_7_simplified_title_iv.csv` contient 716 et ses subdivisions, ainsi que 718 séparément ; l'absence de 7108 est attendue et vérifiée sur la page imprimée 208.
 
 Les tests ont été ajoutés mais n'ont pas été exécutés dans un environnement Laravel/PHP depuis GitHub. Le calculateur n'est pas un moteur d'écritures comptables.
 
@@ -109,8 +109,8 @@ Référence de suivi : PCSC_EXPLICIT_UNVALIDATED_ROWS.csv et PCSC_COLLATION_MATR
 
 Décision de fiabilisation du registre :
 
-- **A01 (1155 / 1158) reste ouverte.** 1158 est le code principal du Titre IV (p.158). 1155 est uniquement une référence croisée du Titre V (p.218), avec `ref_titre_v=1155` et `statut=a_verifier`. Ne pas créer/activer 1155 comme compte opérationnel et ne pas fusionner les entrées avant vérification directe du fascicule imprimé, volume II, avec page et preuve visuelle consignées.
+- **A01 (1155 / 1158) est clôturée avec réserve documentaire.** 1158 est le seul compte Titre IV (p.158). Le Titre V cite 1155 en prose p.218 sans libellé autonome de compte ; `ref_titre_v=1155`, `page_titre_v=218`. Ne pas créer/activer 1155 et ne pas fusionner.
 - **A02 (1169 simplifié) est la fiche maîtresse arbitrée.** Les deux occurrences source (Excédents et Déficits) sont préservées séparément ; le mapping opérationnel unique retient 1169 Déficits, sens débiteur (–).
 - **A21 est conservée comme alias historique de A02**, avec `duplicate_of=PCSC-A02` et statut `DUPLICATE_OF_A02`. Ne pas supprimer l'identifiant A21, mais l'exclure des compteurs d'anomalies maîtresses et des exports CSV de fiches maîtresses. Cette exclusion ne concerne jamais les deux occurrences brutes de la transcription PCSC.
 
-Les identifiants d'occurrence source restent indépendants des identifiants d'anomalie. Le registre compte A01 comme une anomalie ouverte et A02 comme une fiche maîtresse arbitrée ; A21 n'ajoute aucune anomalie au décompte.
+Les identifiants d'occurrence source restent indépendants des identifiants d'anomalie. Le registre compte A01 comme clôturée avec réserve documentaire, A02 comme fiche maîtresse arbitrée ; A21 n'ajoute aucune anomalie au décompte.
