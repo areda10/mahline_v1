@@ -7,6 +7,7 @@ namespace Tests\Feature\Domains\Accounting;
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
 use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Accounting\Services\JournalEntryReversalService;
@@ -74,6 +75,12 @@ final class JournalEntryPostingTest extends TestCase
             'normal',
             (string) $chart->getKey(),
         );
+
+        app(AccountingJournalConfigurationService::class)->create($cooperativeId, [
+            'code' => 'OD',
+            'label' => 'Opérations diverses',
+            'type' => 'miscellaneous',
+        ]);
     }
 
     private function payload(string $cooperativeId, string $key = 'journal-test-001'): array
