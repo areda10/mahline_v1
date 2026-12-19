@@ -39,13 +39,16 @@ final class JournalEntryPostingService
 
             $this->assertValidReversal($normalized);
 
+            // Keep a consistent lock order with period opening and accounting configuration:
+            // cooperative first, then the period row. This reduces deadlock risk under concurrency.
+            Cooperative::query()->whereKey($normalized['cooperative_id'])->lockForUpdate()->firstOrFail();
+
             app(AccountingPeriodService::class)->assertOpenFor(
                 $normalized['cooperative_id'],
                 $normalized['accounting_date'],
             );
 
-            // Serialize numbering per cooperative, including simultaneous posts in different periods.
-            Cooperative::query()->whereKey($normalized['cooperative_id'])->lockForUpdate()->firstOrFail();
+            // The cooperative lock also serializes numbering across periods and journals.
             $entryNumber = $this->nextEntryNumber(
                 $normalized['cooperative_id'],
                 $normalized['journal_code'],
