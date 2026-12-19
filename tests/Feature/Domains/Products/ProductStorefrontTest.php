@@ -168,6 +168,24 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('"description":"Une coopérative spécialisée dans les produits locaux."', false);
     }
 
+    public function test_cooperative_storefront_without_images_omits_social_and_structured_image_metadata(): void
+    {
+        [, , $cooperative] = $this->publishedProduct('Produit coopérative sans visuel SEO');
+
+        $response = $this->get(route('storefront.cooperatives.show', [
+            'locale' => 'fr',
+            'cooperative' => $cooperative,
+        ]));
+
+        $response->assertOk()
+            ->assertSee('<meta name="twitter:card" content="summary">', false)
+            ->assertDontSee('property="og:image"', false)
+            ->assertDontSee('name="twitter:image"', false)
+            ->assertDontSee('"logo":', false)
+            ->assertDontSee('"image":', false)
+            ->assertSee('"@type":"Organization"', false);
+    }
+
     public function test_cooperative_storefront_about_section_shows_intro_phone_address_and_google_maps_link(): void
     {
         [, , $cooperative] = $this->publishedProduct('Produit vitrine');
