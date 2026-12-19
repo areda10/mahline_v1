@@ -425,6 +425,42 @@ final class ProductStorefrontTest extends TestCase
         $this->assertNotSame((string) $variantProduct->getKey(), (string) $simpleProduct->getKey());
     }
 
+    public function test_shop_price_filters_use_parent_price_when_eligible_variant_price_is_null(): void
+    {
+        [$product] = $this->publishedProduct('Produit variante prix parent', [
+            'price' => '90.00',
+            'unit_id' => null,
+        ]);
+        ProductVariant::factory()->for($product)->create([
+            'label' => 'Format au prix parent',
+            'normalized_label' => 'format au prix parent',
+            'price' => null,
+            'unit_id' => $this->unitId,
+            'is_active' => true,
+        ]);
+
+        $atOrBelowParentPrice = $this->get(route('storefront.products.index', [
+            'locale' => 'fr',
+            'max_price' => '90',
+        ]));
+        $atOrBelowParentPrice->assertOk()
+            ->assertSee('Produit variante prix parent');
+
+        $belowParentPrice = $this->get(route('storefront.products.index', [
+            'locale' => 'fr',
+            'max_price' => '89.99',
+        ]));
+        $belowParentPrice->assertOk()
+            ->assertDontSee('Produit variante prix parent');
+
+        $minimumParentPrice = $this->get(route('storefront.products.index', [
+            'locale' => 'fr',
+            'min_price' => '90',
+        ]));
+        $minimumParentPrice->assertOk()
+            ->assertSee('Produit variante prix parent');
+    }
+
     public function test_related_product_cards_display_the_lowest_eligible_variant_price(): void
     {
         [$product, , $cooperative] = $this->publishedProduct('Produit principal', [
