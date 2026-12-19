@@ -45,7 +45,7 @@
         <meta property="og:title" content="{{ $seoTitle }} — MAHLINE">
         <meta property="og:description" content="{{ $seoDescription }}">
         <meta property="og:url" content="{{ $seoCanonicalUrl }}">
-        <meta property="og:locale" content="{{ ['fr' => 'fr_MA', 'ar' => 'ar_MA', 'en' => 'en_US'][app()->getLocale()] ?? 'fr_MA' }}">
+        <meta property="og:locale" content="{{ ['fr' => 'fr_MA', 'ar' => 'ar_MA', 'en' => 'en_MA'][app()->getLocale()] ?? 'fr_MA' }}">
         @if ($seoImageUrl)
             <meta property="og:image" content="{{ $seoImageUrl }}">
             <meta name="twitter:image" content="{{ $seoImageUrl }}">
