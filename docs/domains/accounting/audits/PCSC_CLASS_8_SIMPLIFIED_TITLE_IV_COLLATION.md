@@ -4,7 +4,7 @@
 - Branche : `feature/Marketplace`
 - Pages imprimées : **209–210** (pages numériques 200–201 du PDF)
 - Modèle : **simplifié**, distinct du modèle normal
-- Statut : **COLLATED_TITLE_IV_PENDING_TITLE_V**
+- Statut : **TITRE IV SIMPLIFIÉ ET TITRE V COLLATIONNÉS — TESTS ET APPROBATION COMPTABLE EN ATTENTE**
 
 ## Résultat
 
@@ -25,6 +25,6 @@ Les pages 209 et 210 du scan ont été lues visuellement. Les codes 8171 (« Exc
 
 ## Limites
 
-Cette transcription du Titre IV ne suffit pas à définir le calcul, le sens des mouvements, le caractère facultatif des postes, les règles de solde ou les écritures de clôture. Ces points doivent être rattachés au Titre V et aux correspondances des modèles.
+Les règles de calcul, l'ordre de solde, le caractère facultatif des postes et les écritures de clôture sont désormais collationnés au Titre V (p.294–296). Le rapprochement normal/simplifié et la validation technique du moteur de calcul restent à effectuer.
 
-**Décision :** Titre IV simplifié collationné ; classe 8 non validée globalement tant que le Titre V et les contrôles croisés ne sont pas achevés.
+**Décision :** les 26 lignes simplifiées sont collationnées visuellement sur les pages 209–210 ; le Titre V est également collationné. Les contrôles croisés, tests techniques et l'approbation comptable restent requis.
