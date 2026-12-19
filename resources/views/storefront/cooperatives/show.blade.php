@@ -106,9 +106,40 @@
         $cooperativeSchema['@context'] = 'https://schema.org';
         $cooperativeSchema['description'] = \Illuminate\Support\Str::limit(strip_tags((string) $cooperativeSeoDescription), 500);
         $cooperativeSchema['url'] = $cooperativeUrl;
+
+        if ($section === 'products') {
+            $cooperativePageUrl = (int) request()->query('page', 1) > 1
+                ? $cooperativeUrl.'?page='.(int) request()->query('page')
+                : $cooperativeUrl;
+            $cooperativeCollectionSchema = [
+                '@context' => 'https://schema.org',
+                '@type' => 'CollectionPage',
+                '@id' => $cooperativePageUrl.'#webpage',
+                'name' => $cooperative->localized_name,
+                'description' => \Illuminate\Support\Str::limit(strip_tags((string) $cooperativeSeoDescription), 500),
+                'url' => $cooperativePageUrl,
+                'about' => ['@id' => $cooperativeUrl.'#organization'],
+                'mainEntity' => [
+                    '@type' => 'ItemList',
+                    'numberOfItems' => $products->total(),
+                    'itemListElement' => $products->getCollection()->values()->map(fn ($item, $index) => [
+                        '@type' => 'ListItem',
+                        'position' => (($products->currentPage() - 1) * $products->perPage()) + $index + 1,
+                        'url' => rtrim((string) config('app.url'), '/') . route('storefront.products.show', [
+                            'locale' => app()->getLocale(),
+                            'product' => $item,
+                        ], false),
+                        'name' => $item->localized_name,
+                    ])->all(),
+                ],
+            ];
+        }
     }
 @endphp
 <script type="application/ld+json">@json($isCooperativeCategoryPage ? $categorySchema : $cooperativeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+@if (! $isCooperativeCategoryPage && isset($cooperativeCollectionSchema))
+    <script type="application/ld+json">@json($cooperativeCollectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+@endif
 @if ($isCooperativeCategoryPage)
     @php
         $cooperativeBreadcrumb['itemListElement'][] = [
