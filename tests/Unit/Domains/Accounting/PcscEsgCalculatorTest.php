@@ -151,7 +151,8 @@ final class PcscEsgCalculatorTest extends TestCase
             '71612' => '20.00',
             '71613' => '10.00',
             '61611' => '5.00',
-            '61615' => '3.00',
+            '61515' => '3.00',
+            '61615' => '900.00',
             '61711' => '100.00',
             '61715' => '25.00',
             '61741' => '15.00',
@@ -162,6 +163,29 @@ final class PcscEsgCalculatorTest extends TestCase
         self::assertSame('8.00', $result['taxes']);
         self::assertSame('145.00', $result['personnel_expenses']);
         self::assertSame('877.00', $result['ebe_ibe']);
+    }
+
+
+    public function test_normal_model_includes_literal_pcsc_61515_but_not_cgnc_crosswalk_61615(): void
+    {
+        $result = $this->calculator()->calculateEbeIbe('normal', '100.00', [
+            '61515' => '3.00',
+            '61615' => '900.00',
+        ]);
+
+        self::assertSame('3.00', $result['taxes']);
+        self::assertSame('97.00', $result['ebe_ibe']);
+    }
+
+    public function test_simplified_model_does_not_import_normal_only_pcsc_61515(): void
+    {
+        $result = $this->calculator()->calculateEbeIbe('simplified', '100.00', [
+            '61515' => '900.00',
+            '6161' => '2.00',
+        ]);
+
+        self::assertSame('2.00', $result['taxes']);
+        self::assertSame('98.00', $result['ebe_ibe']);
     }
 
     public function test_negative_debit_or_credit_input_is_rejected(): void
