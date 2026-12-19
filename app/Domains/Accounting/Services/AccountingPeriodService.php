@@ -99,6 +99,7 @@ final class AccountingPeriodService
 
         return $period;
     }
+
     private function assertValidDate(string $date, string $field): void
     {
         $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
