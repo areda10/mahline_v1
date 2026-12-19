@@ -5,7 +5,7 @@
 - Pages imprimées contrôlées : **204–206** (pages PDF numériques 195–197)
 - Fichier : `docs/domains/accounting/data/pcsc_class_6_simplified_title_iv.csv`
 - Nombre de lignes : **76**, classe et nœuds hiérarchiques inclus
-- Statut : **TITRE IV SIMPLIFIÉ COLLATIONNÉ VISUELLEMENT — TITRE V ET RAPPROCHEMENT EN COURS**
+- Statut : **TITRE IV SIMPLIFIÉ + TITRE V + RAPPROCHEMENT COLLATIONNÉS — TESTS ET APPROBATION COMPTABLE EN ATTENTE**
 
 ## Périmètre transcrit
 
@@ -23,9 +23,9 @@
 
 ## Limites
 
-Le Titre V n'a pas encore été collationné pour cette classe. Aucun sens débit/crédit, règle d'imputation, traitement des stocks, amortissements, provisions, taxes ou clôture n'est déduit du seul Titre IV. Les correspondances avec le modèle normal restent à documenter.
+Le Titre V de la classe 6 a été collationné sur les pages imprimées 268–282. Les règles de débit/crédit, stocks, charges constatées d'avance, charges à payer, amortissements, provisions, taxes et clôture sont consignées dans R6-01 à R6-14. Le rapprochement fonctionnel avec le modèle normal est documenté séparément ; les codes et parents source ne sont pas fusionnés.
 
-**Conclusion :** les 76 lignes du Titre IV simplifié ont été collationnées visuellement sur les pages imprimées 204–206. La transcription est validée pour son périmètre documentaire uniquement ; la classe 6 reste non validée avant la collation du Titre V, le rapprochement normal/simplifié et les validations comptables indépendantes.
+**Conclusion :** les 76 lignes du Titre IV simplifié sont collationnées visuellement. Le Titre V et le rapprochement normal/simplifié sont également documentés. La validation finale de la classe 6 dépend encore des tests automatisés, de la vérification du catalogue effectivement chargé et de l'approbation comptable indépendante.
 
 ## Corrections littérales
 
