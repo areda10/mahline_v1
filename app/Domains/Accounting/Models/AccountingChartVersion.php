@@ -37,6 +37,7 @@ final class AccountingChartVersion extends BaseModel
         return $this->status === 'published'
             && $this->validated_at !== null
             && filled($this->validated_by)
-            && filled($this->source_sha256);
+            && is_string($this->source_sha256)
+            && preg_match('/\\A[a-fA-F0-9]{64}\\z/', $this->source_sha256) === 1;
     }
 }
