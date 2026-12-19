@@ -37,11 +37,28 @@ final class JournalEntryPostingService
                 return $existing->load('lines');
             }
 
-            $this->assertValidReversal($normalized);
-
-            // Keep a consistent lock order with period opening and accounting configuration:
-            // cooperative first, then the period row. This reduces deadlock risk under concurrency.
+            // Keep a consistent lock order with period opening, configuration and reversal:
+            // cooperative first, then entry/period rows. This reduces deadlock risk.
             Cooperative::query()->whereKey($normalized['cooperative_id'])->lockForUpdate()->firstOrFail();
+
+            // A concurrent request with the same key may have committed while this request
+            // waited for the cooperative lock. Recheck before numbering or creating anything.
+            $existing = JournalEntry::query()
+                ->where('cooperative_id', $normalized['cooperative_id'])
+                ->where('idempotency_key', $normalized['idempotency_key'])
+                ->lockForUpdate()
+                ->first();
+
+            if ($existing !== null) {
+                if (! hash_equals($existing->payload_hash, $payloadHash)) {
+                    throw new InvalidArgumentException('Idempotency key already used with a different accounting payload.');
+                }
+
+                return $existing->load('lines');
+            }
+
+            // Reversal validation locks its original entry; do it only after the cooperative lock.
+            $this->assertValidReversal($normalized);
 
             app(AccountingPeriodService::class)->assertOpenFor(
                 $normalized['cooperative_id'],
