@@ -54,7 +54,6 @@ final class PcscReferenceIntegrityTest extends TestCase
         }
     }
 
-
     public function test_class_6_normal_and_simplified_catalogues_preserve_their_distinct_source_structures(): void
     {
         $normal = $this->rows('docs/domains/accounting/data/pcsc_candidate_class_6.csv');

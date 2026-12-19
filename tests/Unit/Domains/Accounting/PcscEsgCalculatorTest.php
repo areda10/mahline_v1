@@ -165,7 +165,6 @@ final class PcscEsgCalculatorTest extends TestCase
         self::assertSame('877.00', $result['ebe_ibe']);
     }
 
-
     public function test_normal_model_includes_literal_pcsc_61515_but_not_cgnc_crosswalk_61615(): void
     {
         $result = $this->calculator()->calculateEbeIbe('normal', '100.00', [
