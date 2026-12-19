@@ -5,7 +5,8 @@
 - Source de travail : scan PDF transmis dans la conversation
 - Pages imprimées : **207–208** (pages numériques 198–199 du PDF)
 - Modèle : **simplifié**, conservé distinct du modèle normal
-- Statut : **COLLATED_TITLE_IV_PENDING_TITLE_V**
+- Source : PDF de travail complet, 302 pages ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
+- Statut : **TITRE IV SIMPLIFIÉ COLLATIONNÉ VISUELLEMENT — TITRE V À TERMINER**
 
 ## Résultat de transcription
 
@@ -21,7 +22,7 @@ Le fichier `data/pcsc_class_7_simplified_title_iv.csv` contient 51 lignes, hiér
 
 - Page imprimée 207 : ventes de marchandises, ventes de biens et services, variations des stocks de produits et services, immobilisations produites par la coopérative pour elle-même (7141).
 - Page imprimée 208 : 7148, subventions d'exploitation (716), autres produits d'exploitation (718), reprises/transferts (719), produits financiers (73) et produits non courants (75).
-- Le code **7307** (« Produits financiers divers ») a été vérifié directement sur l'image ; l'OCR initial l'avait lu à tort comme 7037.
+- Le code **7037** (« Produits financiers divers ») est littéralement imprimé sous la rubrique 730. Le code opérationnel 7307 reste distinct dans le mapping A16 ; ne jamais remplacer 7037 dans la transcription source.
 - Les libellés continus sur plusieurs lignes ont été réunis sans changer leur sens.
 - Les groupes et comptes de niveau supérieur sont conservés comme nœuds de hiérarchie ; leur caractère mouvementable n'est pas inféré.
 
@@ -33,4 +34,4 @@ Cette étape collationne uniquement le Titre IV du modèle simplifié. Elle ne v
 - les comptes mouvementables, les sens de solde ou les écritures automatiques ;
 - la validation réglementaire finale de la source et du catalogue.
 
-**Décision :** transcription du Titre IV simplifié réalisée, classe 7 toujours non validée globalement jusqu'à l'achèvement du Titre V et des contrôles transversaux.
+**Décision :** les 51 lignes du Titre IV simplifié sont collationnées visuellement sur les pages 207–208. La classe 7 reste non validée globalement jusqu'à l'achèvement du Titre V et des contrôles transversaux.
