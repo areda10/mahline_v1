@@ -139,6 +139,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         $rows = $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv');
         $byId = array_column($rows, null, 'anomaly_id');
 
+        self::assertSame('CLOSED_SOURCE_GROUP_PARENT_RESTORED', $byId['PCSC-A15']['status']);
         self::assertSame('CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS', $byId['PCSC-A24']['status']);
         self::assertSame('CLOSED_SOURCE_VARIANTS_PRESERVED', $byId['PCSC-A25']['status']);
         self::assertSame('CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS', $byId['PCSC-A26']['status']);
