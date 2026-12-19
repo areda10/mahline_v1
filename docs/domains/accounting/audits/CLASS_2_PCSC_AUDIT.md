@@ -15,14 +15,14 @@ L'ODCO publie l'arrêté n° 441-01 du 26 février 2001. Son article premier imp
 Lien institutionnel :
 https://www.odco.gov.ma/wp-content/uploads/2023/09/arrete-n-441-01-relatif-au-plan-comptable-aplicabe-aux-cooperatives.pdf
 
-La copie institutionnelle consultée confirme le texte de l'arrêté, mais l'extraction disponible ne donne pas l'annexe complète du PCSC.
+La copie de travail complète de 302 pages permet désormais la collation visuelle ; son origine institutionnelle reste à confirmer auprès de l'ODCO/CNC.
 
 ### Copie de travail complète
 
-La transcription candidate a été réalisée à partir d'une copie PDF complète de 297 pages hébergée sur un site tiers :
-https://www.nyb.ma/wp-content/uploads/2020/08/plan-comptable-des-copp%C3%A9ratives.pdf
+La transcription candidate a été réalisée à partir d'une copie PDF complète de 302 pages hébergée sur un site tiers :
+PDF de travail transmis dans la conversation ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
 
-Dans cette copie, le plan des comptes modèle normal situe la classe 2 aux pages imprimées 161 à 166. Cette copie est une source secondaire : elle ne permet pas de certifier seule l'exactitude réglementaire du catalogue.
+Dans cette copie, le plan des comptes modèle normal situe la classe 2 aux pages imprimées 161 à 166. Cette copie de travail est complète et son empreinte est vérifiée, mais elle ne remplace pas une copie institutionnelle authentifiée ni l'approbation comptable indépendante.
 
 ## 2. Périmètre intégré
 
