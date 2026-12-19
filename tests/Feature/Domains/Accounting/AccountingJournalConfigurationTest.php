@@ -90,20 +90,20 @@ final class AccountingJournalConfigurationTest extends TestCase
             'type' => 'miscellaneous',
         ]);
 
-        // A historical entry code is sufficient to lock the prefix policy.
+        // A draft journal entry is enough to preserve the numbering policy; the DB trigger forbids direct posted inserts.
         DB::table('accounting_journal_entries')->insert([
             'id' => (string) Str::ulid(),
             'cooperative_id' => $cooperativeId,
             'journal_code' => 'OD',
             'entry_number' => 'OD-000001',
             'accounting_date' => '2026-12-17',
-            'status' => 'posted',
+            'status' => 'draft',
             'currency' => 'MAD',
             'idempotency_key' => 'prefix-guard-test',
             'payload_hash' => str_repeat('a', 64),
             'total_debit' => '1.00',
             'total_credit' => '1.00',
-            'posted_at' => now(),
+            'posted_at' => null,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
