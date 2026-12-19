@@ -416,3 +416,16 @@ Points confirmés :
 - régularisations 449x, provisions à court terme 450x et écarts de conversion passif 4701/4702 (p.262–264) ; 4497 est transitoire et doit être soldé à la clôture.
 
 Les codes 447x simplifiés ne doivent jamais être renumérotés en 448x normaux. Les provisions 450x doivent être distinguées des provisions durables de classe 1.
+
+
+## Classe 5 — collation fonctionnelle visuelle du Titre V
+
+Le Titre V de la classe 5 a été collationné sur les pages imprimées **265 à 267** (PDF numérique 256 à 258). Les règles R5-01 à R5-06 sont visuellement vérifiées ; l'approbation comptable indépendante reste requise.
+
+Points confirmés :
+- la trésorerie est strictement à court terme et se répartit entre actif (51), passif (55) et provisions pour dépréciation (59) (p.265) ;
+- 5111 et 5113 enregistrent chèques et effets à encaisser ; 5115 est un compte de passage de transferts de fonds et doit être soldé en fin d'exercice (p.265–266) ;
+- 5141 banques à solde débiteur et 5146 chèques postaux sont deux comptes distincts ; 514 regroupe uniquement les soldes débiteurs (p.266), conformément à A08 ;
+- 5161 caisse et 5165 régies d'avances/accréditifs ont des fonctions distinctes ; les régies suivent les dépenses justifiées et les reversements (p.266) ;
+- 5520 crédits d'escompte, 5530 crédits de trésorerie, 5541/5548 banques à soldes créditeurs sont classés en trésorerie-passif (p.267) ;
+- 5900 provisions pour dépréciation des comptes de trésorerie : dotation 6396, reprise 7396 ; distinguer dépréciation réversible et perte définitive (p.267).
