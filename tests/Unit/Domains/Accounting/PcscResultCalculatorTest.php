@@ -25,8 +25,11 @@ final class PcscResultCalculatorTest extends TestCase
             'non_current_products_75' => '50.00',
             'non_current_expenses_65' => '20.00',
             'income_taxes_670' => '100.00',
+            'merchandise_sales_711' => '400.00',
+            'resale_purchases_611' => '250.00',
         ]);
 
+        self::assertSame('150.00', $result['8110']);
         self::assertSame('400.00', $result['8100']);
         self::assertSame('70.00', $result['8300']);
         self::assertSame('470.00', $result['8400']);
@@ -84,6 +87,16 @@ final class PcscResultCalculatorTest extends TestCase
 
         self::assertSame('60.25', $result['8800']);
         self::assertSame('1191', $result['closing_result_account']);
+    }
+
+    public function test_optional_8110_requires_both_component_balances(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Optional 8110 margin requires both 711 sales and 611 resale purchases.');
+
+        $this->calculator()->calculate('normal', [
+            'merchandise_sales_711' => '100.00',
+        ]);
     }
 
     public function test_rejects_unknown_model_unlisted_inputs_and_malformed_amounts(): void
