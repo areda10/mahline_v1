@@ -74,6 +74,27 @@ final class ChartAccountPostingGuardTest extends TestCase
         $this->assertTrue($chart->isPublished());
     }
 
+    public function test_chart_is_not_considered_published_without_complete_validation_metadata(): void
+    {
+        $missingValidator = new AccountingChartVersion([
+            'status' => 'published',
+            'accounting_model' => 'normal',
+            'validated_by' => '   ',
+            'validated_at' => now(),
+            'source_sha256' => str_repeat('a', 64),
+        ]);
+
+        $missingTimestamp = new AccountingChartVersion([
+            'status' => 'published',
+            'accounting_model' => 'normal',
+            'validated_by' => 'Validation comptable',
+            'source_sha256' => str_repeat('a', 64),
+        ]);
+
+        $this->assertFalse($missingValidator->isPublished());
+        $this->assertFalse($missingTimestamp->isPublished());
+    }
+
     public function test_chart_is_not_considered_published_with_unsupported_accounting_model(): void
     {
         $chart = new AccountingChartVersion([
