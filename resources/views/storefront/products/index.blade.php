@@ -162,7 +162,6 @@
     'url' => request()->fullUrl(),
     'mainEntity' => [
         '@type' => 'ItemList',
-        'itemListOrder' => 'https://schema.org/ItemListOrderAscending',
         'numberOfItems' => count($shopItemList),
         'itemListElement' => $shopItemList,
     ],
