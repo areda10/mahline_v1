@@ -20,6 +20,14 @@
         @endif
     @endif
     @php($storefrontRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true, 'status' => true, 'headers' => true]))
+    @php($seoRoute = request()->route()->getName())
+    @php($seoRouteParameters = $storefrontRouteParameters)
+    @php($seoCurrentLocale = request()->route('locale', app()->getLocale()))
+    @php($seoIsFilteredShop = request()->routeIs('storefront.products.index') && array_intersect(array_keys(request()->query()), ['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort']) !== [])
+    @if (request()->routeIs('storefront.products.index') && ! $seoIsFilteredShop && (int) request()->query('page', 1) > 1)
+        @php($seoRouteParameters['page'] = (int) request()->query('page'))
+    @endif
+    @php($seoCanonicalUrl = rtrim((string) config('app.url'), '/') . route($seoRoute, array_merge($seoRouteParameters, ['locale' => $seoCurrentLocale]), false))
     @if (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
         <meta name="robots" content="noindex,nofollow">
     @elseif (request()->routeIs('storefront.products.index') && array_intersect(array_keys(request()->query()), ['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort']) !== [])
@@ -32,7 +40,7 @@
         <meta property="og:site_name" content="MAHLINE">
         <meta property="og:title" content="{{ $seoTitle }} — MAHLINE">
         <meta property="og:description" content="{{ $seoDescription }}">
-        <meta property="og:url" content="{{ rtrim((string) config('app.url'), '/') . '/' . ltrim(request()->path(), '/') }}">
+        <meta property="og:url" content="{{ $seoCanonicalUrl }}">
         <meta property="og:locale" content="{{ ['fr' => 'fr_MA', 'ar' => 'ar_MA', 'en' => 'en_US'][app()->getLocale()] ?? 'fr_MA' }}">
         @if ($seoImageUrl)
             <meta property="og:image" content="{{ $seoImageUrl }}">
@@ -43,16 +51,9 @@
         <meta name="twitter:description" content="{{ $seoDescription }}">
     @endunless
     @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
-        @php($seoRoute = request()->route()->getName())
-        @php($seoRouteParameters = $storefrontRouteParameters)
-        @php($seoCurrentLocale = request()->route('locale', app()->getLocale()))
         @php($seoPrimaryDomain = rtrim((string) config('app.url'), '/'))
-        @php($seoIsFilteredShop = request()->routeIs('storefront.products.index') && array_intersect(array_keys(request()->query()), ['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort']) !== [])
-        @if (request()->routeIs('storefront.products.index') && ! $seoIsFilteredShop && (int) request()->query('page', 1) > 1)
-            @php($seoRouteParameters['page'] = (int) request()->query('page'))
-        @endif
-        {{-- Canonical URLs use the configured primary domain and omit filters, sort and pagination query strings. --}}
-        <link rel="canonical" href="{{ rtrim((string) config('app.url'), '/') . route($seoRoute, array_merge($seoRouteParameters, ['locale' => $seoCurrentLocale]), false) }}">
+        {{-- Canonical and Open Graph URLs share one primary-domain URL. --}}
+        <link rel="canonical" href="{{ $seoCanonicalUrl }}">
         @php($seoAvailableLocales = ['fr', 'ar', 'en'])
         {{-- Product/cooperative content may fall back to its source language; hreflang must only claim a real translation. --}}
         @if (request()->routeIs('storefront.products.show'))
