@@ -1,7 +1,7 @@
 # Audit de collation — classe 6 PCSC (modèle normal)
 
 - Branche : `feature/Marketplace`
-- Source : scan PCSC transmis dans la conversation, images des pages du Titre IV
+- Source : PDF de travail complet transmis dans la conversation, 302 pages ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
 - Pages imprimées : 177 à 184 (pages numériques 169 à 176 du PDF)
 - CSV : `docs/domains/accounting/data/pcsc_candidate_class_6.csv`
 - Lignes de nomenclature : 255
@@ -27,7 +27,7 @@ Les comptes divisionnaires visibles dans le scan ont été conservés, notamment
 
 - La page imprimée 178 confirme le code 61296 — RRR obtenus sur achats de travaux, études et prestations de services.
 - La page imprimée 180 montre littéralement `61515 — Taxes locales` sous `6161`. Le CSV source conserve désormais `61515`. Le CGNC donne `61615 — Taxes locales` : ce code est enregistré uniquement comme rapprochement opérationnel externe, sans réécrire le code PCSC.
-- Le groupe de comptes `613/614` est imprimé comme rubrique commune. Il doit rester un regroupement non imputable ; les postes 6131 à 6137 et 6141 à 6149 restent rattachés à 61 conformément à la mise en page et à l'anomalie A15.
+- Le groupe `613/614` est imprimé comme rubrique commune : 6131–6136 restent sous ce regroupement ; 6137 et 6141–6149 sont rattachés à 61 dans le modèle normal, conformément à A15.
 - Les abréviations du scan (DEA, DEP, DE, DAE, DNC) sont désormais conservées littéralement dans les libellés source des comptes divisionnaires ; les développements sont séparés dans `pcsc_reconciliation_operational_mappings.csv`.
 
 ## 4. Limites
@@ -55,7 +55,7 @@ Le mapping est conservé dans `data/pcsc_reconciliation_operational_mappings.csv
 
 ## 7. Anomalie A23 — abréviations source restaurées
 
-Le contrôle visuel des pages imprimées 181 à 184 a confirmé que plusieurs libellés divisionnaires utilisent les abréviations `DEA`, `DEP`, `DE`, `DAE` et `DNC`. Les développements antérieurs dans le CSV étaient utiles comme explications, mais violaient la règle de transcription littérale. Les 33 libellés concernés ont été restaurés dans `pcsc_candidate_class_6.csv`; les développements restent disponibles séparément dans `pcsc_reconciliation_operational_mappings.csv`. Les lignes restent dans le fichier de contrôle individuel jusqu'à l'achèvement de la revue complète de classe 6.
+Le contrôle visuel des pages imprimées 181 à 184 a confirmé que plusieurs libellés divisionnaires utilisent les abréviations `DEA`, `DEP`, `DE`, `DAE` et `DNC`. Les développements antérieurs dans le CSV étaient utiles comme explications, mais violaient la règle de transcription littérale. Les 33 libellés concernés ont été restaurés dans `pcsc_candidate_class_6.csv`; les développements restent disponibles séparément dans `pcsc_reconciliation_operational_mappings.csv`. Les 33 lignes sont désormais collationnées visuellement et retirées du registre des lignes non vérifiées ; les développements restent séparés dans les mappings opérationnels.
 
 
 ## 8. Anomalie A24 — corrections de transcription littérale après collation complète
