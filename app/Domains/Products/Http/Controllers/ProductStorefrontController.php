@@ -169,6 +169,21 @@ final class ProductStorefrontController
             ->limit(4)
             ->get();
 
+        $relatedProducts->each(static function (Product $related): void {
+            $variantPrices = $related->activeVariants
+                ->map(static fn ($variant) => $variant->price ?? $related->price)
+                ->filter(static fn ($price) => $price !== null);
+
+            $related->setAttribute(
+                'storefront_has_priced_variants',
+                $variantPrices->isNotEmpty(),
+            );
+            $related->setAttribute(
+                'storefront_display_price',
+                $variantPrices->isNotEmpty() ? $variantPrices->min() : $related->price,
+            );
+        });
+
         $hasVariants = $productModel->variants()->withTrashed()->exists();
 
         return view('storefront.products.show', [
