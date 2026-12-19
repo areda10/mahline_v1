@@ -9,22 +9,38 @@
 
 use Illuminate\Support\Str;
 
+$productUrl = rtrim((string) config('app.url'), '/').route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false);
+$productOfferPrices = $product->activeVariants
+    ->map(fn ($variant) => $variant->price ?? $product->price)
+    ->filter(fn ($price) => $price !== null)
+    ->map(fn ($price) => (float) $price);
+$productOffers = $product->activeVariants->isNotEmpty()
+    ? ($productOfferPrices->isNotEmpty() ? [
+        '@type' => 'AggregateOffer',
+        'priceCurrency' => 'MAD',
+        'lowPrice' => number_format($productOfferPrices->min(), 2, '.', ''),
+        'highPrice' => number_format($productOfferPrices->max(), 2, '.', ''),
+        'offerCount' => $productOfferPrices->count(),
+        'url' => $productUrl,
+    ] : null)
+    : ($product->price !== null ? [
+        '@type' => 'Offer',
+        'priceCurrency' => 'MAD',
+        'price' => (string) $product->price,
+        'url' => $productUrl,
+    ] : null);
+
 echo '<script type="application/ld+json">'.json_encode(array_filter([
     '@context' => 'https://schema.org',
     '@type' => 'Product',
     'name' => $product->localized_name,
     'description' => Str::limit(strip_tags((string) ($product->localized_description ?: ($product->localized_name.' — '.__('storefront.store_desc')))), 500),
-    'url' => rtrim((string) config('app.url'), '/').route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
+    'url' => $productUrl,
     'manufacturer' => ['@type' => 'Organization', 'name' => $product->cooperative->localized_name],
     'image' => ($product->primaryImage || $product->images->isNotEmpty())
         ? rtrim((string) config('app.url'), '/').route('media.variant', ['media' => $product->primaryImage ?? $product->images->first(), 'variant' => 'large'], false)
         : null,
-    'offers' => (! $hasVariants && $product->price !== null) ? [
-        '@type' => 'Offer',
-        'priceCurrency' => 'MAD',
-        'price' => (string) $product->price,
-        'url' => rtrim((string) config('app.url'), '/').route('storefront.products.show', ['locale' => app()->getLocale(), 'product' => $product], false),
-    ] : null,
+    'offers' => $productOffers,
 ], fn ($value) => $value !== null), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).'</script>';
 ?>
 <div style="margin-bottom:18px;font-size:12px"><a href="{{ route('storefront.products.index') }}" style="color:#52675c">{{ __('storefront.shop_breadcrumb') }}</a> <span class="shop-muted">/</span> {{ $product->localized_name }}</div>
