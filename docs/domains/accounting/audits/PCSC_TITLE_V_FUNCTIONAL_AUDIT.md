@@ -386,3 +386,17 @@ Points confirmés :
 - les immobilisations corporelles, financières, conversions actif, amortissements et dépréciations sont détaillés p.229–239 ; distinguer amortissement systématique et dépréciation réversible.
 
 La nomenclature Titre IV normale contient 24813 sans libellé imprimé (p.163) ; A03 est clôturée avec le libellé source vide et le rapprochement opérationnel CGNC séparé. Les définitions opérationnelles 2515/2518 suivent l'arbitrage A14 et ne doivent pas altérer les libellés sources.
+
+
+## Classe 3 — collation fonctionnelle visuelle du Titre V
+
+Le Titre V de la classe 3 a été collationné sur les pages imprimées **240 à 254** (PDF numérique 231 à 245). Les règles R3-01 à R3-11 sont visuellement vérifiées ; l'approbation comptable indépendante reste requise.
+
+Points confirmés :
+- stocks : inventaire physique, valorisation par famille, coût d'entrée et variations par catégorie ; ne pas fusionner marchandises, matières, emballages, terrains, produits en cours, intermédiaires, résiduels et finis (p.240–244) ;
+- créances : fournisseurs débiteurs 341x, clients 342x, FAE 3427 et créances douteuses 3424 ; 3427 se contre-passe à l'ouverture ; soldes anormalement créditeurs à reclasser en classe 4 (p.245–247) ;
+- personnel, État et coopérateurs : avances, subventions à recevoir, TVA, appels de capital et comptes individuels ; synchronisation Membership uniquement après admission/souscription juridiquement validée (p.248–250) ;
+- débiteurs divers et régularisations : 3481/3482, 3491/3493/3495/3497 ; 3497 doit être apuré et soldé à la clôture (p.251–252) ;
+- placements, écarts de conversion actif et provisions : 350x, 3701/3702, 391x/394x/3950 ; contrepasser les écarts à l'ouverture et distinguer dépréciation réversible et perte définitive (p.253–254).
+
+A13 est clôturée : le Titre IV simplifié imprime 348 « Débiteurs divers » au-dessus des subdivisions littérales 3471, 3473, 3475, 34751, 34753–34756 et 3478. La transcription conserve 348 et les codes 347x ; le parent virtuel opérationnel 347 est documenté séparément, sans renumérotation.
