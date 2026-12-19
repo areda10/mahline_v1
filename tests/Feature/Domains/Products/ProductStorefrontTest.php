@@ -495,6 +495,35 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('Catégorie SEO');
     }
 
+    public function test_cooperative_category_pagination_uses_self_referencing_canonical_and_schema_url(): void
+    {
+        [, , $cooperative] = $this->publishedProduct('Produit paginé catégorie');
+        $category = Category::factory()->global()->create(['name' => 'Catégorie paginée']);
+        $products = [];
+        for ($index = 1; $index <= 13; $index++) {
+            [$product] = $this->publishedProduct('Produit pagination '.$index);
+            $product->forceFill(['cooperative_id' => $cooperative->getKey()])->save();
+            $product->categories()->attach($category);
+            $products[] = $product;
+        }
+
+        config(['app.url' => 'https://mahline.com']);
+        $baseUrl = 'https://mahline.com'.route('storefront.cooperatives.categories.show', [
+            'locale' => 'fr', 'cooperative' => $cooperative, 'category' => $category,
+        ], false);
+        $pageUrl = $baseUrl.'?page=2';
+
+        $this->get(route('storefront.cooperatives.categories.show', [
+            'locale' => 'fr', 'cooperative' => $cooperative, 'category' => $category, 'page' => 2,
+        ]))
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="'.$pageUrl.'">', false)
+            ->assertSee('<meta property="og:url" content="'.$pageUrl.'">', false)
+            ->assertSee('"url":"'.$pageUrl.'"', false)
+            ->assertSee('"position":13', false)
+            ->assertSee('"numberOfItems":13', false);
+    }
+
     public function test_cooperative_category_page_outputs_category_specific_metadata_and_collection_schema(): void
     {
         [$product, , $cooperative] = $this->publishedProduct('Produit de la catégorie SEO');
