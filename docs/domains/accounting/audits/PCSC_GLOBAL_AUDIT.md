@@ -400,3 +400,12 @@ Le libellé `Bons d'équipement` est maintenant enregistré comme **libellé de 
 ### Conséquence sur l'audit
 
 Les anciens constats « 1158/1155 non résolu » et « 24813 libellé inconnu » sont remplacés par des décisions de rapprochement documentées. Les écarts ne sont pas effacés : la différence entre transcription littérale et libellé opérationnel reste traçable. Les deux décisions ne suffisent pas à elles seules à certifier l'intégralité des classes 1 et 2 ni le PCSC pour la production.
+
+
+## Addendum — état documentaire de la classe 6 après réinspection du regroupement 613/614 (19 décembre 2026)
+
+La réinspection haute résolution du PDF complet de 302 pages a confirmé que la page imprimée 178 porte explicitement le regroupement « 613/614 — AUTRES CHARGES EXTERNES ». Les comptes 6131–6137 et 6141–6149 en dépendent dans les deux modèles. L'ancienne anomalie A15, qui rattachait 6137 et 6141–6149 directement à 61 dans le modèle normal, était une mauvaise interprétation de la hiérarchie et a été corrigée.
+
+Les corrections sont synchronisées dans le candidat normal, le registre de préservation des occurrences, le registre des anomalies, les rapports de collation et le test `PcscReferenceIntegrityTest`. Le rapprochement de classe 6 est maintenant de 255 lignes normales et 76 simplifiées, avec 194 codes uniquement normaux, 15 uniquement simplifiés, 3 divergences de libellé et **aucune divergence de parent**. Les 14 règles R6 du Titre V restent en attente d'approbation comptable indépendante.
+
+Un contrôle CI du commit précédent a échoué à l'étape de formatage PHP à cause de trois chaînes de test mal délimitées par des apostrophes. Ces chaînes ont été corrigées dans le commit suivant ; un nouveau contrôle CI est en cours. Le statut global reste **NON VALIDÉ POUR LA PRODUCTION** jusqu'à réussite des tests, contrôle du catalogue réellement importé, validation des autres classes et approbation comptable/juridique requise.
