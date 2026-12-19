@@ -104,3 +104,13 @@ Cette approbation valide la **méthode de travail**, pas l'exactitude juridique 
 Référence de suivi : PCSC_EXPLICIT_UNVALIDATED_ROWS.csv et PCSC_COLLATION_MATRIX_CLASSES_2_8.md.
 
 **Statut : principe de conservation et de séparation approuvé par l'utilisateur le 19 décembre 2026 ; référentiel PCSC toujours NON VALIDÉ POUR LA PRODUCTION.**
+
+## Addendum — consolidation du registre A01 / A02 / A21 (19 décembre 2026)
+
+Décision de fiabilisation du registre :
+
+- **A01 (1155 / 1158) reste ouverte.** 1158 est le code principal du Titre IV (p.158). 1155 est uniquement une référence croisée du Titre V (p.218), avec `ref_titre_v=1155` et `statut=a_verifier`. Ne pas créer/activer 1155 comme compte opérationnel et ne pas fusionner les entrées avant vérification directe du fascicule imprimé, volume II, avec page et preuve visuelle consignées.
+- **A02 (1169 simplifié) est la fiche maîtresse arbitrée.** Les deux occurrences source (Excédents et Déficits) sont préservées séparément ; le mapping opérationnel unique retient 1169 Déficits, sens débiteur (–).
+- **A21 est conservée comme alias historique de A02**, avec `duplicate_of=PCSC-A02` et statut `DUPLICATE_OF_A02`. Ne pas supprimer l'identifiant A21, mais l'exclure des compteurs d'anomalies maîtresses et des exports CSV de fiches maîtresses. Cette exclusion ne concerne jamais les deux occurrences brutes de la transcription PCSC.
+
+Les identifiants d'occurrence source restent indépendants des identifiants d'anomalie. Le registre compte A01 comme une anomalie ouverte et A02 comme une fiche maîtresse arbitrée ; A21 n'ajoute aucune anomalie au décompte.
