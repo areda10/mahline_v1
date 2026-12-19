@@ -63,7 +63,6 @@ final class CooperativeAccountingConfigurationServiceTest extends TestCase
             ->configure((string) $cooperative->getKey(), 'normal', (string) $chart->getKey());
     }
 
-
     public function test_resolves_chart_on_both_effective_date_boundaries(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
@@ -141,5 +140,4 @@ final class CooperativeAccountingConfigurationServiceTest extends TestCase
         app(CooperativeAccountingConfigurationService::class)
             ->resolveForPosting('01J00000000000000000000000', '2026-02-30');
     }
-
 }
