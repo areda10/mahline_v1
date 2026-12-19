@@ -171,6 +171,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertArrayHasKey('7037', $simplifiedByCode);
         self::assertArrayNotHasKey('7307', $simplifiedByCode);
         self::assertSame('730', $simplifiedByCode['7037']['parent_code']);
+        self::assertSame('Produits financiers divers', $simplifiedByCode['7037']['label_fr']);
         self::assertSame('SOURCE_CODE_VISUALLY_CONFIRMED_ANOMALY_PARENT_PREFIX_MISMATCH', $simplifiedByCode['7037']['validation_status']);
 
         $normalCodes = array_keys($normalByCode);
