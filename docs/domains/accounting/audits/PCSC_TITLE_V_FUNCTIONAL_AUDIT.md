@@ -356,3 +356,17 @@ Points importants confirmés :
 Le code 7197 est décrit comme transfert de charges générique au Titre V ; le Titre IV normal imprime la subdivision littérale 71967 pour les TCE charges du personnel (A26). Le Titre V ne permet pas de remplacer ce code par 71977.
 
 **Limite :** les règles sont collationnées à la source, mais elles ne constituent pas une approbation d'expert-comptable ni une validation de paramétrage automatique. Le poste 753 et les variantes de libellés restent tracés dans A27.
+
+
+## Classe 8 — collation fonctionnelle visuelle du Titre V
+
+Le Titre V de la classe 8 a été collationné sur les pages imprimées **294 à 296** (PDF numérique 285 à 287). Les règles R8-01 à R8-10 ont été rapprochées des pages originales ; elles sont marquées visuellement vérifiées, avec approbation comptable indépendante encore requise (R8-06 conserve l'arbitrage ESG).
+
+Règles confirmées :
+- **8100** solde les comptes de charges et produits d'exploitation 61/71 ; résultat d'exploitation positif ou négatif selon le solde (p.294) ;
+- **8110** est facultatif et solde 711/611 ; **8140** est facultatif et agrège 8110 ou (711–611), puis 712, 713, 714, moins 612 et 613/614, sans double déduction de 611 (p.294–295) ;
+- **8171/8179** sont facultatifs et distincts ; ils soldent 814, 716, 616 et 617 ; le résultat 8100 est ensuite complété par 718, 719, 618 et 619 (p.295) ;
+- **8300** solde 73/63 ; **8400** solde 8100/8300 ; **8500** solde 75/65 ; **8600** solde 8400/8500 (p.295–296) ;
+- **8800** solde 8600 et les comptes issus de 670, puis se solde vers 1191 (excédent) ou 1199 (déficit) (p.296).
+
+Les postes optionnels 8110, 8140, 8171 et 8179 ne doivent pas être rendus obligatoires dans la configuration de toutes les coopératives. L'affectation ultérieure du résultat (réserves, ristournes, report) ne doit pas être automatisée sur la seule base de ce PCSC ancien ; elle dépend du droit coopératif en vigueur et des décisions régulièrement approuvées.
