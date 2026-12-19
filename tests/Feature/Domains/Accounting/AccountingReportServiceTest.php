@@ -115,6 +115,12 @@ final class AccountingReportServiceTest extends TestCase
 
         $posting = app(JournalEntryPostingService::class);
         $posting->post($this->payload($cooperativeId, 'tb-opening', '2026-01-05', '50.00'));
+        $offset = $this->payload($cooperativeId, 'tb-opening-offset', '2026-01-06', '20.00');
+        $offset['lines'] = [
+            ['account_code' => '5161', 'debit' => '0.00', 'credit' => '20.00'],
+            ['account_code' => '7111', 'debit' => '20.00', 'credit' => '0.00'],
+        ];
+        $posting->post($offset);
         $posting->post($this->payload($cooperativeId, 'tb-current', '2026-12-17', '100.00'));
 
         $trialBalance = app(AccountingReportService::class)->trialBalance(
@@ -124,8 +130,8 @@ final class AccountingReportServiceTest extends TestCase
         );
 
         $this->assertCount(2, $trialBalance['accounts']);
-        $this->assertSame('50.00', $trialBalance['totals']['opening_debit']);
-        $this->assertSame('50.00', $trialBalance['totals']['opening_credit']);
+        $this->assertSame('30.00', $trialBalance['totals']['opening_debit']);
+        $this->assertSame('30.00', $trialBalance['totals']['opening_credit']);
         $this->assertSame('100.00', $trialBalance['totals']['period_debit']);
         $this->assertSame('100.00', $trialBalance['totals']['period_credit']);
         $this->assertSame('50.00', $trialBalance['totals']['closing_debit']);
