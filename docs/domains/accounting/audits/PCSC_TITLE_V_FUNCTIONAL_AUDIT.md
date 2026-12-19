@@ -334,6 +334,6 @@ Le Titre V de la classe 6 a été relu sur les pages imprimées 268 à 282 (PDF 
 - dotations 619, 639 et 659 avec les comptes correcteurs/provisions correspondants (p.277–281) ; charges financières, cessions, subventions accordées et charges non courantes (p.279–281) ;
 - impôts sur les résultats 6701/6705/6708 et exclusion des pénalités du compte 6708 vers le poste 658 (p.282).
 
-La pagination imprimée de la classe 6 s'arrête à la page 282 ; la page 283 ouvre la classe 7. Les codes 6196, 6396 et 6596 sont lisibles sur le scan et ne doivent pas être remplacés par les lectures OCR erronées contenant « % ».
+La pagination imprimée de la classe 6 s'arrête à la page 282 ; la page 283 ouvre la classe 7. Les codes 6196, 6396 et 6596 sont lisibles sur le scan et ne doivent pas être remplacés par les lectures OCR erronées contenant « % ». Le compte normal `61515` est inclus dans la règle R6-08 et le calcul EBE/IBE ; le `61615` du CGNC reste une correspondance externe, jamais un code PCSC.
 
 **Limite :** cette collation confirme le texte et les règles décrites par le Titre V ; elle ne constitue pas une approbation d'expert-comptable, ni une validation de paramétrage automatique. Les règles anciennes qui renvoient à la loi 24-83 doivent être confrontées au droit coopératif actuel avant activation.
