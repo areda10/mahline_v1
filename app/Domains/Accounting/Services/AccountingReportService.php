@@ -185,8 +185,11 @@ final class AccountingReportService
             &$totalClosingDebit,
             &$totalClosingCredit,
         ): array {
-            $openingDebit = $this->toCents($row->opening_debit);
-            $openingCredit = $this->toCents($row->opening_credit);
+            $openingDebitRaw = $this->toCents($row->opening_debit);
+            $openingCreditRaw = $this->toCents($row->opening_credit);
+            $openingNet = $openingDebitRaw - $openingCreditRaw;
+            $openingDebit = max($openingNet, 0);
+            $openingCredit = max(-$openingNet, 0);
             $periodDebit = $this->toCents($row->period_debit);
             $periodCredit = $this->toCents($row->period_credit);
             $closingNet = ($openingDebit - $openingCredit) + ($periodDebit - $periodCredit);
