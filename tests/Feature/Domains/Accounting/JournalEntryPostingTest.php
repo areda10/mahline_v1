@@ -38,6 +38,17 @@ final class JournalEntryPostingTest extends TestCase
         foreach ([
             ['code' => '5161', 'label' => 'Banques'],
             ['code' => '7111', 'label' => 'Ventes de marchandises'],
+            [
+                'code' => '5162',
+                'label' => 'Banques avec ventilation obligatoire',
+                'operation_split_required' => true,
+            ],
+            [
+                'code' => '4111',
+                'label' => 'Clients avec auxiliaire obligatoire',
+                'is_collective' => true,
+                'auxiliary_type' => 'customer',
+            ],
         ] as $item) {
             AccountingChartAccount::query()->create([
                 'chart_version_id' => $chart->getKey(),
@@ -46,6 +57,9 @@ final class JournalEntryPostingTest extends TestCase
                 'hierarchy_level' => 4,
                 'account_kind' => 'compte_principal',
                 'is_postable' => true,
+                'is_collective' => $item['is_collective'] ?? false,
+                'auxiliary_type' => $item['auxiliary_type'] ?? null,
+                'operation_split_required' => $item['operation_split_required'] ?? false,
                 'validation_status' => 'validated',
                 'source_hash' => str_repeat('d', 64),
             ]);
@@ -220,6 +234,57 @@ final class JournalEntryPostingTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('auxiliary_type and auxiliary_id');
+        app(JournalEntryPostingService::class)->post($payload);
+    }
+
+    public function test_rejects_account_line_without_required_operation_category_split(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $payload = $this->payload((string) $cooperative->getKey(), 'missing-operation-split');
+        $payload['lines'] = [
+            ['account_code' => '5162', 'debit' => '100.00', 'credit' => '0.00'],
+            ['account_code' => '7111', 'debit' => '0.00', 'credit' => '100.00'],
+        ];
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('requires an operation category split');
+        app(JournalEntryPostingService::class)->post($payload);
+    }
+
+    public function test_rejects_collective_account_line_without_auxiliary_reference(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $payload = $this->payload((string) $cooperative->getKey(), 'missing-auxiliary');
+        $payload['lines'] = [
+            ['account_code' => '4111', 'debit' => '100.00', 'credit' => '0.00'],
+            ['account_code' => '7111', 'debit' => '0.00', 'credit' => '100.00'],
+        ];
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('requires an auxiliary reference of type customer');
+        app(JournalEntryPostingService::class)->post($payload);
+    }
+
+    public function test_rejects_collective_account_line_with_wrong_auxiliary_type(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $payload = $this->payload((string) $cooperative->getKey(), 'wrong-auxiliary-type');
+        $payload['lines'] = [
+            [
+                'account_code' => '4111',
+                'debit' => '100.00',
+                'credit' => '0.00',
+                'auxiliary_type' => 'supplier',
+                'auxiliary_id' => 'SUP-001',
+            ],
+            ['account_code' => '7111', 'debit' => '0.00', 'credit' => '100.00'],
+        ];
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('requires an auxiliary reference of type customer');
         app(JournalEntryPostingService::class)->post($payload);
     }
 
