@@ -55,7 +55,11 @@ echo '<script type="application/ld+json">'.json_encode(array_filter([
     'name' => $product->localized_name,
     'description' => Str::limit(strip_tags((string) ($product->localized_description ?: ($product->localized_name.' — '.__('storefront.store_desc')))), 500),
     'url' => $productUrl,
-    'manufacturer' => ['@type' => 'Organization', 'name' => $product->cooperative->localized_name],
+    'manufacturer' => [
+        '@type' => 'Organization',
+        '@id' => rtrim((string) config('app.url'), '/').route('storefront.cooperatives.show', ['locale' => app()->getLocale(), 'cooperative' => $product->cooperative], false).'#organization',
+        'name' => $product->cooperative->localized_name,
+    ],
     'image' => ($product->primaryImage || $product->images->isNotEmpty())
         ? rtrim((string) config('app.url'), '/').route('media.variant', ['media' => $product->primaryImage ?? $product->images->first(), 'variant' => 'large'], false)
         : null,
