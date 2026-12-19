@@ -13,8 +13,18 @@ final class JournalEntryReversalService
     public function reverse(string $entryId, string $reversalDate, string $idempotencyKey, ?string $createdBy = null): JournalEntry
     {
         return DB::transaction(function () use ($entryId, $reversalDate, $idempotencyKey, $createdBy): JournalEntry {
-            // Lock the original so concurrent reversal requests serialize before
-            // checking the unique reversal link and building the opposite lines.
+            // Resolve the cooperative, then use the shared lock order (cooperative -> entry)
+            // used by posting, so reversal and posting cannot deadlock on these rows.
+            $cooperativeId = JournalEntry::query()->whereKey($entryId)->value('cooperative_id');
+            if ($cooperativeId === null) {
+                throw (new \\Illuminate\\Database\\Eloquent\\ModelNotFoundException())->setModel(JournalEntry::class, [$entryId]);
+            }
+
+            \\App\\Domains\\Cooperatives\\Models\\Cooperative::query()
+                ->whereKey($cooperativeId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
             $original = JournalEntry::query()
                 ->with('lines')
                 ->lockForUpdate()
