@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domains\Accounting\Services;
 
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use stdClass;
@@ -30,14 +29,16 @@ final class AccountingReportService
         string $endsOn,
         ?string $auxiliaryType = null,
         ?string $auxiliaryId = null,
+        string $currency = 'MAD',
     ): array {
         $this->assertScope($cooperativeId, $startsOn, $endsOn);
+        $this->assertCurrency($currency);
 
         if (trim($accountCode) === '') {
             throw new InvalidArgumentException('A general ledger account code is required.');
         }
 
-        $base = $this->linesQuery($cooperativeId, $endsOn)
+        $base = $this->linesQuery($cooperativeId, $endsOn, $currency)
             ->where('l.account_code', $accountCode);
 
         $this->applyAuxiliaryFilter($base, $auxiliaryType, $auxiliaryId);
@@ -110,6 +111,7 @@ final class AccountingReportService
             ->join('accounting_journal_entries as e', 'e.chart_version_id', '=', 'a.chart_version_id')
             ->where('e.cooperative_id', $cooperativeId)
             ->where('e.status', 'posted')
+            ->where('e.currency', $currency)
             ->where('a.code', $accountCode)
             ->orderByDesc('e.accounting_date')
             ->select('a.code', 'a.label_official_fr', 'a.label_official_ar', 'a.normal_balance')
@@ -123,6 +125,7 @@ final class AccountingReportService
             'normal_balance' => $account?->normal_balance,
             'starts_on' => $startsOn,
             'ends_on' => $endsOn,
+            'currency' => $currency,
             'opening_balance' => $this->fromCents($openingCents),
             'opening_side' => $this->side($openingCents),
             'total_debit' => $this->fromCents($debitCents),
@@ -145,10 +148,12 @@ final class AccountingReportService
         string $endsOn,
         ?string $accountFrom = null,
         ?string $accountTo = null,
+        string $currency = 'MAD',
     ): array {
         $this->assertScope($cooperativeId, $startsOn, $endsOn);
+        $this->assertCurrency($currency);
 
-        $query = $this->linesQuery($cooperativeId, $endsOn)
+        $query = $this->linesQuery($cooperativeId, $endsOn, $currency)
             ->select('l.account_code')
             ->selectRaw('MAX(a.label_official_fr) AS account_label_fr')
             ->selectRaw('MAX(a.label_official_ar) AS account_label_ar')
@@ -213,6 +218,7 @@ final class AccountingReportService
             'cooperative_id' => $cooperativeId,
             'starts_on' => $startsOn,
             'ends_on' => $endsOn,
+            'currency' => $currency,
             'accounts' => $accounts->all(),
             'totals' => [
                 'opening_debit' => $this->fromCents($totalOpeningDebit),
@@ -228,7 +234,7 @@ final class AccountingReportService
         ];
     }
 
-    private function linesQuery(string $cooperativeId, string $endsOn)
+    private function linesQuery(string $cooperativeId, string $endsOn, string $currency)
     {
         return DB::table('accounting_journal_lines as l')
             ->join('accounting_journal_entries as e', 'e.id', '=', 'l.journal_entry_id')
@@ -238,6 +244,7 @@ final class AccountingReportService
             })
             ->where('e.cooperative_id', $cooperativeId)
             ->where('e.status', 'posted')
+            ->where('e.currency', $currency)
             ->whereDate('e.accounting_date', '<=', $endsOn);
     }
 
@@ -265,6 +272,13 @@ final class AccountingReportService
         }
         if ($startsOn > $endsOn) {
             throw new InvalidArgumentException('Report start date must not be after its end date.');
+        }
+    }
+
+    private function assertCurrency(string $currency): void
+    {
+        if (preg_match('/\A[A-Z]{3}\z/', $currency) !== 1) {
+            throw new InvalidArgumentException('Accounting report currency must be a three-letter uppercase ISO code.');
         }
     }
 
