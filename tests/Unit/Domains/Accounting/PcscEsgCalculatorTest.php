@@ -213,6 +213,16 @@ final class PcscEsgCalculatorTest extends TestCase
         $this->calculator()->calculateEbeIbe('other', '100.00', []);
     }
 
+    public function test_rejects_unlisted_descendant_even_when_its_prefix_is_valid(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown or non-posting PCSC account for the normal model: 61619');
+
+        $this->calculator()->calculateEbeIbe('normal', '100.00', [
+            '61619' => '3.00',
+        ]);
+    }
+
     public function test_rejects_parent_and_descendant_subsidy_balances_together(): void
     {
         $this->expectException(InvalidArgumentException::class);
