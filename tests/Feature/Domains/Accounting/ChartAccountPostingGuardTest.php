@@ -73,6 +73,34 @@ final class ChartAccountPostingGuardTest extends TestCase
         $this->assertTrue($chart->isPublished());
     }
 
+    public function test_chart_is_not_considered_published_with_unsupported_accounting_model(): void
+    {
+        $chart = new AccountingChartVersion([
+            'status' => 'published',
+            'accounting_model' => 'unknown',
+            'validated_by' => 'Validation comptable',
+            'validated_at' => now(),
+            'source_sha256' => str_repeat('a', 64),
+        ]);
+
+        $this->assertFalse($chart->isPublished());
+    }
+
+    public function test_chart_is_not_considered_published_with_reversed_effective_dates(): void
+    {
+        $chart = new AccountingChartVersion([
+            'status' => 'published',
+            'accounting_model' => 'normal',
+            'validated_by' => 'Validation comptable',
+            'validated_at' => now(),
+            'source_sha256' => str_repeat('a', 64),
+            'effective_from' => '2026-12-31',
+            'effective_until' => '2026-01-01',
+        ]);
+
+        $this->assertFalse($chart->isPublished());
+    }
+
     public function test_rejects_account_not_validated_even_if_marked_postable(): void
     {
         $chart = AccountingChartVersion::query()->create([
