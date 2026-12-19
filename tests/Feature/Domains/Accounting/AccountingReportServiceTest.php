@@ -1,0 +1,176 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Accounting;
+
+use App\Domains\Accounting\Models\AccountingChartAccount;
+use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Accounting\Services\AccountingReportService;
+use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
+use App\Domains\Accounting\Services\JournalEntryPostingService;
+use App\Domains\Accounting\Services\JournalEntryReversalService;
+use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use InvalidArgumentException;
+use Tests\TestCase;
+
+final class AccountingReportServiceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function configureChart(string $cooperativeId): void
+    {
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-REPORT-'.uniqid(),
+            'title' => 'PCSC modèle normal',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+            'source_title' => 'PCSC test source',
+            'source_sha256' => str_repeat('d', 64),
+            'validated_by' => 'Validation de test',
+            'validated_at' => now(),
+        ]);
+
+        foreach ([
+            ['code' => '5161', 'label' => 'Banques'],
+            ['code' => '7111', 'label' => 'Ventes de marchandises'],
+        ] as $item) {
+            AccountingChartAccount::query()->create([
+                'chart_version_id' => $chart->getKey(),
+                'code' => $item['code'],
+                'label_official_fr' => $item['label'],
+                'hierarchy_level' => 4,
+                'account_kind' => 'compte_principal',
+                'is_postable' => true,
+                'validation_status' => 'validated',
+                'source_hash' => str_repeat('d', 64),
+            ]);
+        }
+
+        $chart->update(['status' => 'published']);
+
+        app(AccountingPeriodService::class)->open($cooperativeId, 'FY2026', '2026-01-01', '2026-12-31');
+        app(CooperativeAccountingConfigurationService::class)->configure(
+            $cooperativeId,
+            'normal',
+            (string) $chart->getKey(),
+        );
+    }
+
+    private function payload(string $cooperativeId, string $key, string $date, string $amount = '100.00'): array
+    {
+        return [
+            'cooperative_id' => $cooperativeId,
+            'journal_code' => 'OD',
+            'accounting_date' => $date,
+            'idempotency_key' => $key,
+            'description' => 'Mouvement de test',
+            'lines' => [
+                ['account_code' => '5161', 'debit' => $amount, 'credit' => '0.00'],
+                ['account_code' => '7111', 'debit' => '0.00', 'credit' => $amount],
+            ],
+        ];
+    }
+
+    public function test_general_ledger_includes_opening_balance_and_posted_reversal_lines(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperativeId = (string) $cooperative->getKey();
+        $this->configureChart($cooperativeId);
+
+        $posting = app(JournalEntryPostingService::class);
+        $posting->post($this->payload($cooperativeId, 'report-opening', '2026-01-05', '50.00'));
+        $posting->post($this->payload($cooperativeId, 'report-current', '2026-12-17', '100.00'));
+        app(JournalEntryReversalService::class)->reverse(
+            (string) \App\Domains\Accounting\Models\JournalEntry::query()
+                ->where('idempotency_key', 'report-current')
+                ->value('id'),
+            '2026-12-18',
+            'report-reversal',
+        );
+
+        $ledger = app(AccountingReportService::class)->generalLedger(
+            $cooperativeId,
+            '5161',
+            '2026-12-01',
+            '2026-12-31',
+        );
+
+        $this->assertSame('50.00', $ledger['opening_balance']);
+        $this->assertSame('100.00', $ledger['total_debit']);
+        $this->assertSame('100.00', $ledger['total_credit']);
+        $this->assertSame('50.00', $ledger['closing_balance']);
+        $this->assertSame('debit', $ledger['closing_side']);
+        $this->assertCount(2, $ledger['lines']);
+        $this->assertNotNull($ledger['lines'][1]['reversal_of_entry_id']);
+    }
+
+    public function test_trial_balance_reconciles_opening_movements_and_closing_balances(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperativeId = (string) $cooperative->getKey();
+        $this->configureChart($cooperativeId);
+
+        $posting = app(JournalEntryPostingService::class);
+        $posting->post($this->payload($cooperativeId, 'tb-opening', '2026-01-05', '50.00'));
+        $posting->post($this->payload($cooperativeId, 'tb-current', '2026-12-17', '100.00'));
+
+        $trialBalance = app(AccountingReportService::class)->trialBalance(
+            $cooperativeId,
+            '2026-12-01',
+            '2026-12-31',
+        );
+
+        $this->assertCount(2, $trialBalance['accounts']);
+        $this->assertSame('50.00', $trialBalance['totals']['opening_debit']);
+        $this->assertSame('50.00', $trialBalance['totals']['opening_credit']);
+        $this->assertSame('100.00', $trialBalance['totals']['period_debit']);
+        $this->assertSame('100.00', $trialBalance['totals']['period_credit']);
+        $this->assertSame('50.00', $trialBalance['totals']['closing_debit']);
+        $this->assertSame('50.00', $trialBalance['totals']['closing_credit']);
+        $this->assertTrue($trialBalance['is_opening_balanced']);
+        $this->assertTrue($trialBalance['is_period_balanced']);
+        $this->assertTrue($trialBalance['is_closing_balanced']);
+    }
+
+    public function test_reports_are_isolated_by_cooperative(): void
+    {
+        $owner = Cooperative::factory()->active()->create();
+        $other = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $owner->getKey());
+        app(JournalEntryPostingService::class)->post(
+            $this->payload((string) $owner->getKey(), 'owner-only-report', '2026-12-17'),
+        );
+
+        $report = app(AccountingReportService::class)->trialBalance(
+            (string) $other->getKey(),
+            '2026-12-01',
+            '2026-12-31',
+        );
+
+        $this->assertSame([], $report['accounts']);
+        $this->assertSame('0.00', $report['totals']['period_debit']);
+        $this->assertSame('0.00', $report['totals']['period_credit']);
+    }
+
+    public function test_rejects_invalid_date_range_and_partial_auxiliary_filter(): void
+    {
+        $service = app(AccountingReportService::class);
+
+        try {
+            $service->trialBalance('cooperative', '2026-12-31', '2026-01-01');
+            $this->fail('An inverted date range must be rejected.');
+        } catch (InvalidArgumentException $exception) {
+            $this->assertStringContainsString('must not be after', $exception->getMessage());
+        }
+
+        try {
+            $service->generalLedger('cooperative', '5161', '2026-01-01', '2026-12-31', 'customer');
+            $this->fail('An incomplete auxiliary filter must be rejected.');
+        } catch (InvalidArgumentException $exception) {
+            $this->assertStringContainsString('provided together', $exception->getMessage());
+        }
+    }
+}
