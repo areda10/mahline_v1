@@ -65,6 +65,11 @@ final class ProductShopFilteredPaginationSeoTest extends TestCase
         $response->assertOk()
             ->assertSee('<link rel="canonical" href="'.$baseUrl.'">', false)
             ->assertSee('<meta property="og:url" content="'.$baseUrl.'">', false)
+            ->assertSee('<meta name="robots" content="noindex,follow">', false)
+            ->assertSee('hreflang="fr-MA" href="'.$baseUrl.'"', false)
+            ->assertSee('hreflang="ar-MA" href="https://mahline.com/ar/boutique"', false)
+            ->assertSee('hreflang="en-MA" href="https://mahline.com/en/boutique"', false)
+            ->assertSee('hreflang="x-default" href="'.$baseUrl.'"', false)
             ->assertSee('"url":"'.$baseUrl.'"', false)
             ->assertSee('Produit pagination SEO 13')
             ->assertDontSee('Produit pagination SEO 01');
