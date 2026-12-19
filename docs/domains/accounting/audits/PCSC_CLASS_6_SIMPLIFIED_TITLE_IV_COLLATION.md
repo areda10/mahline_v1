@@ -5,7 +5,7 @@
 - Pages imprimées contrôlées : **204–206** (pages PDF numériques 195–197)
 - Fichier : `docs/domains/accounting/data/pcsc_class_6_simplified_title_iv.csv`
 - Nombre de lignes : **76**, classe et nœuds hiérarchiques inclus
-- Statut : **COLLATED_TITLE_IV_PENDING_TITLE_V**
+- Statut : **TITRE IV SIMPLIFIÉ COLLATIONNÉ VISUELLEMENT — TITRE V ET RAPPROCHEMENT EN COURS**
 
 ## Périmètre transcrit
 
@@ -25,4 +25,10 @@
 
 Le Titre V n'a pas encore été collationné pour cette classe. Aucun sens débit/crédit, règle d'imputation, traitement des stocks, amortissements, provisions, taxes ou clôture n'est déduit du seul Titre IV. Les correspondances avec le modèle normal restent à documenter.
 
-**Conclusion :** transcription du Titre IV simplifié collationnée sur les pages imprimées 204–206, non validée pour import en production.
+**Conclusion :** les 76 lignes du Titre IV simplifié ont été collationnées visuellement sur les pages imprimées 204–206. La transcription est validée pour son périmètre documentaire uniquement ; la classe 6 reste non validée avant la collation du Titre V, le rapprochement normal/simplifié et les validations comptables indépendantes.
+
+## Corrections littérales
+
+- 6137 : conserver « Redevances pour brevets marques, droits et valeurs similaires », sans virgule après « brevets ».
+- 6141 : conserver « Etudes, recherches et documentation », sans accent initial tel qu'imprimé.
+- Les intitulés en capitales (612, 63, 67, 616, 630, 670) suivent la graphie du scan, sans ajouter d'accents absents.
