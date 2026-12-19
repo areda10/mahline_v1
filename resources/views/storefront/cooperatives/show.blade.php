@@ -73,11 +73,14 @@
     ];
 
     if ($isCooperativeCategoryPage) {
-        $categoryUrl = rtrim((string) config('app.url'), '/') . route('storefront.cooperatives.categories.show', [
+        $categoryBaseUrl = rtrim((string) config('app.url'), '/') . route('storefront.cooperatives.categories.show', [
             'locale' => app()->getLocale(),
             'cooperative' => $cooperative,
             'category' => $selectedCategory,
         ], false);
+        $categoryUrl = (int) request()->query('page', 1) > 1
+            ? $categoryBaseUrl.'?page='.(int) request()->query('page')
+            : $categoryBaseUrl;
         $categorySchema = [
             '@context' => 'https://schema.org',
             '@type' => 'CollectionPage',
@@ -112,7 +115,7 @@
             '@type' => 'ListItem',
             'position' => 3,
             'name' => $selectedCategory->localized_name,
-            'item' => $categoryUrl,
+            'item' => $categoryBaseUrl,
         ];
     @endphp
 @endif
