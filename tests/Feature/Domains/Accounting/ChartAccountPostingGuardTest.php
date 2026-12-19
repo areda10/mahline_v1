@@ -7,8 +7,10 @@ namespace Tests\Feature\Domains\Accounting;
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
 use App\Domains\Accounting\Services\ChartAccountPostingGuard;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Tests\TestCase;
 
@@ -103,6 +105,7 @@ final class ChartAccountPostingGuardTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         app(ChartAccountPostingGuard::class)->assertPostable((string) $chart->getKey(), '51');
     }
+
     public function test_published_chart_and_its_accounts_are_immutable_at_database_level(): void
     {
         if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
@@ -135,13 +138,13 @@ final class ChartAccountPostingGuardTest extends TestCase
         try {
             DB::table('accounting_chart_accounts')->where('id', $account->getKey())->update(['label_official_fr' => 'Altéré']);
             $this->fail('A published chart account must not be modified.');
-        } catch (\Illuminate\Database\QueryException $exception) {
+        } catch (QueryException $exception) {
             $this->assertStringContainsString('immutable', strtolower($exception->getMessage()));
         }
 
         try {
             DB::table('accounting_chart_accounts')->insert([
-                'id' => (string) \Illuminate\Support\Str::ulid(),
+                'id' => (string) Str::ulid(),
                 'chart_version_id' => $chart->getKey(),
                 'code' => '5162',
                 'hierarchy_level' => 4,
@@ -154,16 +157,15 @@ final class ChartAccountPostingGuardTest extends TestCase
                 'updated_at' => now(),
             ]);
             $this->fail('A published chart must not accept new accounts.');
-        } catch (\Illuminate\Database\QueryException $exception) {
+        } catch (QueryException $exception) {
             $this->assertStringContainsString('published', strtolower($exception->getMessage()));
         }
 
         try {
             DB::table('accounting_chart_versions')->where('id', $chart->getKey())->update(['title' => 'Altéré']);
             $this->fail('A published chart version must not be modified.');
-        } catch (\Illuminate\Database\QueryException $exception) {
+        } catch (QueryException $exception) {
             $this->assertStringContainsString('immutable', strtolower($exception->getMessage()));
         }
     }
-
 }
