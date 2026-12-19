@@ -111,6 +111,58 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertSame([], $parentDifferences, 'Normal and simplified models both retain the printed 613/614 parent grouping.');
     }
 
+    public function test_number_preservation_register_matches_all_titre_iv_source_catalogues_without_header_rows(): void
+    {
+        $register = $this->rows('docs/domains/accounting/data/pcsc_number_preservation_register.csv');
+
+        self::assertCount(1254, $register);
+        self::assertSame([], array_filter($register, static fn (array $row): bool => $row['code_literal'] === 'code'));
+
+        $catalogues = [
+            ['normal', '1', 'pcsc_class_1_normal_title_v.csv'],
+            ['simplified', '1', 'pcsc_class_1_simplified_title_iv.csv'],
+            ['normal', '2', 'pcsc_candidate_class_2.csv'],
+            ['simplified', '2', 'pcsc_class_2_simplified_title_iv.csv'],
+            ['normal', '3', 'pcsc_candidate_class_3.csv'],
+            ['simplified', '3', 'pcsc_class_3_simplified_title_iv.csv'],
+            ['normal', '4', 'pcsc_candidate_class_4.csv'],
+            ['simplified', '4', 'pcsc_class_4_simplified_title_iv.csv'],
+            ['normal', '5', 'pcsc_candidate_class_5.csv'],
+            ['simplified', '5', 'pcsc_class_5_simplified_title_iv.csv'],
+            ['normal', '6', 'pcsc_candidate_class_6.csv'],
+            ['simplified', '6', 'pcsc_class_6_simplified_title_iv.csv'],
+            ['normal', '7', 'pcsc_candidate_class_7.csv'],
+            ['simplified', '7', 'pcsc_class_7_simplified_title_iv.csv'],
+            ['normal', '8', 'pcsc_candidate_class_8.csv'],
+            ['simplified', '8', 'pcsc_class_8_simplified_title_iv.csv'],
+        ];
+
+        foreach ($catalogues as [$model, $classCode, $file]) {
+            $sourceRows = $this->rows('docs/domains/accounting/data/'.$file);
+            $occurrences = array_values(array_filter(
+                $register,
+                static fn (array $row): bool => $row['model'] === $model
+                    && $row['class_code'] === $classCode
+                    && $row['source_file'] === $file,
+            ));
+
+            self::assertCount(count($sourceRows), $occurrences, $model.'/'.$classCode.' occurrence count must match '.$file);
+
+            $expected = array_map(static fn (array $row): array => [
+                $row['code'], $row['label_fr'], $row['parent_code'], $row['hierarchy_level'],
+                $row['account_kind'], $row['source_printed_page'], $row['validation_status'],
+            ], $sourceRows);
+            $actual = array_map(static fn (array $row): array => [
+                $row['code_literal'], $row['label_literal'], $row['parent_literal'], $row['level_literal'],
+                $row['kind_literal'], $row['page_literal'], $row['source_status'],
+            ], $occurrences);
+            sort($expected);
+            sort($actual);
+
+            self::assertSame($expected, $actual, $model.'/'.$classCode.' occurrence register must mirror '.$file);
+        }
+    }
+
     public function test_class_6_title_v_operating_rules_are_visually_verified_but_require_accountant_approval(): void
     {
         $rules = $this->rows('docs/domains/accounting/data/pcsc_account_operating_rules.csv');
@@ -596,6 +648,12 @@ final class PcscReferenceIntegrityTest extends TestCase
         foreach (array_keys($normalByCode) as $code) {
             self::assertSame($normalByCode[$code]['parent_code'], $simplifiedByCode[$code]['parent_code']);
         }
+
+        $labelDifferences = array_values(array_filter(
+            array_keys($normalByCode),
+            static fn (string $code): bool => $normalByCode[$code]['label_fr'] !== $simplifiedByCode[$code]['label_fr'],
+        ));
+        self::assertSame(['817'], $labelDifferences);
 
         self::assertSame("EXCEDENT BRUT D'EXPLOITATION", $normalByCode['817']['label_fr']);
         self::assertSame("EXCEDENT BRUT D'EXPLOITATION OU INSUFFISANCE BRUTE D'EXPLOITATION", $simplifiedByCode['817']['label_fr']);
