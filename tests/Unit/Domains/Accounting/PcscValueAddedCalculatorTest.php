@@ -63,11 +63,11 @@ final class PcscValueAddedCalculatorTest extends TestCase
     public function test_rejects_parent_and_descendant_balances_together(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('parent account 712 and descendant 71243');
+        $this->expectExceptionMessage('parent account 7121 and descendant 71211');
 
         $this->calculator()->calculate('normal', [
-            '712' => '100.00',
-            '71243' => '20.00',
+            '7121' => '100.00',
+            '71211' => '20.00',
         ]);
     }
 
