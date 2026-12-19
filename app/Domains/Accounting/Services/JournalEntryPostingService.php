@@ -199,6 +199,12 @@ final class JournalEntryPostingService
             }
         }
 
+        $accountingDate = $data['accounting_date'];
+        $parsedDate = \\DateTimeImmutable::createFromFormat('!Y-m-d', $accountingDate);
+        if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $accountingDate) {
+            throw new InvalidArgumentException('Invalid accounting_date. Expected a real date in YYYY-MM-DD format.');
+        }
+
         if (! isset($data['lines']) || ! is_array($data['lines']) || count($data['lines']) < 2) {
             throw new InvalidArgumentException('A journal entry must contain at least two lines.');
         }
