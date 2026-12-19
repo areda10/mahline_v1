@@ -2,10 +2,10 @@
 
 - Branche : `feature/Marketplace`
 - Source : scan PCSC transmis dans la conversation, images des pages du Titre IV
-- Pages imprimées : 178 à 185 (pages numériques 169 à 176 du PDF)
+- Pages imprimées : 177 à 184 (pages numériques 169 à 176 du PDF)
 - CSV : `docs/domains/accounting/data/pcsc_candidate_class_6.csv`
 - Lignes de nomenclature : 255
-- État : **TRANSCRIPTION DU TITRE IV RECONSTRUITE — TITRE V ET MODÈLE SIMPLIFIÉ À COLlationner**
+- État : **TRANSCRIPTION DU TITRE IV NORMAL COLLATIONNÉE VISUELLEMENT — TITRE V ET MODÈLE SIMPLIFIÉ ENCORE À COLlationner**
 
 ## 1. Familles relevées
 
@@ -23,11 +23,11 @@ Les comptes divisionnaires visibles dans le scan ont été conservés, notamment
 - Parents absents : aucun.
 - Lignes avec nombre de colonnes incorrect : 0.
 
-## 3. Points à vérifier sur l'image avant validation
+## 3. Contrôles et corrections de transcription
 
-- Le scan/OCR présente une ambiguïté sur une subdivision des RRR du compte 6129 (lecture possible 61296) ; le CSV la transcrit 61296.
+- La page imprimée 178 confirme le code 61296 — RRR obtenus sur achats de travaux, études et prestations de services.
 - La page imprimée 180 montre littéralement `61515 — Taxes locales` sous `6161`. Le CSV source conserve désormais `61515`. Le CGNC donne `61615 — Taxes locales` : ce code est enregistré uniquement comme rapprochement opérationnel externe, sans réécrire le code PCSC.
-- Le groupe de comptes « 613/614 » est transcrit comme rubrique de regroupement commune, avec les subdivisions 6131 à 6137 et 6141 à 6149. Vérifier que le format d'import du référentiel accepte ce code composé ou le représenter comme regroupement non imputable.
+- Le groupe de comptes `613/614` est imprimé comme rubrique commune. Il doit rester un regroupement non imputable ; les postes 6131 à 6137 et 6141 à 6149 restent rattachés à 61 conformément à la mise en page et à l'anomalie A15.
 - Les abréviations du scan (DEA, DEP, DE, DAE, DNC) sont désormais conservées littéralement dans les libellés source des comptes divisionnaires ; les développements sont séparés dans `pcsc_reconciliation_operational_mappings.csv`.
 
 ## 4. Limites
@@ -36,9 +36,9 @@ Ce travail reconstitue le Titre IV, pas le fonctionnement comptable. Il ne défi
 
 Le modèle simplifié doit être relevé dans sa propre table, avec ses propres codes et comptes de regroupement. Il ne doit pas être obtenu en tronquant les codes normaux.
 
-## 5. Verdict
+## 5. Verdict intermédiaire
 
-**Classe 6 : Titre IV reconstruit, mais classe NON VALIDÉE.** Il reste à collationner le Titre V, le modèle simplifié, les correspondances et les contrôles indépendants. Aucun seeder, migration ou moteur d'écriture ne doit être activé sur cette seule transcription.
+**Titre IV — modèle normal : transcription des 255 lignes collationnée visuellement sur les pages imprimées 177 à 184.** Les codes, libellés source, niveaux et rattachements ont été relus sur le PDF complet. Cette validation est limitée à cette section : la classe 6 et le domaine comptable ne sont pas encore validés tant que le Titre V, le modèle simplifié, les correspondances et les contrôles indépendants ne sont pas terminés. Aucun seeder, migration ou moteur d'écriture ne doit être activé sur cette seule transcription.
 
 
 ## 6. Anomalie A22 — code imprimé 61515 / rapprochement CGNC 61615
@@ -58,3 +58,16 @@ Le mapping est conservé dans `data/pcsc_reconciliation_operational_mappings.csv
 ## 7. Anomalie A23 — abréviations source restaurées
 
 Le contrôle visuel des pages imprimées 181 à 184 a confirmé que plusieurs libellés divisionnaires utilisent les abréviations `DEA`, `DEP`, `DE`, `DAE` et `DNC`. Les développements antérieurs dans le CSV étaient utiles comme explications, mais violaient la règle de transcription littérale. Les 33 libellés concernés ont été restaurés dans `pcsc_candidate_class_6.csv`; les développements restent disponibles séparément dans `pcsc_reconciliation_operational_mappings.csv`. Les lignes restent dans le fichier de contrôle individuel jusqu'à l'achèvement de la revue complète de classe 6.
+
+
+## 8. Anomalie A24 — corrections de transcription littérale après collation complète
+
+La collation des pages imprimées 177 à 184 a identifié des développements ou normalisations non présents dans la source. Les corrections suivantes sont appliquées à la transcription :
+- 61211, 61212, 61221 et 61222 : retrait de « groupe » et des parenthèses ; les libellés source se terminent par A ou B.
+- 61251 et 61341 : restauration des points de suspension imprimés.
+- 6137 : retrait de la virgule non imprimée entre « brevets » et « marques ».
+- 6512, 6513, 6514 et 6518 : restauration de l'abréviation source VNA (avec le point imprimé sur 6518) ; développements conservés uniquement dans les mappings opérationnels.
+- 6584 : conservation de l'espacement imprimé dans « ( non courants) ».
+- 65942 : conservation de la graphie imprimée « plus - values ».
+
+Les corrections sont des rectifications de la transcription MAHLINE, pas des modifications du PCSC. Les libellés développés ne remplacent jamais les libellés bruts.
