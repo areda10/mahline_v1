@@ -433,6 +433,43 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('Catégorie SEO');
     }
 
+    public function test_cooperative_category_page_outputs_category_specific_metadata_and_collection_schema(): void
+    {
+        [$product, , $cooperative] = $this->publishedProduct('Produit de la catégorie SEO');
+        $cooperative->forceFill([
+            'translations' => ['fr' => ['name' => 'Coopérative du terroir']],
+        ])->save();
+
+        $category = Category::factory()->global()->create([
+            'name' => 'Produits du terroir',
+            'translations' => [
+                'fr' => [
+                    'name' => 'Produits du terroir',
+                    'description' => 'Sélection de produits artisanaux de la coopérative.',
+                ],
+            ],
+        ]);
+        $product->categories()->attach($category);
+        config(['app.url' => 'https://mahline.com']);
+
+        $response = $this->get(route('storefront.cooperatives.categories.show', [
+            'locale' => 'fr',
+            'cooperative' => $cooperative,
+            'category' => $category,
+        ]));
+
+        $response->assertOk()
+            ->assertSee('<title>Produits du terroir — Coopérative du terroir — MAHLINE</title>', false)
+            ->assertSee('name="description" content="Sélection de produits artisanaux de la coopérative."', false)
+            ->assertSee('"@type":"CollectionPage"', false)
+            ->assertSee('"name":"Produits du terroir — Coopérative du terroir"', false)
+            ->assertSee('"@type":"ItemList"', false)
+            ->assertSee('"numberOfItems":1', false)
+            ->assertSee('"name":"Produit de la catégorie SEO"', false)
+            ->assertSee('"@id":"https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'#organization"', false)
+            ->assertDontSee('"@type":"Organization","name":"Coopérative du terroir"', false);
+    }
+
     private function publishedProduct(string $name, array $productAttributes = [], bool $activeCooperative = true): array
     {
         $cooperative = $activeCooperative
