@@ -11,7 +11,7 @@ use InvalidArgumentException;
  *
  * Account balances may be supplied as a legacy non-negative natural-balance
  * string, or as ['debit' => decimal-string, 'credit' => decimal-string].
- * Natural balance is credit-debit for 716 subsidies and debit-credit for 616
+ * Natural balance is credit-debit for 716 subsidies and debit-credit for 616/61515
  * taxes / 617 personnel expenses. Value added remains a signed decimal string
  * supplied after its PCSC calculation.
  */
@@ -24,7 +24,9 @@ final class PcscEsgCalculator
      * imputable descendants). Simplified model: all detailed 716 accounts
      * (7161/7162/7163/7166/7168 and imputable descendants). Taxes are limited
      * to 6161/6165/6167/6168. Personnel accounts are 6171/6174/6176/6178 in
-     * normal and additionally 6177 in simplified. 718 and 715 are excluded;
+     * normal and additionally 6177 in simplified. Normal-model 61515 is the literal
+     * PCSC local-tax account under 6161; CGNC crosswalk 61615 is not a PCSC code.
+     * 718 and 715 are excluded;
      * group/heading accounts are not posting balances.
      *
      * @param  array<string, string|array{debit:string,credit:string}>  $accountBalances
@@ -38,7 +40,9 @@ final class PcscEsgCalculator
 
         $valueAddedCents = $this->toSignedCents($valueAdded);
         $subsidyPrefixes = $model === 'normal' ? ['7161', '7168'] : ['716'];
-        $taxAccounts = ['6161', '6165', '6167', '6168'];
+        $taxAccounts = $model === 'normal'
+            ? ['6161', '6165', '6167', '6168', '61515']
+            : ['6161', '6165', '6167', '6168'];
         $personnelAccounts = $model === 'normal'
             ? ['6171', '6174', '6176', '6178']
             : ['6171', '6174', '6176', '6177', '6178'];
