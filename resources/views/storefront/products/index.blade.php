@@ -138,6 +138,37 @@
     <div style="margin-top:24px">{{ $products->links() }}</div>
 @endif
 
+
+@php
+    $shopItemList = $products->getCollection()
+        ->values()
+        ->map(static fn ($product, $index) => [
+            '@type' => 'ListItem',
+            'position' => (($products->currentPage() - 1) * $products->perPage()) + $index + 1,
+            'name' => $product->localized_name,
+            'url' => route('storefront.products.show', [
+                'locale' => app()->getLocale(),
+                'product' => $product,
+            ]),
+        ])
+        ->all();
+@endphp
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'CollectionPage',
+    'name' => __('storefront.store_title'),
+    'description' => __('storefront.store_desc'),
+    'url' => request()->fullUrl(),
+    'mainEntity' => [
+        '@type' => 'ItemList',
+        'itemListOrder' => 'https://schema.org/ItemListOrderAscending',
+        'numberOfItems' => count($shopItemList),
+        'itemListElement' => $shopItemList,
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+</script>
+
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
