@@ -206,7 +206,20 @@ echo '<script type="application/ld+json">'.json_encode(array_filter([
                         @endif
                         <div class="shop-product-body">
                             <h3 style="font-size:14px;margin:0 0 7px">{{ $related->localized_name }}</h3>
-                            <div class="shop-price">{{ mahline_money($related->price, 'DH') }}</div>
+                            @php
+                                $relatedVariantPrices = $related->activeVariants
+                                    ->map(static fn ($variant) => $variant->price ?? $related->price)
+                                    ->filter(static fn ($price) => $price !== null);
+                                $relatedDisplayPrice = $relatedVariantPrices->isNotEmpty()
+                                    ? $relatedVariantPrices->min()
+                                    : $related->price;
+                            @endphp
+                            <div class="shop-price">
+                                @if ($related->activeVariants->isNotEmpty())
+                                    {{ __('storefront.from') }}
+                                @endif
+                                {{ mahline_money($relatedDisplayPrice, 'DH') }}
+                            </div>
                         </div>
                     </a>
                 </article>
