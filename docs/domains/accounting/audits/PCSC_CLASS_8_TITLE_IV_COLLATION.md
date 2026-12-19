@@ -20,7 +20,7 @@ Les comptes terminaux 8100, 8110, 8140, 8171, 8179, 8300, 8400, 8500, 8600 et 88
 
 ## Limites fonctionnelles
 
-Les comptes de classe 8 sont des soldes/intermédiaires de gestion, pas des comptes de vente ou d'encaissement. Les formules de calcul et l'ordre de clôture ont été collationnés au Titre V (p.294–296), mais aucun moteur de calcul de résultats ni aucune écriture de clôture ne sont encore implémentés ou activés.
+Les comptes de classe 8 sont des soldes/intermédiaires de gestion, pas des comptes de vente ou d'encaissement. Les formules de calcul et l'ordre de clôture ont été collationnés au Titre V (p.294–296). `PcscResultCalculator` implémente désormais les soldes 8100, 8300, 8400, 8500, 8600 et 8800, ainsi que le calcul facultatif 8110. Il retourne 1191 ou 1199 selon le signe du résultat, sans créer ni poster d'écriture. Les indicateurs 8140 et 8171/8179 sont couverts par `PcscValueAddedCalculator` et `PcscEsgCalculator`. Le workflow d'écriture de clôture, l'approbation comptable et l'affectation juridique du résultat restent à valider.
 
 ## Modèle simplifié
 
@@ -28,4 +28,4 @@ Le modèle simplifié a été collationné dans un fichier séparé. Les deux mo
 
 ## Verdict
 
-**Les 26 lignes normales (p.190–191), les 26 lignes simplifiées (p.209–210) et les règles Titre V R8-01 à R8-10 (p.294–296) sont collationnées. Le rapprochement est documenté ; tests techniques, moteur de calcul et approbation comptable restent à valider.**
+**Les 26 lignes normales (p.190–191), les 26 lignes simplifiées (p.209–210) et les règles Titre V R8-01 à R8-10 (p.294–296) sont collationnées. Le moteur de calcul pur est implémenté ; tests CI et approbation comptable indépendante restent à réussir. Aucune écriture de clôture n'est automatisée.**
