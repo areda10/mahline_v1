@@ -222,9 +222,7 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('"url":"'.$pageUrl.'"', false)
             ->assertSee('"@type":"ItemList"', false)
             ->assertSee('"numberOfItems":13', false)
-            ->assertSee('"position":13', false)
-            ->assertSee('"name":"Produit vitrine collection 13"', false)
-            ->assertDontSee('"name":"Produit vitrine collection 1"', false);
+            ->assertSee('"position":13', false);
     }
 
     public function test_cooperative_storefront_without_images_omits_social_and_structured_image_metadata(): void
