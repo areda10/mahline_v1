@@ -18,10 +18,10 @@
 - Le début de la ligne 39 et les niveaux du tableau doivent être confirmés par revue visuelle indépendante.
 
 ## Réserves
-Le Titre V n'est pas encore collationné pour cette classe. Aucun traitement de stock, de créance douteuse, de TVA, de placement ou de provision n'est déduit de cette liste.
+Le Titre V de la classe 3 a été collationné sur les pages 240–254. Les traitements de stock, créances douteuses, TVA, placements et provisions sont documentés dans les règles R3-01 à R3-11 ; l'approbation comptable indépendante et les tests d'intégration restent requis.
 
 ## Verdict
-**Modèle simplifié — Titre IV transcrit, non validé** jusqu'à résolution de l'anomalie 348/347, revue indépendante de chaque libellé et collation du Titre V.
+**Modèle simplifié — 53 lignes Titre IV collationnées ; Titre V p.240–254 collationné.** A13 est clôturée : conserver 348 source et utiliser 347 comme parent technique virtuel ; ne renuméroter aucun compte.
 
 
 ## 6. Contrôle visuel complémentaire — page imprimée 200
@@ -34,9 +34,9 @@ La page porte le numéro imprimé **200** (page numérique 191 du PDF). La revue
 
 ## 7. Statut après contrôle
 
-- Anomalie 348/347 : **CONFIRMÉE SUR IMAGE SOURCE**.
+- Anomalie 348/347 : **CONFIRMÉE SUR IMAGE SOURCE ET ARBITRÉE SOUS A13**.
 - Transcription officielle : conserver la lecture littérale.
-- Rapprochement : en attente d'une preuve normative indépendante.
+- Rapprochement : parent virtuel 347 documenté dans les mappings opérationnels ; transcription source 348 préservée.
 - Traduction arabe/anglais : non commencée / non validée.
 - Classe 3 simplifiée : **NON VALIDÉE POUR PRODUCTION** ; le contrôle visuel ciblé ne vaut pas certification exhaustive de toutes les lignes ni du Titre V.
 
