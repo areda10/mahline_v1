@@ -208,7 +208,34 @@ final class JournalEntryPostingService
             throw new InvalidArgumentException('Invalid accounting_date. Expected a real date in YYYY-MM-DD format.');
         }
 
-        if (! isset($data['lines']) || ! is_array($data['lines']) || count($data['lines']) < 2) {
+        if (! preg_match('/^[A-Z0-9_-]{1,12}$/', $data['journal_code'])) {
+            throw new InvalidArgumentException('Journal code must contain 1 to 12 uppercase letters, digits, underscores, or hyphens.');
+        }
+
+        $currency = $data['currency'] ?? 'MAD';
+        if (! is_string($currency) || ! preg_match('/^[A-Z]{3}$/', $currency)) {
+            throw new InvalidArgumentException('Currency must be a three-letter uppercase currency code.');
+        }
+
+        if (strlen($data['idempotency_key']) > 160) {
+            throw new InvalidArgumentException('Idempotency key cannot exceed 160 characters.');
+        }
+
+        foreach ([
+            'description' => 500,
+            'source_type' => 120,
+            'source_id' => 100,
+        ] as $field => $maxLength) {
+            if (isset($data[$field]) && (! is_string($data[$field]) || strlen($data[$field]) > $maxLength)) {
+                throw new InvalidArgumentException(sprintf('%s must be a string of at most %d characters.', $field, $maxLength));
+            }
+        }
+
+        if ((isset($data['source_type']) && $data['source_type'] !== '') !== (isset($data['source_id']) && $data['source_id'] !== '')) {
+            throw new InvalidArgumentException('source_type and source_id must either both be provided or both be null.');
+        }
+
+        if (! isset($data['lines']) || ! is_array($data['lines']) || count($data['lines']) < 2 || count($data['lines']) > 65535) {
             throw new InvalidArgumentException('A journal entry must contain at least two lines.');
         }
 
@@ -224,6 +251,21 @@ final class JournalEntryPostingService
             $accountCode = (string) $line['account_code'];
             if (! preg_match('/^\d{3,12}$/', $accountCode)) {
                 throw new InvalidArgumentException('Journal line account codes must contain 3 to 12 digits.');
+            }
+
+            foreach ([
+                'description' => 500,
+                'operation_category_code' => 1,
+                'auxiliary_type' => 30,
+                'auxiliary_id' => 100,
+            ] as $field => $maxLength) {
+                if (isset($line[$field]) && (! is_string($line[$field]) || strlen($line[$field]) > $maxLength)) {
+                    throw new InvalidArgumentException(sprintf('Journal line %s must be a string of at most %d characters.', $field, $maxLength));
+                }
+            }
+
+            if ((isset($line['auxiliary_type']) && $line['auxiliary_type'] !== '') !== (isset($line['auxiliary_id']) && $line['auxiliary_id'] !== '')) {
+                throw new InvalidArgumentException('Journal line auxiliary_type and auxiliary_id must either both be provided or both be null.');
             }
 
             $debit = $this->toCents($line['debit'] ?? null);
@@ -258,7 +300,7 @@ final class JournalEntryPostingService
             'cooperative_id' => $data['cooperative_id'],
             'journal_code' => $data['journal_code'],
             'accounting_date' => $data['accounting_date'],
-            'currency' => $data['currency'] ?? 'MAD',
+            'currency' => $currency,
             'description' => $data['description'] ?? null,
             'source_type' => $data['source_type'] ?? null,
             'source_id' => $data['source_id'] ?? null,
