@@ -397,5 +397,4 @@ final class ChartAccountPostingGuardTest extends TestCase
             }
         }
     }
-
 }
