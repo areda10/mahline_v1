@@ -5,7 +5,7 @@
 - Titre IV : pages imprimées 185 à 189 (pages numériques 177 à 181 du PDF)
 - CSV : `docs/domains/accounting/data/pcsc_candidate_class_7.csv`
 - Source : PDF de travail complet, 302 pages ; SHA-256 `f4238ef53522c5b23886285d84985182a685d0f8ccaccf32ac23c1518f4b303a`
-- État : **TITRE IV NORMAL COLLATIONNÉ VISUELLEMENT — TITRE V ET RAPPROCHEMENT À TERMINER**
+- État : **TITRE IV NORMAL + SIMPLIFIÉ ET TITRE V COLLATIONNÉS — RAPPROCHEMENT ET SIGN-OFF COMPTABLE À TERMINER**
 
 ## Résultat
 
@@ -34,4 +34,4 @@ Les comptes 716 et 718 sont bien présents dans le Titre IV du PCSC consulté. L
 
 ## Limites et verdict
 
-Le Titre IV normal est collationné visuellement sur les pages 185–189 (160 lignes). Le Titre V, le modèle simplifié, le rapprochement normal/simplifié et les contrôles indépendants restent à effectuer. **Classe 7 : transcription normale du Titre IV collationnée, classe non validée globalement.**
+Le Titre IV normal (160 lignes, p.185–189), le Titre IV simplifié (51 lignes, p.207–208) et le Titre V (p.283–293, règles R7-01 à R7-15) sont collationnés visuellement. Le rapprochement normal/simplifié et les contrôles techniques indépendants restent à effectuer. **Classe 7 : source collationnée, validation globale et approbation comptable encore requises.**
