@@ -108,6 +108,31 @@ final class CooperativeAccountingConfigurationServiceTest extends TestCase
         $service->resolveForPosting((string) $cooperative->getKey(), '2027-01-01');
     }
 
+    public function test_restores_soft_deleted_cooperative_settings_when_reconfiguring_accounting(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $chart = $this->chart();
+        $service = app(CooperativeAccountingConfigurationService::class);
+
+        $originalSettings = $service->configure(
+            (string) $cooperative->getKey(),
+            'normal',
+            (string) $chart->getKey(),
+        );
+
+        $originalSettings->delete();
+
+        $restoredSettings = $service->configure(
+            (string) $cooperative->getKey(),
+            'normal',
+            (string) $chart->getKey(),
+        );
+
+        $this->assertSame($originalSettings->getKey(), $restoredSettings->getKey());
+        $this->assertNull($restoredSettings->fresh()->deleted_at);
+        $this->assertDatabaseCount('cooperative_settings', 1);
+    }
+
     public function test_rejects_impossible_calendar_date_when_resolving_chart_for_posting(): void
     {
         $this->expectException(InvalidArgumentException::class);
