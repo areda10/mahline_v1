@@ -151,6 +151,36 @@ final class JournalEntryPostingTest extends TestCase
         $this->assertDatabaseCount('accounting_journal_lines', 0);
     }
 
+    public function test_rejects_a_single_amount_above_decimal_column_precision(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $payload = $this->payload((string) $cooperative->getKey());
+        $payload['lines'][0]['debit'] = '1000000000000.00';
+        $payload['lines'][1]['credit'] = '1000000000000.00';
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('exceed the database DECIMAL(14, 2) limit');
+        app(JournalEntryPostingService::class)->post($payload);
+    }
+
+    public function test_rejects_balanced_totals_above_decimal_column_precision(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureChart((string) $cooperative->getKey());
+        $payload = $this->payload((string) $cooperative->getKey());
+        $payload['lines'] = [
+            ['account_code' => '5161', 'debit' => '600000000000.00', 'credit' => '0.00'],
+            ['account_code' => '5161', 'debit' => '600000000000.00', 'credit' => '0.00'],
+            ['account_code' => '7111', 'debit' => '0.00', 'credit' => '600000000000.00'],
+            ['account_code' => '7111', 'debit' => '0.00', 'credit' => '600000000000.00'],
+        ];
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Journal entry totals exceed the database DECIMAL(14, 2) limit');
+        app(JournalEntryPostingService::class)->post($payload);
+    }
+
     public function test_same_idempotency_key_and_payload_returns_existing_entry(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
