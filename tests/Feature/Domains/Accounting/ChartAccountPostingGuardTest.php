@@ -303,4 +303,50 @@ final class ChartAccountPostingGuardTest extends TestCase
             $this->assertStringContainsString('immutable', strtolower($exception->getMessage()));
         }
     }
+
+    public function test_database_rejects_moving_an_account_into_a_published_chart(): void
+    {
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            $this->markTestSkipped('Published chart database triggers require MySQL or MariaDB.');
+        }
+
+        $draft = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-DRAFT-MOVE-IN',
+            'title' => 'PCSC brouillon',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+        ]);
+
+        $account = AccountingChartAccount::query()->create([
+            'chart_version_id' => $draft->getKey(),
+            'code' => '5161',
+            'label_official_fr' => 'Banques',
+            'hierarchy_level' => 4,
+            'account_kind' => 'compte_principal',
+            'is_postable' => true,
+            'validation_status' => 'validated',
+        ]);
+
+        $published = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-PUBLISHED-MOVE-IN',
+            'title' => 'PCSC modèle normal',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+            'source_title' => 'Annexe PCSC',
+            'source_sha256' => str_repeat('9', 64),
+            'validated_by' => 'Validation comptable',
+            'validated_at' => now(),
+        ]);
+        $published->update(['status' => 'published']);
+
+        try {
+            DB::table('accounting_chart_accounts')
+                ->where('id', $account->getKey())
+                ->update(['chart_version_id' => $published->getKey()]);
+            $this->fail('An account must not be moved into a published chart.');
+        } catch (QueryException $exception) {
+            $this->assertStringContainsString('immutable', strtolower($exception->getMessage()));
+        }
+    }
+
 }
