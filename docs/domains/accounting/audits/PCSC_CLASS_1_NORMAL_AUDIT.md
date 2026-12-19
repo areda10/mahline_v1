@@ -1,18 +1,17 @@
 # MAHLINE — Audit de transcription PCSC — Classe 1 (modèle normal)
 
-- Source : `plan-comptable-des-coppératives.pdf`
-- Titre V : « Contenu et modalités de fonctionnement des comptes »
-- Pages imprimées contrôlées : 213 à 224
-- Pages numériques correspondantes : 204 à 215
-- Modèle : NORMAL uniquement
-- Fichier de transcription : `data/pcsc_class_1_normal_title_v.csv`
-- Statut : transcription candidate relue visuellement ; collation indépendante et validation professionnelle encore requises.
+- Source : PDF complet `plan-comptable-des-coppératives.pdf` (302 pages ; SHA-256 vérifié).
+- Catalogue Titre IV normal : pages imprimées 158 à 160 (pages numériques 150 à 152).
+- Audit fonctionnel Titre V : pages imprimées 213 à 224 (pages numériques 204 à 215).
+- Modèle : NORMAL uniquement.
+- Fichier catalogue Titre IV : `data/pcsc_class_1_normal_title_v.csv` (nom historique contenant « title_v » ; ses lignes sources sont bien les pages Titre IV 158–160).
+- Statut : les 75 lignes du catalogue Titre IV sont collationnées visuellement ; les règles Titre V sont auditées séparément. L'approbation comptable/juridique reste requise.
 
 ## 1. Périmètre et résultat
 
 La page imprimée 213 énumère six rubriques : 11 capitaux propres ; 13 capitaux propres assimilés ; 14 dettes de financement ; 15 provisions durables pour risques et charges ; 16 comptes de liaison des établissements et succursales ; 17 écarts de conversion-passif.
 
-Le CSV contient la classe, ses rubriques, postes et comptes principaux explicitement rencontrés dans le titre V. Les codes sont classés par longueur/niveau selon la structure PCSC : classe (1 chiffre), rubrique (2), poste (3), compte principal (4). Un nœud de regroupement n'est pas automatiquement un compte mouvementable.
+Le CSV contient les 75 lignes de la classe 1 normale transcrites depuis le Titre IV (pages imprimées 158–160) ; son nom de fichier est historique et ne doit pas faire confondre cette source avec les pages du Titre V. Les règles fonctionnelles résumées ci-dessous proviennent du Titre V (pages 213–224). Les codes sont classés par longueur/niveau selon la structure PCSC : classe (1 chiffre), rubrique (2), poste (3), compte principal (4). Un nœud de regroupement n'est pas automatiquement un compte mouvementable.
 
 ## 2. Comptes transcrits
 
