@@ -192,6 +192,41 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('"description":"Une coopérative spécialisée dans les produits locaux."', false);
     }
 
+    public function test_cooperative_storefront_outputs_collection_schema_for_visible_products(): void
+    {
+        [, , $cooperative] = $this->publishedProduct('Produit vitrine collection 1');
+
+        for ($index = 2; $index <= 13; $index++) {
+            $this->publishedProduct(
+                'Produit vitrine collection '.$index,
+                [],
+                true,
+                $cooperative,
+            );
+        }
+
+        config(['app.url' => 'https://mahline.com']);
+        $pageUrl = 'https://mahline.com'.route('storefront.cooperatives.show', [
+            'locale' => 'fr',
+            'cooperative' => $cooperative,
+        ], false).'?page=2';
+
+        $this->get(route('storefront.cooperatives.show', [
+            'locale' => 'fr',
+            'cooperative' => $cooperative,
+            'page' => 2,
+        ]))
+            ->assertOk()
+            ->assertSee('"@type":"Organization"', false)
+            ->assertSee('"@type":"CollectionPage"', false)
+            ->assertSee('"url":"'.$pageUrl.'"', false)
+            ->assertSee('"@type":"ItemList"', false)
+            ->assertSee('"numberOfItems":13', false)
+            ->assertSee('"position":13', false)
+            ->assertSee('"name":"Produit vitrine collection 13"', false)
+            ->assertDontSee('"name":"Produit vitrine collection 1"', false);
+    }
+
     public function test_cooperative_storefront_without_images_omits_social_and_structured_image_metadata(): void
     {
         [, , $cooperative] = $this->publishedProduct('Produit coopérative sans visuel SEO');
