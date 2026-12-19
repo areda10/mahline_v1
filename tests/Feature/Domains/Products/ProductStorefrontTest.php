@@ -604,7 +604,8 @@ final class ProductStorefrontTest extends TestCase
             'product' => (string) $product->getRouteKey(),
         ]))
             ->assertOk()
-            ->assertSee('<h1 class="shop-title" style="font-size:clamp(26px,3vw,36px)">Mountain honey</h1>', false);
+            ->assertSee('<h1 class="shop-title" style="font-size:clamp(26px,3vw,36px)">Mountain honey</h1>', false)
+            ->assertSee('<meta property="og:locale" content="en_MA">', false);
     }
 
     public function test_product_detail_shows_only_active_variants_and_requires_variant_selection(): void
