@@ -44,6 +44,16 @@ final class StorefrontSeoCanonicalHreflangTest extends TestCase
             ->assertSee('<link rel="canonical" href="https://mahline.com/fr/boutique?page=2">', false);
     }
 
+    public function test_open_graph_url_matches_canonical_url_including_unfiltered_shop_pagination(): void
+    {
+        config(['app.url' => 'https://mahline.com']);
+
+        $this->get('/fr/boutique?page=2')
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="https://mahline.com/fr/boutique?page=2">', false)
+            ->assertSee('<meta property="og:url" content="https://mahline.com/fr/boutique?page=2">', false);
+    }
+
     public function test_cooperative_hreflang_only_advertises_existing_name_translations(): void
     {
         config(['app.url' => 'https://mahline.com']);
