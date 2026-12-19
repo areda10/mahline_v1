@@ -164,6 +164,8 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('<title>Coopérative SEO — MAHLINE</title>', false)
             ->assertSee('name="description" content="Une coopérative spécialisée dans les produits locaux."', false)
             ->assertSee('"@type":"Organization"', false)
+            ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('"position":2,"name":"Coopérative SEO"', false)
             ->assertSee('"name":"Coopérative SEO"', false)
             ->assertSee('"description":"Une coopérative spécialisée dans les produits locaux."', false);
     }
@@ -501,6 +503,8 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('<h1 class="shop-title">Produits du terroir</h1>', false)
             ->assertSee('name="description" content="Sélection de produits artisanaux de la coopérative."', false)
             ->assertSee('"@type":"CollectionPage"', false)
+            ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('"position":3,"name":"Produits du terroir"', false)
             ->assertSee('"name":"Produits du terroir — Coopérative du terroir"', false)
             ->assertSee('"@type":"ItemList"', false)
             ->assertSee('"numberOfItems":1', false)
