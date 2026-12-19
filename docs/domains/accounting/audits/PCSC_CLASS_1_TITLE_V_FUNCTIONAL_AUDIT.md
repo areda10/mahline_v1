@@ -3,8 +3,8 @@
 - Dépôt : `areda10/mahline_v1`
 - Branche : `feature/Marketplace`
 - Source de règles : Titre V du PCSC, classe 1 « Comptes de financement permanent », pages imprimées 213–224.
-- Source de nomenclature : Titre IV, modèle normal pages 159–161 ; modèle simplifié page 155.
-- Statut : **EXTRACTION FONCTIONNELLE REPRISE DE L’AUDIT Titre V EXISTANT — REVUE VISUELLE DE LA COPIE INTÉGRALE À FINALISER AVANT VALIDATION COMPTABLE**.
+- Source de nomenclature : Titre IV, modèle normal pages 158–160 ; modèle simplifié cadre p.155 et nomenclature détaillée p.194–195.
+- Statut : **TITRE V P.213–224 COLLATIONNÉ VISUELLEMENT — VALIDATION COMPTABLE INDÉPENDANTE EN ATTENTE**
 - Référence institutionnelle : arrêté ODCO n° 441-01 ; la loi 112-12 encadre les règles actuelles des coopératives.
 
 ## 1. Périmètre de la classe
@@ -98,13 +98,13 @@ Le moteur doit sélectionner un modèle comptable au niveau de l’exercice. Les
 ## 6. Statut et points restant à confirmer
 
 - La règle 1111 ↔ 3461 et le mécanisme de sortie 4461 sont extraits de l’audit fonctionnel Titre V déjà présent dans le dépôt.
-- La nomenclature Titre IV doit conserver 1158 « Autres réserves réglementées » (page imprimée 158). Le Titre V renvoie à 1155 pour ce même libellé (page imprimée 218) : divergence documentaire confirmée visuellement, à ne pas résoudre par correction silencieuse.
+- La nomenclature Titre IV conserve 1158 « Autres réserves réglementées » (p.158). Le Titre V cite 1155 dans une phrase sur les réserves (p.218) sans libellé autonome : A01 est clôturée avec réserve documentaire, 1155 n'est pas un compte opérationnel.
 - Le modèle simplifié doit rester limité à ses comptes propres et utiliser le contenu du modèle normal pour interpréter les regroupements.
-- La revue visuelle page par page du Titre V intégral, la validation des correspondances détaillées et la revue par un professionnel comptable marocain restent nécessaires avant activation en production.
+- La revue visuelle du Titre V p.213–224 est terminée ; les correspondances détaillées et la revue par un professionnel comptable marocain restent nécessaires avant activation en production.
 
 ## 7. Sources
 
-- PCSC, Titre IV, classe 1 normal : pages imprimées 159–161.
+- PCSC, Titre IV, classe 1 normal : pages imprimées 158–160.
 - PCSC, Titre IV, classe 1 simplifié : page imprimée 155.
 - PCSC, Titre V, classe 1 : pages imprimées 213–224.
 - Arrêté ODCO n° 441-01 du 26 février 2001 : https://www.odco.gov.ma/wp-content/uploads/2023/09/arrete-n-441-01-relatif-au-plan-comptable-aplicabe-aux-cooperatives.pdf
@@ -115,9 +115,9 @@ Le moteur doit sélectionner un modèle comptable au niveau de l’exercice. Les
 
 - **Titre IV, modèle normal, page imprimée 158 (page PDF 150)** : ligne explicite « 1158. Autres réserves réglementées ».
 - **Titre V, page imprimée 218 (page PDF 209)** : le texte indique « Sont portées au crédit du compte 1155 les réserves... » et précise « Les comptes 1151, 1152 et 1155 sont débités... ».
-- **Décision de collation** : le catalogue de nomenclature reste fidèle au Titre IV et conserve 1158. Le Titre V est transcrit fidèlement avec son renvoi 1155. Une table de correspondance ne doit pas assimiler automatiquement 1155 et 1158. A01 demeure ouverte ; aucun mapping opérationnel vers 1155 ne doit être activé avant vérification directe et documentée du Titre V.
+- **Décision de collation** : le catalogue de nomenclature reste fidèle au Titre IV et conserve 1158. Le Titre V est transcrit fidèlement avec son renvoi 1155. Une table de correspondance ne doit pas assimiler automatiquement 1155 et 1158. A01 est clôturée avec réserve documentaire ; aucun mapping opérationnel vers 1155 ne doit être activé.
 
 
 ## Addendum — statut A01 confirmé (19 décembre 2026)
 
-Le renvoi Titre V 1155 est une référence croisée en attente, non un compte opérationnel validé. Le code principal Titre IV reste 1158. Contrôle requis : lecture directe du passage du poste 115 dans le volume II du fascicule imprimé ; relever le libellé exact, la page imprimée et joindre la preuve visuelle. Jusqu'à cette revue, `A01=OPEN` et `1155=ref_titre_v/a_verifier`.
+Le renvoi Titre V 1155 est une référence croisée en attente, non un compte opérationnel validé. Le code principal Titre IV reste 1158. Contrôle requis : lecture directe du passage du poste 115 dans le volume II du fascicule imprimé ; relever le libellé exact, la page imprimée et joindre la preuve visuelle. Depuis la lecture directe de la page 218, `A01=CLOSED_WITH_DOCUMENTARY_RESERVATION` et `1155=ref_titre_v/prose_only_non_operational`.
