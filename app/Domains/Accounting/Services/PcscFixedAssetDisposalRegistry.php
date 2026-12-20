@@ -332,8 +332,10 @@ final class PcscFixedAssetDisposalRegistry
             ->get()
             ->keyBy('code');
 
-        if (! $accounts->has($assetAccountCode) || ! $accounts->has($depreciationAccountCode) || ! $accounts->has($impairmentAccountCode)) {
-            throw new InvalidArgumentException('All three fixed-asset accounts must be validated and postable in the journal entry chart.');
+        foreach ([$assetAccountCode, $depreciationAccountCode, $impairmentAccountCode] as $code) {
+            if (! $accounts->has($code) || ! $accounts[$code]->isEligibleForPosting()) {
+                throw new InvalidArgumentException('All fixed-asset accounts must remain eligible for posting in the published journal chart.');
+            }
         }
 
         $assetCredit = 0;
