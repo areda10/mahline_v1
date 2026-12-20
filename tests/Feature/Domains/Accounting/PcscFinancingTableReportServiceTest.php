@@ -274,15 +274,15 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         $current['cooperative_id'] = $cooperativeId;
         foreach ($current['accounts'] as &$account) {
             if ($account['account_code'] === '1010') {
-                $account['closing_credit'] = '1100.00';
+                $account['closing_credit'] = '1200.00';
             } elseif ($account['account_code'] === '5111') {
-                $account['closing_debit'] = '600.00';
+                $account['closing_debit'] = '700.00';
             } elseif ($account['account_code'] === '5161') {
                 $account['closing_credit'] = '200.00';
             }
         }
         unset($account);
-        $current['totals'] = ['closing_debit' => '1500.00', 'closing_credit' => '1500.00'];
+        $current['totals'] = ['closing_debit' => '1600.00', 'closing_credit' => '1600.00'];
 
         $report = $this->service(
             ['2025-01-01' => $prior, '2026-01-01' => $current],
@@ -298,20 +298,29 @@ final class PcscFinancingTableReportServiceTest extends TestCase
             $financingMappingId,
             $financingMappingId,
             (string) $stableDraft->getKey(),
+            'MAD',
+            [
+                'model' => 'normal',
+                'net_result' => '100.00',
+            ],
         );
 
         self::assertSame('STABLE-REPORT-1', $report['stable_flow_mapping_version']);
         self::assertSame((string) $chart->getKey(), $report['stable_flow_chart_version_id']);
         self::assertSame([
             ['code' => 'NEW_FINANCING', 'label' => 'Nouveaux financements', 'amount' => '100.00'],
+            ['code' => 'SELF_FINANCING', 'label' => 'Autofinancement PCSC', 'amount' => '100.00'],
         ], $report['stable_resources']['lines']);
-        self::assertSame('100.00', $report['stable_flow_totals']['resources']);
+        self::assertSame('200.00', $report['stable_flow_totals']['resources']);
+        self::assertSame('100.00', $report['pcsc_statement']['caf']);
+        self::assertSame('100.00', $report['pcsc_statement']['self_financing']);
+        self::assertTrue($report['pcsc_statement']['complete']);
         self::assertSame((string) $entry->getKey(), $report['stable_flow_details'][0]['journal_entry_id']);
         self::assertTrue($report['is_reconciled']);
         self::assertTrue($report['pcsc_statement']['includes_employment_resources_table']);
         self::assertFalse($report['pcsc_statement']['complete'], 'The normal PCSC statement remains incomplete until CAF/AF is supplied.');
         self::assertSame(
-            'two_balanced_posted_trial_balances_with_approved_balance_mappings_and_posted_journal_stable_flows',
+            'approved_balance_mappings_posted_journal_stable_flows_and_pcsc_additive_self_financing',
             $report['source'],
         );
     }
