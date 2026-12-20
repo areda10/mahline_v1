@@ -52,6 +52,10 @@ final class FixedAssetWorkspaceTest extends TestCase
         $this->actingAs($actor)
             ->get(route('backoffice.accounting.fixed-assets.index', $otherCooperative->getKey()))
             ->assertForbidden();
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.fixed-assets.acquisitions.create', $otherCooperative->getKey()))
+            ->assertForbidden();
     }
 
     public function test_super_admin_can_open_only_an_assigned_cooperative_fixed_asset_workspace(): void
