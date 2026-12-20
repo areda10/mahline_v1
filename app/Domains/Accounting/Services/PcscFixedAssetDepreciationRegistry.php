@@ -96,11 +96,11 @@ final class PcscFixedAssetDepreciationRegistry
 
             $evidence = $this->requiredString($input['evidence_reference'] ?? null, 'evidence reference');
             $hash = $input['evidence_sha256'] ?? null;
-            if (!is_string($hash) || preg_match('/\\A[a-f0-9]{64}\\z/i', $hash) !== 1) {
+            if (!is_string($hash) || preg_match('/\A[a-f0-9]{64}\z/i', $hash) !== 1) {
                 throw new InvalidArgumentException('A SHA-256 hash of depreciation evidence is required.');
             }
             $creator = $input['created_by'] ?? null;
-            if ($creator !== null && (!is_string($creator) || preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/', $creator) !== 1)) {
+            if ($creator !== null && (!is_string($creator) || preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/', $creator) !== 1)) {
                 throw new InvalidArgumentException('Creator must be a ULID.');
             }
 
@@ -119,7 +119,7 @@ final class PcscFixedAssetDepreciationRegistry
 
     public function approve(string $eventId, string $approverId, string $approvalEvidence): AccountingFixedAssetDepreciationEvent
     {
-        if (preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/', $approverId) !== 1 || trim($approvalEvidence) === '') {
+        if (preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/', $approverId) !== 1 || trim($approvalEvidence) === '') {
             throw new InvalidArgumentException('A valid ULID approver and approval evidence are required.');
         }
 
@@ -135,7 +135,7 @@ final class PcscFixedAssetDepreciationRegistry
             if ($acquisition === null || $entry === null || $entry->cooperative_id !== $event->cooperative_id
                 || $entry->status !== 'posted' || $entry->accounting_date->format('Y-m-d') !== $event->period_end->format('Y-m-d')
                 || $event->period_start->format('Y-m-d') < $acquisition->acquisition_date->format('Y-m-d')
-                || preg_match('/\\A[a-f0-9]{64}\\z/i', $event->evidence_sha256) !== 1
+                || preg_match('/\A[a-f0-9]{64}\z/i', $event->evidence_sha256) !== 1
                 || trim($event->evidence_reference) === '') {
                 throw new InvalidArgumentException('Depreciation event acquisition, journal or evidence is no longer valid.');
             }
@@ -184,20 +184,20 @@ final class PcscFixedAssetDepreciationRegistry
     private function date(mixed $value): string
     {
         if (!is_string($value)) throw new InvalidArgumentException('A valid YYYY-MM-DD date is required.');
-        $date = \\DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
         if ($date === false || $date->format('Y-m-d') !== $value) throw new InvalidArgumentException('A valid YYYY-MM-DD date is required.');
         return $value;
     }
 
     private function accountCode(mixed $value): string
     {
-        if (!is_string($value) || preg_match('/\\A\\d{3,12}\\z/', $value) !== 1) throw new InvalidArgumentException('A valid account code is required.');
+        if (!is_string($value) || preg_match('/\A\d{3,12}\z/', $value) !== 1) throw new InvalidArgumentException('A valid account code is required.');
         return $value;
     }
 
     private function cents(mixed $value): int
     {
-        if (!is_string($value) || preg_match('/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/', $value) !== 1) throw new InvalidArgumentException('Depreciation amounts must be non-negative decimal strings.');
+        if (!is_string($value) || preg_match('/\A\d{1,13}(?:\.\d{1,2})?\z/', $value) !== 1) throw new InvalidArgumentException('Depreciation amounts must be non-negative decimal strings.');
         [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
         return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0', STR_PAD_RIGHT);
     }
