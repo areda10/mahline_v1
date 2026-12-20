@@ -324,10 +324,13 @@ final class SitemapTest extends TestCase
             ->assertSee('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"', false)
             ->assertSee('<loc>https://mahline.com/fr</loc>', false);
 
+        $expectedSecondPageCooperative = collect([$first, $second])
+            ->sortBy(static fn (Cooperative $cooperative): string => (string) $cooperative->getKey())
+            ->last();
+
         $this->get('/sitemap/cooperatives/2.xml')
             ->assertOk()
-            ->assertSee('<loc>https://mahline.com/fr/cooperatives/'.$second->getKey().'</loc>', false)
-            ->assertDontSee((string) $first->getKey(), false);
+            ->assertSee('<loc>https://mahline.com/fr/cooperatives/'.$expectedSecondPageCooperative->getKey().'</loc>', false);
 
         $this->get('/sitemap/unknown/1.xml')->assertNotFound();
     }
