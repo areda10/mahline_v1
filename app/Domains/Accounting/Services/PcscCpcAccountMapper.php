@@ -139,7 +139,7 @@ final class PcscCpcAccountMapper
             'financial_expenses_63' => '63',
             'non_current_products_75' => '75',
             'non_current_expenses_65' => '65',
-            'income_taxes_670' => '67',
+            'income_taxes_670' => '670',
             default => null,
         };
 
