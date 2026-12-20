@@ -16,6 +16,8 @@ final class PcscFinancingTableReportService
         private readonly PcscFinancingTableCalculator $calculator,
         private readonly ?PcscFinancingStableFlowMappingRegistry $stableFlowMappingRegistry = null,
         private readonly ?PcscFinancingStableFlowExtractor $stableFlowExtractor = null,
+        private readonly ?PcscSelfFinancingMappingRegistry $selfFinancingMappingRegistry = null,
+        private readonly ?PcscSelfFinancingJournalExtractor $selfFinancingJournalExtractor = null,
     ) {}
 
     /**
@@ -65,9 +67,9 @@ final class PcscFinancingTableReportService
      * balance-mass synthesis and employment/resources. Simplified model: CAF
      * and balance-mass synthesis only; no stable-flow mapping is required.
      *
-     * CAF/AF amounts are explicit classified inputs at this stage. Until their
-     * own approved mapping/extraction and the other PCSC controls are complete,
-     * the returned statement is never marked publication-ready.
+     * Account-backed CAF components can be extracted from posted journals with
+     * an approved mapping. CPC net result and disposed-asset NBV remain external
+     * validated inputs; the statement is never marked publication-ready.
      *
      * @param  array<string,mixed>|null  $selfFinancingInputs
      * @return array<string,mixed>
@@ -83,11 +85,14 @@ final class PcscFinancingTableReportService
         ?string $currentStableFlowMappingSetId = null,
         string $currency = 'MAD',
         ?array $selfFinancingInputs = null,
+        ?string $currentSelfFinancingMappingSetId = null,
     ): array {
         $this->assertRequest($cooperativeId, $priorStartsOn, $priorEndsOn, $currentStartsOn, $currentEndsOn, $currency);
 
         $stableRegistry = $this->stableFlowMappingRegistry ?? app(PcscFinancingStableFlowMappingRegistry::class);
         $stableExtractor = $this->stableFlowExtractor ?? app(PcscFinancingStableFlowExtractor::class);
+        $cafRegistry = $this->selfFinancingMappingRegistry ?? app(PcscSelfFinancingMappingRegistry::class);
+        $cafExtractor = $this->selfFinancingJournalExtractor ?? app(PcscSelfFinancingJournalExtractor::class);
 
         return DB::transaction(function () use (
             $cooperativeId,
@@ -100,8 +105,11 @@ final class PcscFinancingTableReportService
             $currentStableFlowMappingSetId,
             $currency,
             $selfFinancingInputs,
+            $currentSelfFinancingMappingSetId,
             $stableRegistry,
             $stableExtractor,
+            $cafRegistry,
+            $cafExtractor,
         ): array {
             $priorSnapshot = $this->reports->trialBalance($cooperativeId, $priorStartsOn, $priorEndsOn, null, null, $currency);
             $currentSnapshot = $this->reports->trialBalance($cooperativeId, $currentStartsOn, $currentEndsOn, null, null, $currency);
@@ -139,6 +147,34 @@ final class PcscFinancingTableReportService
                     $currentChartId,
                     $stableMapping['mappings'],
                 );
+            }
+
+            $cafMapping = null;
+            $cafExtraction = null;
+            if ($currentSelfFinancingMappingSetId !== null) {
+                if (trim($currentSelfFinancingMappingSetId) === '' || $selfFinancingInputs === null) {
+                    throw new InvalidArgumentException('An approved CAF mapping and CPC/fixed-asset inputs are required for automatic CAF extraction.');
+                }
+                $cafMapping = $cafRegistry->resolveApproved($currentSelfFinancingMappingSetId, $currentChartId);
+                $cafExtraction = $cafExtractor->extract(
+                    $cooperativeId,
+                    $currentStartsOn,
+                    $currentEndsOn,
+                    $currency,
+                    $currentChartId,
+                    $cafMapping['mapping_version'],
+                    $cafMapping['mappings'],
+                );
+                // Only account-backed components are extracted. CPC net result
+                // and disposed-asset NBV remain independently validated inputs.
+                $selfFinancingInputs = [
+                    ...$selfFinancingInputs,
+                    'disposal_proceeds' => $cafExtraction['components']['DISPOSAL_PROCEEDS'],
+                    'eligible_depreciation_and_provision_charges' => $cafExtraction['components']['ELIGIBLE_DOTATIONS'],
+                    'eligible_reversals' => $cafExtraction['components']['ELIGIBLE_REVERSALS'],
+                    'investment_subsidy_reversals' => $cafExtraction['components']['INVESTMENT_SUBSIDY_REVERSALS'],
+                    'distributions_and_withdrawals' => $cafExtraction['components']['DISTRIBUTIONS_AND_WITHDRAWALS'],
+                ];
             }
 
             $selfFinancing = null;
@@ -214,6 +250,9 @@ final class PcscFinancingTableReportService
                     'uses' => $report['stable_uses']['total'],
                 ],
                 'self_financing_calculation' => $selfFinancing,
+                'self_financing_journal_mapping_version' => $cafMapping['mapping_version'] ?? null,
+                'self_financing_journal_details' => $cafExtraction['details'] ?? [],
+                'self_financing_journal_totals' => $cafExtraction['totals'] ?? null,
                 'pcsc_statement' => [
                     'model' => $accountingModel,
                     'caf' => $selfFinancing['caf'] ?? null,
