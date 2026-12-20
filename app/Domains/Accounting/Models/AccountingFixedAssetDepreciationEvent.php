@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Models;
+namespace App\Domains\Accounting\Models;
 
-use App\\Core\\Foundation\\Models\\BaseModel;
+use App\Core\Foundation\Models\BaseModel;
 use LogicException;
 
 final class AccountingFixedAssetDepreciationEvent extends BaseModel
