@@ -129,7 +129,7 @@ final class PcscCpcReportServiceTest extends TestCase
     public function test_refuses_an_empty_trial_balance(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('CPC generation requires accounts from one published chart version.');
+        $this->expectExceptionMessage('CPC generation requires accounts from one accounting chart version.');
 
         $this->service($this->payload())->generate(
             'coop-1', '2026-01-01', '2026-12-31', 'normal', 'v1', [],
