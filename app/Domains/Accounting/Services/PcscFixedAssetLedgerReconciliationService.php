@@ -9,6 +9,7 @@ use App\Domains\Accounting\Models\AccountingFixedAssetDepreciationEvent;
 use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
 use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Models\JournalLine;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -119,33 +120,52 @@ final class PcscFixedAssetLedgerReconciliationService
      * register totals, not statutory depreciation calculations or a full GL
      * balance sheet. Disposed assets are reported with zero remaining position.
      *
-     * @return array{cooperative_id:string,assets:list<array{asset_reference:string,label:string,gross_cost:string,accumulated_depreciation:string,net_book_value:string,status:string,disposal_date:?string}>,totals:array{gross_cost:string,accumulated_depreciation:string,net_book_value:string}}
+     * @return array{cooperative_id:string,as_of_date:?string,assets:list<array{asset_reference:string,label:string,gross_cost:string,accumulated_depreciation:string,net_book_value:string,status:string,disposal_date:?string}>,totals:array{gross_cost:string,accumulated_depreciation:string,net_book_value:string}}
      */
-    public function approvedAssetPositions(string $cooperativeId): array
+    public function approvedAssetPositions(string $cooperativeId, ?string $asOfDate = null): array
     {
         if (trim($cooperativeId) === '' || mb_strlen($cooperativeId) > 80) {
             throw new InvalidArgumentException('A valid cooperative identifier is required.');
         }
+        if ($asOfDate !== null) {
+            $parsedDate = CarbonImmutable::createFromFormat('!Y-m-d', $asOfDate);
+            if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $asOfDate) {
+                throw new InvalidArgumentException('The asset position date must use a valid YYYY-MM-DD date.');
+            }
+        }
 
-        $assets = AccountingFixedAssetAcquisition::query()
-            ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
-            ->orderBy('asset_reference')->get();
+        $assetsQuery = AccountingFixedAssetAcquisition::query()
+            ->where('cooperative_id', $cooperativeId)->where('status', 'approved');
+        if ($asOfDate !== null) {
+            $assetsQuery->whereDate('acquisition_date', '<=', $asOfDate);
+        }
+        $assets = $assetsQuery->orderBy('asset_reference')->get();
         $rows = [];
         $grossTotal = $depreciationTotal = $netTotal = 0;
 
         foreach ($assets as $asset) {
             $gross = $this->cents((string) $asset->acquisition_cost);
-            $depreciation = AccountingFixedAssetDepreciationEvent::query()
+            $depreciationQuery = AccountingFixedAssetDepreciationEvent::query()
                 ->where('cooperative_id', $cooperativeId)->where('asset_reference', $asset->asset_reference)
-                ->where('status', 'approved')->get()
-                ->sum(fn (AccountingFixedAssetDepreciationEvent $event): int => $this->cents((string) $event->depreciation_amount));
+                ->where('status', 'approved');
+            if ($asOfDate !== null) {
+                $depreciationQuery->whereDate('period_end', '<=', $asOfDate);
+            }
+            $depreciation = 0;
+            foreach ($depreciationQuery->orderBy('id')->get() as $event) {
+                $depreciation = $this->safeAdd($depreciation, $this->cents((string) $event->depreciation_amount));
+            }
             if ($depreciation > $gross) {
                 throw new InvalidArgumentException('Approved depreciation register exceeds gross acquisition cost.');
             }
 
-            $disposal = AccountingFixedAssetDisposal::query()
+            $disposalQuery = AccountingFixedAssetDisposal::query()
                 ->where('cooperative_id', $cooperativeId)->where('asset_reference', $asset->asset_reference)
-                ->where('status', 'approved')->first();
+                ->where('status', 'approved');
+            if ($asOfDate !== null) {
+                $disposalQuery->whereDate('disposal_date', '<=', $asOfDate);
+            }
+            $disposal = $disposalQuery->orderBy('disposal_date')->first();
             if ($disposal !== null) {
                 $rows[] = [
                     'asset_reference' => $asset->asset_reference,
@@ -177,6 +197,7 @@ final class PcscFixedAssetLedgerReconciliationService
 
         return [
             'cooperative_id' => $cooperativeId,
+            'as_of_date' => $asOfDate,
             'assets' => $rows,
             'totals' => [
                 'gross_cost' => $this->fromCents($grossTotal),
