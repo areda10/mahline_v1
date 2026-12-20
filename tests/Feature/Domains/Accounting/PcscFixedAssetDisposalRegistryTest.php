@@ -26,8 +26,9 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function postedDisposalEntry(string $cooperativeId, string $date = '2026-06-15', string $assetCredit = '10000.00'): string
+    private function postedDisposalEntry(string $cooperativeId, string $date = '2026-06-15', string $assetCredit = '10000.00', ?string $subledgerDate = null): string
     {
+        $eventDate = $subledgerDate ?? $date;
         $chart = AccountingChartVersion::query()->create([
             'version_code' => 'PCSC-ASSET-'.uniqid(),
             'title' => 'PCSC immobilisations',
@@ -90,7 +91,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $depreciationEntry = app(JournalEntryPostingService::class)->post([
             'cooperative_id' => $cooperativeId,
             'journal_code' => 'OD',
-            'accounting_date' => $date,
+            'accounting_date' => $eventDate,
             'idempotency_key' => 'asset-depreciation-for-disposal-'.uniqid(),
             'description' => 'Amortissement cumulé avant cession',
             'lines' => [
@@ -103,7 +104,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'cooperative_id' => $cooperativeId,
             'asset_reference' => 'IMM-001',
             'period_start' => '2026-01-01',
-            'period_end' => $date,
+            'period_end' => $eventDate,
             'depreciation_amount' => '6500.00',
             'expense_account_code' => '6811',
             'accumulated_depreciation_account_code' => '2810',
@@ -117,7 +118,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $impairmentEntry = app(JournalEntryPostingService::class)->post([
             'cooperative_id' => $cooperativeId,
             'journal_code' => 'OD',
-            'accounting_date' => $date,
+            'accounting_date' => $eventDate,
             'idempotency_key' => 'asset-impairment-for-disposal-'.uniqid(),
             'description' => 'Dépréciation cumulée avant cession',
             'lines' => [
@@ -129,7 +130,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $impairmentDraft = $impairmentRegistry->createDraft([
             'cooperative_id' => $cooperativeId,
             'asset_reference' => 'IMM-001',
-            'impairment_date' => $date,
+            'impairment_date' => $eventDate,
             'impairment_amount' => '500.00',
             'expense_account_code' => '6812',
             'accumulated_impairment_account_code' => '2910',
@@ -262,6 +263,24 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
 
         self::assertSame([], $registry->resolveApprovedForPeriod((string) $cooperative->getKey(), '2026-07-01', '2026-12-31'));
         self::assertSame([], $registry->resolveApprovedForPeriod((string) Str::ulid(), '2026-01-01', '2026-12-31'));
+    }
+
+    public function test_rejects_disposal_when_approved_subledger_movements_are_dated_after_it(): void
+    {
+        $cooperative = Cooperative::factory()->create();
+        $entryId = $this->postedDisposalEntry(
+            (string) $cooperative->getKey(),
+            '2026-06-15',
+            '10000.00',
+            '2026-07-15',
+        );
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('An approved depreciation event exists after the proposed disposal date.');
+
+        app(PcscFixedAssetDisposalRegistry::class)->createDraft(
+            $this->payload((string) $cooperative->getKey(), $entryId),
+        );
     }
 
     public function test_rejects_a_second_disposal_draft_for_the_same_asset(): void
