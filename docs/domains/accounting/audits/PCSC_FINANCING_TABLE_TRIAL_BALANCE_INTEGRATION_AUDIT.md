@@ -22,7 +22,7 @@
 
 - Les masses sont construites à partir des soldes de clôture, mais les comptes à solde atypique sont refusés. Un futur workflow de reclassement approuvé sera nécessaire pour les comptes correcteurs, découverts bancaires, soldes inversés et situations particulières.
 - Les mappings des classes 4 et 5 restent une décision comptable explicite entre actif/passif, et non une classification automatique.
-- Les flux stables peuvent désormais être extraits des lignes de journaux posted via PcscFinancingStableFlowExtractor et un mapping approuvé lié au plan exact. L'ancienne méthode à lignes explicites reste disponible pour les cas contrôlés et les tests. La CAF reste exclue.
+- Les flux stables sont extraits en montants bruts par code et sens effectif ; les contrepassations restent identifiables en sens opposé. Les mouvements non-flux doivent faire l'objet de règles explicites de neutralisation. La CAF/AF PCSC n'est pas encore implémentée ; le tableau ne doit pas être présenté comme réglementaire.
 - Les deux périodes font l'objet de deux lectures indépendantes de la balance générale ; aucune photographie transactionnelle atomique inter-exercices n'est garantie.
 - Le tableau reste une présentation fonctionnelle provisoire, pas une certification réglementaire PCSC/CGNC. La validation du référentiel, des reclassements et des flux doit être effectuée par une personne compétente.
 - Les protections d'immuabilité du registre sont Eloquent ; SQL direct/Query Builder peut les contourner. Une protection DB et les Policies/permissions restent à ajouter.
