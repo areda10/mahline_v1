@@ -34,7 +34,7 @@ final class PcscSelfFinancingJournalExtractorTest extends TestCase
             'validated_at' => now(),
         ]);
 
-        foreach (['1111', '2310', '5161', '6511', '7511'] as $code) {
+        foreach (['1111', '7512', '5161', '6511', '7511'] as $code) {
             AccountingChartAccount::query()->create([
                 'chart_version_id' => $chart->getKey(),
                 'code' => $code,
@@ -79,7 +79,7 @@ final class PcscSelfFinancingJournalExtractorTest extends TestCase
     private function mappings(): array
     {
         return [
-            ['account_code' => '2310', 'operation_category_code' => 'D', 'component_code' => 'DISPOSAL_PROCEEDS', 'amount_side' => 'credit', 'label' => 'Produits de cession'],
+            ['account_code' => '7512', 'operation_category_code' => 'D', 'component_code' => 'DISPOSAL_PROCEEDS', 'amount_side' => 'credit', 'label' => 'Produits de cession'],
             ['account_code' => '6511', 'operation_category_code' => 'A', 'component_code' => 'ELIGIBLE_DOTATIONS', 'amount_side' => 'debit', 'label' => 'Dotations éligibles'],
             ['account_code' => '7511', 'operation_category_code' => 'B', 'component_code' => 'ELIGIBLE_REVERSALS', 'amount_side' => 'credit', 'label' => 'Reprises éligibles'],
             ['account_code' => '1111', 'operation_category_code' => 'C', 'component_code' => 'DISTRIBUTIONS_AND_WITHDRAWALS', 'amount_side' => 'debit', 'label' => 'Distributions et retraits'],
@@ -89,7 +89,7 @@ final class PcscSelfFinancingJournalExtractorTest extends TestCase
     public function test_extracts_only_posted_mapped_caf_components_with_audit_details(): void
     {
         [$cooperativeId, $chart] = $this->configureAccounting();
-        $this->post($cooperativeId, 'caf-disposal-001', '2310', '0.00', '50.00', '50.00', '0.00', 'D');
+        $this->post($cooperativeId, 'caf-disposal-001', '7512', '0.00', '50.00', '50.00', '0.00', 'D');
         $this->post($cooperativeId, 'caf-dotation-001', '6511', '120.00', '0.00', '0.00', '120.00', 'A');
         $this->post($cooperativeId, 'caf-reversal-001', '7511', '0.00', '30.00', '30.00', '0.00', 'B');
         $this->post($cooperativeId, 'caf-distribution-001', '1111', '10.00', '0.00', '0.00', '10.00', 'C');
