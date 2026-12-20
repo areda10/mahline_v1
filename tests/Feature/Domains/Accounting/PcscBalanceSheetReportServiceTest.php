@@ -161,6 +161,42 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
         self::assertSame('provisional_aggregate', $report['presentation_level']);
     }
 
+    public function test_generates_report_with_approved_balance_sheet_and_cpc_mapping_sets(): void
+    {
+        $chart = $this->chart();
+        $registry = app(PcscCpcMappingRegistry::class);
+        $cpcMappingSetId = $this->approvedCpcMapping($chart, $registry);
+
+        $balanceRegistry = app(\App\Domains\Accounting\Services\PcscBalanceSheetMappingRegistry::class);
+        $balanceDraft = $balanceRegistry->createDraft(
+            (string) $chart->getKey(),
+            'BS-REPORT-APPROVED',
+            'Mapping Bilan approuvé',
+            [
+                ['account_code' => '2310', 'group' => 'assets'],
+                ['account_code' => '1010', 'group' => 'equity'],
+                ['account_code' => '4410', 'group' => 'liabilities'],
+            ],
+        );
+        $balanceRegistry->approve((string) $balanceDraft->getKey(), (string) Str::ulid(), 'Validation Bilan signée');
+
+        $report = $this->service($this->trialBalance((string) $chart->getKey()), $registry)->generateWithApprovedMapping(
+            'coop-1',
+            '2026-01-01',
+            '2026-12-31',
+            'normal',
+            (string) $balanceDraft->getKey(),
+            $cpcMappingSetId,
+        );
+
+        self::assertSame('BS-REPORT-APPROVED', $report['mapping_version']);
+        self::assertSame('CPC-BL-INTEGRATION', $report['cpc_mapping_version']);
+        self::assertSame((string) $chart->getKey(), $report['chart_version_id']);
+        self::assertSame('100.00', $report['total_assets']);
+        self::assertTrue($report['is_balanced']);
+        self::assertSame('posted_trial_balance_with_approved_balance_sheet_and_cpc_mappings', $report['source']);
+    }
+
     public function test_refuses_an_unbalanced_closing_trial_balance(): void
     {
         $chart = $this->chart();
