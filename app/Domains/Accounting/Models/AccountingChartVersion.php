@@ -42,6 +42,11 @@ final class AccountingChartVersion extends BaseModel
         return $this->hasMany(PcscFinancingMappingSet::class, 'chart_version_id');
     }
 
+    public function pcscFinancingStableFlowMappingSets(): HasMany
+    {
+        return $this->hasMany(PcscFinancingStableFlowMappingSet::class, 'chart_version_id');
+    }
+
     public function pcscCpcMappingSets(): HasMany
     {
         return $this->hasMany(PcscCpcMappingSet::class, 'chart_version_id');
