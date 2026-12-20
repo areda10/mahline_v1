@@ -129,7 +129,7 @@ final class PcscFixedAssetImpairmentRegistry
             $gross = $this->cents((string) $acquisition->acquisition_cost, 'gross acquisition cost');
             $depreciation = AccountingFixedAssetDepreciationEvent::query()
                 ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
-                ->where('status', 'approved')->whereDate('period_end', '<=', $date)->get()
+                ->where('status', 'approved')->get()
                 ->sum(fn (AccountingFixedAssetDepreciationEvent $row): int => $this->cents((string) $row->depreciation_amount, 'depreciation'));
             $otherImpairments = AccountingFixedAssetImpairmentEvent::query()
                 ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
