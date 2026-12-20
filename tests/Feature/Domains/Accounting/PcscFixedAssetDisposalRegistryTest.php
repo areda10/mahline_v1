@@ -12,6 +12,7 @@ use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDisposalRegistry;
+use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -216,5 +217,22 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('A disposal record already exists for this fixed asset.');
         $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
+    }
+
+    public function test_reconciles_approved_acquisition_and_disposal_to_posted_journals(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperativeId = (string) $cooperative->getKey();
+        $entryId = $this->postedDisposalEntry($cooperativeId);
+        $registry = app(PcscFixedAssetDisposalRegistry::class);
+        $draft = $registry->createDraft($this->payload($cooperativeId, $entryId));
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV signé');
+
+        $result = app(PcscFixedAssetLedgerReconciliationService::class)
+            ->reconcileApprovedRegisters($cooperativeId);
+
+        self::assertSame('reconciled', $result['status']);
+        self::assertSame(2, $result['checked']);
+        self::assertSame([], $result['discrepancies']);
     }
 }
