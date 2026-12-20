@@ -8,6 +8,7 @@ use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
 use App\Domains\Accounting\Services\PcscCpcMappingRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Tests\TestCase;
 
@@ -75,7 +76,7 @@ final class PcscCpcMappingRegistryTest extends TestCase
         self::assertSame('draft', $draft->status);
         self::assertCount(2, $draft->mappings);
 
-        $approved = $registry->approve((string) $draft->getKey(), 'expert-comptable', 'Validation signée — dossier 2026/01');
+        $approved = $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Validation signée — dossier 2026/01');
 
         self::assertSame('approved', $approved->status);
         self::assertTrue($approved->isApproved());
@@ -100,7 +101,7 @@ final class PcscCpcMappingRegistryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('CPC mapping is incomplete for postable class 6/7 accounts: 7111.');
 
-        app(PcscCpcMappingRegistry::class)->approve((string) $draft->getKey(), 'approver', 'preuve');
+        app(PcscCpcMappingRegistry::class)->approve((string) $draft->getKey(), (string) Str::ulid(), 'preuve');
     }
 
     public function test_rejects_mapping_for_an_account_outside_the_selected_chart(): void
@@ -149,7 +150,7 @@ final class PcscCpcMappingRegistryTest extends TestCase
             'Mapping immuable',
             $this->mappings(),
         );
-        $registry->approve((string) $draft->getKey(), 'approver', 'preuve');
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'preuve');
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Only a draft CPC mapping version can be edited.');
@@ -167,7 +168,7 @@ final class PcscCpcMappingRegistryTest extends TestCase
             'Mapping périmètre',
             $this->mappings(),
         );
-        $registry->approve((string) $draft->getKey(), 'approver', 'preuve');
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'preuve');
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('An approved CPC mapping for the requested accounting chart version is required.');
