@@ -49,7 +49,7 @@ final class PcscFixedAssetImpairmentRegistry
                 ->sum(fn (AccountingFixedAssetDepreciationEvent $row): int => $this->cents((string) $row->depreciation_amount));
             $impairments = AccountingFixedAssetImpairmentEvent::query()
                 ->where('cooperative_id', $coop)->where('asset_reference', $reference)
-                ->where('status', 'approved')->whereDate('impairment_date', '<=', $date)->lockForUpdate()->get()
+                ->where('status', 'approved')->lockForUpdate()->get()
                 ->sum(fn (AccountingFixedAssetImpairmentEvent $row): int => $this->cents((string) $row->impairment_amount));
             $gross = $this->cents((string) $acquisition->acquisition_cost);
             if ($depreciation > $gross || $impairments > $gross - $depreciation
@@ -133,8 +133,7 @@ final class PcscFixedAssetImpairmentRegistry
                 ->sum(fn (AccountingFixedAssetDepreciationEvent $row): int => $this->cents((string) $row->depreciation_amount, 'depreciation'));
             $otherImpairments = AccountingFixedAssetImpairmentEvent::query()
                 ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
-                ->where('status', 'approved')->whereDate('impairment_date', '<=', $date)
-                ->where('id', '<>', $event->getKey())->lockForUpdate()->get()
+                ->where('status', 'approved')->where('id', '<>', $event->getKey())->lockForUpdate()->get()
                 ->sum(fn (AccountingFixedAssetImpairmentEvent $row): int => $this->cents((string) $row->impairment_amount, 'impairment'));
             $amount = $this->cents((string) $event->impairment_amount, 'impairment');
             if ($amount <= 0 || $depreciation > $gross || $otherImpairments > $gross - $depreciation
