@@ -111,6 +111,40 @@ final class FixedAssetWorkspaceTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_cooperative_admin_can_submit_acquisition_with_private_evidence(): void
+    {
+        Storage::fake('local');
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $entryId = $this->postedAcquisitionEntry((string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->post(route('backoffice.accounting.fixed-assets.acquisitions.store', $cooperative->getKey()), [
+                'asset_reference' => 'IMM-WEB-001',
+                'asset_label' => 'Machine de production',
+                'acquisition_date' => '2026-02-01',
+                'acquisition_cost' => '10000.00',
+                'asset_account_code' => '2310',
+                'acquisition_journal_entry_id' => $entryId,
+                'evidence' => UploadedFile::fake()->create('facture.pdf', 120, 'application/pdf'),
+            ])
+            ->assertRedirect(route('backoffice.accounting.fixed-assets.index', $cooperative->getKey()));
+
+        $asset = AccountingFixedAssetAcquisition::query()->where('asset_reference', 'IMM-WEB-001')->firstOrFail();
+        self::assertSame('draft', $asset->status);
+        self::assertSame((string) $actor->getKey(), (string) $asset->created_by);
+        Storage::disk('local')->assertExists($asset->evidence_reference);
+        self::assertSame(hash_file('sha256', Storage::disk('local')->path($asset->evidence_reference)), $asset->evidence_sha256);
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.fixed-assets.acquisitions.evidence', [
+                'cooperativeId' => $cooperative->getKey(),
+                'acquisitionId' => $asset->getKey(),
+            ]))
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'private, no-store');
+    }
+
     public function test_root_can_open_global_fixed_asset_workspace_for_a_cooperative(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
@@ -119,6 +153,51 @@ final class FixedAssetWorkspaceTest extends TestCase
         $this->actingAs($actor)
             ->get(route('backoffice.accounting.fixed-assets.index', $cooperative->getKey()))
             ->assertOk();
+    }
+
+    private function postedAcquisitionEntry(string $cooperativeId): string
+    {
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-WEB-'.uniqid(),
+            'title' => 'PCSC immobilisations',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+            'source_title' => 'PCSC test source',
+            'source_sha256' => str_repeat('a', 64),
+            'validated_by' => 'Validation de test',
+            'validated_at' => now(),
+        ]);
+        foreach (['2310', '5161'] as $code) {
+            AccountingChartAccount::query()->create([
+                'chart_version_id' => $chart->getKey(),
+                'code' => $code,
+                'label_official_fr' => 'Compte '.$code,
+                'hierarchy_level' => 4,
+                'account_kind' => 'compte_principal',
+                'is_postable' => true,
+                'validation_status' => 'validated',
+                'source_hash' => str_repeat('a', 64),
+            ]);
+        }
+        $chart->update(['status' => 'published']);
+        app(AccountingPeriodService::class)->open($cooperativeId, 'FY2026', '2026-01-01', '2026-12-31');
+        app(CooperativeAccountingConfigurationService::class)->configure($cooperativeId, 'normal', (string) $chart->getKey());
+        app(AccountingJournalConfigurationService::class)->create($cooperativeId, [
+            'code' => 'OD', 'label' => 'Opérations diverses', 'type' => 'miscellaneous', 'numbering_prefix' => 'OD',
+        ]);
+        $entry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => $cooperativeId,
+            'journal_code' => 'OD',
+            'accounting_date' => '2026-02-01',
+            'idempotency_key' => 'asset-web-'.uniqid(),
+            'description' => 'Acquisition immobilisation',
+            'lines' => [
+                ['account_code' => '2310', 'debit' => '10000.00', 'credit' => '0.00'],
+                ['account_code' => '5161', 'debit' => '0.00', 'credit' => '10000.00'],
+            ],
+        ]);
+
+        return (string) $entry->getKey();
     }
 
     private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
