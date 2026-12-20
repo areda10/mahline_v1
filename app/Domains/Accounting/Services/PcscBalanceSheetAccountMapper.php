@@ -63,7 +63,7 @@ final class PcscBalanceSheetAccountMapper
             $seenCodes[$code] = true;
 
             if (!array_key_exists($code, $mappingByCode)) {
-                throw new InvalidArgumentException(sprintf('No approved balance-sheet group mapping exists for account %s.', $code));
+                throw new InvalidArgumentException(sprintf('No explicit balance-sheet group mapping exists for account %s.', $code));
             }
 
             $debit = $this->toCents($balance['closing_debit']);
@@ -110,7 +110,12 @@ final class PcscBalanceSheetAccountMapper
             throw new InvalidArgumentException('Balance-sheet aggregate exceeds the supported numeric range.');
         }
 
-        return $left + $right;
+        $sum = $left + $right;
+        if ($sum === PHP_INT_MIN) {
+            throw new InvalidArgumentException('Balance-sheet aggregate exceeds the supported numeric range.');
+        }
+
+        return $sum;
     }
 
     private function fromCents(int $cents): string
