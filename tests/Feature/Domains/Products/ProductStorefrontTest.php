@@ -86,10 +86,10 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('"@type":"CollectionPage"', false)
             ->assertSee('"@type":"ItemList"', false)
             ->assertSee('"name":"Miel SEO boutique"', false)
-            ->assertSee('"url":"'.route('storefront.products.show', [
+            ->assertSee('"url":"'.rtrim((string) config('app.url'), '/').route('storefront.products.show', [
                 'locale' => 'fr',
                 'product' => $visible,
-            ]).'"', false)
+            ], false).'"', false)
             ->assertDontSee('"name":"Produit coopérative caché"', false)
             ->assertSee('"numberOfItems":1', false);
 
