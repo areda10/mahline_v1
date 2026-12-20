@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Accounting\Services;
 
-use InvalidArgumentException;
+use Illuminate\\Support\\Facades\\DB;\nuse InvalidArgumentException;
 
 final class PcscFinancingTableReportService
 {
@@ -96,6 +96,97 @@ final class PcscFinancingTableReportService
             'presentation_level' => 'provisional_functional_financing_table',
             'posting_performed' => false,
         ];
+    }
+
+
+    /**
+     * Generates the comparative table with stable resources and uses extracted
+     * from the current period's posted journal lines using an approved,
+     * chart-version-bound mapping set.
+     *
+     * The transaction keeps the current trial-balance read, journal extraction
+     * and final report on one database snapshot under MySQL's default
+     * REPEATABLE READ isolation.
+     *
+     * @return array<string,mixed>
+     */
+    public function generateWithApprovedMappingsAndStableFlows(
+        string $cooperativeId,
+        string $priorStartsOn,
+        string $priorEndsOn,
+        string $currentStartsOn,
+        string $currentEndsOn,
+        string $priorMappingSetId,
+        string $currentMappingSetId,
+        string $currentStableFlowMappingSetId,
+        string $currency = 'MAD',
+    ): array {
+        if ($this->stableFlowMappingRegistry === null || $this->stableFlowExtractor === null) {
+            throw new \LogicException('Stable-flow mapping registry and extractor must be configured for journal-based financing reports.');
+        }
+
+        return DB::transaction(function () use (
+            $cooperativeId,
+            $priorStartsOn,
+            $priorEndsOn,
+            $currentStartsOn,
+            $currentEndsOn,
+            $priorMappingSetId,
+            $currentMappingSetId,
+            $currentStableFlowMappingSetId,
+            $currency,
+        ): array {
+            $currentSnapshot = $this->reports->trialBalance(
+                $cooperativeId,
+                $currentStartsOn,
+                $currentEndsOn,
+                null,
+                null,
+                $currency,
+            );
+            $currentChartId = $this->assertSnapshot(
+                $currentSnapshot,
+                $cooperativeId,
+                $currentStartsOn,
+                $currentEndsOn,
+                $currency,
+            );
+            $stableMapping = $this->stableFlowMappingRegistry->resolveApproved(
+                $currentStableFlowMappingSetId,
+                $currentChartId,
+            );
+            $flows = $this->stableFlowExtractor->extract(
+                $cooperativeId,
+                $currentStartsOn,
+                $currentEndsOn,
+                $currency,
+                $currentChartId,
+                $stableMapping['mappings'],
+            );
+
+            $report = $this->generateWithApprovedMappings(
+                $cooperativeId,
+                $priorStartsOn,
+                $priorEndsOn,
+                $currentStartsOn,
+                $currentEndsOn,
+                $priorMappingSetId,
+                $currentMappingSetId,
+                $flows['resources'],
+                $flows['uses'],
+                $currency,
+            );
+
+            return [
+                ...$report,
+                'stable_flow_mapping_version' => $stableMapping['mapping_version'],
+                'stable_flow_chart_version_id' => $stableMapping['chart_version_id'],
+                'stable_flow_details' => $flows['details'],
+                'stable_flow_totals' => $flows['totals'],
+                'source' => 'two_balanced_posted_trial_balances_with_approved_balance_mappings_and_posted_journal_stable_flows',
+                'presentation_level' => 'provisional_functional_financing_table_with_auditable_stable_flows',
+            ];
+        }, 3);
     }
 
     private function assertPeriods(string $priorStart, string $priorEnd, string $currentStart, string $currentEnd): void
