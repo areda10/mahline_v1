@@ -64,6 +64,12 @@ final class SitemapTest extends TestCase
         ]);
         $product->categories()->attach($category);
 
+        $inactiveCategory = Category::factory()->global()->create([
+            'name' => 'Inactive category',
+            'is_active' => false,
+        ]);
+        $product->categories()->attach($inactiveCategory);
+
         $unpricedProduct = Product::factory()->forCooperative($cooperative)->create([
             'unit_id' => null,
             'price' => null,
@@ -82,6 +88,9 @@ final class SitemapTest extends TestCase
             ->assertSee('<loc>https://mahline.com/en/boutique/produits/'.$product->getKey().'</loc>', false)
             ->assertDontSee('<loc>https://mahline.com/ar/boutique/produits/'.$product->getKey().'</loc>', false)
             ->assertSee('<loc>https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'/categories/'.$category->getKey().'</loc>', false)
+            ->assertDontSee('<loc>https://mahline.com/ar/cooperatives/'.$cooperative->getKey().'/categories/'.$category->getKey().'</loc>', false)
+            ->assertDontSee('<loc>https://mahline.com/en/cooperatives/'.$cooperative->getKey().'/categories/'.$category->getKey().'</loc>', false)
+            ->assertDontSee($inactiveCategory->getKey().'/categories/', false)
             ->assertDontSee((string) $unpricedProduct->getKey(), false)
             ->assertDontSee((string) $inactiveProduct->getKey(), false);
     }
