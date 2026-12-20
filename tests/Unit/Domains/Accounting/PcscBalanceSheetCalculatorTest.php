@@ -64,7 +64,7 @@ final class PcscBalanceSheetCalculatorTest extends TestCase
     public function test_rejects_unmapped_class_one_to_five_account(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('No approved balance-sheet group mapping exists for account 2310.');
+        $this->expectExceptionMessage('No explicit balance-sheet group mapping exists for account 2310.');
 
         (new PcscBalanceSheetAccountMapper)->map(
             'BL-TEST-3',
@@ -110,6 +110,30 @@ final class PcscBalanceSheetCalculatorTest extends TestCase
             'BL-TEST-6',
             [['account_code' => '6111', 'closing_debit' => '10.00', 'closing_credit' => '0.00', 'normal_balance' => 'debit']],
             [['account_code' => '6111', 'group' => 'assets']],
+        );
+    }
+
+    public function test_rejects_a_closing_balance_with_both_debit_and_credit_sides(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Account 2310 has an invalid closing debit/credit position.');
+
+        (new PcscBalanceSheetAccountMapper)->map(
+            'BL-TEST-8',
+            [['account_code' => '2310', 'closing_debit' => '100.00', 'closing_credit' => '10.00', 'normal_balance' => 'debit']],
+            [['account_code' => '2310', 'group' => 'assets']],
+        );
+    }
+
+    public function test_rejects_oversized_closing_amounts(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Balance-sheet amounts must be non-negative decimals with at most 13 integer digits and 2 decimals.');
+
+        (new PcscBalanceSheetAccountMapper)->map(
+            'BL-TEST-9',
+            [['account_code' => '2310', 'closing_debit' => '99999999999999.00', 'closing_credit' => '0.00', 'normal_balance' => 'debit']],
+            [['account_code' => '2310', 'group' => 'assets']],
         );
     }
 
