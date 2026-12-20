@@ -24,6 +24,11 @@ return [
             'audit.view',
             'membership.view',
             'accounting.fixed_assets.view',
+            'accounting.fixed_assets.create',
+            'accounting.fixed_assets.create',
+            'accounting.fixed_assets.approve',
+            'accounting.fixed_assets.create',
+            'accounting.fixed_assets.approve',
 
             'cooperatives.view',
             'cooperatives.create',
