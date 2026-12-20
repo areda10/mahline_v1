@@ -15,6 +15,7 @@ use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDepreciationRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
 use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -161,7 +162,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
                 ->where('account_code', $acquisition->asset_account_code)
                 ->update(['debit' => '9999.99']);
             self::fail('Posted journal lines must be immutable at database level.');
-        } catch (\Illuminate\Database\QueryException $exception) {
+        } catch (QueryException $exception) {
             self::assertStringContainsString('Posted journal entry lines are immutable', $exception->getMessage());
         }
 
