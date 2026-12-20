@@ -22,8 +22,8 @@ final class PcscBalanceSheetCalculator
     }
 
     /**
-     * @param list<array{account_code:string,closing_debit:string,closing_credit:string,normal_balance:string}> $accountBalances
-     * @param list<array{account_code:string,group:string}> $accountMappings
+     * @param  list<array{account_code:string,closing_debit:string,closing_credit:string,normal_balance:string}>  $accountBalances
+     * @param  list<array{account_code:string,group:string}>  $accountMappings
      * @return array<string,mixed>
      */
     public function calculateFromTrialBalance(

@@ -16,8 +16,8 @@ final class PcscBalanceSheetAccountMapper
     private const ALLOWED_GROUPS = ['assets', 'equity', 'liabilities'];
 
     /**
-     * @param list<array{account_code:string,closing_debit:string,closing_credit:string,normal_balance:string}> $accountBalances
-     * @param list<array{account_code:string,group:string}> $accountMappings
+     * @param  list<array{account_code:string,closing_debit:string,closing_credit:string,normal_balance:string}>  $accountBalances
+     * @param  list<array{account_code:string,group:string}>  $accountMappings
      * @return array{mapping_version:string,group_balances:array<string,string>,mapped_account_codes:list<string>,source:string}
      */
     public function map(string $mappingVersion, array $accountBalances, array $accountMappings): array
@@ -28,12 +28,12 @@ final class PcscBalanceSheetAccountMapper
 
         $mappingByCode = [];
         foreach ($accountMappings as $mapping) {
-            if (!is_array($mapping)
-                || !isset($mapping['account_code'], $mapping['group'])
-                || !is_string($mapping['account_code'])
-                || !is_string($mapping['group'])
+            if (! is_array($mapping)
+                || ! isset($mapping['account_code'], $mapping['group'])
+                || ! is_string($mapping['account_code'])
+                || ! is_string($mapping['group'])
                 || preg_match('/\A[1-5]\d{2,7}\z/', $mapping['account_code']) !== 1
-                || !in_array($mapping['group'], self::ALLOWED_GROUPS, true)) {
+                || ! in_array($mapping['group'], self::ALLOWED_GROUPS, true)) {
                 throw new InvalidArgumentException('Each balance-sheet mapping must use a valid class 1-5 account and supported group.');
             }
 
@@ -47,12 +47,12 @@ final class PcscBalanceSheetAccountMapper
         $totals = ['assets' => 0, 'equity' => 0, 'liabilities' => 0];
         $seenCodes = [];
         foreach ($accountBalances as $balance) {
-            if (!is_array($balance)
-                || !isset($balance['account_code'], $balance['closing_debit'], $balance['closing_credit'], $balance['normal_balance'])
-                || !is_string($balance['account_code'])
-                || !is_string($balance['normal_balance'])
+            if (! is_array($balance)
+                || ! isset($balance['account_code'], $balance['closing_debit'], $balance['closing_credit'], $balance['normal_balance'])
+                || ! is_string($balance['account_code'])
+                || ! is_string($balance['normal_balance'])
                 || preg_match('/\A[1-5]\d{2,7}\z/', $balance['account_code']) !== 1
-                || !in_array($balance['normal_balance'], ['debit', 'credit'], true)) {
+                || ! in_array($balance['normal_balance'], ['debit', 'credit'], true)) {
                 throw new InvalidArgumentException('Each balance-sheet balance must identify a valid class 1-5 account and normal balance.');
             }
 
@@ -62,7 +62,7 @@ final class PcscBalanceSheetAccountMapper
             }
             $seenCodes[$code] = true;
 
-            if (!array_key_exists($code, $mappingByCode)) {
+            if (! array_key_exists($code, $mappingByCode)) {
                 throw new InvalidArgumentException(sprintf('No explicit balance-sheet group mapping exists for account %s.', $code));
             }
 

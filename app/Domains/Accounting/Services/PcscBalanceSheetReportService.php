@@ -19,7 +19,7 @@ final class PcscBalanceSheetReportService
      * result from an approved CPC mapping using the exact same trial-balance
      * snapshot.
      *
-     * @param list<array{account_code:string,group:string}> $accountMappings
+     * @param  list<array{account_code:string,group:string}>  $accountMappings
      * @return array<string,mixed>
      */
     public function generate(
@@ -60,7 +60,7 @@ final class PcscBalanceSheetReportService
         );
 
         $currentPeriodResult = $cpc['result']['8800'] ?? null;
-        if (!is_string($currentPeriodResult)) {
+        if (! is_string($currentPeriodResult)) {
             throw new InvalidArgumentException('The approved CPC report did not provide a valid current-period result.');
         }
 
@@ -90,7 +90,7 @@ final class PcscBalanceSheetReportService
     }
 
     /**
-     * @param array<string,mixed> $trialBalance
+     * @param  array<string,mixed>  $trialBalance
      */
     private function assertTrialBalanceScope(
         array $trialBalance,
@@ -111,13 +111,13 @@ final class PcscBalanceSheetReportService
         }
 
         $accounts = $trialBalance['accounts'] ?? null;
-        if (!is_array($accounts) || $accounts === []) {
+        if (! is_array($accounts) || $accounts === []) {
             throw new InvalidArgumentException('Balance-sheet generation requires accounts from one accounting chart version.');
         }
 
         $chartVersionIds = [];
         foreach ($accounts as $account) {
-            if (!is_array($account) || !isset($account['chart_version_id'], $account['account_code'])) {
+            if (! is_array($account) || ! isset($account['chart_version_id'], $account['account_code'])) {
                 throw new InvalidArgumentException('Each trial-balance account must identify its chart version and account code.');
             }
             $chartVersionIds[(string) $account['chart_version_id']] = true;

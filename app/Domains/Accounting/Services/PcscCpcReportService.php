@@ -74,7 +74,7 @@ final class PcscCpcReportService
      * Generate from a caller-supplied snapshot so related statements can share
      * exactly the same trial-balance read.
      *
-     * @param array<string,mixed> $trialBalance
+     * @param  array<string,mixed>  $trialBalance
      * @return array<string,mixed>
      */
     public function generateWithApprovedMappingFromTrialBalance(
