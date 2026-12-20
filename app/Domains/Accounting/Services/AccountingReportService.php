@@ -154,8 +154,7 @@ final class AccountingReportService
         $this->assertCurrency($currency);
 
         $query = $this->linesQuery($cooperativeId, $endsOn, $currency)
-            ->select('e.chart_version_id')
-            ->select('l.account_code')
+            ->select(['e.chart_version_id', 'l.account_code'])
             ->selectRaw('MAX(a.label_official_fr) AS account_label_fr')
             ->selectRaw('MAX(a.label_official_ar) AS account_label_ar')
             ->selectRaw('MAX(a.normal_balance) AS normal_balance')
