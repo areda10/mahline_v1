@@ -126,6 +126,7 @@ final class CarrierCodRemittanceService
                     $query->selectRaw('1')
                         ->from('finance_cod_receipt_allocations as receipt_allocations')
                         ->join('finance_cod_receipts as receipts', 'receipts.id', '=', 'receipt_allocations.receipt_id')
+                        ->whereColumn('receipts.cooperative_order_id', 'delivery_missions.cooperative_order_id')
                         ->whereColumn('receipt_allocations.cooperative_order_id', 'delivery_missions.cooperative_order_id')
                         ->where('receipts.receipt_type', 'partial')
                         // A partial receipt is eligible only when both its
