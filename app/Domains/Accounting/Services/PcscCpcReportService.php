@@ -71,6 +71,9 @@ final class PcscCpcReportService
         );
 
         $mapping = $this->mappingRegistry->resolveApproved($mappingSetId, $chartVersionId);
+        if ($mapping['accounting_model'] !== $model) {
+            throw new InvalidArgumentException('The CPC mapping chart does not match the requested accounting model.');
+        }
 
         return $this->build(
             $trialBalance,
