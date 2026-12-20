@@ -310,6 +310,26 @@ final class CarrierCodRemittanceServiceTest extends TestCase
             ->update(['notes' => 'SQL bypass attempt']);
     }
 
+    public function test_mission_financial_context_is_immutable_after_cod_remittance_allocation(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $mission = $this->deliveredMission($carrier, '35.00', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '35.00');
+        app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '35.00',
+        );
+
+        $mission->refresh();
+        $mission->cod_collected_amount = '1.00';
+
+        $this->expectException(\\LogicException::class);
+        $this->expectExceptionMessage('affectation de remise COD');
+
+        $mission->save();
+    }
+
     public function test_mysql_rejects_direct_sql_update_of_fifo_allocation(): void
     {
         [$carrier, $user] = $this->carrierWithUser();
