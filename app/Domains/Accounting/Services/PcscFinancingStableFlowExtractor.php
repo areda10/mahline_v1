@@ -1,0 +1,273 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\\Domains\\Accounting\\Services;
+
+use Illuminate\\Support\\Facades\\DB;
+use InvalidArgumentException;
+
+/**
+ * Extracts auditable stable resources and uses from posted journal lines.
+ *
+ * Amounts are signed against the approved mapping's expected debit/credit
+ * side. The opposite side is retained as a contra-flow, which is essential
+ * for exact reversals to offset the original operation.
+ */
+final class PcscFinancingStableFlowExtractor
+{
+    /**
+     * @param list<array{account_code:string,operation_category_code:string,flow_code:string,flow_type:string,amount_side:string,label:string}> $mappings
+     * @return array{resources:list<array{code:string,label:string,amount:string}>,uses:list<array{code:string,label:string,amount:string}>,details:list<array<string,mixed>>,totals:array{resources:string,uses:string}}
+     */
+    public function extract(
+        string $cooperativeId,
+        string $startsOn,
+        string $endsOn,
+        string $currency,
+        string $chartVersionId,
+        array $mappings,
+    ): array {
+        $this->assertScope($cooperativeId, $startsOn, $endsOn, $currency, $chartVersionId);
+        $mappingByKey = $this->normalizeMappings($mappings);
+
+        $entries = DB::table('accounting_journal_entries')
+            ->where('cooperative_id', $cooperativeId)
+            ->whereBetween('accounting_date', [$startsOn, $endsOn])
+            ->where('currency', $currency)
+            ->where('status', 'posted');
+
+        if ((clone $entries)->whereNull('chart_version_id')->exists()) {
+            throw new InvalidArgumentException('Stable-flow extraction cannot include posted journal entries without a chart version.');
+        }
+
+        $chartIds = (clone $entries)->distinct()->pluck('chart_version_id')
+            ->map(static fn ($id): string => (string) $id)->all();
+        if (count($chartIds) > 1 || ($chartIds !== [] && $chartIds[0] !== $chartVersionId)) {
+            throw new InvalidArgumentException('Stable-flow extraction cannot mix chart versions or use a mapping for another chart.');
+        }
+
+        if ($mappingByKey === [] || $chartIds === []) {
+            return [
+                'resources' => [],
+                'uses' => [],
+                'details' => [],
+                'totals' => ['resources' => '0.00', 'uses' => '0.00'],
+            ];
+        }
+
+        $accountCodes = array_values(array_unique(array_map(
+            static fn (array $mapping): string => $mapping['account_code'],
+            array_values($mappingByKey),
+        )));
+        $operationCodes = array_values(array_unique(array_map(
+            static fn (array $mapping): string => $mapping['operation_category_code'],
+            array_values($mappingByKey),
+        )));
+
+        $rows = DB::table('accounting_journal_lines as l')
+            ->join('accounting_journal_entries as e', 'e.id', '=', 'l.journal_entry_id')
+            ->where('e.cooperative_id', $cooperativeId)
+            ->whereBetween('e.accounting_date', [$startsOn, $endsOn])
+            ->where('e.currency', $currency)
+            ->where('e.status', 'posted')
+            ->where('e.chart_version_id', $chartVersionId)
+            ->whereIn('l.account_code', $accountCodes)
+            ->whereIn('l.operation_category_code', $operationCodes)
+            ->orderBy('e.accounting_date')
+            ->orderBy('e.entry_number')
+            ->orderBy('l.line_number')
+            ->get([
+                'l.id as journal_line_id',
+                'l.account_code',
+                'l.operation_category_code',
+                'l.debit',
+                'l.credit',
+                'l.description as line_description',
+                'e.id as journal_entry_id',
+                'e.accounting_date',
+                'e.journal_code',
+                'e.entry_number',
+                'e.description as entry_description',
+                'e.reversal_of_entry_id',
+            ]);
+
+        $groups = ['resource' => [], 'use' => []];
+        $details = [];
+
+        foreach ($rows as $row) {
+            $key = (string) $row->account_code.'|'.(string) $row->operation_category_code;
+            $mapping = $mappingByKey[$key] ?? null;
+            if ($mapping === null) {
+                continue;
+            }
+
+            $debit = $this->toCents($row->debit);
+            $credit = $this->toCents($row->credit);
+            $signed = $mapping['amount_side'] === 'debit'
+                ? $this->safeSubtract($debit, $credit)
+                : $this->safeSubtract($credit, $debit);
+
+            if ($signed === 0) {
+                continue;
+            }
+
+            $effectiveType = $signed > 0
+                ? $mapping['flow_type']
+                : ($mapping['flow_type'] === 'resource' ? 'use' : 'resource');
+            $amount = abs($signed);
+            $flowCode = $mapping['flow_code'];
+            $label = $mapping['label'];
+
+            if (isset($groups[$effectiveType][$flowCode])
+                && $groups[$effectiveType][$flowCode]['label'] !== $label) {
+                throw new InvalidArgumentException('A stable-flow code cannot be associated with different labels in the same report.');
+            }
+
+            $groups[$effectiveType][$flowCode] ??= ['label' => $label, 'amount_cents' => 0];
+            $groups[$effectiveType][$flowCode]['amount_cents'] = $this->safeAdd(
+                $groups[$effectiveType][$flowCode]['amount_cents'],
+                $amount,
+            );
+
+            $details[] = [
+                'flow_code' => $flowCode,
+                'flow_type' => $effectiveType,
+                'label' => $label,
+                'amount' => $this->fromCents($amount),
+                'signed_amount' => $this->fromCents($signed),
+                'account_code' => (string) $row->account_code,
+                'operation_category_code' => (string) $row->operation_category_code,
+                'journal_entry_id' => (string) $row->journal_entry_id,
+                'journal_line_id' => (string) $row->journal_line_id,
+                'accounting_date' => (string) $row->accounting_date,
+                'journal_code' => (string) $row->journal_code,
+                'entry_number' => (string) $row->entry_number,
+                'reversal_of_entry_id' => $row->reversal_of_entry_id === null ? null : (string) $row->reversal_of_entry_id,
+                'description' => $row->line_description ?? $row->entry_description,
+            ];
+        }
+
+        $resources = $this->formatGroups($groups['resource']);
+        $uses = $this->formatGroups($groups['use']);
+
+        return [
+            'resources' => $resources,
+            'uses' => $uses,
+            'details' => $details,
+            'totals' => [
+                'resources' => $this->sumGroups($groups['resource']),
+                'uses' => $this->sumGroups($groups['use']),
+            ],
+        ];
+    }
+
+    private function assertScope(string $cooperativeId, string $startsOn, string $endsOn, string $currency, string $chartVersionId): void
+    {
+        if (trim($cooperativeId) === '' || trim($chartVersionId) === ''
+            || preg_match('/\\A[A-Z]{3}\\z/', $currency) !== 1) {
+            throw new InvalidArgumentException('A cooperative, chart version and ISO currency are required for stable-flow extraction.');
+        }
+        foreach ([$startsOn, $endsOn] as $dateValue) {
+            $date = \\DateTimeImmutable::createFromFormat('!Y-m-d', $dateValue);
+            if ($date === false || $date->format('Y-m-d') !== $dateValue) {
+                throw new InvalidArgumentException('Stable-flow extraction dates must be valid YYYY-MM-DD dates.');
+            }
+        }
+        if ($startsOn > $endsOn) {
+            throw new InvalidArgumentException('Stable-flow extraction start date must not be after its end date.');
+        }
+    }
+
+    /** @return array<string,array{account_code:string,operation_category_code:string,flow_code:string,flow_type:string,amount_side:string,label:string}> */
+    private function normalizeMappings(array $mappings): array
+    {
+        $normalized = [];
+        foreach ($mappings as $mapping) {
+            if (! is_array($mapping)
+                || ! isset($mapping['account_code'], $mapping['operation_category_code'], $mapping['flow_code'], $mapping['flow_type'], $mapping['amount_side'], $mapping['label'])
+                || ! is_string($mapping['account_code'])
+                || ! is_string($mapping['operation_category_code'])
+                || ! is_string($mapping['flow_code'])
+                || ! is_string($mapping['flow_type'])
+                || ! is_string($mapping['amount_side'])
+                || ! is_string($mapping['label'])
+                || ! in_array($mapping['flow_type'], ['resource', 'use'], true)
+                || ! in_array($mapping['amount_side'], ['debit', 'credit'], true)) {
+                throw new InvalidArgumentException('Stable-flow extraction received an invalid approved mapping.');
+            }
+            $key = $mapping['account_code'].'|'.$mapping['operation_category_code'];
+            if (isset($normalized[$key])) {
+                throw new InvalidArgumentException('Stable-flow extraction received duplicate account and operation mappings.');
+            }
+            $normalized[$key] = $mapping;
+        }
+
+        return $normalized;
+    }
+
+    /** @param array<string,array{label:string,amount_cents:int}> $groups
+     * @return list<array{code:string,label:string,amount:string}>
+     */
+    private function formatGroups(array $groups): array
+    {
+        ksort($groups, SORT_STRING);
+        $lines = [];
+        foreach ($groups as $code => $group) {
+            if ($group['amount_cents'] > 0) {
+                $lines[] = ['code' => (string) $code, 'label' => $group['label'], 'amount' => $this->fromCents($group['amount_cents'])];
+            }
+        }
+
+        return $lines;
+    }
+
+    /** @param array<string,array{label:string,amount_cents:int}> $groups */
+    private function sumGroups(array $groups): string
+    {
+        $sum = 0;
+        foreach ($groups as $group) {
+            $sum = $this->safeAdd($sum, $group['amount_cents']);
+        }
+
+        return $this->fromCents($sum);
+    }
+
+    private function toCents(mixed $value): int
+    {
+        $value = (string) $value;
+        if (preg_match('/\\A(\\d{1,12})(?:\\.(\\d{1,2}))?\\z/', $value, $matches) !== 1) {
+            throw new InvalidArgumentException('A journal line contains an invalid decimal amount for stable-flow extraction.');
+        }
+
+        return ((int) $matches[1] * 100) + (int) str_pad($matches[2] ?? '0', 2, '0');
+    }
+
+    private function safeAdd(int $left, int $right): int
+    {
+        if ($right > PHP_INT_MAX - $left) {
+            throw new InvalidArgumentException('Stable-flow totals exceed the supported numeric range.');
+        }
+
+        return $left + $right;
+    }
+
+    private function safeSubtract(int $left, int $right): int
+    {
+        if ($right > 0 && $left < PHP_INT_MIN + $right) {
+            throw new InvalidArgumentException('Stable-flow signed amount exceeds the supported numeric range.');
+        }
+
+        return $left - $right;
+    }
+
+    private function fromCents(int $cents): string
+    {
+        if ($cents === PHP_INT_MIN) {
+            throw new InvalidArgumentException('Stable-flow amount exceeds the supported numeric range.');
+        }
+        $absolute = abs($cents);
+
+        return ($cents < 0 ? '-' : '').intdiv($absolute, 100).'.'.str_pad((string) ($absolute % 100), 2, '0', STR_PAD_LEFT);
+    }
+}
