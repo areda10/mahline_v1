@@ -224,6 +224,7 @@ final class PcscFinancingStableFlowMappingRegistryTest extends TestCase
         $mappings = $this->mappings();
         $mappings[0]['flow_code'] = 'D';
         $mappings[1]['flow_code'] = 'D';
+        $mappings[1]['flow_type'] = 'resource';
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('one consistent label and flow type');
@@ -232,6 +233,41 @@ final class PcscFinancingStableFlowMappingRegistryTest extends TestCase
             (string) $chart->getKey(),
             'STABLE-CONFLICT',
             'Mapping incohérent',
+            $mappings,
+        );
+    }
+
+    public function test_rejects_flow_code_outside_official_pcsc_rows(): void
+    {
+        $chart = $this->chart();
+        $mappings = $this->mappings();
+        $mappings[0]['flow_code'] = 'NEW_LOAN';
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Each stable-flow mapping must identify a valid class 1, 2, 6 or 7 account');
+
+        app(PcscFinancingStableFlowMappingRegistry::class)->createDraft(
+            (string) $chart->getKey(),
+            'STABLE-NON-PCSC-CODE',
+            'Code non réglementaire',
+            $mappings,
+        );
+    }
+
+    public function test_rejects_resource_use_direction_inconsistent_with_official_pcsc_row(): void
+    {
+        $chart = $this->chart();
+        $mappings = $this->mappings();
+        $mappings[0]['flow_code'] = 'E';
+        $mappings[0]['flow_type'] = 'resource';
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('PCSC stable-flow rows B-D must be resources and rows E-H must be uses.');
+
+        app(PcscFinancingStableFlowMappingRegistry::class)->createDraft(
+            (string) $chart->getKey(),
+            'STABLE-WRONG-DIRECTION',
+            'Sens non conforme',
             $mappings,
         );
     }
