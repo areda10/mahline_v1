@@ -193,7 +193,8 @@ final class PcscFinancingStableFlowMappingRegistry
             ->pluck('code')
             ->map(static fn ($code): string => (string) $code)
             ->all();
-        $invalid = array_values(array_diff(array_values(array_unique(array_column($mappings, 'account_code')), $validCodes));
+        $mappedCodes = array_values(array_unique(array_column($mappings, 'account_code')));
+        $invalid = array_values(array_diff($mappedCodes, $validCodes));
         if ($invalid !== []) {
             sort($invalid, SORT_STRING);
             throw new InvalidArgumentException('Stable-flow mappings may only reference validated, postable accounts in the selected chart: '.implode(', ', $invalid).'.');
