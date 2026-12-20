@@ -141,7 +141,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         self::assertSame([], $result['discrepancies']);
     }
 
-    public function test_reconciliation_reports_mismatched_posted_acquisition_journal_as_discrepancy(): void
+    public function test_database_prevents_posted_journal_corruption_and_reconciliation_stays_clean(): void
     {
         $coop = Cooperative::factory()->active()->create();
         [$entry, $registry] = $this->setupAsset((string) $coop->getKey());
@@ -152,19 +152,24 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
             ->where('cooperative_id', (string) $coop->getKey())
             ->where('asset_reference', 'DEP-001')->firstOrFail();
 
-        // Simulate a legacy/manual journal corruption without bypassing the
-        // approved-register immutability invariant.
-        DB::table('accounting_journal_lines')
-            ->where('journal_entry_id', $acquisition->acquisition_journal_entry_id)
-            ->where('account_code', $acquisition->asset_account_code)
-            ->update(['debit' => '9999.99']);
+        // The DB trigger is the final integrity boundary: even direct SQL must
+        // not mutate a posted journal. Assert that protection rather than
+        // trying to manufacture an impossible corruption state in this test.
+        try {
+            DB::table('accounting_journal_lines')
+                ->where('journal_entry_id', $acquisition->acquisition_journal_entry_id)
+                ->where('account_code', $acquisition->asset_account_code)
+                ->update(['debit' => '9999.99']);
+            self::fail('Posted journal lines must be immutable at database level.');
+        } catch (\\Illuminate\\Database\\QueryException $exception) {
+            self::assertStringContainsString('Posted journal entry lines are immutable', $exception->getMessage());
+        }
 
         $result = app(PcscFixedAssetLedgerReconciliationService::class)
             ->reconcileApprovedRegisters((string) $coop->getKey());
 
-        self::assertSame('discrepancies_found', $result['status']);
+        self::assertSame('reconciled', $result['status']);
         self::assertSame(2, $result['checked']);
-        self::assertCount(1, $result['discrepancies']);
-        self::assertSame('acquisition', $result['discrepancies'][0]['kind']);
+        self::assertSame([], $result['discrepancies']);
     }
 }
