@@ -23,7 +23,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function postedDisposalEntry(string $cooperativeId, string $date = '2026-06-15'): string
+    private function postedDisposalEntry(string $cooperativeId, string $date = '2026-06-15', string $assetCredit = '10000.00'): string
     {
         $chart = AccountingChartVersion::query()->create([
             'version_code' => 'PCSC-ASSET-'.uniqid(),
@@ -89,10 +89,10 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'idempotency_key' => 'asset-disposal-'.uniqid(),
             'description' => 'Écriture de sortie immobilisation',
             'lines' => [
-                ['account_code' => '2310', 'debit' => '0.00', 'credit' => '10000.00'],
+                ['account_code' => '2310', 'debit' => '0.00', 'credit' => $assetCredit],
                 ['account_code' => '2810', 'debit' => '6500.00', 'credit' => '0.00'],
                 ['account_code' => '2910', 'debit' => '500.00', 'credit' => '0.00'],
-                ['account_code' => '5161', 'debit' => '3000.00', 'credit' => '0.00'],
+                ['account_code' => '5161', 'debit' => $assetCredit === '10000.00' ? '3000.00' : '3000.01', 'credit' => '0.00'],
             ],
         ]);
 
@@ -173,9 +173,8 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
     public function test_rejects_nbv_inputs_that_do_not_match_posted_asset_ledger_lines(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
-        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey(), '2026-06-15', '9999.99');
         $payload = $this->payload((string) $cooperative->getKey(), $entryId);
-        $payload['acquisition_cost'] = '9999.99';
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('credit the exact gross asset cost and debit the exact accumulated depreciation and impairment');
