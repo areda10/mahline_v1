@@ -90,7 +90,7 @@ final class SitemapTest extends TestCase
             ->assertSee('<loc>https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'/categories/'.$category->getKey().'</loc>', false)
             ->assertDontSee('<loc>https://mahline.com/ar/cooperatives/'.$cooperative->getKey().'/categories/'.$category->getKey().'</loc>', false)
             ->assertDontSee('<loc>https://mahline.com/en/cooperatives/'.$cooperative->getKey().'/categories/'.$category->getKey().'</loc>', false)
-            ->assertDontSee($inactiveCategory->getKey().'/categories/', false)
+            ->assertDontSee('/categories/'.$inactiveCategory->getKey(), false)
             ->assertDontSee((string) $unpricedProduct->getKey(), false)
             ->assertDontSee((string) $inactiveProduct->getKey(), false);
     }
