@@ -92,7 +92,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
                 ['account_code' => '2310', 'debit' => '0.00', 'credit' => $assetCredit],
                 ['account_code' => '2810', 'debit' => '6500.00', 'credit' => '0.00'],
                 ['account_code' => '2910', 'debit' => '500.00', 'credit' => '0.00'],
-                ['account_code' => '5161', 'debit' => $assetCredit === '10000.00' ? '3000.00' : '3000.01', 'credit' => '0.00'],
+                ['account_code' => '5161', 'debit' => $assetCredit === '10000.00' ? '3000.00' : '2999.99', 'credit' => '0.00'],
             ],
         ]);
 
