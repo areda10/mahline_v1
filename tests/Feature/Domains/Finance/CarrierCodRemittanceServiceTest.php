@@ -61,6 +61,24 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         $this->assertSame('0.00', $unknownCarrierBalance['unapplied_total']);
     }
 
+    public function test_outstanding_balance_excludes_receipts_whose_header_references_another_order(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $this->deliveredMission(
+            $carrier,
+            '30.00',
+            now()->subDay(),
+            receiptCooperativeOrderId: (string) Str::ulid(),
+        );
+
+        $balance = app(CarrierCodOutstandingBalanceService::class)
+            ->forCarrier((string) $carrier->getKey());
+
+        $this->assertSame('0.00', $balance['collected_total']);
+        $this->assertSame('0.00', $balance['remitted_total']);
+        $this->assertSame('0.00', $balance['outstanding_total']);
+    }
+
     public function test_balance_exposes_historical_over_allocation_instead_of_hiding_it(): void
     {
         [$carrier, $user] = $this->carrierWithUser();
