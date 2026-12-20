@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Feature\\Domains\\Accounting;
+namespace Tests\Feature\Domains\Accounting;
 
-use App\\Domains\\Accounting\\Models\\AccountingChartAccount;
-use App\\Domains\\Accounting\\Models\\AccountingChartVersion;
-use App\\Domains\\Accounting\\Services\\AccountingJournalConfigurationService;
-use App\\Domains\\Accounting\\Services\\AccountingPeriodService;
-use App\\Domains\\Accounting\\Services\\CooperativeAccountingConfigurationService;
-use App\\Domains\\Accounting\\Services\\JournalEntryPostingService;
-use App\\Domains\\Accounting\\Services\\PcscFixedAssetAcquisitionRegistry;
-use App\\Domains\\Accounting\\Services\\PcscFixedAssetDepreciationRegistry;
-use App\\Domains\\Cooperatives\\Models\\Cooperative;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Str;
+use App\Domains\Accounting\Models\AccountingChartAccount;
+use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
+use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
+use App\Domains\Accounting\Services\JournalEntryPostingService;
+use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
+use App\Domains\Accounting\Services\PcscFixedAssetDepreciationRegistry;
+use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
-use Tests\\TestCase;
+use Tests\TestCase;
 
 final class PcscFixedAssetDepreciationRegistryTest extends TestCase
 {
