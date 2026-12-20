@@ -60,7 +60,14 @@ final class CodReceiptIssuanceService
             if (
                 (string) $partial->order_id !== (string) $delivery['order_id']
                 || (string) $partial->customer_id !== (string) $delivery['customer_id']
+                || (string) $partial->currency !== 'MAD'
                 || $this->minorUnits((string) $partial->amount) !== $this->minorUnits((string) $delivery['collected_amount'])
+                || ! $this->snapshotsMatch($partial->snapshot ?? [], [
+                    'order_reference' => $delivery['order_reference'],
+                    'cooperative_order_reference' => $delivery['cooperative_order_reference'],
+                    'kind' => 'partial',
+                    'cooperative_order_id' => $delivery['cooperative_order_id'],
+                ])
             ) {
                 throw new \LogicException('Le reçu COD partiel existant ne correspond pas aux données de livraison rejouées.');
             }
@@ -151,7 +158,12 @@ final class CodReceiptIssuanceService
         if (
             (string) $final->customer_id !== (string) $context['customer_id']
             || (string) $final->currency !== 'MAD'
+            || (string) $final->final_key !== (string) $context['order_id']
             || $this->minorUnits((string) $final->amount) !== $this->minorUnits($expectedFinalAmount)
+            || ! $this->snapshotsMatch($final->snapshot ?? [], [
+                'order_reference' => $context['order_reference'],
+                'kind' => 'final',
+            ])
         ) {
             throw new \LogicException('Le reçu COD final existant ne correspond pas aux reçus partiels et au contexte de commande.');
         }
