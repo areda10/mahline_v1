@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domains\Accounting\Services;
+
+use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
+use App\Domains\Accounting\Models\JournalEntry;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+
+final class PcscFixedAssetDisposalRegistry
+{
+    /**
+     * @param array{cooperative_id:string,asset_reference:string,asset_label:string,disposal_date:string,acquisition_cost:string,accumulated_depreciation:string,disposal_journal_entry_id:string,evidence_reference:string,evidence_sha256:string,created_by?:?string} $input
+     */
+    public function createDraft(array $input): AccountingFixedAssetDisposal
+    {
+        return DB::transaction(function () use ($input): AccountingFixedAssetDisposal {
+            $coop = $this->requiredString($input['cooperative_id'] ?? null, 'cooperative');
+            $assetReference = $this->requiredString($input['asset_reference'] ?? null, 'asset reference');
+            $assetLabel = $this->requiredString($input['asset_label'] ?? null, 'asset label');
+            $date = $this->date($input['disposal_date'] ?? null);
+            $gross = $this->cents($input['acquisition_cost'] ?? null, 'acquisition cost');
+            $depreciation = $this->cents($input['accumulated_depreciation'] ?? null, 'accumulated depreciation');
+
+            if ($gross <= 0 || $depreciation > $gross) {
+                throw new InvalidArgumentException('Acquisition cost must be positive and accumulated depreciation cannot exceed it.');
+            }
+
+            $entryId = $this->requiredString($input['disposal_journal_entry_id'] ?? null, 'disposal journal entry');
+            $entry = JournalEntry::query()->whereKey($entryId)->lockForUpdate()->first();
+            if ($entry === null || $entry->cooperative_id !== $coop || $entry->status !== 'posted'
+                || $entry->accounting_date->format('Y-m-d') !== $date) {
+                throw new InvalidArgumentException('The disposal must reference a posted journal entry of the same cooperative and accounting date.');
+            }
+
+            $evidenceReference = $this->requiredString($input['evidence_reference'] ?? null, 'evidence reference');
+            $evidenceHash = $input['evidence_sha256'] ?? null;
+            if (! is_string($evidenceHash) || preg_match('/\A[a-f0-9]{64}\z/i', $evidenceHash) !== 1) {
+                throw new InvalidArgumentException('A SHA-256 hash of the disposal evidence is required.');
+            }
+
+            $creator = $input['created_by'] ?? null;
+            if ($creator !== null && (! is_string($creator) || preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/', $creator) !== 1)) {
+                throw new InvalidArgumentException('Creator must be a ULID.');
+            }
+
+            return AccountingFixedAssetDisposal::query()->create([
+                'cooperative_id' => $coop,
+                'asset_reference' => $assetReference,
+                'asset_label' => $assetLabel,
+                'disposal_date' => $date,
+                'acquisition_cost' => $this->fromCents($gross),
+                'accumulated_depreciation' => $this->fromCents($depreciation),
+                'net_book_value' => $this->fromCents($gross - $depreciation),
+                'disposal_journal_entry_id' => $entryId,
+                'evidence_reference' => $evidenceReference,
+                'evidence_sha256' => strtolower($evidenceHash),
+                'status' => 'draft',
+                'created_by' => $creator,
+            ]);
+        }, 3);
+    }
+
+    public function approve(string $disposalId, string $approverId, string $approvalEvidence): AccountingFixedAssetDisposal
+    {
+        if (preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/', $approverId) !== 1 || trim($approvalEvidence) === '') {
+            throw new InvalidArgumentException('A valid ULID approver and approval evidence are required.');
+        }
+
+        return DB::transaction(function () use ($disposalId, $approverId, $approvalEvidence): AccountingFixedAssetDisposal {
+            $disposal = AccountingFixedAssetDisposal::query()->whereKey($disposalId)->lockForUpdate()->firstOrFail();
+            if ($disposal->status !== 'draft') {
+                throw new InvalidArgumentException('Only a draft fixed-asset disposal can be approved.');
+            }
+
+            $entry = JournalEntry::query()->whereKey($disposal->disposal_journal_entry_id)->lockForUpdate()->first();
+            if ($entry === null || $entry->cooperative_id !== $disposal->cooperative_id || $entry->status !== 'posted'
+                || $entry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
+                throw new InvalidArgumentException('The linked disposal journal entry is no longer valid.');
+            }
+
+            $disposal->forceFill([
+                'status' => 'approved',
+                'approved_by' => $approverId,
+                'approved_at' => now(),
+                'approval_evidence' => trim($approvalEvidence),
+            ])->save();
+
+            return $disposal->fresh();
+        }, 3);
+    }
+
+    /**
+     * @return list<array{code:string,label:string,amount:string,asset_reference:string,disposal_id:string}>
+     */
+    public function resolveApprovedForPeriod(string $cooperativeId, string $startsOn, string $endsOn): array
+    {
+        $start = $this->date($startsOn);
+        $end = $this->date($endsOn);
+        if ($start > $end) {
+            throw new InvalidArgumentException('Fixed-asset disposal period is invalid.');
+        }
+
+        return AccountingFixedAssetDisposal::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->where('status', 'approved')
+            ->whereBetween('disposal_date', [$start, $end])
+            ->orderBy('disposal_date')
+            ->orderBy('asset_reference')
+            ->get()
+            ->map(static fn (AccountingFixedAssetDisposal $row): array => [
+                'code' => 'ASSET_DISPOSAL_'.$row->asset_reference,
+                'label' => 'VNC immobilisation cédée - '.$row->asset_label,
+                'amount' => (string) $row->net_book_value,
+                'asset_reference' => $row->asset_reference,
+                'disposal_id' => (string) $row->getKey(),
+            ])->values()->all();
+    }
+
+    private function requiredString(mixed $value, string $field): string
+    {
+        if (! is_string($value) || trim($value) === '' || mb_strlen(trim($value)) > 500) {
+            throw new InvalidArgumentException(sprintf('A valid %s is required.', $field));
+        }
+
+        return trim($value);
+    }
+
+    private function date(mixed $value): string
+    {
+        if (! is_string($value)) {
+            throw new InvalidArgumentException('A valid YYYY-MM-DD date is required.');
+        }
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        if ($date === false || $date->format('Y-m-d') !== $value) {
+            throw new InvalidArgumentException('A valid YYYY-MM-DD date is required.');
+        }
+
+        return $value;
+    }
+
+    private function cents(mixed $value, string $field): int
+    {
+        if (! is_string($value) || preg_match('/\A\d{1,13}(?:\.\d{1,2})?\z/', $value) !== 1) {
+            throw new InvalidArgumentException(sprintf('%s must be a non-negative decimal string.', ucfirst($field)));
+        }
+        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
+
+        return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0', STR_PAD_RIGHT);
+    }
+
+    private function fromCents(int $amount): string
+    {
+        return intdiv($amount, 100).'.'.str_pad((string) ($amount % 100), 2, '0', STR_PAD_LEFT);
+    }
+}
