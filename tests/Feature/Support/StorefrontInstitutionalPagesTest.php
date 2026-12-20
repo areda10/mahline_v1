@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Feature\\Support;
+namespace Tests\Feature\Support;
 
-use Tests\\TestCase;
+use Tests\TestCase;
 
 final class StorefrontInstitutionalPagesTest extends TestCase
 {
