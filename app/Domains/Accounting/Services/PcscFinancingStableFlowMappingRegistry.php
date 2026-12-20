@@ -169,12 +169,15 @@ final class PcscFinancingStableFlowMappingRegistry
                 || ! in_array($mapping['account_code'][0], self::ELIGIBLE_ACCOUNT_CLASSES, true)
                 || preg_match('/\A[A-Z0-9]\z/', $mapping['operation_category_code']) !== 1
                 || preg_match('/\A[A-Z0-9][A-Z0-9._-]{0,39}\z/', $mapping['flow_code']) !== 1
-                || $mapping['flow_code'] === 'SELF_FINANCING'
                 || ! in_array($mapping['flow_type'], ['resource', 'use'], true)
                 || ! in_array($mapping['amount_side'], ['debit', 'credit'], true)
                 || trim($mapping['label']) === ''
                 || mb_strlen($mapping['label']) > 160) {
                 throw new InvalidArgumentException('Each stable-flow mapping must identify a valid class 1, 2, 6 or 7 account, one operation category, a flow, a resource/use type, an amount side and a label.');
+            }
+
+            if ($mapping['flow_code'] === 'SELF_FINANCING') {
+                throw new InvalidArgumentException('SELF_FINANCING is reserved for the PCSC additive CAF/AF calculation and cannot be mapped as an ordinary journal flow.');
             }
 
             $key = $mapping['account_code'].'|'.$mapping['operation_category_code'];
