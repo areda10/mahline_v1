@@ -16,6 +16,9 @@ use InvalidArgumentException;
  */
 final class PcscFinancingStableFlowExtractor
 {
+    /** Maximum amount accepted by the financing-table calculator, in cents. */
+    private const MAX_REPORT_AMOUNT_CENTS = 999_999_999_999_999;
+
     /**
      * @param list<array{account_code:string,operation_category_code:string,flow_code:string,flow_type:string,amount_side:string,label:string}> $mappings
      * @return array{resources:list<array{code:string,label:string,amount:string}>,uses:list<array{code:string,label:string,amount:string}>,details:list<array<string,mixed>>,totals:array{resources:string,uses:string}}
@@ -265,7 +268,12 @@ final class PcscFinancingStableFlowExtractor
             throw new InvalidArgumentException('Stable-flow totals exceed the supported numeric range.');
         }
 
-        return $left + $right;
+        $sum = $left + $right;
+        if ($sum > self::MAX_REPORT_AMOUNT_CENTS || $sum < -self::MAX_REPORT_AMOUNT_CENTS) {
+            throw new InvalidArgumentException('Stable-flow totals exceed the financing-table amount limit.');
+        }
+
+        return $sum;
     }
 
     private function safeSubtract(int $left, int $right): int
