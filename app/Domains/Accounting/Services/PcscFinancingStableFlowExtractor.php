@@ -11,8 +11,8 @@ use InvalidArgumentException;
  * Extracts auditable stable resources and uses from posted journal lines.
  *
  * Amounts are signed against the approved mapping's expected debit/credit
- * side. Signed movements are netted by flow code before being classified,
- * so a posted reversal offsets the original instead of inflating both sides.
+ * side. Stable flows remain gross and are grouped by code and effective
+ * direction; exact reversals remain visible as opposite-direction flows.
  */
 final class PcscFinancingStableFlowExtractor
 {
