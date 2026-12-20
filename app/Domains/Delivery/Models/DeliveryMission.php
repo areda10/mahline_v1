@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Delivery\Models;
 
 use App\Core\Foundation\Models\BaseModel;
+use App\Domains\Finance\Models\CarrierCodRemittanceAllocation;
 use App\Domains\Orders\Models\CooperativeOrder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -62,7 +63,7 @@ final class DeliveryMission extends BaseModel
                 return;
             }
 
-            $hasRemittanceAllocation = \App\Domains\Finance\Models\CarrierCodRemittanceAllocation::query()
+            $hasRemittanceAllocation = CarrierCodRemittanceAllocation::query()
                 ->where('delivery_mission_id', $mission->getKey())
                 ->exists();
 
