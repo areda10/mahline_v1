@@ -12,6 +12,8 @@ use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDisposalRegistry;
+use App\Domains\Accounting\Services\PcscFixedAssetDepreciationRegistry;
+use App\Domains\Accounting\Services\PcscFixedAssetImpairmentRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -37,7 +39,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'validated_at' => now(),
         ]);
 
-        foreach (['5161', '7111', '2310', '2810', '2910'] as $code) {
+        foreach (['5161', '7111', '2310', '2810', '2910', '6811', '6812'] as $code) {
             AccountingChartAccount::query()->create([
                 'chart_version_id' => $chart->getKey(),
                 'code' => $code,
@@ -82,6 +84,61 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'created_by' => (string) Str::ulid(),
         ]);
         $acquisitionRegistry->approve((string) $acquisitionDraft->getKey(), (string) Str::ulid(), 'PV acquisition validé');
+
+        // Build the two approved sub-ledgers first. A disposal snapshot is not
+        // an arbitrary input: it must reconcile to approved events as at its date.
+        $depreciationEntry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => $cooperativeId,
+            'journal_code' => 'OD',
+            'accounting_date' => $date,
+            'idempotency_key' => 'asset-depreciation-for-disposal-'.uniqid(),
+            'description' => 'Amortissement cumulé avant cession',
+            'lines' => [
+                ['account_code' => '6811', 'debit' => '6500.00', 'credit' => '0.00'],
+                ['account_code' => '2810', 'debit' => '0.00', 'credit' => '6500.00'],
+            ],
+        ]);
+        $depreciationRegistry = app(PcscFixedAssetDepreciationRegistry::class);
+        $depreciationDraft = $depreciationRegistry->createDraft([
+            'cooperative_id' => $cooperativeId,
+            'asset_reference' => 'IMM-001',
+            'period_start' => '2026-01-01',
+            'period_end' => $date,
+            'depreciation_amount' => '6500.00',
+            'expense_account_code' => '6811',
+            'accumulated_depreciation_account_code' => '2810',
+            'journal_entry_id' => (string) $depreciationEntry->getKey(),
+            'evidence_reference' => 'documents/amortissements/IMM-001.pdf',
+            'evidence_sha256' => hash('sha256', 'preuve-amortissement'),
+            'created_by' => (string) Str::ulid(),
+        ]);
+        $depreciationRegistry->approve((string) $depreciationDraft->getKey(), (string) Str::ulid(), 'PV amortissement validé');
+
+        $impairmentEntry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => $cooperativeId,
+            'journal_code' => 'OD',
+            'accounting_date' => $date,
+            'idempotency_key' => 'asset-impairment-for-disposal-'.uniqid(),
+            'description' => 'Dépréciation cumulée avant cession',
+            'lines' => [
+                ['account_code' => '6812', 'debit' => '500.00', 'credit' => '0.00'],
+                ['account_code' => '2910', 'debit' => '0.00', 'credit' => '500.00'],
+            ],
+        ]);
+        $impairmentRegistry = app(PcscFixedAssetImpairmentRegistry::class);
+        $impairmentDraft = $impairmentRegistry->createDraft([
+            'cooperative_id' => $cooperativeId,
+            'asset_reference' => 'IMM-001',
+            'impairment_date' => $date,
+            'impairment_amount' => '500.00',
+            'expense_account_code' => '6812',
+            'accumulated_impairment_account_code' => '2910',
+            'journal_entry_id' => (string) $impairmentEntry->getKey(),
+            'evidence_reference' => 'documents/depreciations/IMM-001.pdf',
+            'evidence_sha256' => hash('sha256', 'preuve-depreciation'),
+            'created_by' => (string) Str::ulid(),
+        ]);
+        $impairmentRegistry->approve((string) $impairmentDraft->getKey(), (string) Str::ulid(), 'PV dépréciation validé');
 
         $entry = app(JournalEntryPostingService::class)->post([
             'cooperative_id' => $cooperativeId,
@@ -219,7 +276,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
     }
 
-    public function test_reconciles_approved_acquisition_and_disposal_to_posted_journals(): void
+    public function test_reconciles_approved_acquisition_depreciation_impairment_and_disposal_to_posted_journals(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
         $cooperativeId = (string) $cooperative->getKey();
@@ -232,7 +289,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             ->reconcileApprovedRegisters($cooperativeId);
 
         self::assertSame('reconciled', $result['status']);
-        self::assertSame(2, $result['checked']);
+        self::assertSame(4, $result['checked']);
         self::assertSame([], $result['discrepancies']);
     }
 }
