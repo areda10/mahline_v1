@@ -31,7 +31,7 @@ Le registre accepte uniquement les comptes postables et validés des classes 1, 
 - Seules les écritures posted de la coopérative, de la période et de la devise demandées sont considérées.
 - Les écritures sans chart_version_id, ou associées à plusieurs versions de plan dans le périmètre, provoquent un rejet. Le mapping doit correspondre exactement à la version du plan portée par les écritures et le snapshot de balance.
 - Seules les lignes correspondant exactement au compte + code d'opération approuvés sont sélectionnées. La contrepartie non mappée n'est pas comptée une seconde fois.
-- Le montant est signé par rapport au côté attendu du mapping. Les mouvements sont ensuite compensés par code de flux avant classification : une contrepassation exacte annule donc son mouvement d'origine dans les totaux, tout en conservant les références des lignes sources dans le détail d'audit.
+- Le montant est signé par rapport au côté attendu du mapping. Les flux sont agrégés en montants bruts par code et sens effectif (ressource/emploi). Une contrepassation exacte reste donc visible en sens opposé ; elle ne fait pas disparaître les deux flux bruts. Les mouvements sans flux (virements internes, reclassements, écarts de conversion) doivent être neutralisés par des règles dédiées et prouvées, pas par une compensation arbitraire par code.
 - Les totaux sont calculés en centimes entiers, avec contrôles de dépassement numérique.
 - Le rapport journalier est exécuté dans une transaction afin de garder les lectures cohérentes sous le niveau d'isolation MySQL REPEATABLE READ par défaut.
 - Les flux de la période courante sont intégrés au tableau ; les masses comparatives proviennent des deux balances de clôture et de leurs mappings approuvés.
@@ -40,10 +40,10 @@ Le registre accepte uniquement les comptes postables et validés des classes 1, 
 
 - Le registre ne prouve pas à lui seul la pertinence économique d'une catégorie. Une mauvaise décision lors de l'approbation peut classifier un transfert interne, un reclassement ou une différence de change comme flux stable. Ces opérations doivent rester non mappées tant qu'une règle PCSC explicite, revue et testée n'existe pas.
 - L'extracteur ne neutralise pas automatiquement les virements entre banques/caisse, les transferts internes, les reclassements ou les écarts de change. Il ne faut pas créer de mapping générique pour ces opérations.
-- La CAF/autofinancement n'est pas calculée. Elle nécessite le résultat et des retraitements non monétaires cohérents, reliés à un CPC approuvé ; elle ne peut pas être déduite par simple somme d'un compte.
+- La CAF/autofinancement réglementaire n'est pas calculée. Le PCSC prescrit la méthode additive depuis le résultat net, avec dotations/reprises éligibles et neutralisation du résultat de cession ; AF = CAF diminuée des ristournes/distributions ou retraits. L'ESG et ses rubriques approuvées doivent être intégrés.
 - L'extracteur refuse les écritures d'une période portant plusieurs versions de plan. Un changement de plan en cours de période exige une stratégie de consolidation et de correspondance versionnée qui n'est pas encore implémentée.
 - Les deux balances comparatives restent deux lectures de périodes distinctes. La transaction garantit un snapshot cohérent pour la lecture courante et les journaux sur les moteurs/niveaux d'isolation qui fournissent cette garantie ; elle ne rend pas les deux exercices atomiques.
-- Le tableau demeure une présentation fonctionnelle provisoire, pas un état réglementaire PCSC certifié.
+- Le tableau demeure une présentation fonctionnelle provisoire, pas un état réglementaire PCSC certifié. La structure officielle exige les deux tableaux (synthèse des masses et tableau des emplois/ressources), les flux stables bruts, CAF/AF, neutralisation des non-flux et écarts de conversion, et la présentation propre au modèle normal ou simplifié.
 - Les hooks Eloquent d'immuabilité restent contournables par SQL/Query Builder direct ; une protection au niveau base de données et une couche de permissions/Policy sont encore nécessaires.
 - Les identifiants créateur/approbateur ne disposent pas encore de FK vers la table d'identité.
 
