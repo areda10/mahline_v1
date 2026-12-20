@@ -180,6 +180,11 @@ final class PcscFinancingStableFlowMappingRegistry
                 throw new InvalidArgumentException('SELF_FINANCING is reserved for the PCSC additive CAF/AF calculation and cannot be mapped as an ordinary journal flow.');
             }
 
+            $expectedFlowType = in_array($mapping['flow_code'], ['B', 'C', 'D'], true) ? 'resource' : 'use';
+            if ($mapping['flow_type'] !== $expectedFlowType) {
+                throw new InvalidArgumentException('PCSC stable-flow rows B-D must be resources and rows E-H must be uses.');
+            }
+
             $key = $mapping['account_code'].'|'.$mapping['operation_category_code'];
             if (isset($seen[$key])) {
                 throw new InvalidArgumentException('Duplicate stable-flow mapping for account and operation category '.$key.'.');
