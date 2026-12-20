@@ -74,6 +74,18 @@ final class FixedAssetWorkspaceTest extends TestCase
             ->assertSessionHasErrors('as_of_date');
     }
 
+    public function test_cooperative_admin_can_open_fixed_asset_reconciliation_for_its_cooperative(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.fixed-assets.reconciliation', $cooperative->getKey()))
+            ->assertOk()
+            ->assertSee('Contrôle des immobilisations')
+            ->assertSee('Rapprochement registres / grand livre');
+    }
+
     public function test_root_can_open_global_fixed_asset_workspace_for_a_cooperative(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
