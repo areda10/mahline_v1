@@ -15,7 +15,7 @@ use InvalidArgumentException;
 final class PcscCpcReportService
 {
     public function __construct(
-        private readonly AccountingReportService $reports,
+        private readonly AccountingTrialBalanceProvider $reports,
         private readonly PcscCpcCalculator $calculator,
     ) {}
 
