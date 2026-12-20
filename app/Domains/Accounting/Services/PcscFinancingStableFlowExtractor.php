@@ -12,7 +12,7 @@ use InvalidArgumentException;
  *
  * Amounts are signed against the approved mapping's expected debit/credit
  * side. Stable flows remain gross and are grouped by code and effective
- * direction; exact reversals remain visible as opposite-direction flows.
+ * direction; exact same-period reversal pairs are excluded together.
  */
 final class PcscFinancingStableFlowExtractor
 {
@@ -245,9 +245,9 @@ final class PcscFinancingStableFlowExtractor
                 || ! is_string($mapping['flow_type'])
                 || ! is_string($mapping['amount_side'])
                 || ! is_string($mapping['label'])
-                || preg_match('/\\A\\d{3,12}\\z/', $mapping['account_code']) !== 1
-                || preg_match('/\\A[A-Z0-9]\\z/', $mapping['operation_category_code']) !== 1
-                || preg_match('/\\A[B-H]\\z/', $mapping['flow_code']) !== 1
+                || preg_match('/\A\d{3,12}\z/', $mapping['account_code']) !== 1
+                || preg_match('/\A[A-Z0-9]\z/', $mapping['operation_category_code']) !== 1
+                || preg_match('/\A[B-H]\z/', $mapping['flow_code']) !== 1
                 || trim($mapping['label']) === ''
                 || $mapping['flow_type'] !== (in_array($mapping['flow_code'], ['B', 'C', 'D'], true) ? 'resource' : 'use')
                 || ! in_array($mapping['amount_side'], ['debit', 'credit'], true)) {
