@@ -131,7 +131,7 @@ final class PcscFinancingTableReportServiceTest extends TestCase
 
         $cpcReportService ??= new PcscCpcReportService(
             $provider,
-            new PcscCpcCalculator(new \\App\\Domains\\Accounting\\Services\\PcscResultCalculator),
+            new PcscCpcCalculator(new \App\Domains\Accounting\Services\PcscResultCalculator),
             app(PcscCpcMappingRegistry::class),
         );
 
