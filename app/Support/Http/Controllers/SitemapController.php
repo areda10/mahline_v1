@@ -39,6 +39,9 @@ final class SitemapController
             ->where('status', CooperativeStatus::ACTIVE)
             ->whereNotNull('marketplace_published_at')
             ->get(['id', 'translations']);
+        $publishedCooperativesById = $publishedCooperatives->keyBy(
+            static fn (Cooperative $cooperative): string => (string) $cooperative->getKey()
+        );
 
         foreach ($publishedCooperatives as $cooperative) {
             $cooperativeId = (string) $cooperative->getKey();
@@ -79,6 +82,28 @@ final class SitemapController
             );
         }
 
+        $eligibleCategoryProducts = static function (Builder $products): void {
+            $products->where(function (Builder $ownership): void {
+                $ownership->whereNull('categories.cooperative_id')
+                    ->orWhereColumn('products.cooperative_id', 'categories.cooperative_id');
+            })->where('products.is_active', true)
+                ->whereHas('cooperative', static fn (Builder $cooperative) => $cooperative
+                    ->where('status', CooperativeStatus::ACTIVE)
+                    ->whereNotNull('marketplace_published_at'))
+                ->where(function (Builder $product): void {
+                    $product->where(function (Builder $simple): void {
+                        $simple->whereNotNull('unit_id')
+                            ->whereNotNull('price')
+                            ->whereDoesntHave('variants', static fn (Builder $variants) => $variants->withTrashed());
+                    })->orWhereHas('activeVariants', static function (Builder $variants): void {
+                        $variants->whereNotNull('unit_id')
+                            ->whereHas('unit')
+                            ->where(fn (Builder $price) => $price->whereNotNull('price')
+                                ->orWhereHas('product', static fn (Builder $parent) => $parent->whereNotNull('price')));
+                    });
+                });
+        };
+
         $categories = Category::query()
             ->where('is_active', true)
             ->where(function (Builder $category): void {
@@ -87,58 +112,30 @@ final class SitemapController
                         ->where('status', CooperativeStatus::ACTIVE)
                         ->whereNotNull('marketplace_published_at'));
             })
-            ->whereHas('products', function (Builder $products): void {
-                $products->where(function (Builder $ownership): void {
-                    $ownership->whereNull('categories.cooperative_id')
-                        ->orWhereColumn('products.cooperative_id', 'categories.cooperative_id');
-                })->where('products.is_active', true)
-                    ->whereHas('cooperative', static fn (Builder $cooperative) => $cooperative
-                        ->where('status', CooperativeStatus::ACTIVE)
-                        ->whereNotNull('marketplace_published_at'))
-                    ->where(function (Builder $product): void {
-                        $product->where(function (Builder $simple): void {
-                            $simple->whereNotNull('unit_id')
-                                ->whereNotNull('price')
-                                ->whereDoesntHave('variants', static fn (Builder $variants) => $variants->withTrashed());
-                        })->orWhereHas('activeVariants', static function (Builder $variants): void {
-                            $variants->whereNotNull('unit_id')
-                                ->whereHas('unit')
-                                ->where(fn (Builder $price) => $price->whereNotNull('price')
-                                    ->orWhereHas('product', static fn (Builder $parent) => $parent->whereNotNull('price')));
-                        });
-                    });
-            })
+            ->whereHas('products', $eligibleCategoryProducts)
             ->get(['id', 'cooperative_id', 'translations']);
+
+        // Load eligible category products in one eager-loading query instead of
+        // issuing one product query per category while building the sitemap.
+        $categories->load([
+            'products' => static function (Builder $products) use ($eligibleCategoryProducts): void {
+                $eligibleCategoryProducts($products);
+                $products->select(['products.id', 'products.cooperative_id']);
+            },
+        ]);
 
         foreach ($categories as $category) {
             $cooperativeIds = $category->cooperative_id !== null
                 ? [(string) $category->cooperative_id]
-                : $category->products()
-                    ->where('products.is_active', true)
-                    ->whereHas('cooperative', static fn (Builder $cooperative) => $cooperative
-                        ->where('status', CooperativeStatus::ACTIVE)
-                        ->whereNotNull('marketplace_published_at'))
-                    ->where(function (Builder $product): void {
-                        $product->where(function (Builder $simple): void {
-                            $simple->whereNotNull('unit_id')
-                                ->whereNotNull('price')
-                                ->whereDoesntHave('variants', static fn (Builder $variants) => $variants->withTrashed());
-                        })->orWhereHas('activeVariants', static function (Builder $variants): void {
-                            $variants->whereNotNull('unit_id')
-                                ->whereHas('unit')
-                                ->where(fn (Builder $price) => $price->whereNotNull('price')
-                                    ->orWhereHas('product', static fn (Builder $parent) => $parent->whereNotNull('price')));
-                        });
-                    })
-                    ->distinct()
-                    ->pluck('products.cooperative_id')
+                : $category->products
+                    ->pluck('cooperative_id')
                     ->map(static fn ($id): string => (string) $id)
+                    ->unique()
+                    ->values()
                     ->all();
 
             foreach ($cooperativeIds as $cooperativeId) {
-                $cooperative = $publishedCooperatives->first(
-                    static fn (Cooperative $item): bool => (string) $item->getKey() === $cooperativeId
-                );
+                $cooperative = $publishedCooperativesById->get($cooperativeId);
                 if ($cooperative === null) {
                     continue;
                 }
