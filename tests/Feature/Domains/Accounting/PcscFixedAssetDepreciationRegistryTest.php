@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\\Feature\\Domains\\Accounting;
+
+use App\\Domains\\Accounting\\Models\\AccountingChartAccount;
+use App\\Domains\\Accounting\\Models\\AccountingChartVersion;
+use App\\Domains\\Accounting\\Services\\AccountingJournalConfigurationService;
+use App\\Domains\\Accounting\\Services\\AccountingPeriodService;
+use App\\Domains\\Accounting\\Services\\CooperativeAccountingConfigurationService;
+use App\\Domains\\Accounting\\Services\\JournalEntryPostingService;
+use App\\Domains\\Accounting\\Services\\PcscFixedAssetAcquisitionRegistry;
+use App\\Domains\\Accounting\\Services\\PcscFixedAssetDepreciationRegistry;
+use App\\Domains\\Cooperatives\\Models\\Cooperative;
+use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use Illuminate\\Support\\Str;
+use InvalidArgumentException;
+use LogicException;
+use Tests\\TestCase;
+
+final class PcscFixedAssetDepreciationRegistryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function setupAsset(string $coop): array
+    {
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-DEP-'.uniqid(), 'title' => 'PCSC immobilisations',
+            'accounting_model' => 'normal', 'status' => 'draft', 'source_title' => 'Test',
+            'source_sha256' => str_repeat('a', 64), 'validated_by' => 'Test', 'validated_at' => now(),
+        ]);
+        foreach (['2310', '5161', '6811', '2810'] as $code) {
+            AccountingChartAccount::query()->create([
+                'chart_version_id' => $chart->getKey(), 'code' => $code, 'label_official_fr' => 'Compte '.$code,
+                'hierarchy_level' => 4, 'account_kind' => 'compte_principal', 'is_postable' => true,
+                'validation_status' => 'validated', 'source_hash' => str_repeat('a', 64),
+            ]);
+        }
+        $chart->update(['status' => 'published']);
+        app(AccountingPeriodService::class)->open($coop, 'FY2026', '2026-01-01', '2026-12-31');
+        app(CooperativeAccountingConfigurationService::class)->configure($coop, 'normal', (string) $chart->getKey());
+        app(AccountingJournalConfigurationService::class)->create($coop, [
+            'code' => 'OD', 'label' => 'Opérations diverses', 'type' => 'miscellaneous', 'numbering_prefix' => 'OD',
+        ]);
+        $posting = app(JournalEntryPostingService::class);
+        $acqEntry = $posting->post([
+            'cooperative_id' => $coop, 'journal_code' => 'OD', 'accounting_date' => '2026-01-01',
+            'idempotency_key' => 'dep-acq-'.uniqid(), 'description' => 'Acquisition',
+            'lines' => [
+                ['account_code' => '2310', 'debit' => '10000.00', 'credit' => '0.00'],
+                ['account_code' => '5161', 'debit' => '0.00', 'credit' => '10000.00'],
+            ],
+        ]);
+        $acqRegistry = app(PcscFixedAssetAcquisitionRegistry::class);
+        $draft = $acqRegistry->createDraft([
+            'cooperative_id' => $coop, 'asset_reference' => 'DEP-001', 'asset_label' => 'Machine',
+            'acquisition_date' => '2026-01-01', 'acquisition_cost' => '10000.00', 'asset_account_code' => '2310',
+            'acquisition_journal_entry_id' => (string) $acqEntry->getKey(),
+            'evidence_reference' => 'acq.pdf', 'evidence_sha256' => hash('sha256', 'acq'),
+        ]);
+        $acqRegistry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Acquisition vérifiée');
+
+        $depEntry = $posting->post([
+            'cooperative_id' => $coop, 'journal_code' => 'OD', 'accounting_date' => '2026-12-31',
+            'idempotency_key' => 'dep-entry-'.uniqid(), 'description' => 'Amortissement',
+            'lines' => [
+                ['account_code' => '6811', 'debit' => '1200.00', 'credit' => '0.00'],
+                ['account_code' => '2810', 'debit' => '0.00', 'credit' => '1200.00'],
+            ],
+        ]);
+
+        return [(string) $depEntry->getKey(), app(PcscFixedAssetDepreciationRegistry::class)];
+    }
+
+    private function payload(string $coop, string $entry): array
+    {
+        return [
+            'cooperative_id' => $coop, 'asset_reference' => 'DEP-001',
+            'period_start' => '2026-01-01', 'period_end' => '2026-12-31',
+            'depreciation_amount' => '1200.00', 'expense_account_code' => '6811',
+            'accumulated_depreciation_account_code' => '2810', 'journal_entry_id' => $entry,
+            'evidence_reference' => 'depreciation-2026.pdf',
+            'evidence_sha256' => hash('sha256', 'depreciation evidence'),
+            'created_by' => (string) Str::ulid(),
+        ];
+    }
+
+    public function test_requires_approval_and_resolves_approved_depreciation_only(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [$entry, $registry] = $this->setupAsset((string) $coop->getKey());
+        $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
+        self::assertSame('1200.00', $draft->depreciation_amount);
+        self::assertSame([], $registry->resolveApprovedForPeriod((string) $coop->getKey(), '2026-01-01', '2026-12-31'));
+
+        $approved = $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Revue amortissement');
+        self::assertSame('approved', $approved->status);
+        self::assertSame([[
+            'asset_reference' => 'DEP-001', 'period_end' => '2026-12-31', 'amount' => '1200.00',
+        ]], $registry->resolveApprovedForPeriod((string) $coop->getKey(), '2026-01-01', '2026-12-31'));
+    }
+
+    public function test_rejects_amount_above_gross_acquisition_cost(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [$entry, $registry] = $this->setupAsset((string) $coop->getKey());
+        $payload = $this->payload((string) $coop->getKey(), $entry);
+        $payload['depreciation_amount'] = '10000.01';
+        $this->expectException(InvalidArgumentException::class);
+        $registry->createDraft($payload);
+    }
+
+    public function test_approved_event_is_immutable(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [$entry, $registry] = $this->setupAsset((string) $coop->getKey());
+        $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
+        $approved = $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Revue signée');
+        $this->expectException(LogicException::class);
+        $approved->asset_reference = 'ALTERATION';
+        $approved->save();
+    }
+}
