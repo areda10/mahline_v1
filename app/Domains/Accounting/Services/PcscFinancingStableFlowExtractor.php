@@ -95,7 +95,12 @@ final class PcscFinancingStableFlowExtractor
                 'e.reversal_of_entry_id',
             ]);
 
-        $netFlows = [];
+        // PCSC requires gross stable flows. Do not net unrelated operations
+        // merely because they share a mapping code. Exact reversals remain
+        // visible as opposite-direction flows and therefore cancel only in
+        // the net reconciliation, not in the gross resource/use presentation.
+        $groupedFlows = [];
+        $flowDefinitions = [];
         $details = [];
 
         foreach ($rows as $row) {
@@ -117,25 +122,30 @@ final class PcscFinancingStableFlowExtractor
 
             $flowCode = $mapping['flow_code'];
             $label = $mapping['label'];
-            if (isset($netFlows[$flowCode])
-                && ($netFlows[$flowCode]['label'] !== $label
-                    || $netFlows[$flowCode]['flow_type'] !== $mapping['flow_type'])) {
+            if (isset($flowDefinitions[$flowCode])
+                && ($flowDefinitions[$flowCode]['label'] !== $label
+                    || $flowDefinitions[$flowCode]['flow_type'] !== $mapping['flow_type'])) {
                 throw new InvalidArgumentException('A stable-flow code must have one consistent label and flow type in the approved mapping.');
             }
-
-            $netFlows[$flowCode] ??= [
+            $flowDefinitions[$flowCode] = [
                 'label' => $label,
                 'flow_type' => $mapping['flow_type'],
-                'signed_cents' => 0,
             ];
-            $netFlows[$flowCode]['signed_cents'] = $this->safeAdd(
-                $netFlows[$flowCode]['signed_cents'],
-                $signed,
-            );
 
             $lineType = $signed > 0
                 ? $mapping['flow_type']
                 : ($mapping['flow_type'] === 'resource' ? 'use' : 'resource');
+            $groupKey = $flowCode.'|'.$lineType;
+            $groupedFlows[$groupKey] ??= [
+                'code' => $flowCode,
+                'label' => $label,
+                'flow_type' => $lineType,
+                'amount_cents' => 0,
+            ];
+            $groupedFlows[$groupKey]['amount_cents'] = $this->safeAdd(
+                $groupedFlows[$groupKey]['amount_cents'],
+                $this->absolute($signed),
+            );
 
             $details[] = [
                 'flow_code' => $flowCode,
@@ -158,20 +168,13 @@ final class PcscFinancingStableFlowExtractor
 
         $resources = [];
         $uses = [];
-        foreach ($netFlows as $flowCode => $flow) {
-            $net = $flow['signed_cents'];
-            if ($net === 0) {
-                continue;
-            }
-            $effectiveType = $net > 0
-                ? $flow['flow_type']
-                : ($flow['flow_type'] === 'resource' ? 'use' : 'resource');
+        foreach ($groupedFlows as $flow) {
             $line = [
-                'code' => (string) $flowCode,
+                'code' => $flow['code'],
                 'label' => $flow['label'],
-                'amount' => $this->fromCents($this->absolute($net)),
+                'amount' => $this->fromCents($flow['amount_cents']),
             ];
-            if ($effectiveType === 'resource') {
+            if ($flow['flow_type'] === 'resource') {
                 $resources[] = $line;
             } else {
                 $uses[] = $line;
