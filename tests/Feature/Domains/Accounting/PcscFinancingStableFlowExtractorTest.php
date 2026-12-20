@@ -139,13 +139,14 @@ final class PcscFinancingStableFlowExtractorTest extends TestCase
         );
 
         self::assertSame([
-            ['code' => 'NEW_FINANCING', 'label' => 'Nouveaux financements', 'amount' => '100.00'],
+            ['code' => 'NEW_FINANCING', 'label' => 'Nouveaux financements', 'amount' => '160.00'],
         ], $result['resources']);
         self::assertSame([
             ['code' => 'FIXED_ASSET_PURCHASE', 'label' => 'Acquisitions immobilisées', 'amount' => '40.00'],
+            ['code' => 'NEW_FINANCING', 'label' => 'Nouveaux financements', 'amount' => '60.00'],
         ], $result['uses']);
-        self::assertSame('100.00', $result['totals']['resources']);
-        self::assertSame('40.00', $result['totals']['uses']);
+        self::assertSame('160.00', $result['totals']['resources']);
+        self::assertSame('100.00', $result['totals']['uses']);
         self::assertCount(4, $result['details']);
         self::assertContains((string) $reversal->getKey(), array_column($result['details'], 'journal_entry_id'));
         self::assertSame('use', collect($result['details'])->firstWhere('journal_entry_id', (string) $reversal->getKey())['flow_type']);
