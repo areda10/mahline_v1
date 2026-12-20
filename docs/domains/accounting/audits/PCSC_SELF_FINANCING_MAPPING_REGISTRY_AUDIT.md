@@ -26,13 +26,26 @@ Le résultat net doit provenir du CPC validé. La valeur nette comptable des imm
 - Réédition interdite après approbation via événements Eloquent.
 - Remplacement autorisé uniquement pour un brouillon.
 
+## Extraction des journaux — ajout
+
+Le service `PcscSelfFinancingJournalExtractor` extrait maintenant, pour une coopérative, une période, une devise et une version de plan comptable déterminées, les composantes CAF classées dans un mapping approuvé :
+
+- produits de cession ;
+- dotations éligibles aux amortissements et provisions ;
+- reprises éligibles ;
+- reprises sur subventions d'investissement ;
+- distributions et retraits.
+
+L'extraction ne lit que les écritures comptabilisées et conserve les identifiants des écritures/lignes, les dates, journaux, comptes, catégories d'opération et montants utilisés. Elle refuse les mélanges de plans comptables, les doublons de mapping, les montants inscrits du côté opposé au côté approuvé et les contrepassations dont l'écriture d'origine est hors période. Les paires de contrepassation entièrement comprises dans la période sont neutralisées ensemble.
+
+Le rapport PCSC peut désormais recevoir l'identifiant d'un mapping CAF approuvé et remplacer les montants des composantes issues des journaux par l'extraction. Le résultat net du CPC et la VNC des immobilisations cédées restent des entrées externes : le premier doit être rapproché du CPC validé, la seconde du registre des immobilisations et des événements de sortie. Les détails d'extraction et la version du mapping sont conservés dans le résultat du rapport.
+
 ## Limites et risques restants
 
 - L'identifiant ULID de l'approbateur n'est pas encore relié à une policy/permission applicative ; le service ne prouve pas que l'acteur a le rôle habilité.
 - Les événements Eloquent ne protègent pas contre les mises à jour SQL/Query Builder directes. Des protections DB et une gouvernance des privilèges restent nécessaires.
 - Le registre ne constitue pas une preuve que toutes les opérations ont été classifiées. Il manque un contrôle de complétude contre les comptes et catégories effectivement utilisés.
-- Aucun extracteur de journaux n'est encore branché sur ce registre.
-- Le CPC validé, les événements de sortie d'immobilisations et les pièces justificatives ne sont pas encore réconciliés automatiquement avec les composantes CAF.
+- Le résultat net n'est pas encore obtenu automatiquement depuis un CPC validé dans ce flux ; les événements de sortie d'immobilisations et les pièces justificatives ne sont pas encore réconciliés automatiquement.
 - Le modèle ne permet pas encore de déclarer des dates d'effet ou de révoquer proprement une version approuvée.
 
 ## Décision
