@@ -1,54 +1,55 @@
-# Audit — registre des mappings des flux stables PCSC
+# Audit — registre et extraction des flux stables PCSC
 
 ## Objectif
 
-Cette étape prépare la classification contrôlée des ressources et emplois stables du tableau de financement. Elle ne calcule pas encore les flux depuis les journaux : elle établit d'abord un référentiel versionné, lié à une version publiée du plan comptable et soumis à approbation.
+Classer les ressources et emplois stables du tableau de financement à partir des écritures comptables comptabilisées, avec un mapping versionné, approuvé et lié à une version publiée du plan comptable. Le calcul reste en lecture seule : aucune écriture n'est créée ou modifiée.
 
 ## Livré
 
-- Migration des tables `accounting_pcsc_financing_stable_flow_mapping_sets` et `accounting_pcsc_financing_stable_flow_mappings`.
-- Modèles Eloquent avec immutabilité des versions approuvées.
-- Relation depuis `AccountingChartVersion`.
-- Service `PcscFinancingStableFlowMappingRegistry` : création, remplacement d'un brouillon, approbation et résolution d'un mapping approuvé.
-- Tests feature de création/approbation, doublons, classes de comptes non admissibles, compte hors plan et immutabilité.
+- Tables accounting_pcsc_financing_stable_flow_mapping_sets et accounting_pcsc_financing_stable_flow_mappings.
+- Modèles Eloquent avec immuabilité des versions approuvées.
+- Relation depuis AccountingChartVersion.
+- PcscFinancingStableFlowMappingRegistry : création, remplacement d'un brouillon, approbation et résolution d'un mapping approuvé.
+- PcscFinancingStableFlowExtractor : extraction des mouvements à partir des lignes de journaux posted.
+- PcscFinancingTableReportService::generateWithApprovedMappingsAndStableFlows() : intégration des flux extraits dans le tableau comparatif.
+- Tests feature du registre, de l'extraction, des contrepassations et de l'intégration au rapport.
 
 ## Contrat de mapping
 
 Chaque ligne identifie explicitement :
 
 - le compte PCSC ;
-- le code d'opération comptable (un caractère), afin de ne pas classifier indistinctement toutes les écritures d'un compte ;
+- le code d'opération comptable (un caractère) ;
 - le code et le libellé du flux ;
-- le type `resource` ou `use` ;
-- le côté du montant à retenir (`debit` ou `credit`).
+- le type resource ou use ;
+- le côté de montant attendu (debit ou credit).
 
-Le registre accepte uniquement les comptes postables et validés des classes 1, 2, 6 et 7 appartenant au plan sélectionné. Les classes 3, 4 et 5, qui alimentent les masses du bilan fonctionnel, sont exclues de ce mapping de flux stables. La clé fonctionnelle est le couple compte + code d'opération ; un même compte peut donc être classé différemment selon la nature explicite de l'opération.
+Le registre accepte uniquement les comptes postables et validés des classes 1, 2, 6 et 7 appartenant au plan sélectionné. Les classes 3, 4 et 5, qui alimentent les masses du bilan fonctionnel, sont exclues de ce mapping de flux stables. La clé fonctionnelle est le couple compte + code d'opération. Aucun préfixe de compte ne détermine la nature d'un flux.
 
-Aucun code de flux n'est déduit du préfixe du compte. Aucun code d'opération ni aucune nature de flux n'est pré-rempli automatiquement.
+## Extraction et contrôles
 
-## Contrôles
-
-- Plan comptable publié et validé requis.
-- Créateur et approbateur validés comme ULID ; preuve d'approbation non vide.
-- Code de version et empreinte SHA-256 validés.
-- Codes de compte présents dans le plan exact, postables et validés.
-- Type de flux et côté de montant limités aux valeurs autorisées.
-- Unicité du couple compte + code d'opération dans une version.
-- Revalidation complète des lignes au moment de l'approbation.
-- Résolution réservée à une version approuvée liée au plan comptable demandé.
-- Les protections d'immuabilité Eloquent bloquent la modification et la suppression des versions et lignes approuvées.
+- Seules les écritures posted de la coopérative, de la période et de la devise demandées sont considérées.
+- Les écritures sans chart_version_id, ou associées à plusieurs versions de plan dans le périmètre, provoquent un rejet. Le mapping doit correspondre exactement à la version du plan portée par les écritures et le snapshot de balance.
+- Seules les lignes correspondant exactement au compte + code d'opération approuvés sont sélectionnées. La contrepartie non mappée n'est pas comptée une seconde fois.
+- Le montant est signé par rapport au côté attendu du mapping. Les mouvements sont ensuite compensés par code de flux avant classification : une contrepassation exacte annule donc son mouvement d'origine dans les totaux, tout en conservant les références des lignes sources dans le détail d'audit.
+- Les totaux sont calculés en centimes entiers, avec contrôles de dépassement numérique.
+- Le rapport journalier est exécuté dans une transaction afin de garder les lectures cohérentes sous le niveau d'isolation MySQL REPEATABLE READ par défaut.
+- Les flux de la période courante sont intégrés au tableau ; les masses comparatives proviennent des deux balances de clôture et de leurs mappings approuvés.
 
 ## Risques et limites résiduels
 
-- Le registre n'extrait pas encore les flux depuis `accounting_journal_lines`. Il ne doit donc pas être présenté comme un calcul automatique du tableau de financement.
-- L'extraction future devra joindre uniquement les écritures `posted`, filtrer par coopérative, période, devise et version exacte du plan comptable, et utiliser le compte + code d'opération comme clé de classification.
-- Les écritures de contrepassation doivent être incluses avec leur signe comptable opposé afin de neutraliser l'écriture initiale dans les totaux, sans effacer la piste d'audit.
-- Les transferts internes, virements entre comptes de trésorerie et reclassements ne doivent pas être classés comme ressources ou emplois stables. Ils resteront exclus tant qu'une règle explicite et testée de neutralisation n'existe pas.
-- Les écarts de change ne doivent pas être assimilés automatiquement à des flux de trésorerie ou à des ressources/emplois stables ; ils nécessitent une catégorie dédiée et une règle PCSC validée.
-- La CAF/autofinancement ne peut pas être calculée par simple somme des mouvements d'un compte isolé. Elle nécessitera une construction cohérente à partir du résultat et des retraitements non monétaires, avec mapping CPC approuvé.
-- Les hooks Eloquent sont contournables par SQL/Query Builder direct ; une protection au niveau base de données et une couche de permissions/Policy restent nécessaires.
+- Le registre ne prouve pas à lui seul la pertinence économique d'une catégorie. Une mauvaise décision lors de l'approbation peut classifier un transfert interne, un reclassement ou une différence de change comme flux stable. Ces opérations doivent rester non mappées tant qu'une règle PCSC explicite, revue et testée n'existe pas.
+- L'extracteur ne neutralise pas automatiquement les virements entre banques/caisse, les transferts internes, les reclassements ou les écarts de change. Il ne faut pas créer de mapping générique pour ces opérations.
+- La CAF/autofinancement n'est pas calculée. Elle nécessite le résultat et des retraitements non monétaires cohérents, reliés à un CPC approuvé ; elle ne peut pas être déduite par simple somme d'un compte.
+- L'extracteur refuse les écritures d'une période portant plusieurs versions de plan. Un changement de plan en cours de période exige une stratégie de consolidation et de correspondance versionnée qui n'est pas encore implémentée.
+- Les deux balances comparatives restent deux lectures de périodes distinctes. La transaction garantit un snapshot cohérent pour la lecture courante et les journaux sur les moteurs/niveaux d'isolation qui fournissent cette garantie ; elle ne rend pas les deux exercices atomiques.
+- Le tableau demeure une présentation fonctionnelle provisoire, pas un état réglementaire PCSC certifié.
+- Les hooks Eloquent d'immuabilité restent contournables par SQL/Query Builder direct ; une protection au niveau base de données et une couche de permissions/Policy sont encore nécessaires.
 - Les identifiants créateur/approbateur ne disposent pas encore de FK vers la table d'identité.
 
-## Étape suivante
+## Suite recommandée
 
-Construire l'extracteur read-only des flux à partir des lignes d'écritures comptabilisées, en consommant exclusivement ce registre approuvé. L'extracteur devra produire les lignes ressources/emplois avec références aux écritures et lignes sources, conserver les contrepassations, empêcher le double comptage des deux côtés d'une même opération et exclure les mouvements internes et écarts de change non qualifiés. La CAF doit rester séparée jusqu'à l'implémentation de ses retraitements PCSC.
+1. Tester les mappings réels PCSC sur des journaux représentatifs, en particulier les apports, emprunts, acquisitions/cessions d'immobilisations et charges/produits de cession.
+2. Définir et valider séparément la neutralisation des transferts internes et des différences de change.
+3. Construire la CAF à partir du CPC approuvé et des retraitements documentés.
+4. Compléter les règles réglementaires et les contrôles avant toute présentation comme tableau de financement PCSC définitif.
