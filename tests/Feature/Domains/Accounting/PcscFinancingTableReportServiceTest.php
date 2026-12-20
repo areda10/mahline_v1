@@ -27,12 +27,12 @@ final class PcscFinancingTableReportServiceTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function chart(): AccountingChartVersion
+    private function chart(string $model = 'normal'): AccountingChartVersion
     {
         $chart = AccountingChartVersion::query()->create([
             'version_code' => 'PCSC-FIN-REPORT-'.uniqid(),
-            'title' => 'PCSC modèle normal',
-            'accounting_model' => 'normal',
+            'title' => 'PCSC modèle '.$model,
+            'accounting_model' => $model,
             'status' => 'draft',
             'source_title' => 'PCSC source de test',
             'source_sha256' => str_repeat('f', 64),
@@ -308,9 +308,47 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         self::assertSame('100.00', $report['stable_flow_totals']['resources']);
         self::assertSame((string) $entry->getKey(), $report['stable_flow_details'][0]['journal_entry_id']);
         self::assertTrue($report['is_reconciled']);
+        self::assertTrue($report['pcsc_statement']['includes_employment_resources_table']);
+        self::assertFalse($report['pcsc_statement']['complete'], 'The normal PCSC statement remains incomplete until CAF/AF is supplied.');
         self::assertSame(
             'two_balanced_posted_trial_balances_with_approved_balance_mappings_and_posted_journal_stable_flows',
             $report['source'],
         );
     }
+    public function test_simplified_model_uses_caf_and_balance_synthesis_without_normal_employment_resources_table(): void
+    {
+        $chart = $this->chart('simplified');
+        $registry = app(PcscFinancingMappingRegistry::class);
+        $mappingId = $this->approvedMapping($chart, $registry);
+        $prior = $this->snapshot((string) $chart->getKey(), '2025-01-01', '2025-12-31');
+        $current = $this->snapshot((string) $chart->getKey(), '2026-01-01', '2026-12-31');
+
+        $report = $this->service([
+            '2025-01-01' => $prior,
+            '2026-01-01' => $current,
+        ], $registry)->generateWithApprovedMappingsAndStableFlows(
+            'coop-fin-1',
+            '2025-01-01',
+            '2025-12-31',
+            '2026-01-01',
+            '2026-12-31',
+            $mappingId,
+            $mappingId,
+            null,
+            'MAD',
+            [
+                'model' => 'simplified',
+                'net_result' => '120.00',
+            ],
+        );
+
+        self::assertSame('simplified', $report['pcsc_statement']['model']);
+        self::assertSame('120.00', $report['pcsc_statement']['caf']);
+        self::assertNull($report['pcsc_statement']['self_financing']);
+        self::assertFalse($report['pcsc_statement']['includes_employment_resources_table']);
+        self::assertNull($report['pcsc_statement']['employment_resources']);
+        self::assertTrue($report['pcsc_statement']['complete']);
+        self::assertNull($report['stable_flow_mapping_version']);
+    }
+
 }
