@@ -8,6 +8,7 @@ use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
 use App\Domains\Accounting\Models\PcscCpcMappingSet;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 final class PcscCpcMappingRegistry
@@ -19,7 +20,7 @@ final class PcscCpcMappingRegistry
         'financial_expenses_63' => '63',
         'non_current_products_75' => '75',
         'non_current_expenses_65' => '65',
-        'income_taxes_670' => '67',
+        'income_taxes_670' => '670',
     ];
 
     /**
@@ -39,6 +40,12 @@ final class PcscCpcMappingRegistry
     ): PcscCpcMappingSet {
         $this->assertVersionCode($versionCode);
         $this->assertSourceHash($sourceSha256);
+        if (trim($title) === '') {
+            throw new InvalidArgumentException('A CPC mapping title is required.');
+        }
+        if ($createdBy !== null && ! Str::isUlid($createdBy)) {
+            throw new InvalidArgumentException('The CPC mapping creator must be a valid ULID.');
+        }
 
         return DB::transaction(function () use (
             $chartVersionId, $versionCode, $title, $mappings, $createdBy, $sourceTitle, $sourceSha256,
@@ -94,7 +101,7 @@ final class PcscCpcMappingRegistry
 
     public function approve(string $mappingSetId, string $approvedBy, string $evidence): PcscCpcMappingSet
     {
-        if (trim($approvedBy) === '' || trim($evidence) === '') {
+        if (! Str::isUlid($approvedBy) || trim($evidence) === '') {
             throw new InvalidArgumentException('An approver and approval evidence are required.');
         }
 
