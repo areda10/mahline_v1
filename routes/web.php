@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Accounting\Http\Controllers\FixedAssetWorkspaceController;
 use App\Domains\Catalog\Http\Controllers\CatalogController;
 use App\Domains\Catalog\Http\Controllers\CatalogProductController;
 use App\Domains\Categories\Http\Controllers\CategoryController;
@@ -52,7 +53,6 @@ use App\Domains\Inventory\Http\Controllers\InventoryWorkspaceController;
 use App\Domains\Media\Http\Controllers\MediaController;
 use App\Domains\Media\Http\Controllers\MediaIncidentController;
 use App\Domains\Membership\Http\Controllers\MembershipController;
-use App\Domains\Accounting\Http\Controllers\FixedAssetWorkspaceController;
 use App\Domains\Notifications\Http\Controllers\NotificationCenterController;
 use App\Domains\Orders\Http\Controllers\CooperativeOrderController;
 use App\Domains\Orders\Http\Controllers\CustomerOrderHistoryController;
