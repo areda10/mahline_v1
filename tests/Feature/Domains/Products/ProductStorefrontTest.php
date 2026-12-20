@@ -778,7 +778,10 @@ final class ProductStorefrontTest extends TestCase
             ->assertDontSee('hreflang="ar-MA"', false)
             ->assertDontSee('hreflang="en-MA"', false)
             ->assertSee('hreflang="x-default"', false)
-            ->assertSee('Catégorie SEO');
+            ->assertSee('Catégorie SEO')
+            ->assertSee('"@type":"Organization"', false)
+            ->assertSee('"@type":"CollectionPage"', false)
+            ->assertSee('"isPartOf":{"@id":"https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'#organization"}', false);
     }
 
     public function test_cooperative_category_pagination_uses_self_referencing_canonical_and_schema_url(): void
