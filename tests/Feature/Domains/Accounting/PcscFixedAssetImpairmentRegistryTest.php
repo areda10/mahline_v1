@@ -126,7 +126,7 @@ final class PcscFixedAssetImpairmentRegistryTest extends TestCase
         app(PcscFixedAssetImpairmentRegistry::class)->createDraft($payload);
     }
 
-    public function test_approved_impairment_is_immutable_and_reconciles_to_general_ledger(): void
+    public function test_approved_impairment_is_immutable(): void
     {
         $coop = Cooperative::factory()->active()->create();
         $this->setupAsset((string) $coop->getKey());
