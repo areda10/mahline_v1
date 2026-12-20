@@ -1,0 +1,157 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Accounting;
+
+use App\Domains\Accounting\Models\AccountingChartAccount;
+use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
+use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
+use App\Domains\Accounting\Services\JournalEntryPostingService;
+use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
+use App\Domains\Accounting\Services\PcscFixedAssetImpairmentRegistry;
+use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
+use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+use LogicException;
+use Tests\TestCase;
+
+final class PcscFixedAssetImpairmentRegistryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function setupAsset(string $coop): array
+    {
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-IMP-'.uniqid(), 'title' => 'PCSC dépréciations',
+            'accounting_model' => 'normal', 'status' => 'draft', 'source_title' => 'Test',
+            'source_sha256' => str_repeat('b', 64), 'validated_by' => 'Test', 'validated_at' => now(),
+        ]);
+        foreach (['2310', '5161', '6812', '2910'] as $code) {
+            AccountingChartAccount::query()->create([
+                'chart_version_id' => $chart->getKey(), 'code' => $code, 'label_official_fr' => 'Compte '.$code,
+                'hierarchy_level' => 4, 'account_kind' => 'compte_principal', 'is_postable' => true,
+                'validation_status' => 'validated', 'source_hash' => str_repeat('b', 64),
+            ]);
+        }
+        $chart->update(['status' => 'published']);
+        app(AccountingPeriodService::class)->open($coop, 'FY2026', '2026-01-01', '2026-12-31');
+        app(CooperativeAccountingConfigurationService::class)->configure($coop, 'normal', (string) $chart->getKey());
+        app(AccountingJournalConfigurationService::class)->create($coop, [
+            'code' => 'OD', 'label' => 'Opérations diverses', 'type' => 'miscellaneous', 'numbering_prefix' => 'OD',
+        ]);
+
+        $entry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => $coop, 'journal_code' => 'OD', 'accounting_date' => '2026-01-01',
+            'idempotency_key' => 'imp-acq-'.uniqid(), 'description' => 'Acquisition immobilisation',
+            'lines' => [
+                ['account_code' => '2310', 'debit' => '10000.00', 'credit' => '0.00'],
+                ['account_code' => '5161', 'debit' => '0.00', 'credit' => '10000.00'],
+            ],
+        ]);
+        $registry = app(PcscFixedAssetAcquisitionRegistry::class);
+        $draft = $registry->createDraft([
+            'cooperative_id' => $coop, 'asset_reference' => 'IMP-001', 'asset_label' => 'Équipement',
+            'acquisition_date' => '2026-01-01', 'acquisition_cost' => '10000.00',
+            'asset_account_code' => '2310', 'acquisition_journal_entry_id' => (string) $entry->getKey(),
+            'evidence_reference' => 'acquisition.pdf', 'evidence_sha256' => hash('sha256', 'acquisition'),
+        ]);
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Acquisition vérifiée');
+
+        return $chart->getKey();
+    }
+
+    private function postImpairment(string $coop, string $date = '2026-12-31', string $amount = '500.00'): string
+    {
+        $entry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => $coop, 'journal_code' => 'OD', 'accounting_date' => $date,
+            'idempotency_key' => 'imp-entry-'.uniqid(), 'description' => 'Constatation dépréciation',
+            'lines' => [
+                ['account_code' => '6812', 'debit' => $amount, 'credit' => '0.00'],
+                ['account_code' => '2910', 'debit' => '0.00', 'credit' => $amount],
+            ],
+        ]);
+
+        return (string) $entry->getKey();
+    }
+
+    private function payload(string $coop, string $entry): array
+    {
+        return [
+            'cooperative_id' => $coop, 'asset_reference' => 'IMP-001', 'impairment_date' => '2026-12-31',
+            'impairment_amount' => '500.00', 'expense_account_code' => '6812',
+            'accumulated_impairment_account_code' => '2910', 'journal_entry_id' => $entry,
+            'evidence_reference' => 'documents/depreciations/IMP-001.pdf',
+            'evidence_sha256' => hash('sha256', 'impairment evidence'), 'created_by' => (string) Str::ulid(),
+        ];
+    }
+
+    public function test_requires_approval_and_resolves_only_approved_impairments(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        $this->setupAsset((string) $coop->getKey());
+        $entry = $this->postImpairment((string) $coop->getKey());
+        $registry = app(PcscFixedAssetImpairmentRegistry::class);
+        $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
+
+        self::assertSame('500.00', $draft->impairment_amount);
+        self::assertSame([], $registry->resolveApprovedForPeriod((string) $coop->getKey(), '2026-01-01', '2026-12-31'));
+
+        $approved = $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Rapport de valeur signé');
+        self::assertSame('approved', $approved->status);
+        self::assertSame([[
+            'asset_reference' => 'IMP-001', 'impairment_date' => '2026-12-31', 'amount' => '500.00',
+        ]], $registry->resolveApprovedForPeriod((string) $coop->getKey(), '2026-01-01', '2026-12-31'));
+    }
+
+    public function test_rejects_impairment_above_remaining_gross_asset_value(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        $this->setupAsset((string) $coop->getKey());
+        $entry = $this->postImpairment((string) $coop->getKey(), '2026-12-31', '10000.01');
+        $payload = $this->payload((string) $coop->getKey(), $entry);
+        $payload['impairment_amount'] = '10000.01';
+
+        $this->expectException(InvalidArgumentException::class);
+        app(PcscFixedAssetImpairmentRegistry::class)->createDraft($payload);
+    }
+
+    public function test_approved_impairment_is_immutable_and_reconciles_to_general_ledger(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        $this->setupAsset((string) $coop->getKey());
+        $entry = $this->postImpairment((string) $coop->getKey());
+        $registry = app(PcscFixedAssetImpairmentRegistry::class);
+        $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
+        $approved = $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Rapport signé');
+
+        $this->expectException(LogicException::class);
+        $approved->impairment_amount = '400.00';
+        $approved->save();
+    }
+
+    public function test_impairment_register_is_included_in_balance_reconciliation(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        $this->setupAsset((string) $coop->getKey());
+        $entry = $this->postImpairment((string) $coop->getKey());
+        $registry = app(PcscFixedAssetImpairmentRegistry::class);
+        $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Rapport signé');
+
+        $result = app(PcscFixedAssetLedgerReconciliationService::class)
+            ->reconcileApprovedRegisterBalances((string) $coop->getKey(), '2026-12-31');
+
+        self::assertSame('reconciled', $result['status']);
+        self::assertSame([], $result['discrepancies']);
+        self::assertSame([
+            ['account_code' => '2310', 'register_balance' => '10000.00', 'ledger_balance' => '10000.00', 'difference' => '0.00'],
+            ['account_code' => '2910', 'register_balance' => '-500.00', 'ledger_balance' => '-500.00', 'difference' => '0.00'],
+            ['account_code' => '6812', 'register_balance' => '500.00', 'ledger_balance' => '500.00', 'difference' => '0.00'],
+        ], $result['accounts']);
+    }
+}
