@@ -238,6 +238,7 @@ final class PcscSelfFinancingJournalExtractor
                 || ! is_string($mapping['amount_side'])
                 || ! is_string($mapping['label'])
                 || preg_match('/\A\d{3,12}\z/', $mapping['account_code']) !== 1
+                || ! in_array($mapping['account_code'][0], ['1', '2', '6', '7'], true)
                 || preg_match('/\A[A-Z0-9]\z/', $mapping['operation_category_code']) !== 1
                 || ! in_array($mapping['component_code'], self::COMPONENTS, true)
                 || ! in_array($mapping['amount_side'], ['debit', 'credit'], true)
