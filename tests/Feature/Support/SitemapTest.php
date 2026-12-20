@@ -299,6 +299,39 @@ final class SitemapTest extends TestCase
         }
     }
 
+    public function test_large_sitemap_uses_an_index_and_bounded_xml_documents(): void
+    {
+        config([
+            'app.url' => 'https://mahline.com',
+            'seo.sitemap_index_threshold' => 0,
+            'seo.sitemap_chunk_size' => 1,
+        ]);
+
+        $first = Cooperative::factory()->active()->create();
+        $first->forceFill(['marketplace_published_at' => now()])->save();
+
+        $second = Cooperative::factory()->active()->create();
+        $second->forceFill(['marketplace_published_at' => now()])->save();
+
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertSee('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', false)
+            ->assertSee('https://mahline.com/sitemap/static/1.xml', false)
+            ->assertSee('https://mahline.com/sitemap/cooperatives/2.xml', false);
+
+        $this->get('/sitemap/static/1.xml')
+            ->assertOk()
+            ->assertSee('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"', false)
+            ->assertSee('<loc>https://mahline.com/fr</loc>', false);
+
+        $this->get('/sitemap/cooperatives/2.xml')
+            ->assertOk()
+            ->assertSee('<loc>https://mahline.com/fr/cooperatives/'.$second->getKey().'</loc>', false)
+            ->assertDontSee((string) $first->getKey(), false);
+
+        $this->get('/sitemap/unknown/1.xml')->assertNotFound();
+    }
+
     public function test_sitemap_route_is_registered_and_not_localized(): void
     {
         $this->assertSame('/sitemap.xml', route('seo.sitemap', [], false));
