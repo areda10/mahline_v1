@@ -16,6 +16,7 @@ use App\Domains\Accounting\Services\PcscFixedAssetDisposalRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetImpairmentRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
 use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -295,21 +296,25 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
     }
 
-    public function test_disposal_draft_rejects_accounts_without_published_chart_evidence(): void
+    public function test_published_chart_accounts_cannot_be_mutated_to_remove_source_evidence(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
-        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
-        AccountingChartAccount::query()->where('code', '2910')->firstOrFail()->update(['source_hash' => null]);
+        $this->postedDisposalEntry((string) $cooperative->getKey());
 
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('All fixed-asset accounts must remain eligible for posting in the published journal chart.');
+        $account = AccountingChartAccount::query()->where('code', '2910')->firstOrFail();
 
-        app(PcscFixedAssetDisposalRegistry::class)->createDraft(
-            $this->payload((string) $cooperative->getKey(), $entryId),
-        );
+        try {
+            $account->source_hash = null;
+            $account->save();
+            self::fail('A published accounting chart account must be immutable.');
+        } catch (QueryException $exception) {
+            self::assertStringContainsString('immutable', strtolower($exception->getMessage()));
+        }
+
+        self::assertSame(str_repeat('a', 64), $account->fresh()->source_hash);
     }
 
-    public function test_disposal_approval_rechecks_account_eligibility_after_draft_creation(): void
+    public function test_disposal_approval_succeeds_when_published_chart_accounts_remain_immutable(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
         $cooperativeId = (string) $cooperative->getKey();
@@ -317,12 +322,20 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $registry = app(PcscFixedAssetDisposalRegistry::class);
         $draft = $registry->createDraft($this->payload($cooperativeId, $entryId));
 
-        AccountingChartAccount::query()->where('code', '2910')->firstOrFail()->update(['source_hash' => null]);
+        $account = AccountingChartAccount::query()->where('code', '2910')->firstOrFail();
 
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('All fixed-asset accounts must remain eligible for posting in the published journal chart.');
+        try {
+            $account->source_hash = null;
+            $account->save();
+            self::fail('A published accounting chart account must be immutable.');
+        } catch (QueryException $exception) {
+            self::assertStringContainsString('immutable', strtolower($exception->getMessage()));
+        }
 
-        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV signé');
+        $approved = $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV signé');
+
+        self::assertSame('approved', $approved->status);
+        self::assertSame(str_repeat('a', 64), $account->fresh()->source_hash);
     }
 
     public function test_asset_positions_report_active_and_disposed_totals_separately(): void
