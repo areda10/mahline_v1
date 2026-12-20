@@ -116,6 +116,106 @@ final class PcscFixedAssetLedgerReconciliationService
     }
 
     /**
+     * Compares the net posted ledger balance of every account referenced by
+     * approved fixed-asset registers with the balance implied by those registers.
+     * This covers touched accounts only; it cannot discover unregistered assets
+     * or prove that every class 2/28/29 account is correctly classified.
+     *
+     * @return array{cooperative_id:string,as_of_date:?string,status:string,accounts:list<array{account_code:string,register_balance:string,ledger_balance:string,difference:string}>,discrepancies:list<array{account_code:string,register_balance:string,ledger_balance:string,difference:string}>}
+     */
+    public function reconcileApprovedRegisterBalances(string $cooperativeId, ?string $asOfDate = null): array
+    {
+        if (trim($cooperativeId) === '' || mb_strlen($cooperativeId) > 80) {
+            throw new InvalidArgumentException('A valid cooperative identifier is required.');
+        }
+        if ($asOfDate !== null) {
+            $parsedDate = CarbonImmutable::createFromFormat('!Y-m-d', $asOfDate);
+            if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $asOfDate) {
+                throw new InvalidArgumentException('The ledger reconciliation date must use a valid YYYY-MM-DD date.');
+            }
+        }
+
+        return DB::transaction(function () use ($cooperativeId, $asOfDate): array {
+            $expected = [];
+            $add = function (string $code, int $amount) use (&$expected): void {
+                $expected[$code] = $this->safeSignedAdd($expected[$code] ?? 0, $amount);
+            };
+
+            $acquisitions = AccountingFixedAssetAcquisition::query()
+                ->where('cooperative_id', $cooperativeId)->where('status', 'approved');
+            if ($asOfDate !== null) {
+                $acquisitions->whereDate('acquisition_date', '<=', $asOfDate);
+            }
+            foreach ($acquisitions->get() as $asset) {
+                $add($asset->asset_account_code, $this->cents((string) $asset->acquisition_cost));
+            }
+
+            $depreciations = AccountingFixedAssetDepreciationEvent::query()
+                ->where('cooperative_id', $cooperativeId)->where('status', 'approved');
+            if ($asOfDate !== null) {
+                $depreciations->whereDate('period_end', '<=', $asOfDate);
+            }
+            foreach ($depreciations->get() as $event) {
+                $amount = $this->cents((string) $event->depreciation_amount);
+                $add($event->expense_account_code, $amount);
+                $add($event->accumulated_depreciation_account_code, -$amount);
+            }
+
+            $disposals = AccountingFixedAssetDisposal::query()
+                ->where('cooperative_id', $cooperativeId)->where('status', 'approved');
+            if ($asOfDate !== null) {
+                $disposals->whereDate('disposal_date', '<=', $asOfDate);
+            }
+            foreach ($disposals->get() as $disposal) {
+                $add($disposal->asset_account_code, -$this->cents((string) $disposal->acquisition_cost));
+                $add($disposal->accumulated_depreciation_account_code, $this->cents((string) $disposal->accumulated_depreciation));
+                $add($disposal->impairment_account_code, $this->cents((string) $disposal->accumulated_impairment));
+            }
+
+            ksort($expected, SORT_STRING);
+            $actual = [];
+            if ($expected !== []) {
+                $lines = DB::table('accounting_journal_lines as l')
+                    ->join('accounting_journal_entries as e', 'e.id', '=', 'l.journal_entry_id')
+                    ->where('e.cooperative_id', $cooperativeId)->where('e.status', 'posted')
+                    ->where('e.currency', 'MAD')->whereIn('l.account_code', array_keys($expected))
+                    ->when($asOfDate !== null, fn ($query) => $query->whereDate('e.accounting_date', '<=', $asOfDate))
+                    ->select(['l.account_code', 'l.debit', 'l.credit'])->get();
+
+                foreach ($lines as $line) {
+                    $movement = $this->cents((string) $line->debit) - $this->cents((string) $line->credit);
+                    $actual[$line->account_code] = $this->safeSignedAdd($actual[$line->account_code] ?? 0, $movement);
+                }
+            }
+
+            $accounts = [];
+            $discrepancies = [];
+            foreach ($expected as $code => $registerBalance) {
+                $ledgerBalance = $actual[$code] ?? 0;
+                $difference = $ledgerBalance - $registerBalance;
+                $row = [
+                    'account_code' => $code,
+                    'register_balance' => $this->fromCentsSigned($registerBalance),
+                    'ledger_balance' => $this->fromCentsSigned($ledgerBalance),
+                    'difference' => $this->fromCentsSigned($difference),
+                ];
+                $accounts[] = $row;
+                if ($difference !== 0) {
+                    $discrepancies[] = $row;
+                }
+            }
+
+            return [
+                'cooperative_id' => $cooperativeId,
+                'as_of_date' => $asOfDate,
+                'status' => $discrepancies === [] ? 'reconciled' : 'discrepancies_found',
+                'accounts' => $accounts,
+                'discrepancies' => $discrepancies,
+            ];
+        }, 3);
+    }
+
+    /**
      * Produces an approved-register position by asset. Amounts are historical
      * register totals, not statutory depreciation calculations or a full GL
      * balance sheet. Disposed assets are reported with zero remaining position.
@@ -210,6 +310,23 @@ final class PcscFixedAssetLedgerReconciliationService
     private function fromCents(int $amount): string
     {
         return intdiv($amount, 100).'.'.str_pad((string) ($amount % 100), 2, '0', STR_PAD_LEFT);
+    }
+
+    private function safeSignedAdd(int $total, int $amount): int
+    {
+        if (($amount > 0 && $total > PHP_INT_MAX - $amount)
+            || ($amount < 0 && $total < PHP_INT_MIN - $amount)) {
+            throw new InvalidArgumentException('Ledger reconciliation total exceeds the supported integer range.');
+        }
+
+        return $total + $amount;
+    }
+
+    private function fromCentsSigned(int $amount): string
+    {
+        $absolute = abs($amount);
+
+        return ($amount < 0 ? '-' : '').intdiv($absolute, 100).'.'.str_pad((string) ($absolute % 100), 2, '0', STR_PAD_LEFT);
     }
 
     private function safeAdd(int $total, int $amount): int
