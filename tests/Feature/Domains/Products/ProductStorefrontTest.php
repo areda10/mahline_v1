@@ -378,6 +378,30 @@ final class ProductStorefrontTest extends TestCase
             ->assertDontSee('hreflang="ar-MA"', false);
     }
 
+    public function test_localized_storefront_url_overrides_authenticated_users_saved_locale(): void
+    {
+        [$product] = $this->publishedProduct('Produit langue URL');
+        $product->forceFill([
+            'translations' => [
+                'fr' => ['name' => 'Nom français'],
+                'en' => ['name' => 'English product'],
+            ],
+        ])->save();
+
+        $customer = User::factory()->create(['locale' => 'en']);
+        $response = $this->actingAs($customer)->get(route('storefront.products.show', [
+            'locale' => 'fr',
+            'product' => (string) $product->getRouteKey(),
+        ]));
+
+        $response->assertOk()
+            ->assertSee('<title>Nom français — '.$product->cooperative->name.' — MAHLINE</title>', false)
+            ->assertSee('<h1 class="shop-title">Nom français</h1>', false)
+            ->assertDontSee('<title>English product —', false)
+            ->assertSee('hreflang="fr-MA"', false)
+            ->assertSee('hreflang="en-MA"', false);
+    }
+
     public function test_product_detail_outputs_aggregate_offer_for_active_variants_only(): void
     {
         [$product] = $this->publishedProduct('Huile avec variantes', ['price' => '90.00']);
