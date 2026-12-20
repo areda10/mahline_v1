@@ -11,6 +11,7 @@ use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Accounting\Services\PcscFixedAssetDisposalRegistry;
+use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
