@@ -7,6 +7,13 @@ namespace Tests\Feature\Domains\Accounting;
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
 use App\Domains\Accounting\Services\AccountingTrialBalanceProvider;
+use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
+use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
+use App\Domains\Accounting\Services\JournalEntryPostingService;
+use App\Domains\Accounting\Services\PcscFinancingStableFlowExtractor;
+use App\Domains\Accounting\Services\PcscFinancingStableFlowMappingRegistry;
+use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Accounting\Services\PcscFinancingBalanceMapper;
 use App\Domains\Accounting\Services\PcscFinancingMappingRegistry;
 use App\Domains\Accounting\Services\PcscFinancingTableCalculator;
@@ -92,7 +99,12 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         ];
     }
 
-    private function service(array $snapshots, PcscFinancingMappingRegistry $registry): PcscFinancingTableReportService
+    private function service(
+        array $snapshots,
+        PcscFinancingMappingRegistry $registry,
+        ?PcscFinancingStableFlowMappingRegistry $stableFlowRegistry = null,
+        ?PcscFinancingStableFlowExtractor $stableFlowExtractor = null,
+    ): PcscFinancingTableReportService
     {
         $provider = new class($snapshots) implements AccountingTrialBalanceProvider
         {
@@ -115,6 +127,8 @@ final class PcscFinancingTableReportServiceTest extends TestCase
             $registry,
             new PcscFinancingBalanceMapper,
             new PcscFinancingTableCalculator,
+            $stableFlowRegistry,
+            $stableFlowExtractor,
         );
     }
 
@@ -204,4 +218,101 @@ final class PcscFinancingTableReportServiceTest extends TestCase
             'balance_side' => 'credit',
         ]]);
     }
+
+    public function test_generates_report_using_approved_stable_flow_mappings_and_posted_journal_lines(): void
+    {
+        $chart = $this->chart();
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperativeId = (string) $cooperative->getKey();
+
+        app(AccountingPeriodService::class)->open($cooperativeId, 'FY2026', '2026-01-01', '2026-12-31');
+        app(CooperativeAccountingConfigurationService::class)->configure(
+            $cooperativeId,
+            'normal',
+            (string) $chart->getKey(),
+        );
+        app(AccountingJournalConfigurationService::class)->create($cooperativeId, [
+            'code' => 'OD',
+            'label' => 'Opérations diverses',
+            'type' => 'miscellaneous',
+            'numbering_prefix' => 'OD',
+        ]);
+
+        $entry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => $cooperativeId,
+            'journal_code' => 'OD',
+            'accounting_date' => '2026-12-17',
+            'idempotency_key' => 'pcsc-financing-stable-flow-report-001',
+            'description' => 'Nouveau financement',
+            'lines' => [
+                ['account_code' => '1010', 'debit' => '0.00', 'credit' => '100.00', 'operation_category_code' => 'A'],
+                ['account_code' => '5161', 'debit' => '100.00', 'credit' => '0.00'],
+            ],
+        ]);
+
+        $registry = app(PcscFinancingMappingRegistry::class);
+        $financingMappingId = $this->approvedMapping($chart, $registry);
+
+        $stableRegistry = app(PcscFinancingStableFlowMappingRegistry::class);
+        $stableDraft = $stableRegistry->createDraft(
+            (string) $chart->getKey(),
+            'STABLE-REPORT-1',
+            'Flux stables du rapport',
+            [[
+                'account_code' => '1010',
+                'operation_category_code' => 'A',
+                'flow_code' => 'NEW_FINANCING',
+                'flow_type' => 'resource',
+                'amount_side' => 'credit',
+                'label' => 'Nouveaux financements',
+            ]],
+        );
+        $stableRegistry->approve((string) $stableDraft->getKey(), (string) Str::ulid(), 'Validation signée');
+
+        $prior = $this->snapshot((string) $chart->getKey(), '2025-01-01', '2025-12-31');
+        $prior['cooperative_id'] = $cooperativeId;
+        $current = $this->snapshot((string) $chart->getKey(), '2026-01-01', '2026-12-31');
+        $current['cooperative_id'] = $cooperativeId;
+        foreach ($current['accounts'] as &$account) {
+            if ($account['account_code'] === '1010') {
+                $account['closing_credit'] = '1100.00';
+            } elseif ($account['account_code'] === '5111') {
+                $account['closing_debit'] = '600.00';
+            } elseif ($account['account_code'] === '5161') {
+                $account['closing_credit'] = '200.00';
+            }
+        }
+        unset($account);
+        $current['totals'] = ['closing_debit' => '1500.00', 'closing_credit' => '1500.00'];
+
+        $report = $this->service(
+            ['2025-01-01' => $prior, '2026-01-01' => $current],
+            $registry,
+            $stableRegistry,
+            new PcscFinancingStableFlowExtractor,
+        )->generateWithApprovedMappingsAndStableFlows(
+            $cooperativeId,
+            '2025-01-01',
+            '2025-12-31',
+            '2026-01-01',
+            '2026-12-31',
+            $financingMappingId,
+            $financingMappingId,
+            (string) $stableDraft->getKey(),
+        );
+
+        self::assertSame('STABLE-REPORT-1', $report['stable_flow_mapping_version']);
+        self::assertSame((string) $chart->getKey(), $report['stable_flow_chart_version_id']);
+        self::assertSame([
+            ['code' => 'NEW_FINANCING', 'label' => 'Nouveaux financements', 'amount' => '100.00'],
+        ], $report['stable_resources']['lines']);
+        self::assertSame('100.00', $report['stable_flow_totals']['resources']);
+        self::assertSame((string) $entry->getKey(), $report['stable_flow_details'][0]['journal_entry_id']);
+        self::assertTrue($report['is_reconciled']);
+        self::assertSame(
+            'two_balanced_posted_trial_balances_with_approved_balance_mappings_and_posted_journal_stable_flows',
+            $report['source'],
+        );
+    }
+
 }
