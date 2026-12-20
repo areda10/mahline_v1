@@ -14,7 +14,7 @@ use InvalidArgumentException;
 final class PcscFixedAssetAcquisitionRegistry
 {
     /**
-     * @param array<string,mixed> $input
+     * @param  array<string,mixed>  $input
      */
     public function createDraft(array $input): AccountingFixedAssetAcquisition
     {
@@ -152,6 +152,7 @@ final class PcscFixedAssetAcquisitionRegistry
         if (! is_string($value) || trim($value) === '' || mb_strlen(trim($value)) > 500) {
             throw new InvalidArgumentException(sprintf('A valid %s is required.', $field));
         }
+
         return trim($value);
     }
 
@@ -164,6 +165,7 @@ final class PcscFixedAssetAcquisitionRegistry
         if ($date === false || $date->format('Y-m-d') !== $value) {
             throw new InvalidArgumentException('A valid YYYY-MM-DD date is required.');
         }
+
         return $value;
     }
 
@@ -173,6 +175,7 @@ final class PcscFixedAssetAcquisitionRegistry
             throw new InvalidArgumentException('Fixed-asset amounts must be non-negative decimal strings.');
         }
         [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
+
         return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0', STR_PAD_RIGHT);
     }
 
@@ -181,6 +184,7 @@ final class PcscFixedAssetAcquisitionRegistry
         if ($right > 0 && $left > PHP_INT_MAX - $right) {
             throw new InvalidArgumentException('Fixed-asset acquisition totals exceed the supported integer range.');
         }
+
         return $left + $right;
     }
 

@@ -63,6 +63,7 @@ final class PcscFixedAssetAcquisitionRegistryTest extends TestCase
                 ['account_code' => '5161', 'debit' => '0.00', 'credit' => '10000.00'],
             ],
         ]);
+
         return (string) $entry->getKey();
     }
 
