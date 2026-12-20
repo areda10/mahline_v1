@@ -10,6 +10,7 @@ use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
 use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\AccountingReportService;
+use App\Domains\Accounting\Services\AccountingTrialBalanceProvider;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Accounting\Services\JournalEntryReversalService;
@@ -80,6 +81,15 @@ final class AccountingReportServiceTest extends TestCase
                 ['account_code' => '7111', 'debit' => '0.00', 'credit' => $amount],
             ],
         ];
+    }
+
+
+    public function test_trial_balance_provider_contract_is_bound_to_the_report_service(): void
+    {
+        $this->assertInstanceOf(
+            AccountingReportService::class,
+            app(AccountingTrialBalanceProvider::class),
+        );
     }
 
     public function test_general_ledger_includes_opening_balance_and_posted_reversal_lines(): void
