@@ -18,7 +18,7 @@ final class PcscCpcCalculator
     ) {}
 
     /**
-     * @param array<string, string> $rubricBalances
+     * @param  array<string, string>  $rubricBalances
      * @return array{
      *   model:string,
      *   sections:array<string, array{products:?string, expenses:?string, net_result:string}>,
