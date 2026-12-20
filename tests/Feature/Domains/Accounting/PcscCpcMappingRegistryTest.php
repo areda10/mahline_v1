@@ -10,6 +10,7 @@ use App\Domains\Accounting\Services\PcscCpcMappingRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use LogicException;
 use Tests\TestCase;
 
 final class PcscCpcMappingRegistryTest extends TestCase
@@ -156,6 +157,67 @@ final class PcscCpcMappingRegistryTest extends TestCase
         $this->expectExceptionMessage('Only a draft CPC mapping version can be edited.');
 
         $registry->replaceDraftMappings((string) $draft->getKey(), $this->mappings());
+    }
+
+
+    public function test_approved_mapping_set_cannot_be_updated_or_deleted_through_eloquent(): void
+    {
+        $chart = $this->chart();
+        $registry = app(PcscCpcMappingRegistry::class);
+        $draft = $registry->createDraft(
+            (string) $chart->getKey(),
+            'PCSC-CPC-MODEL-LOCK',
+            'Mapping verrouillé',
+            $this->mappings(),
+        );
+        $approved = $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'preuve');
+
+        try {
+            $approved->title = 'Modification interdite';
+            $approved->save();
+            self::fail('An approved mapping set must reject updates.');
+        } catch (LogicException $exception) {
+            self::assertSame('An approved CPC mapping version is immutable.', $exception->getMessage());
+        }
+
+        $this->expectException(LogicException::class);
+        $approved->delete();
+    }
+
+    public function test_approved_mapping_rows_cannot_be_changed_or_deleted(): void
+    {
+        $chart = $this->chart();
+        $registry = app(PcscCpcMappingRegistry::class);
+        $draft = $registry->createDraft(
+            (string) $chart->getKey(),
+            'PCSC-CPC-ROW-LOCK',
+            'Mapping lignes verrouillées',
+            $this->mappings(),
+        );
+        $approved = $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'preuve');
+        $mapping = $approved->mappings->first();
+
+        $this->expectException(LogicException::class);
+        $mapping->rubric = 'operating_products_71';
+        $mapping->save();
+    }
+
+    public function test_tax_mapping_only_accepts_the_exact_670_account_family(): void
+    {
+        $chart = $this->chart();
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Each CPC mapping must use a supported rubric matching its account family.');
+
+        app(PcscCpcMappingRegistry::class)->createDraft(
+            (string) $chart->getKey(),
+            'PCSC-CPC-TAX-FAMILY',
+            'Mapping taxe incorrect',
+            [
+                ['account_code' => '6711', 'rubric' => 'income_taxes_670'],
+                ['account_code' => '6111', 'rubric' => 'operating_expenses_61'],
+            ],
+        );
     }
 
     public function test_approved_mapping_cannot_be_resolved_for_another_chart_version(): void
