@@ -162,7 +162,8 @@ final class AccountingReportService
             ->selectRaw('COALESCE(SUM(CASE WHEN e.accounting_date < ? THEN l.credit ELSE 0 END), 0) AS opening_credit', [$startsOn])
             ->selectRaw('COALESCE(SUM(CASE WHEN e.accounting_date >= ? AND e.accounting_date <= ? THEN l.debit ELSE 0 END), 0) AS period_debit', [$startsOn, $endsOn])
             ->selectRaw('COALESCE(SUM(CASE WHEN e.accounting_date >= ? AND e.accounting_date <= ? THEN l.credit ELSE 0 END), 0) AS period_credit', [$startsOn, $endsOn])
-            ->groupBy('l.account_code')
+            ->groupBy('e.chart_version_id', 'l.account_code')
+            ->orderBy('e.chart_version_id')
             ->orderBy('l.account_code');
 
         if ($accountFrom !== null) {
@@ -204,6 +205,7 @@ final class AccountingReportService
             $totalClosingCredit += $closingCredit;
 
             return [
+                'chart_version_id' => $row->chart_version_id,
                 'account_code' => $row->account_code,
                 'account_label_fr' => $row->account_label_fr,
                 'account_label_ar' => $row->account_label_ar,
