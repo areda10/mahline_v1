@@ -192,6 +192,28 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('"description":"Une coopérative spécialisée dans les produits locaux."', false);
     }
 
+    public function test_cooperative_structured_data_escapes_untrusted_text_inside_json_ld_scripts(): void
+    {
+        [, , $cooperative] = $this->publishedProduct('Produit vitrine sécurité');
+        $cooperative->forceFill([
+            'translations' => ['fr' => [
+                'name' => 'Coopérative </script><script>alert(1)</script>',
+                'introduction' => 'Description </script><script>alert(2)</script>',
+            ]],
+        ])->save();
+
+        $response = $this->get(route('storefront.cooperatives.show', [
+            'locale' => 'fr',
+            'cooperative' => $cooperative,
+        ]));
+
+        $response->assertOk()
+            ->assertSee('\\u003C/script\\u003E\\u003Cscript\\u003Ealert(1)\\u003C/script\\u003E', false)
+            ->assertSee('\\u003C/script\\u003E\\u003Cscript\\u003Ealert(2)\\u003C/script\\u003E', false)
+            ->assertDontSee('</script><script>alert(1)</script>', false)
+            ->assertDontSee('</script><script>alert(2)</script>', false);
+    }
+
     public function test_cooperative_storefront_outputs_collection_schema_for_visible_products(): void
     {
         [, , $cooperative] = $this->publishedProduct('Produit vitrine collection 1');
