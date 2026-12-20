@@ -116,7 +116,15 @@ final class PcscCpcMappingRegistry
                 throw new InvalidArgumentException('The accounting chart linked to this CPC mapping is not published and validated.');
             }
 
-            $mappings = $set->mappings()->get()->keyBy('account_code');
+            $mappingRows = $set->mappings()->get();
+            $this->assertMappingsBelongToChart(
+                $chart,
+                $mappingRows->map(static fn ($mapping): array => [
+                    'account_code' => (string) $mapping->account_code,
+                    'rubric' => (string) $mapping->rubric,
+                ])->all(),
+            );
+            $mappings = $mappingRows->keyBy('account_code');
             $eligibleCodes = AccountingChartAccount::query()
                 ->where('chart_version_id', $chart->getKey())
                 ->where('is_postable', true)
