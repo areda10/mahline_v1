@@ -107,12 +107,35 @@ final class PcscFixedAssetDisposalRegistry
                 throw new InvalidArgumentException('Only a draft fixed-asset disposal can be approved.');
             }
 
+            // Lock the acquisition as the serialization point: two concurrent approvals
+            // for the same asset cannot both pass the single-disposal check.
+            $acquisition = AccountingFixedAssetAcquisition::query()
+                ->where('cooperative_id', $disposal->cooperative_id)
+                ->where('asset_reference', $disposal->asset_reference)
+                ->where('status', 'approved')
+                ->lockForUpdate()
+                ->first();
             $entry = JournalEntry::query()->whereKey($disposal->disposal_journal_entry_id)->lockForUpdate()->first();
-            if ($entry === null || $entry->cooperative_id !== $disposal->cooperative_id || $entry->status !== 'posted'
+            if ($acquisition === null
+                || $acquisition->acquisition_date->format('Y-m-d') > $disposal->disposal_date->format('Y-m-d')
+                || $acquisition->asset_account_code !== $disposal->asset_account_code
+                || $entry === null || $entry->cooperative_id !== $disposal->cooperative_id || $entry->status !== 'posted'
                 || $entry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
-                throw new InvalidArgumentException('The linked disposal journal entry is no longer valid.');
+                throw new InvalidArgumentException('The approved acquisition or linked disposal journal entry is no longer valid.');
+            }
+            $alreadyDisposed = AccountingFixedAssetDisposal::query()
+                ->where('cooperative_id', $disposal->cooperative_id)
+                ->where('asset_reference', $disposal->asset_reference)
+                ->where('status', 'approved')
+                ->where('id', '<>', $disposal->getKey())
+                ->exists();
+            if ($alreadyDisposed) {
+                throw new InvalidArgumentException('An approved disposal already exists for this fixed asset.');
             }
             $gross = $this->cents($disposal->acquisition_cost, 'acquisition cost');
+            if ($gross !== $this->cents((string) $acquisition->acquisition_cost, 'registered acquisition cost')) {
+                throw new InvalidArgumentException('Disposal gross cost no longer matches the approved acquisition register.');
+            }
             $depreciation = $this->cents($disposal->accumulated_depreciation, 'accumulated depreciation');
             $impairment = $this->cents($disposal->accumulated_impairment, 'accumulated impairment');
             if ($gross <= 0 || $depreciation > $gross || $impairment > $gross - $depreciation
