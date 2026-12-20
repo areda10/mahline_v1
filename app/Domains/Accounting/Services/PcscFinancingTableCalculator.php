@@ -92,8 +92,8 @@ final class PcscFinancingTableCalculator
         $totalUses = $this->safeAdd($useTotal, $this->safeAdd($bfgEmployment, $treasuryEmployment));
         $stableNet = $this->safeSubtract($resourceTotal, $useTotal);
         $expectedStableNet = $this->safeSubtract(
-            $this->safeSubtract($currentDerived['functional_working_capital'], $priorDerived['functional_working_capital']),
-            0,
+            $currentDerived['functional_working_capital'],
+            $priorDerived['functional_working_capital'],
         );
         $reconciliationDifference = $this->safeSubtract($stableNet, $expectedStableNet);
         $totalsReconcile = $totalResources === $totalUses
