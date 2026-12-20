@@ -153,7 +153,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
 
         // Simulate a legacy/manual journal corruption without bypassing the
         // approved-register immutability invariant.
-        DB::table('journal_lines')
+        DB::table('accounting_journal_lines')
             ->where('journal_entry_id', $acquisition->acquisition_journal_entry_id)
             ->where('account_code', $acquisition->asset_account_code)
             ->update(['debit' => '9999.99']);
