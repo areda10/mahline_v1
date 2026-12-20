@@ -76,6 +76,17 @@ final class PcscCpcAccountMapperTest extends TestCase
         ]);
     }
 
+
+    public function test_income_tax_rubric_accepts_only_the_670_account_family(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Account 6711 does not belong to CPC rubric income_taxes_670.');
+
+        $this->mapper()->map('v1', [], [
+            ['account_code' => '6711', 'rubric' => 'income_taxes_670'],
+        ]);
+    }
+
     public function test_rejects_unmapped_class_six_or_seven_account_instead_of_silently_omitting_it(): void
     {
         $this->expectException(InvalidArgumentException::class);
