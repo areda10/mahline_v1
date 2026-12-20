@@ -18,6 +18,7 @@ final class PcscFinancingTableReportService
         private readonly ?PcscFinancingStableFlowExtractor $stableFlowExtractor = null,
         private readonly ?PcscSelfFinancingMappingRegistry $selfFinancingMappingRegistry = null,
         private readonly ?PcscSelfFinancingJournalExtractor $selfFinancingJournalExtractor = null,
+        private readonly ?PcscCpcReportService $cpcReportService = null,
     ) {}
 
     /**
@@ -86,6 +87,7 @@ final class PcscFinancingTableReportService
         string $currency = 'MAD',
         ?array $selfFinancingInputs = null,
         ?string $currentSelfFinancingMappingSetId = null,
+        ?string $currentCpcMappingSetId = null,
     ): array {
         $this->assertRequest($cooperativeId, $priorStartsOn, $priorEndsOn, $currentStartsOn, $currentEndsOn, $currency);
 
@@ -106,10 +108,12 @@ final class PcscFinancingTableReportService
             $currency,
             $selfFinancingInputs,
             $currentSelfFinancingMappingSetId,
+            $currentCpcMappingSetId,
             $stableRegistry,
             $stableExtractor,
             $cafRegistry,
             $cafExtractor,
+            $currentCpcMappingSetId,
         ): array {
             $priorSnapshot = $this->reports->trialBalance($cooperativeId, $priorStartsOn, $priorEndsOn, null, null, $currency);
             $currentSnapshot = $this->reports->trialBalance($cooperativeId, $currentStartsOn, $currentEndsOn, null, null, $currency);
@@ -151,6 +155,30 @@ final class PcscFinancingTableReportService
 
             $cafMapping = null;
             $cafExtraction = null;
+            $cpcCalculation = null;
+            if ($currentCpcMappingSetId !== null) {
+                if (trim($currentCpcMappingSetId) === '' || $selfFinancingInputs === null
+                    || ! array_key_exists('disposed_net_book_values', $selfFinancingInputs)
+                    || ! is_array($selfFinancingInputs['disposed_net_book_values'])
+                    || ! array_is_list($selfFinancingInputs['disposed_net_book_values'])) {
+                    throw new InvalidArgumentException('An approved CPC mapping and an explicit fixed-asset disposal NBV list are required for automatic CAF calculation.');
+                }
+                $cpcService = $this->cpcReportService ?? app(PcscCpcReportService::class);
+                $cpcCalculation = $cpcService->generateWithApprovedMappingFromTrialBalance(
+                    $currentSnapshot,
+                    $cooperativeId,
+                    $currentStartsOn,
+                    $currentEndsOn,
+                    $accountingModel,
+                    $currentCpcMappingSetId,
+                    $currency,
+                );
+                $selfFinancingInputs = [
+                    ...$selfFinancingInputs,
+                    'model' => $accountingModel,
+                    'net_result' => $cpcCalculation['result']['8800'],
+                ];
+            }
             if ($currentSelfFinancingMappingSetId !== null) {
                 if (trim($currentSelfFinancingMappingSetId) === '' || $selfFinancingInputs === null
                     || ! array_key_exists('net_result', $selfFinancingInputs)
@@ -254,12 +282,16 @@ final class PcscFinancingTableReportService
                     'uses' => $report['stable_uses']['total'],
                 ],
                 'self_financing_calculation' => $selfFinancing,
+                'cpc_net_result_source' => $cpcCalculation === null ? 'caller_supplied' : 'approved_cpc_mapping_from_current_trial_balance',
+                'cpc_net_result_mapping_version' => $cpcCalculation['mapping_version'] ?? null,
+                'cpc_net_result' => $cpcCalculation['result']['8800'] ?? null,
                 'self_financing_journal_mapping_version' => $cafMapping['mapping_version'] ?? null,
                 'self_financing_journal_details' => $cafExtraction['details'] ?? [],
                 'self_financing_journal_totals' => $cafExtraction['totals'] ?? null,
                 'pcsc_statement' => [
                     'model' => $accountingModel,
                     'caf' => $selfFinancing['caf'] ?? null,
+                    'cpc_net_result' => $cpcCalculation['result']['8800'] ?? ($selfFinancing['net_result'] ?? null),
                     'self_financing' => $accountingModel === 'normal' ? ($selfFinancing['self_financing'] ?? null) : null,
                     'balance_mass_synthesis' => $report['balance_mass_synthesis'],
                     'balance_mass_identity_validated' => true,
