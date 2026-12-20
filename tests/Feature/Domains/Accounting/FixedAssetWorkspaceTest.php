@@ -22,6 +22,7 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class FixedAssetWorkspaceTest extends TestCase
@@ -115,7 +116,7 @@ final class FixedAssetWorkspaceTest extends TestCase
         $this->actingAs($cooperativeAdmin)
             ->post(route('backoffice.accounting.fixed-assets.acquisitions.approve', [
                 'cooperativeId' => $cooperative->getKey(),
-                'acquisitionId' => (string) \\Illuminate\\Support\\Str::ulid(),
+                'acquisitionId' => (string) Str::ulid(),
             ]), ['approval_evidence' => 'PV de validation'])
             ->assertForbidden();
     }
