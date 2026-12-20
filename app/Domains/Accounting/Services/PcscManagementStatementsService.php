@@ -19,12 +19,11 @@ final class PcscManagementStatementsService
         private readonly PcscValueAddedCalculator $valueAddedCalculator,
         private readonly PcscEsgCalculator $esgCalculator,
         private readonly PcscResultCalculator $resultCalculator,
-    ) {
-    }
+    ) {}
 
     /**
-     * @param array<string, string|array{debit:string,credit:string}> $accountBalances
-     * @param array<string, string> $class8RubricBalances
+     * @param  array<string, string|array{debit:string,credit:string}>  $accountBalances
+     * @param  array<string, string>  $class8RubricBalances
      * @return array{model:string,value_added:array<string,string>,esg:array<string,string>,result:array<string,mixed>}
      */
     public function calculate(
