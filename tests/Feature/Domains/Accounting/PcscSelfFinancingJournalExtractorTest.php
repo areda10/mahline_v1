@@ -151,6 +151,7 @@ final class PcscSelfFinancingJournalExtractorTest extends TestCase
             $mappings,
         );
     }
+
     public function test_rejects_empty_mapping_sets(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -185,5 +186,4 @@ final class PcscSelfFinancingJournalExtractorTest extends TestCase
             $mappings,
         );
     }
-
 }
