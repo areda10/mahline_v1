@@ -953,5 +953,4 @@ final class ProductStorefrontTest extends TestCase
         $response->assertSee('\\u003C/script\\u003E\\u003Cscript\\u003Ealert(1)\\u003C/script\\u003E', false)
             ->assertDontSee('</script><script>alert(1)</script>', false);
     }
-
 }
