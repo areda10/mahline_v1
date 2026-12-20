@@ -61,6 +61,8 @@ Les tests feature/unit présents couvrent une part importante du noyau. Ils doiv
 - A est réservé à l'autofinancement issu du calcul CAF/AF et n'est pas accepté comme flux journal ordinaire.
 - Le rapport présente l'autofinancement sous la ligne A.
 - Les tests du registre, de l'extracteur et du rapport ont été adaptés aux lignes PCSC officielles.
+- L'extracteur neutralise maintenant une contrepassation exacte avec son écriture d'origine lorsque les deux sont dans la même période ; une contrepassation dont l'origine est hors période bloque la génération au lieu d'être classée arbitrairement dans le sens opposé.
+- Le rapport trie les lignes selon l'ordre réglementaire A à H, y compris lorsque l'autofinancement A est ajouté après l'extraction des flux.
 - Les sous-rubriques B-H ne sont pas encore modélisées ; cette correction impose les grandes lignes réglementaires, sans prétendre finaliser le tableau.
 
 ## Plan d'implémentation du domaine
