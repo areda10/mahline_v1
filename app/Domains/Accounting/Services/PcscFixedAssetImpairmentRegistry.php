@@ -71,7 +71,7 @@ final class PcscFixedAssetImpairmentRegistry
             }
 
             $entryId = $this->requiredString($input['journal_entry_id'] ?? null, 'journal entry', 26);
-            if (preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/', $entryId) !== 1) {
+            if (preg_match('/\\A[0-7][0-9A-HJKMNP-TV-Z]{25}\\z/i', $entryId) !== 1) {
                 throw new InvalidArgumentException('Journal entry identifier must be a ULID.');
             }
             $entry = JournalEntry::query()->whereKey($entryId)->lockForUpdate()->first();
