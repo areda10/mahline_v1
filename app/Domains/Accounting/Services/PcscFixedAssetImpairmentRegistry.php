@@ -45,7 +45,7 @@ final class PcscFixedAssetImpairmentRegistry
 
             $depreciation = AccountingFixedAssetDepreciationEvent::query()
                 ->where('cooperative_id', $coop)->where('asset_reference', $reference)
-                ->where('status', 'approved')->whereDate('period_end', '<=', $date)->get()
+                ->where('status', 'approved')->get()
                 ->sum(fn (AccountingFixedAssetDepreciationEvent $row): int => $this->cents((string) $row->depreciation_amount));
             $impairments = AccountingFixedAssetImpairmentEvent::query()
                 ->where('cooperative_id', $coop)->where('asset_reference', $reference)
