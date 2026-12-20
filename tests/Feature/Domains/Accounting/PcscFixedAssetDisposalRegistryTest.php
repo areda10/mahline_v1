@@ -130,6 +130,19 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         app(PcscFixedAssetDisposalRegistry::class)->createDraft($payload);
     }
 
+
+    public function test_rejects_nbv_inputs_that_do_not_match_posted_asset_ledger_lines(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $payload = $this->payload((string) $cooperative->getKey(), $entryId);
+        $payload['acquisition_cost'] = '9999.99';
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('credit the exact gross asset cost');
+        app(PcscFixedAssetDisposalRegistry::class)->createDraft($payload);
+    }
+
     public function test_approved_disposal_is_immutable(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
