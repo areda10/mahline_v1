@@ -7,6 +7,7 @@ namespace Tests\Feature\Support;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Products\Models\Product;
+use App\Domains\Products\Models\ProductVariant;
 use App\Domains\Products\Models\ProductUnit;
 use Database\Seeders\ProductUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -93,6 +94,68 @@ final class SitemapTest extends TestCase
             ->assertDontSee('/categories/'.$inactiveCategory->getKey(), false)
             ->assertDontSee((string) $unpricedProduct->getKey(), false)
             ->assertDontSee((string) $inactiveProduct->getKey(), false);
+    }
+
+    public function test_sitemap_includes_variant_products_only_when_an_active_priced_unit_variant_exists(): void
+    {
+        config(['app.url' => 'https://mahline.com']);
+        $this->seed(ProductUnitSeeder::class);
+        $unitId = ProductUnit::query()->where('code', 'kg')->value('id');
+
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+
+        $eligible = Product::factory()->forCooperative($cooperative)->create([
+            'name' => 'Produit variante éligible sitemap',
+            'unit_id' => null,
+            'price' => null,
+        ]);
+        ProductVariant::factory()->for($eligible)->create([
+            'unit_id' => $unitId,
+            'price' => '25.00',
+            'is_active' => true,
+        ]);
+
+        $inactiveOnly = Product::factory()->forCooperative($cooperative)->create([
+            'name' => 'Produit variante inactive sitemap',
+            'unit_id' => null,
+            'price' => null,
+        ]);
+        ProductVariant::factory()->for($inactiveOnly)->create([
+            'unit_id' => $unitId,
+            'price' => '30.00',
+            'is_active' => false,
+        ]);
+
+        $unitlessOnly = Product::factory()->forCooperative($cooperative)->create([
+            'name' => 'Produit variante sans unité sitemap',
+            'unit_id' => null,
+            'price' => null,
+        ]);
+        ProductVariant::factory()->for($unitlessOnly)->create([
+            'unit_id' => null,
+            'price' => '5.00',
+            'is_active' => true,
+        ]);
+
+        $deletedOnly = Product::factory()->forCooperative($cooperative)->create([
+            'name' => 'Produit variante supprimée sitemap',
+            'unit_id' => null,
+            'price' => null,
+        ]);
+        $deletedVariant = ProductVariant::factory()->for($deletedOnly)->create([
+            'unit_id' => $unitId,
+            'price' => '40.00',
+            'is_active' => true,
+        ]);
+        $deletedVariant->delete();
+
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertSee('<loc>https://mahline.com/fr/boutique/produits/'.$eligible->getKey().'</loc>', false)
+            ->assertDontSee((string) $inactiveOnly->getKey(), false)
+            ->assertDontSee((string) $unitlessOnly->getKey(), false)
+            ->assertDontSee((string) $deletedOnly->getKey(), false);
     }
 
     public function test_sitemap_route_is_registered_and_not_localized(): void
