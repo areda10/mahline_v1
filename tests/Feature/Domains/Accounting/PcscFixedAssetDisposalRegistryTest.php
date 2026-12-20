@@ -295,6 +295,29 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
     }
 
+    public function test_asset_positions_report_active_and_disposed_totals_separately(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperativeId = (string) $cooperative->getKey();
+        $entryId = $this->postedDisposalEntry($cooperativeId);
+        $registry = app(PcscFixedAssetDisposalRegistry::class);
+        $draft = $registry->createDraft($this->payload($cooperativeId, $entryId));
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV signé');
+
+        $report = app(PcscFixedAssetLedgerReconciliationService::class)
+            ->approvedAssetPositions($cooperativeId);
+
+        self::assertSame('disposed', $report['assets'][0]['status']);
+        self::assertSame('0.00', $report['totals']['gross_cost']);
+        self::assertSame('0.00', $report['totals']['net_book_value']);
+        self::assertSame([
+            'gross_cost' => '10000.00',
+            'accumulated_depreciation' => '6500.00',
+            'accumulated_impairment' => '500.00',
+            'net_book_value' => '0.00',
+        ], $report['disposed_totals']);
+    }
+
     public function test_reconciles_approved_acquisition_depreciation_impairment_and_disposal_to_posted_journals(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
