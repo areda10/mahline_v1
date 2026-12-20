@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\\Unit\\Domains\\Accounting;
+
+use App\\Domains\\Accounting\\Services\\PcscCpcCalculator;
+use App\\Domains\\Accounting\\Services\\PcscResultCalculator;
+use InvalidArgumentException;
+use PHPUnit\\Framework\\TestCase;
+
+final class PcscCpcCalculatorTest extends TestCase
+{
+    private function calculator(): PcscCpcCalculator
+    {
+        return new PcscCpcCalculator(new PcscResultCalculator);
+    }
+
+    public function test_builds_cpc_sections_and_reconciles_with_class_eight_result(): void
+    {
+        $cpc = $this->calculator()->calculate('normal', [
+            'operating_products_71' => '1200.00',
+            'operating_expenses_61' => '800.00',
+            'financial_products_73' => '100.00',
+            'financial_expenses_63' => '30.00',
+            'non_current_products_75' => '50.00',
+            'non_current_expenses_65' => '20.00',
+            'income_taxes_670' => '100.00',
+        ]);
+
+        self::assertSame('normal', $cpc['model']);
+        self::assertSame('1200.00', $cpc['sections']['operating']['products']);
+        self::assertSame('800.00', $cpc['sections']['operating']['expenses']);
+        self::assertSame('400.00', $cpc['sections']['operating']['net_result']);
+        self::assertSame('70.00', $cpc['sections']['financial']['net_result']);
+        self::assertSame('470.00', $cpc['sections']['current']['net_result']);
+        self::assertSame('30.00', $cpc['sections']['non_current']['net_result']);
+        self::assertSame('500.00', $cpc['sections']['before_tax']['net_result']);
+        self::assertSame('400.00', $cpc['sections']['after_tax']['net_result']);
+        self::assertSame($cpc['result']['8800'], $cpc['sections']['after_tax']['net_result']);
+        self::assertSame('explicit_rubric_balances', $cpc['source']);
+        self::assertFalse($cpc['posting_performed']);
+    }
+
+    public function test_supports_simplified_model_without_claiming_esg_compliance(): void
+    {
+        $cpc = $this->calculator()->calculate('simplified', [
+            'operating_products_71' => '500.00',
+            'operating_expenses_61' => '700.00',
+        ]);
+
+        self::assertSame('simplified', $cpc['model']);
+        self::assertSame('-200.00', $cpc['sections']['operating']['net_result']);
+        self::assertSame('deficit', $cpc['result']['result_classification']);
+    }
+
+    public function test_rejects_unknown_rubrics_and_invalid_amounts(): void
+    {
+        try {
+            $this->calculator()->calculate('normal', ['operating_products_72' => '10.00']);
+            self::fail('Unknown rubrics must be rejected.');
+        } catch (InvalidArgumentException $exception) {
+            self::assertSame('Unsupported PCSC result input: operating_products_72.', $exception->getMessage());
+        }
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->calculator()->calculate('normal', ['operating_products_71' => '99999999999999.00']);
+    }
+}
