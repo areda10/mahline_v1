@@ -230,7 +230,13 @@ final class SitemapTest extends TestCase
 
                 $this->assertContains($href, $locations, 'Every hreflang target must have its own sitemap URL.');
 
-                $targetNode = $xpath->query('//sm:url[sm:loc='.$this->xpathLiteral($href).']')->item(0);
+                $targetNode = null;
+                foreach ($xpath->query('//sm:url') as $candidateNode) {
+                    if ($xpath->query('./sm:loc', $candidateNode)->item(0)?->textContent === $href) {
+                        $targetNode = $candidateNode;
+                        break;
+                    }
+                }
                 $this->assertNotNull($targetNode, 'Every hreflang target must resolve to a sitemap entry.');
 
                 $reciprocal = false;
@@ -245,19 +251,6 @@ final class SitemapTest extends TestCase
                 $this->assertTrue($reciprocal, 'Hreflang alternates must reference each other.');
             }
         }
-    }
-
-    private function xpathLiteral(string $value): string
-    {
-        if (! str_contains($value, "'")) {
-            return "'".$value."'";
-        }
-
-        if (! str_contains($value, '"')) {
-            return '"'.$value.'"';
-        }
-
-        return "concat('".str_replace("'", "',\"'\", '", $value)."')";
     }
 
     public function test_sitemap_route_is_registered_and_not_localized(): void
