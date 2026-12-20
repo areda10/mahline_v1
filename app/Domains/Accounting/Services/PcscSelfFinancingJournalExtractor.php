@@ -224,8 +224,8 @@ final class PcscSelfFinancingJournalExtractor
      */
     private function normalizeMappings(array $mappings): array
     {
-        if (! array_is_list($mappings)) {
-            throw new InvalidArgumentException('CAF extraction mappings must be provided as a list.');
+        if (! array_is_list($mappings) || $mappings === []) {
+            throw new InvalidArgumentException('CAF extraction mappings must be a non-empty list.');
         }
         $normalized = [];
         $definitions = [];
@@ -241,7 +241,8 @@ final class PcscSelfFinancingJournalExtractor
                 || preg_match('/\A[A-Z0-9]\z/', $mapping['operation_category_code']) !== 1
                 || ! in_array($mapping['component_code'], self::COMPONENTS, true)
                 || ! in_array($mapping['amount_side'], ['debit', 'credit'], true)
-                || trim($mapping['label']) === '') {
+                || trim($mapping['label']) === ''
+                || mb_strlen($mapping['label']) > 160) {
                 throw new InvalidArgumentException('CAF extraction received an invalid approved mapping.');
             }
             $key = $mapping['account_code'].'|'.$mapping['operation_category_code'];
