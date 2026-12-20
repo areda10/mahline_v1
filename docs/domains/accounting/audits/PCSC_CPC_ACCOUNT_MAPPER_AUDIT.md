@@ -1,0 +1,45 @@
+# Audit d'implémentation — mapping des comptes vers le CPC PCSC
+
+- Branche : `feature/Marketplace`
+- Composant : `PcscCpcAccountMapper`
+- Statut : couche technique d'agrégation explicite ; aucun mapping réglementaire réel n'est livré ni présumé validé.
+
+## Fonctionnement
+
+Le service reçoit :
+1. un identifiant de version de mapping ;
+2. les soldes de balance par compte, avec débits, crédits et sens normal issus du plan comptable validé ;
+3. une liste de correspondances exactes `account_code -> rubric`.
+
+Il agrège les soldes nets selon le sens normal du compte et renvoie les rubriques agrégées utilisables par `PcscCpcCalculator` et `PcscResultCalculator`.
+
+## Contrôles et audit
+
+- Aucun mapping par préfixe ou par heuristique.
+- Seules les sept rubriques CPC actuellement prises en charge par le calculateur de résultat sont admises.
+- Un compte ne peut être associé qu'à une seule rubrique dans une version donnée.
+- Les doublons de comptes dans la balance sont rejetés.
+- Tout compte de classe 6 ou 7 non mappé bloque l'agrégation : aucun montant pertinent n'est silencieusement écarté.
+- Les comptes hors classes 6 et 7 sont ignorés par ce mapper.
+- Les soldes débit/crédit et les montants sont validés ; la précision est limitée à deux décimales et 13 chiffres entiers.
+- Les sommes agrégées utilisent une addition contrôlée contre les dépassements d'entiers PHP.
+- Le service est pur et ne crée ni écriture, ni clôture, ni modification de balance.
+
+## Limites résiduelles
+
+1. Le stockage persistant et l'administration des versions de mapping ne sont pas encore implémentés.
+2. Aucun mapping PCSC de production n'est fourni : les correspondances doivent être transcrites depuis l'annexe officielle et validées par un professionnel comptable marocain.
+3. Le service attend des soldes déjà filtrés sur un seul tenant, exercice, version de plan et devise ; l'appelant doit garantir ce périmètre.
+4. La conversion des soldes débiteurs/créditeurs en solde naturel dépend de la nature du compte issue du catalogue validé. Le mapper ne déduit jamais cette nature.
+5. La ventilation des comptes par catégories coopératives et les états distincts prévus par les textes restent hors périmètre.
+
+## Tests à exécuter localement
+
+```bash
+php artisan test --filter=PcscCpcAccountMapperTest
+php artisan test --filter=PcscCpcCalculatorTest
+php artisan test --filter=PcscResultCalculatorTest
+php artisan test --filter=PcscCalculatorNumericSafetyTest
+```
+
+L'exécution PHPUnit locale n'a pas été effectuée depuis cette session. La validation du code doit être confirmée sur l'environnement Laragon du projet.
