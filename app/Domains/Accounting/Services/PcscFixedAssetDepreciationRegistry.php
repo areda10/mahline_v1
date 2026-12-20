@@ -114,7 +114,7 @@ final class PcscFixedAssetDepreciationRegistry
                 throw new InvalidArgumentException('A SHA-256 hash of depreciation evidence is required.');
             }
             $creator = $input['created_by'] ?? null;
-            if ($creator !== null && (! is_string($creator) || preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/', $creator) !== 1)) {
+            if ($creator !== null && (! is_string($creator) || preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i', $creator) !== 1)) {
                 throw new InvalidArgumentException('Creator must be a ULID.');
             }
 
@@ -133,7 +133,7 @@ final class PcscFixedAssetDepreciationRegistry
 
     public function approve(string $eventId, string $approverId, string $approvalEvidence): AccountingFixedAssetDepreciationEvent
     {
-        if (preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/', $approverId) !== 1 || trim($approvalEvidence) === '') {
+        if (preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i', $approverId) !== 1 || trim($approvalEvidence) === '') {
             throw new InvalidArgumentException('A valid ULID approver and approval evidence are required.');
         }
 
