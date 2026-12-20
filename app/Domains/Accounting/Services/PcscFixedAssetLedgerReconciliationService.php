@@ -161,6 +161,17 @@ final class PcscFixedAssetLedgerReconciliationService
                 $add($event->accumulated_depreciation_account_code, -$amount);
             }
 
+            $impairments = AccountingFixedAssetImpairmentEvent::query()
+                ->where('cooperative_id', $cooperativeId)->where('status', 'approved');
+            if ($asOfDate !== null) {
+                $impairments->whereDate('impairment_date', '<=', $asOfDate);
+            }
+            foreach ($impairments->get() as $event) {
+                $amount = $this->cents((string) $event->impairment_amount);
+                $add($event->expense_account_code, $amount);
+                $add($event->accumulated_impairment_account_code, -$amount);
+            }
+
             $disposals = AccountingFixedAssetDisposal::query()
                 ->where('cooperative_id', $cooperativeId)->where('status', 'approved');
             if ($asOfDate !== null) {
@@ -169,9 +180,8 @@ final class PcscFixedAssetLedgerReconciliationService
             foreach ($disposals->get() as $disposal) {
                 $add($disposal->asset_account_code, -$this->cents((string) $disposal->acquisition_cost));
                 $add($disposal->accumulated_depreciation_account_code, $this->cents((string) $disposal->accumulated_depreciation));
-                // Impairment is intentionally excluded: MAHLINE has no approved
-                // impairment-event register yet, so the disposal snapshot alone
-                // cannot establish the historical pre-disposal GL balance.
+                // Reverse the accumulated impairment balance when the asset is disposed.
+                $add($disposal->impairment_account_code, $this->cents((string) $disposal->accumulated_impairment));
             }
 
             ksort($expected, SORT_STRING);
