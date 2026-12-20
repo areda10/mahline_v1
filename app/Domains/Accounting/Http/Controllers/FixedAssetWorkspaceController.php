@@ -56,8 +56,8 @@ final class FixedAssetWorkspaceController
             ->where('status', 'posted')
             ->orderByDesc('accounting_date')
             ->orderByDesc('id')
-            ->limit(100)
-            ->get(['id', 'accounting_date', 'description', 'journal_code', 'total_debit']);
+            ->paginate(50)
+            ->withQueryString();
 
         return view('backoffice.accounting.fixed-assets.acquisitions.create', compact('cooperative', 'entries'));
     }
@@ -91,7 +91,7 @@ final class FixedAssetWorkspaceController
             throw ValidationException::withMessages(['evidence' => 'Le justificatif n’a pas pu être enregistré.']);
         }
 
-        $evidenceHash = hash_file('sha256', $file->getRealPath());
+        $evidenceHash = hash_file('sha256', Storage::disk('local')->path($path));
         if (! is_string($evidenceHash)) {
             Storage::disk('local')->delete($path);
             throw ValidationException::withMessages(['evidence' => 'Le justificatif ne peut pas être vérifié.']);
