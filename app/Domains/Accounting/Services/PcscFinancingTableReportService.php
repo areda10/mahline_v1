@@ -152,8 +152,12 @@ final class PcscFinancingTableReportService
             $cafMapping = null;
             $cafExtraction = null;
             if ($currentSelfFinancingMappingSetId !== null) {
-                if (trim($currentSelfFinancingMappingSetId) === '' || $selfFinancingInputs === null) {
-                    throw new InvalidArgumentException('An approved CAF mapping and CPC/fixed-asset inputs are required for automatic CAF extraction.');
+                if (trim($currentSelfFinancingMappingSetId) === '' || $selfFinancingInputs === null
+                    || ! array_key_exists('net_result', $selfFinancingInputs)
+                    || ! array_key_exists('disposed_net_book_values', $selfFinancingInputs)
+                    || ! is_array($selfFinancingInputs['disposed_net_book_values'])
+                    || ! array_is_list($selfFinancingInputs['disposed_net_book_values'])) {
+                    throw new InvalidArgumentException('An approved CAF mapping, CPC net result and explicit fixed-asset disposal NBV list are required for automatic CAF extraction.');
                 }
                 $cafMapping = $cafRegistry->resolveApproved($currentSelfFinancingMappingSetId, $currentChartId);
                 $cafExtraction = $cafExtractor->extract(
