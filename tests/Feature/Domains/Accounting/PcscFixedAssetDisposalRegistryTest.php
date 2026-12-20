@@ -36,7 +36,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'validated_at' => now(),
         ]);
 
-        foreach (['5161', '7111'] as $code) {
+        foreach (['5161', '7111', '2310', '2810'] as $code) {
             AccountingChartAccount::query()->create([
                 'chart_version_id' => $chart->getKey(),
                 'code' => $code,
@@ -63,8 +63,9 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'idempotency_key' => 'asset-disposal-'.uniqid(),
             'description' => 'Écriture de sortie immobilisation',
             'lines' => [
-                ['account_code' => '5161', 'debit' => '100.00', 'credit' => '0.00'],
-                ['account_code' => '7111', 'debit' => '0.00', 'credit' => '100.00'],
+                ['account_code' => '2310', 'debit' => '0.00', 'credit' => '10000.00'],
+                ['account_code' => '2810', 'debit' => '6500.00', 'credit' => '0.00'],
+                ['account_code' => '5161', 'debit' => '3500.00', 'credit' => '0.00'],
             ],
         ]);
 
@@ -81,6 +82,8 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'acquisition_cost' => '10000.00',
             'accumulated_depreciation' => '6500.00',
             'disposal_journal_entry_id' => $entryId,
+            'asset_account_code' => '2310',
+            'accumulated_depreciation_account_code' => '2810',
             'evidence_reference' => 'documents/cessions/IMM-001.pdf',
             'evidence_sha256' => hash('sha256', 'preuve-cession'),
             'created_by' => (string) Str::ulid(),
