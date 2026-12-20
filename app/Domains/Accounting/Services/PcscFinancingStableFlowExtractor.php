@@ -115,10 +115,10 @@ final class PcscFinancingStableFlowExtractor
                 'e.reversal_of_entry_id',
             ]);
 
-        // PCSC requires gross stable flows. Do not net unrelated operations
-        // merely because they share a mapping code. Exact reversals remain
-        // visible as opposite-direction flows and therefore cancel only in
-        // the net reconciliation, not in the gross resource/use presentation.
+        // PCSC stable flows are not netted across unrelated transactions.
+        // An exact reversal pair inside this reporting period is neutralized
+        // together above; a cross-period reversal is rejected until it receives
+        // an explicit PCSC reclassification.
         $groupedFlows = [];
         $flowDefinitions = [];
         $details = [];
