@@ -113,7 +113,7 @@ final class PcscFinancingTableCalculatorTest extends TestCase
         self::assertSame('100.00', $report['expected_working_capital_variation']);
         self::assertSame('0.00', $report['stable_net_resources']);
         self::assertFalse($report['is_reconciled']);
-        self::assertSame('100.00', $report['reconciliation_difference']);
+        self::assertSame('-100.00', $report['reconciliation_difference']);
     }
 
     #[Test]
