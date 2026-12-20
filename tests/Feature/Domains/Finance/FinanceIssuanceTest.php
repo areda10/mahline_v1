@@ -240,6 +240,56 @@ final class FinanceIssuanceTest extends TestCase
         ]);
     }
 
+    public function test_cod_receipt_replay_rejects_changed_financial_snapshot_even_when_amount_is_unchanged(): void
+    {
+        $service = app(CodReceiptIssuanceService::class);
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
+        [$partial] = $service->issueForDeliveredSuborder($delivery);
+
+        $replayed = $delivery;
+        $replayed['items_subtotal'] = '59.00';
+
+        try {
+            $service->issueForDeliveredSuborder($replayed);
+            $this->fail('Un rejeu avec un instantané financier différent ne doit pas réutiliser le reçu partiel.');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString('ventilation du reçu COD existant', $exception->getMessage());
+        }
+
+        $this->assertDatabaseHas('finance_cod_receipt_allocations', [
+            'receipt_id' => $partial->getKey(),
+            'cooperative_order_id' => $delivery['cooperative_order_id'],
+            'amount' => '60.00',
+        ]);
+    }
+
+    public function test_final_cod_receipt_replay_rejects_a_changed_allocation_snapshot(): void
+    {
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
+        $delivery['expected_suborder_count'] = 1;
+        $service = app(CodReceiptIssuanceService::class);
+        [, $final] = $service->issueForDeliveredSuborder($delivery);
+
+        $this->assertNotNull($final);
+        $finalAllocation = $final->allocations->firstOrFail();
+
+        DB::table('finance_cod_receipt_allocations')
+            ->where('id', $finalAllocation->getKey())
+            ->update(['snapshot' => json_encode(['tampered' => true], JSON_THROW_ON_ERROR)]);
+
+        try {
+            $service->issueFinalIfComplete([
+                'order_id' => $delivery['order_id'],
+                'customer_id' => $delivery['customer_id'],
+                'order_reference' => $delivery['order_reference'],
+                'expected_suborder_count' => 1,
+            ]);
+            $this->fail('Un rejeu ne doit pas valider une ventilation finale dont l’instantané diffère du reçu partiel.');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString('ventilation du reçu COD final existant', $exception->getMessage());
+        }
+    }
+
     public function test_final_cod_receipt_replay_rejects_a_changed_customer_context(): void
     {
         $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
