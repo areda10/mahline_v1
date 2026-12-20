@@ -11,7 +11,7 @@ final class PcscCpcReportService
     public function __construct(
         private readonly AccountingTrialBalanceProvider $reports,
         private readonly PcscCpcCalculator $calculator,
-        private readonly ?PcscCpcMappingRegistry $mappingRegistry = null,
+        private readonly PcscCpcMappingRegistry $mappingRegistry,
     ) {}
 
     /**
@@ -57,10 +57,6 @@ final class PcscCpcReportService
         string $mappingSetId,
         string $currency = 'MAD',
     ): array {
-        if ($this->mappingRegistry === null) {
-            throw new InvalidArgumentException('The approved CPC mapping registry is not configured.');
-        }
-
         $trialBalance = $this->fetchTrialBalance($cooperativeId, $startsOn, $endsOn, $currency);
         $chartVersionId = $this->assertTrialBalanceScope(
             $trialBalance,
