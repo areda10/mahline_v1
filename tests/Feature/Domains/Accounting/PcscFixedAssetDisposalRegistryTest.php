@@ -205,6 +205,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         self::assertSame([], $registry->resolveApprovedForPeriod((string) $cooperative->getKey(), '2026-07-01', '2026-12-31'));
         self::assertSame([], $registry->resolveApprovedForPeriod((string) Str::ulid(), '2026-01-01', '2026-12-31'));
     }
+
     public function test_rejects_second_approved_disposal_for_the_same_asset(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
@@ -219,5 +220,4 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $this->expectExceptionMessage('An approved disposal already exists for this fixed asset.');
         $registry->approve((string) $second->getKey(), (string) Str::ulid(), 'Tentative seconde sortie');
     }
-
 }
