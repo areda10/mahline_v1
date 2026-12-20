@@ -214,8 +214,10 @@ final class PcscFinancingTableReportService
                         'total_uses' => $report['total_uses'],
                     ] : null,
                     'includes_employment_resources_table' => $accountingModel === 'normal',
-                    'complete' => $selfFinancing !== null
+                    'calculation_complete' => $selfFinancing !== null
                         && ($accountingModel === 'simplified' || $report['is_reconciled'] === true),
+                    'publication_ready' => false,
+                    'compliance_status' => 'provisional_not_certified',
                 ],
                 'source' => 'pcsc_441_01_model_aware_statement_from_approved_balance_mappings_and_accounting_data',
                 'presentation_level' => 'provisional_pcsc_model_aware_statement_not_certified',
