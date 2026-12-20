@@ -59,8 +59,8 @@ final class PcscFixedAssetImpairmentRegistry
                 ->where('status', 'approved')->lockForUpdate()->get()
                 ->reduce(fn (int $total, AccountingFixedAssetImpairmentEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->impairment_amount, 'impairment')), 0);
             $gross = $this->cents((string) $acquisition->acquisition_cost, 'gross acquisition cost');
-            if ($depreciation > $gross || $impairments > $gross - $depreciation
-                || $amount > $gross - $depreciation - $impairments) {
+            $approvedTotal = $this->safeAdd($depreciation, $impairments);
+            if ($approvedTotal > $gross || $amount > $gross - $approvedTotal) {
                 throw new InvalidArgumentException('Cumulative depreciation and impairment cannot exceed the registered gross acquisition cost.');
             }
 
@@ -146,8 +146,8 @@ final class PcscFixedAssetImpairmentRegistry
                 ->where('status', 'approved')->where('id', '<>', $event->getKey())->lockForUpdate()->get()
                 ->reduce(fn (int $total, AccountingFixedAssetImpairmentEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->impairment_amount, 'impairment')), 0);
             $amount = $this->cents((string) $event->impairment_amount, 'impairment');
-            if ($amount <= 0 || $depreciation > $gross || $otherImpairments > $gross - $depreciation
-                || $amount > $gross - $depreciation - $otherImpairments) {
+            $approvedTotal = $this->safeAdd($depreciation, $otherImpairments);
+            if ($amount <= 0 || $approvedTotal > $gross || $amount > $gross - $approvedTotal) {
                 throw new InvalidArgumentException('Approved impairment would exceed the remaining registered asset value.');
             }
 
