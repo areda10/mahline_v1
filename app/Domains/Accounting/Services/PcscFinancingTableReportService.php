@@ -69,8 +69,10 @@ final class PcscFinancingTableReportService
      * and balance-mass synthesis only; no stable-flow mapping is required.
      *
      * Account-backed CAF components can be extracted from posted journals with
-     * an approved mapping. CPC net result and disposed-asset NBV remain external
-     * validated inputs; the statement is never marked publication-ready.
+     * an approved mapping. When a CPC mapping ID is supplied, net result is
+     * derived from the same current trial-balance snapshot; disposed-asset NBV
+     * remains an explicit fixed-asset-register input. The statement is never
+     * marked publication-ready.
      *
      * @param  array<string,mixed>|null  $selfFinancingInputs
      * @return array<string,mixed>
@@ -113,7 +115,6 @@ final class PcscFinancingTableReportService
             $stableExtractor,
             $cafRegistry,
             $cafExtractor,
-            $currentCpcMappingSetId,
         ): array {
             $priorSnapshot = $this->reports->trialBalance($cooperativeId, $priorStartsOn, $priorEndsOn, null, null, $currency);
             $currentSnapshot = $this->reports->trialBalance($cooperativeId, $currentStartsOn, $currentEndsOn, null, null, $currency);
