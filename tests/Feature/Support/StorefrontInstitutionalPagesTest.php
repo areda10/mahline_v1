@@ -2,27 +2,40 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature\Support;
+namespace Tests\\Feature\\Support;
 
-use Tests\TestCase;
+use Tests\\TestCase;
 
 final class StorefrontInstitutionalPagesTest extends TestCase
 {
-    public function test_institutional_pages_render_in_all_supported_locales(): void
+    public function test_public_institutional_pages_render_with_complete_localized_seo_metadata(): void
     {
+        config(['app.url' => 'https://mahline.com']);
+
         $pages = [
+            'home' => ['fr' => '/fr', 'ar' => '/ar', 'en' => '/en'],
             'about' => ['fr' => '/fr/a-propos', 'ar' => '/ar/a-propos', 'en' => '/en/a-propos'],
             'solution' => ['fr' => '/fr/solution', 'ar' => '/ar/solution', 'en' => '/en/solution'],
             'features' => ['fr' => '/fr/fonctionnalites', 'ar' => '/ar/fonctionnalites', 'en' => '/en/fonctionnalites'],
             'faq' => ['fr' => '/fr/faq', 'ar' => '/ar/faq', 'en' => '/en/faq'],
             'partners' => ['fr' => '/fr/partenaires', 'ar' => '/ar/partenaires', 'en' => '/en/partenaires'],
+            'pricing' => ['fr' => '/fr/tarifs', 'ar' => '/ar/tarifs', 'en' => '/en/tarifs'],
+            'contact' => ['fr' => '/fr/contact', 'ar' => '/ar/contact', 'en' => '/en/contact'],
         ];
 
-        foreach ($pages as $page => $locales) {
+        foreach ($pages as $locales) {
             foreach ($locales as $locale => $url) {
                 $response = $this->get($url)->assertOk()
                     ->assertSee('name="description"', false)
                     ->assertSee('rel="canonical"', false)
+                    ->assertSee('<link rel="canonical" href="https://mahline.com'.$url.'">', false)
+                    ->assertSee('<meta property="og:url" content="https://mahline.com'.$url.'">', false)
+                    ->assertSee('<meta property="og:locale" content="'.['fr' => 'fr_MA', 'ar' => 'ar_MA', 'en' => 'en_MA'][$locale].'">', false)
+                    ->assertSee('<link rel="alternate" hreflang="fr-MA" href="https://mahline.com'.$locales['fr'].'">', false)
+                    ->assertSee('<link rel="alternate" hreflang="ar-MA" href="https://mahline.com'.$locales['ar'].'">', false)
+                    ->assertSee('<link rel="alternate" hreflang="en-MA" href="https://mahline.com'.$locales['en'].'">', false)
+                    ->assertSee('<link rel="alternate" hreflang="x-default" href="https://mahline.com'.$locales['fr'].'">', false)
+                    ->assertDontSee('<meta name="robots" content="noindex', false)
                     ->assertSee('MAHLINE');
 
                 if ($locale === 'ar') {
