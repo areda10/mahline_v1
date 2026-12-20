@@ -123,6 +123,17 @@ final class SitemapTest extends TestCase
         ]);
         $eligible->categories()->attach($variantCategory);
 
+        $parentPriced = Product::factory()->forCooperative($cooperative)->create([
+            'name' => 'Produit variante prix parent sitemap',
+            'unit_id' => null,
+            'price' => '17.00',
+        ]);
+        ProductVariant::factory()->for($parentPriced)->create([
+            'unit_id' => $unitId,
+            'price' => null,
+            'is_active' => true,
+        ]);
+
         $inactiveOnly = Product::factory()->forCooperative($cooperative)->create([
             'name' => 'Produit variante inactive sitemap',
             'unit_id' => null,
@@ -160,6 +171,7 @@ final class SitemapTest extends TestCase
         $this->get('/sitemap.xml')
             ->assertOk()
             ->assertSee('<loc>https://mahline.com/fr/boutique/produits/'.$eligible->getKey().'</loc>', false)
+            ->assertSee('<loc>https://mahline.com/fr/boutique/produits/'.$parentPriced->getKey().'</loc>', false)
             ->assertSee('<loc>https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'/categories/'.$variantCategory->getKey().'</loc>', false)
             ->assertSee('<loc>https://mahline.com/en/cooperatives/'.$cooperative->getKey().'/categories/'.$variantCategory->getKey().'</loc>', false)
             ->assertDontSee((string) $inactiveOnly->getKey(), false)
