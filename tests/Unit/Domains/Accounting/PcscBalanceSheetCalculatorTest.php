@@ -45,11 +45,13 @@ final class PcscBalanceSheetCalculatorTest extends TestCase
         $report = (new PcscBalanceSheetCalculator)->calculateFromTrialBalance(
             'BL-TEST-2',
             [
-                ['account_code' => '2310', 'closing_debit' => '100.00', 'closing_credit' => '20.00', 'normal_balance' => 'debit'],
+                ['account_code' => '2310', 'closing_debit' => '100.00', 'closing_credit' => '0.00', 'normal_balance' => 'debit'],
+                ['account_code' => '2311', 'closing_debit' => '0.00', 'closing_credit' => '20.00', 'normal_balance' => 'debit'],
                 ['account_code' => '1010', 'closing_debit' => '0.00', 'closing_credit' => '80.00', 'normal_balance' => 'credit'],
             ],
             [
                 ['account_code' => '2310', 'group' => 'assets'],
+                ['account_code' => '2311', 'group' => 'assets'],
                 ['account_code' => '1010', 'group' => 'equity'],
             ],
         );
