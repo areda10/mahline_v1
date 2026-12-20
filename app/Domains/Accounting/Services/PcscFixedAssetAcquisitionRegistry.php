@@ -97,6 +97,9 @@ final class PcscFixedAssetAcquisitionRegistry
             if ($asset->status !== 'draft') {
                 throw new InvalidArgumentException('Only a draft fixed-asset acquisition can be approved.');
             }
+            if ((string) $asset->created_by === $approverId) {
+                throw new InvalidArgumentException('The acquisition creator cannot approve their own draft.');
+            }
 
             $entry = JournalEntry::query()->whereKey($asset->acquisition_journal_entry_id)->lockForUpdate()->first();
             if ($entry === null || $entry->cooperative_id !== $asset->cooperative_id || $entry->status !== 'posted'
