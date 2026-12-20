@@ -151,14 +151,19 @@ final class PcscBalanceSheetMappingRegistry
     public function resolveApproved(string $mappingSetId, string $chartVersionId): array
     {
         $set = $this->getApproved($mappingSetId, $chartVersionId);
+        $mappings = $set->mappings
+            ->map(static fn ($row): array => [
+                'account_code' => (string) $row->account_code,
+                'group' => (string) $row->group,
+            ])
+            ->sortBy('account_code', SORT_STRING)
+            ->values()
+            ->all();
 
         return [
             'mapping_version' => (string) $set->version_code,
             'chart_version_id' => (string) $set->chart_version_id,
-            'account_mappings' => $set->mappings->map(static fn ($row): array => [
-                'account_code' => (string) $row->account_code,
-                'group' => (string) $row->group,
-            ])->values()->all(),
+            'account_mappings' => $mappings,
         ];
     }
 
