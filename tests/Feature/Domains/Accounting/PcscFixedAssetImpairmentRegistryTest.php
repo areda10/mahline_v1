@@ -24,7 +24,7 @@ final class PcscFixedAssetImpairmentRegistryTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function setupAsset(string $coop): array
+    private function setupAsset(string $coop): string
     {
         $chart = AccountingChartVersion::query()->create([
             'version_code' => 'PCSC-IMP-'.uniqid(), 'title' => 'PCSC dépréciations',
@@ -62,7 +62,7 @@ final class PcscFixedAssetImpairmentRegistryTest extends TestCase
         ]);
         $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Acquisition vérifiée');
 
-        return $chart->getKey();
+        return (string) $chart->getKey();
     }
 
     private function postImpairment(string $coop, string $date = '2026-12-31', string $amount = '500.00'): string
