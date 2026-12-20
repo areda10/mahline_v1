@@ -13,9 +13,9 @@ use PHPUnit\\Framework\\TestCase;
 
 final class PcscCpcReportServiceTest extends TestCase
 {
-    private function reportService(array $payload): AccountingReportService
+    private function reportService(array $payload): AccountingTrialBalanceProvider
     {
-        return new class($payload) extends AccountingReportService {
+        return new class($payload) implements AccountingTrialBalanceProvider {
             public function __construct(private array $payload) {}
 
             public function trialBalance(
