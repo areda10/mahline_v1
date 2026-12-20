@@ -129,9 +129,13 @@ final class PcscFixedAssetImpairmentRegistryTest extends TestCase
         $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
         $approved = $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Rapport signé');
 
-        $this->expectException(LogicException::class);
-        $approved->impairment_amount = '400.00';
-        $approved->save();
+        try {
+            $approved->impairment_amount = '400.00';
+            $approved->save();
+            self::fail('Approved impairment events must be immutable.');
+        } catch (LogicException $exception) {
+            self::assertStringContainsString('immuable', $exception->getMessage());
+        }
     }
 
     public function test_impairment_register_is_included_in_balance_reconciliation(): void
