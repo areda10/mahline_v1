@@ -9,6 +9,7 @@ use App\Domains\Cooperatives\Enums\CooperativeStatus;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Products\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\Response;
 
 final class SitemapController
@@ -122,9 +123,10 @@ final class SitemapController
         // Load eligible category products in one eager-loading query instead of
         // issuing one product query per category while building the sitemap.
         $categories->load([
-            'products' => static function (Builder $products) use ($eligibleCategoryProducts): void {
-                $eligibleCategoryProducts($products);
-                $products->select(['products.id', 'products.cooperative_id']);
+            'products' => static function (BelongsToMany $products) use ($eligibleCategoryProducts): void {
+                $query = $products->getQuery();
+                $eligibleCategoryProducts($query);
+                $query->select(['products.id', 'products.cooperative_id']);
             },
         ]);
 
