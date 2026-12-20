@@ -54,7 +54,7 @@ final class PcscFinancingTableCalculatorTest extends TestCase
     }
 
     #[Test]
-    public function it_classifies_decreases_in_bfg_and_treasury_as_resources(): void
+    public function it_classifies_a_decrease_in_bfg_as_a_resource_and_an_increase_in_treasury_as_an_employment(): void
     {
         $report = (new PcscFinancingTableCalculator)->calculate(
             $this->period('2025-01-01', '2025-12-31', [
@@ -62,7 +62,7 @@ final class PcscFinancingTableCalculatorTest extends TestCase
                 'fixed_assets' => '600.00',
                 'current_assets_excluding_treasury' => '350.00',
                 'current_liabilities_excluding_treasury' => '200.00',
-                'treasury_assets' => '500.00',
+                'treasury_assets' => '400.00',
                 'treasury_liabilities' => '150.00',
             ]),
             $this->period('2026-01-01', '2026-12-31', [
@@ -78,10 +78,42 @@ final class PcscFinancingTableCalculatorTest extends TestCase
         );
 
         self::assertSame('50.00', $report['working_capital_variation']['resources']);
-        self::assertSame('50.00', $report['treasury_variation']['resources']);
-        self::assertSame('100.00', $report['total_resources']);
-        self::assertSame('0.00', $report['total_uses']);
+        self::assertSame('0.00', $report['working_capital_variation']['uses']);
+        self::assertSame('0.00', $report['treasury_variation']['resources']);
+        self::assertSame('50.00', $report['treasury_variation']['uses']);
+        self::assertSame('50.00', $report['total_resources']);
+        self::assertSame('50.00', $report['total_uses']);
+        self::assertTrue($report['is_reconciled']);
+    }
+
+    #[Test]
+    public function it_reports_unreconciled_stable_flows_without_forcing_an_adjustment(): void
+    {
+        $report = (new PcscFinancingTableCalculator)->calculate(
+            $this->period('2025-01-01', '2025-12-31', [
+                'permanent_financing' => '1000.00',
+                'fixed_assets' => '600.00',
+                'current_assets_excluding_treasury' => '300.00',
+                'current_liabilities_excluding_treasury' => '200.00',
+                'treasury_assets' => '450.00',
+                'treasury_liabilities' => '150.00',
+            ]),
+            $this->period('2026-01-01', '2026-12-31', [
+                'permanent_financing' => '1200.00',
+                'fixed_assets' => '700.00',
+                'current_assets_excluding_treasury' => '350.00',
+                'current_liabilities_excluding_treasury' => '200.00',
+                'treasury_assets' => '500.00',
+                'treasury_liabilities' => '150.00',
+            ]),
+            [],
+            [],
+        );
+
+        self::assertSame('100.00', $report['expected_working_capital_variation']);
+        self::assertSame('0.00', $report['stable_net_resources']);
         self::assertFalse($report['is_reconciled']);
+        self::assertSame('100.00', $report['reconciliation_difference']);
     }
 
     #[Test]
