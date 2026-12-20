@@ -6,8 +6,10 @@ Plan comptable spécifique aux coopératives (PCSC), arrêté du ministre de l'�
 
 La section « VI — Tableau de financement » décrit :
 - la synthèse des masses du bilan : fonds de roulement fonctionnel (FRF), besoin de financement global (BFG) et trésorerie nette (TN) ;
-- l'identité de contrôle : FRF - BFG - TN = 0 ;
+- l'identité de contrôle : FRF - BFG = TN (équivalente à FRF - BFG - TN = 0) ;
 - le tableau des emplois et ressources : flux stables d'une part, variations nettes du BFG et de la trésorerie d'autre part ;
+- la règle de classement des variations : hausse du FRF = ressource et baisse = emploi ; hausse du BFG = emploi et baisse = ressource ; hausse de la trésorerie nette = emploi et baisse = ressource ;
+- le contrôle horizontal : variation FRF - variation BFG = variation TN ;
 - la séparation des flux stables bruts et des variations nettes de bilan pour le BFG et la trésorerie ;
 - l'égalité finale entre le total des ressources et le total des emplois.
 
@@ -62,3 +64,20 @@ php artisan test --filter=PcscFinancingTableCalculatorTest
 ```
 
 Les tests couvrent les calculs FRF/BFG/TN, les variations ressources/emplois, le rapprochement, les périodes incompatibles, les masses non équilibrées et les flux dupliqués.
+
+
+## Correctif d'audit — scénario de variation incohérent
+
+Le test initial « baisse du BFG et baisse de la trésorerie nette avec FRF constant » était mathématiquement impossible au regard de FRF - BFG = TN. Il fournissait notamment FRF = 400, BFG = 150 et TN = 350, alors que la trésorerie nette cohérente devait être 250.
+
+Le scénario a été remplacé par un jeu de données cohérent :
+- N-1 : FRF 400, BFG 150, TN 250 ;
+- N : FRF 400, BFG 100, TN 300 ;
+- variation BFG : -50 (ressource) ;
+- variation TN : +50 (emploi) ;
+- variation FRF : 0 ;
+- les variations s'équilibrent sans flux stable supplémentaire.
+
+Un test distinct vérifie qu'un flux stable absent ou insuffisant produit `is_reconciled=false`, sans ajustement artificiel. Le calculateur conserve donc le contrôle strict ; seule la fixture contradictoire a été corrigée.
+
+Référence de formule et de classement : Code général de normalisation comptable, section « Tableau de financement », accessible notamment via le Conseil régional de l'Ordre des experts-comptables de Casablanca : https://oec-casablanca.ma/img/uploads/Code_general_de_la_normalisation_comptable.pdf (voir également la présentation du tableau de financement dans le PCSC des coopératives).
