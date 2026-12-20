@@ -28,8 +28,8 @@ final class SitemapGenerator
 
     public function index(string $baseUrl): Response
     {
-        $counts = $this->datasetCounts();
         $cacheHost = sha1($baseUrl);
+        $counts = Cache::remember($this->cacheKey('counts', $cacheHost), self::CACHE_TTL_SECONDS, fn (): array => $this->datasetCounts());
 
         // Keep the traditional URL-set response while the complete sitemap is safely
         // below protocol limits. Large installations switch to an index of bounded files.
