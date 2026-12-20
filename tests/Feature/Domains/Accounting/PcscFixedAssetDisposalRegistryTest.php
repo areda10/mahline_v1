@@ -36,7 +36,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'validated_at' => now(),
         ]);
 
-        foreach (['5161', '7111', '2310', '2810'] as $code) {
+        foreach (['5161', '7111', '2310', '2810', '2910'] as $code) {
             AccountingChartAccount::query()->create([
                 'chart_version_id' => $chart->getKey(),
                 'code' => $code,
@@ -65,7 +65,8 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'lines' => [
                 ['account_code' => '2310', 'debit' => '0.00', 'credit' => '10000.00'],
                 ['account_code' => '2810', 'debit' => '6500.00', 'credit' => '0.00'],
-                ['account_code' => '5161', 'debit' => '3500.00', 'credit' => '0.00'],
+                ['account_code' => '2910', 'debit' => '500.00', 'credit' => '0.00'],
+                ['account_code' => '5161', 'debit' => '3000.00', 'credit' => '0.00'],
             ],
         ]);
 
@@ -81,9 +82,11 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'disposal_date' => '2026-06-15',
             'acquisition_cost' => '10000.00',
             'accumulated_depreciation' => '6500.00',
+            'accumulated_impairment' => '500.00',
             'disposal_journal_entry_id' => $entryId,
             'asset_account_code' => '2310',
             'accumulated_depreciation_account_code' => '2810',
+            'impairment_account_code' => '2910',
             'evidence_reference' => 'documents/cessions/IMM-001.pdf',
             'evidence_sha256' => hash('sha256', 'preuve-cession'),
             'created_by' => (string) Str::ulid(),
@@ -97,14 +100,14 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $registry = app(PcscFixedAssetDisposalRegistry::class);
         $draft = $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
 
-        self::assertSame('3500.00', $draft->net_book_value);
+        self::assertSame('3000.00', $draft->net_book_value);
         self::assertSame([], $registry->resolveApprovedForPeriod((string) $cooperative->getKey(), '2026-01-01', '2026-12-31'));
 
         $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV de validation signé');
         $lines = $registry->resolveApprovedForPeriod((string) $cooperative->getKey(), '2026-01-01', '2026-12-31');
 
         self::assertCount(1, $lines);
-        self::assertSame('3500.00', $lines[0]['amount']);
+        self::assertSame('3000.00', $lines[0]['amount']);
         self::assertSame('IMM-001', $lines[0]['asset_reference']);
     }
 
@@ -114,6 +117,18 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
         $payload = $this->payload((string) $cooperative->getKey(), $entryId);
         $payload['accumulated_depreciation'] = '10000.01';
+
+        $this->expectException(InvalidArgumentException::class);
+        app(PcscFixedAssetDisposalRegistry::class)->createDraft($payload);
+    }
+
+
+    public function test_rejects_impairment_that_exceeds_remaining_book_value(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $payload = $this->payload((string) $cooperative->getKey(), $entryId);
+        $payload['accumulated_impairment'] = '3500.01';
 
         $this->expectException(InvalidArgumentException::class);
         app(PcscFixedAssetDisposalRegistry::class)->createDraft($payload);
@@ -139,7 +154,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $payload['acquisition_cost'] = '9999.99';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('credit the exact gross asset cost');
+        $this->expectExceptionMessage('credit the exact gross asset cost and debit the exact accumulated depreciation and impairment');
         app(PcscFixedAssetDisposalRegistry::class)->createDraft($payload);
     }
 
