@@ -20,10 +20,10 @@ final class PcscCpcAccountMapperTest extends TestCase
     public function test_aggregates_trial_balance_by_explicit_rubric_and_normal_side(): void
     {
         $result = $this->mapper()->map('pcsc-cpc-map-v1', [
-            ['account_code' => '7111', 'debit' => '0.00', 'credit' => '1200.00', 'normal_balance' => 'credit'],
-            ['account_code' => '7118', 'debit' => '10.00', 'credit' => '0.00', 'normal_balance' => 'credit'],
-            ['account_code' => '6111', 'debit' => '800.00', 'credit' => '0.00', 'normal_balance' => 'debit'],
-            ['account_code' => '2311', 'debit' => '500.00', 'credit' => '0.00', 'normal_balance' => 'debit'],
+            ['account_code' => '7111', 'period_debit' => '0.00', 'period_credit' => '1200.00', 'normal_balance' => 'credit'],
+            ['account_code' => '7118', 'period_debit' => '10.00', 'period_credit' => '0.00', 'normal_balance' => 'credit'],
+            ['account_code' => '6111', 'period_debit' => '800.00', 'period_credit' => '0.00', 'normal_balance' => 'debit'],
+            ['account_code' => '2311', 'period_debit' => '500.00', 'period_credit' => '0.00', 'normal_balance' => 'debit'],
         ], [
             ['account_code' => '7111', 'rubric' => 'operating_products_71'],
             ['account_code' => '7118', 'rubric' => 'operating_products_71'],
@@ -43,13 +43,13 @@ final class PcscCpcAccountMapperTest extends TestCase
     public function test_mapped_trial_balance_can_feed_the_cpc_calculator_without_losing_reconciliation(): void
     {
         $mapped = $this->mapper()->map('v1', [
-            ['account_code' => '7111', 'debit' => '0.00', 'credit' => '1200.00', 'normal_balance' => 'credit'],
-            ['account_code' => '6111', 'debit' => '800.00', 'credit' => '0.00', 'normal_balance' => 'debit'],
-            ['account_code' => '7311', 'debit' => '0.00', 'credit' => '100.00', 'normal_balance' => 'credit'],
-            ['account_code' => '6311', 'debit' => '30.00', 'credit' => '0.00', 'normal_balance' => 'debit'],
-            ['account_code' => '7511', 'debit' => '0.00', 'credit' => '50.00', 'normal_balance' => 'credit'],
-            ['account_code' => '6511', 'debit' => '20.00', 'credit' => '0.00', 'normal_balance' => 'debit'],
-            ['account_code' => '6700', 'debit' => '100.00', 'credit' => '0.00', 'normal_balance' => 'debit'],
+            ['account_code' => '7111', 'period_debit' => '0.00', 'period_credit' => '1200.00', 'normal_balance' => 'credit'],
+            ['account_code' => '6111', 'period_debit' => '800.00', 'period_credit' => '0.00', 'normal_balance' => 'debit'],
+            ['account_code' => '7311', 'period_debit' => '0.00', 'period_credit' => '100.00', 'normal_balance' => 'credit'],
+            ['account_code' => '6311', 'period_debit' => '30.00', 'period_credit' => '0.00', 'normal_balance' => 'debit'],
+            ['account_code' => '7511', 'period_debit' => '0.00', 'period_credit' => '50.00', 'normal_balance' => 'credit'],
+            ['account_code' => '6511', 'period_debit' => '20.00', 'period_credit' => '0.00', 'normal_balance' => 'debit'],
+            ['account_code' => '6700', 'period_debit' => '100.00', 'period_credit' => '0.00', 'normal_balance' => 'debit'],
         ], [
             ['account_code' => '7111', 'rubric' => 'operating_products_71'],
             ['account_code' => '6111', 'rubric' => 'operating_expenses_61'],
@@ -82,7 +82,7 @@ final class PcscCpcAccountMapperTest extends TestCase
         $this->expectExceptionMessage('CPC mapping is missing for class 6/7 account 7129');
 
         $this->mapper()->map('v1', [
-            ['account_code' => '7129', 'debit' => '0.00', 'credit' => '25.00', 'normal_balance' => 'credit'],
+            ['account_code' => '7129', 'period_debit' => '0.00', 'period_credit' => '25.00', 'normal_balance' => 'credit'],
         ], []);
     }
 
@@ -107,7 +107,7 @@ final class PcscCpcAccountMapperTest extends TestCase
     public function test_rejects_duplicate_trial_balance_accounts_and_invalid_natural_side(): void
     {
         $mapping = [['account_code' => '7111', 'rubric' => 'operating_products_71']];
-        $balance = ['account_code' => '7111', 'debit' => '0.00', 'credit' => '10.00', 'normal_balance' => 'credit'];
+        $balance = ['account_code' => '7111', 'period_debit' => '0.00', 'period_credit' => '10.00', 'normal_balance' => 'credit'];
 
         try {
             $this->mapper()->map('v1', [$balance, $balance], $mapping);
@@ -118,7 +118,7 @@ final class PcscCpcAccountMapperTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $this->mapper()->map('v1', [
-            ['account_code' => '7111', 'debit' => '0.00', 'credit' => '10.00', 'normal_balance' => 'mixed'],
+            ['account_code' => '7111', 'period_debit' => '0.00', 'period_credit' => '10.00', 'normal_balance' => 'mixed'],
         ], $mapping);
     }
 
@@ -133,7 +133,7 @@ final class PcscCpcAccountMapperTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $this->mapper()->map('v1', [
-            ['account_code' => '7111', 'debit' => '10000000000000.00', 'credit' => '0.00', 'normal_balance' => 'credit'],
+            ['account_code' => '7111', 'period_debit' => '10000000000000.00', 'period_credit' => '0.00', 'normal_balance' => 'credit'],
         ], [['account_code' => '7111', 'rubric' => 'operating_products_71']]);
     }
 }
