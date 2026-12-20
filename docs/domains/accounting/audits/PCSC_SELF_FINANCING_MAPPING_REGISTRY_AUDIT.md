@@ -38,14 +38,14 @@ Le service `PcscSelfFinancingJournalExtractor` extrait maintenant, pour une coop
 
 L'extraction ne lit que les écritures comptabilisées et conserve les identifiants des écritures/lignes, les dates, journaux, comptes, catégories d'opération et montants utilisés. Elle refuse les mélanges de plans comptables, les doublons de mapping, les montants inscrits du côté opposé au côté approuvé et les contrepassations dont l'écriture d'origine est hors période. Les paires de contrepassation entièrement comprises dans la période sont neutralisées ensemble.
 
-Le rapport PCSC peut désormais recevoir l'identifiant d'un mapping CAF approuvé et remplacer les montants des composantes issues des journaux par l'extraction. Le résultat net du CPC et la VNC des immobilisations cédées restent des entrées externes : le premier doit être rapproché du CPC validé, la seconde du registre des immobilisations et des événements de sortie. Les détails d'extraction et la version du mapping sont conservés dans le résultat du rapport.
+Le rapport PCSC peut désormais recevoir l'identifiant d'un mapping CAF approuvé et remplacer les montants des composantes issues des journaux par l'extraction. Le résultat net du CPC peut désormais être calculé à partir du même snapshot de balance et d'un mapping CPC approuvé, lorsque l'identifiant `currentCpcMappingSetId` est fourni au service du tableau de financement. Le calcul réutilise `PcscCpcReportService::generateWithApprovedMappingFromTrialBalance` : aucun second chargement de balance ni mapping libre n'est accepté dans ce chemin. Sans cet identifiant, l'ancien contrat accepte encore un résultat net fourni par l'appelant et doit être considéré comme un chemin de compatibilité non autonome. La VNC des immobilisations cédées reste une entrée externe issue du registre des immobilisations et des événements de sortie. Les détails d'extraction et la version du mapping sont conservés dans le résultat du rapport.
 
 ## Limites et risques restants
 
 - L'identifiant ULID de l'approbateur n'est pas encore relié à une policy/permission applicative ; le service ne prouve pas que l'acteur a le rôle habilité.
 - Les événements Eloquent ne protègent pas contre les mises à jour SQL/Query Builder directes. Des protections DB et une gouvernance des privilèges restent nécessaires.
 - Le registre ne constitue pas une preuve que toutes les opérations ont été classifiées. Il manque un contrôle de complétude contre les comptes et catégories effectivement utilisés.
-- Le résultat net n'est pas encore obtenu automatiquement depuis un CPC validé dans ce flux ; les événements de sortie d'immobilisations et les pièces justificatives ne sont pas encore réconciliés automatiquement.
+- Le résultat net est automatisable via un mapping CPC approuvé, mais l'appelant doit encore fournir explicitement l'identifiant de ce mapping ; les événements de sortie d'immobilisations, la VNC et les pièces justificatives ne sont pas encore réconciliés automatiquement.
 - Le modèle ne permet pas encore de déclarer des dates d'effet ou de révoquer proprement une version approuvée.
 
 ## Décision
