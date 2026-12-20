@@ -73,7 +73,7 @@ final class PcscFinancingTableReportService
         string $currentEndsOn,
         string $priorMappingSetId,
         string $currentMappingSetId,
-        string $currentStableFlowMappingSetId,
+        ?string $currentStableFlowMappingSetId = null,
         string $currency = 'MAD',
         ?array $selfFinancingInputs = null,
     ): array {
@@ -106,20 +106,38 @@ final class PcscFinancingTableReportService
                 $currency,
             );
 
-            $stableMapping = $stableRegistry->resolveApproved($currentStableFlowMappingSetId, $currentChartId);
-            $flows = $stableExtractor->extract(
-                $cooperativeId,
-                $currentStartsOn,
-                $currentEndsOn,
-                $currency,
-                $currentChartId,
-                $stableMapping['mappings'],
-            );
+            $currentFinancingMapping = $this->mappingRegistry->resolveApproved($currentMappingSetId, $currentChartId);
+            $accountingModel = $currentFinancingMapping['accounting_model'];
+            $stableMapping = null;
+            $flows = [
+                'resources' => [],
+                'uses' => [],
+                'details' => [],
+                'totals' => ['resources' => '0.00', 'uses' => '0.00'],
+            ];
+
+            // The PCSC normal model has an employment/resources table fed by
+            // stable journal flows. The simplified model's official form has
+            // CAF plus the balance-mass synthesis, not that detailed table.
+            if ($accountingModel === 'normal') {
+                if ($currentStableFlowMappingSetId === null || trim($currentStableFlowMappingSetId) === '') {
+                    throw new InvalidArgumentException('The PCSC normal model requires an approved stable-flow mapping set.');
+                }
+                $stableMapping = $stableRegistry->resolveApproved($currentStableFlowMappingSetId, $currentChartId);
+                $flows = $stableExtractor->extract(
+                    $cooperativeId,
+                    $currentStartsOn,
+                    $currentEndsOn,
+                    $currency,
+                    $currentChartId,
+                    $stableMapping['mappings'],
+                );
+            }
 
             $selfFinancing = null;
             if ($selfFinancingInputs !== null) {
                 $selfFinancing = app(PcscSelfFinancingCalculator::class)->calculate($selfFinancingInputs);
-                if ($selfFinancing['model'] !== $stableMapping['accounting_model']) {
+                if ($selfFinancing['model'] !== $accountingModel) {
                     throw new InvalidArgumentException('CAF/self-financing model must match the approved accounting chart model.');
                 }
                 $flowCode = $selfFinancing['stable_resource_code'];
@@ -161,18 +179,32 @@ final class PcscFinancingTableReportService
 
             return [
                 ...$report,
-                'stable_flow_mapping_version' => $stableMapping['mapping_version'],
-                'stable_flow_chart_version_id' => $stableMapping['chart_version_id'],
+                'stable_flow_mapping_version' => $stableMapping['mapping_version'] ?? null,
+                'stable_flow_chart_version_id' => $stableMapping['chart_version_id'] ?? null,
                 'stable_flow_details' => $flows['details'],
                 'stable_flow_totals' => [
                     'resources' => $report['stable_resources']['total'],
                     'uses' => $report['stable_uses']['total'],
                 ],
                 'self_financing_calculation' => $selfFinancing,
-                'source' => $selfFinancing === null
-                    ? 'two_balanced_posted_trial_balances_with_approved_balance_mappings_and_posted_journal_stable_flows'
-                    : 'approved_balance_mappings_posted_journal_stable_flows_and_pcsc_additive_self_financing',
-                'presentation_level' => 'provisional_functional_financing_table_with_auditable_stable_flows',
+                'pcsc_statement' => [
+                    'model' => $accountingModel,
+                    'caf_and_self_financing' => $selfFinancing,
+                    'balance_mass_synthesis' => $report['balance_mass_synthesis'],
+                    'employment_resources' => $accountingModel === 'normal' ? [
+                        'stable_resources' => $report['stable_resources'],
+                        'stable_uses' => $report['stable_uses'],
+                        'working_capital_variation' => $report['working_capital_variation'],
+                        'treasury_variation' => $report['treasury_variation'],
+                        'total_resources' => $report['total_resources'],
+                        'total_uses' => $report['total_uses'],
+                    ] : null,
+                    'includes_employment_resources_table' => $accountingModel === 'normal',
+                    'complete' => $selfFinancing !== null
+                        && ($accountingModel === 'simplified' || $report['is_reconciled'] === true),
+                ],
+                'source' => 'pcsc_441_01_model_aware_statement_from_approved_balance_mappings_and_accounting_data',
+                'presentation_level' => 'provisional_pcsc_model_aware_statement_not_certified',
             ];
         }, 3);
     }
