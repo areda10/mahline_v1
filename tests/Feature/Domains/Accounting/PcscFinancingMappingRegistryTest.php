@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Feature\\Domains\\Accounting;
+namespace Tests\Feature\Domains\Accounting;
 
-use App\\Domains\\Accounting\\Models\\AccountingChartAccount;
-use App\\Domains\\Accounting\\Models\\AccountingChartVersion;
-use App\\Domains\\Accounting\\Services\\PcscFinancingMappingRegistry;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Str;
+use App\Domains\Accounting\Models\AccountingChartAccount;
+use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Services\PcscFinancingMappingRegistry;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
-use Tests\\TestCase;
+use Tests\TestCase;
 
 final class PcscFinancingMappingRegistryTest extends TestCase
 {
