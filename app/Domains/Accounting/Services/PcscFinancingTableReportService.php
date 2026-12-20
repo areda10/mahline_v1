@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domains\Accounting\Services;
 
-use Illuminate\\Support\\Facades\\DB;\nuse InvalidArgumentException;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 final class PcscFinancingTableReportService
 {
@@ -13,6 +14,8 @@ final class PcscFinancingTableReportService
         private readonly PcscFinancingMappingRegistry $mappingRegistry,
         private readonly PcscFinancingBalanceMapper $mapper,
         private readonly PcscFinancingTableCalculator $calculator,
+        private readonly ?PcscFinancingStableFlowMappingRegistry $stableFlowMappingRegistry = null,
+        private readonly ?PcscFinancingStableFlowExtractor $stableFlowExtractor = null,
     ) {}
 
     /**
