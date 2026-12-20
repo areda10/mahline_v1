@@ -54,7 +54,7 @@ echo '<script type="application/ld+json">'.json_encode([
             'item' => $productUrl,
         ],
     ],
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).'</script>';
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT).'</script>';
 echo '<script type="application/ld+json">'.json_encode(array_filter([
     '@context' => 'https://schema.org',
     '@type' => 'Product',
@@ -68,7 +68,7 @@ echo '<script type="application/ld+json">'.json_encode(array_filter([
     ],
     'image' => $productSeoImageUrl,
     'offers' => $productOffers,
-], fn ($value) => $value !== null), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).'</script>';
+], fn ($value) => $value !== null), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT).'</script>';
 ?>
 <nav aria-label="{{ __('storefront.shop_breadcrumb') }}" style="margin-bottom:18px;font-size:12px">
     <ol style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none;padding:0;margin:0">
