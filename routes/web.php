@@ -874,6 +874,16 @@ Route::prefix('back-office/membership')
         });
     });
 
+Route::prefix('backoffice/accounting/fixed-assets')
+    ->name('backoffice.accounting.fixed-assets.')
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:cooperative_admin,super_admin,super_admin_root', 'can:accounting.fixed_assets.view'])
+    ->group(function (): void {
+        Route::get('/{cooperativeId}', [FixedAssetWorkspaceController::class, 'index'])
+            ->whereUlid('cooperativeId')->name('index');
+        Route::get('/{cooperativeId}/reconciliation', [FixedAssetWorkspaceController::class, 'reconciliation'])
+            ->whereUlid('cooperativeId')->name('reconciliation');
+    });
+
 Route::prefix('back-office/treasury')
     ->name('backoffice.treasury.')
     ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:cooperative_admin'])
