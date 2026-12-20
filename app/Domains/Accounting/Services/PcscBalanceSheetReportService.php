@@ -12,6 +12,7 @@ final class PcscBalanceSheetReportService
         private readonly AccountingTrialBalanceProvider $reports,
         private readonly PcscBalanceSheetCalculator $calculator,
         private readonly PcscCpcReportService $cpcReports,
+        private readonly PcscBalanceSheetMappingRegistry $mappingRegistry,
     ) {}
 
     /**
@@ -86,6 +87,76 @@ final class PcscBalanceSheetReportService
             'cpc_mapping_version' => $cpc['mapping_version'],
             'trial_balance_totals' => $trialBalance['totals'] ?? [],
             'source' => 'posted_trial_balance_with_explicit_balance_sheet_mapping_and_approved_cpc_result',
+        ];
+    }
+
+    /**
+     * Generate using a persisted, approved balance-sheet mapping for the exact
+     * chart version in the same trial-balance snapshot used by the CPC.
+     *
+     * @return array<string,mixed>
+     */
+    public function generateWithApprovedMapping(
+        string $cooperativeId,
+        string $startsOn,
+        string $endsOn,
+        string $model,
+        string $balanceMappingSetId,
+        string $cpcMappingSetId,
+        string $currency = 'MAD',
+    ): array {
+        $trialBalance = $this->reports->trialBalance(
+            $cooperativeId,
+            $startsOn,
+            $endsOn,
+            null,
+            null,
+            $currency,
+        );
+        $chartVersionId = $this->assertTrialBalanceScope(
+            $trialBalance,
+            $cooperativeId,
+            $startsOn,
+            $endsOn,
+            $currency,
+        );
+
+        $balanceMapping = $this->mappingRegistry->resolveApproved($balanceMappingSetId, $chartVersionId);
+        $cpc = $this->cpcReports->generateWithApprovedMappingFromTrialBalance(
+            $trialBalance,
+            $cooperativeId,
+            $startsOn,
+            $endsOn,
+            $model,
+            $cpcMappingSetId,
+            $currency,
+        );
+        $currentPeriodResult = $cpc['result']['8800'] ?? null;
+        if (! is_string($currentPeriodResult)) {
+            throw new InvalidArgumentException('The approved CPC report did not provide a valid current-period result.');
+        }
+
+        $balanceSheetAccounts = array_values(array_filter(
+            $trialBalance['accounts'],
+            static fn (array $account): bool => preg_match('/\A[1-5]/', (string) ($account['account_code'] ?? '')) === 1,
+        ));
+        $balanceSheet = $this->calculator->calculateFromTrialBalance(
+            $balanceMapping['mapping_version'],
+            $balanceSheetAccounts,
+            $balanceMapping['account_mappings'],
+            $currentPeriodResult,
+        );
+
+        return [
+            ...$balanceSheet,
+            'cooperative_id' => $cooperativeId,
+            'starts_on' => $startsOn,
+            'ends_on' => $endsOn,
+            'currency' => $currency,
+            'chart_version_id' => $chartVersionId,
+            'cpc_mapping_version' => $cpc['mapping_version'],
+            'trial_balance_totals' => $trialBalance['totals'] ?? [],
+            'source' => 'posted_trial_balance_with_approved_balance_sheet_and_cpc_mappings',
         ];
     }
 
