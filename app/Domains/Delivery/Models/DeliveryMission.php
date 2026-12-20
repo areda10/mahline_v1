@@ -42,4 +42,33 @@ final class DeliveryMission extends BaseModel
     {
         return $this->hasMany(DeliveryShipmentEvent::class, 'delivery_mission_id')->orderBy('occurred_at');
     }
+
+    protected static function booted(): void
+    {
+        self::updating(static function (self $mission): void {
+            $financialFields = [
+                'carrier_id',
+                'cooperative_order_id',
+                'status',
+                'cod_expected_amount',
+                'cod_collected_amount',
+                'delivered_at',
+            ];
+
+            $changesFinancialContext = collect($financialFields)
+                ->contains(fn (string $field): bool => $mission->isDirty($field));
+
+            if (! $changesFinancialContext) {
+                return;
+            }
+
+            $hasRemittanceAllocation = \App\Domains\Finance\Models\CarrierCodRemittanceAllocation::query()
+                ->where('delivery_mission_id', $mission->getKey())
+                ->exists();
+
+            if ($hasRemittanceAllocation) {
+                throw new \LogicException('Une mission ayant une affectation de remise COD ne peut plus modifier ses données financières ou de livraison.');
+            }
+        });
+    }
 }
