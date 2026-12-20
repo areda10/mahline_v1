@@ -152,13 +152,13 @@ final class PcscCpcMappingRegistry
     public function getApproved(string $mappingSetId, string $chartVersionId): PcscCpcMappingSet
     {
         $set = PcscCpcMappingSet::query()
-            ->with('mappings')
+            ->with(['mappings', 'chartVersion'])
             ->whereKey($mappingSetId)
             ->where('chart_version_id', $chartVersionId)
             ->where('status', 'approved')
             ->first();
 
-        if ($set === null || ! $set->isApproved()) {
+        if ($set === null || ! $set->isApproved() || $set->chartVersion?->isPublished() !== true) {
             throw new InvalidArgumentException('An approved CPC mapping for the requested accounting chart version is required.');
         }
 
@@ -169,7 +169,7 @@ final class PcscCpcMappingRegistry
     /**
      * Resolve an approved mapping into the mapper's explicit input contract.
      *
-     * @return array{mapping_version:string,chart_version_id:string,account_mappings:list<array{account_code:string,rubric:string}>}
+     * @return array{mapping_version:string,chart_version_id:string,accounting_model:string,account_mappings:list<array{account_code:string,rubric:string}>}
      */
     public function resolveApproved(string $mappingSetId, string $chartVersionId): array
     {
@@ -185,6 +185,7 @@ final class PcscCpcMappingRegistry
         return [
             'mapping_version' => (string) $set->version_code,
             'chart_version_id' => (string) $set->chart_version_id,
+            'accounting_model' => (string) $set->chartVersion->accounting_model,
             'account_mappings' => $mappings,
         ];
     }
