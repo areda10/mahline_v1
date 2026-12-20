@@ -225,6 +225,7 @@ final class SitemapTest extends TestCase
 
                 if ($hreflang === 'x-default') {
                     $this->assertSame('https://mahline.com/fr/cooperatives/'.$cooperative->getKey(), $href);
+
                     continue;
                 }
 
