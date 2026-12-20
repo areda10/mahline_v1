@@ -145,7 +145,7 @@ final class PcscFinancingStableFlowExtractorTest extends TestCase
             ['code' => 'E', 'label' => 'Acquisitions et augmentations des immobilisations', 'amount' => '40.00'],
         ], $result['uses']);
         self::assertSame('100.00', $result['totals']['resources']);
-        self::assertSame('100.00', $result['totals']['uses']);
+        self::assertSame('40.00', $result['totals']['uses']);
         self::assertCount(2, $result['details']);
         self::assertNotContains((string) $reversal->getKey(), array_column($result['details'], 'journal_entry_id'));
         self::assertNotContains((string) $secondResource->getKey(), array_column($result['details'], 'journal_entry_id'));
