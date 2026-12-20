@@ -762,8 +762,18 @@ final class ProductStorefrontTest extends TestCase
             'category' => $category,
         ]));
 
+        $canonicalUrl = 'https://mahline.com'.route('storefront.cooperatives.categories.show', [
+            'locale' => 'fr',
+            'cooperative' => $cooperative,
+            'category' => $category,
+        ], false);
+
         $response->assertOk()
-            ->assertSee('<link rel="canonical" href="https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'/categories/'.$category->getKey().'">', false)
+            ->assertSee('<title>Catégorie SEO — '.$cooperative->localized_name.' — MAHLINE</title>', false)
+            ->assertSee('property="og:title" content="Catégorie SEO — '.$cooperative->localized_name.' — MAHLINE"', false)
+            ->assertSee('property="og:url" content="'.$canonicalUrl.'"', false)
+            ->assertSee('<link rel="canonical" href="'.$canonicalUrl.'">', false)
+            ->assertDontSee('name="robots"', false)
             ->assertSee('hreflang="fr-MA"', false)
             ->assertDontSee('hreflang="ar-MA"', false)
             ->assertDontSee('hreflang="en-MA"', false)
