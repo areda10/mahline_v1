@@ -157,7 +157,7 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
         $registry = app(PcscCpcMappingRegistry::class);
         $cpcMappingSetId = $this->approvedCpcMapping($chart, $registry);
 
-        $balanceMappingSetId = $this->approvedBalanceMapping($chart, app(PcscBalanceSheetMappingRegistry::class), 'BS-REPORT-LEGACY-TEST');
+        $balanceMappingSetId = $this->approvedBalanceMapping($chart, app(PcscBalanceSheetMappingRegistry::class), 'BS-REPORT-APPROVED');
         $report = $this->service($this->trialBalance((string) $chart->getKey()), $registry)->generateWithApprovedMapping(
             'coop-1',
             '2026-01-01',
@@ -167,6 +167,7 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
             $cpcMappingSetId,
         );
 
+        self::assertSame('BS-REPORT-APPROVED', $report['mapping_version']);
         self::assertSame('100.00', $report['total_assets']);
         self::assertSame('80.00', $report['groups']['equity']);
         self::assertSame('20.00', $report['groups']['liabilities']);
