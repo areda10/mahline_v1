@@ -56,6 +56,7 @@ final class PcscCpcAccountMapper
             if (! in_array($mapping['rubric'], self::ALLOWED_RUBRICS, true)) {
                 throw new InvalidArgumentException(sprintf('Unsupported CPC rubric: %s.', $mapping['rubric']));
             }
+            $this->assertRubricAccountFamily($code, $mapping['rubric']);
             if (array_key_exists($code, $mappingByCode)) {
                 throw new InvalidArgumentException(sprintf('Account %s has more than one CPC mapping.', $code));
             }
@@ -124,6 +125,28 @@ final class PcscCpcAccountMapper
         ];
     }
 
+    private function assertRubricAccountFamily(string $code, string $rubric): void
+    {
+        $expectedPrefix = match ($rubric) {
+            'operating_products_71' => '71',
+            'operating_expenses_61' => '61',
+            'financial_products_73' => '73',
+            'financial_expenses_63' => '63',
+            'non_current_products_75' => '75',
+            'non_current_expenses_65' => '65',
+            'income_taxes_670' => '67',
+            default => null,
+        };
+
+        if ($expectedPrefix === null || ! str_starts_with($code, $expectedPrefix)) {
+            throw new InvalidArgumentException(sprintf(
+                'Account %s does not belong to CPC rubric %s.',
+                $code,
+                $rubric,
+            ));
+        }
+    }
+
     private function toCents(mixed $amount): int
     {
         if (! is_string($amount) || preg_match('/\A\d{1,13}(?:\.\d{1,2})?\z/', $amount) !== 1) {
@@ -147,6 +170,10 @@ final class PcscCpcAccountMapper
 
     private function fromCents(int $cents): string
     {
+        if ($cents === PHP_INT_MIN) {
+            throw new InvalidArgumentException('Aggregated CPC rubric amount exceeds the supported integer range.');
+        }
+
         $absolute = abs($cents);
 
         return ($cents < 0 ? '-' : '').intdiv($absolute, 100).'.'.str_pad((string) ($absolute % 100), 2, '0', STR_PAD_LEFT);
