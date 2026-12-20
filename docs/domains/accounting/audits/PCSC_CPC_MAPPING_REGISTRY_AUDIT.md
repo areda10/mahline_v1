@@ -14,7 +14,7 @@ Le registre conserve des versions de mappings CPC rattachées à une version pub
 
 - Création uniquement sur un plan comptable publié et validé.
 - Chaque compte référencé doit appartenir à ce plan, être validé et être imputable.
-- Rubrique strictement contrôlée et cohérente avec la famille de compte.
+- Rubrique strictement contrôlée et cohérente avec la famille de compte ; la rubrique fiscale est limitée à la famille 670 (pas à toute la classe 67).
 - Doublons interdits.
 - Approbation bloquée tant qu'un compte imputable de classe 6/7 du plan n'est pas mappé.
 - Approbation exige un identifiant ULID d'approbateur et une preuve.
