@@ -224,7 +224,13 @@ final class SitemapTest extends TestCase
                 $hreflang = $alternate->getAttribute('hreflang');
 
                 if ($hreflang === 'x-default') {
-                    $this->assertSame('https://mahline.com/fr/cooperatives/'.$cooperative->getKey(), $href);
+                    $expectedFrenchUrl = preg_replace(
+                        '#^https://mahline\\.com/(?:ar|en)(?=/|$)#',
+                        'https://mahline.com/fr',
+                        $location,
+                    );
+
+                    $this->assertSame($expectedFrenchUrl, $href);
 
                     continue;
                 }
