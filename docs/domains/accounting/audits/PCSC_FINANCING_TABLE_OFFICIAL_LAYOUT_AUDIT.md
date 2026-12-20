@@ -87,7 +87,9 @@ Les mouvements non constitutifs de flux, notamment les virements de compte à co
 - Intégration CAF/AF au rapport : implémentée ; AF est présentée sous la ligne officielle A pour le modèle normal, CAF affichée pour le modèle simplifié.
 - Présentation modèle normal vs simplifié : séparation ajoutée au service de rapport.
 - Correction de validation : les ancres PCRE du registre et de l'extracteur sont désormais correctement interprétées ; les codes hors rubriques PCSC et les directions de flux incompatibles sont rejetés avant extraction.
-- Extraction automatique des rubriques CAF depuis le grand livre, rapprochement des cessions/VNC, registre de mapping CAF/AF, contrôles de clôture, sous-rubriques détaillées B-H, neutralisations des non-flux et ETIC : non terminés.
+- Registre CAF/AF versionné et approuvé : premier socle implémenté pour les composantes tirées des comptes et catégories d'opération (cessions, dotations, reprises, reprises de subventions d'investissement, distributions/retraits). L'extraction automatique et l'intégration au rapport ne sont pas encore implémentées.
+- Valeur nette comptable des immobilisations cédées : exclue volontairement du mapping de comptes ; elle devra provenir du registre des immobilisations et d'un événement de sortie documenté, avec rapprochement de la valeur brute et des amortissements cumulés.
+- Contrôles de clôture, sous-rubriques détaillées B-H, neutralisations des non-flux et ETIC : non terminés.
 
 ## Décision
 
