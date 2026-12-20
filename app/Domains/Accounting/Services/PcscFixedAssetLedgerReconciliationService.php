@@ -75,6 +75,30 @@ final class PcscFixedAssetLedgerReconciliationService
                 }
             }
 
+            foreach (AccountingFixedAssetImpairmentEvent::query()->where('cooperative_id', $cooperativeId)->where('status', 'approved')->orderBy('id')->get() as $event) {
+                $checked++;
+                $entry = JournalEntry::query()->whereKey($event->journal_entry_id)->first();
+                $expenseDebit = $expenseCredit = $accumDebit = $accumCredit = 0;
+                if ($entry !== null) {
+                    foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->get() as $line) {
+                        if ($line->account_code === $event->expense_account_code) {
+                            $expenseDebit = $this->safeAdd($expenseDebit, $this->cents((string) $line->debit));
+                            $expenseCredit = $this->safeAdd($expenseCredit, $this->cents((string) $line->credit));
+                        }
+                        if ($line->account_code === $event->accumulated_impairment_account_code) {
+                            $accumDebit = $this->safeAdd($accumDebit, $this->cents((string) $line->debit));
+                            $accumCredit = $this->safeAdd($accumCredit, $this->cents((string) $line->credit));
+                        }
+                    }
+                }
+                $amount = $this->cents((string) $event->impairment_amount);
+                if ($entry === null || $entry->status !== 'posted' || $entry->cooperative_id !== $cooperativeId
+                    || $entry->accounting_date->format('Y-m-d') !== $event->impairment_date->format('Y-m-d')
+                    || $expenseDebit !== $amount || $expenseCredit !== 0 || $accumDebit !== 0 || $accumCredit !== $amount) {
+                    $discrepancies[] = ['kind' => 'impairment', 'asset_reference' => $event->asset_reference, 'register_id' => (string) $event->getKey(), 'reason' => 'Approved impairment does not reconcile to its posted expense debit and accumulated-impairment credit.'];
+                }
+            }
+
             foreach (AccountingFixedAssetDisposal::query()->where('cooperative_id', $cooperativeId)->where('status', 'approved')->orderBy('id')->get() as $disposal) {
                 $checked++;
                 $entry = JournalEntry::query()->whereKey($disposal->disposal_journal_entry_id)->first();
