@@ -10,7 +10,7 @@ Le service vérifie la cohérence arithmétique de la sortie (coût brut crédit
 
 Le rapport PCSC ne doit donc pas être présenté comme certifié ou prêt à publication. Le flag `publication_ready=false` et le statut `provisional_not_certified` sont à conserver.
 
-## Prochaine tranche de développement : registre historique
+## Première tranche codée : registre des acquisitions\n\nLe registre `PcscFixedAssetAcquisitionRegistry` et la table `accounting_fixed_asset_acquisitions` sont ajoutés. Une acquisition exige une référence d’actif unique par coopérative, date, coût positif, compte classe 2 explicite, écriture postée de même coopérative et date, débit exact du compte immobilisation, compte validé/postable dans le plan comptable, preuve et hash SHA-256 référencés. La résolution ne retourne que les acquisitions approuvées ; l’approbation revalide l’écriture et les métadonnées. Les modèles empêchent les modifications/suppressions Eloquent après approbation.\n\nLe registre de cession exige maintenant une acquisition approuvée correspondant à la même référence, au coût brut, au compte d’immobilisation et à une date d’acquisition antérieure ou égale à la cession. Le test de cession prépare donc désormais une acquisition comptabilisée et approuvée avant la sortie.\n\n## Prochaine tranche de développement : registre historique
 
 Avant d'automatiser davantage la VNC, construire une source de vérité par actif, avec événements append-only :
 
@@ -39,4 +39,4 @@ Avant d'automatiser davantage la VNC, construire une source de vérité par acti
 - La validation par ULID n'est pas encore reliée à une policy.
 - Les hooks Eloquent ne protègent pas contre SQL/Query Builder direct.
 - Les règles de classe de compte sont partiellement basées sur le préfixe ; la validation comptable doit rester liée au plan publié et aux mappings explicites.
-- Le cycle acquisition, amortissement, dépréciation/reprise, sortie et rapprochement auxiliaire-grand livre reste à implémenter et à tester.
+- Le cycle acquisition, amortissement, dépréciation/reprise, sortie et rapprochement auxiliaire-grand livre reste à compléter et à tester.
