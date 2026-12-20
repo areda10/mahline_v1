@@ -330,6 +330,48 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         $mission->save();
     }
 
+    public function test_mysql_rejects_direct_sql_update_of_allocated_delivery_mission(): void
+    {
+        if (DB::getDriverName() !== 'mysql') {
+            $this->markTestSkipped('Le trigger de protection est spécifique à MySQL.');
+        }
+
+        [$carrier, $user] = $this->carrierWithUser();
+        $mission = $this->deliveredMission($carrier, '20.00', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '20.00');
+        app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '20.00',
+        );
+
+        $this->expectException(QueryException::class);
+
+        DB::table('delivery_missions')
+            ->where('id', $mission->getKey())
+            ->update(['cod_collected_amount' => '1.00']);
+    }
+
+    public function test_mission_picked_timestamp_is_immutable_after_cod_remittance_allocation(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $mission = $this->deliveredMission($carrier, '20.00', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '20.00');
+        app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '20.00',
+        );
+
+        $mission->refresh();
+        $mission->picked_at = now()->subDays(2);
+
+        $this->expectException(\\LogicException::class);
+        $this->expectExceptionMessage('affectation de remise COD');
+
+        $mission->save();
+    }
+
     public function test_mysql_rejects_direct_sql_update_of_fifo_allocation(): void
     {
         [$carrier, $user] = $this->carrierWithUser();
