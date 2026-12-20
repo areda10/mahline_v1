@@ -60,9 +60,16 @@ final class PcscFinancingTableReportService
     }
 
     /**
-     * Extracts stable flows from posted journal lines and builds the report
-     * from the same two trial-balance snapshots, avoiding a third balance read.
+     * Builds a model-aware PCSC report from approved closing-balance mappings.
+     * Normal model: requires approved stable-flow mappings and presents CAF/AF,
+     * balance-mass synthesis and employment/resources. Simplified model: CAF
+     * and balance-mass synthesis only; no stable-flow mapping is required.
      *
+     * CAF/AF amounts are explicit classified inputs at this stage. Until their
+     * own approved mapping/extraction and the other PCSC controls are complete,
+     * the returned statement is never marked publication-ready.
+     *
+     * @param array<string,mixed>|null $selfFinancingInputs
      * @return array<string,mixed>
      */
     public function generateWithApprovedMappingsAndStableFlows(
