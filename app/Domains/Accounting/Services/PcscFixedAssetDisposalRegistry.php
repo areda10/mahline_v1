@@ -47,6 +47,19 @@ final class PcscFixedAssetDisposalRegistry
                 || $entry->accounting_date->format('Y-m-d') !== $date) {
                 throw new InvalidArgumentException('The disposal must reference a posted journal entry of the same cooperative and accounting date.');
             }
+            $acquisition = AccountingFixedAssetAcquisition::query()
+                ->where('cooperative_id', $coop)
+                ->where('asset_reference', $assetReference)
+                ->where('status', 'approved')
+                ->lockForUpdate()
+                ->first();
+            if ($acquisition === null
+                || $acquisition->acquisition_date->format('Y-m-d') > $date
+                || $this->cents((string) $acquisition->acquisition_cost, 'registered acquisition cost') !== $gross
+                || $acquisition->asset_account_code !== $assetAccountCode) {
+                throw new InvalidArgumentException('Disposal must match an approved acquisition register record, its original gross cost and asset account, and occur on or after acquisition.');
+            }
+
             $this->assertDisposalJournalLines($entry, $assetAccountCode, $depreciationAccountCode, $impairmentAccountCode, $gross, $depreciation, $impairment);
 
             $evidenceReference = $this->requiredString($input['evidence_reference'] ?? null, 'evidence reference');
