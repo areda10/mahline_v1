@@ -42,7 +42,6 @@ final class SitemapTest extends TestCase
             ->assertDontSee('/cart', false);
     }
 
-
     public function test_sitemap_includes_only_purchasable_published_products_and_categories_in_real_locales(): void
     {
         config(['app.url' => 'https://mahline.com']);
