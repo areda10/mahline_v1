@@ -208,8 +208,10 @@ final class ProductStorefrontTest extends TestCase
         ]));
 
         $response->assertOk()
+            // The translated name is emitted as JSON-LD text and must be JSON-hex escaped.
             ->assertSee('\\u003C/script\\u003E\\u003Cscript\\u003Ealert(1)\\u003C/script\\u003E', false)
-            ->assertSee('\\u003C/script\\u003E\\u003Cscript\\u003Ealert(2)\\u003C/script\\u003E', false)
+            // The description is intentionally stripped of HTML before it reaches JSON-LD.
+            ->assertSee('"description":"Description alert(2)"', false)
             ->assertDontSee('</script><script>alert(1)</script>', false)
             ->assertDontSee('</script><script>alert(2)</script>', false);
     }
