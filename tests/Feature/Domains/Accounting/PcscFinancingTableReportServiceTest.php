@@ -425,6 +425,8 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         self::assertSame('approved_cpc_mapping_from_current_trial_balance', $report['cpc_net_result_source']);
         self::assertSame('CPC-FIN-REPORT-1', $report['cpc_net_result_mapping_version']);
         self::assertSame('60.00', $report['pcsc_statement']['caf']);
+        self::assertSame('0.00', $report['fixed_asset_disposal_nbv_total']);
+        self::assertSame([], $report['fixed_asset_disposal_details']);
     }
 
 }
