@@ -20,6 +20,7 @@ use App\Domains\Accounting\Services\PcscFinancingStableFlowExtractor;
 use App\Domains\Accounting\Services\PcscFinancingStableFlowMappingRegistry;
 use App\Domains\Accounting\Services\PcscFinancingTableCalculator;
 use App\Domains\Accounting\Services\PcscFinancingTableReportService;
+use App\Domains\Accounting\Services\PcscResultCalculator;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -131,7 +132,7 @@ final class PcscFinancingTableReportServiceTest extends TestCase
 
         $cpcReportService ??= new PcscCpcReportService(
             $provider,
-            new PcscCpcCalculator(new \App\Domains\Accounting\Services\PcscResultCalculator),
+            new PcscCpcCalculator(new PcscResultCalculator),
             app(PcscCpcMappingRegistry::class),
         );
 
@@ -382,6 +383,7 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         self::assertSame('balance_mass_identity_only_for_simplified_model', $report['reconciliation_scope']);
         self::assertNull($report['stable_flow_mapping_version']);
     }
+
     public function test_derives_caf_net_result_from_approved_cpc_mapping_and_same_trial_balance_snapshot(): void
     {
         $chart = $this->chart('simplified');
@@ -428,5 +430,4 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         self::assertSame('0.00', $report['fixed_asset_disposal_nbv_total']);
         self::assertSame([], $report['fixed_asset_disposal_details']);
     }
-
 }

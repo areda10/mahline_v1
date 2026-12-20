@@ -6,7 +6,6 @@ namespace Tests\Feature\Domains\Accounting;
 
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
-use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
 use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
 use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
@@ -122,7 +121,6 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         app(PcscFixedAssetDisposalRegistry::class)->createDraft($payload);
     }
 
-
     public function test_rejects_impairment_that_exceeds_remaining_book_value(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
@@ -144,7 +142,6 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         app(PcscFixedAssetDisposalRegistry::class)->createDraft($payload);
     }
-
 
     public function test_rejects_nbv_inputs_that_do_not_match_posted_asset_ledger_lines(): void
     {
