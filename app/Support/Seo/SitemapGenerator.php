@@ -30,7 +30,7 @@ final class SitemapGenerator
 
     public function index(string $baseUrl): Response
     {
-        $xml = Cache::remember($this->cacheKey('index'), self::CACHE_TTL_SECONDS, function () use ($baseUrl): string {
+        $xml = Cache::remember($this->cacheKey('index', sha1($baseUrl)), self::CACHE_TTL_SECONDS, function () use ($baseUrl): string {
             $size = $this->chunkSize();
             $datasets = [
                 'static' => 1,
@@ -39,7 +39,7 @@ final class SitemapGenerator
                     ->whereNotNull('marketplace_published_at')
                     ->count(),
                 'products' => (int) $this->eligibleProducts()->count(),
-                'categories' => (int) $this->eligibleCategoryPairs()->count(),
+                'categories' => (int) DB::query()->fromSub($this->eligibleCategoryPairs()->distinct(), 'eligible_category_pairs')->count(),
             ];
 
             $xml = '<?xml version="1.0" encoding="UTF-8"?>'.PHP_EOL
@@ -68,7 +68,7 @@ final class SitemapGenerator
         abort_unless(in_array($type, ['static', 'cooperatives', 'products', 'categories'], true), 404);
         abort_if($page < 1, 404);
 
-        $xml = Cache::remember($this->cacheKey($type, $page), self::CACHE_TTL_SECONDS, function () use ($type, $page, $baseUrl): string {
+        $xml = Cache::remember($this->cacheKey($type, (string) $page, sha1($baseUrl)), self::CACHE_TTL_SECONDS, function () use ($type, $page, $baseUrl): string {
             $offset = ($page - 1) * $this->chunkSize();
             $entries = match ($type) {
                 'static' => $this->staticEntries($baseUrl),
@@ -328,7 +328,7 @@ final class SitemapGenerator
 
     private function chunkSize(): int
     {
-        return max(1, min(15000, (int) config('seo.sitemap_chunk_size', 15000)));
+        return max(1, min(10000, (int) config('seo.sitemap_chunk_size', 10000)));
     }
 
     private function cacheKey(string ...$parts): string
