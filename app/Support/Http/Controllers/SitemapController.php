@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\\Support\\Http\\Controllers;
+namespace App\Support\Http\Controllers;
 
-use App\\Support\\Seo\\SitemapGenerator;
-use Symfony\\Component\\HttpFoundation\\Response;
+use App\Support\Seo\SitemapGenerator;
+use Symfony\Component\HttpFoundation\Response;
 
 final class SitemapController
 {
