@@ -22,7 +22,7 @@ final class PcscBalanceSheetMapping extends BaseModel
             }
         });
         self::deleting(static function (self $mapping): void {
-            if ($mapping->mappingSet?->status === 'approved') {
+            if ($mapping->mappingSet()->where('status', 'approved')->exists()) {
                 throw new LogicException('Mappings belonging to an approved balance-sheet version cannot be deleted.');
             }
         });
