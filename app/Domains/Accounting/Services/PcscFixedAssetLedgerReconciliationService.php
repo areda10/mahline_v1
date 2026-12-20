@@ -34,8 +34,8 @@ final class PcscFixedAssetLedgerReconciliationService
             $debit = $credit = 0;
             if ($entry !== null) {
                 foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->where('account_code', $asset->asset_account_code)->get() as $line) {
-                    $debit += $this->cents((string) $line->debit);
-                    $credit += $this->cents((string) $line->credit);
+                    $debit = $this->safeAdd($debit, $this->cents((string) $line->debit));
+                    $credit = $this->safeAdd($credit, $this->cents((string) $line->credit));
                 }
             }
             if ($entry === null || $entry->status !== 'posted' || $entry->cooperative_id !== $cooperativeId
@@ -52,12 +52,12 @@ final class PcscFixedAssetLedgerReconciliationService
             if ($entry !== null) {
                 foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->get() as $line) {
                     if ($line->account_code === $event->expense_account_code) {
-                        $expenseDebit += $this->cents((string) $line->debit);
-                        $expenseCredit += $this->cents((string) $line->credit);
+                        $expenseDebit = $this->safeAdd($expenseDebit, $this->cents((string) $line->debit));
+                        $expenseCredit = $this->safeAdd($expenseCredit, $this->cents((string) $line->credit));
                     }
                     if ($line->account_code === $event->accumulated_depreciation_account_code) {
-                        $accumDebit += $this->cents((string) $line->debit);
-                        $accumCredit += $this->cents((string) $line->credit);
+                        $accumDebit = $this->safeAdd($accumDebit, $this->cents((string) $line->debit));
+                        $accumCredit = $this->safeAdd($accumCredit, $this->cents((string) $line->credit));
                     }
                 }
             }
@@ -76,16 +76,16 @@ final class PcscFixedAssetLedgerReconciliationService
             if ($entry !== null) {
                 foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->get() as $line) {
                     if ($line->account_code === $disposal->asset_account_code) {
-                        $assetDebit += $this->cents((string) $line->debit);
-                        $grossCredit += $this->cents((string) $line->credit);
+                        $assetDebit = $this->safeAdd($assetDebit, $this->cents((string) $line->debit));
+                        $grossCredit = $this->safeAdd($grossCredit, $this->cents((string) $line->credit));
                     }
                     if ($line->account_code === $disposal->accumulated_depreciation_account_code) {
-                        $depDebit += $this->cents((string) $line->debit);
-                        $depCredit += $this->cents((string) $line->credit);
+                        $depDebit = $this->safeAdd($depDebit, $this->cents((string) $line->debit));
+                        $depCredit = $this->safeAdd($depCredit, $this->cents((string) $line->credit));
                     }
                     if ($line->account_code === $disposal->impairment_account_code) {
-                        $impDebit += $this->cents((string) $line->debit);
-                        $impCredit += $this->cents((string) $line->credit);
+                        $impDebit = $this->safeAdd($impDebit, $this->cents((string) $line->debit));
+                        $impCredit = $this->safeAdd($impCredit, $this->cents((string) $line->credit));
                     }
                 }
             }
@@ -107,6 +107,15 @@ final class PcscFixedAssetLedgerReconciliationService
             'checked' => $checked,
             'discrepancies' => $discrepancies,
         ];
+    }
+
+    private function safeAdd(int $total, int $amount): int
+    {
+        if ($amount > 0 && $total > PHP_INT_MAX - $amount) {
+            throw new InvalidArgumentException('Ledger reconciliation total exceeds the supported integer range.');
+        }
+
+        return $total + $amount;
     }
 
     private function cents(string $amount): int
