@@ -186,7 +186,7 @@ final class PcscEsgCalculator
 
     private function toSignedCents(mixed $amount): int
     {
-        if (! is_string($amount) || ! preg_match('/^-?\\d+(?:\\.\\d{1,2})?$/', $amount)) {
+        if (! is_string($amount) || ! preg_match('/^-?\\d{1,13}(?:\\.\\d{1,2})?$/', $amount)) {
             throw new InvalidArgumentException('Value added must be a signed decimal string with at most two decimals.');
         }
 
