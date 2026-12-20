@@ -9,7 +9,7 @@
 
 ## Structure réglementaire à implémenter
 
-Le tableau de financement PCSC comporte obligatoirement deux tableaux complémentaires :
+Dans le modèle normal, le tableau de financement comporte deux tableaux complémentaires :
 
 1. **Synthèse des masses du bilan** : montants nets des bilans d'ouverture et de clôture, FRF, BFG et trésorerie nette, avec contrôle vertical FRF - BFG - TN = 0 et classification réglementaire des variations en ressources/emplois.
 2. **Tableau des emplois et ressources** : ressources stables et emplois stables présentés en flux bruts, puis variation nette du BFG et variation nette de trésorerie. Le total général des ressources doit être égal au total général des emplois.
@@ -39,8 +39,8 @@ Le code actuel est un socle technique et ne doit pas être présenté comme un �
 - Les registres de mapping Bilan et financement sont versionnés, approuvés et liés au plan comptable.
 - L'extracteur de flux stables ne doit jamais compenser des opérations distinctes par simple code de flux : le PCSC exige des flux bruts. Les contrepassations restent visibles dans le sens opposé et les mouvements non-flux doivent être neutralisés sur la base d'une relation métier vérifiable.
 - Les mappings actuels ne suffisent pas à distinguer tous les flux PCSC, les virements internes, les acquisitions/cessions, les remboursements d'emprunts, les apports, les ristournes, les écarts de conversion et les écritures de régularisation.
-- La CAF/AF réglementaire n'est pas encore intégrée à partir du CPC/ESG et des retraitements approuvés.
-- La présentation exacte des deux modèles, normal et simplifié, et les rubriques détaillées des formulaires officiels doivent encore être implémentées et rapprochées des tableaux PCSC.
+- Le calculateur additif CAF/AF et son intégration au rapport sont présents. Les montants sont toutefois encore fournis explicitement : l'extraction automatique depuis le grand livre, les mappings CAF/AF approuvés et le rapprochement des produits de cession avec la VNC par immobilisation restent à développer.
+- La séparation de présentation normal/simplifié est implémentée dans le service de rapport. Les rubriques détaillées A à H du modèle normal ne sont pas encore imposées dans le registre de flux et doivent être reliées aux comptes et opérations PCSC.
 - Les balances d'ouverture/clôture doivent intégrer les écritures d'inventaire, amortissements, provisions, régularisations et rattachements avant génération.
 - Le contrôle de cohérence final doit démontrer l'égalité ressources = emplois et fournir un état des écarts non résolus ; aucun ajustement automatique d'équilibrage n'est autorisé.
 
@@ -50,9 +50,9 @@ Le code actuel est un socle technique et ne doit pas être présenté comme un �
 2. Verrouiller la permanence des méthodes et documenter les changements de mapping et de présentation dans l'ETIC.
 3. Exiger une preuve d'approbation des mappings PCSC par un responsable comptable habilité.
 4. Distinguer les flux bruts des variations nettes et neutraliser seulement les mouvements identifiés comme non-flux.
-5. Calculer CAF et AF selon les rubriques et règles PCSC, avec une piste d'audit compte par compte.
-6. Produire le modèle normal ou simplifié applicable, sans mélanger les deux.
-7. Générer les deux tableaux et bloquer la publication si les contrôles verticaux/horizontaux échouent.
+5. Alimenter automatiquement la CAF/AF depuis le CPC/ESG et les retraitements approuvés, avec piste d'audit compte par compte et rapprochement des cessions/VNC.
+6. Imposer les rubriques officielles A à H du tableau emplois/ressources dans le modèle normal.
+7. Produire le formulaire normal ou simplifié applicable sans mélanger leurs structures, puis bloquer la publication si les contrôles propres au modèle échouent.
 8. Conserver la traçabilité de chaque montant jusqu'au compte, à la ligne de journal et à la pièce justificative.
 9. Faire valider les règles, mappings et états imprimés par un expert-comptable marocain connaissant le PCSC avant toute qualification de conformité réglementaire.
 
