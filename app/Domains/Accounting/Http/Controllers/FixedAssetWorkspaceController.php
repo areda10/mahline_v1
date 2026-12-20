@@ -14,7 +14,9 @@ use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use InvalidArgumentException;
@@ -63,8 +65,15 @@ final class FixedAssetWorkspaceController
     public function storeAcquisition(Request $request, string $cooperativeId, PcscFixedAssetAcquisitionRegistry $registry): RedirectResponse
     {
         $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.create');
+        if (is_string($request->input('asset_reference'))) {
+            $request->merge(['asset_reference' => trim($request->input('asset_reference'))]);
+        }
         $data = $request->validate([
-            'asset_reference' => ['required', 'string', 'max:80'],
+            'asset_reference' => [
+                'required', 'string', 'max:80',
+                Rule::unique('accounting_fixed_asset_acquisitions', 'asset_reference')
+                    ->where(static fn ($query) => $query->where('cooperative_id', $cooperativeId)),
+            ],
             'asset_label' => ['required', 'string', 'max:160'],
             'acquisition_date' => ['required', 'date_format:Y-m-d'],
             'acquisition_cost' => ['required', 'string', 'regex:/\A\d{1,13}(?:\.\d{1,2})?\z/'],
@@ -104,6 +113,12 @@ final class FixedAssetWorkspaceController
         } catch (InvalidArgumentException $exception) {
             Storage::disk('local')->delete($path);
             throw ValidationException::withMessages(['acquisition_journal_entry_id' => $exception->getMessage()]);
+        } catch (QueryException $exception) {
+            Storage::disk('local')->delete($path);
+            if (str_contains($exception->getMessage(), 'accounting_asset_acquisition_asset_unique')) {
+                throw ValidationException::withMessages(['asset_reference' => 'Cette référence d’immobilisation existe déjà dans cette coopérative.']);
+            }
+            throw $exception;
         } catch (\Throwable $exception) {
             Storage::disk('local')->delete($path);
             throw $exception;
