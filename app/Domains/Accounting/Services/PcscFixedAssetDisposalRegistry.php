@@ -231,6 +231,31 @@ final class PcscFixedAssetDisposalRegistry
         string $depreciationAccountCode,
         string $impairmentAccountCode,
     ): void {
+        // No approved movement may remain dated after disposal. Otherwise a
+        // depreciation/impairment event could have been approved before the
+        // disposal and survive as a post-disposal balance in the sub-ledger.
+        $futureDepreciation = AccountingFixedAssetDepreciationEvent::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->where('asset_reference', $assetReference)
+            ->where('status', 'approved')
+            ->whereDate('period_end', '>', $disposalDate)
+            ->lockForUpdate()
+            ->first();
+        if ($futureDepreciation !== null) {
+            throw new InvalidArgumentException('An approved depreciation event exists after the proposed disposal date.');
+        }
+
+        $futureImpairment = AccountingFixedAssetImpairmentEvent::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->where('asset_reference', $assetReference)
+            ->where('status', 'approved')
+            ->whereDate('impairment_date', '>', $disposalDate)
+            ->lockForUpdate()
+            ->first();
+        if ($futureImpairment !== null) {
+            throw new InvalidArgumentException('An approved impairment event exists after the proposed disposal date.');
+        }
+
         $depreciation = 0;
         $depreciationEvents = AccountingFixedAssetDepreciationEvent::query()
             ->where('cooperative_id', $cooperativeId)
