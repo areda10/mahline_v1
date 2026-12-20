@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Accounting;
 
+use App\Domains\Accounting\Models\AccountingChartAccount;
+use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Models\AccountingFixedAssetAcquisition;
+use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
+use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
+use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Role;
@@ -13,6 +20,8 @@ use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 final class FixedAssetWorkspaceTest extends TestCase
