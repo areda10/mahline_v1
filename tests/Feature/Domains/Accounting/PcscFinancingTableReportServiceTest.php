@@ -356,6 +356,9 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         self::assertFalse($report['pcsc_statement']['includes_employment_resources_table']);
         self::assertNull($report['pcsc_statement']['employment_resources']);
         self::assertTrue($report['pcsc_statement']['complete']);
+        self::assertTrue($report['pcsc_statement']['balance_mass_identity_validated']);
+        self::assertNull($report['is_reconciled']);
+        self::assertSame('balance_mass_identity_only_for_simplified_model', $report['reconciliation_scope']);
         self::assertNull($report['stable_flow_mapping_version']);
     }
 
