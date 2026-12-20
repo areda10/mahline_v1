@@ -179,6 +179,16 @@ final class PcscFinancingTableReportService
                 $currency,
             );
 
+            if ($accountingModel === 'simplified') {
+                // The simplified PCSC form has no detailed stable employment/
+                // resources reconciliation table; do not expose that normal-
+                // model control as a failed or passed simplified-model control.
+                $report['is_reconciled'] = null;
+                $report['reconciliation_scope'] = 'balance_mass_identity_only_for_simplified_model';
+            } else {
+                $report['reconciliation_scope'] = 'stable_flows_and_balance_variations_for_normal_model';
+            }
+
             return [
                 ...$report,
                 'stable_flow_mapping_version' => $stableMapping['mapping_version'] ?? null,
@@ -194,6 +204,7 @@ final class PcscFinancingTableReportService
                     'caf' => $selfFinancing['caf'] ?? null,
                     'self_financing' => $accountingModel === 'normal' ? ($selfFinancing['self_financing'] ?? null) : null,
                     'balance_mass_synthesis' => $report['balance_mass_synthesis'],
+                    'balance_mass_identity_validated' => true,
                     'employment_resources' => $accountingModel === 'normal' ? [
                         'stable_resources' => $report['stable_resources'],
                         'stable_uses' => $report['stable_uses'],
