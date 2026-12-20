@@ -14,7 +14,7 @@ use InvalidArgumentException;
 final class PcscFixedAssetDisposalRegistry
 {
     /**
-     * @param array{cooperative_id:string,asset_reference:string,asset_label:string,disposal_date:string,acquisition_cost:string,accumulated_depreciation:string,disposal_journal_entry_id:string,evidence_reference:string,evidence_sha256:string,created_by?:?string} $input
+     * @param array{cooperative_id:string,asset_reference:string,asset_label:string,disposal_date:string,acquisition_cost:string,accumulated_depreciation:string,asset_account_code:string,accumulated_depreciation_account_code:string,disposal_journal_entry_id:string,evidence_reference:string,evidence_sha256:string,created_by?:?string} $input
      */
     public function createDraft(array $input): AccountingFixedAssetDisposal
     {
@@ -170,12 +170,12 @@ final class PcscFixedAssetDisposalRegistry
         $depreciationCredit = 0;
         foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->get() as $line) {
             if ($line->account_code === $assetAccountCode) {
-                $assetDebit += $this->cents((string) $line->debit, 'asset journal debit');
-                $assetCredit += $this->cents((string) $line->credit, 'asset journal credit');
+                $assetDebit = $this->safeAdd($assetDebit, $this->cents((string) $line->debit, 'asset journal debit'));
+                $assetCredit = $this->safeAdd($assetCredit, $this->cents((string) $line->credit, 'asset journal credit'));
             }
             if ($line->account_code === $depreciationAccountCode) {
-                $depreciationDebit += $this->cents((string) $line->debit, 'depreciation journal debit');
-                $depreciationCredit += $this->cents((string) $line->credit, 'depreciation journal credit');
+                $depreciationDebit = $this->safeAdd($depreciationDebit, $this->cents((string) $line->debit, 'depreciation journal debit'));
+                $depreciationCredit = $this->safeAdd($depreciationCredit, $this->cents((string) $line->credit, 'depreciation journal credit'));
             }
         }
 
@@ -215,6 +215,15 @@ final class PcscFixedAssetDisposalRegistry
         [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
 
         return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0', STR_PAD_RIGHT);
+    }
+
+    private function safeAdd(int $left, int $right): int
+    {
+        if ($right > 0 && $left > PHP_INT_MAX - $right) {
+            throw new InvalidArgumentException('Fixed-asset disposal journal totals exceed the supported integer range.');
+        }
+
+        return $left + $right;
     }
 
     private function fromCents(int $amount): string
