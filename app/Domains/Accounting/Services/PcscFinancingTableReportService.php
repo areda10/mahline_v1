@@ -171,6 +171,15 @@ final class PcscFinancingTableReportService
                 }
             }
 
+            // Present the official PCSC rows in A-to-H order, regardless
+            // of whether row A was added after extracting the journal flows.
+            $pcscRowOrder = array_flip(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']);
+            foreach (['resources', 'uses'] as $flowGroup) {
+                usort($flows[$flowGroup], static fn (array $left, array $right): int =>
+                    ($pcscRowOrder[$left['code']] ?? PHP_INT_MAX) <=> ($pcscRowOrder[$right['code']] ?? PHP_INT_MAX)
+                );
+            }
+
             $report = $this->buildFromSnapshots(
                 $cooperativeId,
                 $priorStartsOn,
