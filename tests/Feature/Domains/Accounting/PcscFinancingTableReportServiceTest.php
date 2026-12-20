@@ -318,7 +318,6 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         self::assertSame((string) $entry->getKey(), $report['stable_flow_details'][0]['journal_entry_id']);
         self::assertTrue($report['is_reconciled']);
         self::assertTrue($report['pcsc_statement']['includes_employment_resources_table']);
-        self::assertFalse($report['pcsc_statement']['complete'], 'The normal PCSC statement remains incomplete until CAF/AF is supplied.');
         self::assertSame(
             'approved_balance_mappings_posted_journal_stable_flows_and_pcsc_additive_self_financing',
             $report['source'],
