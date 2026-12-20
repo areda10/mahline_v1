@@ -150,11 +150,13 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         $acquisition = AccountingFixedAssetAcquisition::query()
             ->where('cooperative_id', (string) $coop->getKey())
             ->where('asset_reference', 'DEP-001')->firstOrFail();
-        $acquisition->status = 'draft';
-        $acquisition->save();
-        $acquisition->acquisition_cost = '9999.99';
-        $acquisition->status = 'approved';
-        $acquisition->save();
+
+        // Simulate a legacy/manual journal corruption without bypassing the
+        // approved-register immutability invariant.
+        DB::table('journal_lines')
+            ->where('journal_entry_id', $acquisition->acquisition_journal_entry_id)
+            ->where('account_code', $acquisition->asset_account_code)
+            ->update(['debit' => '9999.99']);
 
         $result = app(PcscFixedAssetLedgerReconciliationService::class)
             ->reconcileApprovedRegisters((string) $coop->getKey());
