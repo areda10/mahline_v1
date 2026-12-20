@@ -50,6 +50,25 @@ final class PcscFinancingStableFlowExtractor
             throw new InvalidArgumentException('Stable-flow extraction cannot mix chart versions or use a mapping for another chart.');
         }
 
+        $entryIds = array_fill_keys(
+            (clone $entries)->pluck('id')->map(static fn ($id): string => (string) $id)->all(),
+            true,
+        );
+        $reversalEntries = (clone $entries)->whereNotNull('reversal_of_entry_id')
+            ->get(['id', 'reversal_of_entry_id']);
+        $excludedEntryIds = [];
+        foreach ($reversalEntries as $reversalEntry) {
+            $originalId = (string) $reversalEntry->reversal_of_entry_id;
+            if (! isset($entryIds[$originalId])) {
+                throw new InvalidArgumentException(
+                    'A reversal of an entry outside the reporting period requires explicit PCSC reclassification before stable-flow extraction.',
+                );
+            }
+            $excludedEntryIds[$originalId] = true;
+            $excludedEntryIds[(string) $reversalEntry->id] = true;
+        }
+        $excludedEntryIds = array_keys($excludedEntryIds);
+
         if ($mappingByKey === [] || $chartIds === []) {
             return [
                 'resources' => [],
@@ -77,6 +96,7 @@ final class PcscFinancingStableFlowExtractor
             ->where('e.chart_version_id', $chartVersionId)
             ->whereIn('l.account_code', $accountCodes)
             ->whereIn('l.operation_category_code', $operationCodes)
+            ->when($excludedEntryIds !== [], static fn ($query) => $query->whereNotIn('e.id', $excludedEntryIds))
             ->orderBy('e.accounting_date')
             ->orderBy('e.entry_number')
             ->orderBy('l.line_number')
