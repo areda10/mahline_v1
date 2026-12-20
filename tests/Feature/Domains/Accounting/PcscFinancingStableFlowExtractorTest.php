@@ -111,18 +111,18 @@ final class PcscFinancingStableFlowExtractorTest extends TestCase
                 [
                     'account_code' => '1010',
                     'operation_category_code' => 'A',
-                    'flow_code' => 'NEW_FINANCING',
+                    'flow_code' => 'D',
                     'flow_type' => 'resource',
                     'amount_side' => 'credit',
-                    'label' => 'Nouveaux financements',
+                    'label' => 'Augmentation des dettes de financement',
                 ],
                 [
                     'account_code' => '2310',
                     'operation_category_code' => 'B',
-                    'flow_code' => 'FIXED_ASSET_PURCHASE',
+                    'flow_code' => 'E',
                     'flow_type' => 'use',
                     'amount_side' => 'debit',
-                    'label' => 'Acquisitions immobilisées',
+                    'label' => 'Acquisitions et augmentations des immobilisations',
                 ],
             ],
         );
@@ -139,10 +139,10 @@ final class PcscFinancingStableFlowExtractorTest extends TestCase
         );
 
         self::assertSame([
-            ['code' => 'NEW_FINANCING', 'label' => 'Nouveaux financements', 'amount' => '160.00'],
+            ['code' => 'D', 'label' => 'Nouveaux financements', 'amount' => '160.00'],
         ], $result['resources']);
         self::assertSame([
-            ['code' => 'FIXED_ASSET_PURCHASE', 'label' => 'Acquisitions immobilisées', 'amount' => '40.00'],
+            ['code' => 'E', 'label' => 'Acquisitions immobilisées', 'amount' => '40.00'],
             ['code' => 'NEW_FINANCING', 'label' => 'Nouveaux financements', 'amount' => '60.00'],
         ], $result['uses']);
         self::assertSame('160.00', $result['totals']['resources']);
