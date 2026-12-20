@@ -107,7 +107,12 @@ final class PcscCpcAccountMapper
             $rubricCents[$rubric] = $this->safeAdd($rubricCents[$rubric] ?? 0, $natural);
         }
 
-        $mappedCodes = array_keys(array_intersect_key($mappingByCode, $seenCodes));
+        // PHP converts numeric-looking string array keys (e.g. "6111") to integers.
+        // Restore the public account-code contract as strings before returning it.
+        $mappedCodes = array_map(
+            static fn (int|string $code): string => (string) $code,
+            array_keys(array_intersect_key($mappingByCode, $seenCodes)),
+        );
         sort($mappedCodes, SORT_STRING);
         ksort($rubricCents, SORT_STRING);
 
