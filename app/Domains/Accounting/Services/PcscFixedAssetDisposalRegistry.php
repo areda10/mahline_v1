@@ -66,8 +66,9 @@ final class PcscFixedAssetDisposalRegistry
             $existingDisposal = AccountingFixedAssetDisposal::query()
                 ->where('cooperative_id', $coop)
                 ->where('asset_reference', $assetReference)
-                ->exists();
-            if ($existingDisposal) {
+                ->lockForUpdate()
+                ->first();
+            if ($existingDisposal !== null) {
                 throw new InvalidArgumentException('A disposal record already exists for this fixed asset.');
             }
 
