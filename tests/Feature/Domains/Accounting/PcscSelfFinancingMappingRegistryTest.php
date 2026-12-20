@@ -103,7 +103,29 @@ final class PcscSelfFinancingMappingRegistryTest extends TestCase
             'mapping_version' => 'CAF-MAP-1',
             'chart_version_id' => (string) $chart->getKey(),
             'accounting_model' => 'normal',
-            'mappings' => $this->mappings(),
+            'mappings' => [
+                [
+                    'account_code' => '1111',
+                    'operation_category_code' => 'C',
+                    'component_code' => 'DISTRIBUTIONS_AND_WITHDRAWALS',
+                    'amount_side' => 'debit',
+                    'label' => 'Distributions et retraits',
+                ],
+                [
+                    'account_code' => '6511',
+                    'operation_category_code' => 'A',
+                    'component_code' => 'ELIGIBLE_DOTATIONS',
+                    'amount_side' => 'debit',
+                    'label' => 'Dotations éligibles',
+                ],
+                [
+                    'account_code' => '7511',
+                    'operation_category_code' => 'B',
+                    'component_code' => 'ELIGIBLE_REVERSALS',
+                    'amount_side' => 'credit',
+                    'label' => 'Reprises éligibles',
+                ],
+            ],
         ], $registry->resolveApproved((string) $draft->getKey(), (string) $chart->getKey()));
     }
 
