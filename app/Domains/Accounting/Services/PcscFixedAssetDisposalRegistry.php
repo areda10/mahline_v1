@@ -98,14 +98,24 @@ final class PcscFixedAssetDisposalRegistry
                 || $entry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
                 throw new InvalidArgumentException('The linked disposal journal entry is no longer valid.');
             }
+            $gross = $this->cents($disposal->acquisition_cost, 'acquisition cost');
+            $depreciation = $this->cents($disposal->accumulated_depreciation, 'accumulated depreciation');
+            $impairment = $this->cents($disposal->accumulated_impairment, 'accumulated impairment');
+            if ($gross <= 0 || $depreciation > $gross || $impairment > $gross - $depreciation
+                || $this->cents($disposal->net_book_value, 'net book value') !== $gross - $depreciation - $impairment
+                || preg_match('/\\A[a-f0-9]{64}\\z/i', $disposal->evidence_sha256) !== 1
+                || trim($disposal->evidence_reference) === '') {
+                throw new InvalidArgumentException('The fixed-asset disposal amounts or evidence metadata are inconsistent.');
+            }
+
             $this->assertDisposalJournalLines(
                 $entry,
                 $disposal->asset_account_code,
                 $disposal->accumulated_depreciation_account_code,
                 $disposal->impairment_account_code,
-                $this->cents($disposal->acquisition_cost, 'acquisition cost'),
-                $this->cents($disposal->accumulated_depreciation, 'accumulated depreciation'),
-                $this->cents($disposal->accumulated_impairment, 'accumulated impairment'),
+                $gross,
+                $depreciation,
+                $impairment,
             );
 
             $disposal->forceFill([
@@ -164,6 +174,11 @@ final class PcscFixedAssetDisposalRegistry
         int $accumulatedDepreciation,
         int $accumulatedImpairment,
     ): void {
+        if (! str_starts_with($assetAccountCode, '2') || ! str_starts_with($depreciationAccountCode, '28')
+            || ! str_starts_with($impairmentAccountCode, '29')) {
+            throw new InvalidArgumentException('PCSC fixed assets, accumulated depreciation and impairment must use class 2, 28 and 29 accounts respectively.');
+        }
+
         $accounts = AccountingChartAccount::query()
             ->where('chart_version_id', $entry->chart_version_id)
             ->whereIn('code', [$assetAccountCode, $depreciationAccountCode, $impairmentAccountCode])
