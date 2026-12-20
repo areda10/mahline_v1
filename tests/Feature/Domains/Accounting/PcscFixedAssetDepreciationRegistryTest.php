@@ -14,6 +14,7 @@ use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDepreciationRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
+use App\Domains\Accounting\Services\PcscFixedAssetImpairmentRegistry;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,7 +35,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
             'accounting_model' => 'normal', 'status' => 'draft', 'source_title' => 'Test',
             'source_sha256' => str_repeat('a', 64), 'validated_by' => 'Test', 'validated_at' => now(),
         ]);
-        foreach (['2310', '5161', '6811', '2810'] as $code) {
+        foreach (['2310', '5161', '6811', '2810', '6812', '2910'] as $code) {
             AccountingChartAccount::query()->create([
                 'chart_version_id' => $chart->getKey(), 'code' => $code, 'label_official_fr' => 'Compte '.$code,
                 'hierarchy_level' => 4, 'account_kind' => 'compte_principal', 'is_postable' => true,
@@ -241,6 +242,35 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
             'ledger_balance' => '10050.00',
             'difference' => '50.00',
         ], $result['discrepancies'][0]);
+    }
+
+    public function test_depreciation_and_impairment_share_one_cumulative_gross_cost_ceiling(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [$depreciationEntry, $depreciationRegistry] = $this->setupAsset((string) $coop->getKey());
+
+        $impairmentEntry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => (string) $coop->getKey(), 'journal_code' => 'OD',
+            'accounting_date' => '2026-06-30', 'idempotency_key' => 'dep-cross-impairment-'.uniqid(),
+            'description' => 'Dépréciation exceptionnelle',
+            'lines' => [
+                ['account_code' => '6812', 'debit' => '9000.00', 'credit' => '0.00'],
+                ['account_code' => '2910', 'debit' => '0.00', 'credit' => '9000.00'],
+            ],
+        ]);
+        $impairmentRegistry = app(PcscFixedAssetImpairmentRegistry::class);
+        $impairment = $impairmentRegistry->createDraft([
+            'cooperative_id' => (string) $coop->getKey(), 'asset_reference' => 'DEP-001',
+            'impairment_date' => '2026-06-30', 'impairment_amount' => '9000.00',
+            'expense_account_code' => '6812', 'accumulated_impairment_account_code' => '2910',
+            'journal_entry_id' => (string) $impairmentEntry->getKey(),
+            'evidence_reference' => 'impairment.pdf', 'evidence_sha256' => hash('sha256', 'impairment'),
+        ]);
+        $impairmentRegistry->approve((string) $impairment->getKey(), (string) Str::ulid(), 'Rapport signé');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Cumulative depreciation and impairment cannot exceed the registered gross acquisition cost.');
+        $depreciationRegistry->createDraft($this->payload((string) $coop->getKey(), $depreciationEntry));
     }
 
     public function test_database_prevents_posted_journal_corruption_and_reconciliation_stays_clean(): void
