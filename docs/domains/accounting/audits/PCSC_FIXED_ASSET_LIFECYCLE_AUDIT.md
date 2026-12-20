@@ -100,3 +100,12 @@ Ajout du service read-only `PcscFixedAssetLedgerReconciliationService`. Il exami
 Test ajouté dans `PcscFixedAssetDepreciationRegistryTest` pour acquisition + amortissement approuvés et écriture postée.
 
 **Limite importante :** ce contrôle rapproche chaque pièce de son écriture d'origine, mais ne prétend pas rapprocher l'ensemble des soldes du Grand Livre classe 2/28/29. Ce rapprochement global par compte nécessitera un lien fiable entre chaque ligne et la référence d'immobilisation, et une gestion explicite des sorties, reclassements, dépréciations et soldes d'ouverture. Les montants hors format déclenchent une erreur. Tests non exécutés à distance.
+
+## Audit complémentaire — prévention des doubles sorties (20-12-2026)
+
+L'approbation d'une sortie revalide maintenant l'acquisition approuvée liée (référence, date antérieure ou égale, compte classe 2 et coût brut) ainsi que l'écriture postée. Elle refuse aussi une seconde sortie approuvée pour le même actif. L'acquisition est verrouillée en transaction avant le contrôle d'unicité afin de sérialiser les approbations concurrentes utilisant le registre comme point de verrouillage.
+
+Test ajouté : deux brouillons de sortie du même actif sont préparés, le premier est approuvé, et l'approbation du second doit échouer. Le verrou applicatif ne remplace pas une contrainte DB unique conditionnelle (non portable entre moteurs SQL) ni la protection contre les modifications directes SQL ; l'accès privilégié DB reste à sécuriser séparément.
+
+Validation locale requise :
+`php artisan test --filter=PcscFixedAssetDisposalRegistryTest`
