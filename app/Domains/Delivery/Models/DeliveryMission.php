@@ -53,6 +53,7 @@ final class DeliveryMission extends BaseModel
                 'status',
                 'cod_expected_amount',
                 'cod_collected_amount',
+                'picked_at',
                 'delivered_at',
             ];
 
