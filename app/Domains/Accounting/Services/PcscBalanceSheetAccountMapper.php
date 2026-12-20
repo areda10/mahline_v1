@@ -23,7 +23,7 @@ final class PcscBalanceSheetAccountMapper
     public function map(string $mappingVersion, array $accountBalances, array $accountMappings): array
     {
         if (trim($mappingVersion) === '') {
-            throw new InvalidArgumentException('A reviewed balance-sheet mapping version is required.');
+            throw new InvalidArgumentException('A balance-sheet mapping version identifier is required.');
         }
 
         $mappingByCode = [];
