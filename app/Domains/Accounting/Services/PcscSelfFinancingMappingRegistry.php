@@ -155,6 +155,10 @@ final class PcscSelfFinancingMappingRegistry
 
     private function assertMappings(AccountingChartVersion $chart, array $mappings): void
     {
+        if (! array_is_list($mappings)) {
+            throw new InvalidArgumentException('PCSC self-financing mappings must be provided as a list.');
+        }
+
         $seen = [];
         $definitions = [];
         foreach ($mappings as $mapping) {
