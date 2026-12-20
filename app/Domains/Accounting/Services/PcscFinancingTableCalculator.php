@@ -25,10 +25,10 @@ final class PcscFinancingTableCalculator
     ];
 
     /**
-     * @param array<string,mixed> $prior
-     * @param array<string,mixed> $current
-     * @param list<array{code:string,label:string,amount:string}> $stableResources
-     * @param list<array{code:string,label:string,amount:string}> $stableUses
+     * @param  array<string,mixed>  $prior
+     * @param  array<string,mixed>  $current
+     * @param  list<array{code:string,label:string,amount:string}>  $stableResources
+     * @param  list<array{code:string,label:string,amount:string}>  $stableUses
      * @return array<string,mixed>
      */
     public function calculate(
@@ -160,7 +160,7 @@ final class PcscFinancingTableCalculator
     }
 
     /** @param array<string,int> $masses
-     *  @return array{functional_working_capital:int,global_financing_requirement:int,net_treasury:int}
+     * @return array{functional_working_capital:int,global_financing_requirement:int,net_treasury:int}
      */
     private function derive(array $masses): array
     {
@@ -183,7 +183,7 @@ final class PcscFinancingTableCalculator
     }
 
     /** @param array{functional_working_capital:int,global_financing_requirement:int,net_treasury:int} $derived
-     *  @return array<string,string>
+     * @return array<string,string>
      */
     private function formatDerived(array $derived): array
     {
@@ -191,7 +191,7 @@ final class PcscFinancingTableCalculator
     }
 
     /**
-     * @param list<array{code:string,label:string,amount:string}> $lines
+     * @param  list<array{code:string,label:string,amount:string}>  $lines
      * @return list<array{code:string,label:string,amount:string}>
      */
     private function flowLines(array $lines, string $label): array

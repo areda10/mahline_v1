@@ -145,7 +145,7 @@ final class PcscFinancingTableCalculatorTest extends TestCase
     }
 
     /** @param array<string,string> $masses
-     *  @return array<string,mixed>
+     * @return array<string,mixed>
      */
     private function period(string $startsOn, string $endsOn, array $masses): array
     {
