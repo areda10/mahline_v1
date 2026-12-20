@@ -19,13 +19,11 @@ final class PcscFinancingTableReportService
     ) {}
 
     /**
-     * Builds a provisional comparative table from two independently read,
-     * balanced closing trial balances and approved mappings. This overload
-     * accepts explicit stable-flow lines; journal extraction is exposed by
-     * generateWithApprovedMappingsAndStableFlows().
+     * Builds a provisional comparative table from two balanced closing trial
+     * balances and approved mappings. Stable-flow lines are explicit inputs.
      *
-     * @param  list<array{code:string,label:string,amount:string}>  $stableResources
-     * @param  list<array{code:string,label:string,amount:string}>  $stableUses
+     * @param list<array{code:string,label:string,amount:string}> $stableResources
+     * @param list<array{code:string,label:string,amount:string}> $stableUses
      * @return array<string,mixed>
      */
     public function generateWithApprovedMappings(
@@ -40,16 +38,132 @@ final class PcscFinancingTableReportService
         array $stableUses,
         string $currency = 'MAD',
     ): array {
-        if (trim($cooperativeId) === '' || trim($currency) === '') {
-            throw new InvalidArgumentException('A cooperative and currency are required for the financing table.');
-        }
-        $this->assertPeriods($priorStartsOn, $priorEndsOn, $currentStartsOn, $currentEndsOn);
+        $this->assertRequest($cooperativeId, $priorStartsOn, $priorEndsOn, $currentStartsOn, $currentEndsOn, $currency);
 
-        $priorTrialBalance = $this->reports->trialBalance($cooperativeId, $priorStartsOn, $priorEndsOn, null, null, $currency);
-        $currentTrialBalance = $this->reports->trialBalance($cooperativeId, $currentStartsOn, $currentEndsOn, null, null, $currency);
+        $priorSnapshot = $this->reports->trialBalance($cooperativeId, $priorStartsOn, $priorEndsOn, null, null, $currency);
+        $currentSnapshot = $this->reports->trialBalance($cooperativeId, $currentStartsOn, $currentEndsOn, null, null, $currency);
 
-        $priorChartId = $this->assertSnapshot($priorTrialBalance, $cooperativeId, $priorStartsOn, $priorEndsOn, $currency);
-        $currentChartId = $this->assertSnapshot($currentTrialBalance, $cooperativeId, $currentStartsOn, $currentEndsOn, $currency);
+        return $this->buildFromSnapshots(
+            $cooperativeId,
+            $priorStartsOn,
+            $priorEndsOn,
+            $currentStartsOn,
+            $currentEndsOn,
+            $priorMappingSetId,
+            $currentMappingSetId,
+            $priorSnapshot,
+            $currentSnapshot,
+            $stableResources,
+            $stableUses,
+            $currency,
+        );
+    }
+
+    /**
+     * Extracts stable flows from posted journal lines and builds the report
+     * from the same two trial-balance snapshots, avoiding a third balance read.
+     *
+     * @return array<string,mixed>
+     */
+    public function generateWithApprovedMappingsAndStableFlows(
+        string $cooperativeId,
+        string $priorStartsOn,
+        string $priorEndsOn,
+        string $currentStartsOn,
+        string $currentEndsOn,
+        string $priorMappingSetId,
+        string $currentMappingSetId,
+        string $currentStableFlowMappingSetId,
+        string $currency = 'MAD',
+    ): array {
+        $this->assertRequest($cooperativeId, $priorStartsOn, $priorEndsOn, $currentStartsOn, $currentEndsOn, $currency);
+
+        $stableRegistry = $this->stableFlowMappingRegistry ?? app(PcscFinancingStableFlowMappingRegistry::class);
+        $stableExtractor = $this->stableFlowExtractor ?? app(PcscFinancingStableFlowExtractor::class);
+
+        return DB::transaction(function () use (
+            $cooperativeId,
+            $priorStartsOn,
+            $priorEndsOn,
+            $currentStartsOn,
+            $currentEndsOn,
+            $priorMappingSetId,
+            $currentMappingSetId,
+            $currentStableFlowMappingSetId,
+            $currency,
+            $stableRegistry,
+            $stableExtractor,
+        ): array {
+            $priorSnapshot = $this->reports->trialBalance($cooperativeId, $priorStartsOn, $priorEndsOn, null, null, $currency);
+            $currentSnapshot = $this->reports->trialBalance($cooperativeId, $currentStartsOn, $currentEndsOn, null, null, $currency);
+            $currentChartId = $this->assertSnapshot(
+                $currentSnapshot,
+                $cooperativeId,
+                $currentStartsOn,
+                $currentEndsOn,
+                $currency,
+            );
+
+            $stableMapping = $stableRegistry->resolveApproved($currentStableFlowMappingSetId, $currentChartId);
+            $flows = $stableExtractor->extract(
+                $cooperativeId,
+                $currentStartsOn,
+                $currentEndsOn,
+                $currency,
+                $currentChartId,
+                $stableMapping['mappings'],
+            );
+
+            $report = $this->buildFromSnapshots(
+                $cooperativeId,
+                $priorStartsOn,
+                $priorEndsOn,
+                $currentStartsOn,
+                $currentEndsOn,
+                $priorMappingSetId,
+                $currentMappingSetId,
+                $priorSnapshot,
+                $currentSnapshot,
+                $flows['resources'],
+                $flows['uses'],
+                $currency,
+            );
+
+            return [
+                ...$report,
+                'stable_flow_mapping_version' => $stableMapping['mapping_version'],
+                'stable_flow_chart_version_id' => $stableMapping['chart_version_id'],
+                'stable_flow_details' => $flows['details'],
+                'stable_flow_totals' => $flows['totals'],
+                'source' => 'two_balanced_posted_trial_balances_with_approved_balance_mappings_and_posted_journal_stable_flows',
+                'presentation_level' => 'provisional_functional_financing_table_with_auditable_stable_flows',
+            ];
+        }, 3);
+    }
+
+    /**
+     * @param array<string,mixed> $priorSnapshot
+     * @param array<string,mixed> $currentSnapshot
+     * @param list<array{code:string,label:string,amount:string}> $stableResources
+     * @param list<array{code:string,label:string,amount:string}> $stableUses
+     * @return array<string,mixed>
+     */
+    private function buildFromSnapshots(
+        string $cooperativeId,
+        string $priorStartsOn,
+        string $priorEndsOn,
+        string $currentStartsOn,
+        string $currentEndsOn,
+        string $priorMappingSetId,
+        string $currentMappingSetId,
+        array $priorSnapshot,
+        array $currentSnapshot,
+        array $stableResources,
+        array $stableUses,
+        string $currency,
+    ): array {
+        $priorChartId = $this->assertSnapshot($priorSnapshot, $cooperativeId, $priorStartsOn, $priorEndsOn, $currency);
+        $currentChartId = $this->assertSnapshot($currentSnapshot, $cooperativeId, $currentStartsOn, $currentEndsOn, $currency);
 
         $priorMapping = $this->mappingRegistry->resolveApproved($priorMappingSetId, $priorChartId);
         $currentMapping = $this->mappingRegistry->resolveApproved($currentMappingSetId, $currentChartId);
@@ -57,8 +171,8 @@ final class PcscFinancingTableReportService
             throw new InvalidArgumentException('Comparative financing tables cannot mix normal and simplified accounting models.');
         }
 
-        $priorAccounts = $this->classOneToFiveAccounts($priorTrialBalance['accounts']);
-        $currentAccounts = $this->classOneToFiveAccounts($currentTrialBalance['accounts']);
+        $priorAccounts = $this->classOneToFiveAccounts($priorSnapshot['accounts']);
+        $currentAccounts = $this->classOneToFiveAccounts($currentSnapshot['accounts']);
         $priorMapped = $this->mapper->map($priorMapping['mapping_version'], $priorAccounts, $priorMapping['account_mappings']);
         $currentMapped = $this->mapper->map($currentMapping['mapping_version'], $currentAccounts, $currentMapping['account_mappings']);
 
@@ -93,8 +207,8 @@ final class PcscFinancingTableReportService
                 'current' => $currentMapped['mapped_account_codes'],
             ],
             'trial_balance_totals' => [
-                'prior' => $priorTrialBalance['totals'] ?? [],
-                'current' => $currentTrialBalance['totals'] ?? [],
+                'prior' => $priorSnapshot['totals'] ?? [],
+                'current' => $currentSnapshot['totals'] ?? [],
             ],
             'source' => 'two_balanced_posted_trial_balances_with_approved_financing_mappings_and_explicit_stable_flows',
             'presentation_level' => 'provisional_functional_financing_table',
@@ -102,95 +216,18 @@ final class PcscFinancingTableReportService
         ];
     }
 
-
-    /**
-     * Generates the comparative table with stable resources and uses extracted
-     * from the current period's posted journal lines using an approved,
-     * chart-version-bound mapping set.
-     *
-     * The transaction keeps the current trial-balance read, journal extraction
-     * and final report on one database snapshot under MySQL's default
-     * REPEATABLE READ isolation.
-     *
-     * @return array<string,mixed>
-     */
-    public function generateWithApprovedMappingsAndStableFlows(
+    private function assertRequest(
         string $cooperativeId,
         string $priorStartsOn,
         string $priorEndsOn,
         string $currentStartsOn,
         string $currentEndsOn,
-        string $priorMappingSetId,
-        string $currentMappingSetId,
-        string $currentStableFlowMappingSetId,
-        string $currency = 'MAD',
-    ): array {
-        if ($this->stableFlowMappingRegistry === null || $this->stableFlowExtractor === null) {
-            throw new \LogicException('Stable-flow mapping registry and extractor must be configured for journal-based financing reports.');
+        string $currency,
+    ): void {
+        if (trim($cooperativeId) === '' || preg_match('/\A[A-Z]{3}\z/', $currency) !== 1) {
+            throw new InvalidArgumentException('A cooperative and ISO currency are required for the financing table.');
         }
-
-        return DB::transaction(function () use (
-            $cooperativeId,
-            $priorStartsOn,
-            $priorEndsOn,
-            $currentStartsOn,
-            $currentEndsOn,
-            $priorMappingSetId,
-            $currentMappingSetId,
-            $currentStableFlowMappingSetId,
-            $currency,
-        ): array {
-            $currentSnapshot = $this->reports->trialBalance(
-                $cooperativeId,
-                $currentStartsOn,
-                $currentEndsOn,
-                null,
-                null,
-                $currency,
-            );
-            $currentChartId = $this->assertSnapshot(
-                $currentSnapshot,
-                $cooperativeId,
-                $currentStartsOn,
-                $currentEndsOn,
-                $currency,
-            );
-            $stableMapping = $this->stableFlowMappingRegistry->resolveApproved(
-                $currentStableFlowMappingSetId,
-                $currentChartId,
-            );
-            $flows = $this->stableFlowExtractor->extract(
-                $cooperativeId,
-                $currentStartsOn,
-                $currentEndsOn,
-                $currency,
-                $currentChartId,
-                $stableMapping['mappings'],
-            );
-
-            $report = $this->generateWithApprovedMappings(
-                $cooperativeId,
-                $priorStartsOn,
-                $priorEndsOn,
-                $currentStartsOn,
-                $currentEndsOn,
-                $priorMappingSetId,
-                $currentMappingSetId,
-                $flows['resources'],
-                $flows['uses'],
-                $currency,
-            );
-
-            return [
-                ...$report,
-                'stable_flow_mapping_version' => $stableMapping['mapping_version'],
-                'stable_flow_chart_version_id' => $stableMapping['chart_version_id'],
-                'stable_flow_details' => $flows['details'],
-                'stable_flow_totals' => $flows['totals'],
-                'source' => 'two_balanced_posted_trial_balances_with_approved_balance_mappings_and_posted_journal_stable_flows',
-                'presentation_level' => 'provisional_functional_financing_table_with_auditable_stable_flows',
-            ];
-        }, 3);
+        $this->assertPeriods($priorStartsOn, $priorEndsOn, $currentStartsOn, $currentEndsOn);
     }
 
     private function assertPeriods(string $priorStart, string $priorEnd, string $currentStart, string $currentEnd): void
