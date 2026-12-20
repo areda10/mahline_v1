@@ -176,8 +176,12 @@ final class PcscBalanceSheetMappingRegistryTest extends TestCase
         }
 
         try {
-            $approved->mappings->first()->group = 'equity';
-            $approved->mappings->first()->save();
+            $mapping = $approved->mappings->firstWhere('account_code', '2310');
+            self::assertNotNull($mapping);
+            self::assertSame('assets', $mapping->group);
+
+            $mapping->group = 'equity';
+            $mapping->save();
             self::fail('Approved mapping row must reject update.');
         } catch (LogicException $exception) {
             self::assertSame('Mappings belonging to an approved balance-sheet version are immutable.', $exception->getMessage());
