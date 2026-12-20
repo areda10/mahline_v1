@@ -82,6 +82,12 @@ final class FixedAssetWorkspaceController
             throw ValidationException::withMessages(['evidence' => 'Le justificatif n’a pas pu être enregistré.']);
         }
 
+        $evidenceHash = hash_file('sha256', $file->getRealPath());
+        if (! is_string($evidenceHash)) {
+            Storage::disk('local')->delete($path);
+            throw ValidationException::withMessages(['evidence' => 'Le justificatif ne peut pas être vérifié.']);
+        }
+
         try {
             $registry->createDraft([
                 'cooperative_id' => $cooperativeId,
@@ -92,7 +98,7 @@ final class FixedAssetWorkspaceController
                 'asset_account_code' => $data['asset_account_code'],
                 'acquisition_journal_entry_id' => $data['acquisition_journal_entry_id'],
                 'evidence_reference' => $path,
-                'evidence_sha256' => hash_file('sha256', $file->getRealPath()),
+                'evidence_sha256' => $evidenceHash,
                 'created_by' => (string) $request->user()->getKey(),
             ]);
         } catch (InvalidArgumentException $exception) {
@@ -150,6 +156,8 @@ final class FixedAssetWorkspaceController
             && Storage::disk('local')->exists($path),
             404,
         );
+        $actualHash = hash_file('sha256', Storage::disk('local')->path($path));
+        abort_unless(is_string($actualHash) && hash_equals((string) $asset->evidence_sha256, $actualHash), 404);
 
         return Storage::disk('local')->download($path, basename($path), [
             'Cache-Control' => 'private, no-store',
