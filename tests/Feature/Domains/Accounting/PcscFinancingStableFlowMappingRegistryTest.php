@@ -242,7 +242,7 @@ final class PcscFinancingStableFlowMappingRegistryTest extends TestCase
         $mappings[0]['flow_code'] = 'SELF_FINANCING';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('valid class 1, 2, 6 or 7 account');
+        $this->expectExceptionMessage('SELF_FINANCING is reserved for the PCSC additive CAF/AF calculation');
 
         app(PcscFinancingStableFlowMappingRegistry::class)->createDraft(
             (string) $chart->getKey(),
