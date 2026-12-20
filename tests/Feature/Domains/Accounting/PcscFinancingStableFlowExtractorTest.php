@@ -80,7 +80,7 @@ final class PcscFinancingStableFlowExtractorTest extends TestCase
         ]);
     }
 
-    public function test_extracts_approved_stable_flows_and_nets_exact_reversals_before_classification(): void
+    public function test_neutralizes_exact_reversals_within_the_reporting_period_before_flow_classification(): void
     {
         [$cooperativeId, $chart] = $this->configureAccounting();
 
@@ -139,17 +139,16 @@ final class PcscFinancingStableFlowExtractorTest extends TestCase
         );
 
         self::assertSame([
-            ['code' => 'D', 'label' => 'Augmentation des dettes de financement', 'amount' => '160.00'],
+            ['code' => 'D', 'label' => 'Augmentation des dettes de financement', 'amount' => '100.00'],
         ], $result['resources']);
         self::assertSame([
             ['code' => 'E', 'label' => 'Acquisitions et augmentations des immobilisations', 'amount' => '40.00'],
-            ['code' => 'D', 'label' => 'Augmentation des dettes de financement', 'amount' => '60.00'],
         ], $result['uses']);
-        self::assertSame('160.00', $result['totals']['resources']);
+        self::assertSame('100.00', $result['totals']['resources']);
         self::assertSame('100.00', $result['totals']['uses']);
-        self::assertCount(4, $result['details']);
-        self::assertContains((string) $reversal->getKey(), array_column($result['details'], 'journal_entry_id'));
-        self::assertSame('use', collect($result['details'])->firstWhere('journal_entry_id', (string) $reversal->getKey())['flow_type']);
+        self::assertCount(2, $result['details']);
+        self::assertNotContains((string) $reversal->getKey(), array_column($result['details'], 'journal_entry_id'));
+        self::assertNotContains((string) $secondResource->getKey(), array_column($result['details'], 'journal_entry_id'));
         self::assertSame('posted', $firstResource->status);
     }
 
