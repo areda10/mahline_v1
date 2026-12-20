@@ -69,11 +69,11 @@ final class PcscBalanceSheetComparativeReportService
 
     private function date(string $value): string
     {
-        if (preg_match('/\\A\\d{4}-\\d{2}-\\d{2}\\z/', $value) !== 1) {
+        if (preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $value) !== 1) {
             throw new InvalidArgumentException('Comparative balance-sheet dates must use YYYY-MM-DD format.');
         }
 
-        $date = \\DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
         if ($date === false || $date->format('Y-m-d') !== $value) {
             throw new InvalidArgumentException('Comparative balance-sheet dates must be valid calendar dates.');
         }
