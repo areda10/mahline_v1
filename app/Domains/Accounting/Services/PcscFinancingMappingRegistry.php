@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
-use App\\Domains\\Accounting\\Models\\AccountingChartAccount;
-use App\\Domains\\Accounting\\Models\\AccountingChartVersion;
-use App\\Domains\\Accounting\\Models\\PcscFinancingMappingSet;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Str;
+use App\Domains\Accounting\Models\AccountingChartAccount;
+use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Models\PcscFinancingMappingSet;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 final class PcscFinancingMappingRegistry
