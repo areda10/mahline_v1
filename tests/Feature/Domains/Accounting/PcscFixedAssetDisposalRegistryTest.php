@@ -1,0 +1,154 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Accounting;
+
+use App\Domains\Accounting\Models\AccountingChartAccount;
+use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
+use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
+use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
+use App\Domains\Accounting\Services\JournalEntryPostingService;
+use App\Domains\Accounting\Services\PcscFixedAssetDisposalRegistry;
+use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+use LogicException;
+use Tests\TestCase;
+
+final class PcscFixedAssetDisposalRegistryTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function postedDisposalEntry(string $cooperativeId, string $date = '2026-06-15'): string
+    {
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-ASSET-'.uniqid(),
+            'title' => 'PCSC immobilisations',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+            'source_title' => 'PCSC test source',
+            'source_sha256' => str_repeat('a', 64),
+            'validated_by' => 'Validation de test',
+            'validated_at' => now(),
+        ]);
+
+        foreach (['5161', '7111'] as $code) {
+            AccountingChartAccount::query()->create([
+                'chart_version_id' => $chart->getKey(),
+                'code' => $code,
+                'label_official_fr' => 'Compte '.$code,
+                'hierarchy_level' => 4,
+                'account_kind' => 'compte_principal',
+                'is_postable' => true,
+                'validation_status' => 'validated',
+                'source_hash' => str_repeat('a', 64),
+            ]);
+        }
+        $chart->update(['status' => 'published']);
+
+        app(AccountingPeriodService::class)->open($cooperativeId, 'FY2026', '2026-01-01', '2026-12-31');
+        app(CooperativeAccountingConfigurationService::class)->configure($cooperativeId, 'normal', (string) $chart->getKey());
+        app(AccountingJournalConfigurationService::class)->create($cooperativeId, [
+            'code' => 'OD', 'label' => 'Opérations diverses', 'type' => 'miscellaneous', 'numbering_prefix' => 'OD',
+        ]);
+
+        $entry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => $cooperativeId,
+            'journal_code' => 'OD',
+            'accounting_date' => $date,
+            'idempotency_key' => 'asset-disposal-'.uniqid(),
+            'description' => 'Écriture de sortie immobilisation',
+            'lines' => [
+                ['account_code' => '5161', 'debit' => '100.00', 'credit' => '0.00'],
+                ['account_code' => '7111', 'debit' => '0.00', 'credit' => '100.00'],
+            ],
+        ]);
+
+        return (string) $entry->getKey();
+    }
+
+    private function payload(string $cooperativeId, string $entryId): array
+    {
+        return [
+            'cooperative_id' => $cooperativeId,
+            'asset_reference' => 'IMM-001',
+            'asset_label' => 'Machine de production',
+            'disposal_date' => '2026-06-15',
+            'acquisition_cost' => '10000.00',
+            'accumulated_depreciation' => '6500.00',
+            'disposal_journal_entry_id' => $entryId,
+            'evidence_reference' => 'documents/cessions/IMM-001.pdf',
+            'evidence_sha256' => hash('sha256', 'preuve-cession'),
+            'created_by' => (string) Str::ulid(),
+        ];
+    }
+
+    public function test_computes_nbv_from_gross_cost_and_accumulated_depreciation_and_requires_approval(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $registry = app(PcscFixedAssetDisposalRegistry::class);
+        $draft = $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
+
+        self::assertSame('3500.00', $draft->net_book_value);
+        self::assertSame([], $registry->resolveApprovedForPeriod((string) $cooperative->getKey(), '2026-01-01', '2026-12-31'));
+
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV de validation signé');
+        $lines = $registry->resolveApprovedForPeriod((string) $cooperative->getKey(), '2026-01-01', '2026-12-31');
+
+        self::assertCount(1, $lines);
+        self::assertSame('3500.00', $lines[0]['amount']);
+        self::assertSame('IMM-001', $lines[0]['asset_reference']);
+    }
+
+    public function test_rejects_accumulated_depreciation_above_acquisition_cost(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $payload = $this->payload((string) $cooperative->getKey(), $entryId);
+        $payload['accumulated_depreciation'] = '10000.01';
+
+        $this->expectException(InvalidArgumentException::class);
+        app(PcscFixedAssetDisposalRegistry::class)->createDraft($payload);
+    }
+
+    public function test_rejects_journal_entry_from_another_cooperative_or_date(): void
+    {
+        $first = Cooperative::factory()->active()->create();
+        $second = Cooperative::factory()->active()->create();
+        $entryId = $this->postedDisposalEntry((string) $first->getKey());
+        $payload = $this->payload((string) $second->getKey(), $entryId);
+
+        $this->expectException(InvalidArgumentException::class);
+        app(PcscFixedAssetDisposalRegistry::class)->createDraft($payload);
+    }
+
+    public function test_approved_disposal_is_immutable(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $registry = app(PcscFixedAssetDisposalRegistry::class);
+        $draft = $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
+        $approved = $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV signé');
+
+        $this->expectException(LogicException::class);
+        $approved->asset_label = 'Modification interdite';
+        $approved->save();
+    }
+
+    public function test_period_resolution_is_cooperative_scoped_and_excludes_out_of_period_disposals(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $registry = app(PcscFixedAssetDisposalRegistry::class);
+        $draft = $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV signé');
+
+        self::assertSame([], $registry->resolveApprovedForPeriod((string) $cooperative->getKey(), '2026-07-01', '2026-12-31'));
+        self::assertSame([], $registry->resolveApprovedForPeriod((string) Str::ulid(), '2026-01-01', '2026-12-31'));
+    }
+}
