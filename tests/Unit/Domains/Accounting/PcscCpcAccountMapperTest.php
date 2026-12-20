@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Domains\Accounting;
 
 use App\Domains\Accounting\Services\PcscCpcAccountMapper;
+use App\Domains\Accounting\Services\PcscCpcCalculator;
+use App\Domains\Accounting\Services\PcscResultCalculator;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
@@ -36,6 +38,42 @@ final class PcscCpcAccountMapperTest extends TestCase
         self::assertSame(['6111', '7111', '7118'], $result['mapped_account_codes']);
         self::assertSame('explicit_versioned_account_mapping', $result['source']);
         self::assertFalse($result['posting_performed']);
+    }
+
+    public function test_mapped_trial_balance_can_feed_the_cpc_calculator_without_losing_reconciliation(): void
+    {
+        $mapped = $this->mapper()->map('v1', [
+            ['account_code' => '7111', 'debit' => '0.00', 'credit' => '1200.00', 'normal_balance' => 'credit'],
+            ['account_code' => '6111', 'debit' => '800.00', 'credit' => '0.00', 'normal_balance' => 'debit'],
+            ['account_code' => '7311', 'debit' => '0.00', 'credit' => '100.00', 'normal_balance' => 'credit'],
+            ['account_code' => '6311', 'debit' => '30.00', 'credit' => '0.00', 'normal_balance' => 'debit'],
+            ['account_code' => '7511', 'debit' => '0.00', 'credit' => '50.00', 'normal_balance' => 'credit'],
+            ['account_code' => '6511', 'debit' => '20.00', 'credit' => '0.00', 'normal_balance' => 'debit'],
+            ['account_code' => '6700', 'debit' => '100.00', 'credit' => '0.00', 'normal_balance' => 'debit'],
+        ], [
+            ['account_code' => '7111', 'rubric' => 'operating_products_71'],
+            ['account_code' => '6111', 'rubric' => 'operating_expenses_61'],
+            ['account_code' => '7311', 'rubric' => 'financial_products_73'],
+            ['account_code' => '6311', 'rubric' => 'financial_expenses_63'],
+            ['account_code' => '7511', 'rubric' => 'non_current_products_75'],
+            ['account_code' => '6511', 'rubric' => 'non_current_expenses_65'],
+            ['account_code' => '6700', 'rubric' => 'income_taxes_670'],
+        ]);
+
+        $cpc = (new PcscCpcCalculator(new PcscResultCalculator))->calculate('normal', $mapped['rubric_balances']);
+
+        self::assertSame('400.00', $cpc['sections']['after_tax']['net_result']);
+        self::assertSame($cpc['result']['8800'], $cpc['sections']['after_tax']['net_result']);
+    }
+
+    public function test_rejects_account_codes_that_do_not_belong_to_the_selected_rubric(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Account 7111 does not belong to CPC rubric financial_products_73.');
+
+        $this->mapper()->map('v1', [], [
+            ['account_code' => '7111', 'rubric' => 'financial_products_73'],
+        ]);
     }
 
     public function test_rejects_unmapped_class_six_or_seven_account_instead_of_silently_omitting_it(): void
