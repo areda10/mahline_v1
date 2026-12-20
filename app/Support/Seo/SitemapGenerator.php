@@ -33,7 +33,7 @@ final class SitemapGenerator
 
         // Keep the traditional URL-set response while the complete sitemap is safely
         // below protocol limits. Large installations switch to an index of bounded files.
-        if (array_sum($counts) <= 16000) {
+        if (array_sum($counts) <= max(0, (int) config('seo.sitemap_index_threshold', 16000))) {
             $xml = Cache::remember($this->cacheKey('root', $cacheHost), self::CACHE_TTL_SECONDS, function () use ($baseUrl, $counts): string {
                 $entries = [];
                 $size = $this->chunkSize();
