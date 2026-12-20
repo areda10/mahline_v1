@@ -24,7 +24,7 @@ Chaque ligne identifie explicitement :
 - le type resource ou use ;
 - le côté de montant attendu (debit ou credit).
 
-Le registre accepte uniquement les comptes postables et validés des classes 1, 2, 6 et 7 appartenant au plan sélectionné. Les classes 3, 4 et 5, qui alimentent les masses du bilan fonctionnel, sont exclues de ce mapping de flux stables. La clé fonctionnelle est le couple compte + code d'opération. Aucun préfixe de compte ne détermine la nature d'un flux.
+Le registre accepte uniquement les comptes postables et validés des classes 1, 2, 6 et 7 appartenant au plan sélectionné. Les classes 3, 4 et 5, qui alimentent les masses du bilan fonctionnel, sont exclues de ce mapping de flux stables. La clé fonctionnelle est le couple compte + code d'opération. Aucun préfixe de compte ne détermine la nature d'un flux. Un même code de flux ne peut pas désigner plusieurs libellés ou plusieurs types resource/use dans un mapping approuvé.
 
 ## Extraction et contrôles
 
