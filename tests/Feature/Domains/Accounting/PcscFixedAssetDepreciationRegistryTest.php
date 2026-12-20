@@ -16,6 +16,7 @@ use App\Domains\Accounting\Services\PcscFixedAssetDepreciationRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
