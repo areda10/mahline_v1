@@ -42,6 +42,22 @@ final class PcscCpcCalculatorTest extends TestCase
         self::assertFalse($cpc['posting_performed']);
     }
 
+    public function test_builds_cpc_from_trial_balance_only_with_explicit_versioned_mapping(): void
+    {
+        $cpc = $this->calculator()->calculateFromTrialBalance('normal', 'reviewed-map-v1', [
+            ['account_code' => '7111', 'debit' => '0.00', 'credit' => '1200.00', 'normal_balance' => 'credit'],
+            ['account_code' => '6111', 'debit' => '800.00', 'credit' => '0.00', 'normal_balance' => 'debit'],
+        ], [
+            ['account_code' => '7111', 'rubric' => 'operating_products_71'],
+            ['account_code' => '6111', 'rubric' => 'operating_expenses_61'],
+        ]);
+
+        self::assertSame('reviewed-map-v1', $cpc['mapping_version']);
+        self::assertSame(['6111', '7111'], $cpc['mapped_account_codes']);
+        self::assertSame('trial_balance_with_explicit_versioned_mapping', $cpc['source']);
+        self::assertSame('400.00', $cpc['sections']['operating']['net_result']);
+    }
+
     public function test_supports_simplified_model_without_claiming_esg_compliance(): void
     {
         $cpc = $this->calculator()->calculate('simplified', [
