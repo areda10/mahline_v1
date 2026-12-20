@@ -140,24 +140,26 @@ final class PcscFinancingTableReportService
                 if ($selfFinancing['model'] !== $accountingModel) {
                     throw new InvalidArgumentException('CAF/self-financing model must match the approved accounting chart model.');
                 }
-                $flowCode = $selfFinancing['stable_resource_code'];
-                foreach ([...$flows['resources'], ...$flows['uses']] as $line) {
-                    if (($line['code'] ?? null) === $flowCode) {
-                        throw new InvalidArgumentException('Self-financing must not also be mapped as an ordinary stable journal flow.');
+                if ($accountingModel === 'normal') {
+                    $flowCode = $selfFinancing['stable_resource_code'];
+                    foreach ([...$flows['resources'], ...$flows['uses']] as $line) {
+                        if (($line['code'] ?? null) === $flowCode) {
+                            throw new InvalidArgumentException('Self-financing must not also be mapped as an ordinary stable journal flow.');
+                        }
                     }
-                }
-                $amount = $selfFinancing['self_financing'];
-                if ($amount !== '0.00') {
-                    $isResource = ! str_starts_with($amount, '-');
-                    $line = [
-                        'code' => $flowCode,
-                        'label' => 'Autofinancement PCSC',
-                        'amount' => ltrim($amount, '-'),
-                    ];
-                    if ($isResource) {
-                        $flows['resources'][] = $line;
-                    } else {
-                        $flows['uses'][] = $line;
+                    $amount = $selfFinancing['self_financing'];
+                    if ($amount !== '0.00') {
+                        $isResource = ! str_starts_with($amount, '-');
+                        $line = [
+                            'code' => $flowCode,
+                            'label' => 'Autofinancement PCSC',
+                            'amount' => ltrim($amount, '-'),
+                        ];
+                        if ($isResource) {
+                            $flows['resources'][] = $line;
+                        } else {
+                            $flows['uses'][] = $line;
+                        }
                     }
                 }
             }
@@ -189,7 +191,8 @@ final class PcscFinancingTableReportService
                 'self_financing_calculation' => $selfFinancing,
                 'pcsc_statement' => [
                     'model' => $accountingModel,
-                    'caf_and_self_financing' => $selfFinancing,
+                    'caf' => $selfFinancing['caf'] ?? null,
+                    'self_financing' => $accountingModel === 'normal' ? ($selfFinancing['self_financing'] ?? null) : null,
                     'balance_mass_synthesis' => $report['balance_mass_synthesis'],
                     'employment_resources' => $accountingModel === 'normal' ? [
                         'stable_resources' => $report['stable_resources'],
