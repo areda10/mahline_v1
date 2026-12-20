@@ -63,7 +63,8 @@
         @elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show'))
             @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (is_string(data_get($cooperative->translations, $locale.'.name')) && trim(data_get($cooperative->translations, $locale.'.name')) !== ''))))
             @if (request()->routeIs('storefront.cooperatives.categories.show'))
-                @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (is_string(data_get($selectedCategory->translations, $locale.'.name')) && trim(data_get($selectedCategory->translations, $locale.'.name')) !== ''))))
+                {{-- A category URL is a valid translation only when both the cooperative and category are translated. --}}
+                @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (in_array($locale, $seoAvailableLocales, true) && is_string(data_get($selectedCategory->translations, $locale.'.name')) && trim(data_get($selectedCategory->translations, $locale.'.name')) !== ''))))
             @endif
         @endif
         @foreach (['fr' => 'fr-MA', 'ar' => 'ar-MA', 'en' => 'en-MA'] as $seoLocale => $hreflang)
