@@ -128,3 +128,12 @@ Deux scénarios de test de rapprochement sont maintenant ajoutés :
 Ces tests sont ajoutés au dépôt, mais doivent encore être exécutés dans l'environnement local Windows/Laragon. Ils ne constituent pas une preuve d'exécution réussie tant que le résultat PHPUnit local n'a pas été confirmé.
 
 Le rapprochement reste volontairement un contrôle pièce-vers-écriture. Il ne calcule pas encore un solde auxiliaire complet par actif ni ne certifie les soldes globaux du grand livre.
+
+
+## Audit complémentaire — cohérence du rapprochement et détection d'écarts
+
+Le service de rapprochement des registres approuvés exécute désormais ses lectures dans une transaction afin de réduire le risque d'un rapport incohérent si des écritures ou registres changent pendant l'analyse. Les trois familles de registres sont parcourues dans un ordre déterministe par identifiant.
+
+Un test négatif a été ajouté : il altère volontairement le coût enregistré d'une acquisition approuvée par un chemin de modification direct, puis vérifie que le rapprochement retourne `discrepancies_found` et identifie l'acquisition fautive. Ce scénario complète le test de rapprochement nominal.
+
+À noter : ce service est un outil d'intégrité du lien registre-vers-écriture. Il ne doit pas être présenté comme une certification comptable ou un rapprochement intégral des soldes du Grand Livre. Le calcul des soldes de classe et la traçabilité analytique par actif restent des travaux distincts.
