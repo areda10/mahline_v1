@@ -51,8 +51,8 @@ final class PcscBalanceSheetMappingRegistryTest extends TestCase
     private function mappings(): array
     {
         return [
-            ['account_code' => '2310', 'group' => 'assets'],
             ['account_code' => '1010', 'group' => 'equity'],
+            ['account_code' => '2310', 'group' => 'assets'],
             ['account_code' => '4410', 'group' => 'liabilities'],
         ];
     }
