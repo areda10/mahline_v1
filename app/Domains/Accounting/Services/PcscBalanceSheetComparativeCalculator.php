@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
 use InvalidArgumentException;
 
@@ -86,11 +86,11 @@ final class PcscBalanceSheetComparativeCalculator
 
     private function date(mixed $value): string
     {
-        if (! is_string($value) || preg_match('/\\A\\d{4}-\\d{2}-\\d{2}\\z/', $value) !== 1) {
+        if (! is_string($value) || preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $value) !== 1) {
             throw new InvalidArgumentException('Comparative balance-sheet dates must use YYYY-MM-DD format.');
         }
 
-        $date = \\DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
         if ($date === false || $date->format('Y-m-d') !== $value) {
             throw new InvalidArgumentException('Comparative balance-sheet dates must be valid calendar dates.');
         }
@@ -100,7 +100,7 @@ final class PcscBalanceSheetComparativeCalculator
 
     private function amount(mixed $value, string $label): int
     {
-        if (! is_string($value) || preg_match('/\\A(-?)(\\d{1,13})(?:\\.(\\d{1,2}))?\\z/', $value, $matches) !== 1) {
+        if (! is_string($value) || preg_match('/\A(-?)(\d{1,13})(?:\.(\d{1,2}))?\z/', $value, $matches) !== 1) {
             throw new InvalidArgumentException(sprintf('The %s amount must be a decimal string with at most 13 integer digits and 2 decimals.', $label));
         }
 
