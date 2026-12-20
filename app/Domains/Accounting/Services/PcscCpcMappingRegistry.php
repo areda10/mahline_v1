@@ -158,6 +158,30 @@ final class PcscCpcMappingRegistry
         return $set;
     }
 
+
+    /**
+     * Resolve an approved mapping into the mapper's explicit input contract.
+     *
+     * @return array{mapping_version:string,chart_version_id:string,account_mappings:list<array{account_code:string,rubric:string}>}
+     */
+    public function resolveApproved(string $mappingSetId, string $chartVersionId): array
+    {
+        $set = $this->getApproved($mappingSetId, $chartVersionId);
+        $mappings = $set->mappings
+            ->map(static fn ($mapping): array => [
+                'account_code' => (string) $mapping->account_code,
+                'rubric' => (string) $mapping->rubric,
+            ])
+            ->values()
+            ->all();
+
+        return [
+            'mapping_version' => (string) $set->version_code,
+            'chart_version_id' => (string) $set->chart_version_id,
+            'account_mappings' => $mappings,
+        ];
+    }
+
     /**
      * @param list<array{account_code:string,rubric:string}> $mappings
      */
