@@ -83,7 +83,6 @@ final class AccountingReportServiceTest extends TestCase
         ];
     }
 
-
     public function test_trial_balance_provider_contract_is_bound_to_the_report_service(): void
     {
         $this->assertInstanceOf(

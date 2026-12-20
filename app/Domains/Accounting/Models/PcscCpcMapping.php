@@ -16,13 +16,13 @@ final class PcscCpcMapping extends BaseModel
 
     protected static function booted(): void
     {
-        static::updating(static function (self $mapping): void {
+        self::updating(static function (self $mapping): void {
             if ($mapping->mappingSet?->status === 'approved') {
                 throw new LogicException('Mappings belonging to an approved CPC version are immutable.');
             }
         });
 
-        static::deleting(static function (self $mapping): void {
+        self::deleting(static function (self $mapping): void {
             if ($mapping->mappingSet?->status === 'approved') {
                 throw new LogicException('Mappings belonging to an approved CPC version cannot be deleted.');
             }

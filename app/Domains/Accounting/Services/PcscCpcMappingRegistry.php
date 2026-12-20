@@ -27,7 +27,7 @@ final class PcscCpcMappingRegistry
      * Create a draft mapping version. Drafts can be edited by replacing their
      * complete mapping list; approved versions are immutable.
      *
-     * @param list<array{account_code:string,rubric:string}> $mappings
+     * @param  list<array{account_code:string,rubric:string}>  $mappings
      */
     public function createDraft(
         string $chartVersionId,
@@ -76,7 +76,7 @@ final class PcscCpcMappingRegistry
     /**
      * Replace a draft's complete mapping list. Approved/rejected/retired sets cannot be changed.
      *
-     * @param list<array{account_code:string,rubric:string}> $mappings
+     * @param  list<array{account_code:string,rubric:string}>  $mappings
      */
     public function replaceDraftMappings(string $mappingSetId, array $mappings): PcscCpcMappingSet
     {
@@ -173,7 +173,6 @@ final class PcscCpcMappingRegistry
         return $set;
     }
 
-
     /**
      * Resolve an approved mapping into the mapper's explicit input contract.
      *
@@ -199,7 +198,7 @@ final class PcscCpcMappingRegistry
     }
 
     /**
-     * @param list<array{account_code:string,rubric:string}> $mappings
+     * @param  list<array{account_code:string,rubric:string}>  $mappings
      */
     private function assertMappingsBelongToChart(AccountingChartVersion $chart, array $mappings): void
     {

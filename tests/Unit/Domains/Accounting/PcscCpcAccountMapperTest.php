@@ -76,7 +76,6 @@ final class PcscCpcAccountMapperTest extends TestCase
         ]);
     }
 
-
     public function test_income_tax_rubric_accepts_only_the_670_account_family(): void
     {
         $this->expectException(InvalidArgumentException::class);

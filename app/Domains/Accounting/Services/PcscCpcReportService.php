@@ -17,7 +17,7 @@ final class PcscCpcReportService
     /**
      * Generate with an explicitly supplied mapping (legacy/internal contract).
      *
-     * @param list<array{account_code:string,rubric:string}> $accountMappings
+     * @param  list<array{account_code:string,rubric:string}>  $accountMappings
      * @return array<string, mixed>
      */
     public function generate(
@@ -101,8 +101,8 @@ final class PcscCpcReportService
     }
 
     /**
-     * @param array<string,mixed> $trialBalance
-     * @param list<array{account_code:string,rubric:string}> $accountMappings
+     * @param  array<string,mixed>  $trialBalance
+     * @param  list<array{account_code:string,rubric:string}>  $accountMappings
      * @return array<string,mixed>
      */
     private function build(
@@ -148,7 +148,7 @@ final class PcscCpcReportService
     }
 
     /**
-     * @param array<string,mixed> $trialBalance
+     * @param  array<string,mixed>  $trialBalance
      */
     private function assertTrialBalanceScope(
         array $trialBalance,

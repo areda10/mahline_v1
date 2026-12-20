@@ -6,8 +6,8 @@ namespace Tests\Unit\Domains\Accounting;
 
 use App\Domains\Accounting\Services\AccountingTrialBalanceProvider;
 use App\Domains\Accounting\Services\PcscCpcCalculator;
-use App\Domains\Accounting\Services\PcscCpcReportService;
 use App\Domains\Accounting\Services\PcscCpcMappingRegistry;
+use App\Domains\Accounting\Services\PcscCpcReportService;
 use App\Domains\Accounting\Services\PcscResultCalculator;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -16,7 +16,8 @@ final class PcscCpcReportServiceTest extends TestCase
 {
     private function reportService(array $payload): AccountingTrialBalanceProvider
     {
-        return new class($payload) implements AccountingTrialBalanceProvider {
+        return new class($payload) implements AccountingTrialBalanceProvider
+        {
             public function __construct(private array $payload) {}
 
             public function trialBalance(

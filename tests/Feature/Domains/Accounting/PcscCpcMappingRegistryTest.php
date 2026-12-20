@@ -63,7 +63,6 @@ final class PcscCpcMappingRegistryTest extends TestCase
         ];
     }
 
-
     public function test_cpc_report_uses_the_approved_mapping_bound_to_the_trial_balance_chart(): void
     {
         $chart = $this->chart();
@@ -76,7 +75,8 @@ final class PcscCpcMappingRegistryTest extends TestCase
         );
         $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'preuve de validation');
 
-        $provider = new class((string) $chart->getKey()) implements AccountingTrialBalanceProvider {
+        $provider = new class((string) $chart->getKey()) implements AccountingTrialBalanceProvider
+        {
             public function __construct(private string $chartVersionId) {}
 
             public function trialBalance(
@@ -231,7 +231,6 @@ final class PcscCpcMappingRegistryTest extends TestCase
 
         $registry->replaceDraftMappings((string) $draft->getKey(), $this->mappings());
     }
-
 
     public function test_approved_mapping_set_cannot_be_updated_or_deleted_through_eloquent(): void
     {
