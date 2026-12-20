@@ -51,7 +51,7 @@ Le code actuel est un socle technique et ne doit pas être présenté comme un �
 3. Exiger une preuve d'approbation des mappings PCSC par un responsable comptable habilité.
 4. Distinguer les flux bruts des variations nettes et neutraliser seulement les mouvements identifiés comme non-flux.
 5. Alimenter automatiquement la CAF/AF depuis le CPC/ESG et les retraitements approuvés, avec piste d'audit compte par compte et rapprochement des cessions/VNC.
-6. Imposer les rubriques officielles A à H du tableau emplois/ressources dans le modèle normal.
+6. Compléter les sous-rubriques officielles de B à H et leur ventilation compte/opération dans le modèle normal ; conserver A comme ligne CAF/AF calculée.
 7. Produire le formulaire normal ou simplifié applicable sans mélanger leurs structures, puis bloquer la publication si les contrôles propres au modèle échouent.
 8. Conserver la traçabilité de chaque montant jusqu'au compte, à la ligne de journal et à la pièce justificative.
 9. Faire valider les règles, mappings et états imprimés par un expert-comptable marocain connaissant le PCSC avant toute qualification de conformité réglementaire.
