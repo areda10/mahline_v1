@@ -136,12 +136,12 @@
         }
     }
 @endphp
-<script type="application/ld+json">@json($cooperativeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+<script type="application/ld+json">@json($cooperativeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
 @if ($isCooperativeCategoryPage)
-    <script type="application/ld+json">@json($categorySchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+    <script type="application/ld+json">@json($categorySchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
 @endif
 @if (! $isCooperativeCategoryPage && isset($cooperativeCollectionSchema))
-    <script type="application/ld+json">@json($cooperativeCollectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+    <script type="application/ld+json">@json($cooperativeCollectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
 @endif
 @if ($isCooperativeCategoryPage)
     @php
@@ -153,7 +153,7 @@
         ];
     @endphp
 @endif
-<script type="application/ld+json">@json($cooperativeBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+<script type="application/ld+json">@json($cooperativeBreadcrumb, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
 <header class="shop-coop-hero">
     @if ($coverImage)
         <img src="{{ route('media.variant', ['media' => $coverImage, 'variant' => 'large']) }}" alt="{{ $cooperative->localized_name }}" class="shop-coop-cover">
