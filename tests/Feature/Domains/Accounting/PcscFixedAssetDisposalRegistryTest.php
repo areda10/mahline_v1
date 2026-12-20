@@ -55,6 +55,32 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'code' => 'OD', 'label' => 'Opérations diverses', 'type' => 'miscellaneous', 'numbering_prefix' => 'OD',
         ]);
 
+        $acquisitionEntry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => $cooperativeId,
+            'journal_code' => 'OD',
+            'accounting_date' => '2026-01-01',
+            'idempotency_key' => 'asset-acquisition-for-disposal-'.uniqid(),
+            'description' => 'Acquisition immobilisation avant sortie',
+            'lines' => [
+                ['account_code' => '2310', 'debit' => '10000.00', 'credit' => '0.00'],
+                ['account_code' => '5161', 'debit' => '0.00', 'credit' => '10000.00'],
+            ],
+        ]);
+        $acquisitionRegistry = app(PcscFixedAssetAcquisitionRegistry::class);
+        $acquisitionDraft = $acquisitionRegistry->createDraft([
+            'cooperative_id' => $cooperativeId,
+            'asset_reference' => 'IMM-001',
+            'asset_label' => 'Machine de production',
+            'acquisition_date' => '2026-01-01',
+            'acquisition_cost' => '10000.00',
+            'asset_account_code' => '2310',
+            'acquisition_journal_entry_id' => (string) $acquisitionEntry->getKey(),
+            'evidence_reference' => 'documents/acquisitions/IMM-001.pdf',
+            'evidence_sha256' => hash('sha256', 'preuve acquisition'),
+            'created_by' => (string) Str::ulid(),
+        ]);
+        $acquisitionRegistry->approve((string) $acquisitionDraft->getKey(), (string) Str::ulid(), 'PV acquisition validé');
+
         $entry = app(JournalEntryPostingService::class)->post([
             'cooperative_id' => $cooperativeId,
             'journal_code' => 'OD',
