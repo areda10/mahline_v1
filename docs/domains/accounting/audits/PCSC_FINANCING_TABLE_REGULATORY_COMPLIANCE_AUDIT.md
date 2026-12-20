@@ -14,7 +14,7 @@ Le tableau de financement PCSC comporte obligatoirement deux tableaux complémen
 1. **Synthèse des masses du bilan** : montants nets des bilans d'ouverture et de clôture, FRF, BFG et trésorerie nette, avec contrôle vertical FRF - BFG - TN = 0 et classification réglementaire des variations en ressources/emplois.
 2. **Tableau des emplois et ressources** : ressources stables et emplois stables présentés en flux bruts, puis variation nette du BFG et variation nette de trésorerie. Le total général des ressources doit être égal au total général des emplois.
 
-Le modèle normal et le modèle simplifié ont des présentations distinctes. Le modèle normal inclut l'ESG ; le modèle simplifié n'inclut pas l'ESG autonome, mais le tableau de financement contient également le calcul de la CAF et de l'autofinancement. Le moteur ne doit pas inventer une version « simplifiée » de la CAF en l'absence de données suffisantes.
+Les modèles normal et simplifié ont des présentations distinctes. Le modèle normal comprend cinq états (bilan, CPC, ESG, TF, ETIC) ; son TF comprend la synthèse des masses et le tableau des emplois/ressources. Le modèle simplifié comprend quatre états (bilan, CPC, TF, ETIC) ; son formulaire TF présente la CAF et la synthèse des masses, sans le tableau détaillé emplois/ressources du modèle normal. Le moteur doit donc sélectionner la structure en fonction du modèle comptable publié.
 
 ## Règles de calcul issues du PCSC
 
