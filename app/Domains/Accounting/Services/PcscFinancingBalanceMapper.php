@@ -87,14 +87,11 @@ final class PcscFinancingBalanceMapper
             throw new InvalidArgumentException('Financing-table generation requires class 1-5 closing balances.');
         }
 
+        // A trial balance may omit chart accounts with no activity and no
+        // closing balance. The approved registry already guarantees full
+        // chart coverage; here every account actually present must be mapped.
         $seenCodes = array_keys($seen);
-        $expectedCodes = array_keys($mappingByCode);
         sort($seenCodes, SORT_STRING);
-        sort($expectedCodes, SORT_STRING);
-        if ($seenCodes !== $expectedCodes) {
-            $missing = array_values(array_diff($expectedCodes, $seenCodes));
-            throw new InvalidArgumentException('The trial balance does not contain every account in the approved financing mapping: '.implode(', ', $missing).'.');
-        }
 
         return [
             'mapping_version' => trim($mappingVersion),
