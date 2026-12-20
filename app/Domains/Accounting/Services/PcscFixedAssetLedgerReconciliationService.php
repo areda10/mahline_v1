@@ -309,7 +309,7 @@ final class PcscFixedAssetLedgerReconciliationService
      * register totals, not statutory depreciation calculations or a full GL
      * balance sheet. Disposed assets are reported with zero remaining position.
      *
-     * @return array{cooperative_id:string,as_of_date:?string,assets:list<array{asset_reference:string,label:string,gross_cost:string,accumulated_depreciation:string,accumulated_impairment:string,net_book_value:string,status:string,disposal_date:?string}>,totals:array{gross_cost:string,accumulated_depreciation:string,accumulated_impairment:string,net_book_value:string}}
+     * @return array{cooperative_id:string,as_of_date:?string,assets:list<array{asset_reference:string,label:string,gross_cost:string,accumulated_depreciation:string,accumulated_impairment:string,net_book_value:string,status:string,disposal_date:?string}>,totals:array{gross_cost:string,accumulated_depreciation:string,accumulated_impairment:string,net_book_value:string},disposed_totals:array{gross_cost:string,accumulated_depreciation:string,accumulated_impairment:string,net_book_value:string}}
      */
     public function approvedAssetPositions(string $cooperativeId, ?string $asOfDate = null): array
     {
@@ -331,6 +331,7 @@ final class PcscFixedAssetLedgerReconciliationService
         $assets = $assetsQuery->orderBy('asset_reference')->get();
         $rows = [];
         $grossTotal = $depreciationTotal = $impairmentTotal = $netTotal = 0;
+        $disposedGrossTotal = $disposedDepreciationTotal = $disposedImpairmentTotal = 0;
 
         foreach ($assets as $asset) {
             $gross = $this->cents((string) $asset->acquisition_cost);
@@ -366,6 +367,9 @@ final class PcscFixedAssetLedgerReconciliationService
             }
             $disposal = $disposalQuery->orderBy('disposal_date')->first();
             if ($disposal !== null) {
+                $disposedGrossTotal = $this->safeAdd($disposedGrossTotal, $gross);
+                $disposedDepreciationTotal = $this->safeAdd($disposedDepreciationTotal, $depreciation);
+                $disposedImpairmentTotal = $this->safeAdd($disposedImpairmentTotal, $impairment);
                 $rows[] = [
                     'asset_reference' => $asset->asset_reference,
                     'label' => $asset->asset_label,
@@ -406,6 +410,14 @@ final class PcscFixedAssetLedgerReconciliationService
                 'accumulated_depreciation' => $this->fromCents($depreciationTotal),
                 'accumulated_impairment' => $this->fromCents($impairmentTotal),
                 'net_book_value' => $this->fromCents($netTotal),
+            ],
+            // Active totals remain unchanged for existing consumers; disposed assets
+            // are reported separately so every displayed asset row is represented.
+            'disposed_totals' => [
+                'gross_cost' => $this->fromCents($disposedGrossTotal),
+                'accumulated_depreciation' => $this->fromCents($disposedDepreciationTotal),
+                'accumulated_impairment' => $this->fromCents($disposedImpairmentTotal),
+                'net_book_value' => '0.00',
             ],
         ];
     }
