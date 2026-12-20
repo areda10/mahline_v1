@@ -25,13 +25,13 @@ Il ne constitue toutefois pas encore un domaine Accounting complet exploitable d
 - CPC : calculateur, mapper, registre versionné et service de rapport.
 - Bilan : calculateur, mapper, registre versionné, rapport et comparatif.
 - ESG : valeur ajoutée, EBE/IBE et résultat.
-- Tableau de financement : masses FRF/BFG/TN, mapping des masses, extraction des flux stables, mapping versionné, CAF/AF additif et séparation normal/simplifié.
+- Tableau de financement : masses FRF/BFG/TN, mapping des masses, extraction des flux stables, mapping versionné, CAF/AF additif, registre CAF versionné (sans extracteur à ce stade) et séparation normal/simplifié.
 - Référentiels d'audit réglementaire et tests unitaires/fonctionnels associés.
 
 ## Constatations et risques
 
 ### P0 — États PCSC pas encore publiables
-Le code du tableau de financement maintient volontairement `publication_ready=false`. La CAF/AF reçoit encore des montants explicitement classifiés ; il n'existe pas encore de registre approuvé de mapping CAF/AF ni d'extraction automatique complète. Les cessions et VNC ne sont pas rapprochées immobilisation par immobilisation. Les neutralisations des virements internes et écarts de conversion ne sont pas automatisées sur une relation métier vérifiable. Les sous-rubriques détaillées B-H et les annexes ETIC restent à compléter.
+Le code du tableau de financement maintient volontairement `publication_ready=false`. La CAF/AF reçoit encore des montants explicitement classifiés ; un premier registre approuvé de mapping CAF/AF existe désormais pour les composantes issues des comptes, mais l'extraction automatique et son intégration au rapport ne sont pas encore réalisées. Les cessions et VNC ne sont pas rapprochées immobilisation par immobilisation. Les neutralisations des virements internes et écarts de conversion ne sont pas automatisées sur une relation métier vérifiable. Les sous-rubriques détaillées B-H et les annexes ETIC restent à compléter.
 
 ### P0 — Parcours applicatif absent ou non démontré
 L'inventaire Accounting examiné ne contient pas de contrôleurs dédiés. Aucune route Accounting n'a été identifiée dans les routes web examinées. Les services ne suffisent pas à prouver l'existence d'un parcours utilisateur sécurisé pour configurer les journaux, gérer les périodes, saisir/consulter les écritures, lancer les états et approuver les mappings. À implémenter : contrôleurs, Form Requests, policies/permissions, routes, vues, exports et tests HTTP.
@@ -64,6 +64,7 @@ Les tests feature/unit présents couvrent une part importante du noyau. Ils doiv
 - L'extracteur neutralise maintenant une contrepassation exacte avec son écriture d'origine lorsque les deux sont dans la même période ; une contrepassation dont l'origine est hors période bloque la génération au lieu d'être classée arbitrairement dans le sens opposé.
 - Le rapport trie les lignes selon l'ordre réglementaire A à H, y compris lorsque l'autofinancement A est ajouté après l'extraction des flux.
 - Les ancres PCRE du registre et de l'extracteur ont été corrigées ; des tests couvrent les codes non PCSC et les directions de flux incompatibles. Le test de remplacement de mapping a également été corrigé pour conserver un libellé unique par rubrique.
+- Un registre CAF/AF versionné et approuvé est ajouté, lié à la version du plan comptable, avec validation des comptes postables/validés, des catégories d'opération, des composantes autorisées et de l'immuabilité Eloquent après approbation. La VNC des immobilisations cédées reste hors mapping de comptes et devra venir d'un événement du registre des immobilisations.
 - Les sous-rubriques B-H ne sont pas encore modélisées ; cette correction impose les grandes lignes réglementaires, sans prétendre finaliser le tableau.
 
 ## Plan d'implémentation du domaine
