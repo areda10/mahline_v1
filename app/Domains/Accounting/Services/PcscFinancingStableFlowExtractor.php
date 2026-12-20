@@ -11,8 +11,8 @@ use InvalidArgumentException;
  * Extracts auditable stable resources and uses from posted journal lines.
  *
  * Amounts are signed against the approved mapping's expected debit/credit
- * side. The opposite side is retained as a contra-flow, which is essential
- * for exact reversals to offset the original operation.
+ * side. Signed movements are netted by flow code before being classified,
+ * so a posted reversal offsets the original instead of inflating both sides.
  */
 final class PcscFinancingStableFlowExtractor
 {
@@ -92,7 +92,7 @@ final class PcscFinancingStableFlowExtractor
                 'e.reversal_of_entry_id',
             ]);
 
-        $groups = ['resource' => [], 'use' => []];
+        $netFlows = [];
         $details = [];
 
         foreach ($rows as $row) {
@@ -112,29 +112,34 @@ final class PcscFinancingStableFlowExtractor
                 continue;
             }
 
-            $effectiveType = $signed > 0
-                ? $mapping['flow_type']
-                : ($mapping['flow_type'] === 'resource' ? 'use' : 'resource');
-            $amount = abs($signed);
             $flowCode = $mapping['flow_code'];
             $label = $mapping['label'];
-
-            if (isset($groups[$effectiveType][$flowCode])
-                && $groups[$effectiveType][$flowCode]['label'] !== $label) {
-                throw new InvalidArgumentException('A stable-flow code cannot be associated with different labels in the same report.');
+            if (isset($netFlows[$flowCode])
+                && ($netFlows[$flowCode]['label'] !== $label
+                    || $netFlows[$flowCode]['flow_type'] !== $mapping['flow_type'])) {
+                throw new InvalidArgumentException('A stable-flow code must have one consistent label and flow type in the approved mapping.');
             }
 
-            $groups[$effectiveType][$flowCode] ??= ['label' => $label, 'amount_cents' => 0];
-            $groups[$effectiveType][$flowCode]['amount_cents'] = $this->safeAdd(
-                $groups[$effectiveType][$flowCode]['amount_cents'],
-                $amount,
+            $netFlows[$flowCode] ??= [
+                'label' => $label,
+                'flow_type' => $mapping['flow_type'],
+                'signed_cents' => 0,
+            ];
+            $netFlows[$flowCode]['signed_cents'] = $this->safeAdd(
+                $netFlows[$flowCode]['signed_cents'],
+                $signed,
             );
+
+            $lineType = $signed > 0
+                ? $mapping['flow_type']
+                : ($mapping['flow_type'] === 'resource' ? 'use' : 'resource');
 
             $details[] = [
                 'flow_code' => $flowCode,
-                'flow_type' => $effectiveType,
+                'flow_type' => $lineType,
+                'mapped_flow_type' => $mapping['flow_type'],
                 'label' => $label,
-                'amount' => $this->fromCents($amount),
+                'amount' => $this->fromCents(abs($signed)),
                 'signed_amount' => $this->fromCents($signed),
                 'account_code' => (string) $row->account_code,
                 'operation_category_code' => (string) $row->operation_category_code,
@@ -148,16 +153,38 @@ final class PcscFinancingStableFlowExtractor
             ];
         }
 
-        $resources = $this->formatGroups($groups['resource']);
-        $uses = $this->formatGroups($groups['use']);
+        $resources = [];
+        $uses = [];
+        foreach ($netFlows as $flowCode => $flow) {
+            $net = $flow['signed_cents'];
+            if ($net === 0) {
+                continue;
+            }
+            $effectiveType = $net > 0
+                ? $flow['flow_type']
+                : ($flow['flow_type'] === 'resource' ? 'use' : 'resource');
+            $line = [
+                'code' => (string) $flowCode,
+                'label' => $flow['label'],
+                'amount' => $this->fromCents(abs($net)),
+            ];
+            if ($effectiveType === 'resource') {
+                $resources[] = $line;
+            } else {
+                $uses[] = $line;
+            }
+        }
+
+        usort($resources, static fn (array $a, array $b): int => strcmp($a['code'], $b['code']));
+        usort($uses, static fn (array $a, array $b): int => strcmp($a['code'], $b['code']));
 
         return [
             'resources' => $resources,
             'uses' => $uses,
             'details' => $details,
             'totals' => [
-                'resources' => $this->sumGroups($groups['resource']),
-                'uses' => $this->sumGroups($groups['use']),
+                'resources' => $this->sumLines($resources),
+                'uses' => $this->sumLines($uses),
             ],
         ];
     }
@@ -206,28 +233,12 @@ final class PcscFinancingStableFlowExtractor
         return $normalized;
     }
 
-    /** @param array<string,array{label:string,amount_cents:int}> $groups
-     * @return list<array{code:string,label:string,amount:string}>
-     */
-    private function formatGroups(array $groups): array
-    {
-        ksort($groups, SORT_STRING);
-        $lines = [];
-        foreach ($groups as $code => $group) {
-            if ($group['amount_cents'] > 0) {
-                $lines[] = ['code' => (string) $code, 'label' => $group['label'], 'amount' => $this->fromCents($group['amount_cents'])];
-            }
-        }
-
-        return $lines;
-    }
-
-    /** @param array<string,array{label:string,amount_cents:int}> $groups */
-    private function sumGroups(array $groups): string
+    /** @param list<array{code:string,label:string,amount:string}> $lines */
+    private function sumLines(array $lines): string
     {
         $sum = 0;
-        foreach ($groups as $group) {
-            $sum = $this->safeAdd($sum, $group['amount_cents']);
+        foreach ($lines as $line) {
+            $sum = $this->safeAdd($sum, $this->toCents($line['amount']));
         }
 
         return $this->fromCents($sum);
@@ -245,7 +256,8 @@ final class PcscFinancingStableFlowExtractor
 
     private function safeAdd(int $left, int $right): int
     {
-        if ($right > PHP_INT_MAX - $left) {
+        if (($right > 0 && $left > PHP_INT_MAX - $right)
+            || ($right < 0 && $left < PHP_INT_MIN - $right)) {
             throw new InvalidArgumentException('Stable-flow totals exceed the supported numeric range.');
         }
 
@@ -254,7 +266,8 @@ final class PcscFinancingStableFlowExtractor
 
     private function safeSubtract(int $left, int $right): int
     {
-        if ($right > 0 && $left < PHP_INT_MIN + $right) {
+        if (($right > 0 && $left < PHP_INT_MIN + $right)
+            || ($right < 0 && $left > PHP_INT_MAX + $right)) {
             throw new InvalidArgumentException('Stable-flow signed amount exceeds the supported numeric range.');
         }
 
