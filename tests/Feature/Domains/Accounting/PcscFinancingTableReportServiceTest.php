@@ -11,6 +11,9 @@ use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\AccountingTrialBalanceProvider;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
+use App\Domains\Accounting\Services\PcscCpcCalculator;
+use App\Domains\Accounting\Services\PcscCpcMappingRegistry;
+use App\Domains\Accounting\Services\PcscCpcReportService;
 use App\Domains\Accounting\Services\PcscFinancingBalanceMapper;
 use App\Domains\Accounting\Services\PcscFinancingMappingRegistry;
 use App\Domains\Accounting\Services\PcscFinancingStableFlowExtractor;
@@ -79,6 +82,8 @@ final class PcscFinancingTableReportServiceTest extends TestCase
             ['4410', 'credit', '0.00', '200.00'],
             ['5111', 'debit', '450.00', '0.00'],
             ['5161', 'credit', '0.00', '150.00'],
+            ['6111', 'debit', '0.00', '0.00'],
+            ['7111', 'credit', '0.00', '0.00'],
         ];
 
         return [
@@ -92,6 +97,8 @@ final class PcscFinancingTableReportServiceTest extends TestCase
                 'normal_balance' => $row[1],
                 'closing_debit' => $row[2],
                 'closing_credit' => $row[3],
+                'period_debit' => $row[0] === '6111' ? '40.00' : '0.00',
+                'period_credit' => $row[0] === '7111' ? '100.00' : '0.00',
             ], $rows),
             'totals' => ['closing_debit' => '1350.00', 'closing_credit' => '1350.00'],
             'is_period_balanced' => true,
@@ -104,6 +111,7 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         PcscFinancingMappingRegistry $registry,
         ?PcscFinancingStableFlowMappingRegistry $stableFlowRegistry = null,
         ?PcscFinancingStableFlowExtractor $stableFlowExtractor = null,
+        ?PcscCpcReportService $cpcReportService = null,
     ): PcscFinancingTableReportService {
         $provider = new class($snapshots) implements AccountingTrialBalanceProvider
         {
@@ -128,6 +136,9 @@ final class PcscFinancingTableReportServiceTest extends TestCase
             new PcscFinancingTableCalculator,
             $stableFlowRegistry,
             $stableFlowExtractor,
+            null,
+            null,
+            $cpcReportService,
         );
     }
 
@@ -365,4 +376,55 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         self::assertSame('balance_mass_identity_only_for_simplified_model', $report['reconciliation_scope']);
         self::assertNull($report['stable_flow_mapping_version']);
     }
+    public function test_derives_caf_net_result_from_approved_cpc_mapping_and_same_trial_balance_snapshot(): void
+    {
+        $chart = $this->chart('simplified');
+        $financingRegistry = app(PcscFinancingMappingRegistry::class);
+        $financingMappingId = $this->approvedMapping($chart, $financingRegistry);
+
+        $cpcRegistry = app(PcscCpcMappingRegistry::class);
+        $cpcDraft = $cpcRegistry->createDraft(
+            (string) $chart->getKey(),
+            'CPC-FIN-REPORT-1',
+            'Mapping CPC du rapport CAF',
+            [
+                ['account_code' => '6111', 'rubric' => 'operating_expenses_61'],
+                ['account_code' => '7111', 'rubric' => 'operating_products_71'],
+            ],
+        );
+        $cpcRegistry->approve((string) $cpcDraft->getKey(), (string) Str::ulid(), 'Validation CPC signée');
+
+        $prior = $this->snapshot((string) $chart->getKey(), '2025-01-01', '2025-12-31');
+        $current = $this->snapshot((string) $chart->getKey(), '2026-01-01', '2026-12-31');
+
+        $cpcService = new PcscCpcReportService(
+            app(AccountingTrialBalanceProvider::class),
+            new PcscCpcCalculator(app(\App\Domains\Accounting\Services\PcscResultCalculator::class)),
+            $cpcRegistry,
+        );
+
+        $report = $this->service([
+            '2025-01-01' => $prior,
+            '2026-01-01' => $current,
+        ], $financingRegistry, null, null, $cpcService)->generateWithApprovedMappingsAndStableFlows(
+            'coop-fin-1',
+            '2025-01-01',
+            '2025-12-31',
+            '2026-01-01',
+            '2026-12-31',
+            $financingMappingId,
+            $financingMappingId,
+            null,
+            'MAD',
+            ['disposed_net_book_values' => []],
+            null,
+            (string) $cpcDraft->getKey(),
+        );
+
+        self::assertSame('60.00', $report['cpc_net_result']);
+        self::assertSame('approved_cpc_mapping_from_current_trial_balance', $report['cpc_net_result_source']);
+        self::assertSame('CPC-FIN-REPORT-1', $report['cpc_net_result_mapping_version']);
+        self::assertSame('60.00', $report['pcsc_statement']['caf']);
+    }
+
 }
