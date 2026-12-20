@@ -280,7 +280,7 @@ final class PcscFixedAssetLedgerReconciliationService
         }
         $assets = $assetsQuery->orderBy('asset_reference')->get();
         $rows = [];
-        $grossTotal = $depreciationTotal = $netTotal = 0;
+        $grossTotal = $depreciationTotal = $impairmentTotal = $netTotal = 0;
 
         foreach ($assets as $asset) {
             $gross = $this->cents((string) $asset->acquisition_cost);
@@ -294,8 +294,18 @@ final class PcscFixedAssetLedgerReconciliationService
             foreach ($depreciationQuery->orderBy('id')->get() as $event) {
                 $depreciation = $this->safeAdd($depreciation, $this->cents((string) $event->depreciation_amount));
             }
-            if ($depreciation > $gross) {
-                throw new InvalidArgumentException('Approved depreciation register exceeds gross acquisition cost.');
+            $impairmentQuery = AccountingFixedAssetImpairmentEvent::query()
+                ->where('cooperative_id', $cooperativeId)->where('asset_reference', $asset->asset_reference)
+                ->where('status', 'approved');
+            if ($asOfDate !== null) {
+                $impairmentQuery->whereDate('impairment_date', '<=', $asOfDate);
+            }
+            $impairment = 0;
+            foreach ($impairmentQuery->orderBy('impairment_date')->get() as $event) {
+                $impairment = $this->safeAdd($impairment, $this->cents((string) $event->impairment_amount));
+            }
+            if ($depreciation > $gross || $impairment > $gross - $depreciation) {
+                throw new InvalidArgumentException('Approved depreciation and impairment registers exceed gross acquisition cost.');
             }
 
             $disposalQuery = AccountingFixedAssetDisposal::query()
@@ -311,6 +321,7 @@ final class PcscFixedAssetLedgerReconciliationService
                     'label' => $asset->asset_label,
                     'gross_cost' => $this->fromCents($gross),
                     'accumulated_depreciation' => $this->fromCents($depreciation),
+                    'accumulated_impairment' => $this->fromCents($impairment),
                     'net_book_value' => '0.00',
                     'status' => 'disposed',
                     'disposal_date' => $disposal->disposal_date->format('Y-m-d'),
@@ -319,15 +330,17 @@ final class PcscFixedAssetLedgerReconciliationService
                 continue;
             }
 
-            $net = $gross - $depreciation;
+            $net = $gross - $depreciation - $impairment;
             $grossTotal = $this->safeAdd($grossTotal, $gross);
             $depreciationTotal = $this->safeAdd($depreciationTotal, $depreciation);
+            $impairmentTotal = $this->safeAdd($impairmentTotal, $impairment);
             $netTotal = $this->safeAdd($netTotal, $net);
             $rows[] = [
                 'asset_reference' => $asset->asset_reference,
                 'label' => $asset->asset_label,
                 'gross_cost' => $this->fromCents($gross),
                 'accumulated_depreciation' => $this->fromCents($depreciation),
+                'accumulated_impairment' => $this->fromCents($impairment),
                 'net_book_value' => $this->fromCents($net),
                 'status' => 'active',
                 'disposal_date' => null,
@@ -341,6 +354,7 @@ final class PcscFixedAssetLedgerReconciliationService
             'totals' => [
                 'gross_cost' => $this->fromCents($grossTotal),
                 'accumulated_depreciation' => $this->fromCents($depreciationTotal),
+                'accumulated_impairment' => $this->fromCents($impairmentTotal),
                 'net_book_value' => $this->fromCents($netTotal),
             ],
         ];
