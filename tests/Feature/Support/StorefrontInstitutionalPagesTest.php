@@ -47,6 +47,22 @@ final class StorefrontInstitutionalPagesTest extends TestCase
         }
     }
 
+    public function test_homepage_and_pricing_structured_data_follow_the_configured_primary_domain(): void
+    {
+        config(['app.url' => 'https://primary.example']);
+
+        $this->get('/fr')->assertOk()
+            ->assertSee('"@id":"https://primary.example/#organization"', false)
+            ->assertSee('"@id":"https://primary.example/#website"', false)
+            ->assertSee('"url":"https://primary.example/"', false)
+            ->assertDontSee('"@id":"https://mahline.com/#organization"', false);
+
+        $this->get('/fr/tarifs')->assertOk()
+            ->assertSee('"@id":"https://primary.example/#organization"', false)
+            ->assertSee('"url":"https://primary.example/"', false)
+            ->assertDontSee('"@id":"https://mahline.com/#organization"', false);
+    }
+
     public function test_unlocalized_institutional_urls_redirect_to_french(): void
     {
         foreach (['/contact', '/tarifs', '/a-propos', '/solution', '/fonctionnalites', '/faq', '/partenaires'] as $url) {
