@@ -168,6 +168,7 @@ final class PcscFinancingMappingRegistry
         return [
             'mapping_version' => (string) $set->version_code,
             'chart_version_id' => (string) $set->chart_version_id,
+            'accounting_model' => (string) $set->chartVersion->accounting_model,
             'account_mappings' => $mappings,
         ];
     }
