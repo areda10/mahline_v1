@@ -76,6 +76,27 @@ final class PcscBalanceSheetComparativeCalculatorTest extends TestCase
         (new PcscBalanceSheetComparativeCalculator)->calculate($prior, $current);
     }
 
+    public function test_rejects_different_currencies(): void
+    {
+        $prior = $this->report('2025-01-01', '2025-12-31', '100.00', '80.00', '20.00');
+        $current = $this->report('2026-01-01', '2026-12-31', '100.00', '80.00', '20.00');
+        $current['currency'] = 'EUR';
+
+        $this->expectException(InvalidArgumentException::class);
+        (new PcscBalanceSheetComparativeCalculator)->calculate($prior, $current);
+    }
+
+    public function test_rejects_totals_that_do_not_reconcile_with_groups(): void
+    {
+        $prior = $this->report('2025-01-01', '2025-12-31', '100.00', '80.00', '20.00');
+        $current = $this->report('2026-01-01', '2026-12-31', '100.00', '80.00', '20.00');
+        $current['total_assets'] = '101.00';
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Comparative balance-sheet totals must reconcile with their reported groups.');
+        (new PcscBalanceSheetComparativeCalculator)->calculate($prior, $current);
+    }
+
     public function test_rejects_overlapping_periods(): void
     {
         $prior = $this->report('2025-01-01', '2026-06-30', '100.00', '80.00', '20.00');
