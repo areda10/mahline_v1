@@ -75,6 +75,7 @@ final class PcscFinancingTableReportService
         string $currentMappingSetId,
         string $currentStableFlowMappingSetId,
         string $currency = 'MAD',
+        ?array $selfFinancingInputs = null,
     ): array {
         $this->assertRequest($cooperativeId, $priorStartsOn, $priorEndsOn, $currentStartsOn, $currentEndsOn, $currency);
 
@@ -91,6 +92,7 @@ final class PcscFinancingTableReportService
             $currentMappingSetId,
             $currentStableFlowMappingSetId,
             $currency,
+            $selfFinancingInputs,
             $stableRegistry,
             $stableExtractor,
         ): array {
@@ -114,6 +116,34 @@ final class PcscFinancingTableReportService
                 $stableMapping['mappings'],
             );
 
+            $selfFinancing = null;
+            if ($selfFinancingInputs !== null) {
+                $selfFinancing = app(PcscSelfFinancingCalculator::class)->calculate($selfFinancingInputs);
+                if ($selfFinancing['model'] !== $stableMapping['accounting_model']) {
+                    throw new InvalidArgumentException('CAF/self-financing model must match the approved accounting chart model.');
+                }
+                $flowCode = $selfFinancing['stable_resource_code'];
+                foreach ([...$flows['resources'], ...$flows['uses']] as $line) {
+                    if (($line['code'] ?? null) === $flowCode) {
+                        throw new InvalidArgumentException('Self-financing must not also be mapped as an ordinary stable journal flow.');
+                    }
+                }
+                $amount = $selfFinancing['self_financing'];
+                if ($amount !== '0.00') {
+                    $isResource = ! str_starts_with($amount, '-');
+                    $line = [
+                        'code' => $flowCode,
+                        'label' => 'Autofinancement PCSC',
+                        'amount' => ltrim($amount, '-'),
+                    ];
+                    if ($isResource) {
+                        $flows['resources'][] = $line;
+                    } else {
+                        $flows['uses'][] = $line;
+                    }
+                }
+            }
+
             $report = $this->buildFromSnapshots(
                 $cooperativeId,
                 $priorStartsOn,
@@ -135,7 +165,10 @@ final class PcscFinancingTableReportService
                 'stable_flow_chart_version_id' => $stableMapping['chart_version_id'],
                 'stable_flow_details' => $flows['details'],
                 'stable_flow_totals' => $flows['totals'],
-                'source' => 'two_balanced_posted_trial_balances_with_approved_balance_mappings_and_posted_journal_stable_flows',
+                'self_financing_calculation' => $selfFinancing,
+                'source' => $selfFinancing === null
+                    ? 'two_balanced_posted_trial_balances_with_approved_balance_mappings_and_posted_journal_stable_flows'
+                    : 'approved_balance_mappings_posted_journal_stable_flows_and_pcsc_additive_self_financing',
                 'presentation_level' => 'provisional_functional_financing_table_with_auditable_stable_flows',
             ];
         }, 3);
