@@ -53,4 +53,26 @@ final class StorefrontInstitutionalPagesTest extends TestCase
             $this->get($url)->assertRedirect('/fr'.substr($url, 0));
         }
     }
+
+    public function test_homepage_exposes_website_and_organization_structured_data(): void
+    {
+        $response = $this->get('/fr')->assertOk();
+
+        $response->assertSee('application/ld+json', false)
+            ->assertSee('"@type":"WebSite"', false)
+            ->assertSee('"@id":"https://mahline.com/#website"', false)
+            ->assertSee('"@type":"Organization"', false)
+            ->assertSee('"@id":"https://mahline.com/#organization"', false)
+            ->assertSee('"name":"MAHLINE"', false)
+            ->assertSee('"url":"https://mahline.com/"', false);
+    }
+
+    public function test_pricing_page_exposes_organization_structured_data(): void
+    {
+        $this->get('/fr/tarifs')->assertOk()
+            ->assertSee('application/ld+json', false)
+            ->assertSee('"@type":"Organization"', false)
+            ->assertSee('"@id":"https://mahline.com/#organization"', false);
+    }
+
 }
