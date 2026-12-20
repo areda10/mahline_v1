@@ -92,3 +92,11 @@ Le scénario de test qui altérait le crédit du compte d'immobilisation créait
 
 ### Validation
 Les fichiers ont été revus depuis la branche GitHub. PHPUnit et migrations ne sont pas exécutés par cette revue distante ; les tests locaux restent la validation de runtime.
+
+## Rapprochement des registres approuvés et écritures comptables
+
+Ajout du service read-only `PcscFixedAssetLedgerReconciliationService`. Il examine les acquisitions, amortissements et cessions approuvés d'une coopérative et vérifie que leurs écritures liées sont encore postées, de la même coopérative, à la date prévue et portent les montants/comptes attendus. Il renvoie `reconciled` ou `discrepancies_found` avec les références de registre concernées ; il ne modifie aucune écriture.
+
+Test ajouté dans `PcscFixedAssetDepreciationRegistryTest` pour acquisition + amortissement approuvés et écriture postée.
+
+**Limite importante :** ce contrôle rapproche chaque pièce de son écriture d'origine, mais ne prétend pas rapprocher l'ensemble des soldes du Grand Livre classe 2/28/29. Ce rapprochement global par compte nécessitera un lien fiable entre chaque ligne et la référence d'immobilisation, et une gestion explicite des sorties, reclassements, dépréciations et soldes d'ouverture. Les montants hors format déclenchent une erreur. Tests non exécutés à distance.
