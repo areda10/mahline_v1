@@ -50,4 +50,4 @@ Le rapport PCSC peut désormais recevoir l'identifiant d'un mapping CAF approuv�
 
 ## Décision
 
-**Socle de gouvernance des mappings implémenté ; calcul CAF/AF automatique non terminé.** La génération du tableau de financement doit rester provisoire et non publiable tant que l'extraction, les rapprochements et les contrôles de complétude ne sont pas développés et validés.
+**Registre et extraction des composantes journalisées implémentés ; calcul CAF/AF encore partiellement automatisé.** Le rapport exige toujours un résultat net fourni depuis le CPC et une liste explicite de VNC issues des sorties d'immobilisations. La génération doit rester provisoire et non publiable tant que les rapprochements CPC/immobilisations/pièces justificatives, les contrôles de complétude et la validation métier ne sont pas terminés.
