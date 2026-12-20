@@ -12,6 +12,7 @@ use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDepreciationRegistry;
+use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -120,5 +121,21 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         $this->expectException(LogicException::class);
         $approved->asset_reference = 'ALTERATION';
         $approved->save();
+    }
+
+    public function test_reconciles_approved_acquisition_and_depreciation_to_posted_journals(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [$entry, $registry] = $this->setupAsset((string) $coop->getKey());
+
+        $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Revue amortissement');
+
+        $result = app(PcscFixedAssetLedgerReconciliationService::class)
+            ->reconcileApprovedRegisters((string) $coop->getKey());
+
+        self::assertSame('reconciled', $result['status']);
+        self::assertSame(2, $result['checked']);
+        self::assertSame([], $result['discrepancies']);
     }
 }
