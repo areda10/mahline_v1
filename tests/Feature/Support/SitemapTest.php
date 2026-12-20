@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Support;
 
+use App\Domains\Categories\Models\Category;
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Products\Models\Product;
+use App\Domains\Products\Models\ProductUnit;
+use Database\Seeders\ProductUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -36,6 +40,51 @@ final class SitemapTest extends TestCase
             ->assertDontSee('/customer/', false)
             ->assertDontSee('/panier', false)
             ->assertDontSee('/cart', false);
+    }
+
+
+    public function test_sitemap_includes_only_purchasable_published_products_and_categories_in_real_locales(): void
+    {
+        config(['app.url' => 'https://mahline.com']);
+        $this->seed(ProductUnitSeeder::class);
+        $unitId = ProductUnit::query()->where('code', 'kg')->value('id');
+
+        $cooperative = Cooperative::factory()->active()->create([
+            'translations' => ['ar' => ['name' => 'تعاونية']],
+        ]);
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unitId,
+            'price' => '45.00',
+            'translations' => ['en' => ['name' => 'Published honey']],
+        ]);
+
+        $category = Category::factory()->global()->create([
+            'translations' => ['en' => ['name' => 'Honey']],
+        ]);
+        $product->categories()->attach($category);
+
+        $unpricedProduct = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => null,
+            'price' => null,
+        ]);
+
+        $inactiveProduct = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unitId,
+            'price' => '20.00',
+            'is_active' => false,
+        ]);
+
+        $response = $this->get('/sitemap.xml');
+
+        $response->assertOk()
+            ->assertSee('<loc>https://mahline.com/fr/boutique/produits/'.$product->getKey().'</loc>', false)
+            ->assertSee('<loc>https://mahline.com/en/boutique/produits/'.$product->getKey().'</loc>', false)
+            ->assertDontSee('<loc>https://mahline.com/ar/boutique/produits/'.$product->getKey().'</loc>', false)
+            ->assertSee('<loc>https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'/categories/'.$category->getKey().'</loc>', false)
+            ->assertDontSee((string) $unpricedProduct->getKey(), false)
+            ->assertDontSee((string) $inactiveProduct->getKey(), false);
     }
 
     public function test_sitemap_route_is_registered_and_not_localized(): void
