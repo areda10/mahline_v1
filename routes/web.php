@@ -149,6 +149,10 @@ Route::prefix('customer')
     });
 
 Route::get('/sitemap.xml', SitemapController::class)->name('seo.sitemap');
+Route::get('/sitemap/{type}/{page}.xml', [SitemapController::class, 'chunk'])
+    ->whereIn('type', ['static', 'cooperatives', 'products', 'categories'])
+    ->whereNumber('page')
+    ->name('seo.sitemap.chunk');
 
 Route::permanentRedirect('/contact', '/fr/contact');
 Route::permanentRedirect('/tarifs', '/fr/tarifs');
