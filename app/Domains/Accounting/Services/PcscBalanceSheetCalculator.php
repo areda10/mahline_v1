@@ -37,10 +37,10 @@ final class PcscBalanceSheetCalculator
         $resultCents = $this->toCents($currentPeriodResult);
 
         $assetsCents = $this->toCents($groups['assets']);
-        $equityCents = $this->toCents($groups['equity']) + $resultCents;
+        $equityCents = $this->safeAdd($this->toCents($groups['equity']), $resultCents);
         $liabilitiesCents = $this->toCents($groups['liabilities']);
-        $fundingCents = $equityCents + $liabilitiesCents;
-        $differenceCents = $assetsCents - $fundingCents;
+        $fundingCents = $this->safeAdd($equityCents, $liabilitiesCents);
+        $differenceCents = $this->safeAdd($assetsCents, -$fundingCents);
 
         return [
             'groups' => [
@@ -70,6 +70,21 @@ final class PcscBalanceSheetCalculator
         $cents = ((int) $matches[2] * 100) + (int) str_pad($matches[3] ?? '0', 2, '0');
 
         return ($matches[1] ?? '') === '-' ? -$cents : $cents;
+    }
+
+    private function safeAdd(int $left, int $right): int
+    {
+        if (($right > 0 && $left > PHP_INT_MAX - $right)
+            || ($right < 0 && $left < PHP_INT_MIN - $right)) {
+            throw new InvalidArgumentException('Balance-sheet total exceeds the supported numeric range.');
+        }
+
+        $sum = $left + $right;
+        if ($sum === PHP_INT_MIN) {
+            throw new InvalidArgumentException('Balance-sheet total exceeds the supported numeric range.');
+        }
+
+        return $sum;
     }
 
     private function fromCents(int $cents): string
