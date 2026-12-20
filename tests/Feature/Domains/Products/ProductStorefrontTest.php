@@ -396,8 +396,7 @@ final class ProductStorefrontTest extends TestCase
 
         $response->assertOk()
             ->assertSee('<title>Nom français — '.$product->cooperative->name.' — MAHLINE</title>', false)
-            ->assertSee('<h1 class="shop-title"', false)
-            ->assertSeeText('Nom français')
+            ->assertSee('<h1 class="shop-title" style="font-size:clamp(26px,3vw,36px)">Nom français</h1>', false)
             ->assertDontSeeText('English product')
             ->assertDontSee('<title>English product —', false)
             ->assertSee('hreflang="fr-MA"', false)
