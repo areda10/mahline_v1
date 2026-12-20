@@ -61,7 +61,7 @@ final class PcscSelfFinancingJournalExtractorTest extends TestCase
         return [$cooperativeId, $chart];
     }
 
-    private function post(string $cooperativeId, string $key, string $account, string $debit, string $credit, string $counterpartDebit, string $counterpartCredit, string $category): void
+    private function postJournalEntry(string $cooperativeId, string $key, string $account, string $debit, string $credit, string $counterpartDebit, string $counterpartCredit, string $category): void
     {
         app(JournalEntryPostingService::class)->post([
             'cooperative_id' => $cooperativeId,
@@ -89,10 +89,10 @@ final class PcscSelfFinancingJournalExtractorTest extends TestCase
     public function test_extracts_only_posted_mapped_caf_components_with_audit_details(): void
     {
         [$cooperativeId, $chart] = $this->configureAccounting();
-        $this->post($cooperativeId, 'caf-disposal-001', '7512', '0.00', '50.00', '50.00', '0.00', 'D');
-        $this->post($cooperativeId, 'caf-dotation-001', '6511', '120.00', '0.00', '0.00', '120.00', 'A');
-        $this->post($cooperativeId, 'caf-reversal-001', '7511', '0.00', '30.00', '30.00', '0.00', 'B');
-        $this->post($cooperativeId, 'caf-distribution-001', '1111', '10.00', '0.00', '0.00', '10.00', 'C');
+        $this->postJournalEntry($cooperativeId, 'caf-disposal-001', '7512', '0.00', '50.00', '50.00', '0.00', 'D');
+        $this->postJournalEntry($cooperativeId, 'caf-dotation-001', '6511', '120.00', '0.00', '0.00', '120.00', 'A');
+        $this->postJournalEntry($cooperativeId, 'caf-reversal-001', '7511', '0.00', '30.00', '30.00', '0.00', 'B');
+        $this->postJournalEntry($cooperativeId, 'caf-distribution-001', '1111', '10.00', '0.00', '0.00', '10.00', 'C');
 
         $result = app(PcscSelfFinancingJournalExtractor::class)->extract(
             $cooperativeId,
@@ -117,7 +117,7 @@ final class PcscSelfFinancingJournalExtractorTest extends TestCase
     public function test_rejects_a_mapped_movement_posted_on_the_opposite_side(): void
     {
         [$cooperativeId, $chart] = $this->configureAccounting();
-        $this->post($cooperativeId, 'caf-wrong-side-001', '6511', '0.00', '5.00', '5.00', '0.00', 'A');
+        $this->postJournalEntry($cooperativeId, 'caf-wrong-side-001', '6511', '0.00', '5.00', '5.00', '0.00', 'A');
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('opposite side');
