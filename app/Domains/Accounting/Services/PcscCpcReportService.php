@@ -58,6 +58,34 @@ final class PcscCpcReportService
         string $currency = 'MAD',
     ): array {
         $trialBalance = $this->fetchTrialBalance($cooperativeId, $startsOn, $endsOn, $currency);
+
+        return $this->generateWithApprovedMappingFromTrialBalance(
+            $trialBalance,
+            $cooperativeId,
+            $startsOn,
+            $endsOn,
+            $model,
+            $mappingSetId,
+            $currency,
+        );
+    }
+
+    /**
+     * Generate from a caller-supplied snapshot so related statements can share
+     * exactly the same trial-balance read.
+     *
+     * @param array<string,mixed> $trialBalance
+     * @return array<string,mixed>
+     */
+    public function generateWithApprovedMappingFromTrialBalance(
+        array $trialBalance,
+        string $cooperativeId,
+        string $startsOn,
+        string $endsOn,
+        string $model,
+        string $mappingSetId,
+        string $currency = 'MAD',
+    ): array {
         $chartVersionId = $this->assertTrialBalanceScope(
             $trialBalance,
             $cooperativeId,
