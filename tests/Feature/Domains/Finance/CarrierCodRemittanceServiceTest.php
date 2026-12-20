@@ -324,7 +324,7 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         $mission->refresh();
         $mission->cod_collected_amount = '1.00';
 
-        $this->expectException(\\LogicException::class);
+        $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('affectation de remise COD');
 
         $mission->save();
