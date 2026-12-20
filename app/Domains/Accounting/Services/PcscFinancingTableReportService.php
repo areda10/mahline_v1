@@ -164,7 +164,10 @@ final class PcscFinancingTableReportService
                 'stable_flow_mapping_version' => $stableMapping['mapping_version'],
                 'stable_flow_chart_version_id' => $stableMapping['chart_version_id'],
                 'stable_flow_details' => $flows['details'],
-                'stable_flow_totals' => $flows['totals'],
+                'stable_flow_totals' => [
+                    'resources' => $report['stable_resources']['total'],
+                    'uses' => $report['stable_uses']['total'],
+                ],
                 'self_financing_calculation' => $selfFinancing,
                 'source' => $selfFinancing === null
                     ? 'two_balanced_posted_trial_balances_with_approved_balance_mappings_and_posted_journal_stable_flows'
