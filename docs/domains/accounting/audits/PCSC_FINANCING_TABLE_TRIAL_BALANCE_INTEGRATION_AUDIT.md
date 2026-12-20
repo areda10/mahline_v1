@@ -22,7 +22,7 @@
 
 - Les masses sont construites à partir des soldes de clôture, mais les comptes à solde atypique sont refusés. Un futur workflow de reclassement approuvé sera nécessaire pour les comptes correcteurs, découverts bancaires, soldes inversés et situations particulières.
 - Les mappings des classes 4 et 5 restent une décision comptable explicite entre actif/passif, et non une classification automatique.
-- Les flux stables (CAF, cessions, acquisitions, apports, remboursements, etc.) sont toujours fournis explicitement au rapport. Leur extraction automatique depuis les mouvements de journaux n'est pas incluse.
+- Les flux stables peuvent désormais être extraits des lignes de journaux posted via PcscFinancingStableFlowExtractor et un mapping approuvé lié au plan exact. L'ancienne méthode à lignes explicites reste disponible pour les cas contrôlés et les tests. La CAF reste exclue.
 - Les deux périodes font l'objet de deux lectures indépendantes de la balance générale ; aucune photographie transactionnelle atomique inter-exercices n'est garantie.
 - Le tableau reste une présentation fonctionnelle provisoire, pas une certification réglementaire PCSC/CGNC. La validation du référentiel, des reclassements et des flux doit être effectuée par une personne compétente.
 - Les protections d'immuabilité du registre sont Eloquent ; SQL direct/Query Builder peut les contourner. Une protection DB et les Policies/permissions restent à ajouter.
@@ -33,8 +33,10 @@
 php artisan test --filter=PcscFinancingMappingRegistryTest
 php artisan test --filter=PcscFinancingTableReportServiceTest
 php artisan test --filter=PcscFinancingTableCalculatorTest
+php artisan test --filter=PcscFinancingStableFlowMappingRegistryTest
+php artisan test --filter=PcscFinancingStableFlowExtractorTest
 ```
 
 ## Suite recommandée
 
-Créer un registre distinct pour les flux stables et leurs sources (CAF, cessions, acquisitions, apports, emprunts, remboursements), puis construire leur extraction depuis les mouvements comptables avec neutralisation documentée des transferts internes et écarts de conversion.
+Tester les mappings réels PCSC, définir la neutralisation documentée des transferts internes et écarts de conversion, puis construire la CAF à partir du CPC approuvé et des retraitements non monétaires.
