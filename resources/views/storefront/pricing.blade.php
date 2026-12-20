@@ -5,12 +5,13 @@
 
 @section('content')
 @php
+    $seoPrimaryUrl = rtrim((string) config('app.url'), '/');
     $structuredOrganization = [
         '@context' => 'https://schema.org',
         '@type' => 'Organization',
-        '@id' => 'https://mahline.com/#organization',
+        '@id' => $seoPrimaryUrl.'/#organization',
         'name' => 'MAHLINE',
-        'url' => 'https://mahline.com/',
+        'url' => $seoPrimaryUrl.'/',
     ];
 @endphp
 <script type="application/ld+json">{!! json_encode($structuredOrganization, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
