@@ -146,7 +146,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
         $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Revue amortissement');
 
-        $acquisition = \\App\\Domains\\Accounting\\Models\\AccountingFixedAssetAcquisition::query()
+        $acquisition = \App\Domains\Accounting\Models\AccountingFixedAssetAcquisition::query()
             ->where('cooperative_id', (string) $coop->getKey())
             ->where('asset_reference', 'DEP-001')->firstOrFail();
         $acquisition->status = 'draft';
