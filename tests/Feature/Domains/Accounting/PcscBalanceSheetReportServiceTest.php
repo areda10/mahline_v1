@@ -111,6 +111,7 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
             $provider,
             new PcscBalanceSheetCalculator,
             $cpcReports,
+            $registry,
         );
     }
 
