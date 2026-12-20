@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
 use InvalidArgumentException;
 
@@ -101,7 +101,7 @@ final class PcscFinancingTableReportService
     private function assertPeriods(string $priorStart, string $priorEnd, string $currentStart, string $currentEnd): void
     {
         foreach ([$priorStart, $priorEnd, $currentStart, $currentEnd] as $value) {
-            $date = \\DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+            $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
             if ($date === false || $date->format('Y-m-d') !== $value) {
                 throw new InvalidArgumentException('Financing-table dates must be valid YYYY-MM-DD dates.');
             }
@@ -148,7 +148,7 @@ final class PcscFinancingTableReportService
         return array_values(array_filter($accounts, static function (array $account): bool {
             $code = (string) ($account['account_code'] ?? '');
 
-            return preg_match('/\\A[1-5]/', $code) === 1;
+            return preg_match('/\A[1-5]/', $code) === 1;
         }));
     }
 }
