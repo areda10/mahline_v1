@@ -930,6 +930,38 @@ final class ProductStorefrontTest extends TestCase
             ->assertDontSee('"@type":"Organization","name":"Coopérative du terroir"', false);
     }
 
+    public function test_cooperative_category_structured_data_escapes_category_and_product_names(): void
+    {
+        [$product, , $cooperative] = $this->publishedProduct('Produit catégorie sécurité');
+        $product->forceFill([
+            'translations' => ['fr' => [
+                'name' => 'Produit </script><script>alert(4)</script>',
+                'description' => 'Description produit',
+            ]],
+        ])->save();
+
+        $category = Category::factory()->global()->create([
+            'name' => 'Catégorie sécurité',
+            'translations' => ['fr' => [
+                'name' => 'Catégorie </script><script>alert(3)</script>',
+                'description' => 'Description catégorie',
+            ]],
+        ]);
+        $product->categories()->attach($category);
+
+        $response = $this->get(route('storefront.cooperatives.categories.show', [
+            'locale' => 'fr',
+            'cooperative' => $cooperative,
+            'category' => $category,
+        ]));
+
+        $response->assertOk()
+            ->assertSee('\\u003C/script\\u003E\\u003Cscript\\u003Ealert(3)\\u003C/script\\u003E', false)
+            ->assertSee('\\u003C/script\\u003E\\u003Cscript\\u003Ealert(4)\\u003C/script\\u003E', false)
+            ->assertDontSee('</script><script>alert(3)</script>', false)
+            ->assertDontSee('</script><script>alert(4)</script>', false);
+    }
+
     private function publishedProduct(
         string $name,
         array $productAttributes = [],
