@@ -24,7 +24,8 @@ final class PcscBalanceSheetComparativeCalculator
     public function calculate(array $prior, array $current): array
     {
         foreach (['cooperative_id', 'currency', 'starts_on', 'ends_on'] as $field) {
-            if (! isset($prior[$field], $current[$field]) || $prior[$field] !== $current[$field] && $field !== 'starts_on' && $field !== 'ends_on') {
+            if (! isset($prior[$field], $current[$field])
+                || (($field === 'cooperative_id' || $field === 'currency') && $prior[$field] !== $current[$field])) {
                 throw new InvalidArgumentException('Comparative balance sheets must share the same cooperative and currency.');
             }
         }
@@ -57,6 +58,18 @@ final class PcscBalanceSheetComparativeCalculator
         $currentAssets = $this->amount($current['total_assets'] ?? null, 'current total assets');
         $priorFunding = $this->amount($prior['total_equity_and_liabilities'] ?? null, 'prior total equity and liabilities');
         $currentFunding = $this->amount($current['total_equity_and_liabilities'] ?? null, 'current total equity and liabilities');
+        $priorEquity = $this->amount($prior['groups']['equity'] ?? null, 'prior equity');
+        $currentEquity = $this->amount($current['groups']['equity'] ?? null, 'current equity');
+        $priorLiabilities = $this->amount($prior['groups']['liabilities'] ?? null, 'prior liabilities');
+        $currentLiabilities = $this->amount($current['groups']['liabilities'] ?? null, 'current liabilities');
+        $priorGroupAssets = $this->amount($prior['groups']['assets'] ?? null, 'prior assets');
+        $currentGroupAssets = $this->amount($current['groups']['assets'] ?? null, 'current assets');
+
+        if ($priorAssets !== $priorGroupAssets || $currentAssets !== $currentGroupAssets
+            || $this->safeSubtract($priorFunding, $priorEquity) !== $priorLiabilities
+            || $this->safeSubtract($currentFunding, $currentEquity) !== $currentLiabilities) {
+            throw new InvalidArgumentException('Comparative balance-sheet totals must reconcile with their reported groups.');
+        }
 
         return [
             'cooperative_id' => $prior['cooperative_id'],
