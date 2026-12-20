@@ -83,10 +83,7 @@ final class SitemapController
         }
 
         $eligibleCategoryProducts = static function (Builder $products): void {
-            $products->where(function (Builder $ownership): void {
-                $ownership->whereNull('categories.cooperative_id')
-                    ->orWhereColumn('products.cooperative_id', 'categories.cooperative_id');
-            })->where('products.is_active', true)
+            $products->where('products.is_active', true)
                 ->whereHas('cooperative', static fn (Builder $cooperative) => $cooperative
                     ->where('status', CooperativeStatus::ACTIVE)
                     ->whereNotNull('marketplace_published_at'))
@@ -112,7 +109,14 @@ final class SitemapController
                         ->where('status', CooperativeStatus::ACTIVE)
                         ->whereNotNull('marketplace_published_at'));
             })
-            ->whereHas('products', $eligibleCategoryProducts)
+            ->whereHas('products', static function (Builder $products) use ($eligibleCategoryProducts): void {
+                $products->where(function (Builder $ownership): void {
+                    $ownership->whereNull('categories.cooperative_id')
+                        ->orWhereColumn('products.cooperative_id', 'categories.cooperative_id');
+                });
+
+                $eligibleCategoryProducts($products);
+            })
             ->get(['id', 'cooperative_id', 'translations']);
 
         // Load eligible category products in one eager-loading query instead of
@@ -128,6 +132,8 @@ final class SitemapController
             $cooperativeIds = $category->cooperative_id !== null
                 ? [(string) $category->cooperative_id]
                 : $category->products
+                    ->filter(static fn (Product $product): bool => $category->cooperative_id === null
+                        || (string) $product->cooperative_id === (string) $category->cooperative_id)
                     ->pluck('cooperative_id')
                     ->map(static fn ($id): string => (string) $id)
                     ->unique()
