@@ -14,7 +14,7 @@ use InvalidArgumentException;
 final class PcscFixedAssetDisposalRegistry
 {
     /**
-     * @param array{cooperative_id:string,asset_reference:string,asset_label:string,disposal_date:string,acquisition_cost:string,accumulated_depreciation:string,asset_account_code:string,accumulated_depreciation_account_code:string,disposal_journal_entry_id:string,evidence_reference:string,evidence_sha256:string,created_by?:?string} $input
+     * @param array{cooperative_id:string,asset_reference:string,asset_label:string,disposal_date:string,acquisition_cost:string,accumulated_depreciation:string,accumulated_impairment:string,asset_account_code:string,accumulated_depreciation_account_code:string,impairment_account_code:string,disposal_journal_entry_id:string,evidence_reference:string,evidence_sha256:string,created_by?:?string} $input
      */
     public function createDraft(array $input): AccountingFixedAssetDisposal
     {
@@ -173,7 +173,7 @@ final class PcscFixedAssetDisposalRegistry
             ->keyBy('code');
 
         if (! $accounts->has($assetAccountCode) || ! $accounts->has($depreciationAccountCode) || ! $accounts->has($impairmentAccountCode)) {
-            throw new InvalidArgumentException('Both fixed-asset accounts must be validated and postable in the journal entry chart.');
+            throw new InvalidArgumentException('All three fixed-asset accounts must be validated and postable in the journal entry chart.');
         }
 
         $assetCredit = 0;
