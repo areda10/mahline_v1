@@ -80,6 +80,7 @@ final class PcscCpcReportServiceTest extends TestCase
         return new PcscCpcReportService(
             $this->reportService($payload),
             new PcscCpcCalculator(new PcscResultCalculator),
+            new \\App\\Domains\\Accounting\\Services\\PcscCpcMappingRegistry,
         );
     }
 
