@@ -69,3 +69,26 @@ Contrôles intégrés :
 - Résolution des seuls événements approuvés dans la période de rapport.
 
 Cette tranche **ne calcule pas encore** l'annuité légale : méthode, durée, date de mise en service, valeur résiduelle, prorata temporis et règles de PCSC restent à définir explicitement et à valider. Elle ne remplace pas le rapprochement auxiliaire-grand livre. La cession doit encore consommer l'historique approuvé plutôt que des cumuls manuels.
+
+## Revue de code après tests cession/amortissement (20-12-2026)
+
+### Correction de fixture cession
+Le scénario de test qui altérait le crédit du compte d'immobilisation créait auparavant une écriture non équilibrée. La ligne de contrepartie a été ajustée à 2 999,99 DH lorsque le crédit d'immobilisation est de 9 999,99 DH, afin que le total débit/crédit soit équilibré et que l'erreur attendue porte uniquement sur le montant du compte d'actif. Le service reste strict : le crédit du compte d'actif doit correspondre au coût brut enregistré.
+
+### Défauts repérés et correction du registre amortissement
+- Un amortissement pouvait être approuvé alors qu'une cession de l'actif avait été approuvée entre la création du brouillon et son approbation. L'approbation recontrôle désormais la cession et refuse une période se terminant à la date de cession ou après.
+- Deux périodes d'amortissement approuvées pouvaient se chevaucher tout en ayant des dates de fin différentes. Le service vérifie maintenant le chevauchement avec les événements approuvés à la création et à l'approbation.
+- La validation est sérialisée via verrouillage de l'acquisition en transaction pour limiter les courses concurrentes sur un actif existant.
+
+### Limites et risques encore ouverts
+- Aucun calcul d'amortissement statutaire n'est implémenté : durée, méthode, prorata temporis, date de mise en service, valeur résiduelle et règles PCSC doivent être explicitement spécifiés.
+- L'approbation du registre amortissement revalide encore surtout le statut et la date de l'écriture ; elle ne refait pas le contrôle intégral des lignes de journal. À compléter pour une défense en profondeur.
+- Les montants cumulés sont plafonnés au coût brut, mais l'amortissement devrait aussi être plafonné à la valeur amortissable nette de la dépréciation et valeur résiduelle documentées.
+- Les preuves restent des références et empreintes déclaratives, sans vérification de contenu stocké.
+- Les contrôles d'approbation sont au niveau service/modèle, pas des permissions utilisateur, et les hooks Eloquent ne couvrent pas les accès SQL directs.
+- Les registres acquisition/amortissement/cession ne sont pas encore rapprochés automatiquement des soldes du grand livre par compte et par actif.
+- La cession peut encore être enregistrée plus d'une fois pour une même référence d'actif ; un verrou d'état/contrainte unique de cession approuvée reste à ajouter.
+- Les événements sont liés par coopérative + référence et écriture ; une FK vers coopérative ou une contrainte de cohérence inter-table dédiée reste à envisager selon le schéma ULID de la coopérative.
+
+### Validation
+Les fichiers ont été revus depuis la branche GitHub. PHPUnit et migrations ne sont pas exécutés par cette revue distante ; les tests locaux restent la validation de runtime.
