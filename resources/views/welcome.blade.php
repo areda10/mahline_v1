@@ -4,6 +4,26 @@
 @section('meta_description', __('storefront.home_meta_description'))
 
 @section('content')
+@php
+    $structuredOrganization = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        '@id' => 'https://mahline.com/#organization',
+        'name' => 'MAHLINE',
+        'url' => 'https://mahline.com/',
+    ];
+    $structuredWebsite = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        '@id' => 'https://mahline.com/#website',
+        'url' => 'https://mahline.com/',
+        'name' => 'MAHLINE',
+        'inLanguage' => app()->getLocale(),
+        'publisher' => ['@id' => 'https://mahline.com/#organization'],
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($structuredOrganization, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+<script type="application/ld+json">{!! json_encode($structuredWebsite, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 <section style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:35px;align-items:center;padding:clamp(25px,6vw,72px) 0">
     <div>
         <span class="shop-eyebrow">{{ __('storefront.home_eyebrow') }}</span>
