@@ -206,18 +206,15 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         self::assertSame([], $registry->resolveApprovedForPeriod((string) Str::ulid(), '2026-01-01', '2026-12-31'));
     }
 
-    public function test_rejects_second_approved_disposal_for_the_same_asset(): void
+    public function test_rejects_a_second_disposal_draft_for_the_same_asset(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
         $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
         $registry = app(PcscFixedAssetDisposalRegistry::class);
-        $first = $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
-        $second = $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
-
-        $registry->approve((string) $first->getKey(), (string) Str::ulid(), 'Première sortie validée');
+        $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('An approved disposal already exists for this fixed asset.');
-        $registry->approve((string) $second->getKey(), (string) Str::ulid(), 'Tentative seconde sortie');
+        $this->expectExceptionMessage('A disposal record already exists for this fixed asset.');
+        $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
     }
 }
