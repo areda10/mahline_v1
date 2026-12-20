@@ -76,6 +76,8 @@ final class ProductStorefrontTest extends TestCase
 
     public function test_public_shop_outputs_collection_and_item_list_structured_data_for_visible_products(): void
     {
+        config(['app.url' => 'https://mahline.com']);
+
         [$visible] = $this->publishedProduct('Miel SEO boutique');
         [$hidden, , $unpublishedCooperative] = $this->publishedProduct('Produit coopérative caché');
         $unpublishedCooperative->forceFill(['marketplace_published_at' => null])->save();
