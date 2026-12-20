@@ -46,10 +46,10 @@ Le rapport PCSC peut désormais recevoir l'identifiant d'un mapping CAF approuv�
 Le service `PcscFixedAssetDisposalRegistry` et la table `accounting_fixed_asset_disposals` introduisent un registre de sorties par coopérative et référence d'immobilisation :
 
 - le brouillon reçoit le coût d'acquisition brut, les amortissements cumulés, la date de sortie, les comptes d'immobilisation et d'amortissements cumulés, ainsi que l'écriture comptable de sortie ;
-- la VNC n'est jamais acceptée en entrée : elle est calculée en centimes entiers par `coût brut - amortissements cumulés` ;
+- la VNC n'est jamais acceptée en entrée : elle est calculée en centimes entiers par `coût brut - amortissements cumulés - dépréciations/provisions cumulées` ;
 - l'écriture liée doit être comptabilisée, appartenir à la même coopérative et porter la même date ;
 - les comptes doivent être validés et postables dans le plan comptable de l'écriture ;
-- les lignes doivent créditer exactement le coût brut sur le compte d'immobilisation et débiter exactement les amortissements cumulés sur le compte dédié ;
+- les lignes doivent créditer exactement le coût brut sur le compte d'immobilisation (classe 2), débiter exactement les amortissements cumulés (classe 28) et les dépréciations/provisions cumulées (classe 29) ;
 - une preuve documentaire est référencée par chemin/référence et empreinte SHA-256 ; l'approbation requiert un ULID d'approbateur et un justificatif d'approbation ;
 - seules les sorties approuvées de la coopérative et de la période demandées sont transmises au calcul CAF ;
 - une sortie approuvée est immuable via Eloquent ; une référence d'immobilisation ne peut être enregistrée qu'une fois par coopérative.
