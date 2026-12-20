@@ -106,6 +106,12 @@ final class PcscFixedAssetImpairmentRegistryTest extends TestCase
         self::assertSame([[
             'asset_reference' => 'IMP-001', 'impairment_date' => '2026-12-31', 'amount' => '500.00',
         ]], $registry->resolveApprovedForPeriod((string) $coop->getKey(), '2026-01-01', '2026-12-31'));
+
+        $position = app(PcscFixedAssetLedgerReconciliationService::class)
+            ->approvedAssetPositions((string) $coop->getKey(), '2026-12-31');
+        self::assertSame('500.00', $position['assets'][0]['accumulated_impairment']);
+        self::assertSame('9500.00', $position['assets'][0]['net_book_value']);
+        self::assertSame('9500.00', $position['totals']['net_book_value']);
     }
 
     public function test_rejects_impairment_above_remaining_gross_asset_value(): void
