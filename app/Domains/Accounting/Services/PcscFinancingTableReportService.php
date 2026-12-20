@@ -19,6 +19,7 @@ final class PcscFinancingTableReportService
         private readonly ?PcscSelfFinancingMappingRegistry $selfFinancingMappingRegistry = null,
         private readonly ?PcscSelfFinancingJournalExtractor $selfFinancingJournalExtractor = null,
         private readonly ?PcscCpcReportService $cpcReportService = null,
+        private readonly ?PcscFixedAssetDisposalRegistry $fixedAssetDisposalRegistry = null,
     ) {}
 
     /**
@@ -97,6 +98,7 @@ final class PcscFinancingTableReportService
         $stableExtractor = $this->stableFlowExtractor ?? app(PcscFinancingStableFlowExtractor::class);
         $cafRegistry = $this->selfFinancingMappingRegistry ?? app(PcscSelfFinancingMappingRegistry::class);
         $cafExtractor = $this->selfFinancingJournalExtractor ?? app(PcscSelfFinancingJournalExtractor::class);
+        $fixedAssetDisposals = $this->fixedAssetDisposalRegistry ?? app(PcscFixedAssetDisposalRegistry::class);
 
         return DB::transaction(function () use (
             $cooperativeId,
@@ -115,6 +117,7 @@ final class PcscFinancingTableReportService
             $stableExtractor,
             $cafRegistry,
             $cafExtractor,
+            $fixedAssetDisposals,
         ): array {
             $priorSnapshot = $this->reports->trialBalance($cooperativeId, $priorStartsOn, $priorEndsOn, null, null, $currency);
             $currentSnapshot = $this->reports->trialBalance($cooperativeId, $currentStartsOn, $currentEndsOn, null, null, $currency);
@@ -157,13 +160,24 @@ final class PcscFinancingTableReportService
             $cafMapping = null;
             $cafExtraction = null;
             $cpcCalculation = null;
+            $fixedAssetDisposalLines = [];
             if ($currentCpcMappingSetId !== null) {
-                if (trim($currentCpcMappingSetId) === '' || $selfFinancingInputs === null
-                    || ! array_key_exists('disposed_net_book_values', $selfFinancingInputs)
-                    || ! is_array($selfFinancingInputs['disposed_net_book_values'])
-                    || ! array_is_list($selfFinancingInputs['disposed_net_book_values'])) {
-                    throw new InvalidArgumentException('An approved CPC mapping and an explicit fixed-asset disposal NBV list are required for automatic CAF calculation.');
+                if (trim($currentCpcMappingSetId) === '' || $selfFinancingInputs === null) {
+                    throw new InvalidArgumentException('An approved CPC mapping and CAF inputs are required for automatic CAF calculation.');
                 }
+                $fixedAssetDisposalLines = $fixedAssetDisposals->resolveApprovedForPeriod(
+                    $cooperativeId,
+                    $currentStartsOn,
+                    $currentEndsOn,
+                );
+                $selfFinancingInputs['disposed_net_book_values'] = array_map(
+                    static fn (array $line): array => [
+                        'code' => $line['code'],
+                        'label' => $line['label'],
+                        'amount' => $line['amount'],
+                    ],
+                    $fixedAssetDisposalLines,
+                );
                 $cpcService = $this->cpcReportService ?? app(PcscCpcReportService::class);
                 $cpcCalculation = $cpcService->generateWithApprovedMappingFromTrialBalance(
                     $currentSnapshot,
@@ -286,6 +300,8 @@ final class PcscFinancingTableReportService
                 'cpc_net_result_source' => $cpcCalculation === null ? 'caller_supplied' : 'approved_cpc_mapping_from_current_trial_balance',
                 'cpc_net_result_mapping_version' => $cpcCalculation['mapping_version'] ?? null,
                 'cpc_net_result' => $cpcCalculation['result']['8800'] ?? null,
+                'fixed_asset_disposal_details' => $fixedAssetDisposalLines,
+                'fixed_asset_disposal_nbv_total' => $selfFinancing['disposed_net_book_values']['total'] ?? null,
                 'self_financing_journal_mapping_version' => $cafMapping['mapping_version'] ?? null,
                 'self_financing_journal_details' => $cafExtraction['details'] ?? [],
                 'self_financing_journal_totals' => $cafExtraction['totals'] ?? null,
