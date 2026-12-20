@@ -186,6 +186,80 @@ final class SitemapTest extends TestCase
             ->assertDontSee((string) $deletedOnly->getKey(), false);
     }
 
+    public function test_sitemap_hreflang_alternates_are_existing_reciprocal_urls(): void
+    {
+        config(['app.url' => 'https://mahline.com']);
+
+        $cooperative = Cooperative::factory()->active()->create([
+            'translations' => [
+                'ar' => ['name' => 'تعاونية'],
+                'en' => ['name' => 'Cooperative'],
+            ],
+        ]);
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+
+        $response = $this->get('/sitemap.xml')->assertOk();
+
+        $document = new \\DOMDocument;
+        $this->assertTrue($document->loadXML($response->getContent()));
+
+        $xpath = new \\DOMXPath($document);
+        $xpath->registerNamespace('sm', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+        $xpath->registerNamespace('xhtml', 'http://www.w3.org/1999/xhtml');
+
+        $locations = [];
+        foreach ($xpath->query('//sm:url/sm:loc') as $location) {
+            $locations[] = $location->textContent;
+        }
+
+        $this->assertCount(count(array_unique($locations)), $locations, 'Sitemap locations must be unique.');
+
+        foreach ($xpath->query('//sm:url') as $urlNode) {
+            $location = $xpath->query('./sm:loc', $urlNode)->item(0)?->textContent;
+            $this->assertNotNull($location);
+            $this->assertStringStartsWith('https://mahline.com/', $location);
+
+            foreach ($xpath->query('./xhtml:link[@rel="alternate"]', $urlNode) as $alternate) {
+                $href = $alternate->getAttribute('href');
+                $hreflang = $alternate->getAttribute('hreflang');
+
+                if ($hreflang === 'x-default') {
+                    $this->assertSame('https://mahline.com/fr/cooperatives/'.$cooperative->getKey(), $href);
+                    continue;
+                }
+
+                $this->assertContains($href, $locations, 'Every hreflang target must have its own sitemap URL.');
+
+                $targetNode = $xpath->query('//sm:url[sm:loc='.$this->xpathLiteral($href).']')->item(0);
+                $this->assertNotNull($targetNode, 'Every hreflang target must resolve to a sitemap entry.');
+
+                $reciprocal = false;
+                foreach ($xpath->query('./xhtml:link[@rel="alternate"]', $targetNode) as $targetAlternate) {
+                    if ($targetAlternate->getAttribute('href') === $location
+                        && $targetAlternate->getAttribute('hreflang') !== 'x-default') {
+                        $reciprocal = true;
+                        break;
+                    }
+                }
+
+                $this->assertTrue($reciprocal, 'Hreflang alternates must reference each other.');
+            }
+        }
+    }
+
+    private function xpathLiteral(string $value): string
+    {
+        if (! str_contains($value, "'")) {
+            return "'".$value."'";
+        }
+
+        if (! str_contains($value, '"')) {
+            return '"'.$value.'"';
+        }
+
+        return "concat('".str_replace("'", "',\"'\", '", $value)."')";
+    }
+
     public function test_sitemap_route_is_registered_and_not_localized(): void
     {
         $this->assertSame('/sitemap.xml', route('seo.sitemap', [], false));
