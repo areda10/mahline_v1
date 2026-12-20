@@ -8,11 +8,9 @@
     @php($seoTitle = trim($__env->yieldContent('title', __('storefront.shop'))))
     @php($seoDescription = trim($__env->yieldContent('meta_description', __('storefront.store_desc'))))
     @php($seoImageUrl = null)
-    @if (request()->routeIs('storefront.products.show') && isset($product))
-        @php($seoImage = $product->primaryImage ?? $product->images->first() ?? $product->cooperative->logo)
-        @if ($seoImage)
-            @php($seoImageUrl = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $seoImage, 'variant' => 'large'], false))
-        @endif
+    @if (request()->routeIs('storefront.products.show'))
+        {{-- Product detail view computes one image URL shared with its Product JSON-LD. --}}
+        @php($seoImageUrl = $productSeoImageUrl ?? null)
     @elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show') && isset($cooperative))
         @php($seoImage = (isset($coverImage) ? $coverImage : null) ?? $cooperative->logo)
         @if ($seoImage)
