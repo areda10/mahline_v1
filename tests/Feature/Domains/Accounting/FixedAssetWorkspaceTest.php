@@ -47,7 +47,8 @@ final class FixedAssetWorkspaceTest extends TestCase
         $this->actingAs($actor)
             ->get(route('backoffice.accounting.fixed-assets.index', $cooperative->getKey()))
             ->assertOk()
-            ->assertSee('Registre des immobilisations');
+            ->assertSee('Registre des immobilisations')
+            ->assertSee('Immobilisations');
 
         $this->actingAs($actor)
             ->get(route('backoffice.accounting.fixed-assets.index', $otherCooperative->getKey()))
