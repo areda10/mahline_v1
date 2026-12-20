@@ -545,6 +545,30 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         );
     }
 
+    public function test_mission_is_not_eligible_when_receipt_header_references_another_cooperative_order(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $mission = $this->deliveredMission(
+            $carrier,
+            '30.00',
+            now()->subDay(),
+            receiptCooperativeOrderId: (string) Str::ulid(),
+        );
+        $remittance = $this->declare($carrier, $user, '30.00');
+
+        $confirmed = app(CarrierCodRemittanceService::class)->confirm(
+            (string) $remittance->getKey(),
+            (string) $user->getKey(),
+            '30.00',
+        );
+
+        $this->assertCount(0, $confirmed->allocations);
+        $this->assertSame('30.00', $confirmed->unapplied_amount);
+        $this->assertDatabaseMissing('finance_carrier_cod_remittance_allocations', [
+            'delivery_mission_id' => $mission->getKey(),
+        ]);
+    }
+
     public function test_mission_with_a_partial_receipt_amount_mismatch_is_not_eligible_for_remittance(): void
     {
         [$carrier, $user] = $this->carrierWithUser();
@@ -646,6 +670,7 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         $deliveredAt,
         ?string $receiptAmount = null,
         ?string $allocationAmount = null,
+        ?string $receiptCooperativeOrderId = null,
     ): DeliveryMission {
         $mission = DeliveryMission::query()->forceCreate([
             'id' => (string) Str::ulid(),
@@ -661,7 +686,7 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         DB::table('finance_cod_receipts')->insert([
             'id' => $receiptId,
             'order_id' => (string) Str::ulid(),
-            'cooperative_order_id' => $mission->cooperative_order_id,
+            'cooperative_order_id' => $receiptCooperativeOrderId ?? $mission->cooperative_order_id,
             'customer_id' => (string) Str::ulid(),
             'receipt_type' => 'partial',
             'number' => 'REC-'.Str::upper(Str::random(16)),
