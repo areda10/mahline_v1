@@ -123,11 +123,61 @@ final class PcscFixedAssetLedgerReconciliationService
                 $depreciation = $this->cents((string) $disposal->accumulated_depreciation);
                 $impairment = $this->cents((string) $disposal->accumulated_impairment);
                 $nbv = $this->cents((string) $disposal->net_book_value);
+
+                // Reconcile the immutable disposal snapshot to its source sub-ledgers,
+                // not merely to a journal that could have been posted with wrong totals.
+                $acquisition = AccountingFixedAssetAcquisition::query()
+                    ->where('cooperative_id', $cooperativeId)
+                    ->where('asset_reference', $disposal->asset_reference)
+                    ->where('status', 'approved')
+                    ->first();
+                $registeredDepreciation = 0;
+                $depreciationAccountMatches = true;
+                foreach (AccountingFixedAssetDepreciationEvent::query()
+                    ->where('cooperative_id', $cooperativeId)
+                    ->where('asset_reference', $disposal->asset_reference)
+                    ->where('status', 'approved')
+                    ->whereDate('period_end', '<=', $disposal->disposal_date->format('Y-m-d'))
+                    ->get() as $event) {
+                    $registeredDepreciation = $this->safeAdd(
+                        $registeredDepreciation,
+                        $this->cents((string) $event->depreciation_amount),
+                    );
+                    $depreciationAccountMatches = $depreciationAccountMatches
+                        && $event->accumulated_depreciation_account_code === $disposal->accumulated_depreciation_account_code;
+                }
+
+                $registeredImpairment = 0;
+                $impairmentAccountMatches = true;
+                foreach (AccountingFixedAssetImpairmentEvent::query()
+                    ->where('cooperative_id', $cooperativeId)
+                    ->where('asset_reference', $disposal->asset_reference)
+                    ->where('status', 'approved')
+                    ->whereDate('impairment_date', '<=', $disposal->disposal_date->format('Y-m-d'))
+                    ->get() as $event) {
+                    $registeredImpairment = $this->safeAdd(
+                        $registeredImpairment,
+                        $this->cents((string) $event->impairment_amount),
+                    );
+                    $impairmentAccountMatches = $impairmentAccountMatches
+                        && $event->accumulated_impairment_account_code === $disposal->impairment_account_code;
+                }
+
+                $sourceRegistersMatch = $acquisition !== null
+                    && $this->cents((string) $acquisition->acquisition_cost) === $gross
+                    && $acquisition->asset_account_code === $disposal->asset_account_code
+                    && $acquisition->acquisition_date->format('Y-m-d') <= $disposal->disposal_date->format('Y-m-d')
+                    && $registeredDepreciation === $depreciation
+                    && $registeredImpairment === $impairment
+                    && $depreciationAccountMatches
+                    && $impairmentAccountMatches;
+
                 if ($entry === null || $entry->status !== 'posted' || $entry->cooperative_id !== $cooperativeId
                     || $entry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')
                     || $assetDebit !== 0 || $grossCredit !== $gross || $depDebit !== $depreciation || $depCredit !== 0
-                    || $impDebit !== $impairment || $impCredit !== 0 || $nbv !== $gross - $depreciation - $impairment) {
-                    $discrepancies[] = ['kind' => 'disposal', 'asset_reference' => $disposal->asset_reference, 'register_id' => (string) $disposal->getKey(), 'reason' => 'Approved disposal amounts or linked journal lines do not reconcile.'];
+                    || $impDebit !== $impairment || $impCredit !== 0 || $nbv !== $gross - $depreciation - $impairment
+                    || ! $sourceRegistersMatch) {
+                    $discrepancies[] = ['kind' => 'disposal', 'asset_reference' => $disposal->asset_reference, 'register_id' => (string) $disposal->getKey(), 'reason' => 'Approved disposal amounts, source sub-ledgers or linked journal lines do not reconcile.'];
                 }
             }
 
