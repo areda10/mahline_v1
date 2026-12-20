@@ -8,21 +8,25 @@ use App\Domains\Accounting\Models\AccountingFixedAssetAcquisition;
 use App\Domains\Accounting\Models\AccountingFixedAssetDepreciationEvent;
 use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
 use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
+use App\Domains\Accounting\Models\JournalEntry;
+use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
 use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use InvalidArgumentException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class FixedAssetWorkspaceController
 {
     public function index(Request $request, string $cooperativeId, PcscFixedAssetLedgerReconciliationService $ledger): View
     {
-        $cooperative = $this->authorizedCooperative($request, $cooperativeId);
-        $filters = $request->validate([
-            'as_of_date' => ['nullable', 'date_format:Y-m-d'],
-        ]);
+        $cooperative = $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.view');
+        $filters = $request->validate(['as_of_date' => ['nullable', 'date_format:Y-m-d']]);
         $asOfDate = $filters['as_of_date'] ?? null;
-
         $positions = $ledger->approvedAssetPositions($cooperativeId, $asOfDate);
 
         return view('backoffice.accounting.fixed-assets.index', [
@@ -35,15 +39,128 @@ final class FixedAssetWorkspaceController
                 'impairments' => AccountingFixedAssetImpairmentEvent::query()->where('cooperative_id', $cooperativeId)->where('status', 'draft')->count(),
                 'disposals' => AccountingFixedAssetDisposal::query()->where('cooperative_id', $cooperativeId)->where('status', 'draft')->count(),
             ],
+            'acquisitionDrafts' => AccountingFixedAssetAcquisition::query()
+                ->where('cooperative_id', $cooperativeId)->where('status', 'draft')->orderByDesc('created_at')->limit(100)->get(),
+            'canCreateAcquisition' => $request->user()->hasPermission('accounting.fixed_assets.create'),
+            'canApproveAcquisition' => $request->user()->hasPermission('accounting.fixed_assets.approve'),
+        ]);
+    }
+
+    public function createAcquisition(Request $request, string $cooperativeId): View
+    {
+        $cooperative = $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.create');
+        $entries = JournalEntry::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->where('status', 'posted')
+            ->orderByDesc('accounting_date')
+            ->orderByDesc('id')
+            ->limit(100)
+            ->get(['id', 'accounting_date', 'description', 'journal_code', 'total_debit']);
+
+        return view('backoffice.accounting.fixed-assets.acquisitions.create', compact('cooperative', 'entries'));
+    }
+
+    public function storeAcquisition(Request $request, string $cooperativeId, PcscFixedAssetAcquisitionRegistry $registry): RedirectResponse
+    {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.create');
+        $data = $request->validate([
+            'asset_reference' => ['required', 'string', 'max:80'],
+            'asset_label' => ['required', 'string', 'max:160'],
+            'acquisition_date' => ['required', 'date_format:Y-m-d'],
+            'acquisition_cost' => ['required', 'string', 'regex:/\A\d{1,13}(?:\.\d{1,2})?\z/'],
+            'asset_account_code' => ['required', 'string', 'regex:/\A2\d{2,11}\z/'],
+            'acquisition_journal_entry_id' => ['required', 'ulid'],
+            'evidence' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
+        ]);
+
+        $file = $data['evidence'];
+        $directory = 'accounting/fixed-assets/'.$cooperativeId;
+        $fileName = (string) \Illuminate\Support\Str::ulid().'.'.$file->extension();
+        $path = $file->storeAs($directory, $fileName, 'local');
+
+        if (! is_string($path) || $path === '') {
+            throw ValidationException::withMessages(['evidence' => 'Le justificatif n’a pas pu être enregistré.']);
+        }
+
+        try {
+            $registry->createDraft([
+                'cooperative_id' => $cooperativeId,
+                'asset_reference' => $data['asset_reference'],
+                'asset_label' => $data['asset_label'],
+                'acquisition_date' => $data['acquisition_date'],
+                'acquisition_cost' => $data['acquisition_cost'],
+                'asset_account_code' => $data['asset_account_code'],
+                'acquisition_journal_entry_id' => $data['acquisition_journal_entry_id'],
+                'evidence_reference' => $path,
+                'evidence_sha256' => hash_file('sha256', $file->getRealPath()),
+                'created_by' => (string) $request->user()->getKey(),
+            ]);
+        } catch (InvalidArgumentException $exception) {
+            Storage::disk('local')->delete($path);
+            throw ValidationException::withMessages(['acquisition_journal_entry_id' => $exception->getMessage()]);
+        } catch (\Throwable $exception) {
+            Storage::disk('local')->delete($path);
+            throw $exception;
+        }
+
+        return redirect()
+            ->route('backoffice.accounting.fixed-assets.index', $cooperativeId)
+            ->with('status', 'Le brouillon d’acquisition a été créé. Il reste à faire approuver.');
+    }
+
+    public function approveAcquisition(Request $request, string $cooperativeId, string $acquisitionId, PcscFixedAssetAcquisitionRegistry $registry): RedirectResponse
+    {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.approve');
+        $data = $request->validate([
+            'approval_evidence' => ['required', 'string', 'min:3', 'max:2000'],
+        ]);
+        $asset = AccountingFixedAssetAcquisition::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->whereKey($acquisitionId)
+            ->firstOrFail();
+
+        if ((string) $asset->created_by === (string) $request->user()->getKey()) {
+            throw ValidationException::withMessages([
+                'approval_evidence' => 'Le créateur du brouillon ne peut pas approuver sa propre acquisition.',
+            ]);
+        }
+
+        try {
+            $registry->approve($acquisitionId, (string) $request->user()->getKey(), $data['approval_evidence']);
+        } catch (InvalidArgumentException $exception) {
+            throw ValidationException::withMessages(['approval_evidence' => $exception->getMessage()]);
+        }
+
+        return redirect()
+            ->route('backoffice.accounting.fixed-assets.index', $cooperativeId)
+            ->with('status', 'L’acquisition a été approuvée.');
+    }
+
+    public function acquisitionEvidence(Request $request, string $cooperativeId, string $acquisitionId): StreamedResponse
+    {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.view');
+        $asset = AccountingFixedAssetAcquisition::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->whereKey($acquisitionId)
+            ->firstOrFail();
+        $path = $asset->evidence_reference;
+        abort_unless(
+            is_string($path)
+            && str_starts_with($path, 'accounting/fixed-assets/'.$cooperativeId.'/')
+            && Storage::disk('local')->exists($path),
+            404,
+        );
+
+        return Storage::disk('local')->download($path, basename($path), [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
     public function reconciliation(Request $request, string $cooperativeId, PcscFixedAssetLedgerReconciliationService $ledger): View
     {
-        $cooperative = $this->authorizedCooperative($request, $cooperativeId);
-        $filters = $request->validate([
-            'as_of_date' => ['nullable', 'date_format:Y-m-d'],
-        ]);
+        $cooperative = $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.view');
+        $filters = $request->validate(['as_of_date' => ['nullable', 'date_format:Y-m-d']]);
         $asOfDate = $filters['as_of_date'] ?? null;
 
         return view('backoffice.accounting.fixed-assets.reconciliation', [
@@ -54,22 +171,19 @@ final class FixedAssetWorkspaceController
         ]);
     }
 
-    private function authorizedCooperative(Request $request, string $cooperativeId): Cooperative
+    private function authorizedCooperative(Request $request, string $cooperativeId, string $permission): Cooperative
     {
         $actor = $request->user();
-        abort_unless($actor !== null && $actor->hasPermission('accounting.fixed_assets.view'), 403);
-
-        $query = Cooperative::query()->whereKey($cooperativeId);
+        abort_unless($actor !== null && $actor->hasPermission($permission), 403);
 
         if ($actor->hasRole('cooperative_admin')) {
             abort_unless($actor->cooperativeId() === $cooperativeId, 403);
         } elseif ($actor->hasRole('super_admin')) {
-            $assigned = $actor->cooperatives()->whereKey($cooperativeId)->exists();
-            abort_unless($assigned, 403);
+            abort_unless($actor->cooperatives()->whereKey($cooperativeId)->exists(), 403);
         } else {
             abort_unless($actor->hasRole('super_admin_root'), 403);
         }
 
-        return $query->firstOrFail();
+        return Cooperative::query()->whereKey($cooperativeId)->firstOrFail();
     }
 }
