@@ -32,77 +32,77 @@ final class PcscFixedAssetLedgerReconciliationService
             $checked = 0;
 
             foreach (AccountingFixedAssetAcquisition::query()->where('cooperative_id', $cooperativeId)->where('status', 'approved')->orderBy('id')->get() as $asset) {
-            $checked++;
-            $entry = JournalEntry::query()->whereKey($asset->acquisition_journal_entry_id)->first();
-            $debit = $credit = 0;
-            if ($entry !== null) {
-                foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->where('account_code', $asset->asset_account_code)->get() as $line) {
-                    $debit = $this->safeAdd($debit, $this->cents((string) $line->debit));
-                    $credit = $this->safeAdd($credit, $this->cents((string) $line->credit));
+                $checked++;
+                $entry = JournalEntry::query()->whereKey($asset->acquisition_journal_entry_id)->first();
+                $debit = $credit = 0;
+                if ($entry !== null) {
+                    foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->where('account_code', $asset->asset_account_code)->get() as $line) {
+                        $debit = $this->safeAdd($debit, $this->cents((string) $line->debit));
+                        $credit = $this->safeAdd($credit, $this->cents((string) $line->credit));
+                    }
+                }
+                if ($entry === null || $entry->status !== 'posted' || $entry->cooperative_id !== $cooperativeId
+                    || $entry->accounting_date->format('Y-m-d') !== $asset->acquisition_date->format('Y-m-d')
+                    || $debit !== $this->cents((string) $asset->acquisition_cost) || $credit !== 0) {
+                    $discrepancies[] = ['kind' => 'acquisition', 'asset_reference' => $asset->asset_reference, 'register_id' => (string) $asset->getKey(), 'reason' => 'Approved acquisition does not reconcile to its posted journal asset-account debit.'];
                 }
             }
-            if ($entry === null || $entry->status !== 'posted' || $entry->cooperative_id !== $cooperativeId
-                || $entry->accounting_date->format('Y-m-d') !== $asset->acquisition_date->format('Y-m-d')
-                || $debit !== $this->cents((string) $asset->acquisition_cost) || $credit !== 0) {
-                $discrepancies[] = ['kind' => 'acquisition', 'asset_reference' => $asset->asset_reference, 'register_id' => (string) $asset->getKey(), 'reason' => 'Approved acquisition does not reconcile to its posted journal asset-account debit.'];
-            }
-        }
 
-        foreach (AccountingFixedAssetDepreciationEvent::query()->where('cooperative_id', $cooperativeId)->where('status', 'approved')->orderBy('id')->get() as $event) {
-            $checked++;
-            $entry = JournalEntry::query()->whereKey($event->journal_entry_id)->first();
-            $expenseDebit = $expenseCredit = $accumDebit = $accumCredit = 0;
-            if ($entry !== null) {
-                foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->get() as $line) {
-                    if ($line->account_code === $event->expense_account_code) {
-                        $expenseDebit = $this->safeAdd($expenseDebit, $this->cents((string) $line->debit));
-                        $expenseCredit = $this->safeAdd($expenseCredit, $this->cents((string) $line->credit));
-                    }
-                    if ($line->account_code === $event->accumulated_depreciation_account_code) {
-                        $accumDebit = $this->safeAdd($accumDebit, $this->cents((string) $line->debit));
-                        $accumCredit = $this->safeAdd($accumCredit, $this->cents((string) $line->credit));
+            foreach (AccountingFixedAssetDepreciationEvent::query()->where('cooperative_id', $cooperativeId)->where('status', 'approved')->orderBy('id')->get() as $event) {
+                $checked++;
+                $entry = JournalEntry::query()->whereKey($event->journal_entry_id)->first();
+                $expenseDebit = $expenseCredit = $accumDebit = $accumCredit = 0;
+                if ($entry !== null) {
+                    foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->get() as $line) {
+                        if ($line->account_code === $event->expense_account_code) {
+                            $expenseDebit = $this->safeAdd($expenseDebit, $this->cents((string) $line->debit));
+                            $expenseCredit = $this->safeAdd($expenseCredit, $this->cents((string) $line->credit));
+                        }
+                        if ($line->account_code === $event->accumulated_depreciation_account_code) {
+                            $accumDebit = $this->safeAdd($accumDebit, $this->cents((string) $line->debit));
+                            $accumCredit = $this->safeAdd($accumCredit, $this->cents((string) $line->credit));
+                        }
                     }
                 }
+                $amount = $this->cents((string) $event->depreciation_amount);
+                if ($entry === null || $entry->status !== 'posted' || $entry->cooperative_id !== $cooperativeId
+                    || $entry->accounting_date->format('Y-m-d') !== $event->period_end->format('Y-m-d')
+                    || $expenseDebit !== $amount || $expenseCredit !== 0 || $accumDebit !== 0 || $accumCredit !== $amount) {
+                    $discrepancies[] = ['kind' => 'depreciation', 'asset_reference' => $event->asset_reference, 'register_id' => (string) $event->getKey(), 'reason' => 'Approved depreciation does not reconcile to its posted expense debit and accumulated-depreciation credit.'];
+                }
             }
-            $amount = $this->cents((string) $event->depreciation_amount);
-            if ($entry === null || $entry->status !== 'posted' || $entry->cooperative_id !== $cooperativeId
-                || $entry->accounting_date->format('Y-m-d') !== $event->period_end->format('Y-m-d')
-                || $expenseDebit !== $amount || $expenseCredit !== 0 || $accumDebit !== 0 || $accumCredit !== $amount) {
-                $discrepancies[] = ['kind' => 'depreciation', 'asset_reference' => $event->asset_reference, 'register_id' => (string) $event->getKey(), 'reason' => 'Approved depreciation does not reconcile to its posted expense debit and accumulated-depreciation credit.'];
-            }
-        }
 
-        foreach (AccountingFixedAssetDisposal::query()->where('cooperative_id', $cooperativeId)->where('status', 'approved')->orderBy('id')->get() as $disposal) {
-            $checked++;
-            $entry = JournalEntry::query()->whereKey($disposal->disposal_journal_entry_id)->first();
-            $grossCredit = $assetDebit = $depDebit = $depCredit = $impDebit = $impCredit = 0;
-            if ($entry !== null) {
-                foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->get() as $line) {
-                    if ($line->account_code === $disposal->asset_account_code) {
-                        $assetDebit = $this->safeAdd($assetDebit, $this->cents((string) $line->debit));
-                        $grossCredit = $this->safeAdd($grossCredit, $this->cents((string) $line->credit));
-                    }
-                    if ($line->account_code === $disposal->accumulated_depreciation_account_code) {
-                        $depDebit = $this->safeAdd($depDebit, $this->cents((string) $line->debit));
-                        $depCredit = $this->safeAdd($depCredit, $this->cents((string) $line->credit));
-                    }
-                    if ($line->account_code === $disposal->impairment_account_code) {
-                        $impDebit = $this->safeAdd($impDebit, $this->cents((string) $line->debit));
-                        $impCredit = $this->safeAdd($impCredit, $this->cents((string) $line->credit));
+            foreach (AccountingFixedAssetDisposal::query()->where('cooperative_id', $cooperativeId)->where('status', 'approved')->orderBy('id')->get() as $disposal) {
+                $checked++;
+                $entry = JournalEntry::query()->whereKey($disposal->disposal_journal_entry_id)->first();
+                $grossCredit = $assetDebit = $depDebit = $depCredit = $impDebit = $impCredit = 0;
+                if ($entry !== null) {
+                    foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->get() as $line) {
+                        if ($line->account_code === $disposal->asset_account_code) {
+                            $assetDebit = $this->safeAdd($assetDebit, $this->cents((string) $line->debit));
+                            $grossCredit = $this->safeAdd($grossCredit, $this->cents((string) $line->credit));
+                        }
+                        if ($line->account_code === $disposal->accumulated_depreciation_account_code) {
+                            $depDebit = $this->safeAdd($depDebit, $this->cents((string) $line->debit));
+                            $depCredit = $this->safeAdd($depCredit, $this->cents((string) $line->credit));
+                        }
+                        if ($line->account_code === $disposal->impairment_account_code) {
+                            $impDebit = $this->safeAdd($impDebit, $this->cents((string) $line->debit));
+                            $impCredit = $this->safeAdd($impCredit, $this->cents((string) $line->credit));
+                        }
                     }
                 }
+                $gross = $this->cents((string) $disposal->acquisition_cost);
+                $depreciation = $this->cents((string) $disposal->accumulated_depreciation);
+                $impairment = $this->cents((string) $disposal->accumulated_impairment);
+                $nbv = $this->cents((string) $disposal->net_book_value);
+                if ($entry === null || $entry->status !== 'posted' || $entry->cooperative_id !== $cooperativeId
+                    || $entry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')
+                    || $assetDebit !== 0 || $grossCredit !== $gross || $depDebit !== $depreciation || $depCredit !== 0
+                    || $impDebit !== $impairment || $impCredit !== 0 || $nbv !== $gross - $depreciation - $impairment) {
+                    $discrepancies[] = ['kind' => 'disposal', 'asset_reference' => $disposal->asset_reference, 'register_id' => (string) $disposal->getKey(), 'reason' => 'Approved disposal amounts or linked journal lines do not reconcile.'];
+                }
             }
-            $gross = $this->cents((string) $disposal->acquisition_cost);
-            $depreciation = $this->cents((string) $disposal->accumulated_depreciation);
-            $impairment = $this->cents((string) $disposal->accumulated_impairment);
-            $nbv = $this->cents((string) $disposal->net_book_value);
-            if ($entry === null || $entry->status !== 'posted' || $entry->cooperative_id !== $cooperativeId
-                || $entry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')
-                || $assetDebit !== 0 || $grossCredit !== $gross || $depDebit !== $depreciation || $depCredit !== 0
-                || $impDebit !== $impairment || $impCredit !== 0 || $nbv !== $gross - $depreciation - $impairment) {
-                $discrepancies[] = ['kind' => 'disposal', 'asset_reference' => $disposal->asset_reference, 'register_id' => (string) $disposal->getKey(), 'reason' => 'Approved disposal amounts or linked journal lines do not reconcile.'];
-            }
-        }
 
             return [
                 'cooperative_id' => $cooperativeId,

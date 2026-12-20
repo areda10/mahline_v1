@@ -6,6 +6,7 @@ namespace Tests\Feature\Domains\Accounting;
 
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Models\AccountingFixedAssetAcquisition;
 use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
 use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
@@ -146,7 +147,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
         $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Revue amortissement');
 
-        $acquisition = \App\Domains\Accounting\Models\AccountingFixedAssetAcquisition::query()
+        $acquisition = AccountingFixedAssetAcquisition::query()
             ->where('cooperative_id', (string) $coop->getKey())
             ->where('asset_reference', 'DEP-001')->firstOrFail();
         $acquisition->status = 'draft';
