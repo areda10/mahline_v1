@@ -20,8 +20,8 @@ final class PcscFixedAssetImpairmentRegistry
     public function createDraft(array $input): AccountingFixedAssetImpairmentEvent
     {
         return DB::transaction(function () use ($input): AccountingFixedAssetImpairmentEvent {
-            $coop = $this->requiredString($input['cooperative_id'] ?? null, 'cooperative');
-            $reference = $this->requiredString($input['asset_reference'] ?? null, 'asset reference');
+            $coop = $this->requiredString($input['cooperative_id'] ?? null, 'cooperative', 80);
+            $reference = $this->requiredString($input['asset_reference'] ?? null, 'asset reference', 80);
             $date = $this->date($input['impairment_date'] ?? null);
 
             $acquisition = AccountingFixedAssetAcquisition::query()
@@ -36,6 +36,13 @@ final class PcscFixedAssetImpairmentRegistry
                 ->where('status', 'approved')->lockForUpdate()->first();
             if ($disposal !== null && $date >= $disposal->disposal_date->format('Y-m-d')) {
                 throw new InvalidArgumentException('An asset cannot be impaired on or after its approved disposal date.');
+            }
+
+            $existingEvent = AccountingFixedAssetImpairmentEvent::query()
+                ->where('cooperative_id', $coop)->where('asset_reference', $reference)
+                ->whereDate('impairment_date', $date)->lockForUpdate()->first();
+            if ($existingEvent !== null) {
+                throw new InvalidArgumentException('An impairment event already exists for this asset and date.');
             }
 
             $amount = $this->cents($input['impairment_amount'] ?? null, 'impairment amount');
@@ -63,7 +70,10 @@ final class PcscFixedAssetImpairmentRegistry
                 throw new InvalidArgumentException('Impairment must use a class 6 expense account and a distinct class 29 accumulated impairment account.');
             }
 
-            $entryId = $this->requiredString($input['journal_entry_id'] ?? null, 'journal entry');
+            $entryId = $this->requiredString($input['journal_entry_id'] ?? null, 'journal entry', 26);
+            if (preg_match('/\\A[0-9A-HJKMNP-TV-Z]{26}\\z/', $entryId) !== 1) {
+                throw new InvalidArgumentException('Journal entry identifier must be a ULID.');
+            }
             $entry = JournalEntry::query()->whereKey($entryId)->lockForUpdate()->first();
             if ($entry === null || $entry->cooperative_id !== $coop || $entry->status !== 'posted'
                 || $entry->accounting_date->format('Y-m-d') !== $date) {
@@ -199,9 +209,9 @@ final class PcscFixedAssetImpairmentRegistry
         }
     }
 
-    private function requiredString(mixed $value, string $field): string
+    private function requiredString(mixed $value, string $field, int $maxLength = 500): string
     {
-        if (! is_string($value) || trim($value) === '' || mb_strlen(trim($value)) > 500) {
+        if (! is_string($value) || trim($value) === '' || mb_strlen(trim($value)) > $maxLength) {
             throw new InvalidArgumentException(sprintf('A valid %s is required.', $field));
         }
         return trim($value);
