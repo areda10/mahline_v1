@@ -63,5 +63,6 @@ return [
     'search_menu_label' => 'Rechercher un menu',
     'view_cooperative_users' => 'Voir les utilisateurs de ma coopérative',
     'account_menu' => 'Ouvrir le menu du compte',
+    'fixed_assets' => 'Immobilisations',
     'profile_photo' => 'Photo de profil',
 ];
