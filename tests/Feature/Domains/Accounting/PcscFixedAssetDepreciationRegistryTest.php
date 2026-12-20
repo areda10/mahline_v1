@@ -195,6 +195,54 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
             ->approvedAssetPositions((string) $coop->getKey(), '2026-02-30');
     }
 
+    public function test_approved_register_balances_reconcile_to_posted_general_ledger(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [$entry, $registry] = $this->setupAsset((string) $coop->getKey());
+        $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Revue amortissement');
+
+        $result = app(PcscFixedAssetLedgerReconciliationService::class)
+            ->reconcileApprovedRegisterBalances((string) $coop->getKey(), '2026-12-31');
+
+        self::assertSame('reconciled', $result['status']);
+        self::assertSame([], $result['discrepancies']);
+        self::assertSame([
+            ['account_code' => '2310', 'register_balance' => '10000.00', 'ledger_balance' => '10000.00', 'difference' => '0.00'],
+            ['account_code' => '2810', 'register_balance' => '-1200.00', 'ledger_balance' => '-1200.00', 'difference' => '0.00'],
+            ['account_code' => '6811', 'register_balance' => '1200.00', 'ledger_balance' => '1200.00', 'difference' => '0.00'],
+        ], $result['accounts']);
+    }
+
+    public function test_register_balance_reconciliation_detects_unregistered_ledger_movement_on_touched_account(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [$entry, $registry] = $this->setupAsset((string) $coop->getKey());
+        $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Revue amortissement');
+
+        app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => (string) $coop->getKey(), 'journal_code' => 'OD',
+            'accounting_date' => '2026-12-31', 'idempotency_key' => 'unregistered-movement-'.uniqid(),
+            'description' => 'Mouvement non référencé dans le registre',
+            'lines' => [
+                ['account_code' => '2310', 'debit' => '50.00', 'credit' => '0.00'],
+                ['account_code' => '5161', 'debit' => '0.00', 'credit' => '50.00'],
+            ],
+        ]);
+
+        $result = app(PcscFixedAssetLedgerReconciliationService::class)
+            ->reconcileApprovedRegisterBalances((string) $coop->getKey(), '2026-12-31');
+
+        self::assertSame('discrepancies_found', $result['status']);
+        self::assertSame([
+            'account_code' => '2310',
+            'register_balance' => '10000.00',
+            'ledger_balance' => '10050.00',
+            'difference' => '50.00',
+        ], $result['discrepancies'][0]);
+    }
+
     public function test_database_prevents_posted_journal_corruption_and_reconciliation_stays_clean(): void
     {
         $coop = Cooperative::factory()->active()->create();
