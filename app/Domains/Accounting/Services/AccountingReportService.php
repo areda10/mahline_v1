@@ -14,7 +14,7 @@ use stdClass;
  * Reversal entries remain in the ledger: they are the auditable counter-entry
  * that offsets the original posting.
  */
-final class AccountingReportService
+final class AccountingReportService implements AccountingTrialBalanceProvider
 {
     /**
      * Return the general ledger for one account, including its opening balance
