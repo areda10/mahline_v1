@@ -155,6 +155,7 @@ final class PcscFinancingStableFlowMappingRegistry
     private function assertMappingsBelongToChart(AccountingChartVersion $chart, array $mappings): void
     {
         $seen = [];
+        $flowDefinitions = [];
         foreach ($mappings as $mapping) {
             if (! is_array($mapping)
                 || ! isset($mapping['account_code'], $mapping['operation_category_code'], $mapping['flow_code'], $mapping['flow_type'], $mapping['amount_side'], $mapping['label'])
@@ -180,6 +181,13 @@ final class PcscFinancingStableFlowMappingRegistry
                 throw new InvalidArgumentException('Duplicate stable-flow mapping for account and operation category '.$key.'.');
             }
             $seen[$key] = true;
+
+            $flowCode = $mapping['flow_code'];
+            $definition = ['flow_type' => $mapping['flow_type'], 'label' => trim($mapping['label'])];
+            if (isset($flowDefinitions[$flowCode]) && $flowDefinitions[$flowCode] !== $definition) {
+                throw new InvalidArgumentException('A stable-flow code must have one consistent label and flow type in an approved mapping.');
+            }
+            $flowDefinitions[$flowCode] = $definition;
         }
         if ($seen === []) {
             throw new InvalidArgumentException('A stable-flow mapping draft must contain at least one mapping.');
