@@ -82,6 +82,7 @@ final class PcscFinancingMappingRegistryTest extends TestCase
         self::assertSame([
             'mapping_version' => 'FIN-MAP-1',
             'chart_version_id' => (string) $chart->getKey(),
+            'accounting_model' => 'normal',
             'account_mappings' => $this->mappings(),
         ], $registry->resolveApproved((string) $draft->getKey(), (string) $chart->getKey()));
     }
