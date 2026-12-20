@@ -25,14 +25,20 @@ final class PcscFixedAssetDisposalRegistry
             $date = $this->date($input['disposal_date'] ?? null);
             $gross = $this->cents($input['acquisition_cost'] ?? null, 'acquisition cost');
             $depreciation = $this->cents($input['accumulated_depreciation'] ?? null, 'accumulated depreciation');
+            $impairment = $this->cents($input['accumulated_impairment'] ?? null, 'accumulated impairment');
 
-            if ($gross <= 0 || $depreciation > $gross) {
+            if ($gross <= 0 || $depreciation > $gross || $impairment > $gross - $depreciation) {
                 throw new InvalidArgumentException('Acquisition cost must be positive and accumulated depreciation cannot exceed it.');
             }
 
             $assetAccountCode = $this->accountCode($input['asset_account_code'] ?? null, 'asset account');
             $depreciationAccountCode = $this->accountCode($input['accumulated_depreciation_account_code'] ?? null, 'accumulated depreciation account');
-            if ($assetAccountCode === $depreciationAccountCode) {
+            $impairmentAccountCode = $this->accountCode($input['impairment_account_code'] ?? null, 'impairment account');
+            if (! str_starts_with($assetAccountCode, '2') || ! str_starts_with($depreciationAccountCode, '28')
+                || ! str_starts_with($impairmentAccountCode, '29')) {
+                throw new InvalidArgumentException('PCSC fixed assets, accumulated depreciation and impairment must use class 2, 28 and 29 accounts respectively.');
+            }
+            if (count(array_unique([$assetAccountCode, $depreciationAccountCode, $impairmentAccountCode])) !== 3) {
                 throw new InvalidArgumentException('Asset and accumulated depreciation accounts must be different.');
             }
             $entryId = $this->requiredString($input['disposal_journal_entry_id'] ?? null, 'disposal journal entry');
@@ -41,7 +47,7 @@ final class PcscFixedAssetDisposalRegistry
                 || $entry->accounting_date->format('Y-m-d') !== $date) {
                 throw new InvalidArgumentException('The disposal must reference a posted journal entry of the same cooperative and accounting date.');
             }
-            $this->assertDisposalJournalLines($entry, $assetAccountCode, $depreciationAccountCode, $gross, $depreciation);
+            $this->assertDisposalJournalLines($entry, $assetAccountCode, $depreciationAccountCode, $impairmentAccountCode, $gross, $depreciation, $impairment);
 
             $evidenceReference = $this->requiredString($input['evidence_reference'] ?? null, 'evidence reference');
             $evidenceHash = $input['evidence_sha256'] ?? null;
@@ -61,9 +67,11 @@ final class PcscFixedAssetDisposalRegistry
                 'disposal_date' => $date,
                 'acquisition_cost' => $this->fromCents($gross),
                 'accumulated_depreciation' => $this->fromCents($depreciation),
+                'accumulated_impairment' => $this->fromCents($impairment),
                 'asset_account_code' => $assetAccountCode,
                 'accumulated_depreciation_account_code' => $depreciationAccountCode,
-                'net_book_value' => $this->fromCents($gross - $depreciation),
+                'impairment_account_code' => $impairmentAccountCode,
+                'net_book_value' => $this->fromCents($gross - $depreciation - $impairment),
                 'disposal_journal_entry_id' => $entryId,
                 'evidence_reference' => $evidenceReference,
                 'evidence_sha256' => strtolower($evidenceHash),
@@ -94,8 +102,10 @@ final class PcscFixedAssetDisposalRegistry
                 $entry,
                 $disposal->asset_account_code,
                 $disposal->accumulated_depreciation_account_code,
+                $disposal->impairment_account_code,
                 $this->cents($disposal->acquisition_cost, 'acquisition cost'),
                 $this->cents($disposal->accumulated_depreciation, 'accumulated depreciation'),
+                $this->cents($disposal->accumulated_impairment, 'accumulated impairment'),
             );
 
             $disposal->forceFill([
@@ -149,18 +159,20 @@ final class PcscFixedAssetDisposalRegistry
         JournalEntry $entry,
         string $assetAccountCode,
         string $depreciationAccountCode,
+        string $impairmentAccountCode,
         int $grossCost,
         int $accumulatedDepreciation,
+        int $accumulatedImpairment,
     ): void {
         $accounts = AccountingChartAccount::query()
             ->where('chart_version_id', $entry->chart_version_id)
-            ->whereIn('code', [$assetAccountCode, $depreciationAccountCode])
+            ->whereIn('code', [$assetAccountCode, $depreciationAccountCode, $impairmentAccountCode])
             ->where('is_postable', true)
             ->where('validation_status', 'validated')
             ->get()
             ->keyBy('code');
 
-        if (! $accounts->has($assetAccountCode) || ! $accounts->has($depreciationAccountCode)) {
+        if (! $accounts->has($assetAccountCode) || ! $accounts->has($depreciationAccountCode) || ! $accounts->has($impairmentAccountCode)) {
             throw new InvalidArgumentException('Both fixed-asset accounts must be validated and postable in the journal entry chart.');
         }
 
@@ -168,6 +180,8 @@ final class PcscFixedAssetDisposalRegistry
         $assetDebit = 0;
         $depreciationDebit = 0;
         $depreciationCredit = 0;
+        $impairmentDebit = 0;
+        $impairmentCredit = 0;
         foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->get() as $line) {
             if ($line->account_code === $assetAccountCode) {
                 $assetDebit = $this->safeAdd($assetDebit, $this->cents((string) $line->debit, 'asset journal debit'));
@@ -177,11 +191,16 @@ final class PcscFixedAssetDisposalRegistry
                 $depreciationDebit = $this->safeAdd($depreciationDebit, $this->cents((string) $line->debit, 'depreciation journal debit'));
                 $depreciationCredit = $this->safeAdd($depreciationCredit, $this->cents((string) $line->credit, 'depreciation journal credit'));
             }
+            if ($line->account_code === $impairmentAccountCode) {
+                $impairmentDebit = $this->safeAdd($impairmentDebit, $this->cents((string) $line->debit, 'impairment journal debit'));
+                $impairmentCredit = $this->safeAdd($impairmentCredit, $this->cents((string) $line->credit, 'impairment journal credit'));
+            }
         }
 
         if ($assetDebit !== 0 || $assetCredit !== $grossCost
-            || $depreciationCredit !== 0 || $depreciationDebit !== $accumulatedDepreciation) {
-            throw new InvalidArgumentException('Disposal journal lines must credit the exact gross asset cost and debit the exact accumulated depreciation.');
+            || $depreciationCredit !== 0 || $depreciationDebit !== $accumulatedDepreciation
+            || $impairmentCredit !== 0 || $impairmentDebit !== $accumulatedImpairment) {
+            throw new InvalidArgumentException('Disposal journal lines must credit the exact gross asset cost and debit the exact accumulated depreciation and impairment.');
         }
     }
 
