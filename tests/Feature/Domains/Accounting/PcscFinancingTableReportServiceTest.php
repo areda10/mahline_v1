@@ -129,6 +129,12 @@ final class PcscFinancingTableReportServiceTest extends TestCase
             }
         };
 
+        $cpcReportService ??= new PcscCpcReportService(
+            $provider,
+            new PcscCpcCalculator(new \\App\\Domains\\Accounting\\Services\\PcscResultCalculator),
+            app(PcscCpcMappingRegistry::class),
+        );
+
         return new PcscFinancingTableReportService(
             $provider,
             $registry,
@@ -397,16 +403,10 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         $prior = $this->snapshot((string) $chart->getKey(), '2025-01-01', '2025-12-31');
         $current = $this->snapshot((string) $chart->getKey(), '2026-01-01', '2026-12-31');
 
-        $cpcService = new PcscCpcReportService(
-            app(AccountingTrialBalanceProvider::class),
-            new PcscCpcCalculator(app(\App\Domains\Accounting\Services\PcscResultCalculator::class)),
-            $cpcRegistry,
-        );
-
         $report = $this->service([
             '2025-01-01' => $prior,
             '2026-01-01' => $current,
-        ], $financingRegistry, null, null, $cpcService)->generateWithApprovedMappingsAndStableFlows(
+        ], $financingRegistry)->generateWithApprovedMappingsAndStableFlows(
             'coop-fin-1',
             '2025-01-01',
             '2025-12-31',
