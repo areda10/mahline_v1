@@ -26,8 +26,8 @@ final class PcscCpcAccountMapper
     ];
 
     /**
-     * @param list<array{account_code:string,period_debit:string,period_credit:string,normal_balance:string}> $accountBalances
-     * @param list<array{account_code:string,rubric:string}> $accountMappings
+     * @param  list<array{account_code:string,period_debit:string,period_credit:string,normal_balance:string}>  $accountBalances
+     * @param  list<array{account_code:string,rubric:string}>  $accountMappings
      * @return array{
      *   mapping_version:string,
      *   rubric_balances:array<string,string>,

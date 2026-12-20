@@ -82,8 +82,8 @@ final class PcscCpcCalculator
      * Build a CPC directly from a pre-scoped trial balance and a reviewed,
      * versioned account-to-rubric mapping. Every class 6/7 balance must map.
      *
-     * @param list<array{account_code:string,period_debit:string,period_credit:string,normal_balance:string}> $accountBalances
-     * @param list<array{account_code:string,rubric:string}> $accountMappings
+     * @param  list<array{account_code:string,period_debit:string,period_credit:string,normal_balance:string}>  $accountBalances
+     * @param  list<array{account_code:string,rubric:string}>  $accountMappings
      * @return array<string, mixed>
      */
     public function calculateFromTrialBalance(
