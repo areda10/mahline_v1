@@ -16,7 +16,7 @@ final class PcscBalanceSheetMappingRegistry
     private const GROUPS = ['assets', 'equity', 'liabilities'];
 
     /**
-     * @param list<array{account_code:string,group:string}> $mappings
+     * @param  list<array{account_code:string,group:string}>  $mappings
      */
     public function createDraft(
         string $chartVersionId,
