@@ -33,7 +33,7 @@ final class SitemapTest extends TestCase
 
         $response->assertOk()
             ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
-            ->assertSee('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', false)
+            ->assertSee('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">', false)
             ->assertSee('<loc>https://mahline.com/fr</loc>', false)
             ->assertSee('<loc>https://mahline.com/ar</loc>', false)
             ->assertSee('<loc>https://mahline.com/en</loc>', false)
