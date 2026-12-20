@@ -54,7 +54,7 @@ final class PcscCpcReportService
 
         $accounts = $trialBalance['accounts'] ?? null;
         if (! is_array($accounts) || $accounts === []) {
-            throw new InvalidArgumentException('CPC generation requires accounts from one published chart version.');
+            throw new InvalidArgumentException('CPC generation requires accounts from one accounting chart version.');
         }
 
         $chartVersionIds = [];
