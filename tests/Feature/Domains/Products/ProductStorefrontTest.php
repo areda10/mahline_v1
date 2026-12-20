@@ -968,6 +968,23 @@ final class ProductStorefrontTest extends TestCase
             ->assertDontSee('</script><script>alert(5)</script>', false);
     }
 
+    public function test_shop_collection_structured_data_escapes_untrusted_product_names(): void
+    {
+        [$product] = $this->publishedProduct('Produit catalogue sécurité');
+        $product->forceFill([
+            'translations' => ['fr' => [
+                'name' => 'Produit </script><script>alert(6)</script>',
+                'description' => 'Description produit',
+            ]],
+        ])->save();
+
+        $response = $this->get(route('storefront.products.index', ['locale' => 'fr']));
+
+        $response->assertOk()
+            ->assertSee('\\u003C/script\\u003E\\u003Cscript\\u003Ealert(6)\\u003C/script\\u003E', false)
+            ->assertDontSee('</script><script>alert(6)</script>', false);
+    }
+
     private function publishedProduct(
         string $name,
         array $productAttributes = [],
