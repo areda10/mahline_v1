@@ -24,7 +24,7 @@
 
 ## Limites
 
-- Le mapping versionné est encore fourni par l'appelant ; son stockage, son cycle de validation et son association persistante au `chart_version_id` restent à implémenter.
+- Le mapping versionné est encore fourni par l'appelant ; son stockage, son cycle de validation et son association persistante au `chart_version_id` restent à implémenter. Le service ne vérifie pas encore le statut de publication du plan : il s'appuie sur le fait que la balance source ne contient que des écritures comptabilisées.
 - La balance source est limitée aux écritures comptabilisées et à la devise demandée.
 - Le service n'atteste pas que les rubriques choisies correspondent à l'annexe PCSC officielle. Une validation par un expert-comptable marocain reste requise.
 - Le service bloque une balance sans compte : aucun CPC vide n'est présenté comme un état valide.
