@@ -83,6 +83,26 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
         ];
     }
 
+    private function approvedBalanceMapping(
+        AccountingChartVersion $chart,
+        PcscBalanceSheetMappingRegistry $registry,
+        string $version = 'BS-REPORT',
+    ): string {
+        $draft = $registry->createDraft(
+            (string) $chart->getKey(),
+            $version,
+            'Mapping Bilan approuvé',
+            [
+                ['account_code' => '2310', 'group' => 'assets'],
+                ['account_code' => '1010', 'group' => 'equity'],
+                ['account_code' => '4410', 'group' => 'liabilities'],
+            ],
+        );
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Validation Bilan de test');
+
+        return (string) $draft->getKey();
+    }
+
     private function service(array $payload, PcscCpcMappingRegistry $registry): PcscBalanceSheetReportService
     {
         $provider = new class($payload) implements AccountingTrialBalanceProvider
@@ -137,17 +157,13 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
         $registry = app(PcscCpcMappingRegistry::class);
         $cpcMappingSetId = $this->approvedCpcMapping($chart, $registry);
 
-        $report = $this->service($this->trialBalance((string) $chart->getKey()), $registry)->generate(
+        $balanceMappingSetId = $this->approvedBalanceMapping($chart, app(PcscBalanceSheetMappingRegistry::class), 'BS-REPORT-LEGACY-TEST');
+        $report = $this->service($this->trialBalance((string) $chart->getKey()), $registry)->generateWithApprovedMapping(
             'coop-1',
             '2026-01-01',
             '2026-12-31',
             'normal',
-            'BL-TECH-1',
-            [
-                ['account_code' => '2310', 'group' => 'assets'],
-                ['account_code' => '1010', 'group' => 'equity'],
-                ['account_code' => '4410', 'group' => 'liabilities'],
-            ],
+            $balanceMappingSetId,
             $cpcMappingSetId,
         );
 
@@ -206,17 +222,12 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Balance-sheet generation requires a balanced closing trial balance.');
 
-        $this->service($this->trialBalance((string) $chart->getKey(), false), $registry)->generate(
+        $this->service($this->trialBalance((string) $chart->getKey(), false), $registry)->generateWithApprovedMapping(
             'coop-1',
             '2026-01-01',
             '2026-12-31',
             'normal',
-            'BL-TECH-1',
-            [
-                ['account_code' => '2310', 'group' => 'assets'],
-                ['account_code' => '1010', 'group' => 'equity'],
-                ['account_code' => '4410', 'group' => 'liabilities'],
-            ],
+            'not-resolved-because-closing-balance-is-invalid',
             $cpcMappingSetId,
         );
     }
