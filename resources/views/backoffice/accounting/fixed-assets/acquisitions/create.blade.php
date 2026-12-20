@@ -27,5 +27,6 @@
         </div>
         <div class="form-actions"><button class="button" type="submit">Créer le brouillon</button></div>
     </form>
+    <div class="pagination-wrap">{{ $entries->links() }}</div>
 </section>
 @endsection
