@@ -25,10 +25,13 @@ final class PcscFixedAssetLedgerReconciliationService
             throw new InvalidArgumentException('A valid cooperative identifier is required.');
         }
 
-        $discrepancies = [];
-        $checked = 0;
+        return DB::transaction(function () use ($cooperativeId): array {
+            // Keep the report consistent while registers and linked journal entries
+            // are read; no writes are performed by this reconciliation.
+            $discrepancies = [];
+            $checked = 0;
 
-        foreach (AccountingFixedAssetAcquisition::query()->where('cooperative_id', $cooperativeId)->where('status', 'approved')->get() as $asset) {
+            foreach (AccountingFixedAssetAcquisition::query()->where('cooperative_id', $cooperativeId)->where('status', 'approved')->orderBy('id')->get() as $asset) {
             $checked++;
             $entry = JournalEntry::query()->whereKey($asset->acquisition_journal_entry_id)->first();
             $debit = $credit = 0;
@@ -45,7 +48,7 @@ final class PcscFixedAssetLedgerReconciliationService
             }
         }
 
-        foreach (AccountingFixedAssetDepreciationEvent::query()->where('cooperative_id', $cooperativeId)->where('status', 'approved')->get() as $event) {
+        foreach (AccountingFixedAssetDepreciationEvent::query()->where('cooperative_id', $cooperativeId)->where('status', 'approved')->orderBy('id')->get() as $event) {
             $checked++;
             $entry = JournalEntry::query()->whereKey($event->journal_entry_id)->first();
             $expenseDebit = $expenseCredit = $accumDebit = $accumCredit = 0;
@@ -69,7 +72,7 @@ final class PcscFixedAssetLedgerReconciliationService
             }
         }
 
-        foreach (AccountingFixedAssetDisposal::query()->where('cooperative_id', $cooperativeId)->where('status', 'approved')->get() as $disposal) {
+        foreach (AccountingFixedAssetDisposal::query()->where('cooperative_id', $cooperativeId)->where('status', 'approved')->orderBy('id')->get() as $disposal) {
             $checked++;
             $entry = JournalEntry::query()->whereKey($disposal->disposal_journal_entry_id)->first();
             $grossCredit = $assetDebit = $depDebit = $depCredit = $impDebit = $impCredit = 0;
@@ -101,12 +104,13 @@ final class PcscFixedAssetLedgerReconciliationService
             }
         }
 
-        return [
-            'cooperative_id' => $cooperativeId,
-            'status' => $discrepancies === [] ? 'reconciled' : 'discrepancies_found',
-            'checked' => $checked,
-            'discrepancies' => $discrepancies,
-        ];
+            return [
+                'cooperative_id' => $cooperativeId,
+                'status' => $discrepancies === [] ? 'reconciled' : 'discrepancies_found',
+                'checked' => $checked,
+                'discrepancies' => $discrepancies,
+            ];
+        }, 3);
     }
 
     private function safeAdd(int $total, int $amount): int
