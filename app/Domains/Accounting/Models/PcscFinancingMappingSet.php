@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Models;
+namespace App\Domains\Accounting\Models;
 
-use App\\Core\\Foundation\\Models\\BaseModel;
-use Illuminate\\Database\\Eloquent\\Relations\\BelongsTo;
-use Illuminate\\Database\\Eloquent\\Relations\\HasMany;
+use App\Core\Foundation\Models\BaseModel;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use LogicException;
 
 final class PcscFinancingMappingSet extends BaseModel
