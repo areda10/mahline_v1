@@ -28,37 +28,77 @@ final class SitemapGenerator
 
     public function index(string $baseUrl): Response
     {
-        $xml = Cache::remember($this->cacheKey('index', sha1($baseUrl)), self::CACHE_TTL_SECONDS, function () use ($baseUrl): string {
-            $size = $this->chunkSize();
-            $datasets = [
-                'static' => 1,
-                'cooperatives' => (int) Cooperative::query()
-                    ->where('status', CooperativeStatus::ACTIVE)
-                    ->whereNotNull('marketplace_published_at')
-                    ->count(),
-                'products' => (int) $this->eligibleProducts()->count(),
-                'categories' => (int) DB::query()->fromSub($this->eligibleCategoryPairs()->distinct(), 'eligible_category_pairs')->count(),
-            ];
+        $counts = $this->datasetCounts();
+        $cacheHost = sha1($baseUrl);
 
-            $xml = '<?xml version="1.0" encoding="UTF-8"?>'.PHP_EOL
-                .'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.PHP_EOL;
+        // Keep the traditional URL-set response while the complete sitemap is safely
+        // below protocol limits. Large installations switch to an index of bounded files.
+        if (array_sum($counts) <= 16000) {
+            $xml = Cache::remember($this->cacheKey('root', $cacheHost), self::CACHE_TTL_SECONDS, function () use ($baseUrl, $counts): string {
+                $entries = [];
+                $size = $this->chunkSize();
 
-            foreach ($datasets as $type => $count) {
-                $pages = max(1, (int) ceil($count / $size));
-
-                for ($page = 1; $page <= $pages; $page++) {
-                    $location = $baseUrl.'/sitemap/'.$type.'/'.$page.'.xml';
-                    $xml .= '  <sitemap><loc>'.e($location).'</loc></sitemap>'.PHP_EOL;
+                foreach ($counts as $type => $count) {
+                    $pages = max(1, (int) ceil($count / $size));
+                    for ($page = 1; $page <= $pages; $page++) {
+                        $entries = array_merge($entries, $this->entriesFor($type, $page, $baseUrl));
+                    }
                 }
-            }
 
-            return $xml.'</sitemapindex>';
-        });
+                return $this->urlSet($entries);
+            });
+        } else {
+            $xml = Cache::remember($this->cacheKey('index', $cacheHost), self::CACHE_TTL_SECONDS, function () use ($baseUrl, $counts): string {
+                $size = $this->chunkSize();
+                $xml = '<?xml version="1.0" encoding="UTF-8"?>'.PHP_EOL
+                    .'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.PHP_EOL;
+
+                foreach ($counts as $type => $count) {
+                    $pages = max(1, (int) ceil($count / $size));
+                    for ($page = 1; $page <= $pages; $page++) {
+                        $location = $baseUrl.'/sitemap/'.$type.'/'.$page.'.xml';
+                        $xml .= '  <sitemap><loc>'.e($location).'</loc></sitemap>'.PHP_EOL;
+                    }
+                }
+
+                return $xml.'</sitemapindex>';
+            });
+        }
 
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
             'X-Robots-Tag' => 'noindex',
         ]);
+    }
+
+    /**
+     * @return array{static: int, cooperatives: int, products: int, categories: int}
+     */
+    private function datasetCounts(): array
+    {
+        return [
+            'static' => 1,
+            'cooperatives' => (int) Cooperative::query()
+                ->where('status', CooperativeStatus::ACTIVE)
+                ->whereNotNull('marketplace_published_at')
+                ->count(),
+            'products' => (int) $this->eligibleProducts()->count(),
+            'categories' => (int) DB::query()
+                ->fromSub($this->eligibleCategoryPairs()->distinct(), 'eligible_category_pairs')
+                ->count(),
+        ];
+    }
+
+    private function entriesFor(string $type, int $page, string $baseUrl): array
+    {
+        $offset = ($page - 1) * $this->chunkSize();
+
+        return match ($type) {
+            'static' => $this->staticEntries($baseUrl),
+            'cooperatives' => $this->cooperativeEntries($baseUrl, $offset),
+            'products' => $this->productEntries($baseUrl, $offset),
+            'categories' => $this->categoryEntries($baseUrl, $offset),
+        };
     }
 
     public function chunk(string $type, int $page, string $baseUrl): Response
@@ -67,15 +107,7 @@ final class SitemapGenerator
         abort_if($page < 1, 404);
 
         $xml = Cache::remember($this->cacheKey($type, (string) $page, sha1($baseUrl)), self::CACHE_TTL_SECONDS, function () use ($type, $page, $baseUrl): string {
-            $offset = ($page - 1) * $this->chunkSize();
-            $entries = match ($type) {
-                'static' => $this->staticEntries($baseUrl),
-                'cooperatives' => $this->cooperativeEntries($baseUrl, $offset),
-                'products' => $this->productEntries($baseUrl, $offset),
-                'categories' => $this->categoryEntries($baseUrl, $offset),
-            };
-
-            return $this->urlSet($entries);
+            return $this->urlSet($this->entriesFor($type, $page, $baseUrl));
         });
 
         return response($xml, 200, [
