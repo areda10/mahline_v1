@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Unit\\Domains\\Accounting;
+namespace Tests\Unit\Domains\Accounting;
 
-use App\\Domains\\Accounting\\Services\\AccountingReportService;
-use App\\Domains\\Accounting\\Services\\PcscCpcCalculator;
-use App\\Domains\\Accounting\\Services\\PcscCpcReportService;
-use App\\Domains\\Accounting\\Services\\PcscResultCalculator;
+use App\Domains\Accounting\Services\AccountingTrialBalanceProvider;
+use App\Domains\Accounting\Services\PcscCpcCalculator;
+use App\Domains\Accounting\Services\PcscCpcReportService;
+use App\Domains\Accounting\Services\PcscResultCalculator;
 use InvalidArgumentException;
-use PHPUnit\\Framework\\TestCase;
+use PHPUnit\Framework\TestCase;
 
 final class PcscCpcReportServiceTest extends TestCase
 {
