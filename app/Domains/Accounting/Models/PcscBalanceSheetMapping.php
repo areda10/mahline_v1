@@ -17,7 +17,7 @@ final class PcscBalanceSheetMapping extends BaseModel
     protected static function booted(): void
     {
         self::updating(static function (self $mapping): void {
-            if ($mapping->mappingSet?->status === 'approved') {
+            if ($mapping->mappingSet()->where('status', 'approved')->exists()) {
                 throw new LogicException('Mappings belonging to an approved balance-sheet version are immutable.');
             }
         });
