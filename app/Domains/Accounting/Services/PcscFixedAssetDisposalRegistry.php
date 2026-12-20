@@ -61,6 +61,16 @@ final class PcscFixedAssetDisposalRegistry
                 throw new InvalidArgumentException('Disposal must match an approved acquisition register record, its original gross cost and asset account, and occur on or after acquisition.');
             }
 
+            // The database unique key protects every status; fail here with a domain
+            // error instead of leaking a driver-specific duplicate-key exception.
+            $existingDisposal = AccountingFixedAssetDisposal::query()
+                ->where('cooperative_id', $coop)
+                ->where('asset_reference', $assetReference)
+                ->exists();
+            if ($existingDisposal) {
+                throw new InvalidArgumentException('A disposal record already exists for this fixed asset.');
+            }
+
             $this->assertDisposalJournalLines($entry, $assetAccountCode, $depreciationAccountCode, $impairmentAccountCode, $gross, $depreciation, $impairment);
 
             $evidenceReference = $this->requiredString($input['evidence_reference'] ?? null, 'evidence reference');
