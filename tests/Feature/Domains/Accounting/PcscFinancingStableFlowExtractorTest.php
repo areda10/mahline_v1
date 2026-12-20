@@ -17,6 +17,7 @@ use App\Domains\Accounting\Services\PcscFinancingStableFlowMappingRegistry;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use Tests\TestCase;
 
 final class PcscFinancingStableFlowExtractorTest extends TestCase
@@ -163,7 +164,7 @@ final class PcscFinancingStableFlowExtractorTest extends TestCase
             'label' => 'Flux non PCSC',
         ]];
 
-        $this->expectException(\\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Stable-flow extraction received an invalid approved mapping.');
 
         app(PcscFinancingStableFlowExtractor::class)->extract(
@@ -187,7 +188,7 @@ final class PcscFinancingStableFlowExtractorTest extends TestCase
             'label' => 'Acquisitions et augmentations des immobilisations',
         ]];
 
-        $this->expectException(\\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Stable-flow extraction received an invalid approved mapping.');
 
         app(PcscFinancingStableFlowExtractor::class)->extract(
