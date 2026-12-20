@@ -102,7 +102,9 @@ final class SitemapTest extends TestCase
         $this->seed(ProductUnitSeeder::class);
         $unitId = ProductUnit::query()->where('code', 'kg')->value('id');
 
-        $cooperative = Cooperative::factory()->active()->create();
+        $cooperative = Cooperative::factory()->active()->create([
+            'translations' => ['en' => ['name' => 'Variant cooperative']],
+        ]);
         $cooperative->forceFill(['marketplace_published_at' => now()])->save();
 
         $eligible = Product::factory()->forCooperative($cooperative)->create([
