@@ -196,7 +196,9 @@ final class PcscFixedAssetLedgerReconciliationService
                 $ledgerBalance = $actual[$code] ?? 0;
                 $difference = $ledgerBalance - $registerBalance;
                 $row = [
-                    'account_code' => $code,
+                    // PHP converts numeric-string array keys to integers; keep the public
+                    // report contract stable because account codes are identifiers, not numbers.
+                    'account_code' => (string) $code,
                     'register_balance' => $this->fromCentsSigned($registerBalance),
                     'ledger_balance' => $this->fromCentsSigned($ledgerBalance),
                     'difference' => $this->fromCentsSigned($difference),
