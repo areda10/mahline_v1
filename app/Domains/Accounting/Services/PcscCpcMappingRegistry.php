@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
-use App\\Domains\\Accounting\\Models\\AccountingChartAccount;
-use App\\Domains\\Accounting\\Models\\AccountingChartVersion;
-use App\\Domains\\Accounting\\Models\\PcscCpcMappingSet;
-use Illuminate\\Support\\Facades\\DB;
+use App\Domains\Accounting\Models\AccountingChartAccount;
+use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Models\PcscCpcMappingSet;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 final class PcscCpcMappingRegistry
@@ -169,7 +169,7 @@ final class PcscCpcMappingRegistry
                 || ! isset($mapping['account_code'], $mapping['rubric'])
                 || ! is_string($mapping['account_code'])
                 || ! is_string($mapping['rubric'])
-                || preg_match('/\\A\\d{3,8}\\z/', $mapping['account_code']) !== 1
+                || preg_match('/\A\d{3,8}\z/', $mapping['account_code']) !== 1
                 || ! isset(self::RUBRIC_PREFIXES[$mapping['rubric']])
                 || ! str_starts_with($mapping['account_code'], self::RUBRIC_PREFIXES[$mapping['rubric']])) {
                 throw new InvalidArgumentException('Each CPC mapping must use a supported rubric matching its account family.');
@@ -203,14 +203,14 @@ final class PcscCpcMappingRegistry
 
     private function assertVersionCode(string $versionCode): void
     {
-        if (preg_match('/\\A[A-Za-z0-9][A-Za-z0-9._-]{0,39}\\z/', $versionCode) !== 1) {
+        if (preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]{0,39}\z/', $versionCode) !== 1) {
             throw new InvalidArgumentException('CPC mapping version code has an invalid format.');
         }
     }
 
     private function assertSourceHash(?string $hash): void
     {
-        if ($hash !== null && preg_match('/\\A[a-fA-F0-9]{64}\\z/', $hash) !== 1) {
+        if ($hash !== null && preg_match('/\A[a-fA-F0-9]{64}\z/', $hash) !== 1) {
             throw new InvalidArgumentException('CPC mapping source SHA-256 must contain exactly 64 hexadecimal characters.');
         }
     }
