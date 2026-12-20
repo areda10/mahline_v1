@@ -27,6 +27,7 @@
 @php
     $cooperativeUrl = rtrim((string) config('app.url'), '/') . route('storefront.cooperatives.show', ['locale' => app()->getLocale(), 'cooperative' => $cooperative], false);
     $cooperativeSchema = [
+        '@context' => 'https://schema.org',
         '@type' => 'Organization',
         '@id' => $cooperativeUrl.'#organization',
         'name' => $cooperative->localized_name,
@@ -103,7 +104,6 @@
             ],
         ];
     } else {
-        $cooperativeSchema['@context'] = 'https://schema.org';
         $cooperativeSchema['description'] = \Illuminate\Support\Str::limit(strip_tags((string) $cooperativeSeoDescription), 500);
         $cooperativeSchema['url'] = $cooperativeUrl;
 
@@ -136,7 +136,10 @@
         }
     }
 @endphp
-<script type="application/ld+json">@json($isCooperativeCategoryPage ? $categorySchema : $cooperativeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+<script type="application/ld+json">@json($cooperativeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+@if ($isCooperativeCategoryPage)
+    <script type="application/ld+json">@json($categorySchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+@endif
 @if (! $isCooperativeCategoryPage && isset($cooperativeCollectionSchema))
     <script type="application/ld+json">@json($cooperativeCollectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
 @endif
