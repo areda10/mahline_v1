@@ -158,8 +158,8 @@ final class PcscFinancingTableReportService
                     if ($amount !== '0.00') {
                         $isResource = ! str_starts_with($amount, '-');
                         $line = [
-                            'code' => $flowCode,
-                            'label' => 'Autofinancement PCSC',
+                            'code' => 'A',
+                            'label' => 'Autofinancement (CAF moins distributions)',
                             'amount' => ltrim($amount, '-'),
                         ];
                         if ($isResource) {
