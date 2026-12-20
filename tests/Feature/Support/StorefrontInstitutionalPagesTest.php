@@ -56,6 +56,8 @@ final class StorefrontInstitutionalPagesTest extends TestCase
 
     public function test_homepage_exposes_website_and_organization_structured_data(): void
     {
+        config(['app.url' => 'https://mahline.com']);
+
         $response = $this->get('/fr')->assertOk();
 
         $response->assertSee('application/ld+json', false)
@@ -69,6 +71,8 @@ final class StorefrontInstitutionalPagesTest extends TestCase
 
     public function test_pricing_page_exposes_organization_structured_data(): void
     {
+        config(['app.url' => 'https://mahline.com']);
+
         $this->get('/fr/tarifs')->assertOk()
             ->assertSee('application/ld+json', false)
             ->assertSee('"@type":"Organization"', false)
