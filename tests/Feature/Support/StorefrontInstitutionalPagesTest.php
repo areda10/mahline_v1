@@ -49,7 +49,7 @@ final class StorefrontInstitutionalPagesTest extends TestCase
 
     public function test_unlocalized_institutional_urls_redirect_to_french(): void
     {
-        foreach (['/a-propos', '/solution', '/fonctionnalites', '/faq', '/partenaires'] as $url) {
+        foreach (['/contact', '/tarifs', '/a-propos', '/solution', '/fonctionnalites', '/faq', '/partenaires'] as $url) {
             $this->get($url)->assertRedirect('/fr'.substr($url, 0));
         }
     }
