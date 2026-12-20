@@ -115,3 +115,16 @@ Validation locale requise :
 Le test a révélé que la migration impose déjà une clé unique sur `(cooperative_id, asset_reference)`, quel que soit le statut. Deux brouillons ne peuvent donc pas coexister : l'exception SQL observée était la contrainte métier correctement appliquée par MySQL, mais remontée sous une forme technique.
 
 Le service vérifie désormais l'existence d'un enregistrement avant insertion et renvoie une `InvalidArgumentException` explicite. Le test couvre donc la règle réellement imposée par le schéma : un seul enregistrement de cession par immobilisation, dès la création du brouillon. La vérification lors de l'approbation est conservée comme défense supplémentaire. La clé unique en base reste l'arbitre final en cas de concurrence.
+
+
+## Revue complémentaire — approbation des amortissements et tests de rapprochement
+
+L'audit a relevé que la création d'un brouillon d'amortissement vérifiait précisément les lignes du journal, mais que l'approbation ne répétait pas ce contrôle. Le service a été renforcé : à l'approbation, il revalide désormais la période par rapport à l'acquisition, les comptes classe 6/28, leur statut validé/postable dans le plan du journal, ainsi que les totaux débit/crédit exacts des lignes du journal posté. Cela protège contre une divergence introduite entre la création et l'approbation du brouillon.
+
+Deux scénarios de test de rapprochement sont maintenant ajoutés :
+- acquisition + amortissement approuvés rapprochés à leurs écritures postées ;
+- acquisition + sortie approuvées rapprochées à leurs écritures postées.
+
+Ces tests sont ajoutés au dépôt, mais doivent encore être exécutés dans l'environnement local Windows/Laragon. Ils ne constituent pas une preuve d'exécution réussie tant que le résultat PHPUnit local n'a pas été confirmé.
+
+Le rapprochement reste volontairement un contrôle pièce-vers-écriture. Il ne calcule pas encore un solde auxiliaire complet par actif ni ne certifie les soldes globaux du grand livre.
