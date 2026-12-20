@@ -195,13 +195,17 @@ final class FinanceDocumentAccessTest extends TestCase
         $ownReceipt = $this->receiptFor($customer, 'REC-PDF-OWN');
         $otherReceipt = $this->receiptFor($otherCustomer, 'REC-PDF-OTHER');
 
-        $this->actingAs($customer)
-            ->get(route('customer.finance.receipts.pdf', $ownReceipt))
-            ->assertOk()
+        $response = $this->actingAs($customer)
+            ->get(route('customer.finance.receipts.pdf', $ownReceipt));
+
+        $response->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
-            ->assertHeader('Cache-Control', 'private, no-store')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Content-Disposition', 'attachment; filename="REC-PDF-OWN.pdf"');
+
+        $cacheControl = strtolower((string) $response->headers->get('Cache-Control'));
+        $this->assertContains('private', array_map('trim', explode(',', $cacheControl)));
+        $this->assertContains('no-store', array_map('trim', explode(',', $cacheControl)));
 
         $this->actingAs($customer)
             ->get(route('customer.finance.receipts.pdf', $otherReceipt))
@@ -220,12 +224,16 @@ final class FinanceDocumentAccessTest extends TestCase
             'REC-PDF-SCOPED',
         );
 
-        $this->actingAs($admin)
-            ->get(route('backoffice.finance.receipts.pdf', $receipt))
-            ->assertOk()
+        $response = $this->actingAs($admin)
+            ->get(route('backoffice.finance.receipts.pdf', $receipt));
+
+        $response->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
-            ->assertHeader('Cache-Control', 'private, no-store')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $cacheControl = strtolower((string) $response->headers->get('Cache-Control'));
+        $this->assertContains('private', array_map('trim', explode(',', $cacheControl)));
+        $this->assertContains('no-store', array_map('trim', explode(',', $cacheControl)));
 
         $unrelated = $this->receiptForCooperative(
             $this->userWithRole('customer'),
