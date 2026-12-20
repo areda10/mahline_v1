@@ -259,7 +259,7 @@ final class PcscFixedAssetLedgerReconciliationService
      * register totals, not statutory depreciation calculations or a full GL
      * balance sheet. Disposed assets are reported with zero remaining position.
      *
-     * @return array{cooperative_id:string,as_of_date:?string,assets:list<array{asset_reference:string,label:string,gross_cost:string,accumulated_depreciation:string,net_book_value:string,status:string,disposal_date:?string}>,totals:array{gross_cost:string,accumulated_depreciation:string,net_book_value:string}}
+     * @return array{cooperative_id:string,as_of_date:?string,assets:list<array{asset_reference:string,label:string,gross_cost:string,accumulated_depreciation:string,accumulated_impairment:string,net_book_value:string,status:string,disposal_date:?string}>,totals:array{gross_cost:string,accumulated_depreciation:string,accumulated_impairment:string,net_book_value:string}}
      */
     public function approvedAssetPositions(string $cooperativeId, ?string $asOfDate = null): array
     {
