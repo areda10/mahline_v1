@@ -235,4 +235,21 @@ final class PcscFinancingStableFlowMappingRegistryTest extends TestCase
             $mappings,
         );
     }
+    public function test_rejects_reserved_self_financing_code_in_journal_flow_mapping(): void
+    {
+        $chart = $this->chart();
+        $mappings = $this->mappings();
+        $mappings[0]['flow_code'] = 'SELF_FINANCING';
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('valid class 1, 2, 6 or 7 account');
+
+        app(PcscFinancingStableFlowMappingRegistry::class)->createDraft(
+            (string) $chart->getKey(),
+            'STABLE-RESERVED-AF',
+            'Mapping autofinancement interdit',
+            $mappings,
+        );
+    }
+
 }
