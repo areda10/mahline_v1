@@ -108,8 +108,7 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
         array $payload,
         PcscCpcMappingRegistry $cpcRegistry,
         PcscBalanceSheetMappingRegistry $balanceSheetRegistry,
-    ): PcscBalanceSheetReportService
-    {
+    ): PcscBalanceSheetReportService {
         $provider = new class($payload) implements AccountingTrialBalanceProvider
         {
             public function __construct(private array $payload) {}
@@ -190,7 +189,7 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
         $registry = app(PcscCpcMappingRegistry::class);
         $cpcMappingSetId = $this->approvedCpcMapping($chart, $registry);
 
-        $balanceRegistry = app(\App\Domains\Accounting\Services\PcscBalanceSheetMappingRegistry::class);
+        $balanceRegistry = app(PcscBalanceSheetMappingRegistry::class);
         $balanceDraft = $balanceRegistry->createDraft(
             (string) $chart->getKey(),
             'BS-REPORT-APPROVED',
