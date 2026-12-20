@@ -58,6 +58,10 @@ final class SitemapGenerator
                     .'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.PHP_EOL;
 
                 foreach ($counts as $type => $count) {
+                    if ($count === 0) {
+                        continue;
+                    }
+
                     $pages = max(1, (int) ceil($count / $size));
                     for ($page = 1; $page <= $pages; $page++) {
                         $location = $baseUrl.'/sitemap/'.$type.'/'.$page.'.xml';
