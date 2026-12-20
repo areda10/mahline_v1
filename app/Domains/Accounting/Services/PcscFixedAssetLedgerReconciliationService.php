@@ -156,6 +156,7 @@ final class PcscFixedAssetLedgerReconciliationService
                     'status' => 'disposed',
                     'disposal_date' => $disposal->disposal_date->format('Y-m-d'),
                 ];
+
                 continue;
             }
 
