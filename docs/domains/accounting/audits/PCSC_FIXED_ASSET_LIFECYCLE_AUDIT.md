@@ -109,3 +109,9 @@ Test ajouté : deux brouillons de sortie du même actif sont préparés, le prem
 
 Validation locale requise :
 `php artisan test --filter=PcscFixedAssetDisposalRegistryTest`
+
+### Correctif après exécution du test — unicité au niveau du brouillon
+
+Le test a révélé que la migration impose déjà une clé unique sur `(cooperative_id, asset_reference)`, quel que soit le statut. Deux brouillons ne peuvent donc pas coexister : l'exception SQL observée était la contrainte métier correctement appliquée par MySQL, mais remontée sous une forme technique.
+
+Le service vérifie désormais l'existence d'un enregistrement avant insertion et renvoie une `InvalidArgumentException` explicite. Le test couvre donc la règle réellement imposée par le schéma : un seul enregistrement de cession par immobilisation, dès la création du brouillon. La vérification lors de l'approbation est conservée comme défense supplémentaire. La clé unique en base reste l'arbitre final en cas de concurrence.
