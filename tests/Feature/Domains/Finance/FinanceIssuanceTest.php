@@ -12,6 +12,7 @@ use App\Domains\Finance\Models\CodReceipt;
 use App\Domains\Finance\Notifications\CodReceiptIssuedNotification;
 use App\Domains\Finance\Notifications\InvoiceIssuedNotification;
 use App\Domains\Finance\Services\CodReceiptIssuanceService;
+use App\Domains\Finance\Services\CodReceiptPdfService;
 use App\Domains\Finance\Services\InvoiceIssuanceService;
 use App\Domains\Finance\Services\InvoicePdfService;
 use App\Domains\Identity\Authorization\Models\Role;
@@ -331,7 +332,7 @@ final class FinanceIssuanceTest extends TestCase
     {
         $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
         [$receipt] = app(CodReceiptIssuanceService::class)->issueForDeliveredSuborder($delivery);
-        $service = app(\\App\\Domains\\Finance\\Services\\CodReceiptPdfService::class);
+        $service = app(CodReceiptPdfService::class);
         app()->setLocale('fr');
 
         foreach (['fr', 'en', 'ar'] as $locale) {
