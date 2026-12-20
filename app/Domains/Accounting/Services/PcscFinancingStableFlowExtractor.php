@@ -139,7 +139,7 @@ final class PcscFinancingStableFlowExtractor
                 'flow_type' => $lineType,
                 'mapped_flow_type' => $mapping['flow_type'],
                 'label' => $label,
-                'amount' => $this->fromCents(abs($signed)),
+                'amount' => $this->fromCents($this->absolute($signed)),
                 'signed_amount' => $this->fromCents($signed),
                 'account_code' => (string) $row->account_code,
                 'operation_category_code' => (string) $row->operation_category_code,
@@ -166,7 +166,7 @@ final class PcscFinancingStableFlowExtractor
             $line = [
                 'code' => (string) $flowCode,
                 'label' => $flow['label'],
-                'amount' => $this->fromCents(abs($net)),
+                'amount' => $this->fromCents($this->absolute($net)),
             ];
             if ($effectiveType === 'resource') {
                 $resources[] = $line;
@@ -219,6 +219,10 @@ final class PcscFinancingStableFlowExtractor
                 || ! is_string($mapping['flow_type'])
                 || ! is_string($mapping['amount_side'])
                 || ! is_string($mapping['label'])
+                || preg_match('/\\A\\d{3,12}\\z/', $mapping['account_code']) !== 1
+                || preg_match('/\\A[A-Z0-9]\\z/', $mapping['operation_category_code']) !== 1
+                || preg_match('/\\A[A-Z0-9][A-Z0-9._-]{0,39}\\z/', $mapping['flow_code']) !== 1
+                || trim($mapping['label']) === ''
                 || ! in_array($mapping['flow_type'], ['resource', 'use'], true)
                 || ! in_array($mapping['amount_side'], ['debit', 'credit'], true)) {
                 throw new InvalidArgumentException('Stable-flow extraction received an invalid approved mapping.');
@@ -272,6 +276,15 @@ final class PcscFinancingStableFlowExtractor
         }
 
         return $left - $right;
+    }
+
+    private function absolute(int $amount): int
+    {
+        if ($amount === PHP_INT_MIN) {
+            throw new InvalidArgumentException('Stable-flow amount exceeds the supported numeric range.');
+        }
+
+        return abs($amount);
     }
 
     private function fromCents(int $cents): string
