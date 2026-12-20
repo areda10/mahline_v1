@@ -142,6 +142,33 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         self::assertSame([], $result['discrepancies']);
     }
 
+    public function test_approved_asset_position_report_calculates_register_net_book_value(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [$entry, $registry] = $this->setupAsset((string) $coop->getKey());
+        $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Revue amortissement');
+
+        $report = app(PcscFixedAssetLedgerReconciliationService::class)
+            ->approvedAssetPositions((string) $coop->getKey());
+
+        self::assertSame((string) $coop->getKey(), $report['cooperative_id']);
+        self::assertSame([
+            'asset_reference' => 'DEP-001',
+            'label' => 'Machine',
+            'gross_cost' => '10000.00',
+            'accumulated_depreciation' => '1200.00',
+            'net_book_value' => '8800.00',
+            'status' => 'active',
+            'disposal_date' => null,
+        ], $report['assets'][0]);
+        self::assertSame([
+            'gross_cost' => '10000.00',
+            'accumulated_depreciation' => '1200.00',
+            'net_book_value' => '8800.00',
+        ], $report['totals']);
+    }
+
     public function test_database_prevents_posted_journal_corruption_and_reconciliation_stays_clean(): void
     {
         $coop = Cooperative::factory()->active()->create();
