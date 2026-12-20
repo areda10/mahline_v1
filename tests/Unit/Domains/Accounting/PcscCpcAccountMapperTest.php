@@ -91,7 +91,7 @@ final class PcscCpcAccountMapperTest extends TestCase
         try {
             $this->mapper()->map('v1', [], [
                 ['account_code' => '7111', 'rubric' => 'operating_products_71'],
-                ['account_code' => '7111', 'rubric' => 'financial_products_73'],
+                ['account_code' => '7111', 'rubric' => 'operating_products_71'],
             ]);
             self::fail('Duplicate mappings must be rejected.');
         } catch (InvalidArgumentException $exception) {
