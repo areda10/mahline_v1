@@ -157,10 +157,11 @@
             '@type' => 'ListItem',
             'position' => (($products->currentPage() - 1) * $products->perPage()) + $index + 1,
             'name' => $product->localized_name,
-            'url' => route('storefront.products.show', [
-                'locale' => app()->getLocale(),
-                'product' => $product,
-            ]),
+            'url' => rtrim((string) config('app.url'), '/')
+                . route('storefront.products.show', [
+                    'locale' => app()->getLocale(),
+                    'product' => $product,
+                ], false),
         ])
         ->all();
 @endphp
