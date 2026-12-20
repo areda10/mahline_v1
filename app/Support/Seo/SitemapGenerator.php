@@ -114,6 +114,14 @@ final class SitemapGenerator
         abort_unless(in_array($type, ['static', 'cooperatives', 'products', 'categories'], true), 404);
         abort_if($page < 1, 404);
 
+        $counts = Cache::remember(
+            $this->cacheKey('counts', sha1($baseUrl)),
+            self::CACHE_TTL_SECONDS,
+            fn (): array => $this->datasetCounts(),
+        );
+        $count = $counts[$type] ?? 0;
+        abort_if($count === 0 || $page > (int) ceil($count / $this->chunkSize()), 404);
+
         $xml = Cache::remember($this->cacheKey($type, (string) $page, sha1($baseUrl)), self::CACHE_TTL_SECONDS, function () use ($type, $page, $baseUrl): string {
             return $this->urlSet($this->entriesFor($type, $page, $baseUrl));
         });
