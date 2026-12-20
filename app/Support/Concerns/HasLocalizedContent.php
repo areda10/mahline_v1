@@ -22,12 +22,12 @@ trait HasLocalizedContent
         $userLocale = auth()->user()?->locale;
         $routeLocale = request()->route('locale');
 
-        // An authenticated user's saved language takes precedence over the
-        // route's default locale; explicit locale switching remains available
-        // to guests and users without a saved preference.
-        $locale = is_string($userLocale) && $userLocale !== ''
-            ? $userLocale
-            : (is_string($routeLocale) && $routeLocale !== '' ? $routeLocale : app()->getLocale());
+        // A localized public URL is authoritative: its content must match
+        // its canonical and hreflang language, even for authenticated users.
+        // Outside localized routes, retain the user's saved language preference.
+        $locale = is_string($routeLocale) && $routeLocale !== ''
+            ? $routeLocale
+            : (is_string($userLocale) && $userLocale !== '' ? $userLocale : app()->getLocale());
 
         $translated = data_get($translations, $locale.'.'.$attribute);
 
