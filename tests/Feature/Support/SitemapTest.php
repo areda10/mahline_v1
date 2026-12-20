@@ -11,6 +11,7 @@ use App\Domains\Products\Models\ProductUnit;
 use App\Domains\Products\Models\ProductVariant;
 use Database\Seeders\ProductUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class SitemapTest extends TestCase
@@ -184,6 +185,44 @@ final class SitemapTest extends TestCase
             ->assertDontSee((string) $inactiveOnly->getKey(), false)
             ->assertDontSee((string) $unitlessOnly->getKey(), false)
             ->assertDontSee((string) $deletedOnly->getKey(), false);
+    }
+
+    public function test_sitemap_loads_global_category_products_without_per_category_queries(): void
+    {
+        config(['app.url' => 'https://mahline.com']);
+        $this->seed(ProductUnitSeeder::class);
+        $unitId = ProductUnit::query()->where('code', 'kg')->value('id');
+
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+
+        $product = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unitId,
+            'price' => '12.00',
+        ]);
+
+        foreach (range(1, 3) as $index) {
+            $category = Category::factory()->global()->create([
+                'name' => 'Sitemap category '.$index,
+            ]);
+            $product->categories()->attach($category);
+        }
+
+        $categoryProductQueries = 0;
+        DB::listen(static function ($query) use (&$categoryProductQueries): void {
+            if (str_contains(strtolower($query->sql), 'category_product')) {
+                $categoryProductQueries++;
+            }
+        });
+
+        $this->get('/sitemap.xml')
+            ->assertOk();
+
+        $this->assertSame(
+            2,
+            $categoryProductQueries,
+            'Category eligibility and product eager loading should use a fixed number of queries, not one query per category.',
+        );
     }
 
     public function test_sitemap_hreflang_alternates_are_existing_reciprocal_urls(): void
