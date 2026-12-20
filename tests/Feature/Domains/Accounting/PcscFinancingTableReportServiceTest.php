@@ -263,7 +263,7 @@ final class PcscFinancingTableReportServiceTest extends TestCase
                 'flow_code' => 'D',
                 'flow_type' => 'resource',
                 'amount_side' => 'credit',
-                'label' => 'Nouveaux financements',
+                'label' => 'Augmentation des dettes de financement',
             ]],
         );
         $stableRegistry->approve((string) $stableDraft->getKey(), (string) Str::ulid(), 'Validation signée');
