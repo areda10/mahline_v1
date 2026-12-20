@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
 use InvalidArgumentException;
 
@@ -39,7 +39,7 @@ final class PcscFinancingBalanceMapper
                 || !is_string($mapping['account_code'])
                 || !is_string($mapping['mass'])
                 || !is_string($mapping['balance_side'])
-                || preg_match('/\\A[1-5]\\d{2,7}\\z/', $mapping['account_code']) !== 1
+                || preg_match('/\A[1-5]\d{2,7}\z/', $mapping['account_code']) !== 1
                 || !isset(self::MASS_SIDES[$mapping['mass']])
                 || self::MASS_SIDES[$mapping['mass']] !== $mapping['balance_side']) {
                 throw new InvalidArgumentException('Each financing account mapping must declare a valid class 1-5 account, functional mass and normal balance side.');
@@ -57,7 +57,7 @@ final class PcscFinancingBalanceMapper
             if (!is_array($balance)
                 || !isset($balance['account_code'], $balance['closing_debit'], $balance['closing_credit'])
                 || !is_string($balance['account_code'])
-                || preg_match('/\\A[1-5]\\d{2,7}\\z/', $balance['account_code']) !== 1) {
+                || preg_match('/\A[1-5]\d{2,7}\z/', $balance['account_code']) !== 1) {
                 throw new InvalidArgumentException('Each financing trial-balance row must identify a valid class 1-5 account.');
             }
             $code = $balance['account_code'];
@@ -103,7 +103,7 @@ final class PcscFinancingBalanceMapper
 
     private function toCents(mixed $value, string $code): int
     {
-        if (!is_string($value) || preg_match('/\\A(\\d{1,13})(?:\\.(\\d{1,2}))?\\z/', $value, $matches) !== 1) {
+        if (!is_string($value) || preg_match('/\A(\d{1,13})(?:\.(\d{1,2}))?\z/', $value, $matches) !== 1) {
             throw new InvalidArgumentException(sprintf('Account %s closing balances must be non-negative decimal strings with at most 13 integer digits and 2 decimals.', $code));
         }
 
