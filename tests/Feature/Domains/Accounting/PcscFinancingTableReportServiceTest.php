@@ -321,7 +321,7 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         self::assertTrue($report['is_reconciled']);
         self::assertTrue($report['pcsc_statement']['includes_employment_resources_table']);
         self::assertSame(
-            'approved_balance_mappings_posted_journal_stable_flows_and_pcsc_additive_self_financing',
+            'pcsc_441_01_model_aware_statement_from_approved_balance_mappings_and_accounting_data',
             $report['source'],
         );
     }
