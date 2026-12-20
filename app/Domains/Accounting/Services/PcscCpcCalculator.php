@@ -13,9 +13,14 @@ namespace App\Domains\Accounting\Services;
  */
 final class PcscCpcCalculator
 {
+    private readonly PcscCpcAccountMapper $accountMapper;
+
     public function __construct(
         private readonly PcscResultCalculator $resultCalculator,
-    ) {}
+        ?PcscCpcAccountMapper $accountMapper = null,
+    ) {
+        $this->accountMapper = $accountMapper ?? new PcscCpcAccountMapper;
+    }
 
     /**
      * @param  array<string, string>  $rubricBalances
@@ -70,6 +75,31 @@ final class PcscCpcCalculator
             'result' => $result,
             'source' => 'explicit_rubric_balances',
             'posting_performed' => false,
+        ];
+    }
+
+    /**
+     * Build a CPC directly from a pre-scoped trial balance and a reviewed,
+     * versioned account-to-rubric mapping. Every class 6/7 balance must map.
+     *
+     * @param list<array{account_code:string,debit:string,credit:string,normal_balance:string}> $accountBalances
+     * @param list<array{account_code:string,rubric:string}> $accountMappings
+     * @return array<string, mixed>
+     */
+    public function calculateFromTrialBalance(
+        string $model,
+        string $mappingVersion,
+        array $accountBalances,
+        array $accountMappings,
+    ): array {
+        $mapped = $this->accountMapper->map($mappingVersion, $accountBalances, $accountMappings);
+        $cpc = $this->calculate($model, $mapped['rubric_balances']);
+
+        return [
+            ...$cpc,
+            'source' => 'trial_balance_with_explicit_versioned_mapping',
+            'mapping_version' => $mapped['mapping_version'],
+            'mapped_account_codes' => $mapped['mapped_account_codes'],
         ];
     }
 }
