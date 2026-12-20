@@ -217,4 +217,23 @@ final class PcscFinancingStableFlowMappingRegistryTest extends TestCase
 
         self::assertSame('LOAN_PROCEEDS', $updated->mappings->firstWhere('account_code', '1010')->flow_code);
     }
+
+    public function test_rejects_one_flow_code_with_conflicting_labels_or_types(): void
+    {
+        $chart = $this->chart();
+        $mappings = $this->mappings();
+        $mappings[0]['flow_code'] = 'SHARED_FLOW';
+        $mappings[1]['flow_code'] = 'SHARED_FLOW';
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('one consistent label and flow type');
+
+        app(PcscFinancingStableFlowMappingRegistry::class)->createDraft(
+            (string) $chart->getKey(),
+            'STABLE-CONFLICT',
+            'Mapping incohérent',
+            $mappings,
+        );
+    }
+
 }
