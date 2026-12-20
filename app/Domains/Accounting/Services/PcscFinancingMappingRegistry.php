@@ -155,7 +155,7 @@ final class PcscFinancingMappingRegistry
         return $set;
     }
 
-    /** @return array{mapping_version:string,chart_version_id:string,account_mappings:list<array{account_code:string,mass:string,balance_side:string}>} */
+    /** @return array{mapping_version:string,chart_version_id:string,accounting_model:string,account_mappings:list<array{account_code:string,mass:string,balance_side:string}>} */
     public function resolveApproved(string $mappingSetId, string $chartVersionId): array
     {
         $set = $this->getApproved($mappingSetId, $chartVersionId);
