@@ -23,6 +23,7 @@ return [
         'super_admin_root' => [
             'audit.view',
             'membership.view',
+            'accounting.fixed_assets.view',
 
             'cooperatives.view',
             'cooperatives.create',
@@ -100,6 +101,7 @@ return [
          * Administration of assigned cooperatives.
          */
         'super_admin' => [
+            'accounting.fixed_assets.view',
             'finance.invoices.view',
             'finance.receipts.view',
             'membership.view',
@@ -165,6 +167,7 @@ return [
          * create, delete, reassign, or change account roles/statuses.
          */
         'cooperative_admin' => [
+            'accounting.fixed_assets.view',
             'finance.invoices.view',
             'finance.receipts.view',
             'membership.view',
