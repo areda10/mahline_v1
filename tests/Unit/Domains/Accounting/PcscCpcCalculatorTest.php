@@ -45,8 +45,8 @@ final class PcscCpcCalculatorTest extends TestCase
     public function test_builds_cpc_from_trial_balance_only_with_explicit_versioned_mapping(): void
     {
         $cpc = $this->calculator()->calculateFromTrialBalance('normal', 'reviewed-map-v1', [
-            ['account_code' => '7111', 'debit' => '0.00', 'credit' => '1200.00', 'normal_balance' => 'credit'],
-            ['account_code' => '6111', 'debit' => '800.00', 'credit' => '0.00', 'normal_balance' => 'debit'],
+            ['account_code' => '7111', 'period_debit' => '0.00', 'period_credit' => '1200.00', 'normal_balance' => 'credit'],
+            ['account_code' => '6111', 'period_debit' => '800.00', 'period_credit' => '0.00', 'normal_balance' => 'debit'],
         ], [
             ['account_code' => '7111', 'rubric' => 'operating_products_71'],
             ['account_code' => '6111', 'rubric' => 'operating_expenses_61'],
