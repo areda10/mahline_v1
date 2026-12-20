@@ -20,8 +20,9 @@ final class PcscFinancingTableReportService
 
     /**
      * Builds a provisional comparative table from two independently read,
-     * balanced closing trial balances and approved mappings. Stable flows
-     * remain explicit inputs until their own reviewed ledger mapping exists.
+     * balanced closing trial balances and approved mappings. This overload
+     * accepts explicit stable-flow lines; journal extraction is exposed by
+     * generateWithApprovedMappingsAndStableFlows().
      *
      * @param  list<array{code:string,label:string,amount:string}>  $stableResources
      * @param  list<array{code:string,label:string,amount:string}>  $stableUses
