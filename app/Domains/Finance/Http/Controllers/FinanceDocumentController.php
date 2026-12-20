@@ -124,15 +124,7 @@ final class FinanceDocumentController
     public function receiptPdf(Request $request, string $receiptId, CodReceiptPdfService $pdf): Response
     {
         $user = $request->user();
-        $query = CodReceipt::query()->whereKey($receiptId);
-
-        if ($user->hasRole('customer')) {
-            $query->where('customer_id', (string) $user->getKey())->with('allocations');
-        } else {
-            $this->scopeReceiptsToAuthorizedCooperatives($query, $user);
-        }
-
-        $receipt = $query->firstOrFail();
+        $receipt = $this->scopedReceipt($user, $receiptId);
         $this->limitReceiptAmountsToVisibleAllocations(collect([$receipt]), $user);
 
         return response($pdf->render($receipt, app()->getLocale()), 200, [
