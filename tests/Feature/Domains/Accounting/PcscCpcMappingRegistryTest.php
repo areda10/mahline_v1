@@ -6,7 +6,11 @@ namespace Tests\Feature\Domains\Accounting;
 
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Services\AccountingTrialBalanceProvider;
+use App\Domains\Accounting\Services\PcscCpcCalculator;
 use App\Domains\Accounting\Services\PcscCpcMappingRegistry;
+use App\Domains\Accounting\Services\PcscCpcReportService;
+use App\Domains\Accounting\Services\PcscResultCalculator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -57,6 +61,75 @@ final class PcscCpcMappingRegistryTest extends TestCase
             ['account_code' => '6111', 'rubric' => 'operating_expenses_61'],
             ['account_code' => '7111', 'rubric' => 'operating_products_71'],
         ];
+    }
+
+
+    public function test_cpc_report_uses_the_approved_mapping_bound_to_the_trial_balance_chart(): void
+    {
+        $chart = $this->chart();
+        $registry = app(PcscCpcMappingRegistry::class);
+        $draft = $registry->createDraft(
+            (string) $chart->getKey(),
+            'PCSC-CPC-REPORT',
+            'Mapping rapport CPC',
+            $this->mappings(),
+        );
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'preuve de validation');
+
+        $provider = new class((string) $chart->getKey()) implements AccountingTrialBalanceProvider {
+            public function __construct(private string $chartVersionId) {}
+
+            public function trialBalance(
+                string $cooperativeId,
+                string $startsOn,
+                string $endsOn,
+                ?string $accountFrom = null,
+                ?string $accountTo = null,
+                string $currency = 'MAD',
+            ): array {
+                return [
+                    'cooperative_id' => $cooperativeId,
+                    'starts_on' => $startsOn,
+                    'ends_on' => $endsOn,
+                    'currency' => $currency,
+                    'is_period_balanced' => true,
+                    'totals' => ['period_debit' => '300.00', 'period_credit' => '300.00'],
+                    'accounts' => [
+                        [
+                            'chart_version_id' => $this->chartVersionId,
+                            'account_code' => '6111',
+                            'period_debit' => '300.00',
+                            'period_credit' => '0.00',
+                            'normal_balance' => 'debit',
+                        ],
+                        [
+                            'chart_version_id' => $this->chartVersionId,
+                            'account_code' => '7111',
+                            'period_debit' => '0.00',
+                            'period_credit' => '300.00',
+                            'normal_balance' => 'credit',
+                        ],
+                    ],
+                ];
+            }
+        };
+
+        $report = (new PcscCpcReportService(
+            $provider,
+            new PcscCpcCalculator(new PcscResultCalculator),
+            $registry,
+        ))->generateWithApprovedMapping(
+            'coop-1',
+            '2026-01-01',
+            '2026-12-31',
+            'normal',
+            (string) $draft->getKey(),
+        );
+
+        self::assertSame('PCSC-CPC-REPORT', $report['mapping_version']);
+        self::assertSame((string) $chart->getKey(), $report['chart_version_id']);
+        self::assertSame('0.00', $report['sections']['operating']['net_result']);
+        self::assertFalse($report['posting_performed']);
     }
 
     public function test_creates_and_approves_a_complete_mapping_bound_to_one_chart_version(): void
