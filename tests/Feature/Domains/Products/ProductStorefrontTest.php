@@ -940,6 +940,10 @@ final class ProductStorefrontTest extends TestCase
             ]],
         ])->save();
 
+        $cooperative->forceFill([
+            'translations' => ['fr' => ['name' => 'Coopérative </script><script>alert(5)</script>']],
+        ])->save();
+
         $category = Category::factory()->global()->create([
             'name' => 'Catégorie sécurité',
             'translations' => ['fr' => [
@@ -958,8 +962,10 @@ final class ProductStorefrontTest extends TestCase
         $response->assertOk()
             ->assertSee('\\u003C/script\\u003E\\u003Cscript\\u003Ealert(3)\\u003C/script\\u003E', false)
             ->assertSee('\\u003C/script\\u003E\\u003Cscript\\u003Ealert(4)\\u003C/script\\u003E', false)
+            ->assertSee('\\u003C/script\\u003E\\u003Cscript\\u003Ealert(5)\\u003C/script\\u003E', false)
             ->assertDontSee('</script><script>alert(3)</script>', false)
-            ->assertDontSee('</script><script>alert(4)</script>', false);
+            ->assertDontSee('</script><script>alert(4)</script>', false)
+            ->assertDontSee('</script><script>alert(5)</script>', false);
     }
 
     private function publishedProduct(
