@@ -7,6 +7,7 @@ namespace App\Domains\Accounting\Models;
 use App\Core\Foundation\Models\BaseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use LogicException;
 
 final class PcscCpcMappingSet extends BaseModel
 {
@@ -21,6 +22,21 @@ final class PcscCpcMappingSet extends BaseModel
     protected function casts(): array
     {
         return ['approved_at' => 'datetime'];
+    }
+
+    protected static function booted(): void
+    {
+        static::updating(static function (self $mappingSet): void {
+            if ($mappingSet->getOriginal('status') === 'approved') {
+                throw new LogicException('An approved CPC mapping version is immutable.');
+            }
+        });
+
+        static::deleting(static function (self $mappingSet): void {
+            if ($mappingSet->status === 'approved') {
+                throw new LogicException('An approved CPC mapping version cannot be deleted.');
+            }
+        });
     }
 
     public function chartVersion(): BelongsTo
