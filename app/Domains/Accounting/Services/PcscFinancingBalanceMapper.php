@@ -22,8 +22,8 @@ final class PcscFinancingBalanceMapper
     ];
 
     /**
-     * @param list<array<string,mixed>> $accountBalances
-     * @param list<array{account_code:string,mass:string,balance_side:string}> $accountMappings
+     * @param  list<array<string,mixed>>  $accountBalances
+     * @param  list<array{account_code:string,mass:string,balance_side:string}>  $accountMappings
      * @return array{mapping_version:string,masses:array<string,string>,mapped_account_codes:list<string>,source:string}
      */
     public function map(string $mappingVersion, array $accountBalances, array $accountMappings): array
@@ -34,13 +34,13 @@ final class PcscFinancingBalanceMapper
 
         $mappingByCode = [];
         foreach ($accountMappings as $mapping) {
-            if (!is_array($mapping)
-                || !isset($mapping['account_code'], $mapping['mass'], $mapping['balance_side'])
-                || !is_string($mapping['account_code'])
-                || !is_string($mapping['mass'])
-                || !is_string($mapping['balance_side'])
+            if (! is_array($mapping)
+                || ! isset($mapping['account_code'], $mapping['mass'], $mapping['balance_side'])
+                || ! is_string($mapping['account_code'])
+                || ! is_string($mapping['mass'])
+                || ! is_string($mapping['balance_side'])
                 || preg_match('/\A[1-5]\d{2,7}\z/', $mapping['account_code']) !== 1
-                || !isset(self::MASS_SIDES[$mapping['mass']])
+                || ! isset(self::MASS_SIDES[$mapping['mass']])
                 || self::MASS_SIDES[$mapping['mass']] !== $mapping['balance_side']) {
                 throw new InvalidArgumentException('Each financing account mapping must declare a valid class 1-5 account, functional mass and normal balance side.');
             }
@@ -54,9 +54,9 @@ final class PcscFinancingBalanceMapper
         $totals = array_fill_keys(array_keys(self::MASS_SIDES), 0);
         $seen = [];
         foreach ($accountBalances as $balance) {
-            if (!is_array($balance)
-                || !isset($balance['account_code'], $balance['closing_debit'], $balance['closing_credit'])
-                || !is_string($balance['account_code'])
+            if (! is_array($balance)
+                || ! isset($balance['account_code'], $balance['closing_debit'], $balance['closing_credit'])
+                || ! is_string($balance['account_code'])
                 || preg_match('/\A[1-5]\d{2,7}\z/', $balance['account_code']) !== 1) {
                 throw new InvalidArgumentException('Each financing trial-balance row must identify a valid class 1-5 account.');
             }
@@ -65,7 +65,7 @@ final class PcscFinancingBalanceMapper
                 throw new InvalidArgumentException(sprintf('Duplicate financing trial-balance row for account %s.', $code));
             }
             $seen[$code] = true;
-            if (!isset($mappingByCode[$code])) {
+            if (! isset($mappingByCode[$code])) {
                 throw new InvalidArgumentException(sprintf('No approved financing mapping exists for account %s.', $code));
             }
 
@@ -103,7 +103,7 @@ final class PcscFinancingBalanceMapper
 
     private function toCents(mixed $value, string $code): int
     {
-        if (!is_string($value) || preg_match('/\A(\d{1,13})(?:\.(\d{1,2}))?\z/', $value, $matches) !== 1) {
+        if (! is_string($value) || preg_match('/\A(\d{1,13})(?:\.(\d{1,2}))?\z/', $value, $matches) !== 1) {
             throw new InvalidArgumentException(sprintf('Account %s closing balances must be non-negative decimal strings with at most 13 integer digits and 2 decimals.', $code));
         }
 

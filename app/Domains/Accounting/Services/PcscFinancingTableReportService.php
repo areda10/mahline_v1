@@ -20,8 +20,8 @@ final class PcscFinancingTableReportService
      * balanced closing trial balances and approved mappings. Stable flows
      * remain explicit inputs until their own reviewed ledger mapping exists.
      *
-     * @param list<array{code:string,label:string,amount:string}> $stableResources
-     * @param list<array{code:string,label:string,amount:string}> $stableUses
+     * @param  list<array{code:string,label:string,amount:string}>  $stableResources
+     * @param  list<array{code:string,label:string,amount:string}>  $stableUses
      * @return array<string,mixed>
      */
     public function generateWithApprovedMappings(
@@ -123,12 +123,12 @@ final class PcscFinancingTableReportService
             throw new InvalidArgumentException('Financing-table generation requires a balanced closing trial balance.');
         }
         $accounts = $snapshot['accounts'] ?? null;
-        if (!is_array($accounts) || $accounts === []) {
+        if (! is_array($accounts) || $accounts === []) {
             throw new InvalidArgumentException('Financing-table generation requires accounts from one accounting chart version.');
         }
         $chartIds = [];
         foreach ($accounts as $account) {
-            if (!is_array($account) || !isset($account['chart_version_id'], $account['account_code'])) {
+            if (! is_array($account) || ! isset($account['chart_version_id'], $account['account_code'])) {
                 throw new InvalidArgumentException('Each trial-balance account must identify its chart version and account code.');
             }
             $chartIds[(string) $account['chart_version_id']] = true;
