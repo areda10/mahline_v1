@@ -30,6 +30,47 @@
     <article class="card dashboard-card"><span class="muted">Brouillons en attente</span><strong>{{ array_sum($pending) }}</strong><small>Acquisitions, amortissements, dépréciations et sorties</small></article>
 </section>
 
+@if (session('status'))
+    <div class="alert alert-success" role="status">{{ session('status') }}</div>
+@endif
+
+@if ($canCreateAcquisition)
+    <div class="page-actions"><a class="button" href="{{ route('backoffice.accounting.fixed-assets.acquisitions.create', $cooperative->getKey()) }}">Nouvelle acquisition</a></div>
+@endif
+
+<section class="card">
+    <h2>Acquisitions en attente d’approbation</h2>
+    <div class="table-wrap"><table>
+        <thead><tr><th>Référence</th><th>Désignation</th><th>Date</th><th>Coût brut</th><th>Compte</th><th>Justificatif</th><th>Décision</th></tr></thead>
+        <tbody>
+        @forelse ($acquisitionDrafts as $draft)
+            <tr>
+                <td>{{ $draft->asset_reference }}</td><td>{{ $draft->asset_label }}</td>
+                <td>{{ $draft->acquisition_date->format('d/m/Y') }}</td><td>{{ $draft->acquisition_cost }} MAD</td>
+                <td>{{ $draft->asset_account_code }}</td>
+                <td><a href="{{ route('backoffice.accounting.fixed-assets.acquisitions.evidence', [$cooperative->getKey(), $draft->getKey()]) }}">Consulter</a></td>
+                <td>
+                    @if ($canApproveAcquisition && (string) $draft->created_by !== (string) auth()->id())
+                        <form method="POST" action="{{ route('backoffice.accounting.fixed-assets.acquisitions.approve', [$cooperative->getKey(), $draft->getKey()]) }}">
+                            @csrf
+                            <label for="approval_evidence_{{ $draft->getKey() }}">Référence du PV de validation</label>
+                            <input id="approval_evidence_{{ $draft->getKey() }}" name="approval_evidence" required minlength="3" maxlength="2000">
+                            <button class="button" type="submit">Approuver</button>
+                        </form>
+                    @elseif ($canApproveAcquisition)
+                        <span class="muted">Approbation par un autre utilisateur requise</span>
+                    @else
+                        <span class="muted">En attente</span>
+                    @endif
+                </td>
+            </tr>
+        @empty
+            <tr><td colspan="7" class="empty">Aucun brouillon d’acquisition en attente.</td></tr>
+        @endforelse
+        </tbody>
+    </table></div>
+</section>
+
 <section class="card">
     <h2>Positions approuvées</h2>
     <div class="table-wrap">
