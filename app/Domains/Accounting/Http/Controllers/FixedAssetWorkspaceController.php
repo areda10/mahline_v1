@@ -12,10 +12,11 @@ use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
 use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -84,7 +85,7 @@ final class FixedAssetWorkspaceController
 
         $file = $data['evidence'];
         $directory = 'accounting/fixed-assets/'.$cooperativeId;
-        $fileName = (string) \Illuminate\Support\Str::ulid().'.'.$file->extension();
+        $fileName = (string) Str::ulid().'.'.$file->extension();
         $path = $file->storeAs($directory, $fileName, 'local');
 
         if (! is_string($path) || $path === '') {
