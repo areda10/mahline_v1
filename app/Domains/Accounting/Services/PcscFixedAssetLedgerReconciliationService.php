@@ -114,6 +114,82 @@ final class PcscFixedAssetLedgerReconciliationService
         }, 3);
     }
 
+    /**
+     * Produces an approved-register position by asset. Amounts are historical
+     * register totals, not statutory depreciation calculations or a full GL
+     * balance sheet. Disposed assets are reported with zero remaining position.
+     *
+     * @return array{cooperative_id:string,assets:list<array{asset_reference:string,label:string,gross_cost:string,accumulated_depreciation:string,net_book_value:string,status:string,disposal_date:?string}>,totals:array{gross_cost:string,accumulated_depreciation:string,net_book_value:string}}
+     */
+    public function approvedAssetPositions(string $cooperativeId): array
+    {
+        if (trim($cooperativeId) === '' || mb_strlen($cooperativeId) > 80) {
+            throw new InvalidArgumentException('A valid cooperative identifier is required.');
+        }
+
+        $assets = AccountingFixedAssetAcquisition::query()
+            ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
+            ->orderBy('asset_reference')->get();
+        $rows = [];
+        $grossTotal = $depreciationTotal = $netTotal = 0;
+
+        foreach ($assets as $asset) {
+            $gross = $this->cents((string) $asset->acquisition_cost);
+            $depreciation = AccountingFixedAssetDepreciationEvent::query()
+                ->where('cooperative_id', $cooperativeId)->where('asset_reference', $asset->asset_reference)
+                ->where('status', 'approved')->get()
+                ->sum(fn (AccountingFixedAssetDepreciationEvent $event): int => $this->cents((string) $event->depreciation_amount));
+            if ($depreciation > $gross) {
+                throw new InvalidArgumentException('Approved depreciation register exceeds gross acquisition cost.');
+            }
+
+            $disposal = AccountingFixedAssetDisposal::query()
+                ->where('cooperative_id', $cooperativeId)->where('asset_reference', $asset->asset_reference)
+                ->where('status', 'approved')->first();
+            if ($disposal !== null) {
+                $rows[] = [
+                    'asset_reference' => $asset->asset_reference,
+                    'label' => $asset->asset_label,
+                    'gross_cost' => $this->fromCents($gross),
+                    'accumulated_depreciation' => $this->fromCents($depreciation),
+                    'net_book_value' => '0.00',
+                    'status' => 'disposed',
+                    'disposal_date' => $disposal->disposal_date->format('Y-m-d'),
+                ];
+                continue;
+            }
+
+            $net = $gross - $depreciation;
+            $grossTotal = $this->safeAdd($grossTotal, $gross);
+            $depreciationTotal = $this->safeAdd($depreciationTotal, $depreciation);
+            $netTotal = $this->safeAdd($netTotal, $net);
+            $rows[] = [
+                'asset_reference' => $asset->asset_reference,
+                'label' => $asset->asset_label,
+                'gross_cost' => $this->fromCents($gross),
+                'accumulated_depreciation' => $this->fromCents($depreciation),
+                'net_book_value' => $this->fromCents($net),
+                'status' => 'active',
+                'disposal_date' => null,
+            ];
+        }
+
+        return [
+            'cooperative_id' => $cooperativeId,
+            'assets' => $rows,
+            'totals' => [
+                'gross_cost' => $this->fromCents($grossTotal),
+                'accumulated_depreciation' => $this->fromCents($depreciationTotal),
+                'net_book_value' => $this->fromCents($netTotal),
+            ],
+        ];
+    }
+
+    private function fromCents(int $amount): string
+    {
+        return intdiv($amount, 100).'.'.str_pad((string) ($amount % 100), 2, '0', STR_PAD_LEFT);
+    }
+
     private function safeAdd(int $total, int $amount): int
     {
         if ($amount > 0 && $total > PHP_INT_MAX - $amount) {
