@@ -63,5 +63,6 @@ return [
     'search_menu_label' => 'Search the menu',
     'view_cooperative_users' => 'View users in my cooperative',
     'account_menu' => 'Open account menu',
+    'fixed_assets' => 'Fixed assets',
     'profile_photo' => 'Profile photo',
 ];
