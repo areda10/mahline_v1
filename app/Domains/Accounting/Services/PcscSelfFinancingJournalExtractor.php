@@ -26,7 +26,7 @@ final class PcscSelfFinancingJournalExtractor
     private const MAX_AMOUNT_CENTS = 999_999_999_999_999;
 
     /**
-     * @param list<array{account_code:string,operation_category_code:string,component_code:string,amount_side:string,label:string}> $mappings
+     * @param  list<array{account_code:string,operation_category_code:string,component_code:string,amount_side:string,label:string}>  $mappings
      * @return array{components:array<string,list<array{code:string,label:string,amount:string}>>,totals:array<string,string>,details:list<array<string,mixed>>,mapping_version:string,chart_version_id:string}
      */
     public function extract(
@@ -219,7 +219,7 @@ final class PcscSelfFinancingJournalExtractor
     }
 
     /**
-     * @param list<array{account_code:string,operation_category_code:string,component_code:string,amount_side:string,label:string}> $mappings
+     * @param  list<array{account_code:string,operation_category_code:string,component_code:string,amount_side:string,label:string}>  $mappings
      * @return array<string,array{account_code:string,operation_category_code:string,component_code:string,amount_side:string,label:string}>
      */
     private function normalizeMappings(array $mappings): array
