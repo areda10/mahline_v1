@@ -212,10 +212,10 @@ final class PcscFinancingStableFlowMappingRegistryTest extends TestCase
         );
 
         $replacement = $this->mappings();
-        $replacement[0]['flow_code'] = 'D';
+        $replacement[0]['flow_code'] = 'C';
         $updated = $registry->replaceDraftMappings((string) $draft->getKey(), $replacement);
 
-        self::assertSame('D', $updated->mappings->firstWhere('account_code', '1010')->flow_code);
+        self::assertSame('C', $updated->mappings->firstWhere('account_code', '1010')->flow_code);
     }
 
     public function test_rejects_one_flow_code_with_conflicting_labels_or_types(): void
