@@ -142,7 +142,7 @@ final class PcscFixedAssetDepreciationRegistry
             $amount = $this->cents((string) $event->depreciation_amount);
             $approved = AccountingFixedAssetDepreciationEvent::query()->where('cooperative_id', $event->cooperative_id)
                 ->where('asset_reference', $event->asset_reference)->where('status', 'approved')
-                ->whereKeyNot($event->getKey())->lockForUpdate()->get()
+                ->where('id', '<>', $event->getKey())->lockForUpdate()->get()
                 ->sum(fn (AccountingFixedAssetDepreciationEvent $row): int => $this->cents((string) $row->depreciation_amount));
             if ($amount <= 0 || $amount > $this->cents((string) $acquisition->acquisition_cost) - $approved) {
                 throw new InvalidArgumentException('Approved depreciation cannot exceed gross acquisition cost.');
