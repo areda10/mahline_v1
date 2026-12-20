@@ -5,18 +5,19 @@
 
 @section('content')
 @php
+    $seoPrimaryUrl = rtrim((string) config('app.url'), '/');
     $structuredOrganization = [
         '@context' => 'https://schema.org',
         '@type' => 'Organization',
-        '@id' => 'https://mahline.com/#organization',
+        '@id' => $seoPrimaryUrl.'/#organization',
         'name' => 'MAHLINE',
-        'url' => 'https://mahline.com/',
+        'url' => $seoPrimaryUrl.'/',
     ];
     $structuredWebsite = [
         '@context' => 'https://schema.org',
         '@type' => 'WebSite',
-        '@id' => 'https://mahline.com/#website',
-        'url' => 'https://mahline.com/',
+        '@id' => $seoPrimaryUrl.'/#website',
+        'url' => $seoPrimaryUrl.'/',
         'name' => 'MAHLINE',
         'inLanguage' => app()->getLocale(),
         'publisher' => ['@id' => 'https://mahline.com/#organization'],
