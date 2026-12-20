@@ -15,6 +15,9 @@ final class PermissionSeeder extends Seeder
             // Audit
             'audit.view' => 'Consulter le journal d’audit',
 
+            // Accounting
+            'accounting.fixed_assets.view' => 'Consulter le registre et les rapprochements des immobilisations dans le périmètre autorisé',
+
             // Finance
             'finance.invoices.view' => 'Consulter les factures dans le périmètre autorisé',
             'finance.receipts.view' => 'Consulter les reçus COD dans le périmètre autorisé',
