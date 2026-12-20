@@ -138,4 +138,29 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         self::assertSame(2, $result['checked']);
         self::assertSame([], $result['discrepancies']);
     }
+
+    public function test_reconciliation_reports_mismatched_posted_acquisition_journal_as_discrepancy(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [$entry, $registry] = $this->setupAsset((string) $coop->getKey());
+        $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Revue amortissement');
+
+        $acquisition = \\App\\Domains\\Accounting\\Models\\AccountingFixedAssetAcquisition::query()
+            ->where('cooperative_id', (string) $coop->getKey())
+            ->where('asset_reference', 'DEP-001')->firstOrFail();
+        $acquisition->status = 'draft';
+        $acquisition->save();
+        $acquisition->acquisition_cost = '9999.99';
+        $acquisition->status = 'approved';
+        $acquisition->save();
+
+        $result = app(PcscFixedAssetLedgerReconciliationService::class)
+            ->reconcileApprovedRegisters((string) $coop->getKey());
+
+        self::assertSame('discrepancies_found', $result['status']);
+        self::assertSame(2, $result['checked']);
+        self::assertCount(1, $result['discrepancies']);
+        self::assertSame('acquisition', $result['discrepancies'][0]['kind']);
+    }
 }
