@@ -187,6 +187,25 @@ final class PcscBalanceSheetMappingRegistryTest extends TestCase
         $registry->getApproved((string) $draft->getKey(), '01J00000000000000000000000');
     }
 
+    public function test_approved_mapping_set_and_rows_cannot_be_deleted_through_eloquent(): void
+    {
+        $chart = $this->chart();
+        $registry = app(PcscBalanceSheetMappingRegistry::class);
+        $draft = $this->draft($chart, 'BS-DELETE-LOCK');
+        $approved = $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'preuve');
+
+        try {
+            $approved->delete();
+            self::fail('Approved mapping set must reject deletion.');
+        } catch (LogicException $exception) {
+            self::assertSame('An approved balance-sheet mapping version cannot be deleted.', $exception->getMessage());
+        }
+
+        $mapping = $approved->mappings->first();
+        $this->expectException(LogicException::class);
+        $mapping->delete();
+    }
+
     public function test_only_draft_mapping_can_be_replaced(): void
     {
         $chart = $this->chart();
