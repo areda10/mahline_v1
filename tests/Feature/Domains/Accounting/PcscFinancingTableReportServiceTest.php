@@ -325,6 +325,7 @@ final class PcscFinancingTableReportServiceTest extends TestCase
             $report['source'],
         );
     }
+
     public function test_simplified_model_uses_caf_and_balance_synthesis_without_normal_employment_resources_table(): void
     {
         $chart = $this->chart('simplified');
@@ -364,5 +365,4 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         self::assertSame('balance_mass_identity_only_for_simplified_model', $report['reconciliation_scope']);
         self::assertNull($report['stable_flow_mapping_version']);
     }
-
 }

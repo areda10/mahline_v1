@@ -235,6 +235,7 @@ final class PcscFinancingStableFlowMappingRegistryTest extends TestCase
             $mappings,
         );
     }
+
     public function test_rejects_reserved_self_financing_code_in_journal_flow_mapping(): void
     {
         $chart = $this->chart();
@@ -251,5 +252,4 @@ final class PcscFinancingStableFlowMappingRegistryTest extends TestCase
             $mappings,
         );
     }
-
 }

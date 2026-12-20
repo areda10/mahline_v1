@@ -69,7 +69,7 @@ final class PcscFinancingTableReportService
      * own approved mapping/extraction and the other PCSC controls are complete,
      * the returned statement is never marked publication-ready.
      *
-     * @param array<string,mixed>|null $selfFinancingInputs
+     * @param  array<string,mixed>|null  $selfFinancingInputs
      * @return array<string,mixed>
      */
     public function generateWithApprovedMappingsAndStableFlows(

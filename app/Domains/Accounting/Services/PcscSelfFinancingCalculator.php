@@ -15,7 +15,7 @@ final class PcscSelfFinancingCalculator
     private const MAX_CENTS = 999_999_999_999_999;
 
     /**
-     * @param array<string,mixed> $inputs
+     * @param  array<string,mixed>  $inputs
      * @return array<string,mixed>
      */
     public function calculate(array $inputs): array
@@ -84,6 +84,7 @@ final class PcscSelfFinancingCalculator
             $amount = $this->unsignedAmount($line['amount'], $field.' '.$code);
             $result[] = ['code' => $code, 'label' => trim($line['label']), 'amount' => $this->fromCents($amount)];
         }
+
         return $result;
     }
 
@@ -93,6 +94,7 @@ final class PcscSelfFinancingCalculator
         foreach ($lines as $line) {
             $total = $this->safeAdd($total, $this->unsignedAmount($line['amount'], $line['code']));
         }
+
         return $total;
     }
 
@@ -104,6 +106,7 @@ final class PcscSelfFinancingCalculator
         $negative = str_starts_with($value, '-');
         $unsigned = $negative ? substr($value, 1) : $value;
         $amount = $this->unsignedAmount($unsigned, $field);
+
         return $negative ? -$amount : $amount;
     }
 
@@ -117,6 +120,7 @@ final class PcscSelfFinancingCalculator
         if ($cents > self::MAX_CENTS) {
             throw new InvalidArgumentException(sprintf('%s exceeds the supported numeric range.', ucfirst($field)));
         }
+
         return $cents;
     }
 
@@ -130,6 +134,7 @@ final class PcscSelfFinancingCalculator
         if ($sum > self::MAX_CENTS || $sum < -self::MAX_CENTS) {
             throw new InvalidArgumentException('PCSC self-financing total exceeds the supported numeric range.');
         }
+
         return $sum;
     }
 
@@ -142,6 +147,7 @@ final class PcscSelfFinancingCalculator
     {
         $negative = $cents < 0;
         $absolute = abs($cents);
+
         return ($negative ? '-' : '').intdiv($absolute, 100).'.'.str_pad((string) ($absolute % 100), 2, '0', STR_PAD_LEFT);
     }
 }
