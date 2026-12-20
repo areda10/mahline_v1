@@ -20,7 +20,7 @@ final class PcscFixedAssetDepreciationRegistry
      * This registry validates its accounting evidence; it does not determine a
      * legal useful life, method, residual value or statutory depreciation rate.
      *
-     * @param array<string,mixed> $input
+     * @param  array<string,mixed>  $input
      */
     public function createDraft(array $input): AccountingFixedAssetDepreciationEvent
     {
@@ -61,7 +61,7 @@ final class PcscFixedAssetDepreciationRegistry
 
             $expenseCode = $this->accountCode($input['expense_account_code'] ?? null);
             $accumulatedCode = $this->accountCode($input['accumulated_depreciation_account_code'] ?? null);
-            if (!str_starts_with($expenseCode, '6') || !str_starts_with($accumulatedCode, '28') || $expenseCode === $accumulatedCode) {
+            if (! str_starts_with($expenseCode, '6') || ! str_starts_with($accumulatedCode, '28') || $expenseCode === $accumulatedCode) {
                 throw new InvalidArgumentException('Depreciation must use a class 6 expense account and a distinct class 28 accumulated depreciation account.');
             }
 
@@ -74,8 +74,8 @@ final class PcscFixedAssetDepreciationRegistry
             $accounts = AccountingChartAccount::query()->where('chart_version_id', $entry->chart_version_id)
                 ->whereIn('code', [$expenseCode, $accumulatedCode])->where('is_postable', true)
                 ->where('validation_status', 'validated')->get()->keyBy('code');
-            if (!$accounts->has($expenseCode) || !$accounts->has($accumulatedCode)
-                || !$accounts[$expenseCode]->isEligibleForPosting() || !$accounts[$accumulatedCode]->isEligibleForPosting()) {
+            if (! $accounts->has($expenseCode) || ! $accounts->has($accumulatedCode)
+                || ! $accounts[$expenseCode]->isEligibleForPosting() || ! $accounts[$accumulatedCode]->isEligibleForPosting()) {
                 throw new InvalidArgumentException('Depreciation accounts must be validated and postable in the linked journal chart.');
             }
 
@@ -96,11 +96,11 @@ final class PcscFixedAssetDepreciationRegistry
 
             $evidence = $this->requiredString($input['evidence_reference'] ?? null, 'evidence reference');
             $hash = $input['evidence_sha256'] ?? null;
-            if (!is_string($hash) || preg_match('/\A[a-f0-9]{64}\z/i', $hash) !== 1) {
+            if (! is_string($hash) || preg_match('/\A[a-f0-9]{64}\z/i', $hash) !== 1) {
                 throw new InvalidArgumentException('A SHA-256 hash of depreciation evidence is required.');
             }
             $creator = $input['created_by'] ?? null;
-            if ($creator !== null && (!is_string($creator) || preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/', $creator) !== 1)) {
+            if ($creator !== null && (! is_string($creator) || preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/', $creator) !== 1)) {
                 throw new InvalidArgumentException('Creator must be a ULID.');
             }
 
@@ -158,7 +158,8 @@ final class PcscFixedAssetDepreciationRegistry
     /** @return list<array{asset_reference:string,period_end:string,amount:string}> */
     public function resolveApprovedForPeriod(string $cooperativeId, string $startsOn, string $endsOn): array
     {
-        $start = $this->date($startsOn); $end = $this->date($endsOn);
+        $start = $this->date($startsOn);
+        $end = $this->date($endsOn);
         if ($start > $end) {
             throw new InvalidArgumentException('Depreciation reporting period is invalid.');
         }
@@ -175,36 +176,51 @@ final class PcscFixedAssetDepreciationRegistry
 
     private function requiredString(mixed $value, string $field): string
     {
-        if (!is_string($value) || trim($value) === '' || mb_strlen(trim($value)) > 500) {
+        if (! is_string($value) || trim($value) === '' || mb_strlen(trim($value)) > 500) {
             throw new InvalidArgumentException(sprintf('A valid %s is required.', $field));
         }
+
         return trim($value);
     }
 
     private function date(mixed $value): string
     {
-        if (!is_string($value)) throw new InvalidArgumentException('A valid YYYY-MM-DD date is required.');
+        if (! is_string($value)) {
+            throw new InvalidArgumentException('A valid YYYY-MM-DD date is required.');
+        }
         $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
-        if ($date === false || $date->format('Y-m-d') !== $value) throw new InvalidArgumentException('A valid YYYY-MM-DD date is required.');
+        if ($date === false || $date->format('Y-m-d') !== $value) {
+            throw new InvalidArgumentException('A valid YYYY-MM-DD date is required.');
+        }
+
         return $value;
     }
 
     private function accountCode(mixed $value): string
     {
-        if (!is_string($value) || preg_match('/\A\d{3,12}\z/', $value) !== 1) throw new InvalidArgumentException('A valid account code is required.');
+        if (! is_string($value) || preg_match('/\A\d{3,12}\z/', $value) !== 1) {
+            throw new InvalidArgumentException('A valid account code is required.');
+        }
+
         return $value;
     }
 
     private function cents(mixed $value): int
     {
-        if (!is_string($value) || preg_match('/\A\d{1,13}(?:\.\d{1,2})?\z/', $value) !== 1) throw new InvalidArgumentException('Depreciation amounts must be non-negative decimal strings.');
+        if (! is_string($value) || preg_match('/\A\d{1,13}(?:\.\d{1,2})?\z/', $value) !== 1) {
+            throw new InvalidArgumentException('Depreciation amounts must be non-negative decimal strings.');
+        }
         [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
+
         return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0', STR_PAD_RIGHT);
     }
 
     private function safeAdd(int $left, int $right): int
     {
-        if ($right > 0 && $left > PHP_INT_MAX - $right) throw new InvalidArgumentException('Depreciation journal totals exceed supported integer range.');
+        if ($right > 0 && $left > PHP_INT_MAX - $right) {
+            throw new InvalidArgumentException('Depreciation journal totals exceed supported integer range.');
+        }
+
         return $left + $right;
     }
 
