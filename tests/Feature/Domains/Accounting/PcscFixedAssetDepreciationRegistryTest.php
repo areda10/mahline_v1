@@ -160,6 +160,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
             'label' => 'Machine',
             'gross_cost' => '10000.00',
             'accumulated_depreciation' => '1200.00',
+            'accumulated_impairment' => '0.00',
             'net_book_value' => '8800.00',
             'status' => 'active',
             'disposal_date' => null,
@@ -167,6 +168,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         self::assertSame([
             'gross_cost' => '10000.00',
             'accumulated_depreciation' => '1200.00',
+            'accumulated_impairment' => '0.00',
             'net_book_value' => '8800.00',
         ], $report['totals']);
     }
