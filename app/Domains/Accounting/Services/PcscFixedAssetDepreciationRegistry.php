@@ -161,6 +161,12 @@ final class PcscFixedAssetDepreciationRegistry
                 throw new InvalidArgumentException('Depreciation period overlaps an already approved event for this asset.');
             }
 
+            $periodStart = $event->period_start->format('Y-m-d');
+            $periodEnd = $event->period_end->format('Y-m-d');
+            if ($periodStart > $periodEnd || $periodStart < $acquisition->acquisition_date->format('Y-m-d')) {
+                throw new InvalidArgumentException('Depreciation period is invalid for the approved acquisition.');
+            }
+
             $amount = $this->cents((string) $event->depreciation_amount);
             $approved = AccountingFixedAssetDepreciationEvent::query()->where('cooperative_id', $event->cooperative_id)
                 ->where('asset_reference', $event->asset_reference)->where('status', 'approved')
@@ -168,6 +174,38 @@ final class PcscFixedAssetDepreciationRegistry
                 ->sum(fn (AccountingFixedAssetDepreciationEvent $row): int => $this->cents((string) $row->depreciation_amount));
             if ($amount <= 0 || $amount > $this->cents((string) $acquisition->acquisition_cost) - $approved) {
                 throw new InvalidArgumentException('Approved depreciation cannot exceed gross acquisition cost.');
+            }
+
+            $expenseCode = $event->expense_account_code;
+            $accumulatedCode = $event->accumulated_depreciation_account_code;
+            if (! is_string($expenseCode) || preg_match('/\\A\\d{3,12}\\z/', $expenseCode) !== 1
+                || ! is_string($accumulatedCode) || preg_match('/\\A\\d{3,12}\\z/', $accumulatedCode) !== 1
+                || ! str_starts_with($expenseCode, '6') || ! str_starts_with($accumulatedCode, '28')
+                || $expenseCode === $accumulatedCode) {
+                throw new InvalidArgumentException('Approved depreciation must retain valid, distinct class 6 and class 28 accounts.');
+            }
+
+            $accounts = AccountingChartAccount::query()->where('chart_version_id', $entry->chart_version_id)
+                ->whereIn('code', [$expenseCode, $accumulatedCode])->where('is_postable', true)
+                ->where('validation_status', 'validated')->get()->keyBy('code');
+            if (! $accounts->has($expenseCode) || ! $accounts->has($accumulatedCode)
+                || ! $accounts[$expenseCode]->isEligibleForPosting() || ! $accounts[$accumulatedCode]->isEligibleForPosting()) {
+                throw new InvalidArgumentException('Approved depreciation accounts must remain validated and postable in the linked journal chart.');
+            }
+
+            $expenseDebit = $expenseCredit = $accumulatedDebit = $accumulatedCredit = 0;
+            foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->get() as $line) {
+                if ($line->account_code === $expenseCode) {
+                    $expenseDebit = $this->safeAdd($expenseDebit, $this->cents((string) $line->debit));
+                    $expenseCredit = $this->safeAdd($expenseCredit, $this->cents((string) $line->credit));
+                }
+                if ($line->account_code === $accumulatedCode) {
+                    $accumulatedDebit = $this->safeAdd($accumulatedDebit, $this->cents((string) $line->debit));
+                    $accumulatedCredit = $this->safeAdd($accumulatedCredit, $this->cents((string) $line->credit));
+                }
+            }
+            if ($expenseDebit !== $amount || $expenseCredit !== 0 || $accumulatedDebit !== 0 || $accumulatedCredit !== $amount) {
+                throw new InvalidArgumentException('Approved depreciation journal lines must still debit the exact expense and credit the exact accumulated depreciation amount.');
             }
 
             $event->forceFill(['status' => 'approved', 'approved_by' => $approverId, 'approved_at' => now(),
