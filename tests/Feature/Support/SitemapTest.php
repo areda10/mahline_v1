@@ -28,6 +28,9 @@ final class SitemapTest extends TestCase
 
         $response = $this->get('/sitemap.xml');
 
+        $xml = new \\DOMDocument();
+        $this->assertTrue($xml->loadXML($response->getContent()), 'The sitemap response must be well-formed XML.');
+
         $response->assertOk()
             ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
             ->assertSee('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', false)
