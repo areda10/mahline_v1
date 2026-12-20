@@ -214,6 +214,7 @@ final class PcscFixedAssetImpairmentRegistry
         if (! is_string($value) || trim($value) === '' || mb_strlen(trim($value)) > $maxLength) {
             throw new InvalidArgumentException(sprintf('A valid %s is required.', $field));
         }
+
         return trim($value);
     }
 
@@ -226,6 +227,7 @@ final class PcscFixedAssetImpairmentRegistry
         if ($date === false || $date->format('Y-m-d') !== $value) {
             throw new InvalidArgumentException('A valid YYYY-MM-DD date is required.');
         }
+
         return $value;
     }
 
@@ -234,6 +236,7 @@ final class PcscFixedAssetImpairmentRegistry
         if (! is_string($value) || preg_match('/\A\d{3,12}\z/', $value) !== 1) {
             throw new InvalidArgumentException('A valid account code is required.');
         }
+
         return $value;
     }
 
@@ -243,6 +246,7 @@ final class PcscFixedAssetImpairmentRegistry
             throw new InvalidArgumentException(ucfirst($field).' must be a non-negative decimal string.');
         }
         [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
+
         return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0', STR_PAD_RIGHT);
     }
 
@@ -251,6 +255,7 @@ final class PcscFixedAssetImpairmentRegistry
         if ($right > 0 && $left > PHP_INT_MAX - $right) {
             throw new InvalidArgumentException('Impairment totals exceed the supported integer range.');
         }
+
         return $left + $right;
     }
 
