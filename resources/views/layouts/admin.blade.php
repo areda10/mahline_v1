@@ -531,6 +531,9 @@
                 <details class="role-menu-group" open><summary>{{ __('navigation.activity') }}</summary><div class="role-menu-dropdown">
                     <a href="{{ route('backoffice.orders.cooperative.index') }}">{{ __('navigation.all_orders') }}</a>
                     @if($currentUser->hasPermission('inventory.stock.view'))<a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>@endif
+                    @if($currentUser->hasPermission('accounting.fixed_assets.view') && $activeCooperativeContext)
+                        <a href="{{ route('backoffice.accounting.fixed-assets.index', $activeCooperativeContext->getKey()) }}">{{ __('navigation.fixed_assets') }}</a>
+                    @endif
                     @if($currentUser->hasPermission('inventory.security_reports.view'))<a href="{{ route('inventory.security-reports.index') }}">{{ __('dashboard.stock_security_reports') }}</a>@endif
                     @can('finance.invoices.view')<a href="{{ route('backoffice.finance.invoices.index') }}">{{ __('navigation.invoices') }}</a>@endcan
                     <a href="{{ route('notifications.index') }}">{{ __('notifications.page_title') }}</a>
@@ -582,6 +585,9 @@
                     <div class="role-menu-dropdown">
                         @if($currentUser->hasPermission('inventory.stock.view'))
                             <a href="{{ route('backoffice.inventory.index') }}">{{ __('navigation.inventory') }}</a>
+                        @endif
+                        @if($currentUser->hasPermission('accounting.fixed_assets.view') && $currentUser->cooperative_id)
+                            <a href="{{ route('backoffice.accounting.fixed-assets.index', $currentUser->cooperative_id) }}">{{ __('navigation.fixed_assets') }}</a>
                         @endif
                         @if($currentUser->hasPermission('membership.view'))
                             <a href="{{ route('backoffice.membership.index') }}">{{ __('navigation.membership') }}</a>
