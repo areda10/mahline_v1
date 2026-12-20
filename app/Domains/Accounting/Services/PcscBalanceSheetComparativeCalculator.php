@@ -17,8 +17,8 @@ final class PcscBalanceSheetComparativeCalculator
     private const GROUPS = ['assets', 'equity', 'liabilities'];
 
     /**
-     * @param array<string,mixed> $prior
-     * @param array<string,mixed> $current
+     * @param  array<string,mixed>  $prior
+     * @param  array<string,mixed>  $current
      * @return array<string,mixed>
      */
     public function calculate(array $prior, array $current): array

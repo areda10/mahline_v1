@@ -78,5 +78,4 @@ final class StorefrontInstitutionalPagesTest extends TestCase
             ->assertSee('"@type":"Organization"', false)
             ->assertSee('"@id":"https://mahline.com/#organization"', false);
     }
-
 }
