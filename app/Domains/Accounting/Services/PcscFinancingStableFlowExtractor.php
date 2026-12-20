@@ -227,9 +227,9 @@ final class PcscFinancingStableFlowExtractor
                 || ! is_string($mapping['label'])
                 || preg_match('/\\A\\d{3,12}\\z/', $mapping['account_code']) !== 1
                 || preg_match('/\\A[A-Z0-9]\\z/', $mapping['operation_category_code']) !== 1
-                || preg_match('/\\A[A-Z0-9][A-Z0-9._-]{0,39}\\z/', $mapping['flow_code']) !== 1
+                || preg_match('/\\A[B-H]\\z/', $mapping['flow_code']) !== 1
                 || trim($mapping['label']) === ''
-                || ! in_array($mapping['flow_type'], ['resource', 'use'], true)
+                || $mapping['flow_type'] !== (in_array($mapping['flow_code'], ['B', 'C', 'D'], true) ? 'resource' : 'use')
                 || ! in_array($mapping['amount_side'], ['debit', 'credit'], true)) {
                 throw new InvalidArgumentException('Stable-flow extraction received an invalid approved mapping.');
             }
