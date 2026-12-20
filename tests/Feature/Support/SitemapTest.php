@@ -200,10 +200,10 @@ final class SitemapTest extends TestCase
 
         $response = $this->get('/sitemap.xml')->assertOk();
 
-        $document = new \\DOMDocument;
+        $document = new \DOMDocument;
         $this->assertTrue($document->loadXML($response->getContent()));
 
-        $xpath = new \\DOMXPath($document);
+        $xpath = new \DOMXPath($document);
         $xpath->registerNamespace('sm', 'http://www.sitemaps.org/schemas/sitemap/0.9');
         $xpath->registerNamespace('xhtml', 'http://www.w3.org/1999/xhtml');
 
