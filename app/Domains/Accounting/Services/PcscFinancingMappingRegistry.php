@@ -23,7 +23,7 @@ final class PcscFinancingMappingRegistry
     ];
 
     /**
-     * @param list<array{account_code:string,mass:string,balance_side:string}> $mappings
+     * @param  list<array{account_code:string,mass:string,balance_side:string}>  $mappings
      */
     public function createDraft(
         string $chartVersionId,
