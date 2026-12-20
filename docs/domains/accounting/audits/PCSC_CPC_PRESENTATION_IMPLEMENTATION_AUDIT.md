@@ -1,0 +1,42 @@
+# Audit d'implémentation — présentation CPC PCSC
+
+- Branche : `feature/Marketplace`
+- Périmètre : calculateur de présentation CPC en lecture seule
+- Statut : implémentation technique initiale ; mappings détaillés de comptes vers rubriques CPC non certifiés pour la production
+
+## 1. Réalisation
+
+`PcscCpcCalculator` reçoit des soldes déjà classés explicitement dans les rubriques suivantes :
+- produits et charges d'exploitation (71 / 61) ;
+- produits et charges financiers (73 / 63) ;
+- produits et charges non courants (75 / 65) ;
+- impôts sur les résultats (670).
+
+Il délègue le calcul des soldes 8100, 8300, 8400, 8500, 8600 et 8800 à `PcscResultCalculator`. Le résultat affiché par section est donc réconcilié avec le calcul de classe 8 existant.
+
+## 2. Contrôles réalisés dans le code
+
+- Le modèle `normal` ou `simplified` est validé par le calculateur de classe 8.
+- Les clés de rubriques inconnues sont rejetées.
+- Les montants suivent la validation numérique et la limite de précision du calculateur de classe 8.
+- Les calculs restent en lecture seule ; aucune écriture ni clôture n'est générée.
+- Les sections de synthèse intermédiaires (résultat courant et avant impôts) ne réinventent pas les montants bruts produits/charges : leurs champs bruts sont explicitement null.
+- Le modèle simplifié ne reçoit pas de section ESG.
+
+## 3. Limites et risques résiduels
+
+1. Le calculateur ne reçoit pas directement les lignes du grand livre et ne choisit aucun compte à partir de son préfixe.
+2. Le classement des comptes dans les rubriques 71, 61, 73, 63, 75, 65 et 670 doit être fourni par un mapping PCSC explicite, versionné et validé.
+3. Les sous-rubriques CPC détaillées, les libellés réglementaires et les états distincts prévus par la loi ne sont pas encore générés.
+4. Les soldes doivent être préalablement agrégés selon les règles de sens comptable et de compensation PCSC ; ce calculateur ne déduit pas le sens d'un compte.
+5. Les sources documentaires et mappings PCSC du dépôt restent soumis à validation comptable indépendante. Cette implémentation ne constitue donc pas une certification réglementaire.
+
+## 4. Tests à exécuter localement
+
+```bash
+php artisan test --filter=PcscCpcCalculatorTest
+php artisan test --filter=PcscResultCalculatorTest
+php artisan test --filter=PcscCalculatorNumericSafetyTest
+```
+
+L'exécution locale n'a pas été effectuée par l'auteur de ce commit. La validation finale dépend du résultat PHPUnit sur l'environnement du projet.
