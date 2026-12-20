@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
-use Illuminate\\Support\\Facades\\DB;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
@@ -165,11 +165,11 @@ final class PcscFinancingStableFlowExtractor
     private function assertScope(string $cooperativeId, string $startsOn, string $endsOn, string $currency, string $chartVersionId): void
     {
         if (trim($cooperativeId) === '' || trim($chartVersionId) === ''
-            || preg_match('/\\A[A-Z]{3}\\z/', $currency) !== 1) {
+            || preg_match('/\A[A-Z]{3}\z/', $currency) !== 1) {
             throw new InvalidArgumentException('A cooperative, chart version and ISO currency are required for stable-flow extraction.');
         }
         foreach ([$startsOn, $endsOn] as $dateValue) {
-            $date = \\DateTimeImmutable::createFromFormat('!Y-m-d', $dateValue);
+            $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $dateValue);
             if ($date === false || $date->format('Y-m-d') !== $dateValue) {
                 throw new InvalidArgumentException('Stable-flow extraction dates must be valid YYYY-MM-DD dates.');
             }
@@ -236,7 +236,7 @@ final class PcscFinancingStableFlowExtractor
     private function toCents(mixed $value): int
     {
         $value = (string) $value;
-        if (preg_match('/\\A(\\d{1,12})(?:\\.(\\d{1,2}))?\\z/', $value, $matches) !== 1) {
+        if (preg_match('/\A(\d{1,12})(?:\.(\d{1,2}))?\z/', $value, $matches) !== 1) {
             throw new InvalidArgumentException('A journal line contains an invalid decimal amount for stable-flow extraction.');
         }
 
