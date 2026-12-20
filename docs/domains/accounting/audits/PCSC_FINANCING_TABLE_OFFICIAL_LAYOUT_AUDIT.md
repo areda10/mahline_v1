@@ -82,7 +82,7 @@ Les mouvements non constitutifs de flux, notamment les virements de compte à co
 - Calculateur des masses fonctionnelles et contrôles FRF/BFG/TN : implémenté.
 - Mappings approuvés des masses du bilan : implémentés.
 - Mappings approuvés des flux stables : les codes de ligne officiels B à H sont maintenant imposés dans le registre ; B-D sont exclusivement des ressources et E-H exclusivement des emplois. La ligne A est réservée à l'autofinancement calculé par CAF/AF.
-- Extraction des flux bruts depuis les journaux comptabilisés : implémentée, mais neutralisations non-flux et écarts de conversion incomplètes.
+- Extraction des flux depuis les journaux comptabilisés : implémentée pour les rubriques B-H. Les contrepassations exactes dont l'original et la contrepassation sont dans la même période sont neutralisées ensemble ; une contrepassation dont l'original est hors période bloque l'extraction et exige une reclassification PCSC explicite. Les autres neutralisations non-flux et écarts de conversion restent incomplètes.
 - Calculateur pur CAF/AF additive : implémenté avec entrées explicitement classifiées.
 - Intégration CAF/AF au rapport : implémentée ; AF est présentée sous la ligne officielle A pour le modèle normal, CAF affichée pour le modèle simplifié.
 - Présentation modèle normal vs simplifié : séparation ajoutée au service de rapport.
