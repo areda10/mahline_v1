@@ -16,7 +16,7 @@ final class PcscFinancingStableFlowMappingRegistry
     private const ELIGIBLE_ACCOUNT_CLASSES = ['1', '2', '6', '7'];
 
     /**
-     * @param list<array{account_code:string,operation_category_code:string,flow_code:string,flow_type:string,amount_side:string,label:string}> $mappings
+     * @param  list<array{account_code:string,operation_category_code:string,flow_code:string,flow_type:string,amount_side:string,label:string}>  $mappings
      */
     public function createDraft(
         string $chartVersionId,
