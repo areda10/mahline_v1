@@ -151,4 +151,39 @@ final class PcscSelfFinancingJournalExtractorTest extends TestCase
             $mappings,
         );
     }
+    public function test_rejects_empty_mapping_sets(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('non-empty list');
+
+        app(PcscSelfFinancingJournalExtractor::class)->extract(
+            'coop',
+            '2026-01-01',
+            '2026-12-31',
+            'MAD',
+            'chart',
+            'CAF-MAP-1',
+            [],
+        );
+    }
+
+    public function test_rejects_mapping_accounts_outside_pcsc_eligible_classes(): void
+    {
+        $mappings = $this->mappings();
+        $mappings[0]['account_code'] = '5161';
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('invalid approved mapping');
+
+        app(PcscSelfFinancingJournalExtractor::class)->extract(
+            'coop',
+            '2026-01-01',
+            '2026-12-31',
+            'MAD',
+            'chart',
+            'CAF-MAP-1',
+            $mappings,
+        );
+    }
+
 }
