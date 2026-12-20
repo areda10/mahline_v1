@@ -4,6 +4,16 @@
 @section('meta_description', __('storefront.pricing_meta_description'))
 
 @section('content')
+@php
+    $structuredOrganization = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        '@id' => 'https://mahline.com/#organization',
+        'name' => 'MAHLINE',
+        'url' => 'https://mahline.com/',
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($structuredOrganization, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 <section style="padding:clamp(24px,5vw,54px) 0 28px;text-align:center">
     <span class="shop-eyebrow">MAHLINE — {{ __('storefront.pricing_nav') }}</span>
     <h1 class="shop-title">{{ __('storefront.pricing_title') }}</h1>
