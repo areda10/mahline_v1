@@ -327,6 +327,25 @@ final class FinanceIssuanceTest extends TestCase
         }
     }
 
+    public function test_issued_cod_receipt_can_be_rendered_as_a_pdf_in_all_supported_locales(): void
+    {
+        $delivery = $this->deliverySnapshot((string) Str::ulid(), '60.00');
+        [$receipt] = app(CodReceiptIssuanceService::class)->issueForDeliveredSuborder($delivery);
+        $service = app(\\App\\Domains\\Finance\\Services\\CodReceiptPdfService::class);
+        app()->setLocale('fr');
+
+        foreach (['fr', 'en', 'ar'] as $locale) {
+            $html = $service->renderHtml($receipt, $locale);
+            $this->assertStringContainsString('<html lang="'.$locale.'" dir="'.($locale === 'ar' ? 'rtl' : 'ltr').'">', $html);
+
+            $pdf = $service->render($receipt, $locale);
+            $this->assertStringStartsWith('%PDF-', $pdf);
+            $this->assertGreaterThan(500, strlen($pdf));
+        }
+
+        $this->assertSame('fr', app()->getLocale());
+    }
+
     public function test_cod_receipt_notifications_are_sent_once_for_partial_and_final_receipts(): void
     {
         Notification::fake();
