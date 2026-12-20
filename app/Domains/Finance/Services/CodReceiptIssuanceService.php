@@ -217,8 +217,8 @@ final class CodReceiptIssuanceService
      * Compare financial snapshots without treating associative-key order as data,
      * while preserving the order of list values such as invoice/delivery items.
      *
-     * @param array<string, mixed> $stored
-     * @param array<string, mixed> $incoming
+     * @param  array<string, mixed>  $stored
+     * @param  array<string, mixed>  $incoming
      */
     private function snapshotsMatch(array $stored, array $incoming): bool
     {
