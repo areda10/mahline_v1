@@ -8,6 +8,7 @@ use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
 use App\Domains\Accounting\Services\AccountingTrialBalanceProvider;
 use App\Domains\Accounting\Services\PcscBalanceSheetCalculator;
+use App\Domains\Accounting\Services\PcscBalanceSheetMappingRegistry;
 use App\Domains\Accounting\Services\PcscBalanceSheetReportService;
 use App\Domains\Accounting\Services\PcscCpcCalculator;
 use App\Domains\Accounting\Services\PcscCpcMappingRegistry;
@@ -103,7 +104,11 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
         return (string) $draft->getKey();
     }
 
-    private function service(array $payload, PcscCpcMappingRegistry $registry): PcscBalanceSheetReportService
+    private function service(
+        array $payload,
+        PcscCpcMappingRegistry $cpcRegistry,
+        PcscBalanceSheetMappingRegistry $balanceSheetRegistry,
+    ): PcscBalanceSheetReportService
     {
         $provider = new class($payload) implements AccountingTrialBalanceProvider
         {
@@ -124,14 +129,14 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
         $cpcReports = new PcscCpcReportService(
             $provider,
             new PcscCpcCalculator(new PcscResultCalculator),
-            $registry,
+            $cpcRegistry,
         );
 
         return new PcscBalanceSheetReportService(
             $provider,
             new PcscBalanceSheetCalculator,
             $cpcReports,
-            $registry,
+            $balanceSheetRegistry,
         );
     }
 
@@ -157,8 +162,9 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
         $registry = app(PcscCpcMappingRegistry::class);
         $cpcMappingSetId = $this->approvedCpcMapping($chart, $registry);
 
-        $balanceMappingSetId = $this->approvedBalanceMapping($chart, app(PcscBalanceSheetMappingRegistry::class), 'BS-REPORT-APPROVED');
-        $report = $this->service($this->trialBalance((string) $chart->getKey()), $registry)->generateWithApprovedMapping(
+        $balanceSheetRegistry = app(PcscBalanceSheetMappingRegistry::class);
+        $balanceMappingSetId = $this->approvedBalanceMapping($chart, $balanceSheetRegistry, 'BS-REPORT-APPROVED');
+        $report = $this->service($this->trialBalance((string) $chart->getKey()), $registry, $balanceSheetRegistry)->generateWithApprovedMapping(
             'coop-1',
             '2026-01-01',
             '2026-12-31',
@@ -197,7 +203,7 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
         );
         $balanceRegistry->approve((string) $balanceDraft->getKey(), (string) Str::ulid(), 'Validation Bilan signée');
 
-        $report = $this->service($this->trialBalance((string) $chart->getKey()), $registry)->generateWithApprovedMapping(
+        $report = $this->service($this->trialBalance((string) $chart->getKey()), $registry, $balanceRegistry)->generateWithApprovedMapping(
             'coop-1',
             '2026-01-01',
             '2026-12-31',
@@ -223,7 +229,7 @@ final class PcscBalanceSheetReportServiceTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Balance-sheet generation requires a balanced closing trial balance.');
 
-        $this->service($this->trialBalance((string) $chart->getKey(), false), $registry)->generateWithApprovedMapping(
+        $this->service($this->trialBalance((string) $chart->getKey(), false), $registry, app(PcscBalanceSheetMappingRegistry::class))->generateWithApprovedMapping(
             'coop-1',
             '2026-01-01',
             '2026-12-31',
