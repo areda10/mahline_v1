@@ -887,6 +887,15 @@ Route::prefix('backoffice/accounting/fixed-assets')
             ->whereUlid('cooperativeId')->name('index');
         Route::get('/{cooperativeId}/reconciliation', [FixedAssetWorkspaceController::class, 'reconciliation'])
             ->whereUlid('cooperativeId')->name('reconciliation');
+        Route::get('/{cooperativeId}/acquisitions/create', [FixedAssetWorkspaceController::class, 'createAcquisition'])
+            ->whereUlid('cooperativeId')->middleware('can:accounting.fixed_assets.create')->name('acquisitions.create');
+        Route::post('/{cooperativeId}/acquisitions', [FixedAssetWorkspaceController::class, 'storeAcquisition'])
+            ->whereUlid('cooperativeId')->middleware(['can:accounting.fixed_assets.create', 'throttle:10,1'])->name('acquisitions.store');
+        Route::post('/{cooperativeId}/acquisitions/{acquisitionId}/approve', [FixedAssetWorkspaceController::class, 'approveAcquisition'])
+            ->whereUlid('cooperativeId')->whereUlid('acquisitionId')
+            ->middleware(['can:accounting.fixed_assets.approve', 'throttle:10,1'])->name('acquisitions.approve');
+        Route::get('/{cooperativeId}/acquisitions/{acquisitionId}/evidence', [FixedAssetWorkspaceController::class, 'acquisitionEvidence'])
+            ->whereUlid('cooperativeId')->whereUlid('acquisitionId')->name('acquisitions.evidence');
     });
 
 Route::prefix('back-office/treasury')
