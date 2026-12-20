@@ -7,6 +7,8 @@ namespace App\Domains\Accounting\Services;
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingFixedAssetAcquisition;
 use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
+use App\Domains\Accounting\Models\AccountingFixedAssetDepreciationEvent;
+use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
 use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Models\JournalLine;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +73,8 @@ final class PcscFixedAssetDisposalRegistry
             if ($existingDisposal !== null) {
                 throw new InvalidArgumentException('A disposal record already exists for this fixed asset.');
             }
+
+            $this->assertRegisteredAccumulations($coop, $assetReference, $date, $depreciation, $impairment, $depreciationAccountCode, $impairmentAccountCode);
 
             $this->assertDisposalJournalLines($entry, $assetAccountCode, $depreciationAccountCode, $impairmentAccountCode, $gross, $depreciation, $impairment);
 
@@ -156,6 +160,16 @@ final class PcscFixedAssetDisposalRegistry
                 throw new InvalidArgumentException('The fixed-asset disposal amounts or evidence metadata are inconsistent.');
             }
 
+            $this->assertRegisteredAccumulations(
+                (string) $disposal->cooperative_id,
+                $disposal->asset_reference,
+                $disposal->disposal_date->format('Y-m-d'),
+                $depreciation,
+                $impairment,
+                $disposal->accumulated_depreciation_account_code,
+                $disposal->impairment_account_code,
+            );
+
             $this->assertDisposalJournalLines(
                 $entry,
                 $disposal->asset_account_code,
@@ -202,6 +216,65 @@ final class PcscFixedAssetDisposalRegistry
                 'asset_reference' => $row->asset_reference,
                 'disposal_id' => (string) $row->getKey(),
             ])->values()->all();
+    }
+
+
+    /**
+     * The disposal snapshot must equal the approved sub-ledgers as at the
+     * disposal date. Draft or future events are deliberately excluded.
+     */
+    private function assertRegisteredAccumulations(
+        string $cooperativeId,
+        string $assetReference,
+        string $disposalDate,
+        int $declaredDepreciation,
+        int $declaredImpairment,
+        string $depreciationAccountCode,
+        string $impairmentAccountCode,
+    ): void {
+        $depreciation = 0;
+        $depreciationEvents = AccountingFixedAssetDepreciationEvent::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->where('asset_reference', $assetReference)
+            ->where('status', 'approved')
+            ->whereDate('period_end', '<=', $disposalDate)
+            ->orderBy('period_end')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($depreciationEvents as $event) {
+            if ($event->accumulated_depreciation_account_code !== $depreciationAccountCode) {
+                throw new InvalidArgumentException('Disposal accumulated depreciation account does not match the approved depreciation register.');
+            }
+            $depreciation = $this->safeAdd(
+                $depreciation,
+                $this->cents((string) $event->depreciation_amount, 'registered depreciation'),
+            );
+        }
+
+        $impairment = 0;
+        $impairmentEvents = AccountingFixedAssetImpairmentEvent::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->where('asset_reference', $assetReference)
+            ->where('status', 'approved')
+            ->whereDate('impairment_date', '<=', $disposalDate)
+            ->orderBy('impairment_date')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($impairmentEvents as $event) {
+            if ($event->accumulated_impairment_account_code !== $impairmentAccountCode) {
+                throw new InvalidArgumentException('Disposal impairment account does not match the approved impairment register.');
+            }
+            $impairment = $this->safeAdd(
+                $impairment,
+                $this->cents((string) $event->impairment_amount, 'registered impairment'),
+            );
+        }
+
+        if ($declaredDepreciation !== $depreciation || $declaredImpairment !== $impairment) {
+            throw new InvalidArgumentException('Disposal accumulated depreciation and impairment must exactly match approved registers as at the disposal date.');
+        }
     }
 
     private function accountCode(mixed $value, string $field): string
