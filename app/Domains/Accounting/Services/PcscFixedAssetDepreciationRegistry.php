@@ -47,6 +47,14 @@ final class PcscFixedAssetDepreciationRegistry
                 throw new InvalidArgumentException('Depreciation period cannot include or follow an approved disposal date.');
             }
 
+            $overlap = AccountingFixedAssetDepreciationEvent::query()
+                ->where('cooperative_id', $coop)->where('asset_reference', $reference)
+                ->where('status', 'approved')->where('period_start', '<=', $end)
+                ->where('period_end', '>=', $start)->exists();
+            if ($overlap) {
+                throw new InvalidArgumentException('Depreciation period overlaps an already approved event for this asset.');
+            }
+
             $amount = $this->cents($input['depreciation_amount'] ?? null);
             if ($amount <= 0) {
                 throw new InvalidArgumentException('Depreciation amount must be greater than zero.');
@@ -139,6 +147,20 @@ final class PcscFixedAssetDepreciationRegistry
                 || trim($event->evidence_reference) === '') {
                 throw new InvalidArgumentException('Depreciation event acquisition, journal or evidence is no longer valid.');
             }
+            $disposal = AccountingFixedAssetDisposal::query()
+                ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
+                ->where('status', 'approved')->lockForUpdate()->first();
+            if ($disposal !== null && $event->period_end->format('Y-m-d') >= $disposal->disposal_date->format('Y-m-d')) {
+                throw new InvalidArgumentException('An approved disposal prevents approval of depreciation on or after its disposal date.');
+            }
+            $overlap = AccountingFixedAssetDepreciationEvent::query()
+                ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
+                ->where('status', 'approved')->where('id', '<>', $event->getKey())
+                ->where('period_start', '<=', $event->period_end)->where('period_end', '>=', $event->period_start)->exists();
+            if ($overlap) {
+                throw new InvalidArgumentException('Depreciation period overlaps an already approved event for this asset.');
+            }
+
             $amount = $this->cents((string) $event->depreciation_amount);
             $approved = AccountingFixedAssetDepreciationEvent::query()->where('cooperative_id', $event->cooperative_id)
                 ->where('asset_reference', $event->asset_reference)->where('status', 'approved')
