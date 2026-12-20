@@ -28,7 +28,7 @@ final class SitemapTest extends TestCase
 
         $response = $this->get('/sitemap.xml');
 
-        $xml = new \\DOMDocument();
+        $xml = new \DOMDocument();
         $this->assertTrue($xml->loadXML($response->getContent()), 'The sitemap response must be well-formed XML.');
 
         $response->assertOk()
