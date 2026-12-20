@@ -63,5 +63,6 @@ return [
     'search_menu_label' => 'البحث في القائمة',
     'view_cooperative_users' => 'عرض مستخدمي تعاونياتي',
     'account_menu' => 'فتح قائمة الحساب',
+    'fixed_assets' => 'الأصول الثابتة',
     'profile_photo' => 'الصورة الشخصية',
 ];
