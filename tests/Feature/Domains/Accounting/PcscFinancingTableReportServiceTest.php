@@ -43,7 +43,7 @@ final class PcscFinancingTableReportServiceTest extends TestCase
             'validated_at' => now(),
         ]);
 
-        foreach (['1010', '2310', '3111', '4410', '5111', '5161'] as $code) {
+        foreach (['1010', '2310', '3111', '4410', '5111', '5161', '6111', '7111'] as $code) {
             AccountingChartAccount::query()->create([
                 'chart_version_id' => $chart->getKey(),
                 'code' => $code,
