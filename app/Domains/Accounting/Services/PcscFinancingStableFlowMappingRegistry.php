@@ -169,6 +169,7 @@ final class PcscFinancingStableFlowMappingRegistry
                 || ! in_array($mapping['account_code'][0], self::ELIGIBLE_ACCOUNT_CLASSES, true)
                 || preg_match('/\A[A-Z0-9]\z/', $mapping['operation_category_code']) !== 1
                 || preg_match('/\A[A-Z0-9][A-Z0-9._-]{0,39}\z/', $mapping['flow_code']) !== 1
+                || $mapping['flow_code'] === 'SELF_FINANCING'
                 || ! in_array($mapping['flow_type'], ['resource', 'use'], true)
                 || ! in_array($mapping['amount_side'], ['debit', 'credit'], true)
                 || trim($mapping['label']) === ''
