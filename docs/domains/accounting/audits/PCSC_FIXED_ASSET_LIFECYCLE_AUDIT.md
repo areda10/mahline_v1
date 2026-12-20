@@ -10,7 +10,13 @@ Le service vérifie la cohérence arithmétique de la sortie (coût brut crédit
 
 Le rapport PCSC ne doit donc pas être présenté comme certifié ou prêt à publication. Le flag `publication_ready=false` et le statut `provisional_not_certified` sont à conserver.
 
-## Première tranche codée : registre des acquisitions\n\nLe registre `PcscFixedAssetAcquisitionRegistry` et la table `accounting_fixed_asset_acquisitions` sont ajoutés. Une acquisition exige une référence d’actif unique par coopérative, date, coût positif, compte classe 2 explicite, écriture postée de même coopérative et date, débit exact du compte immobilisation, compte validé/postable dans le plan comptable, preuve et hash SHA-256 référencés. La résolution ne retourne que les acquisitions approuvées ; l’approbation revalide l’écriture et les métadonnées. Les modèles empêchent les modifications/suppressions Eloquent après approbation.\n\nLe registre de cession exige maintenant une acquisition approuvée correspondant à la même référence, au coût brut, au compte d’immobilisation et à une date d’acquisition antérieure ou égale à la cession. Le test de cession prépare donc désormais une acquisition comptabilisée et approuvée avant la sortie.\n\n## Prochaine tranche de développement : registre historique
+## Première tranche codée : registre des acquisitions
+
+Le registre `PcscFixedAssetAcquisitionRegistry` et la table `accounting_fixed_asset_acquisitions` sont ajoutés. Une acquisition exige une référence d’actif unique par coopérative, date, coût positif, compte classe 2 explicite, écriture postée de même coopérative et date, débit exact du compte immobilisation, compte validé/postable dans le plan comptable, preuve et hash SHA-256 référencés. La résolution ne retourne que les acquisitions approuvées ; l’approbation revalide l’écriture et les métadonnées. Les modèles empêchent les modifications/suppressions Eloquent après approbation.
+
+Le registre de cession exige maintenant une acquisition approuvée correspondant à la même référence, au coût brut, au compte d’immobilisation et à une date d’acquisition antérieure ou égale à la cession. Le test de cession prépare donc désormais une acquisition comptabilisée et approuvée avant la sortie.
+
+## Prochaine tranche de développement : registre historique
 
 Avant d'automatiser davantage la VNC, construire une source de vérité par actif, avec événements append-only :
 
@@ -40,3 +46,26 @@ Avant d'automatiser davantage la VNC, construire une source de vérité par acti
 - Les hooks Eloquent ne protègent pas contre SQL/Query Builder direct.
 - Les règles de classe de compte sont partiellement basées sur le préfixe ; la validation comptable doit rester liée au plan publié et aux mappings explicites.
 - Le cycle acquisition, amortissement, dépréciation/reprise, sortie et rapprochement auxiliaire-grand livre reste à compléter et à tester.
+
+## Audit complémentaire — acquisition et cession
+
+- L'acquisition vérifie le débit exact du compte d'immobilisation dans une écriture postée et l'approbation revalide ce lien. La preuve reste une référence + empreinte déclarative, non vérifiée depuis le fichier stocké.
+- La cession est désormais liée à une acquisition approuvée, mais elle ne recalculait pas encore les amortissements/dépréciations à partir d'événements historiques. Le coût et les cumuls restent des entrées à rapprocher.
+- Les approbations sont des contrôles de service et hooks Eloquent : aucune garantie contre un accès SQL/Query Builder privilégié. Les identifiants ULID d'acteur ne prouvent pas l'autorisation applicative.
+- Les préfixes classe 2/28/29 sont des validations métier additionnelles, pas un remplacement de la validation du compte dans la version publiée du plan comptable.
+- L'approbation d'une cession ne doit pas être considérée comme un état de sortie fiable tant que la source historique complète et le rapprochement GL ne sont pas en place.
+
+## Tranche suivante ajoutée : registre d'événements d'amortissement
+
+La migration `2026_12_20_000010_create_accounting_fixed_asset_depreciation_events_table.php`, le modèle `AccountingFixedAssetDepreciationEvent` et le service `PcscFixedAssetDepreciationRegistry` ajoutent un événement lié à un actif acquis et approuvé, à une période et à une écriture postée.
+
+Contrôles intégrés :
+- Coopérative et référence liées à une acquisition approuvée ; période débutant au plus tôt à la date d'acquisition.
+- Pas d'amortissement sur une période incluant ou suivant une cession approuvée.
+- Montant positif, montant cumulé approuvé plafonné au coût brut.
+- Compte de charge classe 6 et cumul classe 28, validés/postables dans le plan de l'écriture.
+- Écriture postée même coopérative, datée à la fin de période, débit exact de la charge et crédit exact du cumul.
+- Preuve référencée et empreinte SHA-256 au format, saisisseur/approbateur ULID, approbation séparée, immuabilité Eloquent.
+- Résolution des seuls événements approuvés dans la période de rapport.
+
+Cette tranche **ne calcule pas encore** l'annuité légale : méthode, durée, date de mise en service, valeur résiduelle, prorata temporis et règles de PCSC restent à définir explicitement et à valider. Elle ne remplace pas le rapprochement auxiliaire-grand livre. La cession doit encore consommer l'historique approuvé plutôt que des cumuls manuels.
