@@ -308,8 +308,8 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         self::assertSame('STABLE-REPORT-1', $report['stable_flow_mapping_version']);
         self::assertSame((string) $chart->getKey(), $report['stable_flow_chart_version_id']);
         self::assertSame([
-            ['code' => 'D', 'label' => 'Augmentation des dettes de financement', 'amount' => '100.00'],
             ['code' => 'A', 'label' => 'Autofinancement (CAF moins distributions)', 'amount' => '100.00'],
+            ['code' => 'D', 'label' => 'Augmentation des dettes de financement', 'amount' => '100.00'],
         ], $report['stable_resources']['lines']);
         self::assertSame('200.00', $report['stable_flow_totals']['resources']);
         self::assertSame('100.00', $report['pcsc_statement']['caf']);
