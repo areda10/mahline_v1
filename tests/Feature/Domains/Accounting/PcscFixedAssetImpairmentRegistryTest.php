@@ -152,6 +152,11 @@ final class PcscFixedAssetImpairmentRegistryTest extends TestCase
 
         self::assertSame('reconciled', $result['status']);
         self::assertSame([], $result['discrepancies']);
+        $sourceReconciliation = app(PcscFixedAssetLedgerReconciliationService::class)
+            ->reconcileApprovedRegisters((string) $coop->getKey());
+        self::assertSame('reconciled', $sourceReconciliation['status']);
+        self::assertSame(2, $sourceReconciliation['checked']);
+        self::assertSame([], $sourceReconciliation['discrepancies']);
         self::assertSame([
             ['account_code' => '2310', 'register_balance' => '10000.00', 'ledger_balance' => '10000.00', 'difference' => '0.00'],
             ['account_code' => '2910', 'register_balance' => '-500.00', 'ledger_balance' => '-500.00', 'difference' => '0.00'],
