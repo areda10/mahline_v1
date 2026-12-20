@@ -213,6 +213,7 @@ final class PcscFinancingStableFlowMappingRegistryTest extends TestCase
 
         $replacement = $this->mappings();
         $replacement[0]['flow_code'] = 'C';
+        $replacement[0]['label'] = 'Augmentation des capitaux propres et assimilés';
         $updated = $registry->replaceDraftMappings((string) $draft->getKey(), $replacement);
 
         self::assertSame('C', $updated->mappings->firstWhere('account_code', '1010')->flow_code);
