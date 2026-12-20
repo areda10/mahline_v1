@@ -152,6 +152,54 @@ final class PcscFinancingStableFlowExtractorTest extends TestCase
         self::assertSame('posted', $firstResource->status);
     }
 
+    public function test_rejects_flow_code_outside_official_pcsc_rows(): void
+    {
+        $mapping = [[
+            'account_code' => '1010',
+            'operation_category_code' => 'A',
+            'flow_code' => 'NEW_LOAN',
+            'flow_type' => 'resource',
+            'amount_side' => 'credit',
+            'label' => 'Flux non PCSC',
+        ]];
+
+        $this->expectException(\\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Stable-flow extraction received an invalid approved mapping.');
+
+        app(PcscFinancingStableFlowExtractor::class)->extract(
+            'cooperative-id',
+            '2026-01-01',
+            '2026-12-31',
+            'MAD',
+            'chart-version-id',
+            $mapping,
+        );
+    }
+
+    public function test_rejects_resource_direction_for_pcsc_employment_row(): void
+    {
+        $mapping = [[
+            'account_code' => '2310',
+            'operation_category_code' => 'B',
+            'flow_code' => 'E',
+            'flow_type' => 'resource',
+            'amount_side' => 'debit',
+            'label' => 'Acquisitions et augmentations des immobilisations',
+        ]];
+
+        $this->expectException(\\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Stable-flow extraction received an invalid approved mapping.');
+
+        app(PcscFinancingStableFlowExtractor::class)->extract(
+            'cooperative-id',
+            '2026-01-01',
+            '2026-12-31',
+            'MAD',
+            'chart-version-id',
+            $mapping,
+        );
+    }
+
     public function test_ignores_posted_entries_outside_cooperative_period_or_currency_scope(): void
     {
         [$cooperativeId, $chart] = $this->configureAccounting();
