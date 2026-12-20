@@ -169,7 +169,9 @@ final class PcscFixedAssetLedgerReconciliationService
             foreach ($disposals->get() as $disposal) {
                 $add($disposal->asset_account_code, -$this->cents((string) $disposal->acquisition_cost));
                 $add($disposal->accumulated_depreciation_account_code, $this->cents((string) $disposal->accumulated_depreciation));
-                $add($disposal->impairment_account_code, $this->cents((string) $disposal->accumulated_impairment));
+                // Impairment is intentionally excluded: MAHLINE has no approved
+                // impairment-event register yet, so the disposal snapshot alone
+                // cannot establish the historical pre-disposal GL balance.
             }
 
             ksort($expected, SORT_STRING);
@@ -324,9 +326,10 @@ final class PcscFixedAssetLedgerReconciliationService
 
     private function fromCentsSigned(int $amount): string
     {
-        $absolute = abs($amount);
+        $whole = intdiv($amount, 100);
+        $fraction = abs($amount % 100);
 
-        return ($amount < 0 ? '-' : '').intdiv($absolute, 100).'.'.str_pad((string) ($absolute % 100), 2, '0', STR_PAD_LEFT);
+        return ($amount < 0 ? '-' : '').abs($whole).'.'.str_pad((string) $fraction, 2, '0', STR_PAD_LEFT);
     }
 
     private function safeAdd(int $total, int $amount): int
