@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domains\Accounting\Services;
 
+use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
 use App\Domains\Accounting\Models\JournalEntry;
+use App\Domains\Accounting\Models\JournalLine;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -28,12 +30,18 @@ final class PcscFixedAssetDisposalRegistry
                 throw new InvalidArgumentException('Acquisition cost must be positive and accumulated depreciation cannot exceed it.');
             }
 
+            $assetAccountCode = $this->accountCode($input['asset_account_code'] ?? null, 'asset account');
+            $depreciationAccountCode = $this->accountCode($input['accumulated_depreciation_account_code'] ?? null, 'accumulated depreciation account');
+            if ($assetAccountCode === $depreciationAccountCode) {
+                throw new InvalidArgumentException('Asset and accumulated depreciation accounts must be different.');
+            }
             $entryId = $this->requiredString($input['disposal_journal_entry_id'] ?? null, 'disposal journal entry');
             $entry = JournalEntry::query()->whereKey($entryId)->lockForUpdate()->first();
             if ($entry === null || $entry->cooperative_id !== $coop || $entry->status !== 'posted'
                 || $entry->accounting_date->format('Y-m-d') !== $date) {
                 throw new InvalidArgumentException('The disposal must reference a posted journal entry of the same cooperative and accounting date.');
             }
+            $this->assertDisposalJournalLines($entry, $assetAccountCode, $depreciationAccountCode, $gross, $depreciation);
 
             $evidenceReference = $this->requiredString($input['evidence_reference'] ?? null, 'evidence reference');
             $evidenceHash = $input['evidence_sha256'] ?? null;
@@ -53,6 +61,8 @@ final class PcscFixedAssetDisposalRegistry
                 'disposal_date' => $date,
                 'acquisition_cost' => $this->fromCents($gross),
                 'accumulated_depreciation' => $this->fromCents($depreciation),
+                'asset_account_code' => $assetAccountCode,
+                'accumulated_depreciation_account_code' => $depreciationAccountCode,
                 'net_book_value' => $this->fromCents($gross - $depreciation),
                 'disposal_journal_entry_id' => $entryId,
                 'evidence_reference' => $evidenceReference,
@@ -80,6 +90,13 @@ final class PcscFixedAssetDisposalRegistry
                 || $entry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
                 throw new InvalidArgumentException('The linked disposal journal entry is no longer valid.');
             }
+            $this->assertDisposalJournalLines(
+                $entry,
+                $disposal->asset_account_code,
+                $disposal->accumulated_depreciation_account_code,
+                $this->cents($disposal->acquisition_cost, 'acquisition cost'),
+                $this->cents($disposal->accumulated_depreciation, 'accumulated depreciation'),
+            );
 
             $disposal->forceFill([
                 'status' => 'approved',
@@ -117,6 +134,55 @@ final class PcscFixedAssetDisposalRegistry
                 'asset_reference' => $row->asset_reference,
                 'disposal_id' => (string) $row->getKey(),
             ])->values()->all();
+    }
+
+    private function accountCode(mixed $value, string $field): string
+    {
+        if (! is_string($value) || preg_match('/\\A\\d{3,12}\\z/', $value) !== 1) {
+            throw new InvalidArgumentException(sprintf('A valid %s code is required.', $field));
+        }
+
+        return $value;
+    }
+
+    private function assertDisposalJournalLines(
+        JournalEntry $entry,
+        string $assetAccountCode,
+        string $depreciationAccountCode,
+        int $grossCost,
+        int $accumulatedDepreciation,
+    ): void {
+        $accounts = AccountingChartAccount::query()
+            ->where('chart_version_id', $entry->chart_version_id)
+            ->whereIn('code', [$assetAccountCode, $depreciationAccountCode])
+            ->where('is_postable', true)
+            ->where('validation_status', 'validated')
+            ->get()
+            ->keyBy('code');
+
+        if (! $accounts->has($assetAccountCode) || ! $accounts->has($depreciationAccountCode)) {
+            throw new InvalidArgumentException('Both fixed-asset accounts must be validated and postable in the journal entry chart.');
+        }
+
+        $assetCredit = 0;
+        $assetDebit = 0;
+        $depreciationDebit = 0;
+        $depreciationCredit = 0;
+        foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->get() as $line) {
+            if ($line->account_code === $assetAccountCode) {
+                $assetDebit += $this->cents((string) $line->debit, 'asset journal debit');
+                $assetCredit += $this->cents((string) $line->credit, 'asset journal credit');
+            }
+            if ($line->account_code === $depreciationAccountCode) {
+                $depreciationDebit += $this->cents((string) $line->debit, 'depreciation journal debit');
+                $depreciationCredit += $this->cents((string) $line->credit, 'depreciation journal credit');
+            }
+        }
+
+        if ($assetDebit !== 0 || $assetCredit !== $grossCost
+            || $depreciationCredit !== 0 || $depreciationDebit !== $accumulatedDepreciation) {
+            throw new InvalidArgumentException('Disposal journal lines must credit the exact gross asset cost and debit the exact accumulated depreciation.');
+        }
     }
 
     private function requiredString(mixed $value, string $field): string
