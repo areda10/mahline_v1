@@ -295,6 +295,36 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
     }
 
+    public function test_disposal_draft_rejects_accounts_without_published_chart_evidence(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        AccountingChartAccount::query()->where('code', '2910')->firstOrFail()->update(['source_hash' => null]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('All fixed-asset accounts must remain eligible for posting in the published journal chart.');
+
+        app(PcscFixedAssetDisposalRegistry::class)->createDraft(
+            $this->payload((string) $cooperative->getKey(), $entryId),
+        );
+    }
+
+    public function test_disposal_approval_rechecks_account_eligibility_after_draft_creation(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperativeId = (string) $cooperative->getKey();
+        $entryId = $this->postedDisposalEntry($cooperativeId);
+        $registry = app(PcscFixedAssetDisposalRegistry::class);
+        $draft = $registry->createDraft($this->payload($cooperativeId, $entryId));
+
+        AccountingChartAccount::query()->where('code', '2910')->firstOrFail()->update(['source_hash' => null]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('All fixed-asset accounts must remain eligible for posting in the published journal chart.');
+
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV signé');
+    }
+
     public function test_asset_positions_report_active_and_disposed_totals_separately(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
