@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
 use InvalidArgumentException;
 
@@ -32,8 +32,17 @@ final class PcscBalanceSheetComparativeReportService
         string $currentCpcMappingSetId,
         string $currency = 'MAD',
     ): array {
-        if ($cooperativeId === '' || $currency === '') {
-            throw new InvalidArgumentException('A cooperative and currency are required for comparative balance-sheet generation.');
+        if ($cooperativeId === '' || $currency === '' || trim($model) === '') {
+            throw new InvalidArgumentException('A cooperative, accounting model and currency are required for comparative balance-sheet generation.');
+        }
+
+        $priorStart = $this->date($priorStartsOn);
+        $priorEnd = $this->date($priorEndsOn);
+        $currentStart = $this->date($currentStartsOn);
+        $currentEnd = $this->date($currentEndsOn);
+
+        if ($priorStart > $priorEnd || $currentStart > $currentEnd || $priorEnd >= $currentStart) {
+            throw new InvalidArgumentException('Comparative balance-sheet periods must be valid and non-overlapping, with the prior period first.');
         }
 
         $prior = $this->balanceSheets->generateWithApprovedMapping(
@@ -56,5 +65,19 @@ final class PcscBalanceSheetComparativeReportService
         );
 
         return $this->calculator->calculate($prior, $current);
+    }
+
+    private function date(string $value): string
+    {
+        if (preg_match('/\\A\\d{4}-\\d{2}-\\d{2}\\z/', $value) !== 1) {
+            throw new InvalidArgumentException('Comparative balance-sheet dates must use YYYY-MM-DD format.');
+        }
+
+        $date = \\DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        if ($date === false || $date->format('Y-m-d') !== $value) {
+            throw new InvalidArgumentException('Comparative balance-sheet dates must be valid calendar dates.');
+        }
+
+        return $value;
     }
 }
