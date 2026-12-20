@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Unit\\Domains\\Accounting;
+namespace Tests\Unit\Domains\Accounting;
 
-use App\\Domains\\Accounting\\Services\\PcscBalanceSheetComparativeCalculator;
+use App\Domains\Accounting\Services\PcscBalanceSheetComparativeCalculator;
 use InvalidArgumentException;
-use PHPUnit\\Framework\\TestCase;
+use PHPUnit\Framework\TestCase;
 
 final class PcscBalanceSheetComparativeCalculatorTest extends TestCase
 {
@@ -28,7 +28,14 @@ final class PcscBalanceSheetComparativeCalculatorTest extends TestCase
 
     private function sum(string $left, string $right): string
     {
-        return number_format((float) $left + (float) $right, 2, '.', '');
+        $toCents = static function (string $amount): int {
+            [$units, $fraction] = array_pad(explode('.', $amount, 2), 2, '0');
+
+            return ((int) $units * 100) + (int) str_pad($fraction, 2, '0');
+        };
+        $cents = $toCents($left) + $toCents($right);
+
+        return intdiv($cents, 100).'.'.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
     }
 
     public function test_calculates_variations_between_two_approved_aggregate_balance_sheets(): void
