@@ -115,15 +115,7 @@ final class FinanceDocumentController
     public function receipt(Request $request, string $receiptId): View
     {
         $user = $request->user();
-        $query = CodReceipt::query()->whereKey($receiptId);
-
-        if ($user->hasRole('customer')) {
-            $query->where('customer_id', (string) $user->getKey())->with('allocations');
-        } else {
-            $this->scopeReceiptsToAuthorizedCooperatives($query, $user);
-        }
-
-        $receipt = $query->firstOrFail();
+        $receipt = $this->scopedReceipt($user, $receiptId);
         $this->limitReceiptAmountsToVisibleAllocations(collect([$receipt]), $user);
 
         return view('finance.receipts.show', compact('receipt'));
@@ -149,6 +141,19 @@ final class FinanceDocumentController
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    private function scopedReceipt(User $user, string $receiptId): CodReceipt
+    {
+        $query = CodReceipt::query()->whereKey($receiptId);
+
+        if ($user->hasRole('customer')) {
+            $query->where('customer_id', (string) $user->getKey())->with('allocations');
+        } else {
+            $this->scopeReceiptsToAuthorizedCooperatives($query, $user);
+        }
+
+        return $query->firstOrFail();
     }
 
     /**
