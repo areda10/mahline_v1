@@ -96,6 +96,32 @@ final class ProductStorefrontTest extends TestCase
         $this->assertNotSame((string) $visible->getKey(), (string) $hidden->getKey());
     }
 
+    public function test_public_shop_collection_schema_preserves_total_count_and_positions_across_pages(): void
+    {
+        $this->publishedProduct('Produit boutique pagination 1');
+
+        for ($index = 2; $index <= 13; $index++) {
+            $this->publishedProduct('Produit boutique pagination '.$index);
+        }
+
+        config(['app.url' => 'https://mahline.com']);
+        $pageUrl = 'https://mahline.com'.route('storefront.products.index', [
+            'locale' => 'fr',
+            'page' => 2,
+        ], false);
+
+        $this->get(route('storefront.products.index', [
+            'locale' => 'fr',
+            'page' => 2,
+        ]))
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="'.$pageUrl.'">', false)
+            ->assertSee('"url":"'.$pageUrl.'"', false)
+            ->assertSee('"numberOfItems":13', false)
+            ->assertSee('"position":13', false)
+            ->assertSee('Produit boutique pagination 13');
+    }
+
     public function test_public_shop_product_card_wires_the_add_to_cart_action_for_guests(): void
     {
         [$product] = $this->publishedProduct('Miel prêt à ajouter');
