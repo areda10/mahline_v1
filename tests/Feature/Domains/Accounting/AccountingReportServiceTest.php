@@ -149,6 +149,71 @@ final class AccountingReportServiceTest extends TestCase
         $this->assertTrue($trialBalance['is_closing_balanced']);
     }
 
+    public function test_trial_balance_keeps_accounts_separated_when_chart_version_changes(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperativeId = (string) $cooperative->getKey();
+        $this->configureChart($cooperativeId);
+
+        $posting = app(JournalEntryPostingService::class);
+        $posting->post($this->payload($cooperativeId, 'chart-v1-movement', '2026-12-10', '100.00'));
+
+        $secondChart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-REPORT-V2-'.uniqid(),
+            'title' => 'PCSC modèle normal — version 2',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+            'source_title' => 'PCSC test source v2',
+            'source_sha256' => str_repeat('e', 64),
+            'validated_by' => 'Validation de test',
+            'validated_at' => now(),
+        ]);
+
+        foreach ([
+            ['code' => '5161', 'label' => 'Banques — version 2'],
+            ['code' => '7111', 'label' => 'Ventes — version 2'],
+        ] as $item) {
+            AccountingChartAccount::query()->create([
+                'chart_version_id' => $secondChart->getKey(),
+                'code' => $item['code'],
+                'label_official_fr' => $item['label'],
+                'hierarchy_level' => 4,
+                'account_kind' => 'compte_principal',
+                'is_postable' => true,
+                'validation_status' => 'validated',
+                'source_hash' => str_repeat('e', 64),
+            ]);
+        }
+
+        $secondChart->update(['status' => 'published']);
+        app(CooperativeAccountingConfigurationService::class)->configure(
+            $cooperativeId,
+            'normal',
+            (string) $secondChart->getKey(),
+        );
+        $posting->post($this->payload($cooperativeId, 'chart-v2-movement', '2026-12-20', '50.00'));
+
+        $trialBalance = app(AccountingReportService::class)->trialBalance(
+            $cooperativeId,
+            '2026-12-01',
+            '2026-12-31',
+        );
+
+        $this->assertCount(4, $trialBalance['accounts']);
+        $this->assertCount(2, collect($trialBalance['accounts'])->pluck('chart_version_id')->unique());
+        $this->assertSame(
+            ['Banques', 'Banques — version 2'],
+            collect($trialBalance['accounts'])
+                ->where('account_code', '5161')
+                ->pluck('account_label_fr')
+                ->sort()
+                ->values()
+                ->all(),
+        );
+        $this->assertSame('150.00', $trialBalance['totals']['period_debit']);
+        $this->assertSame('150.00', $trialBalance['totals']['period_credit']);
+    }
+
     public function test_reports_are_isolated_by_cooperative(): void
     {
         $owner = Cooperative::factory()->active()->create();
