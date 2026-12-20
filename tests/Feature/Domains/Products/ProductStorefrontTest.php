@@ -936,4 +936,22 @@ final class ProductStorefrontTest extends TestCase
 
         return [$product, $catalog, $cooperative];
     }
+
+    public function test_product_structured_data_escapes_untrusted_text_inside_json_ld_scripts(): void
+    {
+        [$product] = $this->publishedProduct('Produit sûr');
+        $maliciousName = '</script><script>alert(1)</script>';
+        $product->forceFill([
+            'translations' => ['fr' => ['name' => $maliciousName, 'description' => $maliciousName]],
+        ])->save();
+
+        $response = $this->get(route('storefront.products.show', [
+            'locale' => 'fr',
+            'product' => (string) $product->getRouteKey(),
+        ]))->assertOk();
+
+        $response->assertSee('\\u003C/script\\u003E\\u003Cscript\\u003Ealert(1)\\u003C/script\\u003E', false)
+            ->assertDontSee('</script><script>alert(1)</script>', false);
+    }
+
 }
