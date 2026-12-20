@@ -125,6 +125,19 @@ final class PcscFixedAssetAcquisitionRegistryTest extends TestCase
         app(PcscFixedAssetAcquisitionRegistry::class)->createDraft($payload);
     }
 
+    public function test_acquisition_creator_cannot_approve_their_own_draft(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        $entry = $this->postedAcquisitionEntry((string) $coop->getKey());
+        $registry = app(PcscFixedAssetAcquisitionRegistry::class);
+        $payload = $this->payload((string) $coop->getKey(), $entry);
+        $creatorId = $payload['created_by'];
+        $draft = $registry->createDraft($payload);
+
+        $this->expectException(InvalidArgumentException::class);
+        $registry->approve((string) $draft->getKey(), $creatorId, 'PV acquisition validé');
+    }
+
     public function test_approved_acquisition_is_immutable(): void
     {
         $coop = Cooperative::factory()->active()->create();
