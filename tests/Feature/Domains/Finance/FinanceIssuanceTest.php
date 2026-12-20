@@ -319,6 +319,16 @@ final class FinanceIssuanceTest extends TestCase
             $this->assertStringContainsString('reçu COD final existant', $exception->getMessage());
         }
 
+        $replayedContext['customer_id'] = $delivery['customer_id'];
+        $replayedContext['order_reference'] = 'CMD-REFERENCE-DIFFERENTE';
+
+        try {
+            $service->issueFinalIfComplete($replayedContext);
+            $this->fail('Un reçu final immuable ne doit pas être réutilisé avec une autre référence de commande.');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString('reçu COD final existant', $exception->getMessage());
+        }
+
         $this->assertDatabaseCount('finance_cod_receipts', 2);
         $this->assertDatabaseHas('finance_cod_receipts', [
             'id' => $final->getKey(),
