@@ -314,7 +314,9 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         self::assertSame('200.00', $report['stable_flow_totals']['resources']);
         self::assertSame('100.00', $report['pcsc_statement']['caf']);
         self::assertSame('100.00', $report['pcsc_statement']['self_financing']);
-        self::assertTrue($report['pcsc_statement']['complete']);
+        self::assertTrue($report['pcsc_statement']['calculation_complete']);
+        self::assertFalse($report['pcsc_statement']['publication_ready']);
+        self::assertSame('provisional_not_certified', $report['pcsc_statement']['compliance_status']);
         self::assertSame((string) $entry->getKey(), $report['stable_flow_details'][0]['journal_entry_id']);
         self::assertTrue($report['is_reconciled']);
         self::assertTrue($report['pcsc_statement']['includes_employment_resources_table']);
@@ -355,7 +357,8 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         self::assertNull($report['pcsc_statement']['self_financing']);
         self::assertFalse($report['pcsc_statement']['includes_employment_resources_table']);
         self::assertNull($report['pcsc_statement']['employment_resources']);
-        self::assertTrue($report['pcsc_statement']['complete']);
+        self::assertTrue($report['pcsc_statement']['calculation_complete']);
+        self::assertFalse($report['pcsc_statement']['publication_ready']);
         self::assertTrue($report['pcsc_statement']['balance_mass_identity_validated']);
         self::assertNull($report['is_reconciled']);
         self::assertSame('balance_mass_identity_only_for_simplified_model', $report['reconciliation_scope']);
