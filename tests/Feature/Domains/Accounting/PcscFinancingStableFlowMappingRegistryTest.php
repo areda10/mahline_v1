@@ -54,34 +54,34 @@ final class PcscFinancingStableFlowMappingRegistryTest extends TestCase
             [
                 'account_code' => '1010',
                 'operation_category_code' => 'A',
-                'flow_code' => 'NEW_LOAN',
+                'flow_code' => 'D',
                 'flow_type' => 'resource',
                 'amount_side' => 'credit',
-                'label' => 'Nouveaux emprunts',
+                'label' => 'Augmentation des dettes de financement',
             ],
             [
                 'account_code' => '2310',
                 'operation_category_code' => 'B',
-                'flow_code' => 'ASSET_ACQUISITION',
+                'flow_code' => 'E',
                 'flow_type' => 'use',
                 'amount_side' => 'debit',
-                'label' => 'Acquisitions immobilisées',
+                'label' => 'Acquisitions et augmentations des immobilisations',
             ],
             [
                 'account_code' => '6111',
                 'operation_category_code' => 'C',
-                'flow_code' => 'ASSET_DISPOSAL_VALUE',
+                'flow_code' => 'B',
                 'flow_type' => 'resource',
                 'amount_side' => 'credit',
-                'label' => 'Valeur de cession',
+                'label' => 'Cessions et réductions d’immobilisations',
             ],
             [
                 'account_code' => '7111',
                 'operation_category_code' => 'D',
-                'flow_code' => 'CAPITAL_CONTRIBUTION',
+                'flow_code' => 'C',
                 'flow_type' => 'resource',
                 'amount_side' => 'credit',
-                'label' => 'Apports et contributions',
+                'label' => 'Augmentation des capitaux propres et assimilés',
             ],
         ];
     }
@@ -212,18 +212,18 @@ final class PcscFinancingStableFlowMappingRegistryTest extends TestCase
         );
 
         $replacement = $this->mappings();
-        $replacement[0]['flow_code'] = 'LOAN_PROCEEDS';
+        $replacement[0]['flow_code'] = 'D';
         $updated = $registry->replaceDraftMappings((string) $draft->getKey(), $replacement);
 
-        self::assertSame('LOAN_PROCEEDS', $updated->mappings->firstWhere('account_code', '1010')->flow_code);
+        self::assertSame('D', $updated->mappings->firstWhere('account_code', '1010')->flow_code);
     }
 
     public function test_rejects_one_flow_code_with_conflicting_labels_or_types(): void
     {
         $chart = $this->chart();
         $mappings = $this->mappings();
-        $mappings[0]['flow_code'] = 'SHARED_FLOW';
-        $mappings[1]['flow_code'] = 'SHARED_FLOW';
+        $mappings[0]['flow_code'] = 'D';
+        $mappings[1]['flow_code'] = 'D';
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('one consistent label and flow type');
