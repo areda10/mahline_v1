@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
 /**
  * Read-only CPC presentation from explicitly classified PCSC rubric balances.
