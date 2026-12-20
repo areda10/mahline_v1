@@ -22,8 +22,8 @@ final class PcscFinancingTableReportService
      * Builds a provisional comparative table from two balanced closing trial
      * balances and approved mappings. Stable-flow lines are explicit inputs.
      *
-     * @param list<array{code:string,label:string,amount:string}> $stableResources
-     * @param list<array{code:string,label:string,amount:string}> $stableUses
+     * @param  list<array{code:string,label:string,amount:string}>  $stableResources
+     * @param  list<array{code:string,label:string,amount:string}>  $stableUses
      * @return array<string,mixed>
      */
     public function generateWithApprovedMappings(
@@ -142,10 +142,10 @@ final class PcscFinancingTableReportService
     }
 
     /**
-     * @param array<string,mixed> $priorSnapshot
-     * @param array<string,mixed> $currentSnapshot
-     * @param list<array{code:string,label:string,amount:string}> $stableResources
-     * @param list<array{code:string,label:string,amount:string}> $stableUses
+     * @param  array<string,mixed>  $priorSnapshot
+     * @param  array<string,mixed>  $currentSnapshot
+     * @param  list<array{code:string,label:string,amount:string}>  $stableResources
+     * @param  list<array{code:string,label:string,amount:string}>  $stableUses
      * @return array<string,mixed>
      */
     private function buildFromSnapshots(

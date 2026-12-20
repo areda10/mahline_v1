@@ -6,18 +6,18 @@ namespace Tests\Feature\Domains\Accounting;
 
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
-use App\Domains\Accounting\Services\AccountingTrialBalanceProvider;
 use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
 use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Accounting\Services\AccountingTrialBalanceProvider;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
-use App\Domains\Accounting\Services\PcscFinancingStableFlowExtractor;
-use App\Domains\Accounting\Services\PcscFinancingStableFlowMappingRegistry;
-use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Accounting\Services\PcscFinancingBalanceMapper;
 use App\Domains\Accounting\Services\PcscFinancingMappingRegistry;
+use App\Domains\Accounting\Services\PcscFinancingStableFlowExtractor;
+use App\Domains\Accounting\Services\PcscFinancingStableFlowMappingRegistry;
 use App\Domains\Accounting\Services\PcscFinancingTableCalculator;
 use App\Domains\Accounting\Services\PcscFinancingTableReportService;
+use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -104,8 +104,7 @@ final class PcscFinancingTableReportServiceTest extends TestCase
         PcscFinancingMappingRegistry $registry,
         ?PcscFinancingStableFlowMappingRegistry $stableFlowRegistry = null,
         ?PcscFinancingStableFlowExtractor $stableFlowExtractor = null,
-    ): PcscFinancingTableReportService
-    {
+    ): PcscFinancingTableReportService {
         $provider = new class($snapshots) implements AccountingTrialBalanceProvider
         {
             public function __construct(private array $snapshots) {}
@@ -314,5 +313,4 @@ final class PcscFinancingTableReportServiceTest extends TestCase
             $report['source'],
         );
     }
-
 }

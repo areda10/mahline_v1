@@ -6,6 +6,7 @@ namespace Tests\Feature\Domains\Accounting;
 
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
 use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
@@ -67,7 +68,7 @@ final class PcscFinancingStableFlowExtractorTest extends TestCase
         return [$cooperativeId, $chart];
     }
 
-    private function post(string $cooperativeId, string $key, array $lines): \App\Domains\Accounting\Models\JournalEntry
+    private function post(string $cooperativeId, string $key, array $lines): JournalEntry
     {
         return app(JournalEntryPostingService::class)->post([
             'cooperative_id' => $cooperativeId,

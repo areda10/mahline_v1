@@ -235,5 +235,4 @@ final class PcscFinancingStableFlowMappingRegistryTest extends TestCase
             $mappings,
         );
     }
-
 }

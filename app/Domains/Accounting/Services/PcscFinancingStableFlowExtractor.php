@@ -20,7 +20,7 @@ final class PcscFinancingStableFlowExtractor
     private const MAX_REPORT_AMOUNT_CENTS = 999_999_999_999_999;
 
     /**
-     * @param list<array{account_code:string,operation_category_code:string,flow_code:string,flow_type:string,amount_side:string,label:string}> $mappings
+     * @param  list<array{account_code:string,operation_category_code:string,flow_code:string,flow_type:string,amount_side:string,label:string}>  $mappings
      * @return array{resources:list<array{code:string,label:string,amount:string}>,uses:list<array{code:string,label:string,amount:string}>,details:list<array<string,mixed>>,totals:array{resources:string,uses:string}}
      */
     public function extract(
