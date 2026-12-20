@@ -39,6 +39,10 @@ final class SitemapGenerator
                 $size = $this->chunkSize();
 
                 foreach ($counts as $type => $count) {
+                    if ($count === 0) {
+                        continue;
+                    }
+
                     $pages = max(1, (int) ceil($count / $size));
                     for ($page = 1; $page <= $pages; $page++) {
                         $entries = array_merge($entries, $this->entriesFor($type, $page, $baseUrl));
