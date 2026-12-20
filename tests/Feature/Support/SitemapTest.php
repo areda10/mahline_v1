@@ -116,6 +116,11 @@ final class SitemapTest extends TestCase
             'is_active' => true,
         ]);
 
+        $variantCategory = Category::factory()->global()->create([
+            'translations' => ['en' => ['name' => 'Variant products']],
+        ]);
+        $eligible->categories()->attach($variantCategory);
+
         $inactiveOnly = Product::factory()->forCooperative($cooperative)->create([
             'name' => 'Produit variante inactive sitemap',
             'unit_id' => null,
@@ -153,6 +158,8 @@ final class SitemapTest extends TestCase
         $this->get('/sitemap.xml')
             ->assertOk()
             ->assertSee('<loc>https://mahline.com/fr/boutique/produits/'.$eligible->getKey().'</loc>', false)
+            ->assertSee('<loc>https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'/categories/'.$variantCategory->getKey().'</loc>', false)
+            ->assertSee('<loc>https://mahline.com/en/cooperatives/'.$cooperative->getKey().'/categories/'.$variantCategory->getKey().'</loc>', false)
             ->assertDontSee((string) $inactiveOnly->getKey(), false)
             ->assertDontSee((string) $unitlessOnly->getKey(), false)
             ->assertDontSee((string) $deletedOnly->getKey(), false);
