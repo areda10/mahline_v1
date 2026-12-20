@@ -68,7 +68,7 @@ final class PcscFinancingStableFlowExtractorTest extends TestCase
         return [$cooperativeId, $chart];
     }
 
-    private function post(string $cooperativeId, string $key, array $lines): JournalEntry
+    private function postJournalEntry(string $cooperativeId, string $key, array $lines): JournalEntry
     {
         return app(JournalEntryPostingService::class)->post([
             'cooperative_id' => $cooperativeId,
@@ -84,15 +84,15 @@ final class PcscFinancingStableFlowExtractorTest extends TestCase
     {
         [$cooperativeId, $chart] = $this->configureAccounting();
 
-        $firstResource = $this->post($cooperativeId, 'stable-resource-001', [
+        $firstResource = $this->postJournalEntry($cooperativeId, 'stable-resource-001', [
             ['account_code' => '1010', 'debit' => '0.00', 'credit' => '100.00', 'operation_category_code' => 'A'],
             ['account_code' => '5161', 'debit' => '100.00', 'credit' => '0.00'],
         ]);
-        $secondResource = $this->post($cooperativeId, 'stable-resource-002', [
+        $secondResource = $this->postJournalEntry($cooperativeId, 'stable-resource-002', [
             ['account_code' => '1010', 'debit' => '0.00', 'credit' => '60.00', 'operation_category_code' => 'A'],
             ['account_code' => '5161', 'debit' => '60.00', 'credit' => '0.00'],
         ]);
-        $this->post($cooperativeId, 'stable-use-001', [
+        $this->postJournalEntry($cooperativeId, 'stable-use-001', [
             ['account_code' => '2310', 'debit' => '40.00', 'credit' => '0.00', 'operation_category_code' => 'B'],
             ['account_code' => '5161', 'debit' => '0.00', 'credit' => '40.00'],
         ]);
@@ -155,7 +155,7 @@ final class PcscFinancingStableFlowExtractorTest extends TestCase
     public function test_ignores_posted_entries_outside_cooperative_period_or_currency_scope(): void
     {
         [$cooperativeId, $chart] = $this->configureAccounting();
-        $this->post($cooperativeId, 'stable-scope-001', [
+        $this->postJournalEntry($cooperativeId, 'stable-scope-001', [
             ['account_code' => '1010', 'debit' => '0.00', 'credit' => '25.00', 'operation_category_code' => 'A'],
             ['account_code' => '5161', 'debit' => '25.00', 'credit' => '0.00'],
         ]);
