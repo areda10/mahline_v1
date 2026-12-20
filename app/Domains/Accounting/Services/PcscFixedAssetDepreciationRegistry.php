@@ -63,11 +63,11 @@ final class PcscFixedAssetDepreciationRegistry
             $alreadyApproved = AccountingFixedAssetDepreciationEvent::query()
                 ->where('cooperative_id', $coop)->where('asset_reference', $reference)
                 ->where('status', 'approved')->lockForUpdate()->get()
-                ->sum(fn (AccountingFixedAssetDepreciationEvent $event): int => $this->cents((string) $event->depreciation_amount));
+                ->reduce(fn (int $total, AccountingFixedAssetDepreciationEvent $event): int => $this->safeAdd($total, $this->cents((string) $event->depreciation_amount)), 0);
             $approvedImpairments = AccountingFixedAssetImpairmentEvent::query()
                 ->where('cooperative_id', $coop)->where('asset_reference', $reference)
                 ->where('status', 'approved')->lockForUpdate()->get()
-                ->sum(fn (AccountingFixedAssetImpairmentEvent $event): int => $this->cents((string) $event->impairment_amount));
+                ->reduce(fn (int $total, AccountingFixedAssetImpairmentEvent $event): int => $this->safeAdd($total, $this->cents((string) $event->impairment_amount)), 0);
             if ($alreadyApproved + $approvedImpairments > $this->cents((string) $acquisition->acquisition_cost)
                 || $amount > $this->cents((string) $acquisition->acquisition_cost) - $alreadyApproved - $approvedImpairments) {
                 throw new InvalidArgumentException('Cumulative depreciation and impairment cannot exceed the registered gross acquisition cost.');
@@ -177,11 +177,11 @@ final class PcscFixedAssetDepreciationRegistry
             $approved = AccountingFixedAssetDepreciationEvent::query()->where('cooperative_id', $event->cooperative_id)
                 ->where('asset_reference', $event->asset_reference)->where('status', 'approved')
                 ->where('id', '<>', $event->getKey())->lockForUpdate()->get()
-                ->sum(fn (AccountingFixedAssetDepreciationEvent $row): int => $this->cents((string) $row->depreciation_amount));
+                ->reduce(fn (int $total, AccountingFixedAssetDepreciationEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->depreciation_amount)), 0);
             $approvedImpairments = AccountingFixedAssetImpairmentEvent::query()
                 ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
                 ->where('status', 'approved')->lockForUpdate()->get()
-                ->sum(fn (AccountingFixedAssetImpairmentEvent $row): int => $this->cents((string) $row->impairment_amount));
+                ->reduce(fn (int $total, AccountingFixedAssetImpairmentEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->impairment_amount)), 0);
             if ($amount <= 0 || $approved + $approvedImpairments > $this->cents((string) $acquisition->acquisition_cost)
                 || $amount > $this->cents((string) $acquisition->acquisition_cost) - $approved - $approvedImpairments) {
                 throw new InvalidArgumentException('Cumulative approved depreciation and impairment cannot exceed gross acquisition cost.');
