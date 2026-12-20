@@ -1,0 +1,42 @@
+# Audit du cycle de vie des immobilisations PCSC — état et plan de sécurisation
+
+## État constaté sur `feature/Marketplace`
+
+Le composant disponible est `PcscFixedAssetDisposalRegistry`, adossé à `accounting_fixed_asset_disposals`. Il permet de saisir une sortie, calculer la VNC à partir des montants fournis et vérifier l’écriture de sortie liée. Il ne constitue pas un registre historique de l’immobilisation.
+
+## Risque métier majeur
+
+Le service vérifie la cohérence arithmétique de la sortie (coût brut crédité en classe 2, amortissements cumulés débités en classe 28, dépréciations cumulées débitées en classe 29), mais il ne démontre pas que ces soldes sont les soldes historiques réels de l'actif à la date de cession. Une saisie manuelle peut être arithmétiquement correcte sans être soutenue par le grand livre historique.
+
+Le rapport PCSC ne doit donc pas être présenté comme certifié ou prêt à publication. Le flag `publication_ready=false` et le statut `provisional_not_certified` sont à conserver.
+
+## Prochaine tranche de développement : registre historique
+
+Avant d'automatiser davantage la VNC, construire une source de vérité par actif, avec événements append-only :
+
+1. **Acquisition** : référence unique coopérative/actif, date, coût brut, compte classe 2 explicitement sélectionné, écriture comptabilisée correspondante, pièce justificative référencée et hash.
+2. **Amortissement** : période, méthode/durée/taux paramétrés et validés, montant calculé en centimes entiers, compte de charge classe 6 et compte de cumul classe 28, écriture comptabilisée correspondante. Pas de double génération sur une même période/actif.
+3. **Dépréciation et reprise** : événements explicites, bornes sur la valeur nette, comptes validés classe 29 et compte de résultat approprié, écriture comptabilisée liée.
+4. **Cession** : interdire la sortie si l'actif n'est pas acquis et actif ; recalculer le coût brut, amortissements et dépréciations à partir des événements approuvés jusqu'à la date de cession ; rapprocher les montants de l'écriture de sortie ; marquer l'actif comme cédé et bloquer les événements postérieurs.
+5. **Contrepassations** : tracer les liens aux écritures d'origine, neutraliser correctement les événements annulés et recalculer l'état historique à la date du rapport.
+6. **Contrôle du grand livre** : rapprocher, par coopérative, plan comptable, compte et date, le registre auxiliaire des soldes classes 2/28/29. Toute différence doit bloquer la VNC automatique plutôt que produire un chiffre estimé.
+7. **Sécurité et preuves** : policies/permissions d'approbation, vérification du document et de son SHA-256 depuis le stockage réel, audit trail, protection DB contre les modifications directes, séparation saisisseur/approbateur.
+8. **Tests** : isolation multi-coop, dates antérieures/postérieures, doublons, montants hors bornes, écritures non postées ou annulées, changement de plan comptable, amortissement après cession, cession double, reversal dans/hors période, écart grand livre/registres, immuabilité approuvée et concurrence/idempotence.
+
+## Conditions de validation
+
+- Aucune VNC issue de valeurs arbitraires saisies par l'appelant dans le chemin automatisé.
+- Toutes les données proviennent d'événements approuvés liés à des écritures postées.
+- Le solde auxiliaire et le grand livre sont rapprochés à la date de coupe.
+- Un actif ne peut être cédé qu'une fois, et aucun amortissement ne peut être enregistré après sa sortie.
+- Le rapport reste explicitement provisoire jusqu'à revue métier/réglementaire et validation des pièces.
+
+## Audit du code actuel — limites à ne pas masquer
+
+- Le registre de cession ne vérifie pas la preuve d'acquisition d'origine.
+- Les amortissements/dépréciations cumulés sont des valeurs déclarées, pas un agrégat du registre historique.
+- La référence et l'empreinte documentaire sont conservées mais le fichier réel n'est pas téléchargé ni hashé par le service.
+- La validation par ULID n'est pas encore reliée à une policy.
+- Les hooks Eloquent ne protègent pas contre SQL/Query Builder direct.
+- Les règles de classe de compte sont partiellement basées sur le préfixe ; la validation comptable doit rester liée au plan publié et aux mappings explicites.
+- Le cycle acquisition, amortissement, dépréciation/reprise, sortie et rapprochement auxiliaire-grand livre reste à implémenter et à tester.
