@@ -80,6 +80,7 @@ final class CodReceiptIssuanceService
             if (
                 (string) $allocation->cooperative_id !== (string) $delivery['cooperative_id']
                 || $this->minorUnits((string) $allocation->amount) !== $this->minorUnits((string) $delivery['collected_amount'])
+                || ! $this->snapshotsMatch($allocation->snapshot ?? [], $delivery)
             ) {
                 throw new \LogicException('La ventilation du reçu COD existant ne correspond pas aux données de livraison rejouées.');
             }
@@ -175,6 +176,7 @@ final class CodReceiptIssuanceService
             if (
                 (string) $finalAllocation->cooperative_id !== (string) $allocation->cooperative_id
                 || $this->minorUnits((string) $finalAllocation->amount) !== $this->minorUnits((string) $allocation->amount)
+                || ! $this->snapshotsMatch($finalAllocation->snapshot ?? [], $allocation->snapshot ?? [])
             ) {
                 throw new \LogicException('La ventilation du reçu COD final existant ne correspond pas aux reçus partiels.');
             }
@@ -197,6 +199,37 @@ final class CodReceiptIssuanceService
             ->first();
 
         $customer?->notify(new CodReceiptIssuedNotification($receipt));
+    }
+
+    /**
+     * Compare financial snapshots without treating associative-key order as data,
+     * while preserving the order of list values such as invoice/delivery items.
+     *
+     * @param array<string, mixed> $stored
+     * @param array<string, mixed> $incoming
+     */
+    private function snapshotsMatch(array $stored, array $incoming): bool
+    {
+        return $this->normalizeSnapshot($stored) === $this->normalizeSnapshot($incoming);
+    }
+
+    private function normalizeSnapshot(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        if (array_is_list($value)) {
+            return array_map(fn (mixed $item): mixed => $this->normalizeSnapshot($item), $value);
+        }
+
+        ksort($value);
+
+        foreach ($value as $key => $item) {
+            $value[$key] = $this->normalizeSnapshot($item);
+        }
+
+        return $value;
     }
 
     private function formatMinorUnits(int $amount): string
