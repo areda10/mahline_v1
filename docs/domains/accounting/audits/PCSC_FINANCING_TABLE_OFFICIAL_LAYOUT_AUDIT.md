@@ -86,6 +86,7 @@ Les mouvements non constitutifs de flux, notamment les virements de compte à co
 - Calculateur pur CAF/AF additive : implémenté avec entrées explicitement classifiées.
 - Intégration CAF/AF au rapport : implémentée ; AF est présentée sous la ligne officielle A pour le modèle normal, CAF affichée pour le modèle simplifié.
 - Présentation modèle normal vs simplifié : séparation ajoutée au service de rapport.
+- Correction de validation : les ancres PCRE du registre et de l'extracteur sont désormais correctement interprétées ; les codes hors rubriques PCSC et les directions de flux incompatibles sont rejetés avant extraction.
 - Extraction automatique des rubriques CAF depuis le grand livre, rapprochement des cessions/VNC, registre de mapping CAF/AF, contrôles de clôture, sous-rubriques détaillées B-H, neutralisations des non-flux et ETIC : non terminés.
 
 ## Décision
