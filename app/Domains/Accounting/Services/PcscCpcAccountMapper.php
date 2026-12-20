@@ -7,11 +7,11 @@ namespace App\Domains\Accounting\Services;
 use InvalidArgumentException;
 
 /**
- * Maps posted trial-balance account totals to explicit PCSC CPC rubrics.
+ * Maps posted trial-balance period movements to explicit PCSC CPC rubrics.
  *
  * No account-prefix inference is performed. The mapping set must come from a
  * reviewed, versioned catalogue. Every class 6/7 account in the supplied
- * balances must be mapped before a CPC can be calculated.
+ * period movements must be mapped before a CPC can be calculated.
  */
 final class PcscCpcAccountMapper
 {
@@ -26,7 +26,7 @@ final class PcscCpcAccountMapper
     ];
 
     /**
-     * @param list<array{account_code:string,debit:string,credit:string,normal_balance:string}> $accountBalances
+     * @param list<array{account_code:string,period_debit:string,period_credit:string,normal_balance:string}> $accountBalances
      * @param list<array{account_code:string,rubric:string}> $accountMappings
      * @return array{
      *   mapping_version:string,
@@ -68,11 +68,11 @@ final class PcscCpcAccountMapper
         $seenCodes = [];
         foreach ($accountBalances as $balance) {
             if (! is_array($balance)
-                || ! isset($balance['account_code'], $balance['debit'], $balance['credit'], $balance['normal_balance'])
+                || ! isset($balance['account_code'], $balance['period_debit'], $balance['period_credit'], $balance['normal_balance'])
                 || ! is_string($balance['account_code'])
                 || ! is_string($balance['normal_balance'])
                 || preg_match('/\A\d{3,8}\z/', $balance['account_code']) !== 1) {
-                throw new InvalidArgumentException('Each account balance must include a valid code, debit, credit and normal balance.');
+                throw new InvalidArgumentException('Each account balance must include a valid code, period debit, period credit and normal balance.');
             }
 
             $code = $balance['account_code'];
@@ -85,8 +85,8 @@ final class PcscCpcAccountMapper
                 throw new InvalidArgumentException(sprintf('Account %s has an unsupported normal balance.', $code));
             }
 
-            $debit = $this->toCents($balance['debit']);
-            $credit = $this->toCents($balance['credit']);
+            $debit = $this->toCents($balance['period_debit']);
+            $credit = $this->toCents($balance['period_credit']);
 
             if (! array_key_exists($code, $mappingByCode)) {
                 if (str_starts_with($code, '6') || str_starts_with($code, '7')) {
@@ -150,7 +150,7 @@ final class PcscCpcAccountMapper
     private function toCents(mixed $amount): int
     {
         if (! is_string($amount) || preg_match('/\A\d{1,13}(?:\.\d{1,2})?\z/', $amount) !== 1) {
-            throw new InvalidArgumentException('Trial-balance amounts must be non-negative decimal strings with at most two decimals.');
+            throw new InvalidArgumentException('Trial-balance period amounts must be non-negative decimal strings with at most two decimals.');
         }
 
         [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '');
