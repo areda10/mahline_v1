@@ -10,6 +10,7 @@ use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
 use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
 use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
+use App\Domains\Accounting\Services\PcscFixedAssetDepreciationCalculator;
 use App\Domains\Accounting\Services\PcscFixedAssetDepreciationRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDisposalRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetImpairmentRegistry;
@@ -196,8 +197,11 @@ final class FixedAssetWorkspaceController
         ]);
     }
 
-    public function createDepreciation(Request $request, string $cooperativeId): View
-    {
+    public function createDepreciation(
+        Request $request,
+        string $cooperativeId,
+        PcscFixedAssetDepreciationCalculator $calculator,
+    ): View {
         $cooperative = $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.depreciation.create');
         $assets = AccountingFixedAssetAcquisition::query()
             ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
@@ -207,7 +211,49 @@ final class FixedAssetWorkspaceController
         $entries = JournalEntry::query()->where('cooperative_id', $cooperativeId)->where('status', 'posted')
             ->orderByDesc('accounting_date')->orderByDesc('id')->paginate(50)->withQueryString();
 
-        return view('backoffice.accounting.fixed-assets.depreciations.create', compact('cooperative', 'assets', 'entries'));
+        $depreciationPreview = null;
+        $previewInput = [];
+        if ($request->query('preview') === '1') {
+            $previewInput = $request->validate([
+                'preview' => ['required', 'in:1'],
+                'preview_asset_reference' => ['required', 'string', 'max:80'],
+                'residual_value' => ['required', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
+                'useful_life_years' => ['required', 'integer', 'min:1', 'max:100'],
+                'in_service_date' => ['required', 'date_format:Y-m-d'],
+                'as_of_date' => ['required', 'date_format:Y-m-d'],
+            ]);
+            $asset = $assets->firstWhere('asset_reference', $previewInput['preview_asset_reference']);
+            if ($asset === null) {
+                throw ValidationException::withMessages([
+                    'preview_asset_reference' => 'Sélectionne une immobilisation approuvée et encore en service de cette coopérative.',
+                ]);
+            }
+            if ($previewInput['in_service_date'] < $asset->acquisition_date->format('Y-m-d')) {
+                throw ValidationException::withMessages([
+                    'in_service_date' => 'La mise en service ne peut pas précéder la date d’acquisition.',
+                ]);
+            }
+
+            try {
+                $depreciationPreview = $calculator->straightLine([
+                    'acquisition_cost' => (string) $asset->acquisition_cost,
+                    'residual_value' => $previewInput['residual_value'],
+                    'useful_life_years' => (int) $previewInput['useful_life_years'],
+                    'in_service_date' => $previewInput['in_service_date'],
+                    'as_of_date' => $previewInput['as_of_date'],
+                ]);
+            } catch (InvalidArgumentException $exception) {
+                throw ValidationException::withMessages(['residual_value' => $exception->getMessage()]);
+            }
+        }
+
+        return view('backoffice.accounting.fixed-assets.depreciations.create', compact(
+            'cooperative',
+            'assets',
+            'entries',
+            'depreciationPreview',
+            'previewInput',
+        ));
     }
 
     public function storeDepreciation(Request $request, string $cooperativeId, PcscFixedAssetDepreciationRegistry $registry): RedirectResponse
