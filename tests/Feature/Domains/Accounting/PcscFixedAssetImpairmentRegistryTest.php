@@ -216,5 +216,4 @@ final class PcscFixedAssetImpairmentRegistryTest extends TestCase
             $registry->approve((string) $historicalDraft->getKey(), (string) Str::ulid(), 'Revue historique signée')->status,
         );
     }
-
 }
