@@ -27,7 +27,11 @@ final class JournalEntryReadController
                 Rule::exists('accounting_periods', 'id')->where('cooperative_id', $cooperativeId),
             ],
             'from_date' => ['nullable', 'date_format:Y-m-d'],
-            'to_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from_date'],
+            'to_date' => array_values(array_filter([
+                'nullable',
+                'date_format:Y-m-d',
+                $request->filled('from_date') ? 'after_or_equal:from_date' : null,
+            ])),
             'account_code' => ['nullable', 'regex:/\A\d{3,12}\z/'],
             'status' => ['nullable', Rule::in(['posted', 'draft'])],
         ]);
