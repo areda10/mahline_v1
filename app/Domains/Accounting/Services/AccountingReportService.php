@@ -95,7 +95,9 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
 
         $offset = $page === null ? 0 : ($page - 1) * $perPage;
         if ($page !== null && $offset > 0) {
-            $priorRows = (clone $periodBase)
+            // Apply the page boundary before aggregation. A LIMIT on an
+            // aggregate query does not limit the rows consumed by SUM().
+            $priorLines = (clone $periodBase)
                 ->orderBy('e.accounting_date')
                 ->orderBy('e.journal_code')
                 ->orderBy('e.entry_number')
@@ -103,8 +105,12 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
                 ->orderBy('l.line_number')
                 ->orderBy('l.id')
                 ->limit($offset)
-                ->selectRaw('COALESCE(SUM(l.debit), 0) AS debit')
-                ->selectRaw('COALESCE(SUM(l.credit), 0) AS credit')
+                ->select(['l.debit', 'l.credit']);
+
+            $priorRows = DB::query()
+                ->fromSub($priorLines, 'prior_lines')
+                ->selectRaw('COALESCE(SUM(prior_lines.debit), 0) AS debit')
+                ->selectRaw('COALESCE(SUM(prior_lines.credit), 0) AS credit')
                 ->first();
             $openingCents += $this->toCents($priorRows->debit) - $this->toCents($priorRows->credit);
         }
