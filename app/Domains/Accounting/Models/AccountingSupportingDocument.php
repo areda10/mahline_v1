@@ -57,6 +57,6 @@ final class AccountingSupportingDocument extends BaseModel implements Accounting
 
     public function accountingEvidenceUploadOpen(): bool
     {
-        return $this->status === 'active' && ! $this->media()->exists();
+        return $this->status === 'active';
     }
 }
