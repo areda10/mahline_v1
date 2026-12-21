@@ -24,6 +24,8 @@ return [
             'accounting.fixed_assets.view',
             'accounting.fixed_assets.create',
             'accounting.fixed_assets.approve',
+            'accounting.fixed_assets.depreciation.create',
+            'accounting.fixed_assets.depreciation.approve',
             'audit.view',
             'membership.view',
 
@@ -106,6 +108,8 @@ return [
             'accounting.fixed_assets.view',
             'accounting.fixed_assets.create',
             'accounting.fixed_assets.approve',
+            'accounting.fixed_assets.depreciation.create',
+            'accounting.fixed_assets.depreciation.approve',
             'finance.invoices.view',
             'finance.receipts.view',
             'membership.view',
@@ -173,6 +177,7 @@ return [
         'cooperative_admin' => [
             'accounting.fixed_assets.view',
             'accounting.fixed_assets.create',
+            'accounting.fixed_assets.depreciation.create',
             'finance.invoices.view',
             'finance.receipts.view',
             'membership.view',
