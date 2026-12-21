@@ -56,7 +56,7 @@ final class AccountingPeriodService
      * Balances are grouped by currency: amounts in different currencies must
      * never be netted against each other during a closure control.
      *
-     * @return array{period_id:string,cooperative_id:string,status:string,draft_entries_count:int,posted_entries_count:int,currency_totals:array{0:array{currency:string,debit:string,credit:string,balanced:bool}},blockers:array<int,string>,ready:bool}
+     * @return array{period_id:string,cooperative_id:string,status:string,draft_entries_count:int,posted_entries_count:int,invalid_posted_entries_count:int,currency_totals:array{0:array{currency:string,debit:string,credit:string,balanced:bool}},blockers:array<int,string>,ready:bool}
      */
     public function preClose(string $periodId): array
     {
