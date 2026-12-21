@@ -33,6 +33,7 @@ return [
             'accounting.configuration.view',
             'accounting.reports.view',
 
+            'accounting.entries.create',
             'accounting.journals.manage',
             'accounting.periods.manage',
             'accounting.periods.close',
@@ -119,6 +120,7 @@ return [
             'accounting.fixed_assets.view',
             'accounting.configuration.view',
             'accounting.reports.view',
+            'accounting.entries.create',
             'accounting.journals.manage',
             'accounting.periods.manage',
             'accounting.periods.close',
@@ -198,6 +200,7 @@ return [
             'accounting.fixed_assets.view',
             'accounting.configuration.view',
             'accounting.reports.view',
+            'accounting.entries.create',
             'accounting.journals.manage',
             'accounting.periods.manage',
             'accounting.fixed_assets.create',
