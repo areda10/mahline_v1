@@ -380,11 +380,11 @@ final class AccountingPeriodServiceTest extends TestCase
         $this->assertTrue($preflight['currency_totals'][0]['balanced']);
         $this->assertSame([], $preflight['blockers']);
 
-        $service->requestClosure((string) $period->getKey(), (string) Str::ulid(), 'Clôture annuelle après contrôle');
-        $closed = $service->approveClosure((string) $period->getKey(), (string) Str::ulid());
+        $periodService->requestClosure((string) $period->getKey(), (string) Str::ulid(), 'Clôture annuelle après contrôle');
+        $closed = $periodService->approveClosure((string) $period->getKey(), (string) Str::ulid());
         $this->assertCount(1, $closed->closure_snapshot['entries']);
         $this->assertCount(2, $closed->closure_snapshot['entries'][0]['lines']);
-        $this->assertTrue($service->verifyClosureSnapshot((string) $period->getKey()));
+        $this->assertTrue($periodService->verifyClosureSnapshot((string) $period->getKey()));
     }
 
     public function test_preclose_detects_missing_lines_on_a_legacy_posted_entry(): void
