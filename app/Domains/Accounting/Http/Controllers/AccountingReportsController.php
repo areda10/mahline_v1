@@ -76,7 +76,7 @@ final class AccountingReportsController
             'starts_on' => ['required', 'date_format:Y-m-d'],
             'ends_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
             'account_code' => ['nullable', 'string', 'regex:/\A\d{3,12}\z/'],
-            'currency' => ['nullable', Rule::in(['MAD'])],
+            'currency' => $currency,
         ]);
 
         $reportType = $filters['report'] ?? 'trial_balance';
@@ -101,7 +101,7 @@ final class AccountingReportsController
             'report' => $reportType,
             'starts_on' => $startsOn,
             'ends_on' => $endsOn,
-            'currency' => ['nullable', Rule::in(['MAD'])],
+            'currency' => $currency,
             'account_code' => $accountCode,
         ]);
 
