@@ -102,7 +102,9 @@ final class ProductStorefrontController
             'price_asc' => $products->orderByRaw('COALESCE(storefront_min_variant_price, products.price) ASC')->orderBy('name'),
             'price_desc' => $products->orderByRaw('COALESCE(storefront_min_variant_price, products.price) DESC')->orderBy('name'),
             'name' => $products->orderBy('name'),
-            default => $products->latest(),
+            // Stable ordering prevents records with identical created_at timestamps from
+            // moving unpredictably between paginated storefront pages.
+            default => $products->orderByDesc('created_at')->orderByDesc('id'),
         };
 
         $categories = Category::query()
