@@ -254,3 +254,21 @@ La migration Produits définit `products.price` en `DECIMAL(12, 2)` (maximum uni
 La revue a ensuite mis en évidence un cas distinct : un prix unitaire valide multiplié par 100 pièces, auquel s'ajoutent les frais de livraison, peut dépasser le plafond de persistance des commandes. Sales refuse maintenant le preview si une ligne, le sous-total, la livraison ou le total dépasse `DECIMAL(14, 2)`. Le test `test_preview_rejects_grand_total_above_order_storage_limit` couvre ce cas.
 
 Le test de précision exact conserve désormais un prix unitaire valide de `9999999999.99 MAD` multiplié par 99 pièces ; le résultat attendu est `989999999999.01 MAD`, livraison comprise dans le total final selon le devis.
+
+
+## 21 décembre 2026 — correction du test HTTP de panier invité
+
+### Cause racine
+
+Le scénario storefront récupérait `mahline_sales_cart` avec `getCookie(..., false)`, donc avec la valeur chiffrée du cookie de réponse, puis la transmettait à `withUnencryptedCookie()`. Le middleware recevait ainsi le ciphertext comme s'il s'agissait du jeton invité en clair. `SalesCartService::findGuestCart()` calcule le SHA-256 du jeton reçu ; il ne pouvait donc pas retrouver le panier initial et créait un nouveau panier. La persistance de la ligne fonctionnait, mais le test comparait son `cart_id` au mauvais panier.
+
+### Correction et couverture
+
+- Le test récupère maintenant le cookie avec le déchiffrement par défaut de `getCookie('mahline_sales_cart')`, puis l'envoie via `withUnencryptedCookie()` afin de reproduire le jeton applicatif attendu sans double chiffrement.
+- Le POST vérifie explicitement que `data.id` est identique à l'identifiant du panier obtenu au GET, puis vérifie la ligne persistée sous ce même `cart_id`.
+- Le test fractionnaire vérifie HTTP 422 et la structure `errors.quantity` sans appeler `assertJsonValidationErrors()`, dont l'exécution échouait elle-même dans cet environnement de test.
+- Le contrôleur conserve la validation `integer|min:1|max:100`, le service conserve la validation métier stricte et la base conserve son `DECIMAL(15,3)` historique. Aucun changement de comportement du cookie en production ni de schéma SQL n'est nécessaire.
+
+### Portée de l'audit
+
+La revue croisée du contrôleur, du contrat `SalesCartManager`, du service `SalesCartService`, des modèles panier/lignes et des tests Sales confirme la séparation suivante : cookie = jeton invité en clair côté client ; base = SHA-256 uniquement ; JSON = quantité entière ; stockage historique = chaîne DECIMAL à trois décimales. Les tests locaux PHPUnit et le parcours navigateur doivent être rejoués après synchronisation ; cette correction n'est pas déclarée verte avant confirmation.
