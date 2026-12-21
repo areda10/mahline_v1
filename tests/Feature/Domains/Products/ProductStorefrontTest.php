@@ -833,6 +833,35 @@ final class ProductStorefrontTest extends TestCase
         $dashboardResponse = $this->get(route('customer.dashboard'));
     }
 
+    public function test_cooperative_category_meta_description_does_not_fall_back_to_source_language(): void
+    {
+        [, , $cooperative] = $this->publishedProduct('Produit catégorie bilingue SEO');
+        $cooperative->forceFill([
+            'description' => 'Description française coopérative source.',
+            'translations' => ['en' => ['name' => 'English cooperative']],
+        ])->save();
+
+        $product = Product::query()
+            ->where('cooperative_id', $cooperative->getKey())
+            ->firstOrFail();
+        $category = Category::factory()->global()->create([
+            'name' => 'Catégorie française source',
+            'description' => 'Description française catégorie source.',
+            'translations' => ['en' => ['name' => 'SEO category']],
+        ]);
+        $product->categories()->attach($category);
+
+        $this->get(route('storefront.cooperatives.categories.show', [
+            'locale' => 'en',
+            'cooperative' => $cooperative,
+            'category' => $category,
+        ]))
+            ->assertOk()
+            ->assertSee('name="description" content="SEO category — English cooperative"', false)
+            ->assertDontSee('Description française catégorie source.')
+            ->assertDontSee('Description française coopérative source.');
+    }
+
     public function test_cooperative_category_seo_uses_only_locales_translated_by_both_cooperative_and_category(): void
     {
         [, , $cooperative] = $this->publishedProduct('Produit catégorie SEO');
