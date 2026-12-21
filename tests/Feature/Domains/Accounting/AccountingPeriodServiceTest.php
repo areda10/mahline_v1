@@ -62,7 +62,8 @@ final class AccountingPeriodServiceTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create();
         $service = app(AccountingPeriodService::class);
         $period = $service->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
-        $service->close((string) $period->getKey());
+        $service->requestClosure((string) $period->getKey(), (string) Str::ulid(), 'Clôture demandée');
+        $service->approveClosure((string) $period->getKey(), (string) Str::ulid());
 
         $this->expectException(LogicException::class);
         $service->assertOpenFor((string) $cooperative->getKey(), '2026-12-17');
@@ -73,11 +74,20 @@ final class AccountingPeriodServiceTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create();
         $service = app(AccountingPeriodService::class);
         $period = $service->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
-        $closed = $service->close((string) $period->getKey(), null, 'Clôture annuelle validée');
+        $requester = (string) Str::ulid();
+        $approver = (string) Str::ulid();
+        $service->requestClosure((string) $period->getKey(), $requester, 'Clôture annuelle validée');
+        $closed = $service->approveClosure((string) $period->getKey(), $approver);
 
         $this->assertSame('closed', $closed->status);
         $this->assertNotNull($closed->closed_at);
         $this->assertSame('Clôture annuelle validée', $closed->closure_note);
+        $this->assertSame($requester, $closed->closure_requested_by);
+        $this->assertSame($approver, $closed->closure_approved_by);
+        $this->assertNotNull($closed->closure_snapshot);
+        $this->assertSame(64, strlen((string) $closed->closure_snapshot_sha256));
+        $this->assertDatabaseHas('accounting_period_closure_events', ['accounting_period_id' => $period->getKey(), 'event_type' => 'requested']);
+        $this->assertDatabaseHas('accounting_period_closure_events', ['accounting_period_id' => $period->getKey(), 'event_type' => 'approved', 'snapshot_sha256' => $closed->closure_snapshot_sha256]);
     }
 
     public function test_period_cannot_be_closed_while_draft_entries_remain(): void
@@ -109,7 +119,7 @@ final class AccountingPeriodServiceTest extends TestCase
 
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('1 écriture(s) brouillon restent à traiter.');
-        app(AccountingPeriodService::class)->close((string) $period->getKey());
+        app(AccountingPeriodService::class)->requestClosure((string) $period->getKey(), (string) Str::ulid(), 'Demande de clôture');
     }
 
     public function test_rejects_closing_an_already_closed_period(): void
@@ -117,10 +127,73 @@ final class AccountingPeriodServiceTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create();
         $service = app(AccountingPeriodService::class);
         $period = $service->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
-        $service->close((string) $period->getKey());
+        $service->requestClosure((string) $period->getKey(), (string) Str::ulid(), 'Demande de clôture');
+        $service->approveClosure((string) $period->getKey(), (string) Str::ulid());
 
         $this->expectException(LogicException::class);
-        $service->close((string) $period->getKey());
+        $service->requestClosure((string) $period->getKey(), (string) Str::ulid(), 'Nouvelle demande');
+    }
+
+    public function test_requester_cannot_approve_own_closure_and_pending_period_blocks_posting(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $service = app(AccountingPeriodService::class);
+        $period = $service->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
+        $requester = (string) Str::ulid();
+
+        $pending = $service->requestClosure((string) $period->getKey(), $requester, 'Demande de clôture annuelle');
+        $this->assertSame('closure_pending', $pending->status);
+
+        try {
+            $service->approveClosure((string) $period->getKey(), $requester);
+            $this->fail('A requester must not approve their own closure request.');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString('different user', $exception->getMessage());
+        }
+
+        $this->expectException(LogicException::class);
+        $service->assertOpenFor((string) $cooperative->getKey(), '2026-06-15');
+    }
+
+    public function test_second_actor_can_reject_closure_with_reason_and_period_reopens(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $service = app(AccountingPeriodService::class);
+        $period = $service->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
+        $requester = (string) Str::ulid();
+        $reviewer = (string) Str::ulid();
+
+        $service->requestClosure((string) $period->getKey(), $requester, 'Demande de clôture annuelle');
+        $rejected = $service->rejectClosure((string) $period->getKey(), $reviewer, 'Pièces justificatives manquantes');
+
+        $this->assertSame('open', $rejected->status);
+        $this->assertSame($reviewer, $rejected->closure_rejected_by);
+        $this->assertSame('Pièces justificatives manquantes', $rejected->closure_rejection_reason);
+        $this->assertSame(2, DB::table('accounting_period_closure_events')->where('accounting_period_id', $period->getKey())->count());
+        $this->assertSame('open', $rejected->fresh()->status);
+    }
+
+    public function test_closure_event_log_cannot_be_updated_or_deleted_on_mysql(): void
+    {
+        if (DB::getDriverName() !== 'mysql') {
+            $this->markTestSkipped('Append-only database triggers are installed only on MySQL.');
+        }
+
+        $cooperative = Cooperative::factory()->active()->create();
+        $service = app(AccountingPeriodService::class);
+        $period = $service->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
+        $service->requestClosure((string) $period->getKey(), (string) Str::ulid(), 'Demande de clôture annuelle');
+        $eventId = DB::table('accounting_period_closure_events')->where('accounting_period_id', $period->getKey())->value('id');
+
+        try {
+            DB::table('accounting_period_closure_events')->where('id', $eventId)->update(['note' => 'altéré']);
+            $this->fail('Closure events must reject direct updates.');
+        } catch (\\Illuminate\\Database\\QueryException) {
+            $this->assertDatabaseHas('accounting_period_closure_events', ['id' => $eventId, 'note' => 'Demande de clôture annuelle']);
+        }
+
+        $this->expectException(\\Illuminate\\Database\\QueryException::class);
+        DB::table('accounting_period_closure_events')->where('id', $eventId)->delete();
     }
 
     public function test_preclose_reports_drafts_without_mutating_the_open_period(): void
