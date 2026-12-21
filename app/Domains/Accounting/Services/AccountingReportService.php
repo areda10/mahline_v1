@@ -168,6 +168,8 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
             'currency' => $currency,
             'opening_balance' => $this->fromCents($openingBalanceCents),
             'opening_side' => $this->side($openingBalanceCents),
+            'page_opening_balance' => $this->fromCents($openingCents),
+            'page_opening_side' => $this->side($openingCents),
             'total_debit' => $this->fromCents($debitCents),
             'total_credit' => $this->fromCents($creditCents),
             'closing_balance' => $this->fromCents($openingBalanceCents + $debitCents - $creditCents),
