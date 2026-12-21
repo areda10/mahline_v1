@@ -336,6 +336,48 @@ final class FixedAssetWorkspaceTest extends TestCase
         ]);
     }
 
+
+    public function test_accounting_reports_are_available_only_within_the_authorized_cooperative_scope(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.reports', $cooperative->getKey()))
+            ->assertOk()
+            ->assertSee('Grand livre et balance générale')
+            ->assertSee('Balance générale');
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.reports', $otherCooperative->getKey()))
+            ->assertForbidden();
+    }
+
+    public function test_accounting_reports_reject_invalid_dates_and_account_codes(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.reports', [
+                'cooperativeId' => $cooperative->getKey(),
+                'starts_on' => '2026-02-30',
+                'ends_on' => '2026-12-31',
+            ]))
+            ->assertSessionHasErrors('starts_on');
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.reports', [
+                'cooperativeId' => $cooperative->getKey(),
+                'report' => 'general_ledger',
+                'starts_on' => '2026-01-01',
+                'ends_on' => '2026-12-31',
+                'account_code' => 'ABC',
+            ]))
+            ->assertSessionHasErrors('account_code');
+    }
+
     private function postedAcquisitionEntry(string $cooperativeId): string
     {
         $chart = AccountingChartVersion::query()->create([
