@@ -26,11 +26,11 @@ final class AccountingSupportingDocument extends BaseModel implements PrivateMed
 
     protected static function booted(): void
     {
-        self::updating(static function (): void {
+        self::updating(static function (self $document): void {
             throw new LogicException('Une pièce justificative comptable enregistrée est immuable.');
         });
 
-        self::deleting(static function (): void {
+        self::deleting(static function (self $document): void {
             throw new LogicException('Une pièce justificative comptable ne peut pas être supprimée.');
         });
     }
