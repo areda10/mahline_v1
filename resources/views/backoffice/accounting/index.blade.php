@@ -9,7 +9,7 @@
             <h1>Espace comptable</h1>
             <p class="muted">Coopérative : {{ $cooperative->name }}</p>
         </div>
-        <div class="actions"><a class="button" href="{{ route('backoffice.accounting.reports', $cooperative->getKey()) }}">Grand livre et balance</a><a class="button button-secondary" href="{{ route('backoffice.accounting.fixed-assets.index', $cooperative->getKey()) }}">Registre des immobilisations</a></div>
+        <div class="actions">@if($canViewReports)<a class="button" href="{{ route('backoffice.accounting.entries.index', $cooperative->getKey()) }}">Écritures comptables</a><a class="button" href="{{ route('backoffice.accounting.reports', $cooperative->getKey()) }}">Grand livre et balance</a>@endif<a class="button button-secondary" href="{{ route('backoffice.accounting.fixed-assets.index', $cooperative->getKey()) }}">Registre des immobilisations</a></div>
     </div>
 
     @if (session('status'))
