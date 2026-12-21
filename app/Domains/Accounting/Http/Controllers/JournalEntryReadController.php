@@ -9,6 +9,8 @@ use App\Domains\Accounting\Models\AccountingPeriod;
 use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Http\Request;
+use Illuminate\Http\StreamedResponse;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -125,8 +127,8 @@ final class JournalEntryReadController
                 return;
             }
 
-            fwrite($output, "\\xEF\\xBB\\xBF");
-            fputcsv($output, ['Date comptable', 'Journal', 'Numéro', 'Libellé', 'Nombre de lignes', 'Débit', 'Crédit', 'Devise', 'État'], ';', '"', '\\\\');
+            fwrite($output, chr(0xEF).chr(0xBB).chr(0xBF));
+            fputcsv($output, ['Date comptable', 'Journal', 'Numéro', 'Libellé', 'Nombre de lignes', 'Débit', 'Crédit', 'Devise', 'État'], ';', '"', chr(92));
             foreach ($query->cursor() as $entry) {
                 $cells = [
                     $entry->accounting_date->format('Y-m-d'),
