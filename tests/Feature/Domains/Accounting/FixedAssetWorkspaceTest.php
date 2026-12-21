@@ -11,6 +11,7 @@ use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
 use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
+use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Role;
@@ -403,6 +404,82 @@ final class FixedAssetWorkspaceTest extends TestCase
                 'disposalId' => (string) Str::ulid(),
             ]), ['approval_evidence' => 'PV de validation'])
             ->assertForbidden();
+    }
+
+    public function test_depreciation_workspace_shows_a_read_only_straight_line_preview_for_its_approved_asset(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $entryId = $this->postedAcquisitionEntry((string) $cooperative->getKey());
+        $registry = app(PcscFixedAssetAcquisitionRegistry::class);
+        $creatorId = (string) Str::ulid();
+        $draft = $registry->createDraft([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'asset_reference' => 'PREVIEW-001',
+            'asset_label' => 'Équipement de test',
+            'acquisition_date' => '2026-02-01',
+            'acquisition_cost' => '10000.00',
+            'asset_account_code' => '2310',
+            'acquisition_journal_entry_id' => $entryId,
+            'evidence_reference' => 'accounting/fixed-assets/test/acquisition.pdf',
+            'evidence_sha256' => hash('sha256', 'evidence'),
+            'created_by' => $creatorId,
+        ]);
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Acquisition contrôlée');
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.fixed-assets.depreciations.create', [
+                'cooperativeId' => $cooperative->getKey(),
+                'preview' => '1',
+                'preview_asset_reference' => 'PREVIEW-001',
+                'residual_value' => '1000.00',
+                'useful_life_years' => '5',
+                'in_service_date' => '2026-02-01',
+                'as_of_date' => '2026-12-31',
+            ]))
+            ->assertOk()
+            ->assertSee('Simulateur indicatif')
+            ->assertSee('Base amortissable')
+            ->assertSee('9000.00 MAD')
+            ->assertSee('Aucun montant ni aucune écriture n’est enregistré');
+
+        self::assertDatabaseCount('accounting_fixed_asset_depreciation_events', 0);
+    }
+
+    public function test_depreciation_preview_rejects_an_in_service_date_before_acquisition(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $entryId = $this->postedAcquisitionEntry((string) $cooperative->getKey());
+        $draft = app(PcscFixedAssetAcquisitionRegistry::class)->createDraft([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'asset_reference' => 'PREVIEW-002',
+            'asset_label' => 'Équipement de test',
+            'acquisition_date' => '2026-02-01',
+            'acquisition_cost' => '10000.00',
+            'asset_account_code' => '2310',
+            'acquisition_journal_entry_id' => $entryId,
+            'evidence_reference' => 'accounting/fixed-assets/test/acquisition.pdf',
+            'evidence_sha256' => hash('sha256', 'evidence'),
+            'created_by' => (string) Str::ulid(),
+        ]);
+        app(PcscFixedAssetAcquisitionRegistry::class)->approve(
+            (string) $draft->getKey(),
+            (string) Str::ulid(),
+            'Acquisition contrôlée',
+        );
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.fixed-assets.depreciations.create', [
+                'cooperativeId' => $cooperative->getKey(),
+                'preview' => '1',
+                'preview_asset_reference' => 'PREVIEW-002',
+                'residual_value' => '1000.00',
+                'useful_life_years' => '5',
+                'in_service_date' => '2026-01-31',
+                'as_of_date' => '2026-12-31',
+            ]))
+            ->assertSessionHasErrors('in_service_date');
     }
 
     private function postedAcquisitionEntry(string $cooperativeId): string
