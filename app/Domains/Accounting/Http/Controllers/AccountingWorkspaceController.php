@@ -167,6 +167,20 @@ final class AccountingWorkspaceController
             ->with('status', 'La demande de clôture a été refusée. La période est de nouveau ouverte et la décision est tracée.');
     }
 
+    public function verifyPeriodClosureSnapshot(Request $request, string $cooperativeId, string $periodId, AccountingPeriodService $periods): RedirectResponse
+    {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.configuration.view');
+        $period = AccountingPeriod::query()->where('cooperative_id', $cooperativeId)->whereKey($periodId)->firstOrFail();
+
+        if (! $periods->verifyClosureSnapshot((string) $period->getKey())) {
+            return redirect()->route('backoffice.accounting.index', $cooperativeId)
+                ->withErrors(['closure_snapshot' => 'Échec de vérification de l’intégrité de l’instantané de clôture.']);
+        }
+
+        return redirect()->route('backoffice.accounting.index', $cooperativeId)
+            ->with('status', 'Intégrité de l’instantané vérifiée : SHA-256 conforme.');
+    }
+
     private function authorizedCooperative(Request $request, string $cooperativeId, string $permission): Cooperative
     {
         $actor = $request->user();
