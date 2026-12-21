@@ -39,7 +39,7 @@ final class AccountingPeriodClosureWorkspaceTest extends TestCase
             '2026-12-31',
         );
         $requester = $this->userWithRole('super_admin', (string) $cooperative->getKey());
-        $approver = $this->userWithRole('super_admin', (string) $cooperative->getKey());
+        $approver = $this->userWithRole('super_admin_root', (string) $cooperative->getKey());
 
         $this->actingAs($requester)
             ->post(route('backoffice.accounting.periods.request-closure', [$cooperative->getKey(), $period->getKey()]), [
@@ -101,7 +101,7 @@ final class AccountingPeriodClosureWorkspaceTest extends TestCase
             '2026-12-31',
         );
         $requester = $this->userWithRole('super_admin', (string) $cooperative->getKey());
-        $reviewer = $this->userWithRole('super_admin', (string) $cooperative->getKey());
+        $reviewer = $this->userWithRole('super_admin_root', (string) $cooperative->getKey());
 
         $this->actingAs($requester)
             ->post(route('backoffice.accounting.periods.request-closure', [$cooperative->getKey(), $period->getKey()]), [
