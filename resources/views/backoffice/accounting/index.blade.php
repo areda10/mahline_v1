@@ -93,10 +93,29 @@
                             <td><span class="badge {{ $period->status === 'open' ? '' : 'badge-inactive' }}">{{ $period->status === 'open' ? 'Ouverte' : 'Clôturée' }}</span></td>
                             <td>
                                 @if($period->status === 'open' && $canClosePeriods)
+                                    @php($preflight = $periodPreflights[$period->getKey()] ?? null)
+                                    @if($preflight)
+                                        <div class="muted" style="margin-bottom:8px">
+                                            Pré-contrôle : {{ $preflight['posted_entries_count'] }} écriture(s) comptabilisée(s),
+                                            {{ $preflight['draft_entries_count'] }} brouillon(s).
+                                        </div>
+                                        @foreach($preflight['currency_totals'] as $currencyTotal)
+                                            <div class="muted">
+                                                {{ $currencyTotal['currency'] }} — Débit : {{ $currencyTotal['debit'] }}
+                                                / Crédit : {{ $currencyTotal['credit'] }}
+                                                — {{ $currencyTotal['balanced'] ? 'Équilibré' : 'Déséquilibré' }}
+                                            </div>
+                                        @endforeach
+                                        @if(!$preflight['ready'])
+                                            <ul class="text-danger" role="alert">
+                                                @foreach($preflight['blockers'] as $blocker)<li>{{ $blocker }}</li>@endforeach
+                                            </ul>
+                                        @endif
+                                    @endif
                                     <form method="POST" action="{{ route('backoffice.accounting.periods.close', [$cooperative->getKey(), $period->getKey()]) }}">
                                         @csrf
                                         <div class="field"><label for="closure-{{ $period->getKey() }}">Motif obligatoire</label><input id="closure-{{ $period->getKey() }}" type="text" name="closure_note" maxlength="500" minlength="5" required></div>
-                                        <button class="button button-danger button-small" type="submit">Clôturer</button>
+                                        <button class="button button-danger button-small" type="submit" @disabled(!($preflight['ready'] ?? false))>Clôturer</button>
                                     </form>
                                 @else
                                     {{ $period->closure_note ?: '—' }}
