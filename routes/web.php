@@ -936,6 +936,15 @@ Route::prefix('backoffice/accounting/fixed-assets')
             ->middleware(['can:accounting.fixed_assets.impairment.approve', 'throttle:10,1'])->name('impairments.approve');
         Route::get('/{cooperativeId}/impairments/{impairmentId}/evidence', [FixedAssetWorkspaceController::class, 'impairmentEvidence'])
             ->whereUlid('cooperativeId')->whereUlid('impairmentId')->name('impairments.evidence');
+        Route::get('/{cooperativeId}/disposals/create', [FixedAssetWorkspaceController::class, 'createDisposal'])
+            ->whereUlid('cooperativeId')->middleware('can:accounting.fixed_assets.disposal.create')->name('disposals.create');
+        Route::post('/{cooperativeId}/disposals', [FixedAssetWorkspaceController::class, 'storeDisposal'])
+            ->whereUlid('cooperativeId')->middleware(['can:accounting.fixed_assets.disposal.create', 'throttle:10,1'])->name('disposals.store');
+        Route::post('/{cooperativeId}/disposals/{disposalId}/approve', [FixedAssetWorkspaceController::class, 'approveDisposal'])
+            ->whereUlid('cooperativeId')->whereUlid('disposalId')
+            ->middleware(['can:accounting.fixed_assets.disposal.approve', 'throttle:10,1'])->name('disposals.approve');
+        Route::get('/{cooperativeId}/disposals/{disposalId}/evidence', [FixedAssetWorkspaceController::class, 'disposalEvidence'])
+            ->whereUlid('cooperativeId')->whereUlid('disposalId')->name('disposals.evidence');
     });
 
 Route::prefix('back-office/treasury')
