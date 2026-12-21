@@ -7,10 +7,11 @@ namespace App\Domains\Accounting\Http\Controllers;
 use App\Domains\Accounting\Services\AccountingReportService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Log;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class AccountingReportsController
 {
@@ -82,7 +83,7 @@ final class AccountingReportsController
         $accountCode = $filters['account_code'] ?? null;
 
         if ($reportType === 'general_ledger' && $accountCode === null) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'account_code' => 'Sélectionnez un compte pour exporter le grand livre.',
             ]);
         }
