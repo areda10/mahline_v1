@@ -81,6 +81,41 @@ final class AccountingJournalConfigurationTest extends TestCase
         $service->assertActive($cooperativeId, 'OD');
     }
 
+    public function test_journal_type_cannot_change_after_entries_exist(): void
+    {
+        $cooperativeId = (string) Cooperative::factory()->active()->create()->getKey();
+        $journal = app(AccountingJournalConfigurationService::class)->create($cooperativeId, [
+            'code' => 'OD',
+            'label' => 'Opérations diverses',
+            'type' => 'miscellaneous',
+        ]);
+
+        DB::table('accounting_journal_entries')->insert([
+            'id' => (string) Str::ulid(),
+            'cooperative_id' => $cooperativeId,
+            'journal_code' => 'OD',
+            'entry_number' => 'OD-000001',
+            'accounting_date' => '2026-12-17',
+            'status' => 'draft',
+            'currency' => 'MAD',
+            'idempotency_key' => 'journal-type-guard-test',
+            'payload_hash' => str_repeat('b', 64),
+            'total_debit' => '1.00',
+            'total_credit' => '1.00',
+            'posted_at' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->expectException(\\LogicException::class);
+        $this->expectExceptionMessage('type cannot change after journal entries');
+        app(AccountingJournalConfigurationService::class)->update(
+            $cooperativeId,
+            (string) $journal->getKey(),
+            ['type' => 'sales'],
+        );
+    }
+
     public function test_numbering_prefix_cannot_change_after_entries_exist(): void
     {
         $cooperativeId = (string) Cooperative::factory()->active()->create()->getKey();
