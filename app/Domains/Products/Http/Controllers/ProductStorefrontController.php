@@ -103,10 +103,21 @@ final class ProductStorefrontController
                 ->selectSub($eligibleVariantPrice, 'storefront_min_variant_price');
         }
 
+        // Sort by the name visitors actually see in the active storefront locale.
+        // The locale is constrained to supported storefront languages before it is
+        // used to build a bound JSON path (never interpolated into SQL).
+        $locale = (string) $request->route('locale', app()->getLocale());
+        $locale = in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
+        $localizedNamePath = '$."'.$locale.'".name';
+        $localizedNameOrder = static fn (Builder $query) => $query->orderByRaw(
+            "COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(products.translations, ?)), ''), products.name) ASC",
+            [$localizedNamePath],
+        );
+
         match ($filters['sort'] ?? 'newest') {
-            'price_asc' => $products->orderByRaw('COALESCE(storefront_min_variant_price, products.price) ASC')->orderBy('name'),
-            'price_desc' => $products->orderByRaw('COALESCE(storefront_min_variant_price, products.price) DESC')->orderBy('name'),
-            'name' => $products->orderBy('name'),
+            'price_asc' => $products->orderByRaw('COALESCE(storefront_min_variant_price, products.price) ASC')->tap($localizedNameOrder),
+            'price_desc' => $products->orderByRaw('COALESCE(storefront_min_variant_price, products.price) DESC')->tap($localizedNameOrder),
+            'name' => $localizedNameOrder($products),
             default => $products->orderByDesc('created_at'),
         };
 
