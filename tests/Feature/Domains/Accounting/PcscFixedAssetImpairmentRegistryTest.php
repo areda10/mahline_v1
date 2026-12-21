@@ -192,7 +192,7 @@ final class PcscFixedAssetImpairmentRegistryTest extends TestCase
         ], $result['accounts']);
     }
 
-    public function test_historical_impairment_ignores_approved_events_dated_in_the_future(): void
+    public function test_historical_impairment_cannot_make_future_movements_exceed_gross_cost(): void
     {
         $coop = Cooperative::factory()->active()->create();
         $this->setupAsset((string) $coop->getKey());
@@ -208,12 +208,9 @@ final class PcscFixedAssetImpairmentRegistryTest extends TestCase
         $historicalPayload = $this->payload((string) $coop->getKey(), $historicalEntry);
         $historicalPayload['impairment_date'] = '2026-01-01';
         $historicalPayload['impairment_amount'] = '2000.00';
-        $historicalDraft = $registry->createDraft($historicalPayload);
 
-        self::assertSame('draft', $historicalDraft->status);
-        self::assertSame(
-            'approved',
-            $registry->approve((string) $historicalDraft->getKey(), (string) Str::ulid(), 'Revue historique signée')->status,
-        );
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Cumulative approved depreciation and impairment exceed the registered gross acquisition cost');
+        $registry->createDraft($historicalPayload);
     }
 }
