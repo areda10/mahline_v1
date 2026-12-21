@@ -324,6 +324,7 @@ final class AccountingPeriodService
     private function closureSnapshotHash(array $snapshot): string
     {
         $canonical = $this->canonicalizeSnapshotValue($snapshot);
+
         return hash('sha256', json_encode(
             $canonical,
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
@@ -356,7 +357,7 @@ final class AccountingPeriodService
     }
 
     /**
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $payload
      */
     private function appendClosureEvent(
         AccountingPeriod $period,
@@ -380,7 +381,7 @@ final class AccountingPeriodService
     }
 
     /**
-     * @param array<string, mixed> $preflight
+     * @param  array<string, mixed>  $preflight
      * @return array<string, mixed>
      */
     private function buildClosureSnapshot(AccountingPeriod $period, array $preflight): array

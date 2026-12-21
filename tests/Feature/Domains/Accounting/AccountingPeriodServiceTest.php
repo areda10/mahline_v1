@@ -11,6 +11,7 @@ use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -189,11 +190,11 @@ final class AccountingPeriodServiceTest extends TestCase
         try {
             DB::table('accounting_period_closure_events')->where('id', $eventId)->update(['note' => 'altéré']);
             $this->fail('Closure events must reject direct updates.');
-        } catch (\Illuminate\Database\QueryException) {
+        } catch (QueryException) {
             $this->assertDatabaseHas('accounting_period_closure_events', ['id' => $eventId, 'note' => 'Demande de clôture annuelle']);
         }
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         DB::table('accounting_period_closure_events')->where('id', $eventId)->delete();
     }
 
