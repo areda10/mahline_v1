@@ -144,7 +144,7 @@ final class MediaController
         $stream = Storage::disk($media->disk)->readStream($path);
         abort_unless(is_resource($stream), 404);
 
-        $isDocument = in_array($media->category, ['document', 'incident_attachment'], true);
+        $isDocument = in_array($media->category, ['document', 'incident_attachment', 'accounting_evidence'], true);
         $download = $isDocument && $request->boolean('download');
         $filename = preg_replace('/[^A-Za-z0-9._-]/', '_', $media->original_name) ?: 'media';
 
