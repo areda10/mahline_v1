@@ -43,6 +43,7 @@ final class FixedAssetWorkspaceController
                 'depreciations' => AccountingFixedAssetDepreciationEvent::query()->where('cooperative_id', $cooperativeId)->where('status', 'draft')->count(),
                 'impairments' => AccountingFixedAssetImpairmentEvent::query()->where('cooperative_id', $cooperativeId)->where('status', 'draft')->count(),
                 'disposals' => AccountingFixedAssetDisposal::query()->where('cooperative_id', $cooperativeId)->where('status', 'draft')->count(),
+                'disposals' => AccountingFixedAssetDisposal::query()->where('cooperative_id', $cooperativeId)->where('status', 'draft')->count(),
             ],
             'acquisitionDrafts' => AccountingFixedAssetAcquisition::query()
                 ->where('cooperative_id', $cooperativeId)->where('status', 'draft')->orderByDesc('created_at')->limit(100)->get(),
@@ -50,12 +51,16 @@ final class FixedAssetWorkspaceController
                 ->where('cooperative_id', $cooperativeId)->where('status', 'draft')->orderByDesc('created_at')->limit(100)->get(),
             'impairmentDrafts' => AccountingFixedAssetImpairmentEvent::query()
                 ->where('cooperative_id', $cooperativeId)->where('status', 'draft')->orderByDesc('created_at')->limit(100)->get(),
+            'disposalDrafts' => AccountingFixedAssetDisposal::query()
+                ->where('cooperative_id', $cooperativeId)->where('status', 'draft')->orderByDesc('created_at')->limit(100)->get(),
             'canCreateAcquisition' => $request->user()->hasPermission('accounting.fixed_assets.create'),
             'canApproveAcquisition' => $request->user()->hasPermission('accounting.fixed_assets.approve'),
             'canCreateDepreciation' => $request->user()->hasPermission('accounting.fixed_assets.depreciation.create'),
             'canApproveDepreciation' => $request->user()->hasPermission('accounting.fixed_assets.depreciation.approve'),
             'canCreateImpairment' => $request->user()->hasPermission('accounting.fixed_assets.impairment.create'),
             'canApproveImpairment' => $request->user()->hasPermission('accounting.fixed_assets.impairment.approve'),
+            'canCreateDisposal' => $request->user()->hasPermission('accounting.fixed_assets.disposal.create'),
+            'canApproveDisposal' => $request->user()->hasPermission('accounting.fixed_assets.disposal.approve'),
         ]);
     }
 
