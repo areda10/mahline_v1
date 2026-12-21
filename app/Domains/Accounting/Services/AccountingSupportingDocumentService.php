@@ -86,7 +86,7 @@ final class AccountingSupportingDocumentService
             }
         }
 
-        return DB::transaction(function () use ($actor, $cooperativeId, $documentable, $attributes, $file): AccountingSupportingDocument {
+        return DB::transaction(function () use ($actor, $cooperativeId, $documentable, $attributes, $file, $description): AccountingSupportingDocument {
             $document = AccountingSupportingDocument::query()->create([
                 'cooperative_id' => $cooperativeId,
                 'documentable_type' => $documentable->getMorphClass(),
