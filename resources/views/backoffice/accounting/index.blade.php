@@ -105,7 +105,8 @@
                                     @if($preflight)
                                         <div class="muted" style="margin-bottom:8px">
                                             Pré-contrôle : {{ $preflight['posted_entries_count'] }} écriture(s) comptabilisée(s),
-                                            {{ $preflight['draft_entries_count'] }} brouillon(s).
+                                            {{ $preflight['draft_entries_count'] }} brouillon(s),
+                                            {{ $preflight['invalid_posted_entries_count'] ?? 0 }} écriture(s) comptabilisée(s) incohérente(s).
                                         </div>
                                         @foreach($preflight['currency_totals'] as $currencyTotal)
                                             <div class="muted">
