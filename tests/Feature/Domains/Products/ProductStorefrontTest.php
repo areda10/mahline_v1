@@ -787,6 +787,58 @@ final class ProductStorefrontTest extends TestCase
         $this->assertNotSame((string) $variantProduct->getKey(), (string) $simpleProduct->getKey());
     }
 
+    public function test_storefront_name_sort_uses_the_name_displayed_in_the_active_locale(): void
+    {
+        [$zulu] = $this->publishedProduct('Source A', [
+            'translations' => [
+                'en' => ['name' => 'Zulu'],
+                'ar' => ['name' => 'باء'],
+            ],
+        ]);
+        [$alpha] = $this->publishedProduct('Source Z', [
+            'translations' => [
+                'en' => ['name' => 'Alpha'],
+                'ar' => ['name' => 'ألف'],
+            ],
+        ]);
+
+        $english = $this->get(route('storefront.products.index', [
+            'locale' => 'en',
+            'sort' => 'name',
+        ]))->assertOk();
+
+        $alphaEnglishPosition = strpos($english->getContent(), route('storefront.products.show', [
+            'locale' => 'en',
+            'product' => $alpha,
+        ]));
+        $zuluEnglishPosition = strpos($english->getContent(), route('storefront.products.show', [
+            'locale' => 'en',
+            'product' => $zulu,
+        ]));
+
+        $this->assertNotFalse($alphaEnglishPosition);
+        $this->assertNotFalse($zuluEnglishPosition);
+        $this->assertLessThan($zuluEnglishPosition, $alphaEnglishPosition);
+
+        $arabic = $this->get(route('storefront.products.index', [
+            'locale' => 'ar',
+            'sort' => 'name',
+        ]))->assertOk();
+
+        $alifArabicPosition = strpos($arabic->getContent(), route('storefront.products.show', [
+            'locale' => 'ar',
+            'product' => $alpha,
+        ]));
+        $baaArabicPosition = strpos($arabic->getContent(), route('storefront.products.show', [
+            'locale' => 'ar',
+            'product' => $zulu,
+        ]));
+
+        $this->assertNotFalse($alifArabicPosition);
+        $this->assertNotFalse($baaArabicPosition);
+        $this->assertLessThan($baaArabicPosition, $alifArabicPosition);
+    }
+
     public function test_storefront_sorting_uses_product_id_as_a_stable_tiebreaker(): void
     {
         $products = collect();
