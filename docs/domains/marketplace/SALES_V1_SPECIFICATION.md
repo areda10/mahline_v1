@@ -86,12 +86,12 @@ Orders reste le domaine propriétaire de la commande après sa création. Financ
 Les décisions fonctionnelles SALES-001 à SALES-037 sont validées. Elles ne doivent plus être présentées comme des questions métier ouvertes. Les éléments ci-dessous sont des paramètres techniques ou des périmètres fonctionnels qui nécessitent encore un arbitrage explicite avant le gel du schéma ou du checkout :
 
 ### 6.1 Paramètres et invariants techniques
-- Valeur minimale technique de quantité par ligne et contrôles de précision/unité ; la limite technique globale maximale est désormais fixée à **100 unités par ligne** (SALES-019). La limite commerciale par produit/variante est configurable par la coopérative et reste plafonnée à 100.
+- Quantité de ligne : entier strict de 1 à 100, sans conversion d'unité ni fraction. La limite commerciale par produit/variante est configurable par la coopérative et reste plafonnée à 100 (SALES-019 à SALES-025).
 - Format/version du panier, stratégie exacte de verrouillage optimiste, réponse API en cas de version périmée et politique de retry (SALES-016/017).
 - Clé d'idempotence, empreinte de requête, conservation du résultat et reprise après timeout/réponse incertaine du contrat Orders (SALES-018).
 - Durée de validité d'un prix affiché et mécanisme de preuve d'acceptation d'une hausse ou d'une modification commerciale (SALES-007/008/033/034/037). Les devis sont reportés à V2.
 - Champs exacts et version des snapshots de panier et de commande, notamment pour les produits/variantes supprimés ou modifiés (SALES-010/011/012/028/035/037).
-- Règles d'arrondi monétaire, précision des quantités, calculs des sous-totaux, taxes et frais. Les paramètres fiscaux ne doivent pas être inventés.
+- Règles d'arrondi monétaire, calculs des sous-totaux, taxes et frais. Les quantités sont des entiers stricts ; leur sérialisation JSON est entière, même si le stockage SQL historique conserve DECIMAL(15,3). Les paramètres fiscaux ne doivent pas être inventés.
 - Durée de conservation et accès à l'historique des lignes retirées/supprimées (SALES-014/015).
 
 ### 6.2 Périmètres fonctionnels non encore arbitrés
@@ -257,7 +257,7 @@ Le client peut ajouter au panier une quantité supérieure au stock actuellement
 - Une quantité supérieure au stock ne garantit ni la disponibilité ni la confirmation de la commande.
 - Sales doit présenter les informations de disponibilité disponibles sans les transformer en promesse de stock réservé.
 
-Les limites absolues de quantité par ligne, les règles anti-abus et les contrôles de dépassement indépendants du stock restent à définir.
+La quantité de panier est un entier strict de 1 à 100 par ligne ; les limites et contrôles anti-abus sont définis par SALES-019 à SALES-025 et sont indépendants du stock.
 
 
 ### SALES-010 — Produit supprimé du catalogue alors qu'il figure au panier
@@ -418,7 +418,7 @@ Règles d'application :
 - Ces limites sont indépendantes du stock : une quantité autorisée dans le panier ne réserve pas le stock et ne garantit pas sa disponibilité. Les contrôles de disponibilité restent ceux de SALES-009, SALES-013 et du domaine Inventory.
 - Les règles s'appliquent également à la fusion des paniers (SALES-003) et aux modifications concurrentes (SALES-017) ; aucune de ces opérations ne peut contourner les limites.
 
-Restent à préciser avant implémentation : la valeur minimale technique, la précision/unité de quantité admise et les contrôles de conversion ; la limite maximale absolue est fixée à 100 unités par ligne. Le comportement sans limite commerciale, les droits de modification et le traitement d'une limite abaissée sont définis par SALES-020 à SALES-025.
+La quantité minimale est 1, la quantité maximale technique est 100 et seules les valeurs entières sont admises, sans conversion automatique entre unités. Le comportement sans limite commerciale, les droits de modification et le traitement d'une limite abaissée sont définis par SALES-020 à SALES-025.
 
 ### SALES-020 — Réduction d'une limite commerciale avec une quantité déjà au panier
 
