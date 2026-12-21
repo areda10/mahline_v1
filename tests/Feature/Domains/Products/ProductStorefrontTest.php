@@ -153,6 +153,42 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('Produit ajouté à votre panier.', false);
     }
 
+    public function test_guest_can_add_a_storefront_product_to_a_persisted_cart(): void
+    {
+        [$product] = $this->publishedProduct('Miel réellement ajouté au panier');
+
+        // Mirror the browser flow: resolve the guest cart first, then submit
+        // the product with the cart's current optimistic-lock version.
+        $cartResponse = $this->get(route('sales.cart.show', ['locale' => 'fr']));
+        $cartResponse->assertOk()
+            ->assertJsonPath('data.version', 1)
+            ->assertJsonCount(0, 'data.items');
+
+        $guestCartCookie = $cartResponse->getCookie('mahline_sales_cart', false);
+        $this->assertNotNull($guestCartCookie);
+
+        $this->withUnencryptedCookie('mahline_sales_cart', $guestCartCookie->getValue());
+
+        $addResponse = $this->postJson(route('sales.cart.items.store', ['locale' => 'fr']), [
+            'product_id' => (string) $product->getKey(),
+            'product_variant_id' => null,
+            'quantity' => 1,
+            'expected_version' => 1,
+        ]);
+
+        $addResponse->assertOk()
+            ->assertJsonPath('data.version', 2)
+            ->assertJsonCount(1, 'data.items')
+            ->assertJsonPath('data.items.0.product_id', (string) $product->getKey())
+            ->assertJsonPath('data.items.0.quantity', '1');
+
+        $this->assertDatabaseHas('sales_cart_items', [
+            'sales_cart_id' => $cartResponse->json('data.id'),
+            'product_id' => $product->getKey(),
+            'quantity' => '1',
+        ]);
+    }
+
     public function test_public_shop_search_and_category_filter_return_matching_products(): void
     {
         [$first, $catalog] = $this->publishedProduct('Miel de montagne');
