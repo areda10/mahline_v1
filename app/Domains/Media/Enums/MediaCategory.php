@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domains\Media\Enums;
 
-use App\Shared\Contracts\AccountingEvidenceOwner;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Media\Models\MediaIncident;
 use App\Domains\Products\Models\Product;
+use App\Shared\Contracts\AccountingEvidenceOwner;
 use App\Shared\Contracts\PrivateMediaAttachmentOwner;
 
 enum MediaCategory: string

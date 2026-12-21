@@ -12,6 +12,7 @@ use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticati
 use App\Domains\Identity\Authorization\Models\Role;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Users\Models\User;
+use App\Domains\Media\Enums\MediaCategory;
 use App\Domains\Media\Models\Media;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
@@ -75,8 +76,8 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
             hash_file('sha256', Storage::disk('local')->path($media->path)),
             $media->metadata['checksums']['original'],
         );
-        $this->assertFalse(\App\Domains\Media\Enums\MediaCategory::ACCOUNTING_EVIDENCE->isImage());
-        $this->assertFalse(\App\Domains\Media\Enums\MediaCategory::ACCOUNTING_EVIDENCE->isPublic());
+        $this->assertFalse(MediaCategory::ACCOUNTING_EVIDENCE->isImage());
+        $this->assertFalse(MediaCategory::ACCOUNTING_EVIDENCE->isPublic());
 
         try {
             $document->update(['description' => 'Tentative de modification']);
