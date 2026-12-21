@@ -333,10 +333,9 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         $payload = $this->payload((string) $coop->getKey(), (string) $historicalDepreciationEntry->getKey());
         $payload['period_end'] = '2026-06-30';
 
-        $draft = $registry->createDraft($payload);
-
-        self::assertSame('draft', $draft->status);
-        self::assertSame('approved', $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Revue semestrielle')->status);
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Cumulative approved depreciation and impairment exceed the registered gross acquisition cost');
+        $registry->createDraft($payload);
     }
 
     public function test_database_prevents_posted_journal_corruption_and_reconciliation_stays_clean(): void
