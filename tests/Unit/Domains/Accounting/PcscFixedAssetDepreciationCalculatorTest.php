@@ -46,6 +46,21 @@ final class PcscFixedAssetDepreciationCalculatorTest extends TestCase
         self::assertSame('1820.00', $result['net_book_value']);
     }
 
+    public function test_calendar_year_containing_february_29_uses_366_day_depreciation_year(): void
+    {
+        $result = app(PcscFixedAssetDepreciationCalculator::class)->straightLine([
+            'acquisition_cost' => '3660.00',
+            'residual_value' => '0.00',
+            'useful_life_years' => 1,
+            'in_service_date' => '2024-01-01',
+            'as_of_date' => '2024-12-31',
+        ]);
+
+        self::assertSame(365, $result['schedule'][0]['days']);
+        self::assertSame(366, $result['schedule'][0]['period_days']);
+        self::assertSame('3650.00', $result['accumulated_depreciation']);
+    }
+
     public function test_leap_day_anniversary_is_clamped_to_last_day_of_february(): void
     {
         $result = app(PcscFixedAssetDepreciationCalculator::class)->straightLine([
