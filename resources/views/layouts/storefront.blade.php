@@ -27,6 +27,8 @@
     @php($seoCanonicalLocale = $seoCurrentLocale)
     @if ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.products.show') && (! is_string(data_get($product->translations, $seoCurrentLocale.'.name')) || trim(data_get($product->translations, $seoCurrentLocale.'.name')) === ''))
         @php($seoCanonicalLocale = 'fr')
+    @elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.products.show') && is_string($product->description) && trim($product->description) !== '' && (! is_string(data_get($product->translations, $seoCurrentLocale.'.description')) || trim(data_get($product->translations, $seoCurrentLocale.'.description')) === ''))
+        @php($seoCanonicalLocale = 'fr')
     @elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show') && (! is_string(data_get($cooperative->translations, $seoCurrentLocale.'.name')) || trim(data_get($cooperative->translations, $seoCurrentLocale.'.name')) === ''))
         @php($seoCanonicalLocale = 'fr')
     @elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.cooperatives.show') && request()->query('section') === 'about' && ! ((is_string(data_get($cooperative->translations, $seoCurrentLocale.'.introduction')) && trim(data_get($cooperative->translations, $seoCurrentLocale.'.introduction')) !== '') || (is_string(data_get($cooperative->translations, $seoCurrentLocale.'.description')) && trim(data_get($cooperative->translations, $seoCurrentLocale.'.description')) !== '')))
@@ -74,7 +76,7 @@
         @php($seoAvailableLocales = ['fr', 'ar', 'en'])
         {{-- Product/cooperative content may fall back to its source language; hreflang must only claim a real translation. --}}
         @if (request()->routeIs('storefront.products.show'))
-            @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (is_string(data_get($product->translations, $locale.'.name')) && trim(data_get($product->translations, $locale.'.name')) !== ''))))
+            @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || ((is_string(data_get($product->translations, $locale.'.name')) && trim(data_get($product->translations, $locale.'.name')) !== '') && (! (is_string($product->description) && trim($product->description) !== '') || (is_string(data_get($product->translations, $locale.'.description')) && trim(data_get($product->translations, $locale.'.description')) !== '')))))
         @elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show'))
             @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (is_string(data_get($cooperative->translations, $locale.'.name')) && trim(data_get($cooperative->translations, $locale.'.name')) !== ''))))
             @if (request()->routeIs('storefront.cooperatives.show') && request()->query('section') === 'about')
