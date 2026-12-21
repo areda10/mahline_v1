@@ -54,7 +54,7 @@ Les mutations utilisent version attendue et lockForUpdate. Une version obsolète
 
 ## 4. Quantités, prix et changements commerciaux
 
-Les quantités acceptées sont des entiers positifs, toutes unités confondues, de 1 à 100 par ligne. Le stockage DECIMAL:3 et les valeurs du type 1.000 sont une représentation technique ; 1.5 est refusé.
+Les quantités acceptées sont des entiers positifs, toutes unités confondues, de 1 à 100 par ligne. Le contrat JSON du panier expose un nombre entier (ex. `1`), jamais une chaîne décimale. Le stockage SQL historique DECIMAL(15,3) et les valeurs du type `1.000` restent une représentation interne de compatibilité ; `1.5` est refusé.
 
 Les unités commerciales V1 sont kg, g, l, ml et u, mais le panier commande des pièces commerciales. Une ligne de 500 ml quantité 2 signifie deux contenants de 500 ml, pas 1 000 ml de stock.
 
@@ -169,7 +169,7 @@ Ce correctif ne change pas les droits de checkout ; il empêche une mutation de 
 
 ## 13. Nettoyage et points ouverts
 
-- Les quantités panier restent entières de 1 à 100 par ligne, avec représentation SQL DECIMAL:3 et format stocké x.000 ; aucune fraction acceptée.
+- Les quantités panier restent des entiers JSON de 1 à 100 par ligne. Le stockage SQL historique DECIMAL(15,3) peut conserver le format interne `x.000`, mais l'API sérialise un entier JSON et n'expose jamais ce format décimal ; aucune fraction n'est acceptée.
 - Le panier guest utilise un token aléatoire 64 caractères dont seul SHA-256 est stocké ; cookie HttpOnly, SameSite=Lax, Secure selon config session, durée 30 jours.
 - Le panier customer est isolé du panier direct ; la fusion guest/customer utilise verrous ordonnés et empreinte commerciale.
 - Le checkout idempotent stocke hash de clé et snapshot de réponse dans SalesCheckoutAttempt ; une clé rejouée avec autre panier/adresse est rejetée.
@@ -187,7 +187,7 @@ Ce correctif ne change pas les droits de checkout ; il empêche une mutation de 
 - Panier authentifié : un panier par customer, contrainte unique customer_id. À l'authentification, le panier invité non expiré est fusionné sous verrouillage ordonné ; les doublons sont agrégés par empreinte commerciale, puis le panier invité est marqué merged.
 - Panier direct : panier temporaire séparé, customer_id nul et direct_checkout_customer_id propriétaire ; il ne fusionne pas avec le panier customer. L'ULID n'est jamais une preuve d'autorisation ; la propriété et l'expiration sont vérifiées avant mutation/refresh.
 - Version optimiste : chaque mutation exige expected_version et verrouille le panier ; conflit retourne SalesCartVersionConflict avec version courante.
-- Quantité de ligne : entier strictement positif de 1 à 100 pour toutes les unités commerciales ; DECIMAL:3 et format x.000 ne sont qu'une représentation SQL.
+- Quantité de ligne : entier strictement positif de 1 à 100 pour toutes les unités commerciales ; l'API JSON renvoie un nombre entier. DECIMAL(15,3) et le format stocké `x.000` ne sont qu'une représentation SQL interne.
 
 ### Synchronisation des changements commerciaux
 
@@ -218,6 +218,10 @@ Ce correctif ne change pas les droits de checkout ; il empêche une mutation de 
 - SALES_DEPENDENCY_AUDIT.md est conservé comme photographie de dépendances historique ; la carte inter-domaines actuelle est `docs/architecture/DOMAIN_DEPENDENCY_AUDIT_CURRENT_2026-12-07.md`.
 - Les règles Inventory, Orders, Localization et Delivery restent dans leurs domaines propriétaires.
 
+
+## 21 décembre 2026 — contrat JSON du panier en entier strict
+
+Le contrôleur SalesCartController sérialise désormais `quantity` comme un entier JSON, après validation métier stricte. Le format SQL hérité `DECIMAL(15,3)` peut continuer à stocker `1.000`, mais il reste interne et n'est plus renvoyé au client sous forme de chaîne décimale. Le test storefront couvre l'ajout effectif d'un produit (réponse JSON `quantity: 1`, persistance interne compatible) et le rejet d'une quantité fractionnaire (`1.5`).
 
 ## 8 décembre 2026 — entrée quantité strictement entière
 
