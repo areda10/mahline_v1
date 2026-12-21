@@ -386,6 +386,74 @@ final class AccountingPeriodServiceTest extends TestCase
         $this->assertTrue($service->verifyClosureSnapshot((string) $period->getKey()));
     }
 
+    public function test_preclose_detects_missing_lines_on_a_legacy_posted_entry(): void
+    {
+        if (DB::getDriverName() === 'mysql') {
+            $this->markTestSkipped('MySQL posted-entry triggers prevent direct line corruption.');
+        }
+
+        $cooperative = Cooperative::factory()->active()->create();
+        $periodService = app(AccountingPeriodService::class);
+        $period = $periodService->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
+
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-LINE-CHECK-'.strtoupper(bin2hex(random_bytes(4))),
+            'title' => 'PCSC modèle normal',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+            'source_title' => 'PCSC test source',
+            'source_sha256' => str_repeat('b', 64),
+            'validated_by' => 'Validation de test',
+            'validated_at' => now(),
+        ]);
+
+        foreach ([['code' => '5161', 'label' => 'Banques'], ['code' => '7111', 'label' => 'Ventes']] as $account) {
+            AccountingChartAccount::query()->create([
+                'chart_version_id' => $chart->getKey(),
+                'code' => $account['code'],
+                'label_official_fr' => $account['label'],
+                'hierarchy_level' => 4,
+                'account_kind' => 'compte_principal',
+                'is_postable' => true,
+                'is_collective' => false,
+                'validation_status' => 'validated',
+                'source_hash' => str_repeat('b', 64),
+            ]);
+        }
+
+        $chart->update(['status' => 'published']);
+        app(CooperativeAccountingConfigurationService::class)->configure((string) $cooperative->getKey(), 'normal', (string) $chart->getKey());
+        app(AccountingJournalConfigurationService::class)->create((string) $cooperative->getKey(), [
+            'code' => 'OD',
+            'label' => 'Opérations diverses',
+            'type' => 'miscellaneous',
+            'numbering_prefix' => 'OD',
+        ]);
+
+        $entry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'journal_code' => 'OD',
+            'accounting_date' => '2026-06-15',
+            'currency' => 'MAD',
+            'idempotency_key' => 'period-missing-line',
+            'description' => 'Écriture de contrôle des lignes',
+            'lines' => [
+                ['account_code' => '5161', 'debit' => '100.00', 'credit' => '0.00'],
+                ['account_code' => '7111', 'debit' => '0.00', 'credit' => '100.00'],
+            ],
+        ]);
+
+        DB::table('accounting_journal_lines')
+            ->where('journal_entry_id', $entry->getKey())
+            ->where('line_number', 2)
+            ->delete();
+
+        $preflight = $periodService->preClose((string) $period->getKey());
+        $this->assertFalse($preflight['ready']);
+        $this->assertSame(1, $preflight['invalid_posted_entries_count']);
+        $this->assertStringContainsString('lignes absentes', implode(' ', $preflight['blockers']));
+    }
+
     public function test_preclose_blocks_periods_containing_non_mad_legacy_entries(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
