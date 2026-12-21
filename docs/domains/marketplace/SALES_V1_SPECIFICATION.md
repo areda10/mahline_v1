@@ -802,7 +802,7 @@ L'utilisateur rapporte verts les tests `tests/Feature/Domains/Sales`, `tests/Fea
 
 ## Addendum — quantités et séparation checkout/commande — 7 décembre 2026
 
-Les quantités de panier sont des entiers positifs de 1 à 100 par ligne, quelle que soit l'unité commerciale. Le stockage DECIMAL(3) et les valeurs sérialisées comme 1.000 sont techniques ; les fractions comme 1.5 sont rejetées. Les valeurs de référence Products sont aussi des entiers positifs pour kg, g, l, ml et u, mais ne sont jamais converties en quantités de panier.
+Les quantités de panier sont des entiers JSON positifs de 1 à 100 par ligne, quelle que soit l'unité commerciale. L'API expose une valeur numérique entière (par exemple `1`), jamais une chaîne décimale. Le stockage SQL historique `DECIMAL(15,3)` peut conserver une représentation telle que `1.000` pour compatibilité interne ; cette représentation ne doit pas fuiter dans les réponses JSON. Les fractions comme `1.5`, les chaînes décimales et les nombres flottants sont rejetés. Les valeurs de référence Products sont aussi des entiers positifs pour kg, g, l, ml et u, mais ne sont jamais converties en quantités de panier.
 
 Sales orchestre le panier et le checkout ; Orders crée et possède la commande. Le checkout pré-évalue la disponibilité Inventory sans réserver. La réservation physique est déclenchée par la confirmation de la sous-commande dans Orders. Voir docs/domains/marketplace/SALES_V1_IMPLEMENTATION_AUDIT.md.
 
