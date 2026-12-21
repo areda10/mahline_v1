@@ -29,6 +29,8 @@ return [
             'accounting.fixed_assets.impairment.create',
             'accounting.fixed_assets.impairment.approve',
             'accounting.configuration.view',
+            'accounting.reports.view',
+            'accounting.reports.view',
             'accounting.journals.manage',
             'accounting.periods.manage',
             'accounting.periods.close',
@@ -114,6 +116,7 @@ return [
         'super_admin' => [
             'accounting.fixed_assets.view',
             'accounting.configuration.view',
+            'accounting.reports.view',
             'accounting.journals.manage',
             'accounting.periods.manage',
             'accounting.periods.close',
@@ -190,6 +193,7 @@ return [
         'cooperative_admin' => [
             'accounting.fixed_assets.view',
             'accounting.configuration.view',
+            'accounting.reports.view',
             'accounting.journals.manage',
             'accounting.periods.manage',
             'accounting.fixed_assets.create',
