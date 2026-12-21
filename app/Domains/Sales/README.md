@@ -38,7 +38,7 @@ Sales ne possède ni le catalogue et les prix de référence (Products), ni le s
 
 ## Migrations et tests
 
-Les migrations Sales sont chargées par `SalesServiceProvider`, enregistré dans `bootstrap/providers.php`. Les tests du domaine couvrent le jeton invité, l'expiration, la précision à trois décimales, les limites, la version, la fusion et la conservation logique. La suite complète doit encore être remise au vert.
+Les migrations Sales sont chargées par `SalesServiceProvider`, enregistré dans `bootstrap/providers.php`. Les tests du domaine couvrent le jeton invité, l'expiration, les quantités métier entières (avec stockage SQL historique à trois décimales), les limites, la version, la fusion et la conservation logique. La suite complète doit encore être remise au vert.
 
 
 ## Interfaces Customer V1 — tranche écrans
@@ -119,3 +119,10 @@ La règle normative du domaine Sales est une quantité entière de pièces, comp
 - Les tests couvrent les cinq unités, le rejet des fractions y compris `1.0`, la fusion de paniers et le rejet d'une ancienne ligne fractionnaire au checkout.
 
 La règle de référence Products reste distincte : `reference_value` est également un entier positif pour les cinq unités. Les prix restent monétaires à deux décimales. Aucune conversion de contenu (g/ml/kg/L) en quantité de pièces n'est effectuée.
+
+
+## Correction du parcours panier invité — 21 décembre 2026
+
+Le test HTTP storefront rejoue désormais le cookie invité sous sa valeur déchiffrée : `getCookie('mahline_sales_cart')` (sans désactiver le déchiffrement) puis `withUnencryptedCookie()`. Le mode `getCookie(..., false)` fournissait la valeur chiffrée ; envoyée telle quelle comme cookie non chiffré, elle ne correspondait pas au jeton secret dont le SHA-256 est stocké en base et provoquait la création d'un second panier. Le test vérifie maintenant que l'identifiant du panier reste identique entre GET et POST, que la ligne est persistée dans ce panier, et que la quantité JSON est l'entier `1`.
+
+Le test de rejet de `1.5` vérifie le statut HTTP 422 et la présence de `errors.quantity` dans la réponse, sans dépendre de l'helper d'assertion qui échouait lui-même sur cette réponse. Aucun changement du mécanisme de cookie en production n'est requis : le défaut était dans la préparation du cookie par le test.
