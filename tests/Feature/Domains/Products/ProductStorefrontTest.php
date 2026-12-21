@@ -437,6 +437,7 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('<meta name="robots" content="noindex,follow">', false)
             ->assertSee('<link rel="canonical" href="'.$canonical.'">', false)
             ->assertSee('<meta property="og:url" content="'.$canonical.'">', false)
+            ->assertSee('<meta property="og:locale" content="fr_MA">', false)
             ->assertDontSee('hreflang="en-MA"', false);
     }
 
