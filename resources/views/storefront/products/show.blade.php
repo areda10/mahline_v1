@@ -1,6 +1,8 @@
 @extends('layouts.storefront')
 
-@php($productSeoDescription = $product->localized_description ?: ($product->localized_name.' — '.__('storefront.store_desc')))
+@php($productSeoDescription = data_get($product->translations, app()->getLocale().'.description')
+    ?: (app()->getLocale() === 'fr' ? $product->description : null)
+    ?: ($product->localized_name.' — '.__('storefront.store_desc')))
 @section('title', $product->localized_name.' — '.$product->cooperative->localized_name)
 @section('meta_description', \Illuminate\Support\Str::limit(trim(strip_tags((string) $productSeoDescription)), 155))
 
@@ -59,7 +61,7 @@ echo '<script type="application/ld+json">'.json_encode(array_filter([
     '@context' => 'https://schema.org',
     '@type' => 'Product',
     'name' => $product->localized_name,
-    'description' => Str::limit(strip_tags((string) ($product->localized_description ?: ($product->localized_name.' — '.__('storefront.store_desc')))), 500),
+    'description' => Str::limit(strip_tags((string) $productSeoDescription), 500),
     'url' => $productUrl,
     'manufacturer' => [
         '@type' => 'Organization',
