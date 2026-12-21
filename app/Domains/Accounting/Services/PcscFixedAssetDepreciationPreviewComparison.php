@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
-use App\\Domains\\Accounting\\Models\\AccountingFixedAssetDepreciationEvent;
-use App\\Domains\\Accounting\\Models\\AccountingFixedAssetImpairmentEvent;
+use App\Domains\Accounting\Models\AccountingFixedAssetDepreciationEvent;
+use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
 use InvalidArgumentException;
 
 /**
@@ -80,7 +80,7 @@ final class PcscFixedAssetDepreciationPreviewComparison
 
     private function date(string $value): void
     {
-        $date = \\DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
         if ($date === false || $date->format('Y-m-d') !== $value) {
             throw new InvalidArgumentException('A valid YYYY-MM-DD comparison date is required.');
         }
@@ -88,7 +88,7 @@ final class PcscFixedAssetDepreciationPreviewComparison
 
     private function cents(string $value): int
     {
-        if (preg_match('/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/', $value) !== 1) {
+        if (preg_match('/\A\d{1,13}(?:\.\d{1,2})?\z/', $value) !== 1) {
             throw new InvalidArgumentException('A non-negative monetary amount with at most two decimals is required.');
         }
         [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
@@ -107,6 +107,8 @@ final class PcscFixedAssetDepreciationPreviewComparison
 
     private function money(int $cents): string
     {
-        return ($cents < 0 ? '-' : '').intdiv(abs($cents), 100).'.'.str_pad((string) (abs($cents) % 100), 2, '0', STR_PAD_LEFT);
+        $absolute = abs($cents);
+
+        return ($cents < 0 ? '-' : '').intdiv($absolute, 100).'.'.str_pad((string) ($absolute % 100), 2, '0', STR_PAD_LEFT);
     }
 }
