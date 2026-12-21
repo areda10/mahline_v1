@@ -291,7 +291,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         $impairmentRegistry->approve((string) $impairment->getKey(), (string) Str::ulid(), 'Rapport signé');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cumulative depreciation and impairment cannot exceed the registered gross acquisition cost.');
+        $this->expectExceptionMessage('Cumulative approved depreciation and impairment exceed the registered gross acquisition cost');
         $depreciationRegistry->createDraft($this->payload((string) $coop->getKey(), $depreciationEntry));
     }
 
