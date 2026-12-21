@@ -42,6 +42,23 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
         $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
         $period = $this->openPeriod((string) $cooperative->getKey());
 
+        $this->assertTrue($actor->isAuthorized());
+        $this->assertTrue($actor->hasPermission('accounting.documents.manage'));
+        $this->assertTrue(MediaCategory::ACCOUNTING_EVIDENCE->allowsOwner(AccountingSupportingDocument::class));
+        $pendingEvidence = new AccountingSupportingDocument([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'status' => 'active',
+        ]);
+        $pendingMedia = new Media(['category' => MediaCategory::ACCOUNTING_EVIDENCE->value]);
+        $pendingMedia->setRelation('mediable', $pendingEvidence);
+        $this->assertTrue(
+            \\Illuminate\\Support\\Facades\\Gate::forUser($actor)->allows(
+                'upload',
+                [$pendingMedia, $pendingEvidence, MediaCategory::ACCOUNTING_EVIDENCE->value],
+            ),
+            'The MediaPolicy must authorize a cooperative admin to upload evidence in their own cooperative.',
+        );
+
         $this->actingAs($actor)
             ->get(route('backoffice.accounting.documents.index', $cooperative->getKey()))
             ->assertOk()
