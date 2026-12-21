@@ -16,6 +16,15 @@ Ce verdict n'invalide pas les fonctions déjà développées. Il distingue le no
 
 ## Corrections de cette tranche
 
+### 4. Pré-contrôle de clôture des périodes
+
+- Calcul non destructif des écritures brouillon/comptabilisées dans la période.
+- Totaux débit/crédit agrégés par devise, sans compensation entre devises.
+- Comparaison exacte des décimales en unités monétaires mineures, sous forme de chaînes pour éviter les débordements entiers.
+- La clôture appelle elle-même le pré-contrôle dans sa transaction et refuse les anomalies ; le contrôle UI n'est qu'indicatif.
+- Diagnostics affichés dans l'espace comptable, avec bouton désactivé en présence de blocages.
+- Tests ajoutés pour le caractère non destructif, les devises et le refus de clôture déséquilibrée.
+
 ### 1. Consultation des écritures
 
 - Liste coopérative avec filtres journal, période, dates, compte PCSC et état.
@@ -74,11 +83,20 @@ Les audits `PCSC_GLOBAL_AUDIT.md` et `PCSC_AUDIT_COMPLET_CLASSES_0_9.md` maintie
 
 Les états PCSC et le tableau de financement comportent encore des limites documentées : mappings et extractions à compléter, neutralisations métier, sous-rubriques, ETIC et rapprochements auxiliaires. Le statut provisoire/non certifié doit rester visible ; aucune publication réglementaire ne doit être annoncée.
 
-### P1 — Clôture comptable trop limitée
+### P1 — Clôture comptable (pré-contrôle initial implémenté, dossier encore incomplet)
 
-`AccountingPeriodService::close()` vérifie l'état ouvert et l'absence d'écritures brouillon, puis ferme la période. Il ne constitue pas encore un dossier de clôture : balance finale contrôlée, rapprochements, pièces manquantes, inventaires, états PCSC, approbation indépendante, empreinte du dossier et procédure formalisée de réouverture ne sont pas démontrés.
+La clôture ne se limite plus à vérifier les brouillons. `AccountingPeriodService::preClose()` fournit désormais un pré-contrôle non destructif, coopérativement cloisonné, avec :
+- le nombre d'écritures brouillon et comptabilisées dans la période ;
+- les totaux débit/crédit des écritures comptabilisées, regroupés par devise (aucune compensation entre devises) ;
+- une comparaison décimale exacte en unités monétaires mineures, sans conversion flottante ni débordement entier ;
+- une liste de blocages ; la clôture serveur refuse toute période non prête ;
+- un affichage des diagnostics et la désactivation du bouton de clôture lorsqu'un blocage est détecté.
 
-**À implémenter :** pré-clôture non destructive, liste d'anomalies bloquantes, validation par un rôle habilité distinct, instantané des états et soldes, clôture idempotente, journal d'événements et réouverture exceptionnelle contrôlée.
+Les tests de service couvrent les brouillons sans mutation de la période, les totaux multi-devises et le refus de clôture en cas de déséquilibre.
+
+Cela ne constitue toujours pas un dossier de clôture complet : rapprochements bancaires/auxiliaires, pièces manquantes, inventaires, états PCSC certifiés, approbation indépendante, instantané persistant et empreinte du dossier, journal d'événements dédié et réouverture exceptionnelle contrôlée ne sont pas encore démontrés.
+
+**À implémenter ensuite :** approbation indépendante à deux étapes, instantané immuable des états et soldes avec hash serveur, contrôles des rapprochements/pièces/inventaires, journal de clôture append-only et procédure exceptionnelle de réouverture.
 
 ### P1 — Pièces justificatives et piste d'audit
 
