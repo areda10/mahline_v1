@@ -1,7 +1,7 @@
 <?php
 
-use App\Domains\Accounting\Http\Controllers\AccountingWorkspaceController;
 use App\Domains\Accounting\Http\Controllers\AccountingReportsController;
+use App\Domains\Accounting\Http\Controllers\AccountingWorkspaceController;
 use App\Domains\Accounting\Http\Controllers\FixedAssetWorkspaceController;
 use App\Domains\Catalog\Http\Controllers\CatalogController;
 use App\Domains\Catalog\Http\Controllers\CatalogProductController;

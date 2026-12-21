@@ -232,7 +232,6 @@ final class FixedAssetWorkspaceTest extends TestCase
             ->assertOk();
     }
 
-
     public function test_accounting_workspace_is_scoped_to_the_cooperative(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
@@ -335,7 +334,6 @@ final class FixedAssetWorkspaceTest extends TestCase
             'closure_note' => 'Clôture contrôlée',
         ]);
     }
-
 
     public function test_accounting_reports_are_available_only_within_the_authorized_cooperative_scope(): void
     {
