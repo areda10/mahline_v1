@@ -11,6 +11,7 @@ use App\Shared\Contracts\PrivateMediaAttachmentOwner;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use LogicException;
 
 final class AccountingSupportingDocument extends BaseModel implements PrivateMediaAttachmentOwner
 {
@@ -21,6 +22,17 @@ final class AccountingSupportingDocument extends BaseModel implements PrivateMed
         return [
             'document_date' => 'date',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        self::updating(static function (): void {
+            throw new LogicException('Une pièce justificative comptable enregistrée est immuable.');
+        });
+
+        self::deleting(static function (): void {
+            throw new LogicException('Une pièce justificative comptable ne peut pas être supprimée.');
+        });
     }
 
     public function cooperative(): BelongsTo
