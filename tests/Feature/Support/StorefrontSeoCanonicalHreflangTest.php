@@ -74,7 +74,10 @@ final class StorefrontSeoCanonicalHreflangTest extends TestCase
         $cooperative = Cooperative::factory()->active()->create([
             'translations' => [
                 'fr' => ['name' => 'Coopérative SEO'],
-                'en' => ['name' => 'SEO Cooperative'],
+                'en' => [
+                    'name' => 'SEO Cooperative',
+                    'introduction' => 'About this cooperative in English.',
+                ],
             ],
         ]);
         $cooperative->forceFill(['marketplace_published_at' => now()])->save();
