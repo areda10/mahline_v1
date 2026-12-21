@@ -8,6 +8,7 @@ use App\Domains\Accounting\Models\AccountingPeriod;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
 
