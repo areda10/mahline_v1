@@ -315,7 +315,7 @@ final class FixedAssetWorkspaceTest extends TestCase
         $root = $this->userWithRole('super_admin_root');
 
         $this->actingAs($cooperativeAdmin)
-            ->post(route('backoffice.accounting.periods.close', [
+            ->post(route('backoffice.accounting.periods.request-closure', [
                 'cooperativeId' => $cooperative->getKey(),
                 'periodId' => $period->getKey(),
             ]), ['closure_note' => 'Clôture contrôlée'])
