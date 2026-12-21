@@ -18,6 +18,24 @@ CREATE TRIGGER accounting_periods_validate_status_transition
 BEFORE UPDATE ON accounting_periods
 FOR EACH ROW
 BEGIN
+    IF NOT (NEW.cooperative_id <=> OLD.cooperative_id)
+        OR NOT (NEW.period_code <=> OLD.period_code)
+        OR NOT (NEW.starts_on <=> OLD.starts_on)
+        OR NOT (NEW.ends_on <=> OLD.ends_on)
+        OR NOT (NEW.opened_by <=> OLD.opened_by)
+        OR NOT (NEW.opened_at <=> OLD.opened_at) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Accounting period identity and date range are immutable';
+    END IF;
+
+    IF OLD.status = 'closure_pending'
+        AND (
+            NOT (NEW.closure_requested_by <=> OLD.closure_requested_by)
+            OR NOT (NEW.closure_requested_at <=> OLD.closure_requested_at)
+            OR NOT (NEW.closure_note <=> OLD.closure_note)
+        ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Pending accounting period closure request metadata is immutable';
+    END IF;
+
     IF NEW.status <> OLD.status THEN
         IF OLD.status = 'open' AND NEW.status = 'closure_pending' THEN
             IF NEW.closure_requested_by IS NULL
