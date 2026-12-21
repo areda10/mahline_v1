@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Accounting\Http\Controllers\AccountingReportsController;
+use App\Domains\Accounting\Http\Controllers\JournalEntryReadController;
 use App\Domains\Accounting\Http\Controllers\AccountingWorkspaceController;
 use App\Domains\Accounting\Http\Controllers\FixedAssetWorkspaceController;
 use App\Domains\Catalog\Http\Controllers\CatalogController;
@@ -887,6 +888,11 @@ Route::prefix('backoffice/accounting')
     ->group(function (): void {
         Route::get('/{cooperativeId}/reports', [AccountingReportsController::class, 'index'])
             ->whereUlid('cooperativeId')->middleware('can:accounting.reports.view')->name('reports');
+        Route::get('/{cooperativeId}/entries', [JournalEntryReadController::class, 'index'])
+            ->whereUlid('cooperativeId')->middleware('can:accounting.reports.view')->name('entries.index');
+        Route::get('/{cooperativeId}/entries/{entryId}', [JournalEntryReadController::class, 'show'])
+            ->whereUlid('cooperativeId')->whereUlid('entryId')
+            ->middleware('can:accounting.reports.view')->name('entries.show');
         Route::get('/{cooperativeId}', [AccountingWorkspaceController::class, 'index'])
             ->whereUlid('cooperativeId')->middleware('can:accounting.configuration.view')->name('index');
         Route::post('/{cooperativeId}/journals', [AccountingWorkspaceController::class, 'storeJournal'])
