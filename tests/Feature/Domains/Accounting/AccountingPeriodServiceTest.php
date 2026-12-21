@@ -203,9 +203,19 @@ final class AccountingPeriodServiceTest extends TestCase
 
         $this->assertFalse($preflight['ready']);
         $this->assertCount(2, $preflight['currency_totals']);
-        $this->assertTrue($preflight['currency_totals'][0]['balanced']);
-        $this->assertFalse($preflight['currency_totals'][1]['balanced']);
+        $totalsByCurrency = collect($preflight['currency_totals'])->keyBy('currency');
+        $this->assertTrue($totalsByCurrency['MAD']['balanced']);
+        $this->assertFalse($totalsByCurrency['EUR']['balanced']);
         $this->assertContains('Les totaux débit/crédit sont déséquilibrés pour la devise EUR.', $preflight['blockers']);
+
+        try {
+            app(AccountingPeriodService::class)->close((string) $period->getKey());
+            $this->fail('An unbalanced currency must block period closure.');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString('déséquilibrés pour la devise EUR', $exception->getMessage());
+        }
+
+        $this->assertSame('open', $period->fresh()->status);
     }
 
     public function test_period_is_cooperative_scoped(): void
