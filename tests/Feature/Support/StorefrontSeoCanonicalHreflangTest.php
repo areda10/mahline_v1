@@ -67,6 +67,49 @@ final class StorefrontSeoCanonicalHreflangTest extends TestCase
             ->assertSee('<meta property="og:url" content="https://mahline.com/fr/boutique?page=2">', false);
     }
 
+    public function test_cooperative_section_pages_keep_their_own_canonical_and_hreflang_urls(): void
+    {
+        config(['app.url' => 'https://mahline.com']);
+
+        $cooperative = Cooperative::factory()->active()->create([
+            'translations' => [
+                'fr' => ['name' => 'Coopérative SEO'],
+                'en' => ['name' => 'SEO Cooperative'],
+            ],
+        ]);
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+
+        $about = $this->get('/fr/cooperatives/'.$cooperative->getKey().'?section=about');
+        $about->assertOk()
+            ->assertSee('<link rel="canonical" href="https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'?section=about">', false)
+            ->assertSee('<meta property="og:url" content="https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'?section=about">', false)
+            ->assertSee('hreflang="en-MA" href="https://mahline.com/en/cooperatives/'.$cooperative->getKey().'?section=about"', false);
+
+        $categories = $this->get('/fr/cooperatives/'.$cooperative->getKey().'?section=categories');
+        $categories->assertOk()
+            ->assertSee('<link rel="canonical" href="https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'?section=categories">', false)
+            ->assertSee('<meta property="og:url" content="https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'?section=categories">', false);
+    }
+
+    public function test_cooperative_language_switch_preserves_the_current_section(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create([
+            'translations' => [
+                'fr' => ['name' => 'Coopérative SEO'],
+                'en' => ['name' => 'SEO Cooperative'],
+            ],
+        ]);
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+
+        $this->get('/fr/cooperatives/'.$cooperative->getKey().'?section=about')
+            ->assertOk()
+            ->assertSee('value="'.route('storefront.cooperatives.show', [
+                'locale' => 'en',
+                'cooperative' => $cooperative,
+                'section' => 'about',
+            ]).'"', false);
+    }
+
     public function test_cooperative_meta_description_never_falls_back_to_another_language(): void
     {
         config(['app.url' => 'https://mahline.com']);
