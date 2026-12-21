@@ -30,8 +30,13 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
         ?string $auxiliaryType = null,
         ?string $auxiliaryId = null,
         string $currency = 'MAD',
+        ?int $page = null,
+        int $perPage = 100,
     ): array {
         $this->assertScope($cooperativeId, $startsOn, $endsOn);
+        if ($page !== null && ($page < 1 || $perPage < 1 || $perPage > 500)) {
+            throw new InvalidArgumentException('General ledger pagination parameters are invalid.');
+        }
         $this->assertCurrency($currency);
 
         if (trim($accountCode) === '') {
@@ -51,9 +56,19 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
 
         $openingCents = $this->toCents($opening->debit) - $this->toCents($opening->credit);
 
-        $rows = (clone $base)
-            ->whereDate('e.accounting_date', '>=', $startsOn)
-            ->whereDate('e.accounting_date', '<=', $endsOn)
+        $periodBase = (clone $base)
+            ->where('e.accounting_date', '>=', $startsOn)
+            ->where('e.accounting_date', '<=', $endsOn);
+
+        $periodTotals = (clone $periodBase)
+            ->selectRaw('COALESCE(SUM(l.debit), 0) AS debit')
+            ->selectRaw('COALESCE(SUM(l.credit), 0) AS credit')
+            ->first();
+        $debitCents = $this->toCents($periodTotals->debit);
+        $creditCents = $this->toCents($periodTotals->credit);
+        $periodCount = (clone $periodBase)->count();
+
+        $rowsQuery = (clone $periodBase)
             ->select([
                 'e.id as entry_id',
                 'e.accounting_date',
@@ -73,20 +88,36 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
             ->orderBy('e.accounting_date')
             ->orderBy('e.journal_code')
             ->orderBy('e.entry_number')
+            ->orderBy('e.id')
             ->orderBy('l.line_number')
-            ->get();
+            ->orderBy('l.id');
+
+        $offset = $page === null ? 0 : ($page - 1) * $perPage;
+        if ($page !== null && $offset > 0) {
+            $priorRows = (clone $periodBase)
+                ->orderBy('e.accounting_date')
+                ->orderBy('e.journal_code')
+                ->orderBy('e.entry_number')
+                ->orderBy('e.id')
+                ->orderBy('l.line_number')
+                ->orderBy('l.id')
+                ->limit($offset)
+                ->get(['l.debit', 'l.credit']);
+            foreach ($priorRows as $priorRow) {
+                $openingCents += $this->toCents($priorRow->debit) - $this->toCents($priorRow->credit);
+            }
+        }
+
+        if ($page !== null) {
+            $rowsQuery->offset($offset)->limit($perPage);
+        }
+        $rows = $rowsQuery->get();
 
         $runningCents = $openingCents;
-        $debitCents = 0;
-        $creditCents = 0;
-
-        $lines = $rows->map(function (stdClass $row) use (&$runningCents, &$debitCents, &$creditCents): array {
+        $lines = $rows->map(function (stdClass $row) use (&$runningCents): array {
             $debit = $this->toCents($row->debit);
             $credit = $this->toCents($row->credit);
             $runningCents += $debit - $credit;
-            $debitCents += $debit;
-            $creditCents += $credit;
-
             return [
                 'entry_id' => $row->entry_id,
                 'line_id' => $row->line_id,
@@ -126,13 +157,19 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
             'starts_on' => $startsOn,
             'ends_on' => $endsOn,
             'currency' => $currency,
-            'opening_balance' => $this->fromCents($openingCents),
+            'opening_balance' => $this->fromCents($page !== null && $page > 1 ? $this->toCents($opening->debit) - $this->toCents($opening->credit) : $openingCents),
             'opening_side' => $this->side($openingCents),
             'total_debit' => $this->fromCents($debitCents),
             'total_credit' => $this->fromCents($creditCents),
             'closing_balance' => $this->fromCents($runningCents),
             'closing_side' => $this->side($runningCents),
             'lines' => $lines->all(),
+            'pagination' => $page === null ? null : [
+                'current_page' => $page,
+                'per_page' => $perPage,
+                'total' => $periodCount,
+                'last_page' => max(1, (int) ceil($periodCount / $perPage)),
+            ],
         ];
     }
 
