@@ -44,8 +44,8 @@ final class PcscFixedAssetDepreciationRegistry
             $disposal = AccountingFixedAssetDisposal::query()
                 ->where('cooperative_id', $coop)->where('asset_reference', $reference)
                 ->where('status', 'approved')->lockForUpdate()->first();
-            if ($disposal !== null && $end >= $disposal->disposal_date->format('Y-m-d')) {
-                throw new InvalidArgumentException('Depreciation period cannot include or follow an approved disposal date.');
+            if ($disposal !== null) {
+                throw new InvalidArgumentException('An approved disposal freezes the fixed-asset depreciation register; correct the disposal through a controlled reversal before adding movements.');
             }
 
             $overlap = AccountingFixedAssetDepreciationEvent::query()
@@ -156,8 +156,8 @@ final class PcscFixedAssetDepreciationRegistry
             $disposal = AccountingFixedAssetDisposal::query()
                 ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
                 ->where('status', 'approved')->lockForUpdate()->first();
-            if ($disposal !== null && $event->period_end->format('Y-m-d') >= $disposal->disposal_date->format('Y-m-d')) {
-                throw new InvalidArgumentException('An approved disposal prevents approval of depreciation on or after its disposal date.');
+            if ($disposal !== null) {
+                throw new InvalidArgumentException('An approved disposal freezes the fixed-asset depreciation register; correct the disposal through a controlled reversal before approving movements.');
             }
             $overlap = AccountingFixedAssetDepreciationEvent::query()
                 ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
