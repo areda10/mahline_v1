@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace App\Domains\Accounting\Http\Controllers;
 
 use App\Domains\Accounting\Models\AccountingChartAccount;
+use App\Domains\Accounting\Models\AccountingChartVersion;
 use App\Domains\Accounting\Models\AccountingJournal;
-use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Cooperatives\Models\CooperativeSettings;
-use IlluminateHttp\RedirectResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
