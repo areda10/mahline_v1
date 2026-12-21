@@ -401,6 +401,30 @@ final class ProductStorefrontTest extends TestCase
             ->assertDontSee('hreflang="ar-MA"', false);
     }
 
+    public function test_untranslated_product_locale_is_noindex_and_canonicalizes_to_french(): void
+    {
+        [$product] = $this->publishedProduct('Produit source SEO');
+        $product->forceFill([
+            'translations' => ['fr' => ['name' => 'Produit source SEO']],
+        ])->save();
+
+        config(['app.url' => 'https://mahline.com']);
+        $canonical = 'https://mahline.com'.route('storefront.products.show', [
+            'locale' => 'fr',
+            'product' => (string) $product->getRouteKey(),
+        ], false);
+
+        $this->get(route('storefront.products.show', [
+            'locale' => 'en',
+            'product' => (string) $product->getRouteKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('<meta name="robots" content="noindex,follow">', false)
+            ->assertSee('<link rel="canonical" href="'.$canonical.'">', false)
+            ->assertSee('<meta property="og:url" content="'.$canonical.'">', false)
+            ->assertDontSee('hreflang="en-MA"', false);
+    }
+
     public function test_localized_storefront_url_overrides_authenticated_users_saved_locale(): void
     {
         [$product] = $this->publishedProduct('Produit langue URL');
