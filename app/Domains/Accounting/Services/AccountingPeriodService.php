@@ -70,6 +70,18 @@ final class AccountingPeriodService
         $draftCount = (clone $baseQuery)->where('status', 'draft')->count();
         $postedCount = (clone $baseQuery)->where('status', 'posted')->count();
 
+        $invalidPostedEntriesCount = DB::table('accounting_journal_entries as entries')
+            ->leftJoin('accounting_journal_lines as lines', 'lines.journal_entry_id', '=', 'entries.id')
+            ->where('entries.cooperative_id', $period->cooperative_id)
+            ->whereDate('entries.accounting_date', '>=', $period->starts_on->toDateString())
+            ->whereDate('entries.accounting_date', '<=', $period->ends_on->toDateString())
+            ->where('entries.status', 'posted')
+            ->groupBy('entries.id', 'entries.total_debit', 'entries.total_credit')
+            ->havingRaw('COUNT(lines.id) < 2 OR COALESCE(SUM(lines.debit), 0) <> entries.total_debit OR COALESCE(SUM(lines.credit), 0) <> entries.total_credit OR entries.total_debit <> entries.total_credit')
+            ->select('entries.id')
+            ->get()
+            ->count();
+
         $unsupportedCurrencies = (clone $baseQuery)
             ->where('currency', '<>', 'MAD')
             ->distinct()
@@ -101,6 +113,9 @@ final class AccountingPeriodService
         if ($draftCount > 0) {
             $blockers[] = sprintf('%d écriture(s) brouillon restent à traiter.', $draftCount);
         }
+        if ($invalidPostedEntriesCount > 0) {
+            $blockers[] = sprintf('%d écriture(s) comptabilisées présentent des lignes absentes, déséquilibrées ou incohérentes avec leurs totaux.', $invalidPostedEntriesCount);
+        }
         if ($unsupportedCurrencies !== []) {
             $blockers[] = 'La période contient des écritures dans une devise non autorisée (MAD uniquement) : '.implode(', ', $unsupportedCurrencies).'.';
         }
@@ -114,6 +129,7 @@ final class AccountingPeriodService
             'status' => (string) $period->status,
             'draft_entries_count' => $draftCount,
             'posted_entries_count' => $postedCount,
+            'invalid_posted_entries_count' => $invalidPostedEntriesCount,
             'currency_totals' => $currencyTotals,
             'blockers' => $blockers,
             'ready' => $blockers === [],
