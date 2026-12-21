@@ -18,6 +18,7 @@ use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
