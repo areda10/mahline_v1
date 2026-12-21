@@ -19,6 +19,7 @@ use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -52,7 +53,7 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
         $pendingMedia = new Media(['category' => MediaCategory::ACCOUNTING_EVIDENCE->value]);
         $pendingMedia->setRelation('mediable', $pendingEvidence);
         $this->assertTrue(
-            \\Illuminate\\Support\\Facades\\Gate::forUser($actor)->allows(
+            Gate::forUser($actor)->allows(
                 'upload',
                 [$pendingMedia, $pendingEvidence, MediaCategory::ACCOUNTING_EVIDENCE->value],
             ),
