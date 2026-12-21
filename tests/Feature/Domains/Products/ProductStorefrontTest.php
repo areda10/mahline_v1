@@ -167,7 +167,9 @@ final class ProductStorefrontTest extends TestCase
         $guestCartCookie = $cartResponse->getCookie('mahline_sales_cart');
         $this->assertNotNull($guestCartCookie);
 
-        $this->withUnencryptedCookie('mahline_sales_cart', $guestCartCookie->getValue());
+        // Simulate a browser sending the cookie back: withCookie encrypts the
+        // decrypted response value so EncryptCookies can decode it on the next request.
+        $this->withCookie('mahline_sales_cart', $guestCartCookie->getValue());
 
         $addResponse = $this->postJson(route('sales.cart.items.store', ['locale' => 'fr']), [
             'product_id' => (string) $product->getKey(),
@@ -202,7 +204,9 @@ final class ProductStorefrontTest extends TestCase
         $guestCartCookie = $cartResponse->getCookie('mahline_sales_cart');
         $this->assertNotNull($guestCartCookie);
 
-        $this->withUnencryptedCookie('mahline_sales_cart', $guestCartCookie->getValue());
+        // Simulate a browser sending the cookie back: withCookie encrypts the
+        // decrypted response value so EncryptCookies can decode it on the next request.
+        $this->withCookie('mahline_sales_cart', $guestCartCookie->getValue());
 
         $response = $this->postJson(route('sales.cart.items.store', ['locale' => 'fr']), [
             'product_id' => (string) $product->getKey(),
