@@ -387,6 +387,112 @@ final class FixedAssetWorkspaceController
         ]);
     }
 
+    public function createDisposal(Request $request, string $cooperativeId): View
+    {
+        $cooperative = $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.disposal.create');
+        $assets = AccountingFixedAssetAcquisition::query()
+            ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
+            ->whereNotIn('asset_reference', AccountingFixedAssetDisposal::query()
+                ->select('asset_reference')->where('cooperative_id', $cooperativeId))
+            ->orderBy('asset_reference')->get(['asset_reference', 'asset_label', 'acquisition_date', 'acquisition_cost', 'asset_account_code']);
+        $entries = JournalEntry::query()->where('cooperative_id', $cooperativeId)->where('status', 'posted')
+            ->orderByDesc('accounting_date')->orderByDesc('id')->paginate(50)->withQueryString();
+
+        return view('backoffice.accounting.fixed-assets.disposals.create', compact('cooperative', 'assets', 'entries'));
+    }
+
+    public function storeDisposal(Request $request, string $cooperativeId, PcscFixedAssetDisposalRegistry $registry): RedirectResponse
+    {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.disposal.create');
+        $data = $request->validate([
+            'asset_reference' => ['required', 'string', 'max:80'],
+            'asset_label' => ['required', 'string', 'max:160'],
+            'disposal_date' => ['required', 'date_format:Y-m-d'],
+            'acquisition_cost' => ['required', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
+            'accumulated_depreciation' => ['required', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
+            'accumulated_impairment' => ['required', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
+            'asset_account_code' => ['required', 'string', 'regex:/\\A2\\d{2,11}\\z/'],
+            'accumulated_depreciation_account_code' => ['required', 'string', 'regex:/\\A28\\d{1,10}\\z/'],
+            'impairment_account_code' => ['required', 'string', 'regex:/\\A29\\d{1,10}\\z/'],
+            'disposal_journal_entry_id' => ['required', 'ulid'],
+            'evidence' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
+        ]);
+        $file = $data['evidence'];
+        $directory = 'accounting/fixed-assets/'.$cooperativeId.'/disposals';
+        $path = $file->storeAs($directory, (string) Str::ulid().'.'.$file->extension(), 'local');
+        if (! is_string($path) || $path === '') {
+            throw ValidationException::withMessages(['evidence' => 'Le justificatif n’a pas pu être enregistré.']);
+        }
+        $hash = hash_file('sha256', Storage::disk('local')->path($path));
+        if (! is_string($hash)) {
+            Storage::disk('local')->delete($path);
+            throw ValidationException::withMessages(['evidence' => 'Le justificatif ne peut pas être vérifié.']);
+        }
+
+        try {
+            $registry->createDraft([
+                'cooperative_id' => $cooperativeId,
+                'asset_reference' => $data['asset_reference'],
+                'asset_label' => $data['asset_label'],
+                'disposal_date' => $data['disposal_date'],
+                'acquisition_cost' => $data['acquisition_cost'],
+                'accumulated_depreciation' => $data['accumulated_depreciation'],
+                'accumulated_impairment' => $data['accumulated_impairment'],
+                'asset_account_code' => $data['asset_account_code'],
+                'accumulated_depreciation_account_code' => $data['accumulated_depreciation_account_code'],
+                'impairment_account_code' => $data['impairment_account_code'],
+                'disposal_journal_entry_id' => $data['disposal_journal_entry_id'],
+                'evidence_reference' => $path,
+                'evidence_sha256' => $hash,
+                'created_by' => (string) $request->user()->getKey(),
+            ]);
+        } catch (InvalidArgumentException $exception) {
+            Storage::disk('local')->delete($path);
+            throw ValidationException::withMessages(['disposal_journal_entry_id' => $exception->getMessage()]);
+        } catch (\\Throwable $exception) {
+            Storage::disk('local')->delete($path);
+            throw $exception;
+        }
+
+        return redirect()->route('backoffice.accounting.fixed-assets.index', $cooperativeId)
+            ->with('status', 'Le brouillon de sortie a été créé et attend une approbation indépendante.');
+    }
+
+    public function approveDisposal(Request $request, string $cooperativeId, string $disposalId, PcscFixedAssetDisposalRegistry $registry): RedirectResponse
+    {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.disposal.approve');
+        $data = $request->validate(['approval_evidence' => ['required', 'string', 'min:3', 'max:2000']]);
+        $disposal = AccountingFixedAssetDisposal::query()->where('cooperative_id', $cooperativeId)->whereKey($disposalId)->firstOrFail();
+        if ((string) $disposal->created_by === (string) $request->user()->getKey()) {
+            throw ValidationException::withMessages(['approval_evidence' => 'Le créateur du brouillon ne peut pas approuver sa propre sortie.']);
+        }
+        try {
+            $registry->approve($disposalId, (string) $request->user()->getKey(), $data['approval_evidence']);
+        } catch (InvalidArgumentException $exception) {
+            throw ValidationException::withMessages(['approval_evidence' => $exception->getMessage()]);
+        }
+
+        return redirect()->route('backoffice.accounting.fixed-assets.index', $cooperativeId)
+            ->with('status', 'La sortie d’immobilisation a été approuvée.');
+    }
+
+    public function disposalEvidence(Request $request, string $cooperativeId, string $disposalId): StreamedResponse
+    {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.view');
+        $disposal = AccountingFixedAssetDisposal::query()->where('cooperative_id', $cooperativeId)->whereKey($disposalId)->firstOrFail();
+        $path = $disposal->evidence_reference;
+        abort_unless(is_string($path)
+            && str_starts_with($path, 'accounting/fixed-assets/'.$cooperativeId.'/disposals/')
+            && Storage::disk('local')->exists($path), 404);
+        $actualHash = hash_file('sha256', Storage::disk('local')->path($path));
+        abort_unless(is_string($actualHash) && hash_equals((string) $disposal->evidence_sha256, $actualHash), 404);
+
+        return Storage::disk('local')->download($path, basename($path), [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public function reconciliation(Request $request, string $cooperativeId, PcscFixedAssetLedgerReconciliationService $ledger): View
     {
         $cooperative = $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.view');
