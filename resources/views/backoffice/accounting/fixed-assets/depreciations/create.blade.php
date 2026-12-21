@@ -14,6 +14,63 @@
 
 <section class="card">
     <p>Le montant est calculé et validé en amont par la personne responsable de la comptabilité. MAHLINE contrôle la cohérence du registre et de l’écriture postée ; cette interface ne détermine pas automatiquement la durée, la méthode, la valeur résiduelle ou le taux légal d’amortissement.</p>
+    @if ($assets->isNotEmpty())
+    <div class="card" style="margin-bottom: 1rem;">
+        <h2>Simulateur indicatif — méthode linéaire</h2>
+        <p>Cette simulation est une aide au calcul, pas une détermination automatique de la durée ou de la méthode PCSC applicable. Les paramètres doivent être confirmés par le responsable comptable. Aucun montant ni aucune écriture n’est enregistré par cette simulation.</p>
+        <form method="GET" action="{{ route('backoffice.accounting.fixed-assets.depreciations.create', $cooperative->getKey()) }}">
+            <input type="hidden" name="preview" value="1">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="preview_asset_reference">Immobilisation à simuler</label>
+                    <select id="preview_asset_reference" name="preview_asset_reference" required>
+                        <option value="">Choisir une immobilisation</option>
+                        @foreach ($assets as $asset)
+                            <option value="{{ $asset->asset_reference }}" @selected(($previewInput['preview_asset_reference'] ?? '') === $asset->asset_reference)>{{ $asset->asset_reference }} — {{ $asset->asset_label }} ({{ $asset->acquisition_cost }} MAD)</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="field"><label for="residual_value">Valeur résiduelle (MAD)</label><input id="residual_value" name="residual_value" inputmode="decimal" pattern="[0-9]+([.][0-9]{1,2})?" required value="{{ $previewInput['residual_value'] ?? '' }}"></div>
+                <div class="field"><label for="useful_life_years">Durée d’utilisation (années)</label><input id="useful_life_years" type="number" name="useful_life_years" min="1" max="100" step="1" required value="{{ $previewInput['useful_life_years'] ?? '' }}"></div>
+                <div class="field"><label for="in_service_date">Date de mise en service</label><input id="in_service_date" type="date" name="in_service_date" required value="{{ $previewInput['in_service_date'] ?? '' }}"></div>
+                <div class="field"><label for="as_of_date">Date d’arrêté de la simulation</label><input id="as_of_date" type="date" name="as_of_date" required value="{{ $previewInput['as_of_date'] ?? now()->toDateString() }}"></div>
+            </div>
+            <div class="form-actions"><button class="button button-secondary" type="submit">Calculer la simulation</button></div>
+        </form>
+        @if ($depreciationPreview !== null)
+            <h3>Résultat au {{ \Illuminate\Support\Carbon::parse($depreciationPreview['as_of_date'])->format('d/m/Y') }}</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Base amortissable</th><th>Amortissement cumulé simulé</th><th>Valeur nette comptable simulée</th><th>Base restante</th></tr></thead>
+                    <tbody><tr>
+                        <td>{{ $depreciationPreview['depreciable_base'] }} MAD</td>
+                        <td>{{ $depreciationPreview['accumulated_depreciation'] }} MAD</td>
+                        <td>{{ $depreciationPreview['net_book_value'] }} MAD</td>
+                        <td>{{ $depreciationPreview['remaining_depreciable_base'] }} MAD</td>
+                    </tr></tbody>
+                </table>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Période</th><th>Jours</th><th>Dotation annuelle de référence</th><th>Dotation simulée</th><th>Cumul simulé</th><th>VNC simulée</th></tr></thead>
+                    <tbody>
+                    @foreach ($depreciationPreview['schedule'] as $period)
+                        <tr>
+                            <td>{{ $period['period_start'] }} au {{ $period['period_end'] }}</td>
+                            <td>{{ $period['days'] }} / {{ $period['period_days'] }}</td>
+                            <td>{{ $period['annual_depreciation'] }} MAD</td>
+                            <td>{{ $period['amount'] }} MAD</td>
+                            <td>{{ $period['accumulated_depreciation'] }} MAD</td>
+                            <td>{{ $period['net_book_value'] }} MAD</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
+    @endif
+
     @if ($assets->isEmpty())
         <p class="muted">Aucune immobilisation approuvée et encore en service n’est disponible pour un nouvel amortissement.</p>
     @else
