@@ -228,10 +228,12 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
 
         self::assertSame('reconciled', $result['status']);
         self::assertSame([], $result['discrepancies']);
+        // Reconcile fixed-asset balance-sheet accounts only. The 6811 expense
+        // account is shared with other operations; its exact depreciation
+        // journal lines are validated by reconcileApprovedRegisters().
         self::assertSame([
             ['account_code' => '2310', 'register_balance' => '10000.00', 'ledger_balance' => '10000.00', 'difference' => '0.00'],
             ['account_code' => '2810', 'register_balance' => '-1200.00', 'ledger_balance' => '-1200.00', 'difference' => '0.00'],
-            ['account_code' => '6811', 'register_balance' => '1200.00', 'ledger_balance' => '1200.00', 'difference' => '0.00'],
         ], $result['accounts']);
     }
 
