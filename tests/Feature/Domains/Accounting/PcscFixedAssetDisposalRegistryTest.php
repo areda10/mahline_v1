@@ -300,6 +300,43 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         );
     }
 
+    public function test_approved_disposal_freezes_depreciation_register_even_for_historical_drafts(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperativeId = (string) $cooperative->getKey();
+        $entryId = $this->postedDisposalEntry($cooperativeId);
+        $disposals = app(PcscFixedAssetDisposalRegistry::class);
+        $draft = $disposals->createDraft($this->payload($cooperativeId, $entryId));
+        $disposals->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV de sortie signé');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('An approved disposal freezes the fixed-asset depreciation register');
+        app(PcscFixedAssetDepreciationRegistry::class)->createDraft([
+            'cooperative_id' => $cooperativeId,
+            'asset_reference' => 'IMM-001',
+            'period_start' => '2026-01-01',
+            'period_end' => '2026-06-14',
+        ]);
+    }
+
+    public function test_approved_disposal_freezes_impairment_register_even_for_historical_drafts(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperativeId = (string) $cooperative->getKey();
+        $entryId = $this->postedDisposalEntry($cooperativeId);
+        $disposals = app(PcscFixedAssetDisposalRegistry::class);
+        $draft = $disposals->createDraft($this->payload($cooperativeId, $entryId));
+        $disposals->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV de sortie signé');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('An approved disposal freezes the fixed-asset impairment register');
+        app(PcscFixedAssetImpairmentRegistry::class)->createDraft([
+            'cooperative_id' => $cooperativeId,
+            'asset_reference' => 'IMM-001',
+            'impairment_date' => '2026-06-14',
+        ]);
+    }
+
     public function test_rejects_a_second_disposal_draft_for_the_same_asset(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
