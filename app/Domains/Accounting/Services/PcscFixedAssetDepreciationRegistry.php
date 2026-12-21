@@ -60,13 +60,18 @@ final class PcscFixedAssetDepreciationRegistry
             if ($amount <= 0) {
                 throw new InvalidArgumentException('Depreciation amount must be greater than zero.');
             }
+            // Apply the carrying-value ceiling as of this event's period end.
+            // Later approved entries must not consume the historical capacity
+            // of an earlier depreciation period.
             $alreadyApproved = AccountingFixedAssetDepreciationEvent::query()
                 ->where('cooperative_id', $coop)->where('asset_reference', $reference)
-                ->where('status', 'approved')->lockForUpdate()->get()
+                ->where('status', 'approved')->whereDate('period_end', '<=', $end)
+                ->lockForUpdate()->get()
                 ->reduce(fn (int $total, AccountingFixedAssetDepreciationEvent $event): int => $this->safeAdd($total, $this->cents((string) $event->depreciation_amount)), 0);
             $approvedImpairments = AccountingFixedAssetImpairmentEvent::query()
                 ->where('cooperative_id', $coop)->where('asset_reference', $reference)
-                ->where('status', 'approved')->lockForUpdate()->get()
+                ->where('status', 'approved')->whereDate('impairment_date', '<=', $end)
+                ->lockForUpdate()->get()
                 ->reduce(fn (int $total, AccountingFixedAssetImpairmentEvent $event): int => $this->safeAdd($total, $this->cents((string) $event->impairment_amount)), 0);
             $approvedTotal = $this->safeAdd($alreadyApproved, $approvedImpairments);
             $grossCost = $this->cents((string) $acquisition->acquisition_cost);
@@ -178,13 +183,16 @@ final class PcscFixedAssetDepreciationRegistry
             }
 
             $amount = $this->cents((string) $event->depreciation_amount);
+            // Recalculate the shared ceiling at the event's historical period end.
             $approved = AccountingFixedAssetDepreciationEvent::query()->where('cooperative_id', $event->cooperative_id)
                 ->where('asset_reference', $event->asset_reference)->where('status', 'approved')
-                ->where('id', '<>', $event->getKey())->lockForUpdate()->get()
+                ->where('id', '<>', $event->getKey())->whereDate('period_end', '<=', $periodEnd)
+                ->lockForUpdate()->get()
                 ->reduce(fn (int $total, AccountingFixedAssetDepreciationEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->depreciation_amount)), 0);
             $approvedImpairments = AccountingFixedAssetImpairmentEvent::query()
                 ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
-                ->where('status', 'approved')->lockForUpdate()->get()
+                ->where('status', 'approved')->whereDate('impairment_date', '<=', $periodEnd)
+                ->lockForUpdate()->get()
                 ->reduce(fn (int $total, AccountingFixedAssetImpairmentEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->impairment_amount)), 0);
             $approvedTotal = $this->safeAdd($approved, $approvedImpairments);
             $grossCost = $this->cents((string) $acquisition->acquisition_cost);
