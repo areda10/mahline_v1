@@ -50,6 +50,35 @@
                     </tr></tbody>
                 </table>
             </div>
+            <h3>Comparaison avec le registre auxiliaire approuvé</h3>
+            <p>Seuls les événements approuvés dont la date de fin de période (amortissement) ou la date de dépréciation est antérieure ou égale à la date d’arrêté sont retenus. Les brouillons et les événements postérieurs sont exclus.</p>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Contrôle</th><th>Registre approuvé</th><th>Simulation</th><th>Écart simulation − registre</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td>Amortissements cumulés</td>
+                            <td>{{ $previewComparison['approved_depreciation_total'] }} MAD ({{ $previewComparison['approved_depreciation_count'] }} événement(s))</td>
+                            <td>{{ $previewComparison['simulated_depreciation_total'] }} MAD</td>
+                            <td>{{ $previewComparison['simulated_minus_registered_depreciation'] }} MAD</td>
+                        </tr>
+                        <tr>
+                            <td>Dépréciations cumulées</td>
+                            <td>{{ $previewComparison['approved_impairment_total'] }} MAD ({{ $previewComparison['approved_impairment_count'] }} événement(s))</td>
+                            <td>Non intégrées au calcul théorique</td>
+                            <td>Non applicable</td>
+                        </tr>
+                        <tr>
+                            <td>VNC issue des événements auxiliaires</td>
+                            <td colspan="3">{{ $previewComparison['registered_net_book_value'] }} MAD</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            @if ($previewComparison['registered_net_book_value_is_negative'])
+                <div class="alert alert-error" role="alert">Attention : les événements auxiliaires approuvés conduisent à une VNC négative. Ce résultat doit être investigué avant toute validation comptable.</div>
+            @endif
+            <p class="muted">Cette comparaison porte sur le registre auxiliaire, pas sur le grand livre. Elle ne vérifie pas à elle seule la concordance des soldes des comptes 28/29, les reprises, les réévaluations ni les éventuelles contrepassations.</p>
             <div class="table-responsive">
                 <table>
                     <thead><tr><th>Période</th><th>Jours</th><th>Dotation annuelle de référence</th><th>Dotation simulée</th><th>Cumul simulé</th><th>VNC simulée</th></tr></thead>
