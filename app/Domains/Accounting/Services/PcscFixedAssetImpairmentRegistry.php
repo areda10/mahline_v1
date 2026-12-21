@@ -140,9 +140,11 @@ final class PcscFixedAssetImpairmentRegistry
             }
 
             $gross = $this->cents((string) $acquisition->acquisition_cost, 'gross acquisition cost');
+            // Approval must validate the asset's carrying value as at this event
+            // date. Future depreciation entries must not consume historical value.
             $depreciation = AccountingFixedAssetDepreciationEvent::query()
                 ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
-                ->where('status', 'approved')->get()
+                ->where('status', 'approved')->whereDate('period_end', '<=', $date)->lockForUpdate()->get()
                 ->reduce(fn (int $total, AccountingFixedAssetDepreciationEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->depreciation_amount, 'depreciation')), 0);
             $otherImpairments = AccountingFixedAssetImpairmentEvent::query()
                 ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
