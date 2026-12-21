@@ -61,7 +61,7 @@ Ce verdict n'invalide pas les fonctions déjà développées. Il distingue le no
 | Idempotence | Clé coopérative + hash de payload, relecture après verrou coopératif | Présent |
 | Numérotation | Verrou coopératif et unicité coopérative/journal/numéro | Présent, optimisation à prévoir |
 | Contrepassation | Contre-écriture exacte, lien à l'original, unicité DB du lien | Présent |
-| Périodes | Pas de chevauchement, date couverte par exactement une période, fermeture bloquant les brouillons | Partiel |
+| Périodes | Pas de chevauchement, blocage à la demande, approbation indépendante, refus motivé, snapshot détaillé SHA-256, historique append-only et immutabilité à la clôture | Implémenté techniquement, tests locaux à exécuter |
 | Immutabilité | Hooks Eloquent et triggers MySQL/MariaDB pour écritures et lignes postées | Présent sous réserve du moteur |
 | Lecture | Liste, filtres, détail et pagination | Présent |
 | Export des écritures | CSV détaillé, filtré, coopérativement cloisonné et journalisé | Implémenté, tests locaux à exécuter |
@@ -83,20 +83,24 @@ Les audits `PCSC_GLOBAL_AUDIT.md` et `PCSC_AUDIT_COMPLET_CLASSES_0_9.md` maintie
 
 Les états PCSC et le tableau de financement comportent encore des limites documentées : mappings et extractions à compléter, neutralisations métier, sous-rubriques, ETIC et rapprochements auxiliaires. Le statut provisoire/non certifié doit rester visible ; aucune publication réglementaire ne doit être annoncée.
 
-### P1 — Clôture comptable (pré-contrôle initial implémenté, dossier encore incomplet)
+### P1 — Clôture comptable (workflow à deux acteurs implémenté, dossier encore incomplet)
 
-La clôture ne se limite plus à vérifier les brouillons. `AccountingPeriodService::preClose()` fournit désormais un pré-contrôle non destructif, coopérativement cloisonné, avec :
-- le nombre d'écritures brouillon et comptabilisées dans la période ;
-- les totaux débit/crédit des écritures comptabilisées, regroupés par devise (aucune compensation entre devises) ;
-- une comparaison décimale exacte en unités monétaires mineures, sans conversion flottante ni débordement entier ;
-- une liste de blocages ; la clôture serveur refuse toute période non prête ;
-- un affichage des diagnostics et la désactivation du bouton de clôture lorsqu'un blocage est détecté.
+La clôture suit désormais un workflow maker-checker transactionnel :
+- demande par un premier utilisateur avec motif obligatoire ;
+- passage à l'état `closure_pending`, qui bloque immédiatement toute nouvelle comptabilisation ;
+- approbation ou refus motivé par un autre utilisateur ; l'auto-approbation est rejetée côté service ;
+- nouveau pré-contrôle sous verrou coopératif et verrou de période au moment de l'approbation ;
+- génération d'un snapshot contenant les écritures postées, leurs lignes, les versions de plan, les liens de contrepassation et les totaux par compte en MAD ;
+- calcul d'une empreinte SHA-256 sur une représentation JSON canonique, avec fonction de vérification exposée dans l'espace comptable ;
+- journal d'événements dédié (demande, approbation, refus), append-only par triggers MySQL ;
+- période clôturée protégée par hooks Eloquent et triggers MySQL contre modification/suppression ;
+- refus qui rouvre la période tout en conservant la décision dans l'historique.
 
-Les tests de service couvrent les brouillons sans mutation de la période, les totaux multi-devises et le refus de clôture en cas de déséquilibre.
+Les tests couvrent la séparation demandeur/approbateur, le blocage des écritures pendant l'attente, le refus motivé, la revalidation au moment de l'approbation, le contenu du snapshot, la vérification de son hash et l'immutabilité applicative/SQL sur MySQL.
 
-Cela ne constitue toujours pas un dossier de clôture complet : rapprochements bancaires/auxiliaires, pièces manquantes, inventaires, états PCSC certifiés, approbation indépendante, instantané persistant et empreinte du dossier, journal d'événements dédié et réouverture exceptionnelle contrôlée ne sont pas encore démontrés.
+Limites restantes : ce snapshot fige les écritures et lignes comptables disponibles dans le grand livre ; il ne constitue pas encore un dossier réglementaire PCSC complet. Il manque les rapprochements bancaires et auxiliaires, le contrôle des pièces justificatives, les inventaires, les états PCSC validés, la signature/archivage externe et une procédure exceptionnelle de réouverture à double contrôle. Les triggers SQL d'immutabilité sont spécifiques à MySQL/MariaDB ; les autres moteurs ne bénéficient que des garde-fous applicatifs.
 
-**À implémenter ensuite :** approbation indépendante à deux étapes, instantané immuable des états et soldes avec hash serveur, contrôles des rapprochements/pièces/inventaires, journal de clôture append-only et procédure exceptionnelle de réouverture.
+**À implémenter ensuite :** contrôles des rapprochements/pièces/inventaires, états PCSC certifiés, dossier documentaire complet, procédure exceptionnelle de réouverture et exports du dossier de clôture.
 
 ### P1 — Pièces justificatives et piste d'audit
 
