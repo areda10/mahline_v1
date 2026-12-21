@@ -118,6 +118,96 @@ final class AccountingPeriodServiceTest extends TestCase
         $service->close((string) $period->getKey());
     }
 
+    public function test_preclose_reports_drafts_without_mutating_the_open_period(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $period = app(AccountingPeriodService::class)->open(
+            (string) $cooperative->getKey(),
+            'FY2026',
+            '2026-01-01',
+            '2026-12-31',
+        );
+
+        DB::table('accounting_journal_entries')->insert([
+            'id' => (string) Str::ulid(),
+            'cooperative_id' => $cooperative->getKey(),
+            'journal_code' => 'OD',
+            'entry_number' => 'OD-000001',
+            'accounting_date' => '2026-06-15',
+            'status' => 'draft',
+            'currency' => 'MAD',
+            'idempotency_key' => 'period-preflight-draft',
+            'payload_hash' => str_repeat('d', 64),
+            'total_debit' => '10.00',
+            'total_credit' => '10.00',
+            'posted_at' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $preflight = app(AccountingPeriodService::class)->preClose((string) $period->getKey());
+
+        $this->assertFalse($preflight['ready']);
+        $this->assertSame(1, $preflight['draft_entries_count']);
+        $this->assertContains('1 écriture(s) brouillon restent à traiter.', $preflight['blockers']);
+        $this->assertSame('open', $period->fresh()->status);
+        $this->assertNull($period->fresh()->closed_at);
+    }
+
+    public function test_preclose_checks_posted_totals_independently_for_each_currency(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $period = app(AccountingPeriodService::class)->open(
+            (string) $cooperative->getKey(),
+            'FY2026',
+            '2026-01-01',
+            '2026-12-31',
+        );
+
+        DB::table('accounting_journal_entries')->insert([
+            [
+                'id' => (string) Str::ulid(),
+                'cooperative_id' => $cooperative->getKey(),
+                'journal_code' => 'OD',
+                'entry_number' => 'OD-000001',
+                'accounting_date' => '2026-06-15',
+                'status' => 'posted',
+                'currency' => 'MAD',
+                'idempotency_key' => 'period-preflight-mad',
+                'payload_hash' => str_repeat('e', 64),
+                'total_debit' => '100.00',
+                'total_credit' => '100.00',
+                'posted_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'id' => (string) Str::ulid(),
+                'cooperative_id' => $cooperative->getKey(),
+                'journal_code' => 'OD',
+                'entry_number' => 'OD-000002',
+                'accounting_date' => '2026-06-16',
+                'status' => 'posted',
+                'currency' => 'EUR',
+                'idempotency_key' => 'period-preflight-eur',
+                'payload_hash' => str_repeat('f', 64),
+                'total_debit' => '50.00',
+                'total_credit' => '49.00',
+                'posted_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
+
+        $preflight = app(AccountingPeriodService::class)->preClose((string) $period->getKey());
+
+        $this->assertFalse($preflight['ready']);
+        $this->assertCount(2, $preflight['currency_totals']);
+        $this->assertTrue($preflight['currency_totals'][0]['balanced']);
+        $this->assertFalse($preflight['currency_totals'][1]['balanced']);
+        $this->assertContains('Les totaux débit/crédit sont déséquilibrés pour la devise EUR.', $preflight['blockers']);
+    }
+
     public function test_period_is_cooperative_scoped(): void
     {
         $coopA = Cooperative::factory()->active()->create();
