@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('reference', 120)->nullable();
             $table->text('description');
             $table->date('document_date')->nullable();
-            $table->char('uploaded_by', 26);
+            $table->foreignUlid('uploaded_by')->constrained('users')->restrictOnDelete();
             $table->string('status', 20)->default('active');
             $table->timestamps();
 
