@@ -338,6 +338,50 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         $registry->createDraft($payload);
     }
 
+    public function test_approval_revalidates_earlier_draft_against_newer_approved_movements(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [, $depreciationRegistry] = $this->setupAsset((string) $coop->getKey());
+        $posting = app(JournalEntryPostingService::class);
+
+        $historicalEntry = $posting->post([
+            'cooperative_id' => (string) $coop->getKey(), 'journal_code' => 'OD',
+            'accounting_date' => '2026-06-30', 'idempotency_key' => 'draft-before-future-impairment-'.uniqid(),
+            'description' => 'Amortissement historique en attente',
+            'lines' => [
+                ['account_code' => '6811', 'debit' => '1200.00', 'credit' => '0.00'],
+                ['account_code' => '2810', 'debit' => '0.00', 'credit' => '1200.00'],
+            ],
+        ]);
+        $historicalPayload = $this->payload((string) $coop->getKey(), (string) $historicalEntry->getKey());
+        $historicalPayload['period_end'] = '2026-06-30';
+        $historicalDraft = $depreciationRegistry->createDraft($historicalPayload);
+
+        $futureEntry = $posting->post([
+            'cooperative_id' => (string) $coop->getKey(), 'journal_code' => 'OD',
+            'accounting_date' => '2026-12-31', 'idempotency_key' => 'future-impairment-after-dep-draft-'.uniqid(),
+            'description' => 'Dépréciation future approuvée avant validation du brouillon',
+            'lines' => [
+                ['account_code' => '6812', 'debit' => '9000.00', 'credit' => '0.00'],
+                ['account_code' => '2910', 'debit' => '0.00', 'credit' => '9000.00'],
+            ],
+        ]);
+        $impairmentRegistry = app(PcscFixedAssetImpairmentRegistry::class);
+        $futureDraft = $impairmentRegistry->createDraft([
+            'cooperative_id' => (string) $coop->getKey(), 'asset_reference' => 'DEP-001',
+            'impairment_date' => '2026-12-31', 'impairment_amount' => '9000.00',
+            'expense_account_code' => '6812', 'accumulated_impairment_account_code' => '2910',
+            'journal_entry_id' => (string) $futureEntry->getKey(),
+            'evidence_reference' => 'future-impairment.pdf',
+            'evidence_sha256' => hash('sha256', 'future impairment evidence'),
+        ]);
+        $impairmentRegistry->approve((string) $futureDraft->getKey(), (string) Str::ulid(), 'Rapport futur signé');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Cumulative approved depreciation and impairment exceed the registered gross acquisition cost');
+        $depreciationRegistry->approve((string) $historicalDraft->getKey(), (string) Str::ulid(), 'Validation tardive');
+    }
+
     public function test_database_prevents_posted_journal_corruption_and_reconciliation_stays_clean(): void
     {
         $coop = Cooperative::factory()->active()->create();
