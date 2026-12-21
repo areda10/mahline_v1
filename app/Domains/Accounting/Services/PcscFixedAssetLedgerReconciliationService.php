@@ -349,43 +349,41 @@ final class PcscFixedAssetLedgerReconciliationService
             $assetsQuery->whereDate('acquisition_date', '<=', $asOfDate);
         }
         $assets = $assetsQuery->orderBy('asset_reference')->get();
+
+        // Load each approved sub-ledger once. The previous per-asset queries
+        // scaled to three additional round trips for every registered asset.
+        $depreciationsByAsset = AccountingFixedAssetDepreciationEvent::query()
+            ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
+            ->when($asOfDate !== null, fn ($query) => $query->whereDate('period_end', '<=', $asOfDate))
+            ->orderBy('period_end')->get()->groupBy('asset_reference');
+        $impairmentsByAsset = AccountingFixedAssetImpairmentEvent::query()
+            ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
+            ->when($asOfDate !== null, fn ($query) => $query->whereDate('impairment_date', '<=', $asOfDate))
+            ->orderBy('impairment_date')->get()->groupBy('asset_reference');
+        $disposalsByAsset = AccountingFixedAssetDisposal::query()
+            ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
+            ->when($asOfDate !== null, fn ($query) => $query->whereDate('disposal_date', '<=', $asOfDate))
+            ->orderBy('disposal_date')->get()->groupBy('asset_reference');
+
         $rows = [];
         $grossTotal = $depreciationTotal = $impairmentTotal = $netTotal = 0;
         $disposedGrossTotal = $disposedDepreciationTotal = $disposedImpairmentTotal = 0;
 
         foreach ($assets as $asset) {
             $gross = $this->cents((string) $asset->acquisition_cost);
-            $depreciationQuery = AccountingFixedAssetDepreciationEvent::query()
-                ->where('cooperative_id', $cooperativeId)->where('asset_reference', $asset->asset_reference)
-                ->where('status', 'approved');
-            if ($asOfDate !== null) {
-                $depreciationQuery->whereDate('period_end', '<=', $asOfDate);
-            }
             $depreciation = 0;
-            foreach ($depreciationQuery->orderBy('id')->get() as $event) {
+            foreach ($depreciationsByAsset->get($asset->asset_reference, collect()) as $event) {
                 $depreciation = $this->safeAdd($depreciation, $this->cents((string) $event->depreciation_amount));
             }
-            $impairmentQuery = AccountingFixedAssetImpairmentEvent::query()
-                ->where('cooperative_id', $cooperativeId)->where('asset_reference', $asset->asset_reference)
-                ->where('status', 'approved');
-            if ($asOfDate !== null) {
-                $impairmentQuery->whereDate('impairment_date', '<=', $asOfDate);
-            }
             $impairment = 0;
-            foreach ($impairmentQuery->orderBy('impairment_date')->get() as $event) {
+            foreach ($impairmentsByAsset->get($asset->asset_reference, collect()) as $event) {
                 $impairment = $this->safeAdd($impairment, $this->cents((string) $event->impairment_amount));
             }
             if ($depreciation > $gross || $impairment > $gross - $depreciation) {
                 throw new InvalidArgumentException('Approved depreciation and impairment registers exceed gross acquisition cost.');
             }
 
-            $disposalQuery = AccountingFixedAssetDisposal::query()
-                ->where('cooperative_id', $cooperativeId)->where('asset_reference', $asset->asset_reference)
-                ->where('status', 'approved');
-            if ($asOfDate !== null) {
-                $disposalQuery->whereDate('disposal_date', '<=', $asOfDate);
-            }
-            $disposal = $disposalQuery->orderBy('disposal_date')->first();
+            $disposal = $disposalsByAsset->get($asset->asset_reference, collect())->first();
             if ($disposal !== null) {
                 $disposedGrossTotal = $this->safeAdd($disposedGrossTotal, $gross);
                 $disposedDepreciationTotal = $this->safeAdd($disposedDepreciationTotal, $depreciation);
