@@ -49,6 +49,84 @@ final class AccountingPeriodService
         }, 3);
     }
 
+    /**
+     * Build a non-destructive closure preflight for one accounting period.
+     *
+     * Balances are grouped by currency: amounts in different currencies must
+     * never be netted against each other during a closure control.
+     *
+     * @return array{period_id:string,cooperative_id:string,status:string,draft_entries_count:int,posted_entries_count:int,currency_totals:array<int,array{currency:string,debit:string,credit:string,balanced:bool}>,blockers:array<int,string>,ready:bool}
+     */
+    public function preClose(string $periodId): array
+    {
+        $period = AccountingPeriod::query()->findOrFail($periodId);
+
+        $baseQuery = DB::table('accounting_journal_entries')
+            ->where('cooperative_id', $period->cooperative_id)
+            ->whereDate('accounting_date', '>=', $period->starts_on->toDateString())
+            ->whereDate('accounting_date', '<=', $period->ends_on->toDateString());
+
+        $draftCount = (clone $baseQuery)->where('status', 'draft')->count();
+        $postedCount = (clone $baseQuery)->where('status', 'posted')->count();
+
+        $currencyRows = (clone $baseQuery)
+            ->where('status', 'posted')
+            ->select('currency')
+            ->selectRaw('SUM(total_debit) AS debit_total')
+            ->selectRaw('SUM(total_credit) AS credit_total')
+            ->groupBy('currency')
+            ->orderBy('currency')
+            ->get();
+
+        $currencyTotals = $currencyRows->map(function ($row): array {
+            $debit = (string) $row->debit_total;
+            $credit = (string) $row->credit_total;
+
+            return [
+                'currency' => (string) $row->currency,
+                'debit' => $debit,
+                'credit' => $credit,
+                'balanced' => $this->decimalToCents($debit) === $this->decimalToCents($credit),
+            ];
+        })->all();
+
+        $blockers = [];
+        if ($period->status !== 'open') {
+            $blockers[] = 'La période n’est pas ouverte.';
+        }
+        if ($draftCount > 0) {
+            $blockers[] = sprintf('%d écriture(s) brouillon restent à traiter.', $draftCount);
+        }
+        foreach ($currencyTotals as $totals) {
+            if (! $totals['balanced']) {
+                $blockers[] = sprintf('Les totaux débit/crédit sont déséquilibrés pour la devise %s.', $totals['currency']);
+            }
+        }
+
+        return [
+            'period_id' => (string) $period->getKey(),
+            'cooperative_id' => (string) $period->cooperative_id,
+            'status' => (string) $period->status,
+            'draft_entries_count' => $draftCount,
+            'posted_entries_count' => $postedCount,
+            'currency_totals' => $currencyTotals,
+            'blockers' => $blockers,
+            'ready' => $blockers === [],
+        ];
+    }
+
+    private function decimalToCents(string $amount): int
+    {
+        if (preg_match('/\\A(-?)(\\d+)(?:\\.(\\d{1,2}))?\\z/', $amount, $matches) !== 1) {
+            throw new LogicException('Accounting totals must be valid decimal amounts with at most two fractional digits.');
+        }
+
+        $fraction = str_pad($matches[3] ?? '', 2, '0');
+        $cents = ((int) $matches[2] * 100) + (int) $fraction;
+
+        return ($matches[1] ?? '') === '-' ? -$cents : $cents;
+    }
+
     public function close(string $periodId, ?string $closedBy = null, ?string $note = null): AccountingPeriod
     {
         return DB::transaction(function () use ($periodId, $closedBy, $note): AccountingPeriod {
@@ -68,15 +146,10 @@ final class AccountingPeriodService
                 throw new LogicException('Only an open accounting period can be closed.');
             }
 
-            $hasDraftEntries = DB::table('accounting_journal_entries')
-                ->where('cooperative_id', $cooperativeId)
-                ->whereDate('accounting_date', '>=', $period->starts_on->toDateString())
-                ->whereDate('accounting_date', '<=', $period->ends_on->toDateString())
-                ->where('status', 'draft')
-                ->exists();
+            $preflight = $this->preClose((string) $period->getKey());
 
-            if ($hasDraftEntries) {
-                throw new LogicException('An accounting period cannot be closed while draft journal entries remain.');
+            if (! $preflight['ready']) {
+                throw new LogicException('Accounting period closure is blocked: '.implode(' ', $preflight['blockers']));
             }
 
             $period->forceFill([
