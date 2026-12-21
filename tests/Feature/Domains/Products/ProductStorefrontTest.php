@@ -482,7 +482,12 @@ final class ProductStorefrontTest extends TestCase
 
     public function test_localized_storefront_url_overrides_authenticated_users_saved_locale(): void
     {
-        [$product] = $this->publishedProduct('Produit langue URL');
+        [$product] = $this->publishedProduct('Produit langue URL', [
+            // This scenario verifies locale selection with name-only translations.
+            // Keep the source description absent so the factory cannot randomly
+            // make an English description mandatory for hreflang.
+            'description' => null,
+        ]);
         $product->forceFill([
             'translations' => [
                 'fr' => ['name' => 'Nom français'],
@@ -876,24 +881,19 @@ final class ProductStorefrontTest extends TestCase
 
         $this->assertNotNull($sessionCookie);
 
-        $this->withCookie(
-            config('session.cookie'),
-            $sessionCookie->getValue(),
-        );
-
         /*
          * The real workflow binds the authentication session to the
          * regenerated Laravel session and issues the device-trust cookie.
-         * Replay that cookie on the next browser request, as a real browser
-         * does, so EnsureActiveAuthenticationSession can validate the device.
+         * Replay both response cookies on subsequent browser requests so
+         * EnsureActiveAuthenticationSession validates the same device.
          */
         $deviceTrustCookie = $loginResponse->getCookie(
             DeviceTrustCookie::NAME,
             false,
         );
 
-        $this->assertNotNull($sessionCookie);
         $this->assertNotNull($deviceTrustCookie);
+        $this->assertAuthenticatedAs($customer);
 
         $this->withUnencryptedCookie(
             config('session.cookie'),
@@ -905,11 +905,21 @@ final class ProductStorefrontTest extends TestCase
             $deviceTrustCookie->getValue(),
         );
 
-        $sessionCookieName = config('session.cookie');
-
         $shopResponse = $this->get(route('storefront.products.index', ['locale' => 'fr']));
+        $shopResponse->assertOk()
+            ->assertViewIs('storefront.products.index');
 
         $dashboardResponse = $this->get(route('customer.dashboard'));
+        $dashboardResponse->assertOk()
+            ->assertViewIs('customer.dashboard');
+
+        $ordersResponse = $this->get(route('customer.orders.index'));
+        $ordersResponse->assertOk()
+            ->assertViewIs('customer.orders.index');
+
+        $profileResponse = $this->get(route('customer.profile.edit'));
+        $profileResponse->assertOk()
+            ->assertViewIs('customer.profile.edit');
     }
 
     public function test_cooperative_category_meta_description_does_not_fall_back_to_source_language(): void
