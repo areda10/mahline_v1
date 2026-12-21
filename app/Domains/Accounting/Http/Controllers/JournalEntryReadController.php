@@ -144,7 +144,7 @@ final class JournalEntryReadController
                 $cells = array_map(static function (string $value): string {
                     return preg_match('/^[\\s]*[=+@\\-]/u', $value) === 1 ? "'".$value : $value;
                 }, $cells);
-                fputcsv($output, $cells, ';', '"', '\\\\');
+                fputcsv($output, $cells, ';', '"', chr(92));
             }
 
             fclose($output);
