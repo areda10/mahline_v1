@@ -29,6 +29,8 @@
         @php($seoCanonicalLocale = 'fr')
     @elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show') && (! is_string(data_get($cooperative->translations, $seoCurrentLocale.'.name')) || trim(data_get($cooperative->translations, $seoCurrentLocale.'.name')) === ''))
         @php($seoCanonicalLocale = 'fr')
+    @elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.cooperatives.show') && request()->query('section') === 'about' && ! ((is_string(data_get($cooperative->translations, $seoCurrentLocale.'.introduction')) && trim(data_get($cooperative->translations, $seoCurrentLocale.'.introduction')) !== '') || (is_string(data_get($cooperative->translations, $seoCurrentLocale.'.description')) && trim(data_get($cooperative->translations, $seoCurrentLocale.'.description')) !== '')))
+        @php($seoCanonicalLocale = 'fr')
     @elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.cooperatives.categories.show') && (! is_string(data_get($selectedCategory->translations, $seoCurrentLocale.'.name')) || trim(data_get($selectedCategory->translations, $seoCurrentLocale.'.name')) === ''))
         @php($seoCanonicalLocale = 'fr')
     @endif
@@ -75,6 +77,10 @@
             @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (is_string(data_get($product->translations, $locale.'.name')) && trim(data_get($product->translations, $locale.'.name')) !== ''))))
         @elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show'))
             @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (is_string(data_get($cooperative->translations, $locale.'.name')) && trim(data_get($cooperative->translations, $locale.'.name')) !== ''))))
+            @if (request()->routeIs('storefront.cooperatives.show') && request()->query('section') === 'about')
+                {{-- The about tab is a translation only when its own editorial text exists. --}}
+                @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || ((is_string(data_get($cooperative->translations, $locale.'.introduction')) && trim(data_get($cooperative->translations, $locale.'.introduction')) !== '') || (is_string(data_get($cooperative->translations, $locale.'.description')) && trim(data_get($cooperative->translations, $locale.'.description')) !== '')))))
+            @endif
             @if (request()->routeIs('storefront.cooperatives.categories.show'))
                 {{-- A category URL is a valid translation only when both the cooperative and category are translated. --}}
                 @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (in_array($locale, $seoAvailableLocales, true) && is_string(data_get($selectedCategory->translations, $locale.'.name')) && trim(data_get($selectedCategory->translations, $locale.'.name')) !== ''))))
