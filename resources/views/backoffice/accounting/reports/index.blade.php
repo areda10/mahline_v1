@@ -99,6 +99,22 @@
                 <tfoot><tr><th colspan="4">Totaux de la période</th><th>{{ $generalLedger['total_debit'] }}</th><th>{{ $generalLedger['total_credit'] }}</th><th>{{ $generalLedger['closing_balance'] }} {{ strtoupper($generalLedger['closing_side']) }}</th></tr></tfoot>
             </table>
         </div>
+        @if($generalLedger['pagination'])
+            <div class="page-header" aria-label="Pagination du grand livre">
+                <p class="muted">
+                    Page {{ $generalLedger['pagination']['current_page'] }} / {{ $generalLedger['pagination']['last_page'] }}
+                    — {{ $generalLedger['pagination']['total'] }} ligne(s)
+                </p>
+                <div>
+                    @if($generalLedger['pagination']['current_page'] > 1)
+                        <a class="button button-secondary" href="{{ route('backoffice.accounting.reports', array_merge(request()->query(), ['cooperativeId' => $cooperative->getKey(), 'page' => $generalLedger['pagination']['current_page'] - 1])) }}">Précédent</a>
+                    @endif
+                    @if($generalLedger['pagination']['current_page'] < $generalLedger['pagination']['last_page'])
+                        <a class="button button-secondary" href="{{ route('backoffice.accounting.reports', array_merge(request()->query(), ['cooperativeId' => $cooperative->getKey(), 'page' => $generalLedger['pagination']['current_page'] + 1])) }}">Suivant</a>
+                    @endif
+                </div>
+            </div>
+        @endif
     </section>
     @else
     <section class="card"><p class="muted">Sélectionnez un compte pour afficher son grand livre.</p></section>
