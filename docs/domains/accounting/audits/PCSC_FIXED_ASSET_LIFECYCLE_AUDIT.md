@@ -137,3 +137,17 @@ Le service de rapprochement des registres approuvés exécute désormais ses lec
 Un test négatif a été ajouté : il altère volontairement le coût enregistré d'une acquisition approuvée par un chemin de modification direct, puis vérifie que le rapprochement retourne `discrepancies_found` et identifie l'acquisition fautive. Ce scénario complète le test de rapprochement nominal.
 
 À noter : ce service est un outil d'intégrité du lien registre-vers-écriture. Il ne doit pas être présenté comme une certification comptable ou un rapprochement intégral des soldes du Grand Livre. Le calcul des soldes de classe et la traçabilité analytique par actif restent des travaux distincts.
+
+
+## Tranche de calcul ajoutée — amortissement linéaire explicite
+
+Le service pur `PcscFixedAssetDepreciationCalculator` calcule un échéancier prévisionnel en centimes entiers à partir de paramètres fournis explicitement : coût, valeur résiduelle, durée en années, date de mise en service et date de calcul. Il applique une méthode linéaire, des périodes annuelles d'anniversaire, un prorata temporis au nombre réel de jours de la période, un arrondi au centime et absorbe le reliquat d'arrondi sur la dernière année complète. Les anniversaires du 29 février sont ramenés au dernier jour de février lorsque l'année cible n'est pas bissextile.
+
+**Limites à conserver :**
+- Ce calculateur est un outil de simulation/prévision, non une décision sur la durée, le taux ou la méthode réglementaire applicable à une immobilisation.
+- Il n'est pas encore intégré au formulaire d'amortissement ni au registre d'approbation ; le montant enregistré reste contrôlé contre l'écriture comptable postée.
+- Il ne génère aucune écriture et ne modifie aucun registre.
+- Il ne prend pas encore en compte une dépréciation, une reprise, une réévaluation, une composante, une cession en cours d'exercice ou une règle fiscale/statutaire particulière.
+- La politique comptable applicable (méthodes autorisées, date de départ, convention de prorata, valeur résiduelle et durées par catégorie) doit être formellement définie et validée avant toute automatisation comptabilisée.
+
+Tests unitaires ajoutés pour la valeur résiduelle, les années complètes, le prorata, l'année bissextile, l'anniversaire du 29 février, l'arrondi du dernier exercice et les entrées invalides. Exécution locale PHPUnit encore requise.
