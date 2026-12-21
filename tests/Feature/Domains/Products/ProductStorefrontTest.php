@@ -385,7 +385,12 @@ final class ProductStorefrontTest extends TestCase
 
     public function test_product_detail_uses_canonical_and_only_real_translation_hreflang_urls(): void
     {
-        [$product] = $this->publishedProduct('Produit SEO multilingue');
+        [$product] = $this->publishedProduct('Produit SEO multilingue', [
+            // This test verifies name-only translations. The factory otherwise
+            // randomly generates a source description, which requires a translated
+            // description before another locale can be advertised in hreflang.
+            'description' => null,
+        ]);
         $product->forceFill([
             'translations' => [
                 'en' => ['name' => 'Multilingual SEO product'],
