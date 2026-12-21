@@ -231,6 +231,17 @@ final class AccountingReportServiceTest extends TestCase
         );
         $posting->post($this->payload($cooperativeId, 'chart-v2-movement', '2026-12-20', '50.00'));
 
+        // A report ending before the second chart version's first posting must
+        // retain the account label from the chart version effective at that date.
+        $historicalLedger = app(AccountingReportService::class)->generalLedger(
+            $cooperativeId,
+            '5161',
+            '2026-12-01',
+            '2026-12-15',
+        );
+        $this->assertSame('Banques', $historicalLedger['account_label_fr']);
+        $this->assertSame('100.00', $historicalLedger['total_debit']);
+
         $trialBalance = app(AccountingReportService::class)->trialBalance(
             $cooperativeId,
             '2026-12-01',
