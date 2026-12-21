@@ -21,6 +21,8 @@ return [
          * Global MAHLINE platform administration.
          */
         'super_admin_root' => [
+            'accounting.documents.view',
+            'accounting.documents.manage',
             'accounting.fixed_assets.view',
             'accounting.fixed_assets.create',
             'accounting.fixed_assets.approve',
@@ -117,6 +119,8 @@ return [
          * Administration of assigned cooperatives.
          */
         'super_admin' => [
+            'accounting.documents.view',
+            'accounting.documents.manage',
             'accounting.fixed_assets.view',
             'accounting.configuration.view',
             'accounting.reports.view',
@@ -197,6 +201,8 @@ return [
          * create, delete, reassign, or change account roles/statuses.
          */
         'cooperative_admin' => [
+            'accounting.documents.view',
+            'accounting.documents.manage',
             'accounting.fixed_assets.view',
             'accounting.configuration.view',
             'accounting.reports.view',
