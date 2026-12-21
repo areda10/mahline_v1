@@ -55,6 +55,7 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
             ->first();
 
         $openingCents = $this->toCents($opening->debit) - $this->toCents($opening->credit);
+        $openingBalanceCents = $openingCents;
 
         $periodBase = (clone $base)
             ->where('e.accounting_date', '>=', $startsOn)
@@ -157,12 +158,12 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
             'starts_on' => $startsOn,
             'ends_on' => $endsOn,
             'currency' => $currency,
-            'opening_balance' => $this->fromCents($page !== null && $page > 1 ? $this->toCents($opening->debit) - $this->toCents($opening->credit) : $openingCents),
-            'opening_side' => $this->side($openingCents),
+            'opening_balance' => $this->fromCents($openingBalanceCents),
+            'opening_side' => $this->side($openingBalanceCents),
             'total_debit' => $this->fromCents($debitCents),
             'total_credit' => $this->fromCents($creditCents),
-            'closing_balance' => $this->fromCents($runningCents),
-            'closing_side' => $this->side($runningCents),
+            'closing_balance' => $this->fromCents($openingBalanceCents + $debitCents - $creditCents),
+            'closing_side' => $this->side($openingBalanceCents + $debitCents - $creditCents),
             'lines' => $lines->all(),
             'pagination' => $page === null ? null : [
                 'current_page' => $page,
