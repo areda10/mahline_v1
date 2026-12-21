@@ -441,6 +441,40 @@ final class ProductStorefrontTest extends TestCase
             ->assertDontSee('hreflang="en-MA"', false);
     }
 
+    public function test_product_with_untranslated_source_description_is_not_indexed_in_another_locale(): void
+    {
+        [$product] = $this->publishedProduct('Produit avec description source');
+        $product->forceFill([
+            'description' => 'Description source française non traduite.',
+            'translations' => [
+                'fr' => [
+                    'name' => 'Produit avec description source',
+                    'description' => 'Description source française non traduite.',
+                ],
+                'en' => [
+                    'name' => 'Product with source description',
+                ],
+            ],
+        ])->save();
+
+        config(['app.url' => 'https://mahline.com']);
+        $canonical = 'https://mahline.com'.route('storefront.products.show', [
+            'locale' => 'fr',
+            'product' => (string) $product->getRouteKey(),
+        ], false);
+
+        $this->get(route('storefront.products.show', [
+            'locale' => 'en',
+            'product' => (string) $product->getRouteKey(),
+        ]))
+            ->assertOk()
+            ->assertSee('Description source française non traduite.')
+            ->assertSee('<meta name="robots" content="noindex,follow">', false)
+            ->assertSee('<link rel="canonical" href="'.$canonical.'">', false)
+            ->assertSee('<meta property="og:locale" content="fr_MA">', false)
+            ->assertDontSee('hreflang="en-MA"', false);
+    }
+
     public function test_localized_storefront_url_overrides_authenticated_users_saved_locale(): void
     {
         [$product] = $this->publishedProduct('Produit langue URL');
