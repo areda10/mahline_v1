@@ -107,7 +107,7 @@ final class AccountingJournalConfigurationTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        $this->expectException(\\LogicException::class);
+        $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('type cannot change after journal entries');
         app(AccountingJournalConfigurationService::class)->update(
             $cooperativeId,
