@@ -12,6 +12,7 @@ use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDepreciationRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
+use App\Domains\Accounting\Services\PcscFixedAssetImpairmentRegistry;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -275,6 +276,103 @@ final class FixedAssetWorkspaceController
         $path = $event->evidence_reference;
         abort_unless(is_string($path)
             && str_starts_with($path, 'accounting/fixed-assets/'.$cooperativeId.'/depreciations/')
+            && Storage::disk('local')->exists($path), 404);
+        $actualHash = hash_file('sha256', Storage::disk('local')->path($path));
+        abort_unless(is_string($actualHash) && hash_equals((string) $event->evidence_sha256, $actualHash), 404);
+
+        return Storage::disk('local')->download($path, basename($path), [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function createImpairment(Request $request, string $cooperativeId): View
+    {
+        $cooperative = $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.impairment.create');
+        $assets = AccountingFixedAssetAcquisition::query()
+            ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
+            ->whereNotIn('asset_reference', AccountingFixedAssetDisposal::query()
+                ->select('asset_reference')->where('cooperative_id', $cooperativeId)->where('status', 'approved'))
+            ->orderBy('asset_reference')->get(['asset_reference', 'asset_label', 'acquisition_date', 'acquisition_cost']);
+        $entries = JournalEntry::query()->where('cooperative_id', $cooperativeId)->where('status', 'posted')
+            ->orderByDesc('accounting_date')->orderByDesc('id')->paginate(50)->withQueryString();
+
+        return view('backoffice.accounting.fixed-assets.impairments.create', compact('cooperative', 'assets', 'entries'));
+    }
+
+    public function storeImpairment(Request $request, string $cooperativeId, PcscFixedAssetImpairmentRegistry $registry): RedirectResponse
+    {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.impairment.create');
+        $data = $request->validate([
+            'asset_reference' => ['required', 'string', 'max:80'],
+            'impairment_date' => ['required', 'date_format:Y-m-d'],
+            'impairment_amount' => ['required', 'string', 'regex:/\A\d{1,13}(?:\.\d{1,2})?\z/'],
+            'expense_account_code' => ['required', 'string', 'regex:/\A6\d{2,11}\z/'],
+            'accumulated_impairment_account_code' => ['required', 'string', 'regex:/\A29\d{1,10}\z/'],
+            'journal_entry_id' => ['required', 'ulid'],
+            'evidence' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
+        ]);
+        $file = $data['evidence'];
+        $directory = 'accounting/fixed-assets/'.$cooperativeId.'/impairments';
+        $path = $file->storeAs($directory, (string) Str::ulid().'.'.$file->extension(), 'local');
+        if (! is_string($path) || $path === '') {
+            throw ValidationException::withMessages(['evidence' => 'Le justificatif n’a pas pu être enregistré.']);
+        }
+        $hash = hash_file('sha256', Storage::disk('local')->path($path));
+        if (! is_string($hash)) {
+            Storage::disk('local')->delete($path);
+            throw ValidationException::withMessages(['evidence' => 'Le justificatif ne peut pas être vérifié.']);
+        }
+
+        try {
+            $registry->createDraft([
+                'cooperative_id' => $cooperativeId,
+                'asset_reference' => $data['asset_reference'],
+                'impairment_date' => $data['impairment_date'],
+                'impairment_amount' => $data['impairment_amount'],
+                'expense_account_code' => $data['expense_account_code'],
+                'accumulated_impairment_account_code' => $data['accumulated_impairment_account_code'],
+                'journal_entry_id' => $data['journal_entry_id'],
+                'evidence_reference' => $path,
+                'evidence_sha256' => $hash,
+                'created_by' => (string) $request->user()->getKey(),
+            ]);
+        } catch (InvalidArgumentException $exception) {
+            Storage::disk('local')->delete($path);
+            throw ValidationException::withMessages(['journal_entry_id' => $exception->getMessage()]);
+        } catch (\\Throwable $exception) {
+            Storage::disk('local')->delete($path);
+            throw $exception;
+        }
+
+        return redirect()->route('backoffice.accounting.fixed-assets.index', $cooperativeId)
+            ->with('status', 'Le brouillon de dépréciation a été créé et attend une approbation indépendante.');
+    }
+
+    public function approveImpairment(Request $request, string $cooperativeId, string $impairmentId, PcscFixedAssetImpairmentRegistry $registry): RedirectResponse
+    {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.impairment.approve');
+        $data = $request->validate(['approval_evidence' => ['required', 'string', 'min:3', 'max:2000']]);
+        $event = AccountingFixedAssetImpairmentEvent::query()->where('cooperative_id', $cooperativeId)
+            ->whereKey($impairmentId)->firstOrFail();
+        try {
+            $registry->approve($impairmentId, (string) $request->user()->getKey(), $data['approval_evidence']);
+        } catch (InvalidArgumentException $exception) {
+            throw ValidationException::withMessages(['approval_evidence' => $exception->getMessage()]);
+        }
+
+        return redirect()->route('backoffice.accounting.fixed-assets.index', $cooperativeId)
+            ->with('status', 'La dépréciation a été approuvée.');
+    }
+
+    public function impairmentEvidence(Request $request, string $cooperativeId, string $impairmentId): StreamedResponse
+    {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.view');
+        $event = AccountingFixedAssetImpairmentEvent::query()->where('cooperative_id', $cooperativeId)
+            ->whereKey($impairmentId)->firstOrFail();
+        $path = $event->evidence_reference;
+        abort_unless(is_string($path)
+            && str_starts_with($path, 'accounting/fixed-assets/'.$cooperativeId.'/impairments/')
             && Storage::disk('local')->exists($path), 404);
         $actualHash = hash_file('sha256', Storage::disk('local')->path($path));
         abort_unless(is_string($actualHash) && hash_equals((string) $event->evidence_sha256, $actualHash), 404);
