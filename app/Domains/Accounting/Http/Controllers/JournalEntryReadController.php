@@ -77,6 +77,81 @@ final class JournalEntryReadController
         ]);
     }
 
+    public function export(Request $request, string $cooperativeId): StreamedResponse
+    {
+        $this->authorizedCooperative($request, $cooperativeId);
+        $filters = $request->validate([
+            'journal_code' => [
+                'nullable', 'string', 'max:12',
+                Rule::exists('accounting_journals', 'code')->where('cooperative_id', $cooperativeId),
+            ],
+            'period_id' => [
+                'nullable', 'string',
+                Rule::exists('accounting_periods', 'id')->where('cooperative_id', $cooperativeId),
+            ],
+            'from_date' => ['nullable', 'date_format:Y-m-d'],
+            'to_date' => array_values(array_filter([
+                'nullable', 'date_format:Y-m-d',
+                $request->filled('from_date') ? 'after_or_equal:from_date' : null,
+            ])),
+            'account_code' => ['nullable', 'regex:/\\A\\d{3,12}\\z/'],
+            'status' => ['nullable', Rule::in(['posted', 'draft'])],
+        ]);
+
+        $query = JournalEntry::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->when($filters['journal_code'] ?? null, fn ($query, $code) => $query->where('journal_code', $code))
+            ->when($filters['period_id'] ?? null, function ($query, $periodId) use ($cooperativeId): void {
+                $period = AccountingPeriod::query()->where('cooperative_id', $cooperativeId)->whereKey($periodId)->firstOrFail();
+                $query->whereBetween('accounting_date', [$period->starts_on->toDateString(), $period->ends_on->toDateString()]);
+            })
+            ->when($filters['from_date'] ?? null, fn ($query, $date) => $query->whereDate('accounting_date', '>=', $date))
+            ->when($filters['to_date'] ?? null, fn ($query, $date) => $query->whereDate('accounting_date', '<=', $date))
+            ->when($filters['account_code'] ?? null, fn ($query, $code) => $query->whereHas('lines', fn ($lines) => $lines->where('account_code', $code)))
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->withCount('lines')
+            ->orderBy('accounting_date')
+            ->orderBy('id');
+
+        Log::info('Accounting journal entries exported.', [
+            'cooperative_id' => $cooperativeId,
+            'actor_id' => $request->user()?->getAuthIdentifier(),
+            'filters' => $filters,
+        ]);
+
+        return response()->streamDownload(function () use ($query): void {
+            $output = fopen('php://output', 'w');
+            if ($output === false) {
+                return;
+            }
+
+            fwrite($output, "\\xEF\\xBB\\xBF");
+            fputcsv($output, ['Date comptable', 'Journal', 'Numéro', 'Libellé', 'Nombre de lignes', 'Débit', 'Crédit', 'Devise', 'État'], ';', '"', '\\\\');
+            foreach ($query->cursor() as $entry) {
+                $cells = [
+                    $entry->accounting_date->format('Y-m-d'),
+                    $entry->journal_code,
+                    $entry->entry_number ?? '',
+                    $entry->description ?? '',
+                    (string) $entry->lines_count,
+                    (string) $entry->total_debit,
+                    (string) $entry->total_credit,
+                    $entry->currency,
+                    $entry->status,
+                ];
+                $cells = array_map(static function (string $value): string {
+                    return preg_match('/^[\\s]*[=+@\\-]/u', $value) === 1 ? "'".$value : $value;
+                }, $cells);
+                fputcsv($output, $cells, ';', '"', '\\\\');
+            }
+
+            fclose($output);
+        }, 'mahline-ecritures-comptables-'.$cooperativeId.'.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'no-store, private',
+        ]);
+    }
+
     public function show(Request $request, string $cooperativeId, string $entryId): View
     {
         $cooperative = $this->authorizedCooperative($request, $cooperativeId);
