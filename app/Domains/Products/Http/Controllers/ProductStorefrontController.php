@@ -48,11 +48,16 @@ final class ProductStorefrontController
 
         if (! empty($filters['q'])) {
             $term = trim($filters['q']);
-            $products->where(function (Builder $query) use ($term): void {
+            $locale = (string) $request->route('locale', app()->getLocale());
+
+            $products->where(function (Builder $query) use ($term, $locale): void {
                 $query->where('name', 'like', '%'.$term.'%')
                     ->orWhere('description', 'like', '%'.$term.'%')
+                    ->orWhere("translations->{$locale}->name", 'like', '%'.$term.'%')
+                    ->orWhere("translations->{$locale}->description", 'like', '%'.$term.'%')
                     ->orWhereHas('cooperative', static fn (Builder $cooperative) => $cooperative
-                        ->where('name', 'like', '%'.$term.'%'));
+                        ->where('name', 'like', '%'.$term.'%')
+                        ->orWhere("translations->{$locale}->name", 'like', '%'.$term.'%'));
             });
         }
 
