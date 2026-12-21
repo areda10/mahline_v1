@@ -6,6 +6,7 @@ namespace Tests\Feature\Domains\Accounting;
 
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Models\AccountingPeriod;
 use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
 use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
@@ -45,7 +46,7 @@ final class JournalEntryReadWorkspaceTest extends TestCase
             ->get(route('backoffice.accounting.entries.index', [
                 'cooperativeId' => $cooperative->getKey(),
                 'journal_code' => 'OD',
-                'period_id' => \App\Domains\Accounting\Models\AccountingPeriod::query()
+                'period_id' => AccountingPeriod::query()
                     ->where('cooperative_id', $cooperative->getKey())->value('id'),
                 'from_date' => '2026-12-01',
                 'to_date' => '2026-12-31',
@@ -127,7 +128,7 @@ final class JournalEntryReadWorkspaceTest extends TestCase
         $otherCooperative = Cooperative::factory()->active()->create();
         $this->configureAccounting((string) $cooperative->getKey());
         $this->configureAccounting((string) $otherCooperative->getKey());
-        $foreignPeriodId = \App\Domains\Accounting\Models\AccountingPeriod::query()
+        $foreignPeriodId = AccountingPeriod::query()
             ->where('cooperative_id', $otherCooperative->getKey())->value('id');
         $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
 
