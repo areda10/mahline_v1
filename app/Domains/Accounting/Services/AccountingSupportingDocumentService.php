@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domains\Accounting\Services;
+
+use App\Domains\Accounting\Models\AccountingFixedAssetAcquisition;
+use App\Domains\Accounting\Models\AccountingFixedAssetDepreciationEvent;
+use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
+use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
+use App\Domains\Accounting\Models\AccountingPeriod;
+use App\Domains\Accounting\Models\AccountingSupportingDocument;
+use App\Domains\Accounting\Models\JournalEntry;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Media\Enums\MediaCategory;
+use App\Domains\Media\Services\MediaService;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+final class AccountingSupportingDocumentService
+{
+    private const DOCUMENT_TYPES = [
+        'invoice',
+        'receipt',
+        'bank_statement',
+        'contract',
+        'tax_document',
+        'purchase_order',
+        'delivery_note',
+        'other',
+    ];
+
+    private const DOCUMENTABLE_TYPES = [
+        JournalEntry::class,
+        AccountingPeriod::class,
+        AccountingFixedAssetAcquisition::class,
+        AccountingFixedAssetDepreciationEvent::class,
+        AccountingFixedAssetImpairmentEvent::class,
+        AccountingFixedAssetDisposal::class,
+    ];
+
+    public function __construct(private readonly MediaService $media) {}
+
+    public function register(
+        User $actor,
+        string $cooperativeId,
+        Model $documentable,
+        array $attributes,
+        UploadedFile $file,
+    ): AccountingSupportingDocument {
+        if (! $actor->hasPermission('accounting.documents.manage')) {
+            abort(403);
+        }
+
+        if (
+            ! in_array($documentable::class, self::DOCUMENTABLE_TYPES, true)
+            || (string) $documentable->getAttribute('cooperative_id') !== $cooperativeId
+        ) {
+            throw ValidationException::withMessages([
+                'documentable_id' => ['La pièce justificative doit être rattachée à un objet comptable de cette coopérative.'],
+            ]);
+        }
+
+        if (! in_array($attributes['document_type'] ?? null, self::DOCUMENT_TYPES, true)) {
+            throw ValidationException::withMessages([
+                'document_type' => ['Le type de pièce justificative est invalide.'],
+            ]);
+        }
+
+        return DB::transaction(function () use ($actor, $cooperativeId, $documentable, $attributes, $file): AccountingSupportingDocument {
+            $document = AccountingSupportingDocument::query()->create([
+                'cooperative_id' => $cooperativeId,
+                'documentable_type' => $documentable->getMorphClass(),
+                'documentable_id' => (string) $documentable->getKey(),
+                'document_type' => $attributes['document_type'],
+                'reference' => filled($attributes['reference'] ?? null) ? trim($attributes['reference']) : null,
+                'description' => trim($attributes['description']),
+                'document_date' => $attributes['document_date'] ?? null,
+                'uploaded_by' => (string) $actor->getKey(),
+                'status' => 'active',
+            ]);
+
+            $this->media->upload(
+                $actor,
+                $document,
+                $file,
+                MediaCategory::ACCOUNTING_EVIDENCE->value,
+            );
+
+            return $document->load(['media', 'documentable']);
+        });
+    }
+
+    /** @return list<string> */
+    public function documentableTypes(): array
+    {
+        return self::DOCUMENTABLE_TYPES;
+    }
+}
