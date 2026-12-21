@@ -103,7 +103,7 @@ final class AccountingPeriodServiceTest extends TestCase
         ]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('draft journal entries remain');
+        $this->expectExceptionMessage('brouillon(s) restent à traiter');
         app(AccountingPeriodService::class)->close((string) $period->getKey());
     }
 
