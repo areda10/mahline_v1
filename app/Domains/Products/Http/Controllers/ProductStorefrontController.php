@@ -110,7 +110,7 @@ final class ProductStorefrontController
         $locale = in_array($locale, ['fr', 'ar', 'en'], true) ? $locale : 'fr';
         $localizedNamePath = '$."'.$locale.'".name';
         $localizedNameOrder = static fn (Builder $query) => $query->orderByRaw(
-            "COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(products.translations, ?)), ''), products.name) ASC",
+            "COALESCE(NULLIF(TRIM(JSON_UNQUOTE(JSON_EXTRACT(products.translations, ?))), ''), products.name) ASC",
             [$localizedNamePath],
         );
 
