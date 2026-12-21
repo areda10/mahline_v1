@@ -42,6 +42,7 @@
                 @endif
             </div>
             <button class="button" type="submit">Afficher l'état</button>
+            <a class="button button-secondary" href="{{ route('backoffice.accounting.reports.export', ['cooperativeId' => $cooperative->getKey(), 'report' => $reportType, 'starts_on' => $startsOn, 'ends_on' => $endsOn, 'currency' => $currency, 'account_code' => $selectedAccountCode]) }}">Exporter CSV</a>
         </form>
     </section>
 
