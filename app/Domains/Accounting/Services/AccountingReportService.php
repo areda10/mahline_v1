@@ -296,7 +296,7 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
             ->where('e.cooperative_id', $cooperativeId)
             ->where('e.status', 'posted')
             ->where('e.currency', $currency)
-            ->whereDate('e.accounting_date', '<=', $endsOn);
+            ->where('e.accounting_date', '<=', $endsOn);
     }
 
     private function applyAuxiliaryFilter($query, ?string $auxiliaryType, ?string $auxiliaryId): void
