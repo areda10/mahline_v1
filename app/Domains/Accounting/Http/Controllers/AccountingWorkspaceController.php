@@ -116,7 +116,7 @@ final class AccountingWorkspaceController
             ->with('status', 'La période comptable a été ouverte.');
     }
 
-    public function closePeriod(Request $request, string $cooperativeId, string $periodId, AccountingPeriodService $periods): RedirectResponse
+    public function requestPeriodClosure(Request $request, string $cooperativeId, string $periodId, AccountingPeriodService $periods): RedirectResponse
     {
         $this->authorizedCooperative($request, $cooperativeId, 'accounting.periods.close');
         $data = $request->validate([
@@ -125,17 +125,46 @@ final class AccountingWorkspaceController
         $period = AccountingPeriod::query()->where('cooperative_id', $cooperativeId)->whereKey($periodId)->firstOrFail();
 
         try {
-            $periods->close(
-                (string) $period->getKey(),
-                (string) $request->user()->getKey(),
-                $data['closure_note'],
-            );
-        } catch (LogicException $exception) {
+            $periods->requestClosure((string) $period->getKey(), (string) $request->user()->getKey(), $data['closure_note']);
+        } catch (InvalidArgumentException|LogicException $exception) {
             throw ValidationException::withMessages(['closure_note' => $exception->getMessage()]);
         }
 
         return redirect()->route('backoffice.accounting.index', $cooperativeId)
-            ->with('status', 'La période comptable a été clôturée. Toute nouvelle écriture sur cette période est bloquée.');
+            ->with('status', 'La demande de clôture a été transmise. Une approbation par un autre utilisateur est obligatoire.');
+    }
+
+    public function approvePeriodClosure(Request $request, string $cooperativeId, string $periodId, AccountingPeriodService $periods): RedirectResponse
+    {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.periods.close');
+        $period = AccountingPeriod::query()->where('cooperative_id', $cooperativeId)->whereKey($periodId)->firstOrFail();
+
+        try {
+            $periods->approveClosure((string) $period->getKey(), (string) $request->user()->getKey());
+        } catch (LogicException|InvalidArgumentException $exception) {
+            throw ValidationException::withMessages(['closure_approval' => $exception->getMessage()]);
+        }
+
+        return redirect()->route('backoffice.accounting.index', $cooperativeId)
+            ->with('status', 'La clôture a été approuvée par un second utilisateur. L’instantané comptable SHA-256 est enregistré.');
+    }
+
+    public function rejectPeriodClosure(Request $request, string $cooperativeId, string $periodId, AccountingPeriodService $periods): RedirectResponse
+    {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.periods.close');
+        $data = $request->validate([
+            'rejection_reason' => ['required', 'string', 'min:5', 'max:500'],
+        ]);
+        $period = AccountingPeriod::query()->where('cooperative_id', $cooperativeId)->whereKey($periodId)->firstOrFail();
+
+        try {
+            $periods->rejectClosure((string) $period->getKey(), (string) $request->user()->getKey(), $data['rejection_reason']);
+        } catch (LogicException|InvalidArgumentException $exception) {
+            throw ValidationException::withMessages(['rejection_reason' => $exception->getMessage()]);
+        }
+
+        return redirect()->route('backoffice.accounting.index', $cooperativeId)
+            ->with('status', 'La demande de clôture a été refusée. La période est de nouveau ouverte et la décision est tracée.');
     }
 
     private function authorizedCooperative(Request $request, string $cooperativeId, string $permission): Cooperative
