@@ -115,11 +115,15 @@ final class ProductStorefrontController
         );
 
         match ($filters['sort'] ?? 'newest') {
-            'price_asc' => $products->orderByRaw('COALESCE(storefront_min_variant_price, products.price) ASC')->tap($localizedNameOrder),
-            'price_desc' => $products->orderByRaw('COALESCE(storefront_min_variant_price, products.price) DESC')->tap($localizedNameOrder),
-            'name' => $localizedNameOrder($products),
+            'price_asc' => $products->orderByRaw('COALESCE(storefront_min_variant_price, products.price) ASC'),
+            'price_desc' => $products->orderByRaw('COALESCE(storefront_min_variant_price, products.price) DESC'),
+            'name' => null,
             default => $products->orderByDesc('created_at'),
         };
+
+        if (in_array($filters['sort'] ?? '', ['price_asc', 'price_desc', 'name'], true)) {
+            $localizedNameOrder($products);
+        }
 
         // Every user-selected sort needs a unique final key: equal prices or names
         // must not move unpredictably between pages when records are inserted.
