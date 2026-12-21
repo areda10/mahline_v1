@@ -148,6 +148,28 @@ final class StorefrontSeoCanonicalHreflangTest extends TestCase
             ->assertDontSee('hreflang="en-MA"', false);
     }
 
+    public function test_cooperative_about_tab_prefers_requested_locale_description_before_source_language_intro(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create([
+            'translations' => [
+                'fr' => [
+                    'name' => 'Coopérative française',
+                    'introduction' => 'Présentation source en français.',
+                ],
+                'en' => [
+                    'name' => 'English cooperative name',
+                    'description' => 'The cooperative grows local organic produce.',
+                ],
+            ],
+        ]);
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+
+        $this->get('/en/cooperatives/'.$cooperative->getKey().'?section=about')
+            ->assertOk()
+            ->assertSee('The cooperative grows local organic produce.')
+            ->assertDontSee('Présentation source en français.');
+    }
+
     public function test_cooperative_about_tab_is_not_indexed_in_a_locale_without_localized_editorial_text(): void
     {
         config(['app.url' => 'https://mahline.com']);
