@@ -222,6 +222,10 @@ final class JournalEntryPostingService
         }
 
         $currency = $data['currency'] ?? 'MAD';
+        if (! is_string($currency) || preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
+            throw new InvalidArgumentException('Currency must be a three-letter uppercase ISO code.');
+        }
+
         if ($currency !== 'MAD') {
             throw new InvalidArgumentException('MAHLINE accounting entries must use MAD as their only currency.');
         }
