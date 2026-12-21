@@ -148,6 +148,35 @@ final class StorefrontSeoCanonicalHreflangTest extends TestCase
             ->assertDontSee('hreflang="en-MA"', false);
     }
 
+    public function test_cooperative_about_tab_is_not_indexed_in_a_locale_without_localized_editorial_text(): void
+    {
+        config(['app.url' => 'https://mahline.com']);
+
+        $cooperative = Cooperative::factory()->active()->create([
+            'translations' => [
+                'fr' => [
+                    'name' => 'Coopérative française',
+                    'introduction' => 'Présentation française affichée dans l’onglet à propos.',
+                ],
+                'en' => [
+                    'name' => 'English cooperative name',
+                ],
+            ],
+        ]);
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+
+        $canonical = 'https://mahline.com/fr/cooperatives/'.$cooperative->getKey().'?section=about';
+
+        $this->get('/en/cooperatives/'.$cooperative->getKey().'?section=about')
+            ->assertOk()
+            ->assertSee('Présentation française affichée dans l’onglet à propos.')
+            ->assertSee('<meta name="robots" content="noindex,follow">', false)
+            ->assertSee('<link rel="canonical" href="'.$canonical.'">', false)
+            ->assertSee('<meta property="og:url" content="'.$canonical.'">', false)
+            ->assertSee('<meta property="og:locale" content="fr_MA">', false)
+            ->assertDontSee('hreflang="en-MA"', false);
+    }
+
     public function test_cooperative_hreflang_only_advertises_existing_name_translations(): void
     {
         config(['app.url' => 'https://mahline.com']);
