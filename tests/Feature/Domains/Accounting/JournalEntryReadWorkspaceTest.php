@@ -102,6 +102,10 @@ final class JournalEntryReadWorkspaceTest extends TestCase
         $this->configureAccounting((string) $otherCooperative->getKey());
         $ownEntry = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey(), 'own-entry'));
         $otherEntry = app(JournalEntryPostingService::class)->post($this->payload((string) $otherCooperative->getKey(), 'other-entry'));
+
+        // Journal numbering is scoped to a cooperative, so both entries may share OD-000001.
+        $this->assertSame($ownEntry->entry_number, $otherEntry->entry_number);
+
         $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
 
         $this->actingAs($actor)
