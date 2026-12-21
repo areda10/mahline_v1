@@ -21,6 +21,14 @@
     @php($seoRoute = request()->route()->getName())
     @php($seoRouteParameters = $storefrontRouteParameters)
     @php($seoCurrentLocale = request()->route('locale', app()->getLocale()))
+    @php($seoCanonicalLocale = $seoCurrentLocale)
+    @if ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.products.show') && (! is_string(data_get($product->translations, $seoCurrentLocale.'.name')) || trim(data_get($product->translations, $seoCurrentLocale.'.name')) === ''))
+        @php($seoCanonicalLocale = 'fr')
+    @elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show') && (! is_string(data_get($cooperative->translations, $seoCurrentLocale.'.name')) || trim(data_get($cooperative->translations, $seoCurrentLocale.'.name')) === ''))
+        @php($seoCanonicalLocale = 'fr')
+    @elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.cooperatives.categories.show') && (! is_string(data_get($selectedCategory->translations, $seoCurrentLocale.'.name')) || trim(data_get($selectedCategory->translations, $seoCurrentLocale.'.name')) === ''))
+        @php($seoCanonicalLocale = 'fr')
+    @endif
     @php($seoIsFilteredShop = request()->routeIs('storefront.products.index') && array_intersect(array_keys(request()->query()), ['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort']) !== [])
     @if (
         (request()->routeIs('storefront.products.index') && ! $seoIsFilteredShop
@@ -29,9 +37,11 @@
     )
         @php($seoRouteParameters['page'] = (int) request()->query('page'))
     @endif
-    @php($seoCanonicalUrl = rtrim((string) config('app.url'), '/') . route($seoRoute, array_merge($seoRouteParameters, ['locale' => $seoCurrentLocale]), false))
+    @php($seoCanonicalUrl = rtrim((string) config('app.url'), '/') . route($seoRoute, array_merge($seoRouteParameters, ['locale' => $seoCanonicalLocale]), false))
     @if (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
         <meta name="robots" content="noindex,nofollow">
+    @elseif ($seoCanonicalLocale !== $seoCurrentLocale)
+        <meta name="robots" content="noindex,follow">
     @elseif (request()->routeIs('storefront.products.index') && array_intersect(array_keys(request()->query()), ['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort']) !== [])
         <meta name="robots" content="noindex,follow">
     @endif
