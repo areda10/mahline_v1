@@ -65,7 +65,7 @@ final class JournalEntryReadWorkspaceTest extends TestCase
             ->assertSee('Lignes comptables')
             ->assertSee('5161')
             ->assertSee('7111')
-            ->assertSee('100,00');
+            ->assertSee('100.00');
     }
 
     public function test_entry_listing_is_paginated_and_keeps_filters_in_pagination_links(): void
