@@ -132,7 +132,9 @@ final class JournalEntryReadWorkspaceTest extends TestCase
         $otherCooperative = Cooperative::factory()->active()->create();
         $this->configureAccounting((string) $cooperative->getKey());
         $this->configureAccounting((string) $otherCooperative->getKey());
-        app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey(), 'export-own'));
+        $ownPayload = $this->payload((string) $cooperative->getKey(), 'export-own');
+        $ownPayload['description'] = '=HYPERLINK("https://example.invalid","ouvrir")';
+        app(JournalEntryPostingService::class)->post($ownPayload);
         app(JournalEntryPostingService::class)->post($this->payload((string) $otherCooperative->getKey(), 'export-other'));
         $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
 
@@ -146,9 +148,12 @@ final class JournalEntryReadWorkspaceTest extends TestCase
             ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
             ->assertHeader('Cache-Control', 'no-store, private');
         $csv = $response->streamedContent();
-        $this->assertStringContainsString('Écriture de consultation export-own', $csv);
+        $this->assertStringContainsString("'=HYPERLINK", $csv);
         $this->assertStringNotContainsString('Écriture de consultation export-other', $csv);
         $this->assertStringContainsString('Date comptable;Journal;Numéro', $csv);
+        $this->assertStringContainsString(';5161;', $csv);
+        $this->assertStringContainsString(';7111;', $csv);
+        $this->assertStringContainsString(';100.00;', $csv);
     }
 
     public function test_csv_export_rejects_access_to_an_unassigned_cooperative(): void
