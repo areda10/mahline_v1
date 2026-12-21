@@ -197,6 +197,34 @@ final class AccountingPeriodServiceTest extends TestCase
         DB::table('accounting_period_closure_events')->where('id', $eventId)->delete();
     }
 
+    public function test_approval_rechecks_preflight_and_keeps_request_pending_when_new_blocker_exists(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $service = app(AccountingPeriodService::class);
+        $period = $service->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
+        $service->requestClosure((string) $period->getKey(), (string) Str::ulid(), 'Demande de clôture annuelle');
+
+        DB::table('accounting_journal_entries')->insert([
+            'id' => (string) Str::ulid(),
+            'cooperative_id' => $cooperative->getKey(),
+            'journal_code' => 'OD',
+            'entry_number' => 'OD-LATE-DRAFT-000001',
+            'accounting_date' => '2026-06-15',
+            'status' => 'draft',
+            'currency' => 'MAD',
+            'idempotency_key' => 'period-late-draft-blocker',
+            'payload_hash' => str_repeat('e', 64),
+            'total_debit' => '10.00',
+            'total_credit' => '10.00',
+            'posted_at' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->expectException(LogicException::class);
+        $service->approveClosure((string) $period->getKey(), (string) Str::ulid());
+    }
+
     public function test_closed_period_is_immutable_through_the_model(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
@@ -349,6 +377,12 @@ final class AccountingPeriodServiceTest extends TestCase
         $this->assertSame('100.00', $preflight['currency_totals'][0]['credit']);
         $this->assertTrue($preflight['currency_totals'][0]['balanced']);
         $this->assertSame([], $preflight['blockers']);
+
+        $service->requestClosure((string) $period->getKey(), (string) Str::ulid(), 'Clôture annuelle après contrôle');
+        $closed = $service->approveClosure((string) $period->getKey(), (string) Str::ulid());
+        $this->assertCount(1, $closed->closure_snapshot['entries']);
+        $this->assertCount(2, $closed->closure_snapshot['entries'][0]['lines']);
+        $this->assertTrue($service->verifyClosureSnapshot((string) $period->getKey()));
     }
 
     public function test_preclose_blocks_periods_containing_non_mad_legacy_entries(): void
