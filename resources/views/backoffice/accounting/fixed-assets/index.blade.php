@@ -8,6 +8,11 @@
         <h1>Registre des immobilisations</h1>
         <p class="muted">Coopérative : {{ $cooperative->getKey() }}</p>
     </div>
+    <div class="actions">
+        <a class="button button-secondary" href="{{ route('backoffice.accounting.index', $cooperative->getKey()) }}">Espace comptable</a>
+        <a class="button button-secondary" href="{{ route('backoffice.accounting.fixed-assets.reconciliation', ['cooperativeId' => $cooperative->getKey(), 'as_of_date' => $asOfDate]) }}">Contrôle et rapprochement</a>
+    </div>
+</div>
     <a class="button button-secondary" href="{{ route('backoffice.accounting.fixed-assets.reconciliation', ['cooperativeId' => $cooperative->getKey(), 'as_of_date' => $asOfDate]) }}">Contrôle et rapprochement</a>
 </div>
 
