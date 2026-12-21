@@ -61,6 +61,8 @@ final class SitemapTest extends TestCase
         $product = Product::factory()->forCooperative($cooperative)->create([
             'unit_id' => $unitId,
             'price' => '45.00',
+            // No source description: a translated name is sufficient for this locale.
+            'description' => null,
             'translations' => ['en' => ['name' => 'Published honey']],
         ]);
 
