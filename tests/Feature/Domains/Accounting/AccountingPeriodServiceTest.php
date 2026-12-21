@@ -86,6 +86,7 @@ final class AccountingPeriodServiceTest extends TestCase
         $this->assertSame($approver, $closed->closure_approved_by);
         $this->assertNotNull($closed->closure_snapshot);
         $this->assertSame(64, strlen((string) $closed->closure_snapshot_sha256));
+        $this->assertTrue($service->verifyClosureSnapshot((string) $period->getKey()));
         $this->assertDatabaseHas('accounting_period_closure_events', ['accounting_period_id' => $period->getKey(), 'event_type' => 'requested']);
         $this->assertDatabaseHas('accounting_period_closure_events', ['accounting_period_id' => $period->getKey(), 'event_type' => 'approved', 'snapshot_sha256' => $closed->closure_snapshot_sha256]);
     }
@@ -194,6 +195,46 @@ final class AccountingPeriodServiceTest extends TestCase
 
         $this->expectException(\\Illuminate\\Database\\QueryException::class);
         DB::table('accounting_period_closure_events')->where('id', $eventId)->delete();
+    }
+
+    public function test_closed_period_is_immutable_through_the_model(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $service = app(AccountingPeriodService::class);
+        $period = $service->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
+        $service->requestClosure((string) $period->getKey(), (string) Str::ulid(), 'Demande de clôture annuelle');
+        $closed = $service->approveClosure((string) $period->getKey(), (string) Str::ulid());
+
+        try {
+            $closed->closure_note = 'Modification interdite';
+            $closed->save();
+            $this->fail('A closed accounting period must reject model updates.');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString('immutable', $exception->getMessage());
+        }
+
+        $this->expectException(LogicException::class);
+        $closed->delete();
+    }
+
+    public function test_snapshot_verification_detects_stored_snapshot_tampering(): void
+    {
+        if (DB::getDriverName() === 'mysql') {
+            $this->markTestSkipped('MySQL JSON storage and closed-period triggers prevent direct tampering.');
+        }
+
+        $cooperative = Cooperative::factory()->active()->create();
+        $service = app(AccountingPeriodService::class);
+        $period = $service->open((string) $cooperative->getKey(), 'FY2026', '2026-01-01', '2026-12-31');
+        $service->requestClosure((string) $period->getKey(), (string) Str::ulid(), 'Demande de clôture annuelle');
+        $closed = $service->approveClosure((string) $period->getKey(), (string) Str::ulid());
+        $snapshot = $closed->closure_snapshot;
+        $snapshot['period']['code'] = 'TAMPERED';
+        DB::table('accounting_periods')->where('id', $period->getKey())->update([
+            'closure_snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR),
+        ]);
+
+        $this->assertFalse($service->verifyClosureSnapshot((string) $period->getKey()));
     }
 
     public function test_preclose_reports_drafts_without_mutating_the_open_period(): void
