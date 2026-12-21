@@ -154,6 +154,15 @@ final class MediaService
                     }
                 }
 
+                if (
+                    $mediaCategory === MediaCategory::ACCOUNTING_EVIDENCE
+                    && $lockedOwner->media()->withTrashed()->exists()
+                ) {
+                    throw ValidationException::withMessages([
+                        'file' => ['Une pièce justificative ne peut recevoir qu’un seul fichier ; créez une nouvelle pièce pour tout remplacement.'],
+                    ]);
+                }
+
                 if ($mediaCategory === MediaCategory::DOCUMENT) {
                     $limit = $this->positiveLimit('media.limits.documents_per_owner', 20);
                     $activeCount = $lockedOwner->media()
