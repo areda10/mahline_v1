@@ -124,6 +124,39 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_super_admin_scope_and_root_global_access_are_enforced_for_private_evidence(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $assignedAdmin = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $period = $this->openPeriod((string) $cooperative->getKey());
+
+        $this->actingAs($assignedAdmin)->post(route('backoffice.accounting.documents.store', $cooperative->getKey()), [
+            'documentable_type' => 'accounting_period',
+            'documentable_id' => $period->getKey(),
+            'document_type' => 'other',
+            'description' => 'Justificatif à accès contrôlé',
+            'file' => UploadedFile::fake()->createWithContent('preuve.pdf', "%PDF-1.4\\nPRIVATE\\n%%EOF"),
+        ])->assertRedirect();
+
+        $media = Media::query()->firstOrFail();
+        $assignedSuperAdmin = $this->userWithRole('super_admin');
+        $assignedSuperAdmin->cooperatives()->attach($cooperative->getKey());
+        $unassignedSuperAdmin = $this->userWithRole('super_admin');
+        $root = $this->userWithRole('super_admin_root');
+
+        $this->actingAs($assignedSuperAdmin)
+            ->get(route('media.private', $media->getKey()))
+            ->assertOk();
+
+        $this->actingAs($unassignedSuperAdmin)
+            ->get(route('media.private', $media->getKey()))
+            ->assertForbidden();
+
+        $this->actingAs($root)
+            ->get(route('media.private', $media->getKey()))
+            ->assertOk();
+    }
+
     public function test_accounting_document_register_rejects_a_target_from_another_cooperative(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
