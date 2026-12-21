@@ -443,7 +443,7 @@ final class FixedAssetWorkspaceTest extends TestCase
             ->assertSee('9000.00 MAD')
             ->assertSee('Comparaison avec le registre auxiliaire approuvé')
             ->assertSee('Amortissements cumulés')
-            ->assertSee('10,000.00 MAD')
+            ->assertSee('10000.00 MAD')
             ->assertSee('Aucun montant ni aucune écriture n’est enregistré');
 
         self::assertDatabaseCount('accounting_fixed_asset_depreciation_events', 0);
