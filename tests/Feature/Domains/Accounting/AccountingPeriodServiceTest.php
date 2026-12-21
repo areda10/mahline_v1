@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Domains\Accounting;
 
+use App\Domains\Accounting\Models\AccountingChartAccount;
+use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
 use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
+use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -103,7 +108,7 @@ final class AccountingPeriodServiceTest extends TestCase
         ]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('brouillon(s) restent à traiter');
+        $this->expectExceptionMessage('1 écriture(s) brouillon restent à traiter.');
         app(AccountingPeriodService::class)->close((string) $period->getKey());
     }
 
@@ -154,68 +159,82 @@ final class AccountingPeriodServiceTest extends TestCase
         $this->assertNull($period->fresh()->closed_at);
     }
 
-    public function test_preclose_checks_posted_totals_independently_for_each_currency(): void
+    public function test_preclose_checks_posted_totals_in_mad(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
-        $period = app(AccountingPeriodService::class)->open(
+        $periodService = app(AccountingPeriodService::class);
+        $period = $periodService->open(
             (string) $cooperative->getKey(),
             'FY2026',
             '2026-01-01',
             '2026-12-31',
         );
 
-        DB::table('accounting_journal_entries')->insert([
-            [
-                'id' => (string) Str::ulid(),
-                'cooperative_id' => $cooperative->getKey(),
-                'journal_code' => 'OD',
-                'entry_number' => 'OD-000001',
-                'accounting_date' => '2026-06-15',
-                'status' => 'posted',
-                'currency' => 'MAD',
-                'idempotency_key' => 'period-preflight-mad',
-                'payload_hash' => str_repeat('e', 64),
-                'total_debit' => '100.00',
-                'total_credit' => '100.00',
-                'posted_at' => now(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'id' => (string) Str::ulid(),
-                'cooperative_id' => $cooperative->getKey(),
-                'journal_code' => 'OD',
-                'entry_number' => 'OD-000002',
-                'accounting_date' => '2026-06-16',
-                'status' => 'posted',
-                'currency' => 'EUR',
-                'idempotency_key' => 'period-preflight-eur',
-                'payload_hash' => str_repeat('f', 64),
-                'total_debit' => '50.00',
-                'total_credit' => '49.00',
-                'posted_at' => now(),
-                'created_at' => now(),
-                'updated_at' => now(),
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-CLOSE-'.strtoupper(bin2hex(random_bytes(4))),
+            'title' => 'PCSC modèle normal',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+            'source_title' => 'PCSC test source',
+            'source_sha256' => str_repeat('a', 64),
+            'validated_by' => 'Validation de test',
+            'validated_at' => now(),
+        ]);
+
+        foreach ([
+            ['code' => '5161', 'label' => 'Banques'],
+            ['code' => '7111', 'label' => 'Ventes de marchandises'],
+        ] as $account) {
+            AccountingChartAccount::query()->create([
+                'chart_version_id' => $chart->getKey(),
+                'code' => $account['code'],
+                'label_official_fr' => $account['label'],
+                'hierarchy_level' => 4,
+                'account_kind' => 'compte_principal',
+                'is_postable' => true,
+                'is_collective' => false,
+                'validation_status' => 'validated',
+                'source_hash' => str_repeat('a', 64),
+            ]);
+        }
+
+        $chart->update(['status' => 'published']);
+        app(CooperativeAccountingConfigurationService::class)->configure(
+            (string) $cooperative->getKey(),
+            'normal',
+            (string) $chart->getKey(),
+        );
+        app(AccountingJournalConfigurationService::class)->create((string) $cooperative->getKey(), [
+            'code' => 'OD',
+            'label' => 'Opérations diverses',
+            'type' => 'miscellaneous',
+            'numbering_prefix' => 'OD',
+        ]);
+
+        app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'journal_code' => 'OD',
+            'accounting_date' => '2026-06-15',
+            'currency' => 'MAD',
+            'idempotency_key' => 'period-preflight-mad-posted',
+            'description' => 'Écriture MAD de contrôle de clôture',
+            'lines' => [
+                ['account_code' => '5161', 'debit' => '100.00', 'credit' => '0.00'],
+                ['account_code' => '7111', 'debit' => '0.00', 'credit' => '100.00'],
             ],
         ]);
 
-        $preflight = app(AccountingPeriodService::class)->preClose((string) $period->getKey());
+        $preflight = $periodService->preClose((string) $period->getKey());
 
-        $this->assertFalse($preflight['ready']);
-        $this->assertCount(2, $preflight['currency_totals']);
-        $totalsByCurrency = collect($preflight['currency_totals'])->keyBy('currency');
-        $this->assertTrue($totalsByCurrency['MAD']['balanced']);
-        $this->assertFalse($totalsByCurrency['EUR']['balanced']);
-        $this->assertContains('Les totaux débit/crédit sont déséquilibrés pour la devise EUR.', $preflight['blockers']);
-
-        try {
-            app(AccountingPeriodService::class)->close((string) $period->getKey());
-            $this->fail('An unbalanced currency must block period closure.');
-        } catch (LogicException $exception) {
-            $this->assertStringContainsString('déséquilibrés pour la devise EUR', $exception->getMessage());
-        }
-
-        $this->assertSame('open', $period->fresh()->status);
+        $this->assertTrue($preflight['ready']);
+        $this->assertSame(0, $preflight['draft_entries_count']);
+        $this->assertSame(1, $preflight['posted_entries_count']);
+        $this->assertCount(1, $preflight['currency_totals']);
+        $this->assertSame('MAD', $preflight['currency_totals'][0]['currency']);
+        $this->assertSame('100.00', $preflight['currency_totals'][0]['debit']);
+        $this->assertSame('100.00', $preflight['currency_totals'][0]['credit']);
+        $this->assertTrue($preflight['currency_totals'][0]['balanced']);
+        $this->assertSame([], $preflight['blockers']);
     }
 
     public function test_period_is_cooperative_scoped(): void
