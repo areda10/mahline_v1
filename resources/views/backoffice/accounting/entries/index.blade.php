@@ -75,8 +75,8 @@
                             <td>{{ $entry->entry_number ?: '—' }}</td>
                             <td>{{ $entry->description ?: '—' }}</td>
                             <td>{{ $entry->lines_count }}</td>
-                            <td>{{ number_format((float) $entry->total_debit, 2, ',', ' ') }} {{ $entry->currency }}</td>
-                            <td>{{ number_format((float) $entry->total_credit, 2, ',', ' ') }} {{ $entry->currency }}</td>
+                            <td>{{ $entry->total_debit }} {{ $entry->currency }}</td>
+                            <td>{{ $entry->total_credit }} {{ $entry->currency }}</td>
                             <td>{{ $entry->status === 'posted' ? 'Comptabilisée' : 'Brouillon' }}</td>
                             <td><a href="{{ route('backoffice.accounting.entries.show', [$cooperative->getKey(), $entry->getKey()]) }}">Détail</a></td>
                         </tr>
