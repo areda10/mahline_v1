@@ -180,12 +180,12 @@ final class ProductStorefrontTest extends TestCase
             ->assertJsonPath('data.version', 2)
             ->assertJsonCount(1, 'data.items')
             ->assertJsonPath('data.items.0.product_id', (string) $product->getKey())
-            ->assertJsonPath('data.items.0.quantity', '1');
+            ->assertJsonPath('data.items.0.quantity', '1.000');
 
         $this->assertDatabaseHas('sales_cart_items', [
-            'sales_cart_id' => $cartResponse->json('data.id'),
+            'cart_id' => $cartResponse->json('data.id'),
             'product_id' => $product->getKey(),
-            'quantity' => '1',
+            'quantity' => '1.000',
         ]);
     }
 
