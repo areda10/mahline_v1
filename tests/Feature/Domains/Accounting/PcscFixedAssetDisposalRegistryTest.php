@@ -241,6 +241,22 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         app(PcscFixedAssetDisposalRegistry::class)->createDraft($payload);
     }
 
+    public function test_domain_service_rejects_maker_approving_own_disposal(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $registry = app(PcscFixedAssetDisposalRegistry::class);
+        $creator = (string) Str::ulid();
+        $draft = $registry->createDraft(array_merge(
+            $this->payload((string) $cooperative->getKey(), $entryId),
+            ['created_by' => $creator],
+        ));
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The draft creator cannot approve their own fixed-asset disposal.');
+        $registry->approve((string) $draft->getKey(), $creator, 'PV signé');
+    }
+
     public function test_approved_disposal_is_immutable(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
