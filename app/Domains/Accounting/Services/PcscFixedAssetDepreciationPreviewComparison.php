@@ -63,7 +63,10 @@ final class PcscFixedAssetDepreciationPreviewComparison
             $impairmentTotal = $this->safeAdd($impairmentTotal, $this->cents((string) $event->impairment_amount));
         }
 
-        $registeredNetBookValue = $cost - $depreciationTotal - $impairmentTotal;
+        // Add the two event families before subtraction: sequential subtraction can overflow
+        // when each independently valid total is large, even though each sum is safe on its own.
+        $registeredMovementsTotal = $this->safeAdd($depreciationTotal, $impairmentTotal);
+        $registeredNetBookValue = $cost - $registeredMovementsTotal;
 
         return [
             'as_of_date' => $asOfDate,
