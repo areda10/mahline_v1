@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Media\Enums;
 
-use App\Domains\Accounting\Models\AccountingSupportingDocument;
+use App\Shared\Contracts\AccountingEvidenceOwner;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Media\Models\MediaIncident;
@@ -79,7 +79,7 @@ enum MediaCategory: string
                 Cooperative::class,
                 User::class,
             ], true),
-            self::ACCOUNTING_EVIDENCE => $ownerClass === AccountingSupportingDocument::class,
+            self::ACCOUNTING_EVIDENCE => is_a($ownerClass, AccountingEvidenceOwner::class, true),
             self::INCIDENT_ATTACHMENT => $ownerClass === MediaIncident::class
                 || is_a($ownerClass, PrivateMediaAttachmentOwner::class, true),
         };
