@@ -13,8 +13,6 @@
         <a class="button button-secondary" href="{{ route('backoffice.accounting.fixed-assets.reconciliation', ['cooperativeId' => $cooperative->getKey(), 'as_of_date' => $asOfDate]) }}">Contrôle et rapprochement</a>
     </div>
 </div>
-    <a class="button button-secondary" href="{{ route('backoffice.accounting.fixed-assets.reconciliation', ['cooperativeId' => $cooperative->getKey(), 'as_of_date' => $asOfDate]) }}">Contrôle et rapprochement</a>
-</div>
 
 <section class="card">
     <form method="GET" action="{{ route('backoffice.accounting.fixed-assets.index', $cooperative->getKey()) }}" class="form-grid">
