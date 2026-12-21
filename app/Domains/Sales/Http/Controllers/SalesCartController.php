@@ -370,7 +370,7 @@ final class SalesCartController
                     'product_variant_id' => $item->product_variant_id,
                     'cooperative_id' => (string) $item->cooperative_id,
                     'cooperative_name' => (string) ($cooperativeNames[(string) $item->cooperative_id] ?? 'Coopérative'),
-                    'quantity' => (string) $item->quantity,
+                    'quantity' => (int) $item->quantity,
                     'unit_code' => $item->unit_code,
                     'product' => $item->current_product_snapshot,
                     'unit_price' => (string) $item->current_unit_price,
