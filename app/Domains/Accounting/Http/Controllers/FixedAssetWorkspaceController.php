@@ -10,6 +10,7 @@ use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
 use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
 use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
+use App\Domains\Accounting\Services\PcscFixedAssetDisposalRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDepreciationRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetImpairmentRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
@@ -42,7 +43,6 @@ final class FixedAssetWorkspaceController
                 'acquisitions' => AccountingFixedAssetAcquisition::query()->where('cooperative_id', $cooperativeId)->where('status', 'draft')->count(),
                 'depreciations' => AccountingFixedAssetDepreciationEvent::query()->where('cooperative_id', $cooperativeId)->where('status', 'draft')->count(),
                 'impairments' => AccountingFixedAssetImpairmentEvent::query()->where('cooperative_id', $cooperativeId)->where('status', 'draft')->count(),
-                'disposals' => AccountingFixedAssetDisposal::query()->where('cooperative_id', $cooperativeId)->where('status', 'draft')->count(),
                 'disposals' => AccountingFixedAssetDisposal::query()->where('cooperative_id', $cooperativeId)->where('status', 'draft')->count(),
             ],
             'acquisitionDrafts' => AccountingFixedAssetAcquisition::query()
