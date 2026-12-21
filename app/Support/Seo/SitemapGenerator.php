@@ -172,7 +172,7 @@ final class SitemapGenerator
             ->orderBy('products.id')
             ->offset($offset)
             ->limit($this->chunkSize())
-            ->get(['products.id', 'products.translations']);
+            ->get(['products.id', 'products.translations', 'products.description']);
 
         $entries = [];
         foreach ($products as $product) {
@@ -180,7 +180,7 @@ final class SitemapGenerator
             $this->appendLocalized(
                 $entries,
                 $baseUrl,
-                $this->availableLocales($product->translations),
+                $this->availableProductLocales($product->translations, $product->description),
                 static fn (string $locale): string => '/'.$locale.'/boutique/produits/'.$id,
             );
         }
@@ -355,6 +355,22 @@ final class SitemapGenerator
 
             return is_string($name) && trim($name) !== '';
         }));
+    }
+
+    private function availableProductLocales(?array $translations, ?string $sourceDescription): array
+    {
+        return array_values(array_filter(
+            $this->availableLocales($translations),
+            static function (string $locale) use ($translations, $sourceDescription): bool {
+                if ($locale === 'fr' || ! is_string($sourceDescription) || trim($sourceDescription) === '') {
+                    return true;
+                }
+
+                $localizedDescription = data_get($translations, $locale.'.description');
+
+                return is_string($localizedDescription) && trim($localizedDescription) !== '';
+            },
+        ));
     }
 
     private function decodeTranslations(mixed $translations): ?array
