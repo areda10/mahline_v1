@@ -12,6 +12,7 @@
         <div class="actions">
             <a class="button button-secondary" href="{{ route('backoffice.accounting.index', $cooperative->getKey()) }}">Configuration comptable</a>
             <a class="button" href="{{ route('backoffice.accounting.reports', $cooperative->getKey()) }}">Grand livre et balance</a>
+            <a class="button button-secondary" href="{{ route('backoffice.accounting.entries.export', array_merge(['cooperativeId' => $cooperative->getKey()], $filters)) }}">Exporter CSV</a>
         </div>
     </div>
 
