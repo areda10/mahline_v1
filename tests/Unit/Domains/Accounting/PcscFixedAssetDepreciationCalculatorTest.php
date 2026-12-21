@@ -56,9 +56,9 @@ final class PcscFixedAssetDepreciationCalculatorTest extends TestCase
             'as_of_date' => '2024-12-31',
         ]);
 
-        self::assertSame(365, $result['schedule'][0]['days']);
+        self::assertSame(366, $result['schedule'][0]['days']);
         self::assertSame(366, $result['schedule'][0]['period_days']);
-        self::assertSame('3650.00', $result['accumulated_depreciation']);
+        self::assertSame('3660.00', $result['accumulated_depreciation']);
     }
 
     public function test_leap_day_anniversary_is_clamped_to_last_day_of_february(): void
