@@ -143,6 +143,9 @@ final class PcscFixedAssetDepreciationRegistry
             if ($event->status !== 'draft') {
                 throw new InvalidArgumentException('Only a draft depreciation event can be approved.');
             }
+            if ((string) $event->created_by === $approverId) {
+                throw new InvalidArgumentException('The depreciation creator cannot approve their own draft.');
+            }
             $acquisition = AccountingFixedAssetAcquisition::query()
                 ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
                 ->where('status', 'approved')->lockForUpdate()->first();
