@@ -17,7 +17,7 @@
     @if ($assets->isNotEmpty())
     <div class="card" style="margin-bottom: 1rem;">
         <h2>Simulateur indicatif — méthode linéaire</h2>
-        <p>Cette simulation est une aide au calcul, pas une détermination automatique de la durée ou de la méthode PCSC applicable. Les paramètres doivent être confirmés par le responsable comptable. Aucun montant ni aucune écriture n’est enregistré par cette simulation.</p>
+        <p>Cette simulation est une projection théorique depuis la date de mise en service saisie. Elle ne déduit pas automatiquement les amortissements ou dépréciations déjà comptabilisés et ne constitue pas une détermination de la durée ou de la méthode PCSC applicable. Les paramètres et le rapprochement avec le registre doivent être confirmés par le responsable comptable. Aucun montant ni aucune écriture n’est enregistré par cette simulation.</p>
         <form method="GET" action="{{ route('backoffice.accounting.fixed-assets.depreciations.create', $cooperative->getKey()) }}">
             <input type="hidden" name="preview" value="1">
             <div class="form-grid">
