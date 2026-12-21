@@ -37,6 +37,8 @@ return new class extends Migration
         });
 
         if (DB::getDriverName() === 'mysql') {
+            DB::unprepared("CREATE TRIGGER accounting_periods_closed_no_update BEFORE UPDATE ON accounting_periods FOR EACH ROW BEGIN IF OLD.status = 'closed' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Closed accounting periods are immutable'; END IF; END");
+            DB::unprepared("CREATE TRIGGER accounting_periods_closed_no_delete BEFORE DELETE ON accounting_periods FOR EACH ROW BEGIN IF OLD.status = 'closed' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Closed accounting periods cannot be deleted'; END IF; END");
             DB::unprepared("CREATE TRIGGER accounting_period_closure_events_no_update BEFORE UPDATE ON accounting_period_closure_events FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Accounting period closure events are append-only'");
             DB::unprepared("CREATE TRIGGER accounting_period_closure_events_no_delete BEFORE DELETE ON accounting_period_closure_events FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Accounting period closure events are append-only'");
         }
@@ -45,6 +47,8 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::getDriverName() === 'mysql') {
+            DB::unprepared('DROP TRIGGER IF EXISTS accounting_periods_closed_no_update');
+            DB::unprepared('DROP TRIGGER IF EXISTS accounting_periods_closed_no_delete');
             DB::unprepared('DROP TRIGGER IF EXISTS accounting_period_closure_events_no_update');
             DB::unprepared('DROP TRIGGER IF EXISTS accounting_period_closure_events_no_delete');
         }
