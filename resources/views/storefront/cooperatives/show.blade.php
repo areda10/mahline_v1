@@ -179,9 +179,9 @@
 @if ($section === 'about')
     @php
         $intro = data_get($cooperative->translations, app()->getLocale().'.introduction')
+            ?: data_get($cooperative->translations, app()->getLocale().'.description')
             ?: data_get($cooperative->translations, 'fr.introduction')
             ?: data_get($cooperative->translations, 'en.introduction')
-            ?: data_get($cooperative->translations, app()->getLocale().'.description')
             ?: data_get($cooperative->translations, 'fr.description')
             ?: data_get($cooperative->translations, 'en.description');
         $address = $cooperative->address;
