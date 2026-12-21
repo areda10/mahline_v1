@@ -896,6 +896,15 @@ Route::prefix('backoffice/accounting/fixed-assets')
             ->middleware(['can:accounting.fixed_assets.approve', 'throttle:10,1'])->name('acquisitions.approve');
         Route::get('/{cooperativeId}/acquisitions/{acquisitionId}/evidence', [FixedAssetWorkspaceController::class, 'acquisitionEvidence'])
             ->whereUlid('cooperativeId')->whereUlid('acquisitionId')->name('acquisitions.evidence');
+        Route::get('/{cooperativeId}/depreciations/create', [FixedAssetWorkspaceController::class, 'createDepreciation'])
+            ->whereUlid('cooperativeId')->middleware('can:accounting.fixed_assets.depreciation.create')->name('depreciations.create');
+        Route::post('/{cooperativeId}/depreciations', [FixedAssetWorkspaceController::class, 'storeDepreciation'])
+            ->whereUlid('cooperativeId')->middleware(['can:accounting.fixed_assets.depreciation.create', 'throttle:10,1'])->name('depreciations.store');
+        Route::post('/{cooperativeId}/depreciations/{depreciationId}/approve', [FixedAssetWorkspaceController::class, 'approveDepreciation'])
+            ->whereUlid('cooperativeId')->whereUlid('depreciationId')
+            ->middleware(['can:accounting.fixed_assets.depreciation.approve', 'throttle:10,1'])->name('depreciations.approve');
+        Route::get('/{cooperativeId}/depreciations/{depreciationId}/evidence', [FixedAssetWorkspaceController::class, 'depreciationEvidence'])
+            ->whereUlid('cooperativeId')->whereUlid('depreciationId')->name('depreciations.evidence');
     });
 
 Route::prefix('back-office/treasury')
