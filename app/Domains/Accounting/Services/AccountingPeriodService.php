@@ -379,7 +379,7 @@ final class AccountingPeriodService
             ->orderBy('entry_number')
             ->orderBy('id')
             ->get([
-                'id', 'journal_code', 'entry_number', 'accounting_date',
+                'id', 'chart_version_id', 'reversal_of_entry_id', 'journal_code', 'entry_number', 'accounting_date',
                 'currency', 'description', 'source_type', 'source_id',
                 'total_debit', 'total_credit', 'created_by', 'posted_at',
             ]);
@@ -397,6 +397,25 @@ final class AccountingPeriodService
                     'auxiliary_type', 'auxiliary_id',
                 ])->groupBy('journal_entry_id');
 
+        $accountTotals = DB::table('accounting_journal_lines as lines')
+            ->join('accounting_journal_entries as entries', 'entries.id', '=', 'lines.journal_entry_id')
+            ->where('entries.cooperative_id', $period->cooperative_id)
+            ->whereDate('entries.accounting_date', '>=', $period->starts_on->toDateString())
+            ->whereDate('entries.accounting_date', '<=', $period->ends_on->toDateString())
+            ->where('entries.status', 'posted')
+            ->where('entries.currency', 'MAD')
+            ->groupBy('lines.account_code')
+            ->orderBy('lines.account_code')
+            ->get([
+                'lines.account_code',
+                DB::raw('COALESCE(SUM(lines.debit), 0) AS total_debit'),
+                DB::raw('COALESCE(SUM(lines.credit), 0) AS total_credit'),
+            ])->map(static fn ($row): array => [
+                'account_code' => (string) $row->account_code,
+                'debit' => (string) $row->total_debit,
+                'credit' => (string) $row->total_credit,
+            ])->all();
+
         return [
             'schema_version' => 1,
             'cooperative_id' => (string) $period->cooperative_id,
@@ -408,9 +427,12 @@ final class AccountingPeriodService
             ],
             'currency' => 'MAD',
             'preflight' => $preflight,
+            'account_totals' => $accountTotals,
             'entries' => $entries->map(static function ($entry) use ($linesByEntry): array {
                 return [
                     'id' => (string) $entry->id,
+                    'chart_version_id' => $entry->chart_version_id,
+                    'reversal_of_entry_id' => $entry->reversal_of_entry_id,
                     'journal_code' => (string) $entry->journal_code,
                     'entry_number' => $entry->entry_number,
                     'accounting_date' => (string) $entry->accounting_date,
