@@ -892,6 +892,10 @@ Route::prefix('backoffice/accounting')
             ->whereUlid('cooperativeId')->middleware('can:accounting.reports.view')->name('reports.export');
         Route::get('/{cooperativeId}/entries/export', [JournalEntryReadController::class, 'export'])
             ->whereUlid('cooperativeId')->middleware('can:accounting.reports.view')->name('entries.export');
+        Route::get('/{cooperativeId}/entries/create', [JournalEntryWriteController::class, 'create'])
+            ->whereUlid('cooperativeId')->middleware('can:accounting.entries.create')->name('entries.create');
+        Route::post('/{cooperativeId}/entries', [JournalEntryWriteController::class, 'store'])
+            ->whereUlid('cooperativeId')->middleware(['can:accounting.entries.create', 'throttle:20,1'])->name('entries.store');
         Route::get('/{cooperativeId}/entries', [JournalEntryReadController::class, 'index'])
             ->whereUlid('cooperativeId')->middleware('can:accounting.reports.view')->name('entries.index');
         Route::get('/{cooperativeId}/entries/{entryId}', [JournalEntryReadController::class, 'show'])
