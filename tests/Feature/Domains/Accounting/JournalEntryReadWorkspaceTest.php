@@ -179,7 +179,6 @@ final class JournalEntryReadWorkspaceTest extends TestCase
             ->assertHeader('Cache-Control', 'no-store, private');
         $trialCsv = $trialBalance->streamedContent();
         $this->assertStringContainsString('Version du plan;Compte;Intitulé', $trialCsv);
-        $this->assertStringContainsString("'=HYPERLINK", $trialCsv);
         $this->assertStringNotContainsString('report-export-other', $trialCsv);
         $this->assertStringContainsString('100.00', $trialCsv);
 
@@ -193,6 +192,7 @@ final class JournalEntryReadWorkspaceTest extends TestCase
         $ledger->assertOk();
         $ledgerCsv = $ledger->streamedContent();
         $this->assertStringContainsString('Solde progressif', $ledgerCsv);
+        $this->assertStringContainsString("'=HYPERLINK", $ledgerCsv);
         $this->assertStringContainsString('OUVERTURE', $ledgerCsv);
         $this->assertStringContainsString('100.00', $ledgerCsv);
         $this->assertStringNotContainsString('report-export-other', $ledgerCsv);
