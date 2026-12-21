@@ -9,7 +9,7 @@ use App\Domains\Accounting\Models\AccountingPeriod;
 use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Http\Request;
-use Illuminate\Http\StreamedResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
