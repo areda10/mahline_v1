@@ -226,6 +226,44 @@ final class AccountingPeriodServiceTest extends TestCase
         $service->approveClosure((string) $period->getKey(), (string) Str::ulid());
     }
 
+    public function test_open_period_cannot_be_closed_without_an_approved_closure_snapshot(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $period = app(AccountingPeriodService::class)->open(
+            (string) $cooperative->getKey(),
+            'FY2026',
+            '2026-01-01',
+            '2026-12-31',
+        );
+
+        $period->status = 'closed';
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Invalid accounting period status transition.');
+        $period->save();
+    }
+
+    public function test_pending_period_cannot_be_reopened_without_a_distinct_rejection(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $service = app(AccountingPeriodService::class);
+        $period = $service->open(
+            (string) $cooperative->getKey(),
+            'FY2026',
+            '2026-01-01',
+            '2026-12-31',
+        );
+        $requester = (string) Str::ulid();
+        $service->requestClosure((string) $period->getKey(), $requester, 'Demande de clôture annuelle');
+
+        $period = $period->fresh();
+        $period->status = 'open';
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Reopening a pending accounting period requires a distinct reviewer and rejection reason.');
+        $period->save();
+    }
+
     public function test_closed_period_is_immutable_through_the_model(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
