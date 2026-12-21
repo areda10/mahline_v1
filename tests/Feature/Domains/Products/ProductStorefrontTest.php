@@ -787,6 +787,42 @@ final class ProductStorefrontTest extends TestCase
         $this->assertNotSame((string) $variantProduct->getKey(), (string) $simpleProduct->getKey());
     }
 
+    public function test_storefront_sorting_uses_product_id_as_a_stable_tiebreaker(): void
+    {
+        $products = collect();
+
+        foreach (range(1, 3) as $index) {
+            [$product] = $this->publishedProduct('Produit au même prix', [
+                'price' => '25.00',
+            ]);
+            $products->push($product);
+        }
+
+        $expectedIds = $products->pluck('id')->sort()->values()->all();
+
+        foreach (['price_asc', 'price_desc', 'name'] as $sort) {
+            $response = $this->get(route('storefront.products.index', [
+                'locale' => 'fr',
+                'sort' => $sort,
+            ]))->assertOk();
+
+            $content = $response->getContent();
+            $positions = [];
+
+            foreach ($expectedIds as $id) {
+                $url = route('storefront.products.show', [
+                    'locale' => 'fr',
+                    'product' => $id,
+                ]);
+                $position = strpos($content, $url);
+                $this->assertNotFalse($position);
+                $positions[] = $position;
+            }
+
+            $this->assertSame($positions, collect($positions)->sort()->values()->all());
+        }
+    }
+
     public function test_shop_price_filters_use_parent_price_when_eligible_variant_price_is_null(): void
     {
         [$product] = $this->publishedProduct('Produit variante prix parent', [
