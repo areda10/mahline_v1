@@ -295,6 +295,50 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         $depreciationRegistry->createDraft($this->payload((string) $coop->getKey(), $depreciationEntry));
     }
 
+    public function test_historical_depreciation_does_not_consume_future_impairment_capacity(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [, $registry] = $this->setupAsset((string) $coop->getKey());
+        $posting = app(JournalEntryPostingService::class);
+
+        $futureImpairmentEntry = $posting->post([
+            'cooperative_id' => (string) $coop->getKey(), 'journal_code' => 'OD',
+            'accounting_date' => '2026-12-31', 'idempotency_key' => 'future-impairment-'.uniqid(),
+            'description' => 'Dépréciation exceptionnelle future',
+            'lines' => [
+                ['account_code' => '6812', 'debit' => '9000.00', 'credit' => '0.00'],
+                ['account_code' => '2910', 'debit' => '0.00', 'credit' => '9000.00'],
+            ],
+        ]);
+        $impairmentRegistry = app(PcscFixedAssetImpairmentRegistry::class);
+        $impairment = $impairmentRegistry->createDraft([
+            'cooperative_id' => (string) $coop->getKey(), 'asset_reference' => 'DEP-001',
+            'impairment_date' => '2026-12-31', 'impairment_amount' => '9000.00',
+            'expense_account_code' => '6812', 'accumulated_impairment_account_code' => '2910',
+            'journal_entry_id' => (string) $futureImpairmentEntry->getKey(),
+            'evidence_reference' => 'future-impairment.pdf',
+            'evidence_sha256' => hash('sha256', 'future impairment evidence'),
+        ]);
+        $impairmentRegistry->approve((string) $impairment->getKey(), (string) Str::ulid(), 'Rapport signé');
+
+        $historicalDepreciationEntry = $posting->post([
+            'cooperative_id' => (string) $coop->getKey(), 'journal_code' => 'OD',
+            'accounting_date' => '2026-06-30', 'idempotency_key' => 'historical-depreciation-'.uniqid(),
+            'description' => 'Amortissement du premier semestre',
+            'lines' => [
+                ['account_code' => '6811', 'debit' => '1200.00', 'credit' => '0.00'],
+                ['account_code' => '2810', 'debit' => '0.00', 'credit' => '1200.00'],
+            ],
+        ]);
+        $payload = $this->payload((string) $coop->getKey(), (string) $historicalDepreciationEntry->getKey());
+        $payload['period_end'] = '2026-06-30';
+
+        $draft = $registry->createDraft($payload);
+
+        self::assertSame('draft', $draft->status);
+        self::assertSame('approved', $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Revue semestrielle')->status);
+    }
+
     public function test_database_prevents_posted_journal_corruption_and_reconciliation_stays_clean(): void
     {
         $coop = Cooperative::factory()->active()->create();
