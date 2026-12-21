@@ -128,7 +128,7 @@
                                 @elseif($period->status === 'closure_pending')
                                     <div class="muted">Demandeur : {{ $period->closure_requested_by }} — {{ $period->closure_requested_at?->format('d/m/Y H:i') }}</div>
                                     <div>{{ $period->closure_note }}</div>
-                                    @if($canClosePeriods)
+                                    @if($canClosePeriods && (string) auth()->id() !== (string) $period->closure_requested_by)
                                         <form method="POST" action="{{ route('backoffice.accounting.periods.approve-closure', [$cooperative->getKey(), $period->getKey()]) }}" style="margin-top:8px">
                                             @csrf
                                             <button class="button button-small" type="submit">Approuver et figer</button>
@@ -138,6 +138,8 @@
                                             <div class="field"><label for="reject-{{ $period->getKey() }}">Motif du refus</label><input id="reject-{{ $period->getKey() }}" type="text" name="rejection_reason" maxlength="500" minlength="5" required></div>
                                             <button class="button button-secondary button-small" type="submit">Refuser la demande</button>
                                         </form>
+                                    @elseif($canClosePeriods)
+                                        <div class="muted">Vous êtes le demandeur : une autre personne autorisée doit prendre la décision.</div>
                                     @endif
                                 @elseif($period->status === 'closed')
                                     <div>{{ $period->closure_note ?: '—' }}</div>
