@@ -150,7 +150,12 @@ final class JournalEntryReadWorkspaceTest extends TestCase
         $csv = $response->streamedContent();
         $this->assertStringContainsString("'=HYPERLINK", $csv);
         $this->assertStringNotContainsString('Écriture de consultation export-other', $csv);
-        $this->assertStringContainsString('Date comptable;Journal;Numéro', $csv);
+        $csvHeader = str_getcsv(explode("\n", ltrim($csv, "\xEF\xBB\xBF"))[0], ';', '"', '\\\\');
+        $this->assertSame([
+            'Date comptable', 'Journal', 'Numéro', 'Libellé écriture',
+            'N° ligne', 'Compte PCSC', 'Libellé ligne', 'Type auxiliaire',
+            'Référence auxiliaire', 'Débit', 'Crédit', 'Devise', 'État',
+        ], $csvHeader);
         $this->assertStringContainsString(';5161;', $csv);
         $this->assertStringContainsString(';7111;', $csv);
         $this->assertStringContainsString(';100.00;', $csv);
@@ -178,7 +183,13 @@ final class JournalEntryReadWorkspaceTest extends TestCase
             ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
             ->assertHeader('Cache-Control', 'no-store, private');
         $trialCsv = $trialBalance->streamedContent();
-        $this->assertStringContainsString('Version du plan;Compte;Intitulé', $trialCsv);
+        $trialHeader = str_getcsv(explode("\n", ltrim($trialCsv, "\xEF\xBB\xBF"))[0], ';', '"', '\\\\');
+        $this->assertSame([
+            'Version du plan', 'Compte', 'Intitulé', 'Sens normal',
+            'Solde initial débit', 'Solde initial crédit',
+            'Mouvements débit', 'Mouvements crédit',
+            'Solde final débit', 'Solde final crédit', 'Devise', 'Du', 'Au',
+        ], $trialHeader);
         $this->assertStringNotContainsString('report-export-other', $trialCsv);
         $this->assertStringContainsString('100.00', $trialCsv);
 
