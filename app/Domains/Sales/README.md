@@ -123,6 +123,11 @@ La règle de référence Products reste distincte : `reference_value` est égale
 
 ## Correction du parcours panier invité — 21 décembre 2026
 
-Le test HTTP storefront rejoue désormais le cookie invité sous sa valeur déchiffrée : `getCookie('mahline_sales_cart')` (sans désactiver le déchiffrement) puis `withUnencryptedCookie()`. Le mode `getCookie(..., false)` fournissait la valeur chiffrée ; envoyée telle quelle comme cookie non chiffré, elle ne correspondait pas au jeton secret dont le SHA-256 est stocké en base et provoquait la création d'un second panier. Le test vérifie maintenant que l'identifiant du panier reste identique entre GET et POST, que la ligne est persistée dans ce panier, et que la quantité JSON est l'entier `1`.
+Le test HTTP storefront récupère la valeur déchiffrée avec `getCookie('mahline_sales_cart')`, puis la rejoue avec `withCookie()`. Cette méthode simule le navigateur et chiffre la valeur pour le middleware `EncryptCookies` de la requête suivante. `withUnencryptedCookie()` était incorrect : le middleware rejetait le jeton en clair et le contrôleur créait un second panier. Le test vérifie que l'identifiant du panier reste identique entre GET et POST, que la ligne est persistée dans ce panier et que la quantité JSON est l'entier `1`.
 
 Le test de rejet de `1.5` vérifie le statut HTTP 422 et la présence de `errors.quantity` dans la réponse, sans dépendre de l'helper d'assertion qui échouait lui-même sur cette réponse. Aucun changement du mécanisme de cookie en production n'est requis : le défaut était dans la préparation du cookie par le test.
+
+
+### Rectification du test de cookie — 21 décembre 2026
+
+Une première correction utilisait `withUnencryptedCookie()` après lecture de la valeur déchiffrée. Ce rejeu était incorrect : le middleware `EncryptCookies` tente de déchiffrer les cookies entrants et écarte un jeton fourni en clair. La correction définitive utilise `withCookie()` avec la valeur déchiffrée du cookie de réponse, ce qui reproduit le chiffrement du navigateur avant le passage dans le middleware. Les deux scénarios storefront (ajout et rejet fractionnaire) utilisent désormais ce même mécanisme.
