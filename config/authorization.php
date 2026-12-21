@@ -28,6 +28,11 @@ return [
             'accounting.fixed_assets.depreciation.approve',
             'accounting.fixed_assets.impairment.create',
             'accounting.fixed_assets.impairment.approve',
+            'accounting.configuration.view',
+            'accounting.journals.manage',
+            'accounting.periods.manage',
+            'accounting.periods.close',
+
             'audit.view',
             'membership.view',
 
@@ -108,6 +113,10 @@ return [
          */
         'super_admin' => [
             'accounting.fixed_assets.view',
+            'accounting.configuration.view',
+            'accounting.journals.manage',
+            'accounting.periods.manage',
+            'accounting.periods.close',
             'accounting.fixed_assets.create',
             'accounting.fixed_assets.approve',
             'accounting.fixed_assets.depreciation.create',
@@ -180,6 +189,9 @@ return [
          */
         'cooperative_admin' => [
             'accounting.fixed_assets.view',
+            'accounting.configuration.view',
+            'accounting.journals.manage',
+            'accounting.periods.manage',
             'accounting.fixed_assets.create',
             'accounting.fixed_assets.depreciation.create',
             'accounting.fixed_assets.impairment.create',
