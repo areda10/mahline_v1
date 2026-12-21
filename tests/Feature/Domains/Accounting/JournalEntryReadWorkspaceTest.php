@@ -107,8 +107,8 @@ final class JournalEntryReadWorkspaceTest extends TestCase
         $this->actingAs($actor)
             ->get(route('backoffice.accounting.entries.index', $cooperative->getKey()))
             ->assertOk()
-            ->assertSee((string) $ownEntry->entry_number)
-            ->assertDontSee((string) $otherEntry->entry_number);
+            ->assertSee('Écriture de consultation own-entry')
+            ->assertDontSee('Écriture de consultation other-entry');
 
         $this->actingAs($actor)
             ->get(route('backoffice.accounting.entries.show', [
@@ -199,7 +199,7 @@ final class JournalEntryReadWorkspaceTest extends TestCase
             'journal_code' => 'OD',
             'accounting_date' => '2026-12-17',
             'idempotency_key' => $key,
-            'description' => 'Écriture de consultation',
+            'description' => 'Écriture de consultation '.$key,
             'lines' => [
                 ['account_code' => '5161', 'debit' => '100.00', 'credit' => '0.00'],
                 ['account_code' => '7111', 'debit' => '0.00', 'credit' => '100.00'],
