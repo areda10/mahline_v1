@@ -64,6 +64,16 @@ final class SitemapTest extends TestCase
             'translations' => ['en' => ['name' => 'Published honey']],
         ]);
 
+        $sourceDescriptionProduct = Product::factory()->forCooperative($cooperative)->create([
+            'unit_id' => $unitId,
+            'price' => '32.00',
+            'description' => 'Description source uniquement en français.',
+            'translations' => [
+                'fr' => ['name' => 'Produit description source'],
+                'en' => ['name' => 'Source description product'],
+            ],
+        ]);
+
         $category = Category::factory()->global()->create([
             'translations' => ['en' => ['name' => 'Honey']],
         ]);
@@ -91,6 +101,8 @@ final class SitemapTest extends TestCase
         $response->assertOk()
             ->assertSee('<loc>https://mahline.com/fr/boutique/produits/'.$product->getKey().'</loc>', false)
             ->assertSee('<loc>https://mahline.com/en/boutique/produits/'.$product->getKey().'</loc>', false)
+            ->assertSee('<loc>https://mahline.com/fr/boutique/produits/'.$sourceDescriptionProduct->getKey().'</loc>', false)
+            ->assertDontSee('<loc>https://mahline.com/en/boutique/produits/'.$sourceDescriptionProduct->getKey().'</loc>', false)
             ->assertSee('<xhtml:link rel="alternate" hreflang="fr-MA" href="https://mahline.com/fr/boutique/produits/'.$product->getKey().'"/>', false)
             ->assertSee('<xhtml:link rel="alternate" hreflang="en-MA" href="https://mahline.com/en/boutique/produits/'.$product->getKey().'"/>', false)
             ->assertSee('<xhtml:link rel="alternate" hreflang="x-default" href="https://mahline.com/fr/boutique/produits/'.$product->getKey().'"/>', false)
