@@ -347,6 +347,27 @@ final class ProductStorefrontTest extends TestCase
             ->assertSee('"price":"85.00"', false);
     }
 
+    public function test_product_seo_metadata_does_not_reuse_a_source_language_description(): void
+    {
+        [$product] = $this->publishedProduct('Produit bilingue SEO', [
+            'description' => 'Description française source SEO unique.',
+        ]);
+        $product->forceFill([
+            'translations' => [
+                'fr' => ['name' => 'Produit français'],
+                'en' => ['name' => 'English product'],
+            ],
+        ])->save();
+
+        $response = $this->get(route('storefront.products.show', [
+            'locale' => 'en',
+            'product' => (string) $product->getRouteKey(),
+        ]))->assertOk();
+
+        $response->assertSee('name="description" content="English product —', false)
+            ->assertDontSee('"description":"Description française source SEO unique."', false);
+    }
+
     public function test_product_detail_uses_canonical_and_only_real_translation_hreflang_urls(): void
     {
         [$product] = $this->publishedProduct('Produit SEO multilingue');
