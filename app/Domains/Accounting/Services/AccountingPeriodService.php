@@ -212,7 +212,7 @@ final class AccountingPeriodService
 
             $snapshot = $this->buildClosureSnapshot($period, $preflight);
             $snapshotJson = json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-            $snapshotHash = hash('sha256', $snapshotJson);
+            $snapshotHash = $this->closureSnapshotHash($snapshot);
 
             $period->forceFill([
                 'status' => 'closed',
@@ -286,6 +286,49 @@ final class AccountingPeriodService
         }
 
         return $period;
+    }
+
+    /**
+     * Verify the integrity digest of the immutable snapshot stored at closure.
+     */
+    public function verifyClosureSnapshot(string $periodId): bool
+    {
+        $period = AccountingPeriod::query()->findOrFail($periodId);
+        if ($period->status !== 'closed'
+            || ! is_array($period->closure_snapshot)
+            || ! is_string($period->closure_snapshot_sha256)
+            || strlen($period->closure_snapshot_sha256) !== 64) {
+            return false;
+        }
+
+        return hash_equals($period->closure_snapshot_sha256, $this->closureSnapshotHash($period->closure_snapshot));
+    }
+
+    private function closureSnapshotHash(array $snapshot): string
+    {
+        $canonical = $this->canonicalizeSnapshotValue($snapshot);
+        return hash('sha256', json_encode(
+            $canonical,
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
+        ));
+    }
+
+    private function canonicalizeSnapshotValue(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        if (array_is_list($value)) {
+            return array_map(fn (mixed $item): mixed => $this->canonicalizeSnapshotValue($item), $value);
+        }
+
+        ksort($value, SORT_STRING);
+        foreach ($value as $key => $item) {
+            $value[$key] = $this->canonicalizeSnapshotValue($item);
+        }
+
+        return $value;
     }
 
     private function assertActor(string $actorId): void
