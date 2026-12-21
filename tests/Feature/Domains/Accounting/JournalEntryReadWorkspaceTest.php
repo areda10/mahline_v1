@@ -181,8 +181,10 @@ final class JournalEntryReadWorkspaceTest extends TestCase
         ]));
         $trialBalance->assertOk()
             ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
-            ->assertHeader('Cache-Control', 'no-store, private');
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
         $trialCsv = $trialBalance->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $trialCsv);
         $trialHeader = str_getcsv(explode("\n", ltrim($trialCsv, "\xEF\xBB\xBF"))[0], ';', '"', '\\\\');
         $this->assertSame([
             'Version du plan', 'Compte', 'Intitulé', 'Sens normal',
@@ -200,8 +202,12 @@ final class JournalEntryReadWorkspaceTest extends TestCase
             'starts_on' => '2026-12-01',
             'ends_on' => '2026-12-31',
         ]));
-        $ledger->assertOk();
+        $ledger->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
         $ledgerCsv = $ledger->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $ledgerCsv);
         $this->assertStringContainsString('Solde progressif', $ledgerCsv);
         $this->assertStringContainsString("'=HYPERLINK", $ledgerCsv);
         $this->assertStringContainsString('OUVERTURE', $ledgerCsv);
