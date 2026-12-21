@@ -60,24 +60,15 @@ final class PcscFixedAssetDepreciationRegistry
             if ($amount <= 0) {
                 throw new InvalidArgumentException('Depreciation amount must be greater than zero.');
             }
-            // Apply the carrying-value ceiling as of this event's period end.
-            // Later approved entries must not consume the historical capacity
-            // of an earlier depreciation period.
-            $alreadyApproved = AccountingFixedAssetDepreciationEvent::query()
-                ->where('cooperative_id', $coop)->where('asset_reference', $reference)
-                ->where('status', 'approved')->whereDate('period_end', '<=', $end)
-                ->lockForUpdate()->get()
-                ->reduce(fn (int $total, AccountingFixedAssetDepreciationEvent $event): int => $this->safeAdd($total, $this->cents((string) $event->depreciation_amount)), 0);
-            $approvedImpairments = AccountingFixedAssetImpairmentEvent::query()
-                ->where('cooperative_id', $coop)->where('asset_reference', $reference)
-                ->where('status', 'approved')->whereDate('impairment_date', '<=', $end)
-                ->lockForUpdate()->get()
-                ->reduce(fn (int $total, AccountingFixedAssetImpairmentEvent $event): int => $this->safeAdd($total, $this->cents((string) $event->impairment_amount)), 0);
-            $approvedTotal = $this->safeAdd($alreadyApproved, $approvedImpairments);
             $grossCost = $this->cents((string) $acquisition->acquisition_cost);
-            if ($approvedTotal > $grossCost || $amount > $grossCost - $approvedTotal) {
-                throw new InvalidArgumentException('Cumulative depreciation and impairment cannot exceed the registered gross acquisition cost.');
-            }
+            app(PcscFixedAssetMovementCeiling::class)->assertValidTimeline(
+                $coop,
+                $reference,
+                $grossCost,
+                'depreciation',
+                $end,
+                $amount,
+            );
 
             $expenseCode = $this->accountCode($input['expense_account_code'] ?? null);
             $accumulatedCode = $this->accountCode($input['accumulated_depreciation_account_code'] ?? null);
@@ -183,22 +174,19 @@ final class PcscFixedAssetDepreciationRegistry
             }
 
             $amount = $this->cents((string) $event->depreciation_amount);
-            // Recalculate the shared ceiling at the event's historical period end.
-            $approved = AccountingFixedAssetDepreciationEvent::query()->where('cooperative_id', $event->cooperative_id)
-                ->where('asset_reference', $event->asset_reference)->where('status', 'approved')
-                ->where('id', '<>', $event->getKey())->whereDate('period_end', '<=', $periodEnd)
-                ->lockForUpdate()->get()
-                ->reduce(fn (int $total, AccountingFixedAssetDepreciationEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->depreciation_amount)), 0);
-            $approvedImpairments = AccountingFixedAssetImpairmentEvent::query()
-                ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
-                ->where('status', 'approved')->whereDate('impairment_date', '<=', $periodEnd)
-                ->lockForUpdate()->get()
-                ->reduce(fn (int $total, AccountingFixedAssetImpairmentEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->impairment_amount)), 0);
-            $approvedTotal = $this->safeAdd($approved, $approvedImpairments);
-            $grossCost = $this->cents((string) $acquisition->acquisition_cost);
-            if ($amount <= 0 || $approvedTotal > $grossCost || $amount > $grossCost - $approvedTotal) {
-                throw new InvalidArgumentException('Cumulative approved depreciation and impairment cannot exceed gross acquisition cost.');
+            if ($amount <= 0) {
+                throw new InvalidArgumentException('Depreciation amount must be greater than zero.');
             }
+            $grossCost = $this->cents((string) $acquisition->acquisition_cost);
+            app(PcscFixedAssetMovementCeiling::class)->assertValidTimeline(
+                (string) $event->cooperative_id,
+                $event->asset_reference,
+                $grossCost,
+                'depreciation',
+                $periodEnd,
+                $amount,
+                (string) $event->getKey(),
+            );
 
             $expenseCode = $event->expense_account_code;
             $accumulatedCode = $event->accumulated_depreciation_account_code;
