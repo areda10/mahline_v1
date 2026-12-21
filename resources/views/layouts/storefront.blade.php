@@ -78,29 +78,29 @@
                 // localized name (and description when the source has one) is a real
                 // alternate URL; missing locales must never inherit source content.
                 $seoProductTranslations = $product->getAttribute('translations');
-                $seoProductTranslations = is_array($seoProductTranslations) ? $seoProductTranslations : [];
-                $seoHasSourceDescription = is_string($product->description) && trim($product->description) !== '';
-                $seoAvailableLocales = array_values(array_filter(
-                    $seoAvailableLocales,
-                    static function (string $locale) use ($seoProductTranslations, $seoHasSourceDescription): bool {
-                        if ($locale === 'fr') {
-                            return true;
-                        }
+            $seoProductTranslations = is_array($seoProductTranslations) ? $seoProductTranslations : [];
+            $seoHasSourceDescription = is_string($product->description) && trim($product->description) !== '';
+            $seoAvailableLocales = array_values(array_filter(
+                $seoAvailableLocales,
+                static function (string $locale) use ($seoProductTranslations, $seoHasSourceDescription): bool {
+                    if ($locale === 'fr') {
+                        return true;
+                    }
 
-                        $localizedName = data_get($seoProductTranslations, $locale.'.name');
-                        if (! is_string($localizedName) || trim($localizedName) === '') {
-                            return false;
-                        }
+                    $localizedName = data_get($seoProductTranslations, $locale.'.name');
+                    if (! is_string($localizedName) || trim($localizedName) === '') {
+                        return false;
+                    }
 
-                        if (! $seoHasSourceDescription) {
-                            return true;
-                        }
+                    if (! $seoHasSourceDescription) {
+                        return true;
+                    }
 
-                        $localizedDescription = data_get($seoProductTranslations, $locale.'.description');
+                    $localizedDescription = data_get($seoProductTranslations, $locale.'.description');
 
-                        return is_string($localizedDescription) && trim($localizedDescription) !== '';
-                    },
-                ));
+                    return is_string($localizedDescription) && trim($localizedDescription) !== '';
+                },
+            ));
             ?>
         <?php } elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show')) { ?>
             @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (is_string(data_get($cooperative->translations, $locale.'.name')) && trim(data_get($cooperative->translations, $locale.'.name')) !== ''))))
