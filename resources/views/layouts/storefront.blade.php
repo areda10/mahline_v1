@@ -73,7 +73,35 @@
         @php($seoAvailableLocales = ['fr', 'ar', 'en'])
         {{-- Product/cooperative content may fall back to its source language; hreflang must only claim a real translation. --}}
         <?php if (request()->routeIs('storefront.products.show')) { ?>
-            @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || ((is_string(data_get($product->translations, $locale.'.name')) && trim(data_get($product->translations, $locale.'.name')) !== '') && (! (is_string($product->description) && trim($product->description) !== '') || (is_string(data_get($product->translations, $locale.'.description')) && trim(data_get($product->translations, $locale.'.description')) !== '')))))
+            <?php
+                // Read the persisted translation map explicitly. Only a non-empty
+                // localized name (and description when the source has one) is a real
+                // alternate URL; missing locales must never inherit source content.
+                $seoProductTranslations = $product->getAttribute('translations');
+                $seoProductTranslations = is_array($seoProductTranslations) ? $seoProductTranslations : [];
+                $seoHasSourceDescription = is_string($product->description) && trim($product->description) !== '';
+                $seoAvailableLocales = array_values(array_filter(
+                    $seoAvailableLocales,
+                    static function (string $locale) use ($seoProductTranslations, $seoHasSourceDescription): bool {
+                        if ($locale === 'fr') {
+                            return true;
+                        }
+
+                        $localizedName = data_get($seoProductTranslations, $locale.'.name');
+                        if (! is_string($localizedName) || trim($localizedName) === '') {
+                            return false;
+                        }
+
+                        if (! $seoHasSourceDescription) {
+                            return true;
+                        }
+
+                        $localizedDescription = data_get($seoProductTranslations, $locale.'.description');
+
+                        return is_string($localizedDescription) && trim($localizedDescription) !== '';
+                    },
+                ));
+            ?>
         <?php } elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show')) { ?>
             @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (is_string(data_get($cooperative->translations, $locale.'.name')) && trim(data_get($cooperative->translations, $locale.'.name')) !== ''))))
             <?php if (request()->routeIs('storefront.cooperatives.show') && request()->query('section') === 'about') { ?>
