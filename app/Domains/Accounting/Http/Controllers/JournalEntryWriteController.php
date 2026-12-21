@@ -28,11 +28,12 @@ final class JournalEntryWriteController
         $chartVersionId = CooperativeSettings::query()
             ->where('cooperative_id', $cooperativeId)
             ->value('accounting_chart_version_id');
+        $chart = $chartVersionId === null ? null : AccountingChartVersion::query()->find($chartVersionId);
 
-        $accounts = $chartVersionId === null
+        $accounts = $chart?->isPublished() !== true
             ? collect()
             : AccountingChartAccount::query()
-                ->where('chart_version_id', $chartVersionId)
+                ->where('chart_version_id', $chart->getKey())
                 ->where('is_postable', true)
                 ->where('validation_status', 'validated')
                 ->orderBy('code')
