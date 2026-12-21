@@ -253,6 +253,52 @@ final class ProductStorefrontTest extends TestCase
         $this->assertNotSame((string) $first->getKey(), (string) $second->getKey());
     }
 
+    public function test_public_shop_search_matches_product_and_cooperative_translations_in_the_active_locale(): void
+    {
+        [$translatedProduct] = $this->publishedProduct('Produit source français');
+        $translatedProduct->forceFill([
+            'translations' => [
+                'en' => [
+                    'name' => 'English honey',
+                    'description' => 'Organic mountain honey',
+                ],
+                'ar' => [
+                    'name' => 'عسل الجبل',
+                    'description' => 'عسل طبيعي',
+                ],
+            ],
+        ])->save();
+
+        [$unmatchedProduct] = $this->publishedProduct('Produit sans traduction correspondante');
+        $unmatchedProduct->forceFill([
+            'translations' => [
+                'en' => ['name' => 'English soap'],
+                'ar' => ['name' => 'صابون'],
+            ],
+        ])->save();
+
+        $this->get(route('storefront.products.index', ['locale' => 'en', 'q' => 'English honey']))
+            ->assertOk()
+            ->assertSee('English honey')
+            ->assertDontSee('English soap');
+
+        $this->get(route('storefront.products.index', ['locale' => 'ar', 'q' => 'عسل الجبل']))
+            ->assertOk()
+            ->assertSee('عسل الجبل')
+            ->assertDontSee('صابون');
+
+        $translatedProduct->cooperative->forceFill([
+            'translations' => ['en' => ['name' => 'Atlas Cooperative']],
+        ])->save();
+
+        $this->get(route('storefront.products.index', ['locale' => 'en', 'q' => 'Atlas Cooperative']))
+            ->assertOk()
+            ->assertSee('English honey')
+            ->assertDontSee('English soap');
+
+        $this->assertNotSame((string) $translatedProduct->getKey(), (string) $unmatchedProduct->getKey());
+    }
+
     public function test_cooperative_storefront_shows_only_its_own_published_products(): void
     {
         [$ownProduct, , $cooperative] = $this->publishedProduct('Produit de la coopérative A');
