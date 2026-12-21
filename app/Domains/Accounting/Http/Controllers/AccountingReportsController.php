@@ -15,17 +15,21 @@ final class AccountingReportsController
     public function index(Request $request, string $cooperativeId, AccountingReportService $reports): View
     {
         $cooperative = $this->authorizedCooperative($request, $cooperativeId);
+        $request->merge([
+            'starts_on' => $request->input('starts_on') ?: now()->startOfYear()->toDateString(),
+            'ends_on' => $request->input('ends_on') ?: now()->toDateString(),
+        ]);
         $filters = $request->validate([
             'report' => ['nullable', Rule::in(['trial_balance', 'general_ledger'])],
-            'starts_on' => ['nullable', 'date_format:Y-m-d'],
-            'ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
+            'starts_on' => ['required', 'date_format:Y-m-d'],
+            'ends_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
             'account_code' => ['nullable', 'string', 'regex:/\A\d{3,12}\z/'],
             'currency' => ['nullable', 'string', 'regex:/\A[A-Z]{3}\z/'],
         ]);
 
         $reportType = $filters['report'] ?? 'trial_balance';
-        $startsOn = $filters['starts_on'] ?? now()->startOfYear()->toDateString();
-        $endsOn = $filters['ends_on'] ?? now()->toDateString();
+        $startsOn = $filters['starts_on'];
+        $endsOn = $filters['ends_on'];
         $currency = $filters['currency'] ?? 'MAD';
         $trialBalance = $reports->trialBalance($cooperativeId, $startsOn, $endsOn, null, null, $currency);
         $generalLedger = null;
