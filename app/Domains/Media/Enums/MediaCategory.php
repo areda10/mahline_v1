@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Media\Enums;
 
+use App\Domains\Accounting\Models\AccountingSupportingDocument;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Media\Models\MediaIncident;
@@ -18,10 +19,11 @@ enum MediaCategory: string
     case PROFILE_IMAGE = 'profile_image';
     case DOCUMENT = 'document';
     case INCIDENT_ATTACHMENT = 'incident_attachment';
+    case ACCOUNTING_EVIDENCE = 'accounting_evidence';
 
     public function maxBytes(): int
     {
-        return in_array($this, [self::DOCUMENT, self::INCIDENT_ATTACHMENT], true)
+        return in_array($this, [self::DOCUMENT, self::INCIDENT_ATTACHMENT, self::ACCOUNTING_EVIDENCE], true)
             ? 10 * 1024 * 1024
             : 5 * 1024 * 1024;
     }
@@ -77,6 +79,7 @@ enum MediaCategory: string
                 Cooperative::class,
                 User::class,
             ], true),
+            self::ACCOUNTING_EVIDENCE => $ownerClass === AccountingSupportingDocument::class,
             self::INCIDENT_ATTACHMENT => $ownerClass === MediaIncident::class
                 || is_a($ownerClass, PrivateMediaAttachmentOwner::class, true),
         };
