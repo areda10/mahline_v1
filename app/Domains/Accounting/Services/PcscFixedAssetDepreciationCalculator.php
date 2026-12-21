@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
 
 /**
@@ -118,7 +117,7 @@ final class PcscFixedAssetDepreciationCalculator
 
     private function cents(mixed $value, string $field): int
     {
-        if (! is_string($value) || preg_match('/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/', $value) !== 1) {
+        if (! is_string($value) || preg_match('/\A\d{1,13}(?:\.\d{1,2})?\z/', $value) !== 1) {
             throw new InvalidArgumentException(ucfirst($field).' must be a non-negative decimal string with at most two decimal places.');
         }
 
