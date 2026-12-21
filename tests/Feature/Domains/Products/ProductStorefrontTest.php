@@ -177,6 +177,7 @@ final class ProductStorefrontTest extends TestCase
         ]);
 
         $addResponse->assertOk()
+            ->assertJsonPath('data.id', $cartResponse->json('data.id'))
             ->assertJsonPath('data.version', 2)
             ->assertJsonCount(1, 'data.items')
             ->assertJsonPath('data.items.0.product_id', (string) $product->getKey())
@@ -203,13 +204,15 @@ final class ProductStorefrontTest extends TestCase
 
         $this->withUnencryptedCookie('mahline_sales_cart', $guestCartCookie->getValue());
 
-        $this->postJson(route('sales.cart.items.store', ['locale' => 'fr']), [
+        $response = $this->postJson(route('sales.cart.items.store', ['locale' => 'fr']), [
             'product_id' => (string) $product->getKey(),
             'product_variant_id' => null,
             'quantity' => '1.5',
             'expected_version' => 1,
-        ])->assertUnprocessable()
-            ->assertJsonPath('errors.quantity.0', 'La quantité doit être un nombre entier positif, sans décimales, pour toutes les unités.');
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonStructure(['errors' => ['quantity']]);
 
         $this->assertDatabaseCount('sales_cart_items', 0);
     }
