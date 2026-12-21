@@ -34,8 +34,8 @@ final class PcscFixedAssetImpairmentRegistry
             $disposal = AccountingFixedAssetDisposal::query()
                 ->where('cooperative_id', $coop)->where('asset_reference', $reference)
                 ->where('status', 'approved')->lockForUpdate()->first();
-            if ($disposal !== null && $date >= $disposal->disposal_date->format('Y-m-d')) {
-                throw new InvalidArgumentException('An asset cannot be impaired on or after its approved disposal date.');
+            if ($disposal !== null) {
+                throw new InvalidArgumentException('An approved disposal freezes the fixed-asset impairment register; correct the disposal through a controlled reversal before adding movements.');
             }
 
             $existingEvent = AccountingFixedAssetImpairmentEvent::query()
@@ -127,7 +127,7 @@ final class PcscFixedAssetImpairmentRegistry
             $entry = JournalEntry::query()->whereKey($event->journal_entry_id)->lockForUpdate()->first();
             $date = $event->impairment_date->format('Y-m-d');
             if ($acquisition === null || $date < $acquisition->acquisition_date->format('Y-m-d')
-                || ($disposal !== null && $date >= $disposal->disposal_date->format('Y-m-d'))
+                || $disposal !== null
                 || $entry === null || $entry->cooperative_id !== $event->cooperative_id
                 || $entry->status !== 'posted' || $entry->accounting_date->format('Y-m-d') !== $date
                 || preg_match('/\A[a-f0-9]{64}\z/i', $event->evidence_sha256) !== 1
