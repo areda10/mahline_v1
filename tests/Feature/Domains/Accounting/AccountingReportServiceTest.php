@@ -269,16 +269,17 @@ final class AccountingReportServiceTest extends TestCase
             '2026-12-01',
             '2026-12-31',
         );
+        // Use the complete trial balance for global debit/credit totals.
+        // Filtering to account 5161 alone correctly excludes its 7111 counterpart.
         $trialBalance = $reports->trialBalance(
             $cooperativeId,
             '2026-12-01',
             '2026-12-31',
-            '5161',
-            '5161',
         );
 
-        $this->assertCount(1, $trialBalance['accounts']);
-        $account = $trialBalance['accounts'][0];
+        $this->assertCount(2, $trialBalance['accounts']);
+        $account = collect($trialBalance['accounts'])->firstWhere('account_code', '5161');
+        $this->assertNotNull($account);
 
         $this->assertSame($ledger['opening_balance'], $account['opening_debit']);
         $this->assertSame('0.00', $account['opening_credit']);
