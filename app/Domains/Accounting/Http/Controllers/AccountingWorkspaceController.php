@@ -41,6 +41,7 @@ final class AccountingWorkspaceController
             'periods' => $periods,
             'periodPreflights' => $periodPreflights,
             'canManageJournals' => $request->user()->hasPermission('accounting.journals.manage'),
+            'canCreateEntries' => $request->user()->hasPermission('accounting.entries.create'),
             'canManagePeriods' => $request->user()->hasPermission('accounting.periods.manage'),
             'canClosePeriods' => $request->user()->hasPermission('accounting.periods.close'),
             'canViewReports' => $request->user()->hasPermission('accounting.reports.view'),
