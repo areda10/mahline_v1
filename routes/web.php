@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Accounting\Http\Controllers\AccountingReportsController;
+use App\Domains\Accounting\Http\Controllers\AccountingSupportingDocumentController;
 use App\Domains\Accounting\Http\Controllers\AccountingWorkspaceController;
 use App\Domains\Accounting\Http\Controllers\FixedAssetWorkspaceController;
 use App\Domains\Accounting\Http\Controllers\JournalEntryReadController;
@@ -887,6 +888,10 @@ Route::prefix('backoffice/accounting')
     ->name('backoffice.accounting.')
     ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:cooperative_admin,super_admin,super_admin_root'])
     ->group(function (): void {
+        Route::get('/{cooperativeId}/documents', [AccountingSupportingDocumentController::class, 'index'])
+            ->whereUlid('cooperativeId')->middleware('can:accounting.documents.view')->name('documents.index');
+        Route::post('/{cooperativeId}/documents', [AccountingSupportingDocumentController::class, 'store'])
+            ->whereUlid('cooperativeId')->middleware(['can:accounting.documents.manage', 'throttle:10,1'])->name('documents.store');
         Route::get('/{cooperativeId}/reports', [AccountingReportsController::class, 'index'])
             ->whereUlid('cooperativeId')->middleware('can:accounting.reports.view')->name('reports');
         Route::get('/{cooperativeId}/reports/export', [AccountingReportsController::class, 'export'])
