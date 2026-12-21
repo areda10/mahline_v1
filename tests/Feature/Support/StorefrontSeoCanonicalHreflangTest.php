@@ -67,7 +67,6 @@ final class StorefrontSeoCanonicalHreflangTest extends TestCase
             ->assertSee('<meta property="og:url" content="https://mahline.com/fr/boutique?page=2">', false);
     }
 
-
     public function test_cooperative_meta_description_never_falls_back_to_another_language(): void
     {
         config(['app.url' => 'https://mahline.com']);
