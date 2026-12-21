@@ -7,6 +7,8 @@ namespace Tests\Feature\Domains\Accounting;
 use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
 use Tests\TestCase;
@@ -71,6 +73,38 @@ final class AccountingPeriodServiceTest extends TestCase
         $this->assertSame('closed', $closed->status);
         $this->assertNotNull($closed->closed_at);
         $this->assertSame('Clôture annuelle validée', $closed->closure_note);
+    }
+
+    public function test_period_cannot_be_closed_while_draft_entries_remain(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $period = app(AccountingPeriodService::class)->open(
+            (string) $cooperative->getKey(),
+            'FY2026',
+            '2026-01-01',
+            '2026-12-31',
+        );
+
+        DB::table('accounting_journal_entries')->insert([
+            'id' => (string) Str::ulid(),
+            'cooperative_id' => $cooperative->getKey(),
+            'journal_code' => 'OD',
+            'entry_number' => 'OD-000001',
+            'accounting_date' => '2026-06-15',
+            'status' => 'draft',
+            'currency' => 'MAD',
+            'idempotency_key' => 'period-draft-blocker',
+            'payload_hash' => str_repeat('c', 64),
+            'total_debit' => '10.00',
+            'total_credit' => '10.00',
+            'posted_at' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('draft journal entries remain');
+        app(AccountingPeriodService::class)->close((string) $period->getKey());
     }
 
     public function test_rejects_closing_an_already_closed_period(): void
