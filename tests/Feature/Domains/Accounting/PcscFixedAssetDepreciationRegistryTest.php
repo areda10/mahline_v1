@@ -295,7 +295,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         $depreciationRegistry->createDraft($this->payload((string) $coop->getKey(), $depreciationEntry));
     }
 
-    public function test_historical_depreciation_does_not_consume_future_impairment_capacity(): void
+    public function test_historical_depreciation_cannot_make_future_impairment_exceed_gross_cost(): void
     {
         $coop = Cooperative::factory()->active()->create();
         [, $registry] = $this->setupAsset((string) $coop->getKey());
