@@ -135,7 +135,7 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
             'documentable_id' => $period->getKey(),
             'document_type' => 'other',
             'description' => 'Justificatif à accès contrôlé',
-            'file' => UploadedFile::fake()->createWithContent('preuve.pdf', "%PDF-1.4\\nPRIVATE\\n%%EOF"),
+            'file' => UploadedFile::fake()->createWithContent('preuve.pdf', "%PDF-1.4\nPRIVATE\n%%EOF"),
         ])->assertRedirect();
 
         $media = Media::query()->firstOrFail();
