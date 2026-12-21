@@ -11,6 +11,7 @@ use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
 use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDepreciationCalculator;
+use App\Domains\Accounting\Services\PcscFixedAssetDepreciationPreviewComparison;
 use App\Domains\Accounting\Services\PcscFixedAssetDepreciationRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDisposalRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetImpairmentRegistry;
@@ -201,6 +202,7 @@ final class FixedAssetWorkspaceController
         Request $request,
         string $cooperativeId,
         PcscFixedAssetDepreciationCalculator $calculator,
+        PcscFixedAssetDepreciationPreviewComparison $comparison,
     ): View {
         $cooperative = $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.depreciation.create');
         $assets = AccountingFixedAssetAcquisition::query()
@@ -212,6 +214,7 @@ final class FixedAssetWorkspaceController
             ->orderByDesc('accounting_date')->orderByDesc('id')->paginate(50)->withQueryString();
 
         $depreciationPreview = null;
+        $previewComparison = null;
         $previewInput = [];
         if ($request->query('preview') === '1') {
             $previewInput = $request->validate([
@@ -245,6 +248,14 @@ final class FixedAssetWorkspaceController
             } catch (InvalidArgumentException $exception) {
                 throw ValidationException::withMessages(['residual_value' => $exception->getMessage()]);
             }
+
+            $previewComparison = $comparison->compare(
+                $cooperativeId,
+                (string) $asset->asset_reference,
+                (string) $asset->acquisition_cost,
+                $previewInput['as_of_date'],
+                $depreciationPreview['accumulated_depreciation'],
+            );
         }
 
         return view('backoffice.accounting.fixed-assets.depreciations.create', compact(
@@ -252,6 +263,7 @@ final class FixedAssetWorkspaceController
             'assets',
             'entries',
             'depreciationPreview',
+            'previewComparison',
             'previewInput',
         ));
     }
