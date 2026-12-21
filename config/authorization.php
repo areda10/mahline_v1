@@ -30,7 +30,7 @@ return [
             'accounting.fixed_assets.impairment.approve',
             'accounting.configuration.view',
             'accounting.reports.view',
-            'accounting.reports.view',
+
             'accounting.journals.manage',
             'accounting.periods.manage',
             'accounting.periods.close',
