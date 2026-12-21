@@ -68,6 +68,17 @@ final class AccountingPeriodService
                 throw new LogicException('Only an open accounting period can be closed.');
             }
 
+            $hasDraftEntries = DB::table('accounting_journal_entries')
+                ->where('cooperative_id', $cooperativeId)
+                ->whereDate('accounting_date', '>=', $period->starts_on->toDateString())
+                ->whereDate('accounting_date', '<=', $period->ends_on->toDateString())
+                ->where('status', 'draft')
+                ->exists();
+
+            if ($hasDraftEntries) {
+                throw new LogicException('An accounting period cannot be closed while draft journal entries remain.');
+            }
+
             $period->forceFill([
                 'status' => 'closed',
                 'closed_by' => $closedBy,
