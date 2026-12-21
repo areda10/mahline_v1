@@ -3,6 +3,7 @@
 @php
     $cooperativeSeoDescription = data_get($cooperative->translations, app()->getLocale().'.introduction')
         ?: data_get($cooperative->translations, app()->getLocale().'.description')
+        ?: (app()->getLocale() === 'fr' ? $cooperative->description : null)
         ?: ($cooperative->localized_name.' — '.__('storefront.store_desc'));
 @endphp
 @php
@@ -10,8 +11,11 @@
     $storefrontSeoTitle = $isCooperativeCategoryPage
         ? $selectedCategory->localized_name.' — '.$cooperative->localized_name
         : $cooperative->localized_name;
-    $categorySeoDescription = $selectedCategory?->localized_description
-        ?: ($selectedCategory ? $selectedCategory->localized_name.' — '.$cooperative->localized_name : null);
+    $categorySeoDescription = $selectedCategory
+        ? (data_get($selectedCategory->translations, app()->getLocale().'.description')
+            ?: (app()->getLocale() === 'fr' ? $selectedCategory->description : null)
+            ?: ($selectedCategory->localized_name.' — '.$cooperative->localized_name))
+        : null;
     $storefrontSeoDescription = $isCooperativeCategoryPage
         ? ($categorySeoDescription ?: $cooperativeSeoDescription)
         : $cooperativeSeoDescription;
