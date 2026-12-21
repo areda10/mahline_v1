@@ -124,6 +124,35 @@ final class AccountingReportServiceTest extends TestCase
         $this->assertNotNull($ledger['lines'][1]['reversal_of_entry_id']);
     }
 
+    public function test_general_ledger_pagination_preserves_running_and_closing_balances(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperativeId = (string) $cooperative->getKey();
+        $this->configureChart($cooperativeId);
+
+        $posting = app(JournalEntryPostingService::class);
+        $posting->post($this->payload($cooperativeId, 'ledger-page-one', '2026-12-10', '100.00'));
+        $posting->post($this->payload($cooperativeId, 'ledger-page-two', '2026-12-11', '100.00'));
+
+        $reports = app(AccountingReportService::class);
+        $firstPage = $reports->generalLedger(
+            $cooperativeId, '5161', '2026-12-01', '2026-12-31', null, null, 'MAD', 1, 1,
+        );
+        $secondPage = $reports->generalLedger(
+            $cooperativeId, '5161', '2026-12-01', '2026-12-31', null, null, 'MAD', 2, 1,
+        );
+
+        $this->assertCount(1, $firstPage['lines']);
+        $this->assertCount(1, $secondPage['lines']);
+        $this->assertSame('100.00', $firstPage['lines'][0]['running_balance']);
+        $this->assertSame('200.00', $secondPage['lines'][0]['running_balance']);
+        $this->assertSame('0.00', $secondPage['opening_balance']);
+        $this->assertSame('200.00', $secondPage['closing_balance']);
+        $this->assertSame('200.00', $secondPage['total_debit']);
+        $this->assertSame(2, $secondPage['pagination']['total']);
+        $this->assertSame(2, $secondPage['pagination']['last_page']);
+    }
+
     public function test_trial_balance_reconciles_opening_movements_and_closing_balances(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
