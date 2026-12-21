@@ -93,7 +93,7 @@ final class AccountingReportsController
 
         $report = $reportType === 'trial_balance'
             ? $reports->trialBalance($cooperativeId, $startsOn, $endsOn, null, null, $currency)
-            : $reports->generalLedger($cooperativeId, $accountCode, $startsOn, $endsOn, null, null, $currency);
+            : $reports->generalLedger($cooperativeId, $accountCode, $startsOn, $endsOn, null, null, $currency, 1, 500);
 
         Log::info('Accounting report CSV exported.', [
             'cooperative_id' => (string) $cooperative->getKey(),
@@ -107,7 +107,7 @@ final class AccountingReportsController
 
         $filename = sprintf('mahline-%s-%s-%s.csv', $reportType, $startsOn, $endsOn);
 
-        return response()->streamDownload(function () use ($report, $reportType, $startsOn, $endsOn, $currency): void {
+        return response()->streamDownload(function () use ($report, $reportType, $startsOn, $endsOn, $currency, $reports, $cooperativeId, $accountCode): void {
             $output = fopen('php://output', 'wb');
             if ($output === false) {
                 return;
@@ -152,16 +152,22 @@ final class AccountingReportsController
                     '', '', '', '', '', '', $report['opening_balance'],
                     strtoupper($report['opening_side']), $currency, $report['account_code'], $startsOn, $endsOn,
                 ], ';', '"', '\\');
-                foreach ($report['lines'] as $line) {
-                    fputcsv($output, [
-                        $line['date'], $this->csvText($line['journal_code']),
-                        $this->csvText($line['entry_number']), $this->csvText($line['entry_description']),
-                        $line['line_number'], $this->csvText($line['description']),
-                        $this->csvText($line['auxiliary_type'] ?? ''),
-                        $this->csvText($line['auxiliary_id'] ?? ''),
-                        $line['debit'], $line['credit'], $line['running_balance'],
-                        strtoupper($line['running_side']), $currency, $report['account_code'], $startsOn, $endsOn,
-                    ], ';', '"', '\\');
+                $lastPage = $report['pagination']['last_page'] ?? 1;
+                for ($page = 1; $page <= $lastPage; $page++) {
+                    $pageReport = $page === 1 ? $report : $reports->generalLedger(
+                        $cooperativeId, $accountCode, $startsOn, $endsOn, null, null, $currency, $page, 500
+                    );
+                    foreach ($pageReport['lines'] as $line) {
+                        fputcsv($output, [
+                            $line['date'], $this->csvText($line['journal_code']),
+                            $this->csvText($line['entry_number']), $this->csvText($line['entry_description']),
+                            $line['line_number'], $this->csvText($line['description']),
+                            $this->csvText($line['auxiliary_type'] ?? ''),
+                            $this->csvText($line['auxiliary_id'] ?? ''),
+                            $line['debit'], $line['credit'], $line['running_balance'],
+                            strtoupper($line['running_side']), $currency, $report['account_code'], $startsOn, $endsOn,
+                        ], ';', '"', '\\');
+                    }
                 }
                 fputcsv($output, [
                     '', '', '', 'TOTAL PÉRIODE', '', '', '', '',
