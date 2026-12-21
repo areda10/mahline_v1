@@ -151,3 +151,18 @@ Le service pur `PcscFixedAssetDepreciationCalculator` calcule un échéancier pr
 - La politique comptable applicable (méthodes autorisées, date de départ, convention de prorata, valeur résiduelle et durées par catégorie) doit être formellement définie et validée avant toute automatisation comptabilisée.
 
 Tests unitaires ajoutés pour la valeur résiduelle, les années complètes, le prorata, l'année bissextile, l'anniversaire du 29 février, l'arrondi du dernier exercice et les entrées invalides. Exécution locale PHPUnit encore requise.
+
+
+## Comparaison indicative du simulateur avec les événements approuvés (21-12-2026)
+
+Le simulateur de la page de création d'amortissement affiche maintenant, en lecture seule, les événements auxiliaires approuvés pour l'actif et la coopérative sélectionnés, à la date d'arrêté :
+- total et nombre d'amortissements approuvés dont la fin de période est antérieure ou égale à la date d'arrêté ;
+- total et nombre de dépréciations approuvées à cette date ;
+- écart entre le cumul théorique du simulateur et les amortissements auxiliaires approuvés ;
+- VNC auxiliaire indicative calculée comme coût d'acquisition approuvé moins amortissements et dépréciations approuvés.
+
+Les brouillons et événements postérieurs à la date d'arrêté sont exclus. Les montants sont agrégés en centimes entiers et la simulation ne crée ni ne modifie aucun événement ou écriture.
+
+**Limites à conserver :** cette comparaison n'est pas un rapprochement du grand livre. Elle ne traite pas encore les reprises, réévaluations, composants, contrepassations ni mouvements partiellement couverts par une période se terminant après la date d'arrêté. Elle ne détermine pas non plus la politique PCSC applicable et ne doit pas être utilisée comme calcul certifié de VNC. Une VNC auxiliaire négative déclenche un avertissement visible, mais n'est pas corrigée automatiquement.
+
+Le test d'espace de travail vérifie l'affichage de cette comparaison pour un actif sans événement approuvé. Les scénarios avec mouvements réels, événements hors date, isolation coopérative et valeurs négatives doivent être ajoutés/validés par exécution PHPUnit locale. La revue distante ne constitue pas une preuve d'exécution des tests.
