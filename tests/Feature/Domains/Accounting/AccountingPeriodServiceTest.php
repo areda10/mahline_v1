@@ -226,6 +226,73 @@ final class AccountingPeriodServiceTest extends TestCase
         $service->approveClosure((string) $period->getKey(), (string) Str::ulid());
     }
 
+    public function test_accounting_period_identity_and_date_range_are_immutable(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $period = app(AccountingPeriodService::class)->open(
+            (string) $cooperative->getKey(),
+            'FY2026',
+            '2026-01-01',
+            '2026-12-31',
+        );
+
+        $period->period_code = 'FY2027';
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Accounting period identity and date range are immutable after creation.');
+        $period->save();
+    }
+
+    public function test_pending_closure_request_metadata_is_immutable(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $service = app(AccountingPeriodService::class);
+        $period = $service->open(
+            (string) $cooperative->getKey(),
+            'FY2026',
+            '2026-01-01',
+            '2026-12-31',
+        );
+        $service->requestClosure((string) $period->getKey(), (string) Str::ulid(), 'Demande de clôture annuelle');
+
+        $period = $period->fresh();
+        $period->closure_note = 'Demande altérée';
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('A pending closure request and its original requester metadata are immutable.');
+        $period->save();
+    }
+
+    public function test_mysql_rejects_direct_changes_to_period_identity_and_pending_request_metadata(): void
+    {
+        if (DB::getDriverName() !== 'mysql') {
+            $this->markTestSkipped('Accounting period database guards are installed only on MySQL.');
+        }
+
+        $cooperative = Cooperative::factory()->active()->create();
+        $service = app(AccountingPeriodService::class);
+        $period = $service->open(
+            (string) $cooperative->getKey(),
+            'FY2026',
+            '2026-01-01',
+            '2026-12-31',
+        );
+
+        try {
+            DB::table('accounting_periods')->where('id', $period->getKey())->update(['period_code' => 'FY2027']);
+            $this->fail('Accounting period identity must be immutable.');
+        } catch (QueryException) {
+            $this->assertDatabaseHas('accounting_periods', ['id' => $period->getKey(), 'period_code' => 'FY2026']);
+        }
+
+        $service->requestClosure((string) $period->getKey(), (string) Str::ulid(), 'Demande de clôture annuelle');
+
+        $this->expectException(QueryException::class);
+        DB::table('accounting_periods')
+            ->where('id', $period->getKey())
+            ->update(['closure_note' => 'Demande altérée']);
+    }
+
     public function test_open_period_cannot_be_closed_without_an_approved_closure_snapshot(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
