@@ -16,6 +16,8 @@ final class PermissionSeeder extends Seeder
             'audit.view' => 'Consulter le journal d’audit',
 
             // Accounting
+            'accounting.documents.view' => 'Consulter les pièces justificatives comptables dans le périmètre autorisé',
+            'accounting.documents.manage' => 'Enregistrer les pièces justificatives comptables dans le périmètre autorisé',
             'accounting.fixed_assets.view' => 'Consulter le registre et les rapprochements des immobilisations dans le périmètre autorisé',
             'accounting.fixed_assets.create' => 'Créer des brouillons d’acquisition d’immobilisations dans le périmètre autorisé',
             'accounting.fixed_assets.approve' => 'Approuver les acquisitions d’immobilisations dans le périmètre autorisé',
