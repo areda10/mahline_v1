@@ -252,6 +252,44 @@ final class AccountingReportServiceTest extends TestCase
         $this->assertSame('150.00', $trialBalance['totals']['period_credit']);
     }
 
+    public function test_general_ledger_reconciles_with_trial_balance_for_the_same_account_and_period(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperativeId = (string) $cooperative->getKey();
+        $this->configureChart($cooperativeId);
+
+        $posting = app(JournalEntryPostingService::class);
+        $posting->post($this->payload($cooperativeId, 'reconcile-opening', '2026-01-05', '50.00'));
+        $posting->post($this->payload($cooperativeId, 'reconcile-period', '2026-12-17', '100.00'));
+
+        $reports = app(AccountingReportService::class);
+        $ledger = $reports->generalLedger(
+            $cooperativeId,
+            '5161',
+            '2026-12-01',
+            '2026-12-31',
+        );
+        $trialBalance = $reports->trialBalance(
+            $cooperativeId,
+            '2026-12-01',
+            '2026-12-31',
+            '5161',
+            '5161',
+        );
+
+        $this->assertCount(1, $trialBalance['accounts']);
+        $account = $trialBalance['accounts'][0];
+
+        $this->assertSame($ledger['opening_balance'], $account['opening_debit']);
+        $this->assertSame('0.00', $account['opening_credit']);
+        $this->assertSame($ledger['total_debit'], $account['period_debit']);
+        $this->assertSame($ledger['total_credit'], $account['period_credit']);
+        $this->assertSame($ledger['closing_balance'], $account['closing_debit']);
+        $this->assertSame('0.00', $account['closing_credit']);
+        $this->assertSame('100.00', $trialBalance['totals']['period_debit']);
+        $this->assertSame('100.00', $trialBalance['totals']['period_credit']);
+    }
+
     public function test_reports_are_isolated_by_cooperative(): void
     {
         $owner = Cooperative::factory()->active()->create();
