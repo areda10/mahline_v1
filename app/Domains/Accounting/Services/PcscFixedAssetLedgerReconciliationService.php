@@ -163,7 +163,22 @@ final class PcscFixedAssetLedgerReconciliationService
                         && $event->accumulated_impairment_account_code === $disposal->impairment_account_code;
                 }
 
-                $sourceRegistersMatch = $acquisition !== null
+                $hasPostDisposalDepreciation = AccountingFixedAssetDepreciationEvent::query()
+                    ->where('cooperative_id', $cooperativeId)
+                    ->where('asset_reference', $disposal->asset_reference)
+                    ->where('status', 'approved')
+                    ->whereDate('period_end', '>', $disposal->disposal_date->format('Y-m-d'))
+                    ->exists();
+                $hasPostDisposalImpairment = AccountingFixedAssetImpairmentEvent::query()
+                    ->where('cooperative_id', $cooperativeId)
+                    ->where('asset_reference', $disposal->asset_reference)
+                    ->where('status', 'approved')
+                    ->whereDate('impairment_date', '>', $disposal->disposal_date->format('Y-m-d'))
+                    ->exists();
+
+                $sourceRegistersMatch = ! $hasPostDisposalDepreciation
+                    && ! $hasPostDisposalImpairment
+                    && $acquisition !== null
                     && $this->cents((string) $acquisition->acquisition_cost) === $gross
                     && $acquisition->asset_account_code === $disposal->asset_account_code
                     && $acquisition->acquisition_date->format('Y-m-d') <= $disposal->disposal_date->format('Y-m-d')
