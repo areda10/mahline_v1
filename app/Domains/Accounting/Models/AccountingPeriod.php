@@ -38,7 +38,23 @@ final class AccountingPeriod extends BaseModel
                 throw new LogicException('A closed accounting period is immutable.');
             }
 
-            if (! $model->isDirty('status')) {
+            foreach (['cooperative_id', 'period_code', 'starts_on', 'ends_on', 'opened_by', 'opened_at'] as $identityField) {
+                if ($model->isDirty($identityField)) {
+                    throw new LogicException('Accounting period identity and date range are immutable after creation.');
+                }
+            }
+
+            if ($originalStatus === 'closure_pending') {
+                foreach (['closure_requested_by', 'closure_requested_at', 'closure_note'] as $requestField) {
+                    if ($model->isDirty($requestField)) {
+                        throw new LogicException('A pending closure request and its original requester metadata are immutable.');
+                    }
+                }
+
+                if (! $model->isDirty('status')) {
+                    throw new LogicException('A pending accounting period can only be changed by an approval or rejection decision.');
+                }
+            } elseif (! $model->isDirty('status')) {
                 return;
             }
 
