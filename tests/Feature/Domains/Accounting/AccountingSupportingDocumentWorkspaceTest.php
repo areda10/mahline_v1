@@ -1,0 +1,167 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Accounting;
+
+use App\Domains\Accounting\Models\AccountingPeriod;
+use App\Domains\Accounting\Models\AccountingSupportingDocument;
+use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Users\Models\User;
+use App\Domains\Media\Models\Media;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RolePermissionSeeder;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+final class AccountingSupportingDocumentWorkspaceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RoleSeeder::class);
+        $this->seed(PermissionSeeder::class);
+        $this->seed(RolePermissionSeeder::class);
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+        Storage::fake('local');
+    }
+
+    public function test_cooperative_admin_can_register_and_read_private_accounting_evidence(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $period = $this->openPeriod((string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.documents.index', $cooperative->getKey()))
+            ->assertOk()
+            ->assertSee('Pièces justificatives comptables')
+            ->assertSee('Enregistrer une pièce');
+
+        $this->actingAs($actor)
+            ->post(route('backoffice.accounting.documents.store', $cooperative->getKey()), [
+                'documentable_type' => 'accounting_period',
+                'documentable_id' => $period->getKey(),
+                'document_type' => 'bank_statement',
+                'reference' => 'RELEVE-2026-12',
+                'description' => 'Relevé bancaire de clôture mensuelle',
+                'document_date' => '2026-12-20',
+                'file' => UploadedFile::fake()->createWithContent(
+                    'releve.pdf',
+                    "%PDF-1.4\nMAHLINE TEST EVIDENCE\n%%EOF",
+                ),
+            ])
+            ->assertRedirect(route('backoffice.accounting.documents.index', $cooperative->getKey()));
+
+        $document = AccountingSupportingDocument::query()->firstOrFail();
+        $media = $document->media()->firstOrFail();
+
+        $this->assertSame((string) $cooperative->getKey(), (string) $document->cooperative_id);
+        $this->assertSame((string) $period->getKey(), (string) $document->documentable_id);
+        $this->assertSame('bank_statement', $document->document_type);
+        $this->assertSame('accounting_evidence', $media->category);
+        $this->assertSame('private', $media->visibility);
+        Storage::disk('local')->assertExists($media->path);
+
+        $this->actingAs($actor)
+            ->get(route('media.private', $media->getKey()))
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'private, no-store')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $this->actingAs($actor)
+            ->get(route('media.private', $media->getKey()).'?download=1')
+            ->assertOk()
+            ->assertHeader('Content-Disposition', 'attachment; filename="releve.pdf"');
+    }
+
+    public function test_accounting_evidence_is_not_visible_to_another_cooperative(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $owner = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $outsider = $this->userWithRole('cooperative_admin', (string) $otherCooperative->getKey());
+        $period = $this->openPeriod((string) $cooperative->getKey());
+
+        $this->actingAs($owner)->post(route('backoffice.accounting.documents.store', $cooperative->getKey()), [
+            'documentable_type' => 'accounting_period',
+            'documentable_id' => $period->getKey(),
+            'document_type' => 'other',
+            'description' => 'Justificatif comptable confidentiel',
+            'file' => UploadedFile::fake()->createWithContent('preuve.pdf', "%PDF-1.4\nCONFIDENTIAL\n%%EOF"),
+        ])->assertRedirect();
+
+        $media = Media::query()->firstOrFail();
+
+        $this->actingAs($outsider)
+            ->get(route('media.private', $media->getKey()))
+            ->assertForbidden();
+
+        $this->actingAs($outsider)
+            ->get(route('backoffice.accounting.documents.index', $cooperative->getKey()))
+            ->assertForbidden();
+    }
+
+    public function test_accounting_document_register_rejects_a_target_from_another_cooperative(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $foreignPeriod = $this->openPeriod((string) $otherCooperative->getKey());
+
+        $this->actingAs($actor)
+            ->post(route('backoffice.accounting.documents.store', $cooperative->getKey()), [
+                'documentable_type' => 'accounting_period',
+                'documentable_id' => $foreignPeriod->getKey(),
+                'document_type' => 'invoice',
+                'description' => 'Tentative de rattachement externe',
+                'file' => UploadedFile::fake()->createWithContent('facture.pdf', "%PDF-1.4\nTEST\n%%EOF"),
+            ])
+            ->assertNotFound();
+
+        $this->assertDatabaseCount('accounting_supporting_documents', 0);
+        $this->assertDatabaseCount('media', 0);
+    }
+
+    public function test_document_upload_requires_accounting_document_permission(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('user', (string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.documents.index', $cooperative->getKey()))
+            ->assertForbidden();
+    }
+
+    private function openPeriod(string $cooperativeId): AccountingPeriod
+    {
+        return app(AccountingPeriodService::class)->open(
+            $cooperativeId,
+            'FY'.uniqid(),
+            '2026-01-01',
+            '2026-12-31',
+        );
+    }
+
+    private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
+    {
+        $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
+        $user = User::factory()->create([
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+            'cooperative_id' => $cooperativeId,
+        ]);
+        $user->roles()->attach($role->getKey());
+
+        return $user;
+    }
+}
