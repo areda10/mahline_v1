@@ -55,6 +55,7 @@ final class StorefrontInstitutionalPagesTest extends TestCase
             ->assertSee('"@id":"https://primary.example/#organization"', false)
             ->assertSee('"@id":"https://primary.example/#website"', false)
             ->assertSee('"url":"https://primary.example/"', false)
+            ->assertSee('"publisher":{"@id":"https://primary.example/#organization"}', false)
             ->assertDontSee('"@id":"https://mahline.com/#organization"', false);
 
         $this->get('/fr/tarifs')->assertOk()
