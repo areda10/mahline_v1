@@ -91,6 +91,24 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
         ];
     }
 
+    public function test_depreciation_creator_cannot_approve_their_own_draft(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [$entry, $registry] = $this->setupAsset((string) $coop->getKey());
+        $payload = $this->payload((string) $coop->getKey(), $entry);
+        $draft = $registry->createDraft($payload);
+
+        try {
+            $registry->approve((string) $draft->getKey(), $payload['created_by'], 'PV signé');
+            self::fail('The depreciation creator must not approve their own draft.');
+        } catch (InvalidArgumentException $exception) {
+            self::assertSame('The depreciation creator cannot approve their own draft.', $exception->getMessage());
+        }
+
+        self::assertSame('draft', $draft->fresh()->status);
+        self::assertSame('approved', $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV signé par un autre utilisateur')->status);
+    }
+
     public function test_requires_approval_and_resolves_approved_depreciation_only(): void
     {
         $coop = Cooperative::factory()->active()->create();
