@@ -6,7 +6,6 @@ namespace App\Domains\Accounting\Services;
 
 use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingFixedAssetAcquisition;
-use App\Domains\Accounting\Models\AccountingFixedAssetDepreciationEvent;
 use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
 use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
 use App\Domains\Accounting\Models\JournalEntry;

@@ -61,8 +61,7 @@ final class PcscFixedAssetMovementCeiling
             ];
         }
 
-        usort($movements, static fn (array $left, array $right): int =>
-            [$left['date'], $left['id']] <=> [$right['date'], $right['id']]
+        usort($movements, static fn (array $left, array $right): int => [$left['date'], $left['id']] <=> [$right['date'], $right['id']]
         );
 
         $cumulative = 0;
