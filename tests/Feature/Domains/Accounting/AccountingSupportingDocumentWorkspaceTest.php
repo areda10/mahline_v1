@@ -107,7 +107,7 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
         $this->actingAs($actor)
             ->get(route('media.private', $media->getKey()))
             ->assertOk()
-            ->assertHeader('Cache-Control', 'private, no-store')
+            ->assertHeader('Cache-Control', 'no-store, private')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
 
         $this->actingAs($actor)
