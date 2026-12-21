@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Media\Policies;
 
 use App\Core\Foundation\Policies\BasePolicy;
+use App\Domains\Accounting\Models\AccountingSupportingDocument;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Media\Enums\MediaCategory;
@@ -52,6 +53,10 @@ final class MediaPolicy extends BasePolicy
             return $user->hasRole('super_admin_root');
         }
 
+        if ($owner instanceof AccountingSupportingDocument) {
+            return $this->canAccessAccountingDocuments($user, $owner, 'accounting.documents.view');
+        }
+
         if ($owner instanceof PrivateMediaAttachmentOwner) {
             return $user->hasRole('super_admin_root');
         }
@@ -79,6 +84,12 @@ final class MediaPolicy extends BasePolicy
             return $user->hasRole('super_admin_root')
                 && $mediaCategory === MediaCategory::INCIDENT_ATTACHMENT
                 && $owner->status !== MediaIncidentStatus::CLOSED;
+        }
+
+        if ($owner instanceof AccountingSupportingDocument) {
+            return $mediaCategory === MediaCategory::ACCOUNTING_EVIDENCE
+                && $owner->privateMediaUploadOpen()
+                && $this->canAccessAccountingDocuments($user, $owner, 'accounting.documents.manage');
         }
 
         if ($owner instanceof PrivateMediaAttachmentOwner) {
@@ -156,6 +167,34 @@ final class MediaPolicy extends BasePolicy
         $mediaCategory = MediaCategory::tryFrom($category);
 
         return $mediaCategory !== null && $mediaCategory->allowsOwner($owner::class);
+    }
+
+    private function canAccessAccountingDocuments(
+        User $actor,
+        AccountingSupportingDocument $document,
+        string $permission,
+    ): bool {
+        if (! $actor->hasPermission($permission)) {
+            return false;
+        }
+
+        $cooperativeId = (string) $document->cooperative_id;
+
+        if ($cooperativeId === '') {
+            return false;
+        }
+
+        if ($actor->hasRole('super_admin_root')) {
+            return true;
+        }
+
+        if ($actor->hasRole('super_admin')) {
+            return $actor->cooperatives()->whereKey($cooperativeId)->exists();
+        }
+
+        return $actor->hasRole('cooperative_admin')
+            && $actor->cooperative_id !== null
+            && (string) $actor->cooperative_id === $cooperativeId;
     }
 
     private function canViewUserMedia(User $actor, User $owner): bool
