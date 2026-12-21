@@ -183,10 +183,12 @@ final class PcscFixedAssetImpairmentRegistryTest extends TestCase
         self::assertSame('reconciled', $sourceReconciliation['status']);
         self::assertSame(2, $sourceReconciliation['checked']);
         self::assertSame([], $sourceReconciliation['discrepancies']);
+        // The balance reconciliation covers asset and contra-asset accounts only.
+        // Expense account 6812 is shared across unrelated transactions; its exact
+        // impairment journal debit is validated by reconcileApprovedRegisters().
         self::assertSame([
             ['account_code' => '2310', 'register_balance' => '10000.00', 'ledger_balance' => '10000.00', 'difference' => '0.00'],
             ['account_code' => '2910', 'register_balance' => '-500.00', 'ledger_balance' => '-500.00', 'difference' => '0.00'],
-            ['account_code' => '6812', 'register_balance' => '500.00', 'ledger_balance' => '500.00', 'difference' => '0.00'],
         ], $result['accounts']);
     }
 
