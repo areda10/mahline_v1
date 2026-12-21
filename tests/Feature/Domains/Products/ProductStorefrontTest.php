@@ -100,10 +100,12 @@ final class ProductStorefrontTest extends TestCase
 
     public function test_public_shop_collection_schema_preserves_total_count_and_positions_across_pages(): void
     {
-        $this->publishedProduct('Produit boutique pagination 1');
+        $firstProduct = $this->publishedProduct('Produit boutique pagination 1')[0];
+        $firstProduct->forceFill(['created_at' => now()->subSeconds(13)])->save();
 
         for ($index = 2; $index <= 13; $index++) {
-            $this->publishedProduct('Produit boutique pagination '.$index);
+            $product = $this->publishedProduct('Produit boutique pagination '.$index)[0];
+            $product->forceFill(['created_at' => now()->subSeconds(14 - $index)])->save();
         }
 
         config(['app.url' => 'https://mahline.com']);
