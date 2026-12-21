@@ -376,6 +376,35 @@ final class FixedAssetWorkspaceTest extends TestCase
             ->assertSessionHasErrors('account_code');
     }
 
+    public function test_disposal_workspace_is_scoped_and_approval_is_segregated(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $cooperativeAdmin = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $superAdmin = $this->userWithRole('super_admin');
+        $superAdmin->cooperatives()->attach($cooperative->getKey());
+
+        self::assertTrue($cooperativeAdmin->hasPermission('accounting.fixed_assets.disposal.create'));
+        self::assertFalse($cooperativeAdmin->hasPermission('accounting.fixed_assets.disposal.approve'));
+        self::assertTrue($superAdmin->hasPermission('accounting.fixed_assets.disposal.approve'));
+
+        $this->actingAs($cooperativeAdmin)
+            ->get(route('backoffice.accounting.fixed-assets.disposals.create', $cooperative->getKey()))
+            ->assertOk()
+            ->assertSee('Nouvelle sortie d’immobilisation');
+
+        $this->actingAs($cooperativeAdmin)
+            ->get(route('backoffice.accounting.fixed-assets.disposals.create', $otherCooperative->getKey()))
+            ->assertForbidden();
+
+        $this->actingAs($cooperativeAdmin)
+            ->post(route('backoffice.accounting.fixed-assets.disposals.approve', [
+                'cooperativeId' => $cooperative->getKey(),
+                'disposalId' => (string) Str::ulid(),
+            ]), ['approval_evidence' => 'PV de validation'])
+            ->assertForbidden();
+    }
+
     private function postedAcquisitionEntry(string $cooperativeId): string
     {
         $chart = AccountingChartVersion::query()->create([
