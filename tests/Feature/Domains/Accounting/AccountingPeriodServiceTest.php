@@ -237,6 +237,41 @@ final class AccountingPeriodServiceTest extends TestCase
         $this->assertSame([], $preflight['blockers']);
     }
 
+    public function test_preclose_blocks_periods_containing_non_mad_legacy_entries(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $period = app(AccountingPeriodService::class)->open(
+            (string) $cooperative->getKey(),
+            'FY2026',
+            '2026-01-01',
+            '2026-12-31',
+        );
+
+        DB::table('accounting_journal_entries')->insert([
+            'id' => (string) Str::ulid(),
+            'cooperative_id' => $cooperative->getKey(),
+            'journal_code' => 'OD',
+            'entry_number' => 'OD-LEGACY-000001',
+            'accounting_date' => '2026-06-15',
+            'status' => 'draft',
+            'currency' => 'EUR',
+            'idempotency_key' => 'period-preflight-legacy-eur',
+            'payload_hash' => str_repeat('f', 64),
+            'total_debit' => '10.00',
+            'total_credit' => '10.00',
+            'posted_at' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $preflight = app(AccountingPeriodService::class)->preClose((string) $period->getKey());
+
+        $this->assertFalse($preflight['ready']);
+        $this->assertSame(['MAD'], array_column($preflight['currency_totals'], 'currency'));
+        $this->assertStringContainsString('MAD uniquement', implode(' ', $preflight['blockers']));
+        $this->assertSame('open', $period->fresh()->status);
+    }
+
     public function test_period_is_cooperative_scoped(): void
     {
         $coopA = Cooperative::factory()->active()->create();
