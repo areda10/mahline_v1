@@ -218,6 +218,35 @@ final class JournalEntryReadWorkspaceTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_accounting_reports_reject_non_mad_currency_before_generating_csv(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureAccounting((string) $cooperative->getKey());
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.reports', [
+                'cooperativeId' => $cooperative->getKey(),
+                'report' => 'trial_balance',
+                'starts_on' => '2026-12-01',
+                'ends_on' => '2026-12-31',
+                'currency' => 'EUR',
+            ]))
+            ->assertRedirect()
+            ->assertSessionHasErrors('currency');
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.reports.export', [
+                'cooperativeId' => $cooperative->getKey(),
+                'report' => 'trial_balance',
+                'starts_on' => '2026-12-01',
+                'ends_on' => '2026-12-31',
+                'currency' => 'EUR',
+            ]))
+            ->assertRedirect()
+            ->assertSessionHasErrors('currency');
+    }
+
     public function test_csv_export_rejects_access_to_an_unassigned_cooperative(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
