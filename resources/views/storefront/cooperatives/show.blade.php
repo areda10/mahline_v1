@@ -3,7 +3,6 @@
 @php
     $cooperativeSeoDescription = data_get($cooperative->translations, app()->getLocale().'.introduction')
         ?: data_get($cooperative->translations, app()->getLocale().'.description')
-        ?: (app()->getLocale() === 'fr' ? $cooperative->description : null)
         ?: ($cooperative->localized_name.' — '.__('storefront.store_desc'));
 @endphp
 @php
