@@ -898,6 +898,24 @@ Route::prefix('backoffice/accounting')
             ->middleware(['can:accounting.periods.close', 'throttle:10,1'])->name('periods.close');
     });
 
+Route::prefix('backoffice/accounting')
+    ->name('backoffice.accounting.')
+    ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:cooperative_admin,super_admin,super_admin_root'])
+    ->group(function (): void {
+        Route::get('/{cooperativeId}', [AccountingWorkspaceController::class, 'index'])
+            ->whereUlid('cooperativeId')->middleware('can:accounting.configuration.view')->name('index');
+        Route::post('/{cooperativeId}/journals', [AccountingWorkspaceController::class, 'storeJournal'])
+            ->whereUlid('cooperativeId')->middleware(['can:accounting.journals.manage', 'throttle:20,1'])->name('journals.store');
+        Route::patch('/{cooperativeId}/journals/{journalId}', [AccountingWorkspaceController::class, 'updateJournal'])
+            ->whereUlid('cooperativeId')->whereUlid('journalId')
+            ->middleware(['can:accounting.journals.manage', 'throttle:20,1'])->name('journals.update');
+        Route::post('/{cooperativeId}/periods', [AccountingWorkspaceController::class, 'openPeriod'])
+            ->whereUlid('cooperativeId')->middleware(['can:accounting.periods.manage', 'throttle:10,1'])->name('periods.store');
+        Route::post('/{cooperativeId}/periods/{periodId}/close', [AccountingWorkspaceController::class, 'closePeriod'])
+            ->whereUlid('cooperativeId')->whereUlid('periodId')
+            ->middleware(['can:accounting.periods.close', 'throttle:10,1'])->name('periods.close');
+    });
+
 Route::prefix('backoffice/accounting/fixed-assets')
     ->name('backoffice.accounting.fixed-assets.')
     ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:cooperative_admin,super_admin,super_admin_root', 'can:accounting.fixed_assets.view'])
