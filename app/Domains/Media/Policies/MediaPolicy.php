@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domains\Media\Policies;
 
 use App\Core\Foundation\Policies\BasePolicy;
-use App\Domains\Accounting\Models\AccountingSupportingDocument;
+use App\Shared\Contracts\AccountingEvidenceOwner;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Users\Models\User;
 use App\Domains\Media\Enums\MediaCategory;
@@ -53,7 +53,7 @@ final class MediaPolicy extends BasePolicy
             return $user->hasRole('super_admin_root');
         }
 
-        if ($owner instanceof AccountingSupportingDocument) {
+        if ($owner instanceof AccountingEvidenceOwner) {
             return $this->canAccessAccountingDocuments($user, $owner, 'accounting.documents.view');
         }
 
@@ -88,7 +88,7 @@ final class MediaPolicy extends BasePolicy
 
         if ($owner instanceof AccountingSupportingDocument) {
             return $mediaCategory === MediaCategory::ACCOUNTING_EVIDENCE
-                && $owner->privateMediaUploadOpen()
+                && $owner->accountingEvidenceUploadOpen()
                 && $this->canAccessAccountingDocuments($user, $owner, 'accounting.documents.manage');
         }
 
@@ -171,14 +171,14 @@ final class MediaPolicy extends BasePolicy
 
     private function canAccessAccountingDocuments(
         User $actor,
-        AccountingSupportingDocument $document,
+        AccountingEvidenceOwner $document,
         string $permission,
     ): bool {
         if (! $actor->hasPermission($permission)) {
             return false;
         }
 
-        $cooperativeId = (string) $document->cooperative_id;
+        $cooperativeId = $document->accountingEvidenceCooperativeId();
 
         if ($cooperativeId === '') {
             return false;
