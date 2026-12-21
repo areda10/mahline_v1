@@ -264,7 +264,8 @@ Le scénario storefront récupérait `mahline_sales_cart` avec `getCookie(..., f
 
 ### Correction et couverture
 
-- Le test récupère maintenant le cookie avec le déchiffrement par défaut de `getCookie('mahline_sales_cart')`, puis l'envoie via `withUnencryptedCookie()` afin de reproduire le jeton applicatif attendu sans double chiffrement.
+- `withUnencryptedCookie()` a été identifié comme incorrect pour ce scénario : il envoyait un jeton en clair que `EncryptCookies` ne pouvait pas déchiffrer. La correction définitive utilise `withCookie()`.
+- Le test récupère la valeur déchiffrée avec `getCookie('mahline_sales_cart')`, puis utilise `withCookie()` pour simuler le navigateur qui rechiffre cette valeur avant l'envoi. Le middleware `EncryptCookies` peut alors retrouver le jeton invité en clair côté contrôleur.
 - Le POST vérifie explicitement que `data.id` est identique à l'identifiant du panier obtenu au GET, puis vérifie la ligne persistée sous ce même `cart_id`.
 - Le test fractionnaire vérifie HTTP 422 et la structure `errors.quantity` sans appeler `assertJsonValidationErrors()`, dont l'exécution échouait elle-même dans cet environnement de test.
 - Le contrôleur conserve la validation `integer|min:1|max:100`, le service conserve la validation métier stricte et la base conserve son `DECIMAL(15,3)` historique. Aucun changement de comportement du cookie en production ni de schéma SQL n'est nécessaire.
@@ -272,3 +273,8 @@ Le scénario storefront récupérait `mahline_sales_cart` avec `getCookie(..., f
 ### Portée de l'audit
 
 La revue croisée du contrôleur, du contrat `SalesCartManager`, du service `SalesCartService`, des modèles panier/lignes et des tests Sales confirme la séparation suivante : cookie = jeton invité en clair côté client ; base = SHA-256 uniquement ; JSON = quantité entière ; stockage historique = chaîne DECIMAL à trois décimales. Les tests locaux PHPUnit et le parcours navigateur doivent être rejoués après synchronisation ; cette correction n'est pas déclarée verte avant confirmation.
+
+
+## 21 décembre 2026 — rectification du rejeu du cookie invité
+
+La correction initiale du test avait encore une erreur : `withUnencryptedCookie()` ne simule pas un navigateur pour un cookie géré par `EncryptCookies`. La valeur lue par `getCookie()` est déchiffrée ; elle doit être repassée par `withCookie()` afin d'être chiffrée pour la requête suivante. Les deux tests storefront concernés ont été corrigés. Le code de production (`resolveCart`, `findGuestCart`, stockage du hash) reste inchangé : la régression était exclusivement dans la simulation HTTP du cookie.
