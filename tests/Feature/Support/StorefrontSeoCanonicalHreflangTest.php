@@ -86,6 +86,25 @@ final class StorefrontSeoCanonicalHreflangTest extends TestCase
             ->assertDontSee('Présentation française SEO unique.');
     }
 
+    public function test_untranslated_cooperative_locale_is_noindex_and_canonicalizes_to_french(): void
+    {
+        config(['app.url' => 'https://mahline.com']);
+
+        $cooperative = Cooperative::factory()->active()->create([
+            'translations' => ['ar' => ['name' => 'تعاونية عربية']],
+        ]);
+        $cooperative->forceFill(['marketplace_published_at' => now()])->save();
+
+        $canonical = 'https://mahline.com/fr/cooperatives/'.$cooperative->getKey();
+
+        $this->get('/en/cooperatives/'.$cooperative->getKey())
+            ->assertOk()
+            ->assertSee('<meta name="robots" content="noindex,follow">', false)
+            ->assertSee('<link rel="canonical" href="'.$canonical.'">', false)
+            ->assertSee('<meta property="og:url" content="'.$canonical.'">', false)
+            ->assertDontSee('hreflang="en-MA"', false);
+    }
+
     public function test_cooperative_hreflang_only_advertises_existing_name_translations(): void
     {
         config(['app.url' => 'https://mahline.com']);
