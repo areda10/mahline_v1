@@ -906,9 +906,15 @@ Route::prefix('backoffice/accounting')
             ->middleware(['can:accounting.journals.manage', 'throttle:20,1'])->name('journals.update');
         Route::post('/{cooperativeId}/periods', [AccountingWorkspaceController::class, 'openPeriod'])
             ->whereUlid('cooperativeId')->middleware(['can:accounting.periods.manage', 'throttle:10,1'])->name('periods.store');
-        Route::post('/{cooperativeId}/periods/{periodId}/close', [AccountingWorkspaceController::class, 'closePeriod'])
+        Route::post('/{cooperativeId}/periods/{periodId}/request-closure', [AccountingWorkspaceController::class, 'requestPeriodClosure'])
             ->whereUlid('cooperativeId')->whereUlid('periodId')
-            ->middleware(['can:accounting.periods.close', 'throttle:10,1'])->name('periods.close');
+            ->middleware(['can:accounting.periods.close', 'throttle:10,1'])->name('periods.request-closure');
+        Route::post('/{cooperativeId}/periods/{periodId}/approve-closure', [AccountingWorkspaceController::class, 'approvePeriodClosure'])
+            ->whereUlid('cooperativeId')->whereUlid('periodId')
+            ->middleware(['can:accounting.periods.close', 'throttle:10,1'])->name('periods.approve-closure');
+        Route::post('/{cooperativeId}/periods/{periodId}/reject-closure', [AccountingWorkspaceController::class, 'rejectPeriodClosure'])
+            ->whereUlid('cooperativeId')->whereUlid('periodId')
+            ->middleware(['can:accounting.periods.close', 'throttle:10,1'])->name('periods.reject-closure');
     });
 
 Route::prefix('backoffice/accounting/fixed-assets')
