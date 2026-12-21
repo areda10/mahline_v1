@@ -391,6 +391,49 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         self::assertSame(str_repeat('a', 64), $account->fresh()->source_hash);
     }
 
+    public function test_database_triggers_prevent_direct_mutation_and_deletion_of_approved_registers(): void
+    {
+        if (DB::getDriverName() !== 'mysql') {
+            self::markTestSkipped('Approved-register database triggers are enabled on the production MySQL driver.');
+        }
+
+        $cooperative = Cooperative::factory()->active()->create();
+        $cooperativeId = (string) $cooperative->getKey();
+        $entryId = $this->postedDisposalEntry($cooperativeId);
+        $registry = app(PcscFixedAssetDisposalRegistry::class);
+        $draft = $registry->createDraft($this->payload($cooperativeId, $entryId));
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV signé');
+
+        $records = [
+            'accounting_fixed_asset_acquisitions' => DB::table('accounting_fixed_asset_acquisitions')
+                ->where('cooperative_id', $cooperativeId)->where('asset_reference', 'IMM-001')->value('id'),
+            'accounting_fixed_asset_depreciation_events' => DB::table('accounting_fixed_asset_depreciation_events')
+                ->where('cooperative_id', $cooperativeId)->where('asset_reference', 'IMM-001')->value('id'),
+            'accounting_fixed_asset_impairment_events' => DB::table('accounting_fixed_asset_impairment_events')
+                ->where('cooperative_id', $cooperativeId)->where('asset_reference', 'IMM-001')->value('id'),
+            'accounting_fixed_asset_disposals' => DB::table('accounting_fixed_asset_disposals')
+                ->where('cooperative_id', $cooperativeId)->where('asset_reference', 'IMM-001')->value('id'),
+        ];
+
+        foreach ($records as $table => $id) {
+            self::assertNotNull($id, 'Expected an approved register record in '.$table.'.');
+
+            try {
+                DB::table($table)->where('id', $id)->update(['status' => 'draft']);
+                self::fail('Direct SQL must not mutate an approved record in '.$table.'.');
+            } catch (QueryException $exception) {
+                self::assertStringContainsString('Approved fixed-asset register records are immutable', $exception->getMessage());
+            }
+
+            try {
+                DB::table($table)->where('id', $id)->delete();
+                self::fail('Direct SQL must not delete an approved record in '.$table.'.');
+            } catch (QueryException $exception) {
+                self::assertStringContainsString('Approved fixed-asset register records are immutable', $exception->getMessage());
+            }
+        }
+    }
+
     public function test_asset_positions_report_active_and_disposed_totals_separately(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
