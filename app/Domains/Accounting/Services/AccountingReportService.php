@@ -49,7 +49,7 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
         $this->applyAuxiliaryFilter($base, $auxiliaryType, $auxiliaryId);
 
         $opening = (clone $base)
-            ->whereDate('e.accounting_date', '<', $startsOn)
+            ->where('e.accounting_date', '<', $startsOn)
             ->selectRaw('COALESCE(SUM(l.debit), 0) AS debit')
             ->selectRaw('COALESCE(SUM(l.credit), 0) AS credit')
             ->first();
@@ -151,7 +151,7 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
             ->where('e.cooperative_id', $cooperativeId)
             ->where('e.status', 'posted')
             ->where('e.currency', $currency)
-            ->whereDate('e.accounting_date', '<=', $endsOn)
+            ->where('e.accounting_date', '<=', $endsOn)
             ->where('a.code', $accountCode)
             ->orderByDesc('e.accounting_date')
             ->select('a.code', 'a.label_official_fr', 'a.label_official_ar', 'a.normal_balance')
