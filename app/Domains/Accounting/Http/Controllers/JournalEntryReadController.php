@@ -128,24 +128,44 @@ final class JournalEntryReadController
             }
 
             fwrite($output, chr(0xEF).chr(0xBB).chr(0xBF));
-            fputcsv($output, ['Date comptable', 'Journal', 'Numéro', 'Libellé', 'Nombre de lignes', 'Débit', 'Crédit', 'Devise', 'État'], ';', '"', chr(92));
-            foreach ($query->cursor() as $entry) {
-                $cells = [
-                    $entry->accounting_date->format('Y-m-d'),
-                    $entry->journal_code,
-                    $entry->entry_number ?? '',
-                    $entry->description ?? '',
-                    (string) $entry->lines_count,
-                    (string) $entry->total_debit,
-                    (string) $entry->total_credit,
-                    $entry->currency,
-                    $entry->status,
-                ];
-                $cells = array_map(static function (string $value): string {
-                    return preg_match('/^[\\s]*[=+@\\-]/u', $value) === 1 ? "'".$value : $value;
-                }, $cells);
-                fputcsv($output, $cells, ';', '"', chr(92));
-            }
+            fputcsv($output, [
+                'Date comptable', 'Journal', 'Numéro', 'Libellé écriture',
+                'N° ligne', 'Compte PCSC', 'Libellé ligne', 'Type auxiliaire',
+                'Référence auxiliaire', 'Débit', 'Crédit', 'Devise', 'État',
+            ], ';', '"', chr(92));
+
+            $query->chunk(500, static function ($entries) use ($output): void {
+                $entries->load('lines');
+
+                foreach ($entries as $entry) {
+                    foreach ($entry->lines as $line) {
+                        $cells = [
+                            $entry->accounting_date->format('Y-m-d'),
+                            $entry->journal_code,
+                            $entry->entry_number ?? '',
+                            $entry->description ?? '',
+                            (string) $line->line_number,
+                            $line->account_code,
+                            $line->description ?? '',
+                            $line->auxiliary_type ?? '',
+                            $line->auxiliary_id ?? '',
+                            (string) $line->debit,
+                            (string) $line->credit,
+                            $entry->currency,
+                            $entry->status,
+                        ];
+
+                        // Only text columns are formula-escaped; numeric amounts stay numeric in spreadsheets.
+                        foreach ([1, 2, 3, 5, 6, 7, 8, 11, 12] as $index) {
+                            if (preg_match('/^[\\s]*[=+@\\-]/u', $cells[$index]) === 1) {
+                                $cells[$index] = "'".$cells[$index];
+                            }
+                        }
+
+                        fputcsv($output, $cells, ';', '"', chr(92));
+                    }
+                }
+            });
 
             fclose($output);
         }, 'mahline-ecritures-comptables-'.$cooperativeId.'.csv', [
