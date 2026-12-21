@@ -96,6 +96,26 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
         );
         $this->assertFalse(MediaCategory::ACCOUNTING_EVIDENCE->isImage());
         $this->assertFalse(MediaCategory::ACCOUNTING_EVIDENCE->isPublic());
+        $this->assertTrue(Gate::forUser($actor)->denies('update', $media));
+        $this->assertTrue(Gate::forUser($actor)->denies('delete', $media));
+        $root = $this->userWithRole('super_admin_root');
+        $this->assertTrue(Gate::forUser($root)->denies('update', $media));
+        $this->assertTrue(Gate::forUser($root)->denies('delete', $media));
+        $this->assertTrue(Gate::forUser($root)->denies('restore', $media));
+
+        try {
+            $media->update(['original_name' => 'preuve-remplacee.pdf']);
+            $this->fail('Accounting evidence media metadata must be immutable.');
+        } catch (\\LogicException $exception) {
+            $this->assertStringContainsString('immuable', $exception->getMessage());
+        }
+
+        try {
+            $media->delete();
+            $this->fail('Accounting evidence media must not be soft-deleted.');
+        } catch (\\LogicException $exception) {
+            $this->assertStringContainsString('supprimé', $exception->getMessage());
+        }
 
         try {
             $document->update(['description' => 'Tentative de modification']);
