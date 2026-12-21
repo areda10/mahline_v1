@@ -69,6 +69,23 @@ final class AccountingSupportingDocumentService
             ]);
         }
 
+        $description = trim((string) ($attributes['description'] ?? ''));
+        if (mb_strlen($description) < 5 || mb_strlen($description) > 2000) {
+            throw ValidationException::withMessages([
+                'description' => ['La description doit contenir entre 5 et 2 000 caractères utiles.'],
+            ]);
+        }
+
+        $documentDate = $attributes['document_date'] ?? null;
+        if ($documentDate !== null) {
+            $parsedDate = \\DateTimeImmutable::createFromFormat('!Y-m-d', (string) $documentDate);
+            if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $documentDate) {
+                throw ValidationException::withMessages([
+                    'document_date' => ['La date du document doit respecter le format AAAA-MM-JJ.'],
+                ]);
+            }
+        }
+
         return DB::transaction(function () use ($actor, $cooperativeId, $documentable, $attributes, $file): AccountingSupportingDocument {
             $document = AccountingSupportingDocument::query()->create([
                 'cooperative_id' => $cooperativeId,
@@ -76,7 +93,7 @@ final class AccountingSupportingDocumentService
                 'documentable_id' => (string) $documentable->getKey(),
                 'document_type' => $attributes['document_type'],
                 'reference' => filled($attributes['reference'] ?? null) ? trim($attributes['reference']) : null,
-                'description' => trim($attributes['description']),
+                'description' => $description,
                 'document_date' => $attributes['document_date'] ?? null,
                 'uploaded_by' => (string) $actor->getKey(),
                 'status' => 'active',
