@@ -915,6 +915,9 @@ Route::prefix('backoffice/accounting')
         Route::post('/{cooperativeId}/periods/{periodId}/reject-closure', [AccountingWorkspaceController::class, 'rejectPeriodClosure'])
             ->whereUlid('cooperativeId')->whereUlid('periodId')
             ->middleware(['can:accounting.periods.close', 'throttle:10,1'])->name('periods.reject-closure');
+        Route::get('/{cooperativeId}/periods/{periodId}/verify-closure-snapshot', [AccountingWorkspaceController::class, 'verifyPeriodClosureSnapshot'])
+            ->whereUlid('cooperativeId')->whereUlid('periodId')
+            ->middleware('can:accounting.configuration.view')->name('periods.verify-closure-snapshot');
     });
 
 Route::prefix('backoffice/accounting/fixed-assets')
