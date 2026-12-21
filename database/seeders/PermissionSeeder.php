@@ -27,6 +27,7 @@ final class PermissionSeeder extends Seeder
             'accounting.fixed_assets.disposal.approve' => 'Approuver les sorties d’immobilisations dans le périmètre autorisé',
             'accounting.configuration.view' => 'Consulter la configuration comptable de la coopérative',
             'accounting.reports.view' => 'Consulter le grand livre et la balance générale dans le périmètre autorisé',
+            'accounting.entries.create' => 'Créer et comptabiliser les écritures manuelles dans le périmètre autorisé',
             'accounting.journals.manage' => 'Créer et configurer les journaux comptables de la coopérative',
             'accounting.periods.manage' => 'Ouvrir les périodes comptables de la coopérative',
             'accounting.periods.close' => 'Clôturer les périodes comptables de la coopérative',
