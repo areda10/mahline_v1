@@ -219,13 +219,13 @@ Ce correctif ne change pas les droits de checkout ; il empêche une mutation de 
 - Les règles Inventory, Orders, Localization et Delivery restent dans leurs domaines propriétaires.
 
 
-## 21 décembre 2026 — contrat JSON du panier en entier strict
-
-Le contrôleur SalesCartController sérialise désormais `quantity` comme un entier JSON, après validation métier stricte. Le format SQL hérité `DECIMAL(15,3)` peut continuer à stocker `1.000`, mais il reste interne et n'est plus renvoyé au client sous forme de chaîne décimale. Le test storefront couvre l'ajout effectif d'un produit (réponse JSON `quantity: 1`, persistance interne compatible) et le rejet d'une quantité fractionnaire (`1.5`).
-
 ## 8 décembre 2026 — entrée quantité strictement entière
 
 Les endpoints et le service panier refusent les chaînes décimales (`1.0`, `1.000`, `1.5`) ainsi que les floats, y compris `1.0`. Les anciennes valeurs SQL DECIMAL(15,3) de type `1.000` restent un détail de stockage uniquement : après validation de cette représentation héritée, `SalesCheckoutService` transmet désormais à Orders la chaîne entière canonique `1`. Le contrat Orders refuse toute notation décimale. Tests de non-régression ajoutés ; exécution PHPUnit locale à confirmer.
+
+## 21 décembre 2026 — contrat JSON du panier en entier strict
+
+Le contrôleur SalesCartController sérialise désormais `quantity` comme un entier JSON, après validation métier stricte. Le format SQL hérité `DECIMAL(15,3)` peut continuer à stocker `1.000`, mais il reste interne et n'est plus renvoyé au client sous forme de chaîne décimale. Le test storefront couvre l'ajout effectif d'un produit (réponse JSON `quantity: 1`, persistance interne compatible) et le rejet d'une quantité fractionnaire (`1.5`).
 
 
 ## Audit complémentaire — exactitude monétaire du checkout — 10 décembre 2026
