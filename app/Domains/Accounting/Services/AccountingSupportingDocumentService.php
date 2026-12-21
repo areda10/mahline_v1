@@ -78,7 +78,7 @@ final class AccountingSupportingDocumentService
 
         $documentDate = $attributes['document_date'] ?? null;
         if ($documentDate !== null) {
-            $parsedDate = \\DateTimeImmutable::createFromFormat('!Y-m-d', (string) $documentDate);
+            $parsedDate = \DateTimeImmutable::createFromFormat('!Y-m-d', (string) $documentDate);
             if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $documentDate) {
                 throw ValidationException::withMessages([
                     'document_date' => ['La date du document doit respecter le format AAAA-MM-JJ.'],
