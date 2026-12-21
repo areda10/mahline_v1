@@ -151,13 +151,17 @@ final class FixedAssetWorkspaceTest extends TestCase
         Storage::disk('local')->assertExists($asset->evidence_reference);
         self::assertSame(hash_file('sha256', Storage::disk('local')->path($asset->evidence_reference)), $asset->evidence_sha256);
 
-        $this->actingAs($actor)
+        $evidenceResponse = $this->actingAs($actor)
             ->get(route('backoffice.accounting.fixed-assets.acquisitions.evidence', [
                 'cooperativeId' => $cooperative->getKey(),
                 'acquisitionId' => $asset->getKey(),
             ]))
-            ->assertOk()
-            ->assertHeader('Cache-Control', 'private, no-store');
+            ->assertOk();
+
+        self::assertEqualsCanonicalizing(
+            ['private', 'no-store'],
+            array_map('trim', explode(',', (string) $evidenceResponse->headers->get('Cache-Control')))
+        );
     }
 
     public function test_root_can_open_global_fixed_asset_workspace_for_a_cooperative(): void
