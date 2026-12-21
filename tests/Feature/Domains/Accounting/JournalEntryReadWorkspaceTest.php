@@ -156,6 +156,48 @@ final class JournalEntryReadWorkspaceTest extends TestCase
         $this->assertStringContainsString(';100.00;', $csv);
     }
 
+    public function test_general_ledger_and_trial_balance_csv_exports_are_scoped_and_formula_safe(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $this->configureAccounting((string) $cooperative->getKey());
+        $this->configureAccounting((string) $otherCooperative->getKey());
+        $ownPayload = $this->payload((string) $cooperative->getKey(), 'report-export-own');
+        $ownPayload['description'] = '=HYPERLINK("https://example.invalid","ouvrir")';
+        app(JournalEntryPostingService::class)->post($ownPayload);
+        app(JournalEntryPostingService::class)->post($this->payload((string) $otherCooperative->getKey(), 'report-export-other'));
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $trialBalance = $this->actingAs($actor)->get(route('backoffice.accounting.reports.export', [
+            'cooperativeId' => $cooperative->getKey(),
+            'report' => 'trial_balance',
+            'starts_on' => '2026-12-01',
+            'ends_on' => '2026-12-31',
+        ]));
+        $trialBalance->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->assertHeader('Cache-Control', 'no-store, private');
+        $trialCsv = $trialBalance->streamedContent();
+        $this->assertStringContainsString('Version du plan;Compte;Intitulé', $trialCsv);
+        $this->assertStringContainsString("'=HYPERLINK", $trialCsv);
+        $this->assertStringNotContainsString('report-export-other', $trialCsv);
+        $this->assertStringContainsString('100.00', $trialCsv);
+
+        $ledger = $this->actingAs($actor)->get(route('backoffice.accounting.reports.export', [
+            'cooperativeId' => $cooperative->getKey(),
+            'report' => 'general_ledger',
+            'account_code' => '5161',
+            'starts_on' => '2026-12-01',
+            'ends_on' => '2026-12-31',
+        ]));
+        $ledger->assertOk();
+        $ledgerCsv = $ledger->streamedContent();
+        $this->assertStringContainsString('Solde progressif', $ledgerCsv);
+        $this->assertStringContainsString('OUVERTURE', $ledgerCsv);
+        $this->assertStringContainsString('100.00', $ledgerCsv);
+        $this->assertStringNotContainsString('report-export-other', $ledgerCsv);
+    }
+
     public function test_csv_export_rejects_access_to_an_unassigned_cooperative(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
