@@ -143,6 +143,7 @@
                                     <div>{{ $period->closure_note ?: '—' }}</div>
                                     <div class="muted">Approuvée par {{ $period->closure_approved_by }} le {{ $period->closure_approved_at?->format('d/m/Y H:i') }}</div>
                                     <div class="muted">SHA-256 : <code>{{ $period->closure_snapshot_sha256 ?: '—' }}</code></div>
+                                    <a href="{{ route('backoffice.accounting.periods.verify-closure-snapshot', [$cooperative->getKey(), $period->getKey()]) }}">Vérifier l’intégrité de l’instantané</a>
                                 @else
                                     {{ $period->closure_note ?: '—' }}
                                 @endif
