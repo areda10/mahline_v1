@@ -243,26 +243,32 @@ final class AccountingReportServiceTest extends TestCase
         $this->assertSame('0.00', $report['totals']['period_credit']);
     }
 
-    public function test_reports_never_mix_different_currencies(): void
+    public function test_accounting_posting_and_reports_reject_non_mad_currencies(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
         $cooperativeId = (string) $cooperative->getKey();
         $this->configureChart($cooperativeId);
 
         $posting = app(JournalEntryPostingService::class);
-        $posting->post($this->payload($cooperativeId, 'currency-mad', '2026-12-17', '100.00'));
-        $euroPayload = $this->payload($cooperativeId, 'currency-eur', '2026-12-18', '200.00');
+        $posting->post($this->payload($cooperativeId, 'currency-mad-only', '2026-12-17', '100.00'));
+
+        $euroPayload = $this->payload($cooperativeId, 'currency-eur-forbidden', '2026-12-18', '200.00');
         $euroPayload['currency'] = 'EUR';
-        $posting->post($euroPayload);
+
+        try {
+            $posting->post($euroPayload);
+            $this->fail('Non-MAD journal entries must be rejected.');
+        } catch (InvalidArgumentException $exception) {
+            $this->assertStringContainsString('MAD as their only currency', $exception->getMessage());
+        }
 
         $reports = app(AccountingReportService::class);
         $mad = $reports->trialBalance($cooperativeId, '2026-12-01', '2026-12-31');
-        $eur = $reports->trialBalance($cooperativeId, '2026-12-01', '2026-12-31', null, null, 'EUR');
-
         $this->assertSame('MAD', $mad['currency']);
         $this->assertSame('100.00', $mad['totals']['period_debit']);
-        $this->assertSame('EUR', $eur['currency']);
-        $this->assertSame('200.00', $eur['totals']['period_debit']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $reports->trialBalance($cooperativeId, '2026-12-01', '2026-12-31', null, null, 'EUR');
     }
 
     public function test_rejects_invalid_date_range_and_partial_auxiliary_filter(): void
