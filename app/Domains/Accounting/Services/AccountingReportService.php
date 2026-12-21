@@ -282,8 +282,8 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
 
     private function assertCurrency(string $currency): void
     {
-        if (preg_match('/\A[A-Z]{3}\z/', $currency) !== 1) {
-            throw new InvalidArgumentException('Accounting report currency must be a three-letter uppercase ISO code.');
+        if ($currency !== 'MAD') {
+            throw new InvalidArgumentException('MAHLINE accounting reports are available in MAD only.');
         }
     }
 
