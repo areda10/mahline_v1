@@ -126,6 +126,42 @@ final class JournalEntryReadWorkspaceTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_csv_export_preserves_filters_and_never_includes_another_cooperative(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $this->configureAccounting((string) $cooperative->getKey());
+        $this->configureAccounting((string) $otherCooperative->getKey());
+        app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey(), 'export-own'));
+        app(JournalEntryPostingService::class)->post($this->payload((string) $otherCooperative->getKey(), 'export-other'));
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $response = $this->actingAs($actor)->get(route('backoffice.accounting.entries.export', [
+            'cooperativeId' => $cooperative->getKey(),
+            'journal_code' => 'OD',
+            'status' => 'posted',
+        ]));
+
+        $response->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->assertHeader('Cache-Control', 'no-store, private');
+        $csv = $response->streamedContent();
+        $this->assertStringContainsString('Écriture de consultation export-own', $csv);
+        $this->assertStringNotContainsString('Écriture de consultation export-other', $csv);
+        $this->assertStringContainsString('Date comptable;Journal;Numéro', $csv);
+    }
+
+    public function test_csv_export_rejects_access_to_an_unassigned_cooperative(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.entries.export', $otherCooperative->getKey()))
+            ->assertForbidden();
+    }
+
     public function test_entry_filters_reject_invalid_dates_and_foreign_periods(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
