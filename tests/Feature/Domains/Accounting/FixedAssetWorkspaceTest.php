@@ -155,6 +155,35 @@ final class FixedAssetWorkspaceTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_impairment_creation_is_scoped_and_approval_is_segregated(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $cooperativeAdmin = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $superAdmin = $this->userWithRole('super_admin');
+        $superAdmin->cooperatives()->attach($cooperative->getKey());
+
+        self::assertTrue($cooperativeAdmin->hasPermission('accounting.fixed_assets.impairment.create'));
+        self::assertFalse($cooperativeAdmin->hasPermission('accounting.fixed_assets.impairment.approve'));
+        self::assertTrue($superAdmin->hasPermission('accounting.fixed_assets.impairment.approve'));
+
+        $this->actingAs($cooperativeAdmin)
+            ->get(route('backoffice.accounting.fixed-assets.impairments.create', $cooperative->getKey()))
+            ->assertOk()
+            ->assertSee('Nouvelle dépréciation');
+
+        $this->actingAs($cooperativeAdmin)
+            ->get(route('backoffice.accounting.fixed-assets.impairments.create', $otherCooperative->getKey()))
+            ->assertForbidden();
+
+        $this->actingAs($cooperativeAdmin)
+            ->post(route('backoffice.accounting.fixed-assets.impairments.approve', [
+                'cooperativeId' => $cooperative->getKey(),
+                'impairmentId' => (string) Str::ulid(),
+            ]), ['approval_evidence' => 'Rapport de valeur'])
+            ->assertForbidden();
+    }
+
     public function test_cooperative_admin_can_submit_acquisition_with_private_evidence(): void
     {
         Storage::fake('local');
