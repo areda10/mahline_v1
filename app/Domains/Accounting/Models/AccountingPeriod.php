@@ -27,6 +27,21 @@ final class AccountingPeriod extends BaseModel
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::updating(function (Model $model): void {
+            if ($model->getOriginal('status') === 'closed') {
+                throw new LogicException('A closed accounting period is immutable.');
+            }
+        });
+
+        static::deleting(function (Model $model): void {
+            if ($model->status === 'closed') {
+                throw new LogicException('A closed accounting period cannot be deleted.');
+            }
+        });
+    }
+
     public function cooperative(): BelongsTo
     {
         return $this->belongsTo(Cooperative::class, 'cooperative_id');
