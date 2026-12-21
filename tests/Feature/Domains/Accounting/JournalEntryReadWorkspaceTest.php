@@ -224,6 +224,45 @@ final class JournalEntryReadWorkspaceTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_general_ledger_csv_export_streams_all_pages_with_continuous_running_balance(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureAccounting((string) $cooperative->getKey());
+        $posting = app(JournalEntryPostingService::class);
+
+        // 501 account lines cross the export's 500-row page boundary.
+        for ($index = 1; $index <= 501; $index++) {
+            $posting->post($this->payload(
+                (string) $cooperative->getKey(),
+                'large-ledger-export-'.$index,
+            ));
+        }
+
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $response = $this->actingAs($actor)->get(route('backoffice.accounting.reports.export', [
+            'cooperativeId' => $cooperative->getKey(),
+            'report' => 'general_ledger',
+            'account_code' => '5161',
+            'starts_on' => '2026-12-01',
+            'ends_on' => '2026-12-31',
+        ]));
+
+        $response->assertOk();
+        $csv = ltrim($response->streamedContent(), "\xEF\xBB\xBF");
+        $rows = array_map(
+            static fn (string $line): array => str_getcsv($line, ';', '"', '\\\\'),
+            array_filter(explode("\n", trim($csv)), static fn (string $line): bool => $line !== ''),
+        );
+        $entryRows = array_values(array_filter(
+            $rows,
+            static fn (array $row): bool => isset($row[2]) && str_starts_with($row[2], 'OD-'),
+        ));
+
+        $this->assertCount(501, $entryRows);
+        $this->assertSame('50100.00', $entryRows[500][10]);
+        $this->assertSame('50100.00', $rows[array_key_last($rows)][10]);
+    }
+
     public function test_accounting_reports_reject_non_mad_currency_before_generating_csv(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
