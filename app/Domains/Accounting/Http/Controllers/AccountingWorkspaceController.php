@@ -18,9 +18,19 @@ use LogicException;
 
 final class AccountingWorkspaceController
 {
-    public function index(Request $request, string $cooperativeId): View
+    public function index(Request $request, string $cooperativeId, AccountingPeriodService $periodService): View
     {
         $cooperative = $this->authorizedCooperative($request, $cooperativeId, 'accounting.configuration.view');
+        $periods = AccountingPeriod::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->orderByDesc('starts_on')
+            ->paginate(20)
+            ->withQueryString();
+        $periodPreflights = $periods->getCollection()->mapWithKeys(
+            fn (AccountingPeriod $period): array => [
+                (string) $period->getKey() => $periodService->preClose((string) $period->getKey()),
+            ],
+        )->all();
 
         return view('backoffice.accounting.index', [
             'cooperative' => $cooperative,
@@ -28,11 +38,8 @@ final class AccountingWorkspaceController
                 ->where('cooperative_id', $cooperativeId)
                 ->orderBy('code')
                 ->get(),
-            'periods' => AccountingPeriod::query()
-                ->where('cooperative_id', $cooperativeId)
-                ->orderByDesc('starts_on')
-                ->paginate(20)
-                ->withQueryString(),
+            'periods' => $periods,
+            'periodPreflights' => $periodPreflights,
             'canManageJournals' => $request->user()->hasPermission('accounting.journals.manage'),
             'canManagePeriods' => $request->user()->hasPermission('accounting.periods.manage'),
             'canClosePeriods' => $request->user()->hasPermission('accounting.periods.close'),
