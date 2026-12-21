@@ -37,11 +37,14 @@
         @php($seoCanonicalLocale = 'fr')
     @endif
     @php($seoIsFilteredShop = request()->routeIs('storefront.products.index') && array_intersect(array_keys(request()->query()), ['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort']) !== [])
-    @if (
-        (request()->routeIs('storefront.products.index') && ! $seoIsFilteredShop
-            || request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show'))
-        && (int) request()->query('page', 1) > 1
-    )
+    @php
+        $seoPreservePageParameter = (
+            (request()->routeIs('storefront.products.index') && ! $seoIsFilteredShop
+                || request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show'))
+            && (int) request()->query('page', 1) > 1
+        );
+    @endphp
+    @if ($seoPreservePageParameter)
         @php($seoRouteParameters['page'] = (int) request()->query('page'))
     @endif
     @php($seoCanonicalUrl = rtrim((string) config('app.url'), '/') . route($seoRoute, array_merge($seoRouteParameters, ['locale' => $seoCanonicalLocale]), false))
