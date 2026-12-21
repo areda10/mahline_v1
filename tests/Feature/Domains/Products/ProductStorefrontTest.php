@@ -180,13 +180,38 @@ final class ProductStorefrontTest extends TestCase
             ->assertJsonPath('data.version', 2)
             ->assertJsonCount(1, 'data.items')
             ->assertJsonPath('data.items.0.product_id', (string) $product->getKey())
-            ->assertJsonPath('data.items.0.quantity', '1.000');
+            ->assertJsonPath('data.items.0.quantity', 1);
 
+        // The API exposes a business integer; DECIMAL(15, 3) is legacy
+        // persistence compatibility and must not leak into the JSON contract.
         $this->assertDatabaseHas('sales_cart_items', [
             'cart_id' => $cartResponse->json('data.id'),
             'product_id' => $product->getKey(),
             'quantity' => '1.000',
         ]);
+    }
+
+    public function test_guest_cannot_add_a_fractional_cart_quantity(): void
+    {
+        [$product] = $this->publishedProduct('Produit quantité entière uniquement');
+
+        $cartResponse = $this->get(route('sales.cart.show', ['locale' => 'fr']));
+        $cartResponse->assertOk();
+
+        $guestCartCookie = $cartResponse->getCookie('mahline_sales_cart', false);
+        $this->assertNotNull($guestCartCookie);
+
+        $this->withUnencryptedCookie('mahline_sales_cart', $guestCartCookie->getValue());
+
+        $this->postJson(route('sales.cart.items.store', ['locale' => 'fr']), [
+            'product_id' => (string) $product->getKey(),
+            'product_variant_id' => null,
+            'quantity' => '1.5',
+            'expected_version' => 1,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['quantity']);
+
+        $this->assertDatabaseCount('sales_cart_items', 0);
     }
 
     public function test_public_shop_search_and_category_filter_return_matching_products(): void
