@@ -37,13 +37,7 @@
         @php($seoCanonicalLocale = 'fr')
     @endif
     @php($seoIsFilteredShop = request()->routeIs('storefront.products.index') && array_intersect(array_keys(request()->query()), ['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort']) !== [])
-    @php
-        $seoPreservePageParameter = (
-            (request()->routeIs('storefront.products.index') && ! $seoIsFilteredShop
-                || request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show'))
-            && (int) request()->query('page', 1) > 1
-        );
-    @endphp
+    @php($seoPreservePageParameter = ((request()->routeIs('storefront.products.index') && ! $seoIsFilteredShop || request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show')) && (int) request()->query('page', 1) > 1))
     @if ($seoPreservePageParameter)
         @php($seoRouteParameters['page'] = (int) request()->query('page'))
     @endif
