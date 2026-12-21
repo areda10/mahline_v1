@@ -322,16 +322,26 @@ final class FixedAssetWorkspaceTest extends TestCase
             ->assertForbidden();
 
         $this->actingAs($root)
-            ->post(route('backoffice.accounting.periods.close', [
+            ->post(route('backoffice.accounting.periods.request-closure', [
                 'cooperativeId' => $cooperative->getKey(),
                 'periodId' => $period->getKey(),
             ]), ['closure_note' => 'Clôture contrôlée'])
             ->assertRedirect(route('backoffice.accounting.index', $cooperative->getKey()));
 
+        $reviewer = $this->userWithRole('super_admin');
+        $reviewer->cooperatives()->attach($cooperative->getKey());
+
+        $this->actingAs($reviewer)
+            ->post(route('backoffice.accounting.periods.approve-closure', [
+                'cooperativeId' => $cooperative->getKey(),
+                'periodId' => $period->getKey(),
+            ]))
+            ->assertRedirect(route('backoffice.accounting.index', $cooperative->getKey()));
+
         $this->assertDatabaseHas('accounting_periods', [
             'id' => $period->getKey(),
             'status' => 'closed',
-            'closed_by' => $root->getKey(),
+            'closed_by' => $reviewer->getKey(),
             'closure_note' => 'Clôture contrôlée',
         ]);
     }
