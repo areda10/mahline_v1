@@ -130,7 +130,7 @@ final class MediaPolicy extends BasePolicy
             return $user->hasRole('super_admin_root');
         }
 
-        if ($owner instanceof PrivateMediaAttachmentOwner) {
+        if ($owner instanceof AccountingEvidenceOwner || $owner instanceof PrivateMediaAttachmentOwner) {
             return false;
         }
 
@@ -156,6 +156,7 @@ final class MediaPolicy extends BasePolicy
 
         return $user->isAuthorized()
             && $user->hasRole('super_admin_root')
+            && ! ($owner instanceof AccountingEvidenceOwner)
             && $media->trashed()
             && $owner instanceof Model
             && $this->categoryMatchesOwner($media->category, $owner)
