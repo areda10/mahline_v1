@@ -103,10 +103,10 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
                 ->orderBy('l.line_number')
                 ->orderBy('l.id')
                 ->limit($offset)
-                ->get(['l.debit', 'l.credit']);
-            foreach ($priorRows as $priorRow) {
-                $openingCents += $this->toCents($priorRow->debit) - $this->toCents($priorRow->credit);
-            }
+                ->selectRaw('COALESCE(SUM(l.debit), 0) AS debit')
+                ->selectRaw('COALESCE(SUM(l.credit), 0) AS credit')
+                ->first();
+            $openingCents += $this->toCents($priorRows->debit) - $this->toCents($priorRows->credit);
         }
 
         if ($page !== null) {
