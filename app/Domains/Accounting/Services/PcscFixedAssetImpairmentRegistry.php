@@ -50,19 +50,15 @@ final class PcscFixedAssetImpairmentRegistry
                 throw new InvalidArgumentException('Impairment amount must be greater than zero.');
             }
 
-            $depreciation = AccountingFixedAssetDepreciationEvent::query()
-                ->where('cooperative_id', $coop)->where('asset_reference', $reference)
-                ->where('status', 'approved')->whereDate('period_end', '<=', $date)->lockForUpdate()->get()
-                ->reduce(fn (int $total, AccountingFixedAssetDepreciationEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->depreciation_amount, 'depreciation')), 0);
-            $impairments = AccountingFixedAssetImpairmentEvent::query()
-                ->where('cooperative_id', $coop)->where('asset_reference', $reference)
-                ->where('status', 'approved')->whereDate('impairment_date', '<=', $date)->lockForUpdate()->get()
-                ->reduce(fn (int $total, AccountingFixedAssetImpairmentEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->impairment_amount, 'impairment')), 0);
             $gross = $this->cents((string) $acquisition->acquisition_cost, 'gross acquisition cost');
-            $approvedTotal = $this->safeAdd($depreciation, $impairments);
-            if ($approvedTotal > $gross || $amount > $gross - $approvedTotal) {
-                throw new InvalidArgumentException('Cumulative depreciation and impairment cannot exceed the registered gross acquisition cost.');
-            }
+            app(PcscFixedAssetMovementCeiling::class)->assertValidTimeline(
+                $coop,
+                $reference,
+                $gross,
+                'impairment',
+                $date,
+                $amount,
+            );
 
             $expense = $this->accountCode($input['expense_account_code'] ?? null);
             $accumulated = $this->accountCode($input['accumulated_impairment_account_code'] ?? null);
@@ -140,22 +136,16 @@ final class PcscFixedAssetImpairmentRegistry
             }
 
             $gross = $this->cents((string) $acquisition->acquisition_cost, 'gross acquisition cost');
-            // Approval must validate the asset's carrying value as at this event
-            // date. Future depreciation entries must not consume historical value.
-            $depreciation = AccountingFixedAssetDepreciationEvent::query()
-                ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
-                ->where('status', 'approved')->whereDate('period_end', '<=', $date)->lockForUpdate()->get()
-                ->reduce(fn (int $total, AccountingFixedAssetDepreciationEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->depreciation_amount, 'depreciation')), 0);
-            $otherImpairments = AccountingFixedAssetImpairmentEvent::query()
-                ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
-                ->where('status', 'approved')->where('id', '<>', $event->getKey())
-                ->whereDate('impairment_date', '<=', $date)->lockForUpdate()->get()
-                ->reduce(fn (int $total, AccountingFixedAssetImpairmentEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->impairment_amount, 'impairment')), 0);
             $amount = $this->cents((string) $event->impairment_amount, 'impairment');
-            $approvedTotal = $this->safeAdd($depreciation, $otherImpairments);
-            if ($amount <= 0 || $approvedTotal > $gross || $amount > $gross - $approvedTotal) {
-                throw new InvalidArgumentException('Approved impairment would exceed the remaining registered asset value.');
-            }
+            app(PcscFixedAssetMovementCeiling::class)->assertValidTimeline(
+                (string) $event->cooperative_id,
+                $event->asset_reference,
+                $gross,
+                'impairment',
+                $date,
+                $amount,
+                (string) $event->getKey(),
+            );
 
             $expense = $this->accountCode($event->expense_account_code);
             $accumulated = $this->accountCode($event->accumulated_impairment_account_code);
