@@ -20,6 +20,9 @@
     @php($storefrontRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true, 'status' => true, 'headers' => true]))
     @php($seoRoute = request()->route()->getName())
     @php($seoRouteParameters = $storefrontRouteParameters)
+    @if (request()->routeIs('storefront.cooperatives.show') && in_array(request()->query('section'), ['categories', 'about'], true))
+        @php($seoRouteParameters['section'] = request()->query('section'))
+    @endif
     @php($seoCurrentLocale = request()->route('locale', app()->getLocale()))
     @php($seoCanonicalLocale = $seoCurrentLocale)
     @if ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.products.show') && (! is_string(data_get($product->translations, $seoCurrentLocale.'.name')) || trim(data_get($product->translations, $seoCurrentLocale.'.name')) === ''))
@@ -245,7 +248,11 @@
         <a class="shop-brand mahline-brand-link" href="{{ route('storefront.products.index') }}" aria-label="MAHLINE — accueil boutique"><x-branding.logo height="42" /></a>
         <div class="shop-links">
             @php($currentRoute = request()->route()->getName())
-            @php($languageQuery = request()->routeIs('storefront.products.index') ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page']) : [])
+            @php($languageQuery = request()->routeIs('storefront.products.index')
+                ? request()->only(['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort', 'page'])
+                : (request()->routeIs('storefront.cooperatives.show') && in_array(request()->query('section'), ['categories', 'about'], true)
+                    ? request()->only(['section', 'page'])
+                    : []))
             @php($languageOptions = [])
             @php($languageRouteParameters = $storefrontRouteParameters)
             @foreach (['fr', 'ar', 'en'] as $language)
