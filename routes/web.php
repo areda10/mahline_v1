@@ -888,6 +888,8 @@ Route::prefix('backoffice/accounting')
     ->group(function (): void {
         Route::get('/{cooperativeId}/reports', [AccountingReportsController::class, 'index'])
             ->whereUlid('cooperativeId')->middleware('can:accounting.reports.view')->name('reports');
+        Route::get('/{cooperativeId}/reports/export', [AccountingReportsController::class, 'export'])
+            ->whereUlid('cooperativeId')->middleware('can:accounting.reports.view')->name('reports.export');
         Route::get('/{cooperativeId}/entries/export', [JournalEntryReadController::class, 'export'])
             ->whereUlid('cooperativeId')->middleware('can:accounting.reports.view')->name('entries.export');
         Route::get('/{cooperativeId}/entries', [JournalEntryReadController::class, 'index'])
