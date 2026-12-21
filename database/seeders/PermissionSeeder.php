@@ -19,6 +19,8 @@ final class PermissionSeeder extends Seeder
             'accounting.fixed_assets.view' => 'Consulter le registre et les rapprochements des immobilisations dans le périmètre autorisé',
             'accounting.fixed_assets.create' => 'Créer des brouillons d’acquisition d’immobilisations dans le périmètre autorisé',
             'accounting.fixed_assets.approve' => 'Approuver les acquisitions d’immobilisations dans le périmètre autorisé',
+            'accounting.fixed_assets.depreciation.create' => 'Créer des brouillons d’amortissement des immobilisations dans le périmètre autorisé',
+            'accounting.fixed_assets.depreciation.approve' => 'Approuver les amortissements des immobilisations dans le périmètre autorisé',
 
             // Finance
             'finance.invoices.view' => 'Consulter les factures dans le périmètre autorisé',
