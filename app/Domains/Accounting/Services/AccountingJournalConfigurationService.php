@@ -42,11 +42,15 @@ final class AccountingJournalConfigurationService
             $journal = AccountingJournal::query()->where('cooperative_id', $cooperativeId)
                 ->lockForUpdate()->findOrFail($journalId);
 
-            if (array_key_exists('numbering_prefix', $changes)
-                && $changes['numbering_prefix'] !== $journal->numbering_prefix
-                && DB::table('accounting_journal_entries')->where('cooperative_id', $cooperativeId)
-                    ->where('journal_code', $journal->code)->exists()) {
-                throw new LogicException('The numbering prefix cannot change after journal entries have been posted.');
+            $hasEntries = DB::table('accounting_journal_entries')
+                ->where('cooperative_id', $cooperativeId)
+                ->where('journal_code', $journal->code)
+                ->exists();
+
+            if ($hasEntries
+                && ((array_key_exists('numbering_prefix', $changes) && $changes['numbering_prefix'] !== $journal->numbering_prefix)
+                    || (array_key_exists('type', $changes) && $changes['type'] !== $journal->type))) {
+                throw new LogicException('Journal numbering prefix and type cannot change after journal entries have been created.');
             }
 
             $normalized = $this->normalize([
