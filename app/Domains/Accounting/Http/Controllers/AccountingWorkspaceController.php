@@ -45,6 +45,7 @@ final class AccountingWorkspaceController
             'canManagePeriods' => $request->user()->hasPermission('accounting.periods.manage'),
             'canClosePeriods' => $request->user()->hasPermission('accounting.periods.close'),
             'canViewReports' => $request->user()->hasPermission('accounting.reports.view'),
+            'canViewDocuments' => $request->user()->hasPermission('accounting.documents.view'),
         ]);
     }
 
