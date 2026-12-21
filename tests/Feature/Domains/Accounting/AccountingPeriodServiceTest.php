@@ -243,6 +243,26 @@ final class AccountingPeriodServiceTest extends TestCase
         $period->save();
     }
 
+    public function test_mysql_rejects_direct_closure_without_approval_metadata(): void
+    {
+        if (DB::getDriverName() !== 'mysql') {
+            $this->markTestSkipped('Database transition triggers are installed only on MySQL.');
+        }
+
+        $cooperative = Cooperative::factory()->active()->create();
+        $period = app(AccountingPeriodService::class)->open(
+            (string) $cooperative->getKey(),
+            'FY2026',
+            '2026-01-01',
+            '2026-12-31',
+        );
+
+        $this->expectException(QueryException::class);
+        DB::table('accounting_periods')
+            ->where('id', $period->getKey())
+            ->update(['status' => 'closed']);
+    }
+
     public function test_pending_period_cannot_be_reopened_without_a_distinct_rejection(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
