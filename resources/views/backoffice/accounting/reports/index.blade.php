@@ -85,7 +85,7 @@
             <table>
                 <thead><tr><th>Date</th><th>Journal</th><th>N° écriture</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Solde progressif</th></tr></thead>
                 <tbody>
-                    <tr><td colspan="4"><strong>Solde d'ouverture ({{ $startsOn }})</strong></td><td colspan="2">{{ $generalLedger['opening_balance'] }} {{ strtoupper($generalLedger['opening_side']) }}</td><td>—</td></tr>
+                    <tr><td colspan="4"><strong>@if(($generalLedger['pagination']['current_page'] ?? 1) > 1) Solde reporté avant cette page @else Solde d'ouverture ({{ $startsOn }}) @endif</strong></td><td colspan="2">{{ $generalLedger['page_opening_balance'] }} {{ strtoupper($generalLedger['page_opening_side']) }}</td><td>—</td></tr>
                     @forelse($generalLedger['lines'] as $line)
                     <tr>
                         <td>{{ $line['date'] }}</td><td>{{ $line['journal_code'] }}</td><td>{{ $line['entry_number'] }}</td>
