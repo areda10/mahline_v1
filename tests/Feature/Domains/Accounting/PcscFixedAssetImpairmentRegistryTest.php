@@ -189,4 +189,30 @@ final class PcscFixedAssetImpairmentRegistryTest extends TestCase
             ['account_code' => '6812', 'register_balance' => '500.00', 'ledger_balance' => '500.00', 'difference' => '0.00'],
         ], $result['accounts']);
     }
+
+    public function test_historical_impairment_ignores_approved_events_dated_in_the_future(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        $this->setupAsset((string) $coop->getKey());
+        $registry = app(PcscFixedAssetImpairmentRegistry::class);
+
+        $futureEntry = $this->postImpairment((string) $coop->getKey(), '2026-12-31', '9000.00');
+        $futurePayload = $this->payload((string) $coop->getKey(), $futureEntry);
+        $futurePayload['impairment_amount'] = '9000.00';
+        $futureDraft = $registry->createDraft($futurePayload);
+        $registry->approve((string) $futureDraft->getKey(), (string) Str::ulid(), 'Revue future signée');
+
+        $historicalEntry = $this->postImpairment((string) $coop->getKey(), '2026-01-01', '2000.00');
+        $historicalPayload = $this->payload((string) $coop->getKey(), $historicalEntry);
+        $historicalPayload['impairment_date'] = '2026-01-01';
+        $historicalPayload['impairment_amount'] = '2000.00';
+        $historicalDraft = $registry->createDraft($historicalPayload);
+
+        self::assertSame('draft', $historicalDraft->status);
+        self::assertSame(
+            'approved',
+            $registry->approve((string) $historicalDraft->getKey(), (string) Str::ulid(), 'Revue historique signée')->status,
+        );
+    }
+
 }
