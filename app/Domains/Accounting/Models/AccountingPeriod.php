@@ -20,6 +20,10 @@ final class AccountingPeriod extends BaseModel
             'ends_on' => 'date',
             'opened_at' => 'datetime',
             'closed_at' => 'datetime',
+            'closure_requested_at' => 'datetime',
+            'closure_approved_at' => 'datetime',
+            'closure_rejected_at' => 'datetime',
+            'closure_snapshot' => 'array',
         ];
     }
 
