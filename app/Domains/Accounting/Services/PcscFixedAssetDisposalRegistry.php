@@ -122,6 +122,12 @@ final class PcscFixedAssetDisposalRegistry
                 throw new InvalidArgumentException('Only a draft fixed-asset disposal can be approved.');
             }
 
+            // Enforce maker-checker in the domain service as well as the HTTP layer;
+            // callers such as jobs, CLI commands or future APIs must not bypass it.
+            if ($disposal->created_by !== null && $disposal->created_by === $approverId) {
+                throw new InvalidArgumentException('The draft creator cannot approve their own fixed-asset disposal.');
+            }
+
             // Lock the acquisition as the serialization point: two concurrent approvals
             // for the same asset cannot both pass the single-disposal check.
             $acquisition = AccountingFixedAssetAcquisition::query()
