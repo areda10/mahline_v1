@@ -8,92 +8,92 @@
     @php($seoTitle = trim($__env->yieldContent('title', __('storefront.shop'))))
     @php($seoDescription = trim($__env->yieldContent('meta_description', __('storefront.store_desc'))))
     @php($seoImageUrl = null)
-    @if (request()->routeIs('storefront.products.show'))
+    <?php if (request()->routeIs('storefront.products.show')): ?>
         {{-- Product detail view computes one image URL shared with its Product JSON-LD. --}}
         @php($seoImageUrl = $productSeoImageUrl ?? null)
-    @elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show') && isset($cooperative))
+    <?php elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show') && isset($cooperative)): ?>
         @php($seoImage = (isset($coverImage) ? $coverImage : null) ?? $cooperative->logo)
-        @if ($seoImage)
+        <?php if ($seoImage): ?>
             @php($seoImageUrl = rtrim((string) config('app.url'), '/') . route('media.variant', ['media' => $seoImage, 'variant' => 'large'], false))
-        @endif
-    @endif
+        <?php endif; ?>
+    <?php endif; ?>
     @php($storefrontRouteParameters = array_diff_key(request()->route()->parameters(), ['view' => true, 'data' => true, 'status' => true, 'headers' => true]))
     @php($seoRoute = request()->route()->getName())
     @php($seoRouteParameters = $storefrontRouteParameters)
-    @if (request()->routeIs('storefront.cooperatives.show') && in_array(request()->query('section'), ['categories', 'about'], true))
+    <?php if (request()->routeIs('storefront.cooperatives.show') && in_array(request()->query('section'), ['categories', 'about'], true)): ?>
         @php($seoRouteParameters['section'] = request()->query('section'))
-    @endif
+    <?php endif; ?>
     @php($seoCurrentLocale = request()->route('locale', app()->getLocale()))
     @php($seoCanonicalLocale = $seoCurrentLocale)
-    @if ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.products.show') && (! is_string(data_get($product->translations, $seoCurrentLocale.'.name')) || trim(data_get($product->translations, $seoCurrentLocale.'.name')) === ''))
+    <?php if ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.products.show') && (! is_string(data_get($product->translations, $seoCurrentLocale.'.name')) || trim(data_get($product->translations, $seoCurrentLocale.'.name')) === '')): ?>
         @php($seoCanonicalLocale = 'fr')
-    @elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.products.show') && is_string($product->description) && trim($product->description) !== '' && (! is_string(data_get($product->translations, $seoCurrentLocale.'.description')) || trim(data_get($product->translations, $seoCurrentLocale.'.description')) === ''))
+    <?php elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.products.show') && is_string($product->description) && trim($product->description) !== '' && (! is_string(data_get($product->translations, $seoCurrentLocale.'.description')) || trim(data_get($product->translations, $seoCurrentLocale.'.description')) === '')): ?>
         @php($seoCanonicalLocale = 'fr')
-    @elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show') && (! is_string(data_get($cooperative->translations, $seoCurrentLocale.'.name')) || trim(data_get($cooperative->translations, $seoCurrentLocale.'.name')) === ''))
+    <?php elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show') && (! is_string(data_get($cooperative->translations, $seoCurrentLocale.'.name')) || trim(data_get($cooperative->translations, $seoCurrentLocale.'.name')) === '')): ?>
         @php($seoCanonicalLocale = 'fr')
-    @elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.cooperatives.show') && request()->query('section') === 'about' && ! ((is_string(data_get($cooperative->translations, $seoCurrentLocale.'.introduction')) && trim(data_get($cooperative->translations, $seoCurrentLocale.'.introduction')) !== '') || (is_string(data_get($cooperative->translations, $seoCurrentLocale.'.description')) && trim(data_get($cooperative->translations, $seoCurrentLocale.'.description')) !== '')))
+    <?php elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.cooperatives.show') && request()->query('section') === 'about' && ! ((is_string(data_get($cooperative->translations, $seoCurrentLocale.'.introduction')) && trim(data_get($cooperative->translations, $seoCurrentLocale.'.introduction')) !== '') || (is_string(data_get($cooperative->translations, $seoCurrentLocale.'.description')) && trim(data_get($cooperative->translations, $seoCurrentLocale.'.description')) !== ''))): ?>
         @php($seoCanonicalLocale = 'fr')
-    @elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.cooperatives.categories.show') && (! is_string(data_get($selectedCategory->translations, $seoCurrentLocale.'.name')) || trim(data_get($selectedCategory->translations, $seoCurrentLocale.'.name')) === ''))
+    <?php elseif ($seoCurrentLocale !== 'fr' && request()->routeIs('storefront.cooperatives.categories.show') && (! is_string(data_get($selectedCategory->translations, $seoCurrentLocale.'.name')) || trim(data_get($selectedCategory->translations, $seoCurrentLocale.'.name')) === '')): ?>
         @php($seoCanonicalLocale = 'fr')
-    @endif
+    <?php endif; ?>
     @php($seoIsFilteredShop = request()->routeIs('storefront.products.index') && array_intersect(array_keys(request()->query()), ['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort']) !== [])
     @php($seoPreservePageParameter = ((request()->routeIs('storefront.products.index') && ! $seoIsFilteredShop || request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show')) && (int) request()->query('page', 1) > 1))
-    @if ($seoPreservePageParameter)
+    <?php if ($seoPreservePageParameter): ?>
         @php($seoRouteParameters['page'] = (int) request()->query('page'))
-    @endif
+    <?php endif; ?>
     @php($seoCanonicalUrl = rtrim((string) config('app.url'), '/') . route($seoRoute, array_merge($seoRouteParameters, ['locale' => $seoCanonicalLocale]), false))
-    @if (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
+    <?php if (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*')): ?>
         <meta name="robots" content="noindex,nofollow">
-    @elseif ($seoCanonicalLocale !== $seoCurrentLocale)
+    <?php elseif ($seoCanonicalLocale !== $seoCurrentLocale): ?>
         <meta name="robots" content="noindex,follow">
-    @elseif (request()->routeIs('storefront.products.index') && array_intersect(array_keys(request()->query()), ['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort']) !== [])
+    <?php elseif (request()->routeIs('storefront.products.index') && array_intersect(array_keys(request()->query()), ['q', 'category_id', 'cooperative_id', 'min_price', 'max_price', 'sort']) !== []): ?>
         <meta name="robots" content="noindex,follow">
-    @endif
+    <?php endif; ?>
     <title>{{ $seoTitle }} — MAHLINE</title>
     <meta name="description" content="{{ $seoDescription }}">
-    @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
+    <?php if (! request()->routeIs('sales.cart.page', 'sales.cart.checkout.*')): ?>
         <meta property="og:type" content="{{ request()->routeIs('storefront.products.show') ? 'product' : 'website' }}">
         <meta property="og:site_name" content="MAHLINE">
         <meta property="og:title" content="{{ $seoTitle }} — MAHLINE">
         <meta property="og:description" content="{{ $seoDescription }}">
         <meta property="og:url" content="{{ $seoCanonicalUrl }}">
         <meta property="og:locale" content="{{ ['fr' => 'fr_MA', 'ar' => 'ar_MA', 'en' => 'en_MA'][$seoCanonicalLocale] ?? 'fr_MA' }}">
-        @if ($seoImageUrl)
+        <?php if ($seoImageUrl): ?>
             <meta property="og:image" content="{{ $seoImageUrl }}">
             <meta name="twitter:image" content="{{ $seoImageUrl }}">
-        @endif
+        <?php endif; ?>
         <meta name="twitter:card" content="{{ $seoImageUrl ? 'summary_large_image' : 'summary' }}">
         <meta name="twitter:title" content="{{ $seoTitle }} — MAHLINE">
         <meta name="twitter:description" content="{{ $seoDescription }}">
-    @endunless
-    @unless (request()->routeIs('sales.cart.page', 'sales.cart.checkout.*'))
+    <?php endif; ?>
+    <?php if (! request()->routeIs('sales.cart.page', 'sales.cart.checkout.*')): ?>
         @php($seoPrimaryDomain = rtrim((string) config('app.url'), '/'))
         {{-- Canonical and Open Graph URLs share one primary-domain URL. --}}
         <link rel="canonical" href="{{ $seoCanonicalUrl }}">
         @php($seoAvailableLocales = ['fr', 'ar', 'en'])
         {{-- Product/cooperative content may fall back to its source language; hreflang must only claim a real translation. --}}
-        @if (request()->routeIs('storefront.products.show'))
+        <?php if (request()->routeIs('storefront.products.show')): ?>
             @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || ((is_string(data_get($product->translations, $locale.'.name')) && trim(data_get($product->translations, $locale.'.name')) !== '') && (! (is_string($product->description) && trim($product->description) !== '') || (is_string(data_get($product->translations, $locale.'.description')) && trim(data_get($product->translations, $locale.'.description')) !== '')))))
-        @elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show'))
+        <?php elseif (request()->routeIs('storefront.cooperatives.show', 'storefront.cooperatives.categories.show')): ?>
             @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (is_string(data_get($cooperative->translations, $locale.'.name')) && trim(data_get($cooperative->translations, $locale.'.name')) !== ''))))
-            @if (request()->routeIs('storefront.cooperatives.show') && request()->query('section') === 'about')
+            <?php if (request()->routeIs('storefront.cooperatives.show') && request()->query('section') === 'about'): ?>
                 {{-- The about tab is a translation only when its own editorial text exists. --}}
                 @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || ((is_string(data_get($cooperative->translations, $locale.'.introduction')) && trim(data_get($cooperative->translations, $locale.'.introduction')) !== '') || (is_string(data_get($cooperative->translations, $locale.'.description')) && trim(data_get($cooperative->translations, $locale.'.description')) !== '')))))
-            @endif
-            @if (request()->routeIs('storefront.cooperatives.categories.show'))
+            <?php endif; ?>
+            <?php if (request()->routeIs('storefront.cooperatives.categories.show')): ?>
                 {{-- A category URL is a valid translation only when both the cooperative and category are translated. --}}
                 @php($seoAvailableLocales = array_values(array_filter($seoAvailableLocales, fn ($locale) => $locale === 'fr' || (in_array($locale, $seoAvailableLocales, true) && is_string(data_get($selectedCategory->translations, $locale.'.name')) && trim(data_get($selectedCategory->translations, $locale.'.name')) !== ''))))
-            @endif
-        @endif
-        @foreach (['fr' => 'fr-MA', 'ar' => 'ar-MA', 'en' => 'en-MA'] as $seoLocale => $hreflang)
-            @if (in_array($seoLocale, $seoAvailableLocales, true))
+            <?php endif; ?>
+        <?php endif; ?>
+        <?php foreach (['fr' => 'fr-MA', 'ar' => 'ar-MA', 'en' => 'en-MA'] as $seoLocale => $hreflang): ?>
+            <?php if (in_array($seoLocale, $seoAvailableLocales, true)): ?>
                 <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $seoPrimaryDomain . route($seoRoute, array_merge($seoRouteParameters, ['locale' => $seoLocale]), false) }}">
-            @endif
-        @endforeach
-        @if (in_array('fr', $seoAvailableLocales, true))
+            <?php endif; ?>
+        <?php endforeach; ?>
+        <?php if (in_array('fr', $seoAvailableLocales, true)): ?>
             <link rel="alternate" hreflang="x-default" href="{{ $seoPrimaryDomain . route($seoRoute, array_merge($seoRouteParameters, ['locale' => 'fr']), false) }}">
-        @endif
-    @endunless
+        <?php endif; ?>
+    <?php endif; ?>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root{--shop-green:#173f35;--shop-green-dark:#102f28;--shop-gold:#c9a66b;--shop-bg:#f7f8f5;--shop-ink:#202923;--shop-muted:#718078;--shop-line:#e4e9e4}
