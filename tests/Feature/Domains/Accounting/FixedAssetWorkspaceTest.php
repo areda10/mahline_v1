@@ -126,6 +126,35 @@ final class FixedAssetWorkspaceTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_depreciation_creation_is_scoped_and_approval_is_segregated(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $cooperativeAdmin = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $superAdmin = $this->userWithRole('super_admin');
+        $superAdmin->cooperatives()->attach($cooperative->getKey());
+
+        self::assertTrue($cooperativeAdmin->hasPermission('accounting.fixed_assets.depreciation.create'));
+        self::assertFalse($cooperativeAdmin->hasPermission('accounting.fixed_assets.depreciation.approve'));
+        self::assertTrue($superAdmin->hasPermission('accounting.fixed_assets.depreciation.approve'));
+
+        $this->actingAs($cooperativeAdmin)
+            ->get(route('backoffice.accounting.fixed-assets.depreciations.create', $cooperative->getKey()))
+            ->assertOk()
+            ->assertSee('Nouvel amortissement');
+
+        $this->actingAs($cooperativeAdmin)
+            ->get(route('backoffice.accounting.fixed-assets.depreciations.create', $otherCooperative->getKey()))
+            ->assertForbidden();
+
+        $this->actingAs($cooperativeAdmin)
+            ->post(route('backoffice.accounting.fixed-assets.depreciations.approve', [
+                'cooperativeId' => $cooperative->getKey(),
+                'depreciationId' => (string) Str::ulid(),
+            ]), ['approval_evidence' => 'PV de validation'])
+            ->assertForbidden();
+    }
+
     public function test_cooperative_admin_can_submit_acquisition_with_private_evidence(): void
     {
         Storage::fake('local');
