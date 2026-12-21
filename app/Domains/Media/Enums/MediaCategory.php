@@ -30,7 +30,7 @@ enum MediaCategory: string
 
     public function isImage(): bool
     {
-        return ! in_array($this, [self::DOCUMENT, self::INCIDENT_ATTACHMENT], true);
+        return ! in_array($this, [self::DOCUMENT, self::INCIDENT_ATTACHMENT, self::ACCOUNTING_EVIDENCE], true);
     }
 
     public function isPublic(): bool
