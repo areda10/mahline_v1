@@ -189,11 +189,11 @@ final class AccountingPeriodServiceTest extends TestCase
         try {
             DB::table('accounting_period_closure_events')->where('id', $eventId)->update(['note' => 'altéré']);
             $this->fail('Closure events must reject direct updates.');
-        } catch (\\Illuminate\\Database\\QueryException) {
+        } catch (\Illuminate\\Database\\QueryException) {
             $this->assertDatabaseHas('accounting_period_closure_events', ['id' => $eventId, 'note' => 'Demande de clôture annuelle']);
         }
 
-        $this->expectException(\\Illuminate\\Database\\QueryException::class);
+        $this->expectException(\Illuminate\\Database\\QueryException::class);
         DB::table('accounting_period_closure_events')->where('id', $eventId)->delete();
     }
 
