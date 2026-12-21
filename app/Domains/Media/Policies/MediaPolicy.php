@@ -86,7 +86,7 @@ final class MediaPolicy extends BasePolicy
                 && $owner->status !== MediaIncidentStatus::CLOSED;
         }
 
-        if ($owner instanceof AccountingSupportingDocument) {
+        if ($owner instanceof AccountingEvidenceOwner) {
             return $mediaCategory === MediaCategory::ACCOUNTING_EVIDENCE
                 && $owner->accountingEvidenceUploadOpen()
                 && $this->canAccessAccountingDocuments($user, $owner, 'accounting.documents.manage');
