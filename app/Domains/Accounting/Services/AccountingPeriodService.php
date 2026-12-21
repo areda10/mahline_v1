@@ -94,8 +94,8 @@ final class AccountingPeriodService
         ]];
 
         $blockers = [];
-        if ($period->status !== 'open') {
-            $blockers[] = 'La période n’est pas ouverte.';
+        if ($period->status === 'closed') {
+            $blockers[] = 'La période est déjà clôturée.';
         }
         if ($draftCount > 0) {
             $blockers[] = sprintf('%d écriture(s) brouillon restent à traiter.', $draftCount);
@@ -138,40 +138,260 @@ final class AccountingPeriodService
             : $minorUnits;
     }
 
-    public function close(string $periodId, ?string $closedBy = null, ?string $note = null): AccountingPeriod
+    /**
+     * Request closure. The requester cannot approve their own request.
+     * The period remains non-postable while approval is pending.
+     */
+    public function requestClosure(string $periodId, string $requestedBy, string $note): AccountingPeriod
     {
-        return DB::transaction(function () use ($periodId, $closedBy, $note): AccountingPeriod {
-            // Resolve the owner first, then lock cooperative before period, matching posting/open/configure.
-            $cooperativeId = AccountingPeriod::query()->whereKey($periodId)->value('cooperative_id');
-            if ($cooperativeId === null) {
-                throw (new ModelNotFoundException)->setModel(AccountingPeriod::class, [$periodId]);
-            }
+        $this->assertActor($requestedBy);
+        $note = trim($note);
+        if (mb_strlen($note) < 5 || mb_strlen($note) > 500) {
+            throw new InvalidArgumentException('A closure request note must contain between 5 and 500 characters.');
+        }
 
-            Cooperative::query()->whereKey($cooperativeId)->lockForUpdate()->firstOrFail();
-            $period = AccountingPeriod::query()->lockForUpdate()->findOrFail($periodId);
-            if ((string) $period->cooperative_id !== (string) $cooperativeId) {
-                throw new LogicException('Accounting period cooperative changed during closure.');
-            }
-
+        return DB::transaction(function () use ($periodId, $requestedBy, $note): AccountingPeriod {
+            $period = $this->lockPeriod($periodId);
             if ($period->status !== 'open') {
-                throw new LogicException('Only an open accounting period can be closed.');
+                throw new LogicException('Only an open accounting period can receive a closure request.');
             }
 
             $preflight = $this->preClose((string) $period->getKey());
-
             if (! $preflight['ready']) {
                 throw new LogicException('Accounting period closure is blocked: '.implode(' ', $preflight['blockers']));
             }
 
             $period->forceFill([
-                'status' => 'closed',
-                'closed_by' => $closedBy,
-                'closed_at' => now(),
+                'status' => 'closure_pending',
+                'closure_requested_by' => $requestedBy,
+                'closure_requested_at' => now(),
                 'closure_note' => $note,
+                'closure_approved_by' => null,
+                'closure_approved_at' => null,
+                'closure_rejected_by' => null,
+                'closure_rejected_at' => null,
+                'closure_rejection_reason' => null,
+                'closure_snapshot' => null,
+                'closure_snapshot_sha256' => null,
+                'closed_by' => null,
+                'closed_at' => null,
             ])->save();
 
-            return $period;
+            $this->appendClosureEvent($period, 'requested', $requestedBy, $note, [
+                'preflight' => $preflight,
+            ]);
+
+            return $period->refresh();
         }, 3);
+    }
+
+    /**
+     * Approve a pending closure from a distinct actor and freeze a deterministic
+     * journal/line snapshot with a SHA-256 integrity digest.
+     */
+    public function approveClosure(string $periodId, string $approvedBy): AccountingPeriod
+    {
+        $this->assertActor($approvedBy);
+
+        return DB::transaction(function () use ($periodId, $approvedBy): AccountingPeriod {
+            $period = $this->lockPeriod($periodId);
+            if ($period->status !== 'closure_pending') {
+                throw new LogicException('Only a pending accounting period closure can be approved.');
+            }
+            if ($period->closure_requested_by === null
+                || hash_equals((string) $period->closure_requested_by, $approvedBy)) {
+                throw new LogicException('The closure request must be approved by a different user.');
+            }
+
+            // Re-run all controls under the cooperative and period locks immediately
+            // before approval; a stale UI preflight is never authoritative.
+            $preflight = $this->preClose((string) $period->getKey());
+            if (! $preflight['ready']) {
+                throw new LogicException('Accounting period closure is blocked: '.implode(' ', $preflight['blockers']));
+            }
+
+            $snapshot = $this->buildClosureSnapshot($period, $preflight);
+            $snapshotJson = json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+            $snapshotHash = hash('sha256', $snapshotJson);
+
+            $period->forceFill([
+                'status' => 'closed',
+                'closed_by' => $approvedBy,
+                'closed_at' => now(),
+                'closure_approved_by' => $approvedBy,
+                'closure_approved_at' => now(),
+                'closure_snapshot' => $snapshot,
+                'closure_snapshot_sha256' => $snapshotHash,
+            ])->save();
+
+            $this->appendClosureEvent($period, 'approved', $approvedBy, $period->closure_note, [
+                'preflight' => $preflight,
+                'snapshot' => $snapshot,
+            ], $snapshotHash);
+
+            return $period->refresh();
+        }, 3);
+    }
+
+    /**
+     * Reject a pending request with a mandatory reason. The period reopens,
+     * but the complete request/decision history remains in the append-only log.
+     */
+    public function rejectClosure(string $periodId, string $rejectedBy, string $reason): AccountingPeriod
+    {
+        $this->assertActor($rejectedBy);
+        $reason = trim($reason);
+        if (mb_strlen($reason) < 5 || mb_strlen($reason) > 500) {
+            throw new InvalidArgumentException('A closure rejection reason must contain between 5 and 500 characters.');
+        }
+
+        return DB::transaction(function () use ($periodId, $rejectedBy, $reason): AccountingPeriod {
+            $period = $this->lockPeriod($periodId);
+            if ($period->status !== 'closure_pending') {
+                throw new LogicException('Only a pending accounting period closure can be rejected.');
+            }
+            if ($period->closure_requested_by === null
+                || hash_equals((string) $period->closure_requested_by, $rejectedBy)) {
+                throw new LogicException('The closure request must be rejected by a different user.');
+            }
+
+            $period->forceFill([
+                'status' => 'open',
+                'closure_rejected_by' => $rejectedBy,
+                'closure_rejected_at' => now(),
+                'closure_rejection_reason' => $reason,
+            ])->save();
+
+            $this->appendClosureEvent($period, 'rejected', $rejectedBy, $reason, [
+                'requested_by' => $period->closure_requested_by,
+                'requested_at' => $period->closure_requested_at?->toIso8601String(),
+                'request_note' => $period->closure_note,
+            ]);
+
+            return $period->refresh();
+        }, 3);
+    }
+
+    private function lockPeriod(string $periodId): AccountingPeriod
+    {
+        $cooperativeId = AccountingPeriod::query()->whereKey($periodId)->value('cooperative_id');
+        if ($cooperativeId === null) {
+            throw (new ModelNotFoundException)->setModel(AccountingPeriod::class, [$periodId]);
+        }
+
+        Cooperative::query()->whereKey($cooperativeId)->lockForUpdate()->firstOrFail();
+        $period = AccountingPeriod::query()->lockForUpdate()->findOrFail($periodId);
+        if ((string) $period->cooperative_id !== (string) $cooperativeId) {
+            throw new LogicException('Accounting period cooperative changed during closure.');
+        }
+
+        return $period;
+    }
+
+    private function assertActor(string $actorId): void
+    {
+        if (trim($actorId) === '') {
+            throw new InvalidArgumentException('An authenticated actor is required for accounting period closure decisions.');
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private function appendClosureEvent(
+        AccountingPeriod $period,
+        string $eventType,
+        string $actorId,
+        ?string $note,
+        array $payload,
+        ?string $snapshotHash = null,
+    ): void {
+        DB::table('accounting_period_closure_events')->insert([
+            'id' => (string) Str::ulid(),
+            'cooperative_id' => $period->cooperative_id,
+            'accounting_period_id' => $period->getKey(),
+            'event_type' => $eventType,
+            'actor_id' => $actorId,
+            'note' => $note,
+            'payload' => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+            'snapshot_sha256' => $snapshotHash,
+            'created_at' => now(),
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $preflight
+     * @return array<string, mixed>
+     */
+    private function buildClosureSnapshot(AccountingPeriod $period, array $preflight): array
+    {
+        $entries = DB::table('accounting_journal_entries')
+            ->where('cooperative_id', $period->cooperative_id)
+            ->whereDate('accounting_date', '>=', $period->starts_on->toDateString())
+            ->whereDate('accounting_date', '<=', $period->ends_on->toDateString())
+            ->where('status', 'posted')
+            ->orderBy('accounting_date')
+            ->orderBy('journal_code')
+            ->orderBy('entry_number')
+            ->orderBy('id')
+            ->get([
+                'id', 'journal_code', 'entry_number', 'accounting_date',
+                'currency', 'description', 'source_type', 'source_id',
+                'total_debit', 'total_credit', 'created_by', 'posted_at',
+            ]);
+
+        $entryIds = $entries->pluck('id')->all();
+        $linesByEntry = $entryIds === []
+            ? collect()
+            : DB::table('accounting_journal_lines')
+                ->whereIn('journal_entry_id', $entryIds)
+                ->orderBy('journal_entry_id')
+                ->orderBy('line_number')
+                ->get([
+                    'journal_entry_id', 'line_number', 'account_code',
+                    'description', 'debit', 'credit', 'operation_category_code',
+                    'auxiliary_type', 'auxiliary_id',
+                ])->groupBy('journal_entry_id');
+
+        return [
+            'schema_version' => 1,
+            'cooperative_id' => (string) $period->cooperative_id,
+            'period' => [
+                'id' => (string) $period->getKey(),
+                'code' => (string) $period->period_code,
+                'starts_on' => $period->starts_on->toDateString(),
+                'ends_on' => $period->ends_on->toDateString(),
+            ],
+            'currency' => 'MAD',
+            'preflight' => $preflight,
+            'entries' => $entries->map(static function ($entry) use ($linesByEntry): array {
+                return [
+                    'id' => (string) $entry->id,
+                    'journal_code' => (string) $entry->journal_code,
+                    'entry_number' => $entry->entry_number,
+                    'accounting_date' => (string) $entry->accounting_date,
+                    'currency' => (string) $entry->currency,
+                    'description' => $entry->description,
+                    'source_type' => $entry->source_type,
+                    'source_id' => $entry->source_id,
+                    'total_debit' => (string) $entry->total_debit,
+                    'total_credit' => (string) $entry->total_credit,
+                    'created_by' => $entry->created_by,
+                    'posted_at' => $entry->posted_at,
+                    'lines' => ($linesByEntry->get($entry->id) ?? collect())->map(static fn ($line): array => [
+                        'line_number' => (int) $line->line_number,
+                        'account_code' => (string) $line->account_code,
+                        'description' => $line->description,
+                        'debit' => (string) $line->debit,
+                        'credit' => (string) $line->credit,
+                        'operation_category_code' => $line->operation_category_code,
+                        'auxiliary_type' => $line->auxiliary_type,
+                        'auxiliary_id' => $line->auxiliary_id,
+                    ])->values()->all(),
+                ];
+            })->values()->all(),
+            'generated_at' => now()->toIso8601String(),
+        ];
     }
 
     public function assertOpenFor(string $cooperativeId, string $accountingDate): AccountingPeriod
