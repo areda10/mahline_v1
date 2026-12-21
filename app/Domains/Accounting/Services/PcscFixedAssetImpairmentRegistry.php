@@ -52,11 +52,11 @@ final class PcscFixedAssetImpairmentRegistry
 
             $depreciation = AccountingFixedAssetDepreciationEvent::query()
                 ->where('cooperative_id', $coop)->where('asset_reference', $reference)
-                ->where('status', 'approved')->get()
+                ->where('status', 'approved')->whereDate('period_end', '<=', $date)->lockForUpdate()->get()
                 ->reduce(fn (int $total, AccountingFixedAssetDepreciationEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->depreciation_amount, 'depreciation')), 0);
             $impairments = AccountingFixedAssetImpairmentEvent::query()
                 ->where('cooperative_id', $coop)->where('asset_reference', $reference)
-                ->where('status', 'approved')->lockForUpdate()->get()
+                ->where('status', 'approved')->whereDate('impairment_date', '<=', $date)->lockForUpdate()->get()
                 ->reduce(fn (int $total, AccountingFixedAssetImpairmentEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->impairment_amount, 'impairment')), 0);
             $gross = $this->cents((string) $acquisition->acquisition_cost, 'gross acquisition cost');
             $approvedTotal = $this->safeAdd($depreciation, $impairments);
@@ -146,7 +146,8 @@ final class PcscFixedAssetImpairmentRegistry
                 ->reduce(fn (int $total, AccountingFixedAssetDepreciationEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->depreciation_amount, 'depreciation')), 0);
             $otherImpairments = AccountingFixedAssetImpairmentEvent::query()
                 ->where('cooperative_id', $event->cooperative_id)->where('asset_reference', $event->asset_reference)
-                ->where('status', 'approved')->where('id', '<>', $event->getKey())->lockForUpdate()->get()
+                ->where('status', 'approved')->where('id', '<>', $event->getKey())
+                ->whereDate('impairment_date', '<=', $date)->lockForUpdate()->get()
                 ->reduce(fn (int $total, AccountingFixedAssetImpairmentEvent $row): int => $this->safeAdd($total, $this->cents((string) $row->impairment_amount, 'impairment')), 0);
             $amount = $this->cents((string) $event->impairment_amount, 'impairment');
             $approvedTotal = $this->safeAdd($depreciation, $otherImpairments);
