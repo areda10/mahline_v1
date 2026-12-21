@@ -8,13 +8,12 @@ use App\Core\Foundation\Models\BaseModel;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Media\Models\Media;
 use App\Shared\Contracts\AccountingEvidenceOwner;
-use App\Shared\Contracts\PrivateMediaAttachmentOwner;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use LogicException;
 
-final class AccountingSupportingDocument extends BaseModel implements PrivateMediaAttachmentOwner, AccountingEvidenceOwner
+final class AccountingSupportingDocument extends BaseModel implements AccountingEvidenceOwner
 {
     protected $table = 'accounting_supporting_documents';
 
@@ -51,21 +50,6 @@ final class AccountingSupportingDocument extends BaseModel implements PrivateMed
         return $this->morphMany(Media::class, 'mediable');
     }
 
-    public function privateMediaCooperativeId(): string
-    {
-        return (string) $this->cooperative_id;
-    }
-
-    public function privateMediaReporterId(): string
-    {
-        return (string) $this->uploaded_by;
-    }
-
-    public function privateMediaUploadOpen(): bool
-    {
-        return $this->status === 'active' && ! $this->media()->exists();
-    }
-
     public function accountingEvidenceCooperativeId(): string
     {
         return (string) $this->cooperative_id;
@@ -73,6 +57,6 @@ final class AccountingSupportingDocument extends BaseModel implements PrivateMed
 
     public function accountingEvidenceUploadOpen(): bool
     {
-        return $this->privateMediaUploadOpen();
+        return $this->status === 'active' && ! $this->media()->exists();
     }
 }
