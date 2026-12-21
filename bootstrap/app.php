@@ -71,7 +71,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request): bool => $request->is('api/*')
                 || ($request->is('authentication/*') && $request->expectsJson())
-                || ($request->is('cart/*') && $request->expectsJson())
+                || (($request->is('cart/*') || $request->routeIs('sales.cart.*')) && $request->expectsJson())
                 || (($request->is('media') || $request->is('media/*')) && $request->expectsJson()),
         );
 
