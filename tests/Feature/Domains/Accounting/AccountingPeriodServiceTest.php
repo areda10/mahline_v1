@@ -371,6 +371,7 @@ final class AccountingPeriodServiceTest extends TestCase
         $this->assertTrue($preflight['ready']);
         $this->assertSame(0, $preflight['draft_entries_count']);
         $this->assertSame(1, $preflight['posted_entries_count']);
+        $this->assertSame(0, $preflight['invalid_posted_entries_count']);
         $this->assertCount(1, $preflight['currency_totals']);
         $this->assertSame('MAD', $preflight['currency_totals'][0]['currency']);
         $this->assertSame('100.00', $preflight['currency_totals'][0]['debit']);
