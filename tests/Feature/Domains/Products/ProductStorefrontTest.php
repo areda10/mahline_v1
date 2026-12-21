@@ -219,8 +219,16 @@ final class ProductStorefrontTest extends TestCase
             'expected_version' => 1,
         ]);
 
-        $response->assertUnprocessable()
-            ->assertJsonStructure(['errors' => ['quantity']]);
+        // Inspect the raw JSON payload instead of Laravel's JSON structure
+        // assertion helpers: this test only needs to verify the public 422 contract.
+        $this->assertSame(422, $response->getStatusCode());
+
+        $payload = json_decode($response->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertIsArray($payload);
+        $this->assertArrayHasKey('errors', $payload);
+        $this->assertIsArray($payload['errors']);
+        $this->assertArrayHasKey('quantity', $payload['errors']);
+        $this->assertNotEmpty($payload['errors']['quantity']);
 
         $this->assertDatabaseCount('sales_cart_items', 0);
     }
