@@ -861,8 +861,10 @@ final class ProductStorefrontTest extends TestCase
     {
         [, , $cooperative] = $this->publishedProduct('Produit catégorie bilingue SEO');
         $cooperative->forceFill([
-            'description' => 'Description française coopérative source.',
-            'translations' => ['en' => ['name' => 'English cooperative']],
+            'translations' => [
+                'fr' => ['name' => 'Coopérative française source'],
+                'en' => ['name' => 'English cooperative'],
+            ],
         ])->save();
 
         $product = Product::query()
@@ -883,7 +885,7 @@ final class ProductStorefrontTest extends TestCase
             ->assertOk()
             ->assertSee('name="description" content="SEO category — English cooperative"', false)
             ->assertDontSee('Description française catégorie source.')
-            ->assertDontSee('Description française coopérative source.');
+            ->assertDontSee('Coopérative française source');
     }
 
     public function test_cooperative_category_seo_uses_only_locales_translated_by_both_cooperative_and_category(): void
