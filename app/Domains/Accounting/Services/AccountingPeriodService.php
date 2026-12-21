@@ -55,7 +55,7 @@ final class AccountingPeriodService
      * Balances are grouped by currency: amounts in different currencies must
      * never be netted against each other during a closure control.
      *
-     * @return array{period_id:string,cooperative_id:string,status:string,draft_entries_count:int,posted_entries_count:int,currency_totals:array<int,array{currency:string,debit:string,credit:string,balanced:bool}>,blockers:array<int,string>,ready:bool}
+     * @return array{period_id:string,cooperative_id:string,status:string,draft_entries_count:int,posted_entries_count:int,currency_totals:array{0:array{currency:string,debit:string,credit:string,balanced:bool}},blockers:array<int,string>,ready:bool}
      */
     public function preClose(string $periodId): array
     {
@@ -69,26 +69,29 @@ final class AccountingPeriodService
         $draftCount = (clone $baseQuery)->where('status', 'draft')->count();
         $postedCount = (clone $baseQuery)->where('status', 'posted')->count();
 
-        $currencyRows = (clone $baseQuery)
-            ->where('status', 'posted')
-            ->select('currency')
-            ->selectRaw('SUM(total_debit) AS debit_total')
-            ->selectRaw('SUM(total_credit) AS credit_total')
-            ->groupBy('currency')
+        $unsupportedCurrencies = (clone $baseQuery)
+            ->where('currency', '<>', 'MAD')
+            ->distinct()
             ->orderBy('currency')
-            ->get();
+            ->pluck('currency')
+            ->map(static fn ($currency): string => (string) $currency)
+            ->all();
 
-        $currencyTotals = $currencyRows->map(function ($row): array {
-            $debit = (string) $row->debit_total;
-            $credit = (string) $row->credit_total;
+        $madTotals = (clone $baseQuery)
+            ->where('status', 'posted')
+            ->where('currency', 'MAD')
+            ->selectRaw('COALESCE(SUM(total_debit), 0) AS debit_total')
+            ->selectRaw('COALESCE(SUM(total_credit), 0) AS credit_total')
+            ->first();
 
-            return [
-                'currency' => (string) $row->currency,
-                'debit' => $debit,
-                'credit' => $credit,
-                'balanced' => $this->decimalToCents($debit) === $this->decimalToCents($credit),
-            ];
-        })->all();
+        $debit = (string) $madTotals->debit_total;
+        $credit = (string) $madTotals->credit_total;
+        $currencyTotals = [[
+            'currency' => 'MAD',
+            'debit' => $debit,
+            'credit' => $credit,
+            'balanced' => $this->decimalToCents($debit) === $this->decimalToCents($credit),
+        ]];
 
         $blockers = [];
         if ($period->status !== 'open') {
@@ -97,10 +100,11 @@ final class AccountingPeriodService
         if ($draftCount > 0) {
             $blockers[] = sprintf('%d écriture(s) brouillon restent à traiter.', $draftCount);
         }
-        foreach ($currencyTotals as $totals) {
-            if (! $totals['balanced']) {
-                $blockers[] = sprintf('Les totaux débit/crédit sont déséquilibrés pour la devise %s.', $totals['currency']);
-            }
+        if ($unsupportedCurrencies !== []) {
+            $blockers[] = 'La période contient des écritures dans une devise non autorisée (MAD uniquement) : '.implode(', ', $unsupportedCurrencies).'.';
+        }
+        if (! $currencyTotals[0]['balanced']) {
+            $blockers[] = 'Les totaux débit/crédit sont déséquilibrés pour la devise MAD.';
         }
 
         return [
