@@ -232,6 +232,110 @@ final class FixedAssetWorkspaceTest extends TestCase
             ->assertOk();
     }
 
+
+    public function test_accounting_workspace_is_scoped_to_the_cooperative(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.index', $cooperative->getKey()))
+            ->assertOk()
+            ->assertSee('Journaux comptables')
+            ->assertSee('Périodes comptables');
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.index', $otherCooperative->getKey()))
+            ->assertForbidden();
+    }
+
+    public function test_cooperative_admin_can_configure_journals_only_in_its_own_cooperative(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->post(route('backoffice.accounting.journals.store', $cooperative->getKey()), [
+                'code' => 'ACH',
+                'label' => 'Journal des achats',
+                'type' => 'purchases',
+                'numbering_prefix' => 'ACH',
+            ])
+            ->assertRedirect(route('backoffice.accounting.index', $cooperative->getKey()));
+
+        $this->assertDatabaseHas('accounting_journals', [
+            'cooperative_id' => $cooperative->getKey(),
+            'code' => 'ACH',
+            'numbering_prefix' => 'ACH',
+        ]);
+
+        $this->actingAs($actor)
+            ->post(route('backoffice.accounting.journals.store', $otherCooperative->getKey()), [
+                'code' => 'ACH',
+                'label' => 'Journal des achats',
+                'type' => 'purchases',
+                'numbering_prefix' => 'ACH',
+            ])
+            ->assertForbidden();
+    }
+
+    public function test_cooperative_admin_can_open_a_non_overlapping_accounting_period(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->post(route('backoffice.accounting.periods.store', $cooperative->getKey()), [
+                'period_code' => 'FY2027',
+                'starts_on' => '2027-01-01',
+                'ends_on' => '2027-12-31',
+            ])
+            ->assertRedirect(route('backoffice.accounting.index', $cooperative->getKey()));
+
+        $this->assertDatabaseHas('accounting_periods', [
+            'cooperative_id' => $cooperative->getKey(),
+            'period_code' => 'FY2027',
+            'status' => 'open',
+            'opened_by' => $actor->getKey(),
+        ]);
+    }
+
+    public function test_accounting_period_close_requires_separate_permission_and_records_actor(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $period = app(AccountingPeriodService::class)->open(
+            (string) $cooperative->getKey(),
+            'FY2027',
+            '2027-01-01',
+            '2027-12-31',
+        );
+        $cooperativeAdmin = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $root = $this->userWithRole('super_admin_root');
+
+        $this->actingAs($cooperativeAdmin)
+            ->post(route('backoffice.accounting.periods.close', [
+                'cooperativeId' => $cooperative->getKey(),
+                'periodId' => $period->getKey(),
+            ]), ['closure_note' => 'Clôture contrôlée'])
+            ->assertForbidden();
+
+        $this->actingAs($root)
+            ->post(route('backoffice.accounting.periods.close', [
+                'cooperativeId' => $cooperative->getKey(),
+                'periodId' => $period->getKey(),
+            ]), ['closure_note' => 'Clôture contrôlée'])
+            ->assertRedirect(route('backoffice.accounting.index', $cooperative->getKey()));
+
+        $this->assertDatabaseHas('accounting_periods', [
+            'id' => $period->getKey(),
+            'status' => 'closed',
+            'closed_by' => $root->getKey(),
+            'closure_note' => 'Clôture contrôlée',
+        ]);
+    }
+
     private function postedAcquisitionEntry(string $cooperativeId): string
     {
         $chart = AccountingChartVersion::query()->create([
