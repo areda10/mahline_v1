@@ -55,6 +55,9 @@
 @if ($canCreateImpairment)
     <div class="page-actions"><a class="button" href="{{ route('backoffice.accounting.fixed-assets.impairments.create', $cooperative->getKey()) }}">Nouvelle dépréciation</a></div>
 @endif
+@if ($canCreateDisposal)
+    <div class="page-actions"><a class="button" href="{{ route('backoffice.accounting.fixed-assets.disposals.create', $cooperative->getKey()) }}">Nouvelle sortie d’immobilisation</a></div>
+@endif
 
 <section class="card">
     <h2>Acquisitions en attente d’approbation</h2>
@@ -155,6 +158,20 @@
         @endforelse
         </tbody>
     </table></div>
+</section>
+
+<section class="card">
+    <h2>Sorties en attente d’approbation</h2>
+    <div class="table-wrap"><table><thead><tr><th>Immobilisation</th><th>Date</th><th>VNC</th><th>Écriture</th><th>Justificatif</th><th>Décision</th></tr></thead><tbody>
+    @forelse ($disposalDrafts as $draft)
+        <tr><td>{{ $draft->asset_reference }} — {{ $draft->asset_label }}</td><td>{{ $draft->disposal_date->format('d/m/Y') }}</td><td>{{ $draft->net_book_value }} MAD</td><td>{{ $draft->disposal_journal_entry_id }}</td><td><a href="{{ route('backoffice.accounting.fixed-assets.disposals.evidence', [$cooperative->getKey(), $draft->getKey()]) }}">Consulter</a></td><td>
+        @if ($canApproveDisposal && (string) $draft->created_by !== (string) auth()->id())
+            <form method="POST" action="{{ route('backoffice.accounting.fixed-assets.disposals.approve', [$cooperative->getKey(), $draft->getKey()]) }}">@csrf<label for="disposal_approval_{{ $draft->getKey() }}">Référence du PV</label><input id="disposal_approval_{{ $draft->getKey() }}" name="approval_evidence" required minlength="3" maxlength="2000"><button class="button" type="submit">Approuver</button></form>
+        @elseif ($canApproveDisposal)<span class="muted">Un autre utilisateur doit approuver</span>
+        @else <span class="muted">En attente</span> @endif
+        </td></tr>
+    @empty<tr><td colspan="6" class="empty">Aucun brouillon de sortie en attente.</td></tr>@endforelse
+    </tbody></table></div>
 </section>
 
 <section class="card">
