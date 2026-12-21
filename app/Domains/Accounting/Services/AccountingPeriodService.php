@@ -115,16 +115,23 @@ final class AccountingPeriodService
         ];
     }
 
-    private function decimalToCents(string $amount): int
+    private function decimalToCents(string $amount): string
     {
         if (preg_match('/\\A(-?)(\\d+)(?:\\.(\\d{1,2}))?\\z/', $amount, $matches) !== 1) {
             throw new LogicException('Accounting totals must be valid decimal amounts with at most two fractional digits.');
         }
 
+        // Keep the comparison in decimal-string form to avoid integer overflow
+        // for large, but valid, database totals.
+        $whole = ltrim($matches[2], '0');
+        $whole = $whole === '' ? '0' : $whole;
         $fraction = str_pad($matches[3] ?? '', 2, '0');
-        $cents = ((int) $matches[2] * 100) + (int) $fraction;
+        $minorUnits = ltrim($whole.$fraction, '0');
+        $minorUnits = $minorUnits === '' ? '0' : $minorUnits;
 
-        return ($matches[1] ?? '') === '-' ? -$cents : $cents;
+        return ($matches[1] ?? '') === '-' && $minorUnits !== '0'
+            ? '-'.$minorUnits
+            : $minorUnits;
     }
 
     public function close(string $periodId, ?string $closedBy = null, ?string $note = null): AccountingPeriod
