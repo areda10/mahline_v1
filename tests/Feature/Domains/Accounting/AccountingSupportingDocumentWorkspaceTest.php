@@ -75,13 +75,13 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
             hash_file('sha256', Storage::disk('local')->path($media->path)),
             $media->metadata['checksums']['original'],
         );
-        $this->assertFalse(\\App\\Domains\\Media\\Enums\\MediaCategory::ACCOUNTING_EVIDENCE->isImage());
-        $this->assertFalse(\\App\\Domains\\Media\\Enums\\MediaCategory::ACCOUNTING_EVIDENCE->isPublic());
+        $this->assertFalse(\App\Domains\Media\Enums\MediaCategory::ACCOUNTING_EVIDENCE->isImage());
+        $this->assertFalse(\App\Domains\Media\Enums\MediaCategory::ACCOUNTING_EVIDENCE->isPublic());
 
         try {
             $document->update(['description' => 'Tentative de modification']);
             $this->fail('Registered supporting document metadata must be immutable.');
-        } catch (\\LogicException $exception) {
+        } catch (\LogicException $exception) {
             $this->assertStringContainsString('immuable', $exception->getMessage());
         }
 
