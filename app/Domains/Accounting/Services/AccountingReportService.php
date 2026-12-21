@@ -119,6 +119,7 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
             $debit = $this->toCents($row->debit);
             $credit = $this->toCents($row->credit);
             $runningCents += $debit - $credit;
+
             return [
                 'entry_id' => $row->entry_id,
                 'line_id' => $row->line_id,
