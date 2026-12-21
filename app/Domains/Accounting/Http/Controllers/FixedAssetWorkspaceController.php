@@ -344,7 +344,7 @@ final class FixedAssetWorkspaceController
         } catch (InvalidArgumentException $exception) {
             Storage::disk('local')->delete($path);
             throw ValidationException::withMessages(['journal_entry_id' => $exception->getMessage()]);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             Storage::disk('local')->delete($path);
             throw $exception;
         }
