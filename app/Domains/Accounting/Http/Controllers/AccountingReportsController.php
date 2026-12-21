@@ -28,6 +28,7 @@ final class AccountingReportsController
             'ends_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
             'account_code' => ['nullable', 'string', 'regex:/\A\d{3,12}\z/'],
             'currency' => ['nullable', 'string', 'regex:/\A[A-Z]{3}\z/'],
+            'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $reportType = $filters['report'] ?? 'trial_balance';
@@ -46,6 +47,8 @@ final class AccountingReportsController
                 null,
                 null,
                 $currency,
+                (int) ($filters['page'] ?? 1),
+                100,
             );
         }
 
