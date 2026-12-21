@@ -90,7 +90,15 @@
                             <td>{{ $period->period_code }}</td>
                             <td>{{ $period->starts_on->format('d/m/Y') }}</td>
                             <td>{{ $period->ends_on->format('d/m/Y') }}</td>
-                            <td><span class="badge {{ $period->status === 'open' ? '' : 'badge-inactive' }}">{{ $period->status === 'open' ? 'Ouverte' : 'Clôturée' }}</span></td>
+                            <td>
+                                @if($period->status === 'open')
+                                    <span class="badge">Ouverte</span>
+                                @elseif($period->status === 'closure_pending')
+                                    <span class="badge badge-warning">En attente d’approbation</span>
+                                @else
+                                    <span class="badge badge-inactive">Clôturée</span>
+                                @endif
+                            </td>
                             <td>
                                 @if($period->status === 'open' && $canClosePeriods)
                                     @php($preflight = $periodPreflights[$period->getKey()] ?? null)
@@ -112,13 +120,34 @@
                                             </ul>
                                         @endif
                                     @endif
-                                    <form method="POST" action="{{ route('backoffice.accounting.periods.close', [$cooperative->getKey(), $period->getKey()]) }}">
+                                    <form method="POST" action="{{ route('backoffice.accounting.periods.request-closure', [$cooperative->getKey(), $period->getKey()]) }}">
                                         @csrf
-                                        <div class="field"><label for="closure-{{ $period->getKey() }}">Motif obligatoire</label><input id="closure-{{ $period->getKey() }}" type="text" name="closure_note" maxlength="500" minlength="5" required></div>
-                                        <button class="button button-danger button-small" type="submit" @disabled(!($preflight['ready'] ?? false))>Clôturer</button>
+                                        <div class="field"><label for="closure-{{ $period->getKey() }}">Motif de la demande</label><input id="closure-{{ $period->getKey() }}" type="text" name="closure_note" maxlength="500" minlength="5" required></div>
+                                        <button class="button button-danger button-small" type="submit" @disabled(!($preflight['ready'] ?? false))>Demander la clôture</button>
                                     </form>
+                                @elseif($period->status === 'closure_pending')
+                                    <div class="muted">Demandeur : {{ $period->closure_requested_by }} — {{ $period->closure_requested_at?->format('d/m/Y H:i') }}</div>
+                                    <div>{{ $period->closure_note }}</div>
+                                    @if($canClosePeriods)
+                                        <form method="POST" action="{{ route('backoffice.accounting.periods.approve-closure', [$cooperative->getKey(), $period->getKey()]) }}" style="margin-top:8px">
+                                            @csrf
+                                            <button class="button button-small" type="submit">Approuver et figer</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('backoffice.accounting.periods.reject-closure', [$cooperative->getKey(), $period->getKey()]) }}" style="margin-top:8px">
+                                            @csrf
+                                            <div class="field"><label for="reject-{{ $period->getKey() }}">Motif du refus</label><input id="reject-{{ $period->getKey() }}" type="text" name="rejection_reason" maxlength="500" minlength="5" required></div>
+                                            <button class="button button-secondary button-small" type="submit">Refuser la demande</button>
+                                        </form>
+                                    @endif
+                                @elseif($period->status === 'closed')
+                                    <div>{{ $period->closure_note ?: '—' }}</div>
+                                    <div class="muted">Approuvée par {{ $period->closure_approved_by }} le {{ $period->closure_approved_at?->format('d/m/Y H:i') }}</div>
+                                    <div class="muted">SHA-256 : <code>{{ $period->closure_snapshot_sha256 ?: '—' }}</code></div>
                                 @else
                                     {{ $period->closure_note ?: '—' }}
+                                @endif
+                                @if($period->closure_rejection_reason)
+                                    <div class="text-danger">Dernier refus : {{ $period->closure_rejection_reason }}</div>
                                 @endif
                             </td>
                         </tr>
