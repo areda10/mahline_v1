@@ -100,15 +100,28 @@ final class ProductStorefrontTest extends TestCase
 
     public function test_public_shop_collection_schema_preserves_total_count_and_positions_across_pages(): void
     {
+        // Keep the fixture order deterministic: product 1 is newest and product 13
+        // is the sole record on page 2 when the storefront paginates 12 per page.
+        $baseCreatedAt = now();
         $firstProduct = $this->publishedProduct('Produit boutique pagination 1')[0];
-        $firstProduct->forceFill(['created_at' => now()->subSeconds(13)])->save();
+        $firstProduct->forceFill(['created_at' => $baseCreatedAt->copy()])->save();
 
         for ($index = 2; $index <= 13; $index++) {
             $product = $this->publishedProduct('Produit boutique pagination '.$index)[0];
-            $product->forceFill(['created_at' => now()->subSeconds(14 - $index)])->save();
+            $product->forceFill([
+                'created_at' => $baseCreatedAt->copy()->subSeconds($index - 1),
+            ])->save();
         }
 
         config(['app.url' => 'https://mahline.com']);
+        $firstPage = $this->get(route('storefront.products.index', [
+            'locale' => 'fr',
+            'page' => 1,
+        ]));
+        $firstPage->assertOk()
+            ->assertSee('Produit boutique pagination 1')
+            ->assertDontSee('Produit boutique pagination 13');
+
         $pageUrl = 'https://mahline.com'.route('storefront.products.index', [
             'locale' => 'fr',
             'page' => 2,
