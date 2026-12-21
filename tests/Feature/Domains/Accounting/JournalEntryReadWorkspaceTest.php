@@ -1,0 +1,221 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Domains\Accounting;
+
+use App\Domains\Accounting\Models\AccountingChartAccount;
+use App\Domains\Accounting\Models\AccountingChartVersion;
+use App\Domains\Accounting\Services\AccountingJournalConfigurationService;
+use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
+use App\Domains\Accounting\Services\JournalEntryPostingService;
+use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
+use App\Domains\Identity\Authorization\Models\Role;
+use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Identity\Users\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RolePermissionSeeder;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+final class JournalEntryReadWorkspaceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RoleSeeder::class);
+        $this->seed(PermissionSeeder::class);
+        $this->seed(RolePermissionSeeder::class);
+        $this->withoutMiddleware(EnsureActiveAuthenticationSession::class);
+    }
+
+    public function test_cooperative_admin_can_filter_and_consult_its_journal_entries_and_lines(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureAccounting((string) $cooperative->getKey());
+        $entry = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey()));
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.entries.index', [
+                'cooperativeId' => $cooperative->getKey(),
+                'journal_code' => 'OD',
+                'period_id' => \App\Domains\Accounting\Models\AccountingPeriod::query()
+                    ->where('cooperative_id', $cooperative->getKey())->value('id'),
+                'from_date' => '2026-12-01',
+                'to_date' => '2026-12-31',
+                'account_code' => '5161',
+                'status' => 'posted',
+            ]))
+            ->assertOk()
+            ->assertSee('OD-000001')
+            ->assertViewHas('entries', fn ($entries): bool => $entries->total() === 1);
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.entries.show', [
+                'cooperativeId' => $cooperative->getKey(),
+                'entryId' => $entry->getKey(),
+            ]))
+            ->assertOk()
+            ->assertSee('Lignes comptables')
+            ->assertSee('5161')
+            ->assertSee('7111')
+            ->assertSee('100,00');
+    }
+
+    public function test_entry_listing_is_paginated_and_keeps_filters_in_pagination_links(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $this->configureAccounting((string) $cooperative->getKey());
+        $service = app(JournalEntryPostingService::class);
+
+        for ($index = 1; $index <= 26; $index++) {
+            $service->post($this->payload((string) $cooperative->getKey(), 'pagination-'.$index));
+        }
+
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.entries.index', [
+                'cooperativeId' => $cooperative->getKey(),
+                'journal_code' => 'OD',
+            ]))
+            ->assertOk()
+            ->assertViewHas('entries', function ($entries): bool {
+                return $entries->total() === 26
+                    && $entries->count() === 25
+                    && str_contains($entries->nextPageUrl() ?? '', 'journal_code=OD');
+            });
+    }
+
+    public function test_entry_read_routes_do_not_leak_other_cooperatives(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $this->configureAccounting((string) $cooperative->getKey());
+        $this->configureAccounting((string) $otherCooperative->getKey());
+        $ownEntry = app(JournalEntryPostingService::class)->post($this->payload((string) $cooperative->getKey(), 'own-entry'));
+        $otherEntry = app(JournalEntryPostingService::class)->post($this->payload((string) $otherCooperative->getKey(), 'other-entry'));
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.entries.index', $cooperative->getKey()))
+            ->assertOk()
+            ->assertSee((string) $ownEntry->entry_number)
+            ->assertDontSee((string) $otherEntry->entry_number);
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.entries.show', [
+                'cooperativeId' => $cooperative->getKey(),
+                'entryId' => $otherEntry->getKey(),
+            ]))
+            ->assertNotFound();
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.entries.index', $otherCooperative->getKey()))
+            ->assertForbidden();
+    }
+
+    public function test_entry_filters_reject_invalid_dates_and_foreign_periods(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $otherCooperative = Cooperative::factory()->active()->create();
+        $this->configureAccounting((string) $cooperative->getKey());
+        $this->configureAccounting((string) $otherCooperative->getKey());
+        $foreignPeriodId = \App\Domains\Accounting\Models\AccountingPeriod::query()
+            ->where('cooperative_id', $otherCooperative->getKey())->value('id');
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.entries.index', [
+                'cooperativeId' => $cooperative->getKey(),
+                'from_date' => '2026-02-31',
+            ]))
+            ->assertSessionHasErrors('from_date');
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.entries.index', [
+                'cooperativeId' => $cooperative->getKey(),
+                'period_id' => $foreignPeriodId,
+            ]))
+            ->assertSessionHasErrors('period_id');
+    }
+
+    private function configureAccounting(string $cooperativeId): void
+    {
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-READ-'.strtoupper(bin2hex(random_bytes(4))),
+            'title' => 'PCSC modèle normal',
+            'accounting_model' => 'normal',
+            'status' => 'draft',
+            'source_title' => 'PCSC test source',
+            'source_sha256' => str_repeat('d', 64),
+            'validated_by' => 'Validation de test',
+            'validated_at' => now(),
+        ]);
+
+        foreach ([
+            ['code' => '5161', 'label' => 'Banques'],
+            ['code' => '7111', 'label' => 'Ventes de marchandises'],
+        ] as $account) {
+            AccountingChartAccount::query()->create([
+                'chart_version_id' => $chart->getKey(),
+                'code' => $account['code'],
+                'label_official_fr' => $account['label'],
+                'hierarchy_level' => 4,
+                'account_kind' => 'compte_principal',
+                'is_postable' => true,
+                'is_collective' => false,
+                'validation_status' => 'validated',
+                'source_hash' => str_repeat('d', 64),
+            ]);
+        }
+
+        $chart->update(['status' => 'published']);
+        app(AccountingPeriodService::class)->open($cooperativeId, 'FY2026', '2026-01-01', '2026-12-31');
+        app(CooperativeAccountingConfigurationService::class)->configure(
+            $cooperativeId,
+            'normal',
+            (string) $chart->getKey(),
+        );
+        app(AccountingJournalConfigurationService::class)->create($cooperativeId, [
+            'code' => 'OD',
+            'label' => 'Opérations diverses',
+            'type' => 'miscellaneous',
+            'numbering_prefix' => 'OD',
+        ]);
+    }
+
+    private function payload(string $cooperativeId, string $key = 'read-entry-001'): array
+    {
+        return [
+            'cooperative_id' => $cooperativeId,
+            'journal_code' => 'OD',
+            'accounting_date' => '2026-12-17',
+            'idempotency_key' => $key,
+            'description' => 'Écriture de consultation',
+            'lines' => [
+                ['account_code' => '5161', 'debit' => '100.00', 'credit' => '0.00'],
+                ['account_code' => '7111', 'debit' => '0.00', 'credit' => '100.00'],
+            ],
+        ];
+    }
+
+    private function userWithRole(string $roleSlug, ?string $cooperativeId = null): User
+    {
+        $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
+        $user = User::factory()->create([
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+            'cooperative_id' => $cooperativeId,
+        ]);
+        $user->roles()->attach($role->getKey());
+
+        return $user;
+    }
+}
