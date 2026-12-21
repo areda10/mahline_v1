@@ -47,9 +47,6 @@
 @if ($canCreateDepreciation)
     <div class="page-actions"><a class="button" href="{{ route('backoffice.accounting.fixed-assets.depreciations.create', $cooperative->getKey()) }}">Nouvel amortissement</a></div>
 @endif
-@if ($canCreateDepreciation)
-    <div class="page-actions"><a class="button" href="{{ route('backoffice.accounting.fixed-assets.depreciations.create', $cooperative->getKey()) }}">Nouvel amortissement</a></div>
-@endif
 
 <section class="card">
     <h2>Acquisitions en attente d’approbation</h2>
@@ -79,40 +76,6 @@
             </tr>
         @empty
             <tr><td colspan="7" class="empty">Aucun brouillon d’acquisition en attente.</td></tr>
-        @endforelse
-        </tbody>
-    </table></div>
-</section>
-
-<section class="card">
-    <h2>Amortissements en attente d’approbation</h2>
-    <div class="table-wrap"><table>
-        <thead><tr><th>Immobilisation</th><th>Période</th><th>Montant</th><th>Écriture</th><th>Justificatif</th><th>Décision</th></tr></thead>
-        <tbody>
-        @forelse ($depreciationDrafts as $draft)
-            <tr>
-                <td>{{ $draft->asset_reference }}</td>
-                <td>{{ $draft->period_start->format('d/m/Y') }} — {{ $draft->period_end->format('d/m/Y') }}</td>
-                <td>{{ $draft->depreciation_amount }} MAD</td>
-                <td>{{ $draft->journal_entry_id }}</td>
-                <td><a href="{{ route('backoffice.accounting.fixed-assets.depreciations.evidence', [$cooperative->getKey(), $draft->getKey()]) }}">Consulter</a></td>
-                <td>
-                    @if ($canApproveDepreciation && (string) $draft->created_by !== (string) auth()->id())
-                        <form method="POST" action="{{ route('backoffice.accounting.fixed-assets.depreciations.approve', [$cooperative->getKey(), $draft->getKey()]) }}">
-                            @csrf
-                            <label for="depreciation_approval_evidence_{{ $draft->getKey() }}">Référence du PV de validation</label>
-                            <input id="depreciation_approval_evidence_{{ $draft->getKey() }}" name="approval_evidence" required minlength="3" maxlength="2000">
-                            <button class="button" type="submit">Approuver</button>
-                        </form>
-                    @elseif ($canApproveDepreciation)
-                        <span class="muted">Approbation par un autre utilisateur requise</span>
-                    @else
-                        <span class="muted">En attente</span>
-                    @endif
-                </td>
-            </tr>
-        @empty
-            <tr><td colspan="6" class="empty">Aucun brouillon d’amortissement en attente.</td></tr>
         @endforelse
         </tbody>
     </table></div>
