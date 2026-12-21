@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\\Domains\\Accounting\\Services;
+namespace App\Domains\Accounting\Services;
 
-use App\\Domains\\Accounting\\Models\\AccountingFixedAssetDepreciationEvent;
-use App\\Domains\\Accounting\\Models\\AccountingFixedAssetImpairmentEvent;
+use App\Domains\Accounting\Models\AccountingFixedAssetDepreciationEvent;
+use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
 use InvalidArgumentException;
 
 final class PcscFixedAssetMovementCeiling
@@ -79,7 +79,7 @@ final class PcscFixedAssetMovementCeiling
 
     private function cents(string $amount): int
     {
-        if (preg_match('/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/', $amount) !== 1) {
+        if (preg_match('/\A\d{1,13}(?:\.\d{1,2})?\z/', $amount) !== 1) {
             throw new InvalidArgumentException('Fixed-asset movement timeline contains an unsupported monetary amount.');
         }
         [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '');
