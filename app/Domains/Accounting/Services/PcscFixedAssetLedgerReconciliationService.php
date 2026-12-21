@@ -232,7 +232,10 @@ final class PcscFixedAssetLedgerReconciliationService
             }
             foreach ($depreciations->get() as $event) {
                 $amount = $this->cents((string) $event->depreciation_amount);
-                $add($event->expense_account_code, $amount);
+                // Expense accounts are shared by many business transactions. Their
+                // full posted balance cannot be reconciled to this fixed-asset
+                // sub-ledger alone; the source-journal check above validates the
+                // exact depreciation entry instead.
                 $add($event->accumulated_depreciation_account_code, -$amount);
             }
 
@@ -243,7 +246,9 @@ final class PcscFixedAssetLedgerReconciliationService
             }
             foreach ($impairments->get() as $event) {
                 $amount = $this->cents((string) $event->impairment_amount);
-                $add($event->expense_account_code, $amount);
+                // Do not compare a shared expense account's global balance with
+                // a single asset register. Exact event expense lines are checked
+                // by reconcileApprovedRegisters().
                 $add($event->accumulated_impairment_account_code, -$amount);
             }
 
