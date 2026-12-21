@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Accounting\Http\Controllers\AccountingWorkspaceController;
+use App\Domains\Accounting\Http\Controllers\AccountingReportsController;
 use App\Domains\Accounting\Http\Controllers\FixedAssetWorkspaceController;
 use App\Domains\Catalog\Http\Controllers\CatalogController;
 use App\Domains\Catalog\Http\Controllers\CatalogProductController;
@@ -884,6 +885,8 @@ Route::prefix('backoffice/accounting')
     ->name('backoffice.accounting.')
     ->middleware(['auth', EnsureActiveAuthenticationSession::class, 'role:cooperative_admin,super_admin,super_admin_root'])
     ->group(function (): void {
+        Route::get('/{cooperativeId}/reports', [AccountingReportsController::class, 'index'])
+            ->whereUlid('cooperativeId')->middleware('can:accounting.reports.view')->name('reports');
         Route::get('/{cooperativeId}', [AccountingWorkspaceController::class, 'index'])
             ->whereUlid('cooperativeId')->middleware('can:accounting.configuration.view')->name('index');
         Route::post('/{cooperativeId}/journals', [AccountingWorkspaceController::class, 'storeJournal'])
