@@ -196,6 +196,15 @@ final class JournalEntryReadWorkspaceTest extends TestCase
         $this->assertStringContainsString('OUVERTURE', $ledgerCsv);
         $this->assertStringContainsString('100.00', $ledgerCsv);
         $this->assertStringNotContainsString('report-export-other', $ledgerCsv);
+
+        $this->actingAs($actor)
+            ->get(route('backoffice.accounting.reports.export', [
+                'cooperativeId' => $otherCooperative->getKey(),
+                'report' => 'trial_balance',
+                'starts_on' => '2026-12-01',
+                'ends_on' => '2026-12-31',
+            ]))
+            ->assertForbidden();
     }
 
     public function test_csv_export_rejects_access_to_an_unassigned_cooperative(): void
