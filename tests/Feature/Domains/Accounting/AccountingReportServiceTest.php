@@ -145,8 +145,12 @@ final class AccountingReportServiceTest extends TestCase
         $this->assertCount(1, $firstPage['lines']);
         $this->assertCount(1, $secondPage['lines']);
         $this->assertSame('100.00', $firstPage['lines'][0]['running_balance']);
+        $this->assertSame('0.00', $firstPage['page_opening_balance']);
+        $this->assertSame('zero', $firstPage['page_opening_side']);
         $this->assertSame('200.00', $secondPage['lines'][0]['running_balance']);
         $this->assertSame('0.00', $secondPage['opening_balance']);
+        $this->assertSame('100.00', $secondPage['page_opening_balance']);
+        $this->assertSame('debit', $secondPage['page_opening_side']);
         $this->assertSame('200.00', $secondPage['closing_balance']);
         $this->assertSame('200.00', $secondPage['total_debit']);
         $this->assertSame(2, $secondPage['pagination']['total']);
