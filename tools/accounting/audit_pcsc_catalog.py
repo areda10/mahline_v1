@@ -153,8 +153,8 @@ def main() -> int:
     names = (
         sorted(
             p.name for p in args.data_dir.glob("*.csv")
-            if re.fullmatch(r"pcsc_candidate_class_\d+\.csv", p.name)
-            or re.fullmatch(r"pcsc_class_\d+_(?:simplified_title_iv|normal_title_v)\.csv", p.name)
+            if re.fullmatch(r"pcsc_candidate_class_[1-8]\.csv", p.name)
+            or re.fullmatch(r"pcsc_class_[1-8]_(?:simplified_title_iv|normal_title_v)\.csv", p.name)
         )
         if args.all_csv else CANONICAL_FILES
     )
