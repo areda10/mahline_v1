@@ -840,8 +840,10 @@ final class PcscReferenceIntegrityTest extends TestCase
             self::assertSame('348', $byKey['simplified|3|'.$code]['poste_synthese_bilan'], $code.' must aggregate to balance-sheet item 348');
         }
 
-        self::assertStringContainsString('coopératives et unions', $byKey['normal|2|2515']['operational_label_fr']);
-        self::assertStringContainsString('sociétés commerciales', $byKey['normal|2|2518']['display_label_fr']);
+        self::assertStringContainsString('coopératives', $byKey['normal|2|2511']['operational_label_fr']);
+        self::assertSame('Autres titres de participation', $byKey['normal|2|2515']['operational_label_fr']);
+        self::assertSame('', $byKey['normal_and_simplified|2|2518']['operational_code']);
+        self::assertSame('documentary_reference_pending_visual_source_check', $byKey['normal_and_simplified|2|2518']['mapping_type']);
 
         self::assertSame('61515', $byKey['normal|6|61515']['source_code']);
         self::assertSame('61515', $byKey['normal|6|61515']['operational_code']);
@@ -862,6 +864,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         foreach (['PCSC-A01', 'PCSC-A02', 'PCSC-A03', 'PCSC-A13', 'PCSC-A22', 'PCSC-A25', 'PCSC-A27'] as $id) {
             self::assertStringStartsWith('CLOSED_USER_ARBITRATION', $anomalies[$id]['status'], $id);
         }
+        self::assertSame('OPEN_USER_SOURCE_DISCREPANCY_PENDING_VISUAL_RECOLLATION', $anomalies['PCSC-A29']['status']);
         self::assertStringContainsString('poste_synthese=\'348\'', $anomalies['PCSC-A13']['operational_treatment']);
         self::assertStringContainsString('utiliser 7577', $anomalies['PCSC-A27']['operational_treatment']);
     }
