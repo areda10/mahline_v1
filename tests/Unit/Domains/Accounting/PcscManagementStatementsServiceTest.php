@@ -47,6 +47,55 @@ final class PcscManagementStatementsServiceTest extends TestCase
         self::assertSame('normal', $result['model']);
     }
 
+
+    public function test_maps_positive_ebe_to_8171_and_never_to_8179(): void
+    {
+        $result = $this->service()->calculate('normal', [
+            '7111' => '1000.00',
+            '6111' => '300.00',
+            '7161' => '100.00',
+            '6161' => '20.00',
+            '6171' => '200.00',
+        ], [
+            'operating_products_71' => '1100.00',
+            'operating_expenses_61' => '520.00',
+        ]);
+
+        self::assertSame('580.00', $result['result']['8171']);
+        self::assertNull($result['result']['8179']);
+        self::assertSame('excedent', $result['result']['ebe_ibe_classification']);
+    }
+
+    public function test_maps_negative_ebe_to_8179_as_positive_destination_amount(): void
+    {
+        $result = $this->service()->calculate('simplified', [
+            '7111' => '100.00',
+            '6111' => '200.00',
+        ], [
+            'operating_products_71' => '100.00',
+            'operating_expenses_61' => '200.00',
+        ]);
+
+        self::assertNull($result['result']['8171']);
+        self::assertSame('100.00', $result['result']['8179']);
+        self::assertSame('insuffisance', $result['result']['ebe_ibe_classification']);
+    }
+
+    public function test_zero_ebe_has_no_8171_or_8179_destination(): void
+    {
+        $result = $this->service()->calculate('normal', [
+            '7111' => '100.00',
+            '6111' => '100.00',
+        ], [
+            'operating_products_71' => '100.00',
+            'operating_expenses_61' => '100.00',
+        ]);
+
+        self::assertNull($result['result']['8171']);
+        self::assertNull($result['result']['8179']);
+        self::assertSame('zero', $result['result']['ebe_ibe_classification']);
+    }
+
     public function test_rejects_unknown_model_before_running_any_calculator(): void
     {
         $this->expectException(InvalidArgumentException::class);
