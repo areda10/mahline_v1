@@ -402,7 +402,7 @@ final class PcscReferenceIntegrityTest extends TestCase
             null,
             'anomaly_id',
         );
-        self::assertSame('CLOSED_SOURCE_ANOMALY_WITH_VIRTUAL_PARENT', $anomalies['PCSC-A13']['status']);
+        self::assertSame('CLOSED_USER_ARBITRATION_SYNTHESIS_GROUP_2026-12-22', $anomalies['PCSC-A13']['status']);
     }
 
     public function test_class_3_title_v_rules_are_visually_collated(): void
@@ -463,14 +463,14 @@ final class PcscReferenceIntegrityTest extends TestCase
         $mapping24813 = $findMapping('24813');
         self::assertCount(1, $mapping24813);
         self::assertSame('', $mapping24813[0]['source_label_fr']);
-        self::assertStringContainsString('[Libellé absent du PCSC]', $mapping24813[0]['operational_label_fr']);
+        self::assertStringContainsString('[Libellé restitué d\'après le CGNC — omis au BO n° 4888]', $mapping24813[0]['display_label_fr']);
         self::assertStringContainsString("Bons d'équipement", $mapping24813[0]['operational_label_fr']);
 
         $mapping2515 = $findMapping('2515');
-        $mapping2518 = $findMapping('2518');
+        $mapping2518 = array_values(array_filter($mappings, static fn (array $row): bool => $row['model'] === 'normal_and_simplified' && $row['class_code'] === '2' && $row['source_code'] === '2518'));
         self::assertCount(1, $mapping2515);
         self::assertCount(1, $mapping2518);
-        self::assertStringContainsString('coopératives', $mapping2515[0]['operational_label_fr']);
+        self::assertStringContainsString('hors participations coopératives classées 2511', $mapping2515[0]['operational_label_fr']);
         self::assertSame('Autres titres de participation', $mapping2518[0]['operational_label_fr']);
         self::assertStringContainsString('sociétés commerciales', $mapping2518[0]['notes']);
 
@@ -479,7 +479,7 @@ final class PcscReferenceIntegrityTest extends TestCase
             null,
             'anomaly_id',
         );
-        self::assertSame('CLOSED_SOURCE_LABEL_ABSENCE_CONFIRMED', $anomalies['PCSC-A03']['status']);
+        self::assertSame('CLOSED_USER_ARBITRATION_WITH_EXTERNAL_DISPLAY_NOTE_2026-12-22', $anomalies['PCSC-A03']['status']);
     }
 
     public function test_class_2_title_v_rules_are_visually_verified_with_legal_blockers_preserved(): void
@@ -546,10 +546,10 @@ final class PcscReferenceIntegrityTest extends TestCase
             null,
             'anomaly_id',
         );
-        self::assertSame('CLOSED_WITH_DOCUMENTARY_RESERVATION', $anomalies['PCSC-A01']['status']);
+        self::assertSame('CLOSED_USER_ARBITRATION_2026-12-22', $anomalies['PCSC-A01']['status']);
         self::assertSame('158;218', $anomalies['PCSC-A01']['source_printed_pages']);
         self::assertSame('218', $anomalies['PCSC-A01']['page_titre_v']);
-        self::assertSame('CLOSED_ARBITRATED_MASTER_MAPPING_APPROVED', $anomalies['PCSC-A02']['status']);
+        self::assertSame('CLOSED_USER_ARBITRATION_2026-12-22', $anomalies['PCSC-A02']['status']);
         self::assertSame('CLOSED_ALIAS_OF_A02', $anomalies['PCSC-A21']['status']);
 
         $reserve = $this->rows('docs/domains/accounting/data/pcsc_class_1_reserve_reconciliation.csv');
@@ -756,7 +756,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertCount(1, $mapping);
         self::assertSame('7108', $mapping[0]['operational_code']);
         self::assertSame('presentation_aggregation_only_not_postable', $mapping[0]['mapping_type']);
-        self::assertSame('USER_ARBITRATION_APPROVED_2026-12-17', $mapping[0]['validation_status']);
+        self::assertSame('USER_ARBITRATION_APPROVED_2026-12-17', $mapping[0]['source_status']);
         self::assertSame('', $mapping[0]['source_printed_page']);
         self::assertStringContainsString('716 + 718', $mapping[0]['operational_label_fr']);
         self::assertStringContainsString('non postable', strtolower($mapping[0]['operational_label_fr']));
@@ -833,8 +833,10 @@ final class PcscReferenceIntegrityTest extends TestCase
 
         self::assertSame('', $byKey['normal|2|24813']['source_label_fr']);
         self::assertStringContainsString('omis au BO', $byKey['normal|2|24813']['display_label_fr']);
-        self::assertSame('348', $byKey['simplified|3|347']['operational_parent_code']);
-        self::assertSame('non_postable_synthetic_group', $byKey['simplified|3|347']['mapping_type']);
+        self::assertSame('347', $byKey['simplified|3|347']['operational_code']);
+        self::assertSame('34', $byKey['simplified|3|347']['operational_parent_code']);
+        self::assertSame('mapping_virtual_parent', $byKey['simplified|3|347']['mapping_type']);
+        self::assertSame('mapping_virtual_parent', $byKey['simplified|3|347']['mapping_type']);
         self::assertSame('', $byKey['simplified|3|347']['poste_synthese_bilan']);
         foreach (['3471', '3473', '3475', '34751', '34753', '34754', '34755', '34756', '3478'] as $code) {
             self::assertSame('348', $byKey['simplified|3|'.$code]['poste_synthese_bilan'], $code.' must aggregate to balance-sheet item 348');
