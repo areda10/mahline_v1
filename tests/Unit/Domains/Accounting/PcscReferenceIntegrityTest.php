@@ -470,7 +470,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         $mapping2518 = array_values(array_filter($mappings, static fn (array $row): bool => $row['model'] === 'normal_and_simplified' && $row['class_code'] === '2' && $row['source_code'] === '2518'));
         self::assertCount(1, $mapping2515);
         self::assertCount(1, $mapping2518);
-        self::assertStringContainsString('hors participations coopératives classées 2511', $mapping2515[0]['operational_label_fr']);
+        self::assertStringContainsString('hors participations coopératives classées 2511', $mapping2515[0]['display_label_fr']);
         self::assertSame('2518 — référence à vérifier, non imputable', $mapping2518[0]['operational_label_fr']);
         self::assertStringContainsString('n\'apparaît pas dans les transcriptions Titre IV classe 2 actuelles', $mapping2518[0]['notes']);
 
