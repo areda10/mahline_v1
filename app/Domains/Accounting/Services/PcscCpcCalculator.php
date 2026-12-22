@@ -37,6 +37,11 @@ final class PcscCpcCalculator
         $result = $this->resultCalculator->calculate($model, $rubricBalances);
 
         $sections = [
+            'merchandise_margin' => [
+                'products' => $rubricBalances['merchandise_sales_711'] ?? null,
+                'expenses' => $rubricBalances['resale_purchases_611'] ?? null,
+                'net_result' => $result['8110'] ?? null,
+            ],
             'operating' => [
                 'products' => $rubricBalances['operating_products_71'] ?? '0.00',
                 'expenses' => $rubricBalances['operating_expenses_61'] ?? '0.00',
