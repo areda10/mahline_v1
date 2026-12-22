@@ -186,6 +186,26 @@ final class PcscCpcMappingRegistryTest extends TestCase
         self::assertSame('approved', $approved->status);
     }
 
+
+    public function test_refuses_approval_when_8110_margin_mapping_contains_only_one_account_family(): void
+    {
+        $chart = $this->chart();
+        $draft = app(PcscCpcMappingRegistry::class)->createDraft(
+            (string) $chart->getKey(),
+            'PCSC-CPC-MARGIN-INCOMPLETE',
+            'Mapping marge incomplet',
+            [
+                ['account_code' => '6111', 'rubric' => 'operating_expenses_61'],
+                ['account_code' => '7111', 'rubric' => 'merchandise_sales_711'],
+            ],
+        );
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The 8110 margin mapping requires both 711 sales and 611 resale-purchase account mappings.');
+
+        app(PcscCpcMappingRegistry::class)->approve((string) $draft->getKey(), (string) Str::ulid(), 'preuve');
+    }
+
     public function test_refuses_approval_when_a_postable_class_six_or_seven_account_is_unmapped(): void
     {
         $chart = $this->chart();
