@@ -127,6 +127,13 @@ final class PcscCpcMappingRegistry
                 ])->all(),
             );
             $mappings = $mappingRows->keyBy('account_code');
+            $rubrics = $mappingRows->pluck('rubric')->all();
+            $hasMerchandiseSales = in_array('merchandise_sales_711', $rubrics, true);
+            $hasResalePurchases = in_array('resale_purchases_611', $rubrics, true);
+            if ($hasMerchandiseSales !== $hasResalePurchases) {
+                throw new InvalidArgumentException('The 8110 margin mapping requires both 711 sales and 611 resale-purchase account mappings.');
+            }
+
             $eligibleCodes = AccountingChartAccount::query()
                 ->where('chart_version_id', $chart->getKey())
                 ->where('is_postable', true)
