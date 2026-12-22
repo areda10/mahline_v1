@@ -162,6 +162,30 @@ final class PcscCpcMappingRegistryTest extends TestCase
         self::assertSame($this->mappings(), $resolved['account_mappings']);
     }
 
+
+    public function test_accepts_explicit_merchandise_margin_rubrics_for_class_711_and_611(): void
+    {
+        $chart = $this->chart();
+        $draft = app(PcscCpcMappingRegistry::class)->createDraft(
+            (string) $chart->getKey(),
+            'PCSC-CPC-MARGIN',
+            'Mapping marge sur marchandises',
+            [
+                ['account_code' => '6111', 'rubric' => 'resale_purchases_611'],
+                ['account_code' => '7111', 'rubric' => 'merchandise_sales_711'],
+            ],
+        );
+
+        self::assertCount(2, $draft->mappings);
+        $approved = app(PcscCpcMappingRegistry::class)->approve(
+            (string) $draft->getKey(),
+            (string) Str::ulid(),
+            'Revue du classement 8110',
+        );
+
+        self::assertSame('approved', $approved->status);
+    }
+
     public function test_refuses_approval_when_a_postable_class_six_or_seven_account_is_unmapped(): void
     {
         $chart = $this->chart();
