@@ -23,6 +23,8 @@ final class PcscCpcAccountMapper
         'non_current_products_75',
         'non_current_expenses_65',
         'income_taxes_670',
+        'merchandise_sales_711',
+        'resale_purchases_611',
     ];
 
     /**
@@ -105,6 +107,19 @@ final class PcscCpcAccountMapper
 
             $rubric = $mappingByCode[$code];
             $rubricCents[$rubric] = $this->safeAdd($rubricCents[$rubric] ?? 0, $natural);
+
+            // The 8110 merchandise margin is a sub-analysis of the same
+            // class 71/61 accounts, not an additional operating movement.
+            // Explicitly classified 711/611 accounts therefore also feed
+            // their class-level operating totals exactly once.
+            $operatingRubric = match ($rubric) {
+                'merchandise_sales_711' => 'operating_products_71',
+                'resale_purchases_611' => 'operating_expenses_61',
+                default => null,
+            };
+            if ($operatingRubric !== null) {
+                $rubricCents[$operatingRubric] = $this->safeAdd($rubricCents[$operatingRubric] ?? 0, $natural);
+            }
         }
 
         // PHP converts numeric-looking string array keys (e.g. "6111") to integers.
@@ -140,6 +155,8 @@ final class PcscCpcAccountMapper
             'non_current_products_75' => '75',
             'non_current_expenses_65' => '65',
             'income_taxes_670' => '670',
+            'merchandise_sales_711' => '711',
+            'resale_purchases_611' => '611',
             default => null,
         };
 
