@@ -47,7 +47,6 @@ final class PcscManagementStatementsServiceTest extends TestCase
         self::assertSame('normal', $result['model']);
     }
 
-
     public function test_maps_positive_ebe_to_8171_and_never_to_8179(): void
     {
         $result = $this->service()->calculate('normal', [

@@ -162,7 +162,6 @@ final class PcscCpcMappingRegistryTest extends TestCase
         self::assertSame($this->mappings(), $resolved['account_mappings']);
     }
 
-
     public function test_accepts_explicit_merchandise_margin_rubrics_for_class_711_and_611(): void
     {
         $chart = $this->chart();
@@ -185,7 +184,6 @@ final class PcscCpcMappingRegistryTest extends TestCase
 
         self::assertSame('approved', $approved->status);
     }
-
 
     public function test_refuses_approval_when_8110_margin_mapping_contains_only_one_account_family(): void
     {

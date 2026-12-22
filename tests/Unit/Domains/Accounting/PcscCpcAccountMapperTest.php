@@ -66,7 +66,6 @@ final class PcscCpcAccountMapperTest extends TestCase
         self::assertSame($cpc['result']['8800'], $cpc['sections']['after_tax']['net_result']);
     }
 
-
     public function test_explicit_merchandise_rubrics_also_feed_operating_totals_once(): void
     {
         $result = $this->mapper()->map('pcsc-cpc-map-v2', [
@@ -82,7 +81,6 @@ final class PcscCpcAccountMapperTest extends TestCase
         self::assertSame('1200.00', $result['rubric_balances']['operating_products_71']);
         self::assertSame('800.00', $result['rubric_balances']['operating_expenses_61']);
     }
-
 
     public function test_keeps_zero_side_of_8110_when_one_mapped_family_has_no_period_activity(): void
     {
