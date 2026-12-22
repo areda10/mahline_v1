@@ -19,6 +19,7 @@ use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -124,6 +125,29 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
             $this->assertStringContainsString('immuable', $exception->getMessage());
         }
 
+        if (DB::getDriverName() === 'mysql') {
+            $this->assertDatabaseMutationRejected(
+                fn () => DB::table('accounting_supporting_documents')
+                    ->where('id', $document->getKey())
+                    ->update(['description' => 'SQL direct interdit']),
+            );
+            $this->assertDatabaseMutationRejected(
+                fn () => DB::table('accounting_supporting_documents')
+                    ->where('id', $document->getKey())
+                    ->delete(),
+            );
+            $this->assertDatabaseMutationRejected(
+                fn () => DB::table('media')
+                    ->where('id', $media->getKey())
+                    ->update(['original_name' => 'preuve-remplacee.pdf']),
+            );
+            $this->assertDatabaseMutationRejected(
+                fn () => DB::table('media')
+                    ->where('id', $media->getKey())
+                    ->delete(),
+            );
+        }
+
         $this->actingAs($actor)
             ->get(route('media.private', $media->getKey()))
             ->assertOk()
@@ -225,6 +249,16 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
         $this->actingAs($actor)
             ->get(route('backoffice.accounting.documents.index', $cooperative->getKey()))
             ->assertForbidden();
+    }
+
+    private function assertDatabaseMutationRejected(callable $mutation): void
+    {
+        try {
+            $mutation();
+            $this->fail('The database must reject direct mutations of accounting evidence.');
+        } catch (\Illuminate\Database\QueryException) {
+            $this->assertTrue(true);
+        }
     }
 
     private function openPeriod(string $cooperativeId): AccountingPeriod
