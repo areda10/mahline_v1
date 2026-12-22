@@ -18,11 +18,11 @@ EXPECTED_COLUMNS = [
     "validation_status", "notes",
 ]
 KINDS_BY_LEVEL = {
-    1: "class",
-    2: "rubrique",
-    3: "poste",
-    4: "compte_principal",
-    5: "compte_divisionnaire",
+    1: {"class"},
+    2: {"rubrique", "group"},
+    3: {"poste", "group"},
+    4: {"compte_principal", "account"},
+    5: {"compte_divisionnaire", "compte divisionnaire", "compte_detail"},
 }
 CANONICAL_FILES = [
     "pcsc_class_1_normal_title_v.csv",
@@ -77,11 +77,12 @@ def audit_file(path: Path) -> tuple[list[str], list[str], dict[str, object]]:
             except ValueError:
                 errors.append(f"{path}:{line_number}: hierarchy_level non entier: {level_text!r}.")
                 continue
-            expected_kind = KINDS_BY_LEVEL.get(level)
+            allowed_kinds = KINDS_BY_LEVEL.get(level)
             kind = (row.get("account_kind") or "").strip()
-            if expected_kind is None or kind != expected_kind:
+            if allowed_kinds is None or kind not in allowed_kinds:
                 errors.append(
-                    f"{path}:{line_number}: niveau {level} incompatible avec account_kind={kind!r}."
+                    f"{path}:{line_number}: niveau {level} incompatible avec "
+                    f"account_kind={kind!r}; valeurs admises={sorted(allowed_kinds or set())}."
                 )
             page = (row.get("source_printed_page") or "").strip()
             if not page.isdigit():
