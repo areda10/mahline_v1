@@ -625,6 +625,7 @@ final class MediaService
         if (! in_array($media->category, [
             MediaCategory::DOCUMENT->value,
             MediaCategory::INCIDENT_ATTACHMENT->value,
+            MediaCategory::ACCOUNTING_EVIDENCE->value,
         ], true)) {
             $derivativeMimeTypes = $media->metadata['derivative_mime_types'] ?? [];
             foreach (['thumbnail', 'small', 'medium', 'large'] as $requiredVariant) {
