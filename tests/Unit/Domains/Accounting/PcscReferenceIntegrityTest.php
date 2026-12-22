@@ -844,8 +844,9 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertStringContainsString('sociétés commerciales', $byKey['normal|2|2518']['display_label_fr']);
 
         self::assertSame('61515', $byKey['normal|6|61515']['source_code']);
-        self::assertSame('61615', $byKey['normal|6|61515']['operational_code']);
-        self::assertSame('mapping_external_cgnc_code_crosswalk', $byKey['normal|6|61515']['mapping_type']);
+        self::assertSame('61515', $byKey['normal|6|61515']['operational_code']);
+        self::assertSame('approved_source_account_with_external_crosswalk', $byKey['normal|6|61515']['mapping_type']);
+        self::assertStringContainsString('CGNC 61615', $byKey['normal|6|61515']['display_label_fr']);
         self::assertSame('non_postable_source_group', $byKey['normal_and_simplified|6|613/614']['mapping_type']);
 
         self::assertSame('7307', $byKey['simplified|7|7037']['operational_code']);
