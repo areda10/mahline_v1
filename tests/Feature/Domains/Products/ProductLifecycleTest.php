@@ -92,6 +92,10 @@ final class ProductLifecycleTest extends TestCase
             'product_type' => 'simple',
             'price' => '25.00',
         ]);
+        $category = Category::factory()
+            ->forCooperative((string) $product->cooperative_id)
+            ->create();
+        $product->categories()->attach($category);
 
         try {
             app(ProductService::class)->update(
