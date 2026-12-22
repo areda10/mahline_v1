@@ -106,14 +106,14 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
         try {
             $media->update(['original_name' => 'preuve-remplacee.pdf']);
             $this->fail('Accounting evidence media metadata must be immutable.');
-        } catch (\\LogicException $exception) {
+        } catch (\LogicException $exception) {
             $this->assertStringContainsString('immuable', $exception->getMessage());
         }
 
         try {
             $media->delete();
             $this->fail('Accounting evidence media must not be soft-deleted.');
-        } catch (\\LogicException $exception) {
+        } catch (\LogicException $exception) {
             $this->assertStringContainsString('supprimé', $exception->getMessage());
         }
 
