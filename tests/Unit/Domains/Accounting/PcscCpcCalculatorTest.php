@@ -63,6 +63,8 @@ final class PcscCpcCalculatorTest extends TestCase
         $cpc = $this->calculator()->calculate('normal', [
             'merchandise_sales_711' => '1200.00',
             'resale_purchases_611' => '800.00',
+            'operating_products_71' => '1200.00',
+            'operating_expenses_61' => '800.00',
         ]);
 
         self::assertSame('1200.00', $cpc['sections']['merchandise_margin']['products']);
@@ -70,6 +72,17 @@ final class PcscCpcCalculatorTest extends TestCase
         self::assertSame('400.00', $cpc['sections']['merchandise_margin']['net_result']);
         self::assertSame('400.00', $cpc['sections']['operating']['net_result']);
         self::assertSame('400.00', $cpc['result']['8100']);
+    }
+
+    public function test_8110_does_not_replace_complete_class_71_61_operating_totals(): void
+    {
+        $cpc = $this->calculator()->calculate('normal', [
+            'merchandise_sales_711' => '1200.00',
+            'resale_purchases_611' => '800.00',
+        ]);
+
+        self::assertSame('400.00', $cpc['result']['8110']);
+        self::assertSame('0.00', $cpc['result']['8100']);
     }
 
     public function test_trial_balance_mapping_builds_8110_and_reconciles_8100_without_double_counting(): void
