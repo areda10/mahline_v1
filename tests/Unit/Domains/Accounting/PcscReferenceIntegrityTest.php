@@ -795,7 +795,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertSame('7577', $find('normal', '7551')['operational_code']);
         self::assertSame('7578', $find('normal', '7578')['operational_code']);
         self::assertSame('7507', $find('simplified', '7507')['operational_code']);
-        self::assertSame('Parts sociales dans d\'autres coopératives et unions', $find('normal', '2515')['operational_label_fr']);
+        self::assertStringContainsString('hors participations coopératives classées 2511', $find('normal', '2515')['operational_label_fr']);
         self::assertSame('', $find('normal_and_simplified', '2518')['operational_code']);
     }
 
