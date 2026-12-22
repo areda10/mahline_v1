@@ -594,11 +594,62 @@ final class MediaService
     public function isMediaIntegrityValid(Media $media): bool
     {
         try {
+            if ($media->category === MediaCategory::ACCOUNTING_EVIDENCE->value) {
+                $this->assertAccountingEvidenceIntegrity($media);
+
+                return true;
+            }
+
             $this->assertRetainedFilesAreValid($media);
 
             return true;
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            Log::warning('MEDIA integrity validation rejected a retained file.', [
+                'media_id' => (string) $media->getKey(),
+                'category' => $media->category,
+                'reason' => $exception->getMessage(),
+            ]);
+
             return false;
+        }
+    }
+
+    private function assertAccountingEvidenceIntegrity(Media $media): void
+    {
+        $path = $media->path;
+        if (! is_string($path) || ! $this->isManagedPath($path)) {
+            throw new RuntimeException('Le chemin du justificatif comptable est invalide.');
+        }
+
+        $disk = Storage::disk($media->disk);
+        if (! $disk->exists($path)) {
+            throw new RuntimeException('Le fichier du justificatif comptable est absent.');
+        }
+
+        $contents = $disk->get($path);
+        $checksum = $media->metadata['checksums']['original'] ?? null;
+
+        if (
+            ! is_string($contents)
+            || $contents === ''
+            || ! is_string($checksum)
+            || preg_match('/^[a-f0-9]{64}$/', $checksum) !== 1
+            || ! hash_equals($checksum, hash('sha256', $contents))
+        ) {
+            throw new RuntimeException('Le checksum du justificatif comptable est absent ou invalide.');
+        }
+
+        if ($media->mime_type === 'application/pdf') {
+            $valid = str_starts_with($contents, '%PDF-') && str_contains($contents, '%%EOF');
+        } elseif (in_array($media->mime_type, ['image/jpeg', 'image/png'], true)) {
+            $image = @getimagesizefromstring($contents);
+            $valid = is_array($image) && ($image['mime'] ?? null) === $media->mime_type;
+        } else {
+            $valid = false;
+        }
+
+        if (! $valid) {
+            throw new RuntimeException('Le contenu du justificatif comptable ne correspond pas à son type MIME.');
         }
     }
 
