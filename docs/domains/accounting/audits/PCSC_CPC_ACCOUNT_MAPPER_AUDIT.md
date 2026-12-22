@@ -16,7 +16,7 @@ Il agrège les mouvements nets de la période selon le sens normal du compte et 
 ## Contrôles et audit
 
 - Aucun mapping par préfixe ou par heuristique : la correspondance reste toujours une ligne explicite `account_code -> rubric`. Le contrôle de famille vérifie seulement qu'une correspondance déclarée ne relie pas, par exemple, un compte 71 à une rubrique 73.
-- Seules les sept rubriques CPC actuellement prises en charge par le calculateur de résultat sont admises.
+- Les rubriques techniques admises couvrent les agrégats 71/61, 73/63, 75/65, 670 et les deux sous-rubriques explicites 711/611 de la marge 8110.
 - Un compte ne peut être associé qu'à une seule rubrique dans une version donnée.
 - La famille du code est contrôlée contre la rubrique déclarée (71, 61, 73, 63, 75, 65 ou 67) ; ce contrôle ne crée aucune correspondance.
 - Les doublons de comptes dans la balance sont rejetés.
