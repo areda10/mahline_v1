@@ -2,7 +2,7 @@
 
 **Branche :** `feature/Marketplace`  
 **État :** arbitrages opérationnels enregistrés; référentiel toujours non certifié.  
-**Règle de séparation :** la transcription du Titre IV/Titre V est immuable et littérale; les libellés d'affichage, alias, codes opérationnels, regroupements et renvois externes sont stockés dans `pcsc_reconciliation_operational_mappings.csv`, jamais écrasés dans le catalogue source.
+**Cadre légal mentionné par l'utilisateur :** loi n° 112-12 relative aux coopératives (qui remplace la loi n° 24-83) et loi n° 9-88 relative aux obligations comptables des commerçants. Leur application précise au cas de la coopérative et aux traitements proposés devra être confirmée par un professionnel; elles ne remplacent pas la preuve du libellé PCSC source.\n\n**Règle de séparation :** la transcription du Titre IV/Titre V est immuable et littérale; les libellés d'affichage, alias, codes opérationnels, regroupements et renvois externes sont stockés dans `pcsc_reconciliation_operational_mappings.csv`, jamais écrasés dans le catalogue source.
 
 ## Décisions et implémentation
 
