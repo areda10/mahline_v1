@@ -74,10 +74,13 @@ final class PcscCpcAccountMapper
 
         $rubricCents = [];
         if ($hasMerchandiseSalesMapping) {
-            // Preserve a zero side when the trial-balance snapshot omits
-            // accounts without movement for one of the two mapped families.
+            // Preserve explicit zero balances for both sides of the 8110
+            // sub-analysis and their class-level 71/61 aggregates. A family
+            // with no period movement must not disappear from the result.
             $rubricCents['merchandise_sales_711'] = 0;
             $rubricCents['resale_purchases_611'] = 0;
+            $rubricCents['operating_products_71'] = 0;
+            $rubricCents['operating_expenses_61'] = 0;
         }
         $seenCodes = [];
         foreach ($accountBalances as $balance) {
