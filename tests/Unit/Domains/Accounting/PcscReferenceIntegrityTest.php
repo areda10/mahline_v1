@@ -643,7 +643,7 @@ final class PcscReferenceIntegrityTest extends TestCase
             'anomaly_id',
         );
         self::assertSame('CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS', $anomalies['PCSC-A26']['status']);
-        self::assertSame('CLOSED_SOURCE_VARIANTS_PRESERVED', $anomalies['PCSC-A27']['status']);
+        self::assertSame('CLOSED_USER_ARBITRATION_DOCUMENTARY_ONLY_2026-12-22', $anomalies['PCSC-A27']['status']);
 
         $mappings = $this->rows('docs/domains/accounting/data/pcsc_reconciliation_operational_mappings.csv');
         $pcMapping = array_values(array_filter(
