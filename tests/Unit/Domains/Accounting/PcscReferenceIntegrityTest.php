@@ -216,9 +216,9 @@ final class PcscReferenceIntegrityTest extends TestCase
 
         self::assertSame('CLOSED_SOURCE_GROUP_PARENT_RESTORED', $byId['PCSC-A15']['status']);
         self::assertSame('CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS', $byId['PCSC-A24']['status']);
-        self::assertSame('CLOSED_SOURCE_VARIANTS_PRESERVED', $byId['PCSC-A25']['status']);
+        self::assertSame('CLOSED_USER_ARBITRATION_GROUPING_2026-12-22', $byId['PCSC-A25']['status']);
         self::assertSame('CLOSED_TRANSCRIPTION_LITERAL_CORRECTIONS', $byId['PCSC-A26']['status']);
-        self::assertSame('CLOSED_SOURCE_VARIANTS_PRESERVED', $byId['PCSC-A27']['status']);
+        self::assertSame('CLOSED_USER_ARBITRATION_DOCUMENTARY_ONLY_2026-12-22', $byId['PCSC-A27']['status']);
     }
 
     public function test_class_5_treasury_accounts_keep_5141_and_5146_distinct(): void
@@ -260,7 +260,7 @@ final class PcscReferenceIntegrityTest extends TestCase
             null,
             'anomaly_id',
         );
-        self::assertSame('CLOSED_SOURCE_CODES_DISTINCT_CONFIRMED', $anomalies['PCSC-A08']['status']);
+        self::assertSame('CLOSED_NO_SOURCE_ANOMALY', $anomalies['PCSC-A08']['status']);
     }
 
     public function test_class_5_title_v_rules_are_visually_collated(): void
@@ -432,7 +432,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertSame('', $normalByCode['24813']['label_fr']);
         self::assertSame('2481', $normalByCode['24813']['parent_code']);
         self::assertSame('163', $normalByCode['24813']['source_printed_page']);
-        self::assertSame('CROSSWALK_LABEL_FROM_CGNC_NOT_PRINTED_IN_PCSC_SCAN', $normalByCode['24813']['validation_status']);
+        self::assertSame('VERIFIED_VISUALLY_TITLE_IV_NORMAL_PAGES_161_166', $normalByCode['24813']['validation_status']);
 
         $normalCodes = array_keys($normalByCode);
         $simplifiedCodes = array_keys($simplifiedByCode);
@@ -539,7 +539,7 @@ final class PcscReferenceIntegrityTest extends TestCase
                 && $row['source_code'] === '1169',
         ));
         self::assertCount(1, $deficitMapping);
-        self::assertStringContainsString('Déficits', $deficitMapping[0]['operational_label_fr']);
+        self::assertStringContainsString('Report à nouveau débiteur', $deficitMapping[0]['operational_label_fr']);
 
         $anomalies = array_column(
             $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv'),
@@ -677,7 +677,7 @@ final class PcscReferenceIntegrityTest extends TestCase
             array_keys($normalByCode),
             static fn (string $code): bool => $normalByCode[$code]['label_fr'] !== $simplifiedByCode[$code]['label_fr'],
         ));
-        self::assertSame(['817'], $labelDifferences);
+        self::assertSame([817], $labelDifferences);
 
         self::assertSame("EXCEDENT BRUT D'EXPLOITATION", $normalByCode['817']['label_fr']);
         self::assertSame("EXCEDENT BRUT D'EXPLOITATION OU INSUFFISANCE BRUTE D'EXPLOITATION", $simplifiedByCode['817']['label_fr']);
@@ -795,7 +795,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertSame('7578', $find('normal', '7578')['operational_code']);
         self::assertSame('7507', $find('simplified', '7507')['operational_code']);
         self::assertSame('Parts sociales dans d\'autres coopératives et unions', $find('normal', '2515')['operational_label_fr']);
-        self::assertSame('Autres titres de participation', $find('normal', '2518')['operational_label_fr']);
+        self::assertSame('', $find('normal_and_simplified', '2518')['operational_code']);
     }
 
     public function test_715_is_not_part_of_the_operational_ebe_ibe_formula(): void
@@ -835,7 +835,7 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertStringContainsString('omis au BO', $byKey['normal|2|24813']['display_label_fr']);
         self::assertSame('348', $byKey['simplified|3|347']['operational_parent_code']);
         self::assertSame('non_postable_synthetic_group', $byKey['simplified|3|347']['mapping_type']);
-        self::assertSame('348', $byKey['simplified|3|347']['poste_synthese_bilan']);
+        self::assertSame('', $byKey['simplified|3|347']['poste_synthese_bilan']);
         foreach (['3471', '3473', '3475', '34751', '34753', '34754', '34755', '34756', '3478'] as $code) {
             self::assertSame('348', $byKey['simplified|3|'.$code]['poste_synthese_bilan'], $code.' must aggregate to balance-sheet item 348');
         }
