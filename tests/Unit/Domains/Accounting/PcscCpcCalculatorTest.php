@@ -58,6 +58,21 @@ final class PcscCpcCalculatorTest extends TestCase
         self::assertSame('400.00', $cpc['sections']['operating']['net_result']);
     }
 
+
+    public function test_exposes_8110_merchandise_margin_separately_without_double_counting_operating_result(): void
+    {
+        $cpc = $this->calculator()->calculate('normal', [
+            'merchandise_sales_711' => '1200.00',
+            'resale_purchases_611' => '800.00',
+        ]);
+
+        self::assertSame('1200.00', $cpc['sections']['merchandise_margin']['products']);
+        self::assertSame('800.00', $cpc['sections']['merchandise_margin']['expenses']);
+        self::assertSame('400.00', $cpc['sections']['merchandise_margin']['net_result']);
+        self::assertSame('400.00', $cpc['sections']['operating']['net_result']);
+        self::assertSame('400.00', $cpc['result']['8100']);
+    }
+
     public function test_supports_simplified_model_without_claiming_esg_compliance(): void
     {
         $cpc = $this->calculator()->calculate('simplified', [
