@@ -814,4 +814,51 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertSame('110.00', $normal['ebe_ibe']);
         self::assertSame('110.00', $simplified['ebe_ibe']);
     }
+
+    public function test_user_arbitrated_pcsc_anomalies_are_kept_separate_from_source_transcription(): void
+    {
+        $mappings = $this->rows('docs/domains/accounting/data/pcsc_reconciliation_operational_mappings.csv');
+        $byKey = [];
+        foreach ($mappings as $mapping) {
+            $byKey[$mapping['model'].'|'.$mapping['class_code'].'|'.$mapping['source_code']] = $mapping;
+        }
+
+        self::assertSame('1158', $byKey['normal|1|1158']['operational_code']);
+        self::assertSame('approved_official_title_iv_postable_account', $byKey['normal|1|1158']['mapping_type']);
+        self::assertSame('', $byKey['normal_and_simplified|1|1155']['operational_code']);
+        self::assertSame('documentary_reference_not_postable', $byKey['normal_and_simplified|1|1155']['mapping_type']);
+
+        self::assertSame('1169', $byKey['simplified|1|1169']['operational_code']);
+        self::assertStringContainsString('Report à nouveau débiteur', $byKey['simplified|1|1169']['operational_label_fr']);
+
+        self::assertSame('', $byKey['normal|2|24813']['source_label_fr']);
+        self::assertStringContainsString('omis au BO', $byKey['normal|2|24813']['display_label_fr']);
+        self::assertSame('348', $byKey['simplified|3|347']['operational_parent_code']);
+        self::assertSame('non_postable_synthetic_group', $byKey['simplified|3|347']['mapping_type']);
+
+        self::assertStringContainsString('coopératives et unions', $byKey['normal|2|2515']['operational_label_fr']);
+        self::assertStringContainsString('sociétés commerciales', $byKey['normal|2|2518']['display_label_fr']);
+
+        self::assertSame('61515', $byKey['normal|6|61515']['source_code']);
+        self::assertSame('61615', $byKey['normal|6|61515']['operational_code']);
+        self::assertSame('mapping_external_cgnc_code_crosswalk', $byKey['normal|6|61515']['mapping_type']);
+        self::assertSame('non_postable_source_group', $byKey['normal_and_simplified|6|613/614']['mapping_type']);
+
+        self::assertSame('7307', $byKey['simplified|7|7037']['operational_code']);
+        self::assertStringContainsString('alias de recherche source 7037', $byKey['simplified|7|7037']['display_label_fr']);
+        self::assertSame('7577', $byKey['normal|7|7551']['operational_code']);
+        self::assertSame('7123 — référence documentaire uniquement, non chargée', $byKey['normal_and_simplified|7|7123']['display_label_fr']);
+
+        $anomalies = array_column(
+            $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv'),
+            null,
+            'anomaly_id',
+        );
+        foreach (['PCSC-A01', 'PCSC-A02', 'PCSC-A03', 'PCSC-A13', 'PCSC-A22', 'PCSC-A25', 'PCSC-A27'] as $id) {
+            self::assertStringStartsWith('CLOSED_USER_ARBITRATION', $anomalies[$id]['status'], $id);
+        }
+        self::assertStringContainsString('poste_synthese=\'348\'', $anomalies['PCSC-A13']['operational_treatment']);
+        self::assertStringContainsString('utiliser 7577', $anomalies['PCSC-A27']['operational_treatment']);
+    }
+
 }
