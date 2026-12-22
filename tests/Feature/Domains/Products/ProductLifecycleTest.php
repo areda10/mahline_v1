@@ -86,6 +86,27 @@ final class ProductLifecycleTest extends TestCase
         ]);
     }
 
+    public function test_product_service_rejects_zero_price_even_when_called_without_http_validation(): void
+    {
+        $product = Product::factory()->create([
+            'product_type' => 'simple',
+            'price' => '25.00',
+        ]);
+
+        try {
+            app(ProductService::class)->update(
+                $product,
+                (string) $product->cooperative_id,
+                ['price' => '0'],
+            );
+            $this->fail('Le service métier doit refuser un prix nul même sans validation HTTP.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('price', $exception->errors());
+        }
+
+        $this->assertSame('25.00', $product->fresh()->price);
+    }
+
     public function test_variant_cannot_be_updated_when_parent_product_is_inactive(): void
     {
         $product = Product::factory()->inactive()->create([
