@@ -868,5 +868,4 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertStringContainsString('poste_synthese=\'348\'', $anomalies['PCSC-A13']['operational_treatment']);
         self::assertStringContainsString('utiliser 7577', $anomalies['PCSC-A27']['operational_treatment']);
     }
-
 }
