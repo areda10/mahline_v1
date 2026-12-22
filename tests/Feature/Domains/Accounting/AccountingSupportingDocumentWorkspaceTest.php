@@ -159,6 +159,12 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
             ->get(route('media.private', $media->getKey()).'?download=1')
             ->assertOk()
             ->assertHeader('Content-Disposition', 'attachment; filename="releve.pdf"');
+
+        Storage::disk('local')->put($media->path, "%PDF-1.4\\nTAMPERED EVIDENCE\\n%%EOF");
+
+        $this->actingAs($actor)
+            ->get(route('media.private', $media->getKey()))
+            ->assertStatus(409);
     }
 
     public function test_accounting_evidence_is_not_visible_to_another_cooperative(): void
