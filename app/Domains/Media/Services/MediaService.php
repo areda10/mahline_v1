@@ -834,6 +834,20 @@ final class MediaService
             default => null,
         };
 
+        $metadata = [
+            'category' => $media->category,
+            'visibility' => $media->visibility,
+            'size' => $media->size,
+        ];
+
+        if ($media->category === MediaCategory::ACCOUNTING_EVIDENCE) {
+            $checksum = $media->metadata['checksums']['original'] ?? null;
+
+            if (is_string($checksum) && preg_match('/^[a-f0-9]{64}$/', $checksum) === 1) {
+                $metadata['evidence_checksum_sha256'] = $checksum;
+            }
+        }
+
         $this->audit->record(new AuditEntryDTO(
             eventKey: $eventKey,
             action: $action,
@@ -842,11 +856,7 @@ final class MediaService
             cooperativeId: $cooperativeId,
             subjectType: Media::class,
             subjectId: $media->getKey() === null ? null : (string) $media->getKey(),
-            metadata: [
-                'category' => $media->category,
-                'visibility' => $media->visibility,
-                'size' => $media->size,
-            ],
+            metadata: $metadata,
         ));
     }
 }
