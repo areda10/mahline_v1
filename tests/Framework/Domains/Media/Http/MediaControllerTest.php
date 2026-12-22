@@ -407,7 +407,7 @@ final class MediaControllerTest extends TestCase
                 [
                     'file' => UploadedFile::fake()->createWithContent(
                         'spoofed.jpg',
-                        '%PDF-1.4\\n1 0 obj\\n<< /Type /Catalog >>\\nendobj\\n%%EOF',
+                        '%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF',
                     ),
                 ],
                 [
@@ -446,7 +446,7 @@ final class MediaControllerTest extends TestCase
                 [
                     'file' => UploadedFile::fake()->createWithContent(
                         'not-an-image.pdf',
-                        '%PDF-1.4\\n1 0 obj\\n<< /Type /Catalog >>\\nendobj\\n%%EOF',
+                        '%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF',
                     ),
                 ],
                 [
@@ -558,7 +558,7 @@ final class MediaControllerTest extends TestCase
                     'document_category' => 'legal',
                     'file' => UploadedFile::fake()->createWithContent(
                         'proof.pdf',
-                        '%PDF-1.4\\n1 0 obj\\n<< /Type /Catalog >>\\nendobj\\n%%EOF',
+                        '%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF',
                     ),
                 ])
                 ->assertCreated()

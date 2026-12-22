@@ -121,7 +121,7 @@ final class MediaController
 
         if ($media->category === MediaCategory::ACCOUNTING_EVIDENCE->value
             && ! $this->media->isMediaIntegrityValid($media)) {
-            \\Illuminate\\Support\\Facades\\Log::critical('MEDIA accounting evidence integrity check failed before private delivery.', [
+            \Illuminate\Support\Facades\Log::critical('MEDIA accounting evidence integrity check failed before private delivery.', [
                 'media_id' => (string) $media->getKey(),
                 'category' => $media->category,
                 'actor_id' => (string) $actor->getKey(),
