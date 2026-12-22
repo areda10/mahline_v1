@@ -471,8 +471,8 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertCount(1, $mapping2515);
         self::assertCount(1, $mapping2518);
         self::assertStringContainsString('hors participations coopératives classées 2511', $mapping2515[0]['operational_label_fr']);
-        self::assertSame('Autres titres de participation', $mapping2518[0]['operational_label_fr']);
-        self::assertStringContainsString('sociétés commerciales', $mapping2518[0]['notes']);
+        self::assertSame('2518 — référence à vérifier, non imputable', $mapping2518[0]['operational_label_fr']);
+        self::assertStringContainsString('n\'apparaît pas dans les transcriptions Titre IV classe 2 actuelles', $mapping2518[0]['notes']);
 
         $anomalies = array_column(
             $this->rows('docs/domains/accounting/data/pcsc_anomaly_register.csv'),
@@ -480,6 +480,7 @@ final class PcscReferenceIntegrityTest extends TestCase
             'anomaly_id',
         );
         self::assertSame('CLOSED_USER_ARBITRATION_WITH_EXTERNAL_DISPLAY_NOTE_2026-12-22', $anomalies['PCSC-A03']['status']);
+        self::assertSame('OPEN_USER_SOURCE_DISCREPANCY_PENDING_VISUAL_RECOLLATION', $anomalies['PCSC-A29']['status']);
     }
 
     public function test_class_2_title_v_rules_are_visually_verified_with_legal_blockers_preserved(): void
@@ -836,7 +837,6 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertSame('347', $byKey['simplified|3|347']['operational_code']);
         self::assertSame('34', $byKey['simplified|3|347']['operational_parent_code']);
         self::assertSame('mapping_virtual_parent', $byKey['simplified|3|347']['mapping_type']);
-        self::assertSame('mapping_virtual_parent', $byKey['simplified|3|347']['mapping_type']);
         self::assertSame('', $byKey['simplified|3|347']['poste_synthese_bilan']);
         foreach (['3471', '3473', '3475', '34751', '34753', '34754', '34755', '34756', '3478'] as $code) {
             self::assertSame('348', $byKey['simplified|3|'.$code]['poste_synthese_bilan'], $code.' must aggregate to balance-sheet item 348');
@@ -844,8 +844,10 @@ final class PcscReferenceIntegrityTest extends TestCase
 
         self::assertStringContainsString('coopératives', $byKey['normal|2|2511']['operational_label_fr']);
         self::assertSame('Autres titres de participation', $byKey['normal|2|2515']['operational_label_fr']);
+        self::assertSame('USER_ARBITRATION_SOURCE_RECHECK_2026-12-22', $byKey['normal|2|2515']['source_status']);
         self::assertSame('', $byKey['normal_and_simplified|2|2518']['operational_code']);
         self::assertSame('documentary_reference_pending_visual_source_check', $byKey['normal_and_simplified|2|2518']['mapping_type']);
+        self::assertSame('USER_ARBITRATION_SOURCE_DISCREPANCY_2026-12-22', $byKey['normal_and_simplified|2|2518']['source_status']);
 
         self::assertSame('61515', $byKey['normal|6|61515']['source_code']);
         self::assertSame('61515', $byKey['normal|6|61515']['operational_code']);
