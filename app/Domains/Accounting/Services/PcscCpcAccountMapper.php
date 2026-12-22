@@ -66,7 +66,19 @@ final class PcscCpcAccountMapper
             $mappingByCode[$code] = $mapping['rubric'];
         }
 
+        $hasMerchandiseSalesMapping = in_array('merchandise_sales_711', $mappingByCode, true);
+        $hasResalePurchasesMapping = in_array('resale_purchases_611', $mappingByCode, true);
+        if ($hasMerchandiseSalesMapping !== $hasResalePurchasesMapping) {
+            throw new InvalidArgumentException('The 8110 margin mapping requires both 711 sales and 611 resale-purchase account mappings.');
+        }
+
         $rubricCents = [];
+        if ($hasMerchandiseSalesMapping) {
+            // Preserve a zero side when the trial-balance snapshot omits
+            // accounts without movement for one of the two mapped families.
+            $rubricCents['merchandise_sales_711'] = 0;
+            $rubricCents['resale_purchases_611'] = 0;
+        }
         $seenCodes = [];
         foreach ($accountBalances as $balance) {
             if (! is_array($balance)
