@@ -49,7 +49,8 @@ Audit complémentaire du 22 décembre 2026 :
 - Le mapper et le registre acceptent désormais ces deux rubriques, avec contrôle strict des familles de comptes 711 et 611.
 - Pour une ligne classée explicitement dans l'une de ces rubriques, le mapper alimente également le total de classe correspondant (`operating_products_71` ou `operating_expenses_61`). Il ne s'agit pas d'un second mapping ni d'un second mouvement : c'est une agrégation de présentation du même solde.
 - Le calculateur CPC expose une section `merchandise_margin` avec produits, achats pour revente et résultat 8110.
-- Les deux familles doivent être présentes dans la version de mapping. Si l'une des familles n'a aucun mouvement dans l'extrait de balance, son solde est initialisé à zéro. Une version ne contenant qu'une seule famille est refusée.
+- Les deux familles doivent être présentes dans la version de mapping. Si l'une des familles n'a aucun mouvement dans l'extrait de balance, son solde est initialisé à zéro, de même que les agrégats opérationnels 71/61 correspondants. Une version ne contenant qu'une seule famille est refusée.
+- Le résultat 8110 est une sous-analyse des ventes de marchandises et achats pour revente ; il ne remplace jamais le résultat 8100. Le 8100 est calculé sur l'ensemble des agrégats opérationnels 71/61. Les deux montants ne coïncident que si les comptes 711/611 représentent à eux seuls tous les mouvements opérationnels concernés.
 - Le test d'intégration vérifie que 8110 et 8100 se réconcilient sans double comptage.
 
 ### Contrôles ajoutés
