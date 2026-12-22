@@ -119,6 +119,17 @@ final class MediaController
             abort(403);
         }
 
+        if ($media->category === MediaCategory::ACCOUNTING_EVIDENCE->value
+            && ! $this->media->isMediaIntegrityValid($media)) {
+            Log::critical('MEDIA accounting evidence integrity check failed before private delivery.', [
+                'media_id' => (string) $media->getKey(),
+                'category' => $media->category,
+                'actor_id' => (string) $actor->getKey(),
+            ]);
+
+            abort(409, 'La pièce justificative est altérée ou invalide ; sa restitution est bloquée.');
+        }
+
         $this->media->recordPrivateAccess($actor, $media);
 
         return $this->stream($request, $media);
