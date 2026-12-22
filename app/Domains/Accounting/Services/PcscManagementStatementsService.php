@@ -47,6 +47,16 @@ final class PcscManagementStatementsService
             throw new InvalidArgumentException('PCSC statement model mismatch.');
         }
 
+        // Class 8 explicitly distinguishes the credit EBE account (8171)
+        // from the debit IBE account (8179). Keep the sign in the ESG
+        // calculation and expose only the applicable destination amount.
+        $ebeIbe = $esg['ebe_ibe'];
+        $isDeficit = str_starts_with($ebeIbe, '-');
+        $isZero = $ebeIbe === '0.00';
+        $result['8171'] = ! $isDeficit && ! $isZero ? $ebeIbe : null;
+        $result['8179'] = $isDeficit ? substr($ebeIbe, 1) : null;
+        $result['ebe_ibe_classification'] = $isZero ? 'zero' : ($isDeficit ? 'insuffisance' : 'excedent');
+
         return [
             'model' => $model,
             'value_added' => $valueAdded,
