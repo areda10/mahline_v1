@@ -835,6 +835,10 @@ final class PcscReferenceIntegrityTest extends TestCase
         self::assertStringContainsString('omis au BO', $byKey['normal|2|24813']['display_label_fr']);
         self::assertSame('348', $byKey['simplified|3|347']['operational_parent_code']);
         self::assertSame('non_postable_synthetic_group', $byKey['simplified|3|347']['mapping_type']);
+        self::assertSame('348', $byKey['simplified|3|347']['poste_synthese_bilan']);
+        foreach (['3471', '3473', '3475', '34751', '34753', '34754', '34755', '34756', '3478'] as $code) {
+            self::assertSame('348', $byKey['simplified|3|'.$code]['poste_synthese_bilan'], $code.' must aggregate to balance-sheet item 348');
+        }
 
         self::assertStringContainsString('coopératives et unions', $byKey['normal|2|2515']['operational_label_fr']);
         self::assertStringContainsString('sociétés commerciales', $byKey['normal|2|2518']['display_label_fr']);
