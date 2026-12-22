@@ -26,7 +26,7 @@ final class PcscCpcCalculator
      * @param  array<string, string>  $rubricBalances
      * @return array{
      *   model:string,
-     *   sections:array<string, array{products:?string, expenses:?string, net_result:string}>,
+     *   sections:array<string, array{products:?string, expenses:?string, net_result:?string}>,
      *   result:array<string, mixed>,
      *   source:"explicit_rubric_balances",
      *   posting_performed:false
