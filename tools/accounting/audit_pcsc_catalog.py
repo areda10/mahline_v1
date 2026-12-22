@@ -70,6 +70,13 @@ def audit_file(path: Path) -> tuple[list[str], list[str], dict[str, object]]:
             rows.append(row)
             codes[code] += 1
             parents.add(code)
+            expected_model = "simplified" if "_simplified_" in path.name else "normal"
+            actual_model = (row.get("model") or "").strip()
+            if actual_model != expected_model:
+                errors.append(
+                    f"{path}:{line_number}: modèle {actual_model!r}; "
+                    f"attendu {expected_model!r} d'après le fichier."
+                )
 
             level_text = (row.get("hierarchy_level") or "").strip()
             try:
@@ -142,7 +149,14 @@ def main() -> int:
         print(f"ERREUR: répertoire introuvable: {args.data_dir}", file=sys.stderr)
         return 2
 
-    names = sorted(p.name for p in args.data_dir.glob("*.csv")) if args.all_csv else CANONICAL_FILES
+    names = (
+        sorted(
+            p.name for p in args.data_dir.glob("*.csv")
+            if p.name.startswith("pcsc_candidate_class_")
+            or p.name.startswith("pcsc_class_")
+        )
+        if args.all_csv else CANONICAL_FILES
+    )
     names = [name for name in names if name not in SUPERSEDED_FILES]
     errors: list[str] = []
     warnings: list[str] = []
