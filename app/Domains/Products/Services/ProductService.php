@@ -132,7 +132,7 @@ final class ProductService implements CheckoutCatalog
                 $unitId = $this->validatedUnitId($attributes['unit_id'] ?? null);
                 $unitCode = (string) ProductUnit::query()->whereKey($unitId)->value('code');
                 $referenceValue = ProductReferenceValue::normalize($attributes['reference_value'] ?? null, $unitCode);
-                $parentPrice = $attributes['price'] ?? null;
+                $parentPrice = $this->validatedPrice($attributes['price'] ?? null);
             }
 
             $name = trim((string) ($attributes['name'] ?? ''));
@@ -346,7 +346,7 @@ final class ProductService implements CheckoutCatalog
             }
 
             if (array_key_exists('price', $attributes)) {
-                $changes['price'] = $attributes['price'];
+                $changes['price'] = $this->validatedPrice($attributes['price']);
             }
 
             if (array_key_exists('is_active', $attributes)) {
@@ -498,6 +498,32 @@ final class ProductService implements CheckoutCatalog
 
             return true;
         });
+    }
+
+    private function validatedPrice(mixed $price): string
+    {
+        if ($price === null || $price === '') {
+            throw ValidationException::withMessages([
+                'price' => ['Le prix du produit simple est obligatoire.'],
+            ]);
+        }
+
+        $value = (string) $price;
+        if (! preg_match('/^\\d{1,12}(?:\\.\\d{1,2})?$/', $value)) {
+            throw ValidationException::withMessages([
+                'price' => ['Le prix doit être positif et comporter au maximum deux décimales.'],
+            ]);
+        }
+
+        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '0');
+        $fraction = str_pad($fraction, 2, '0');
+        if ((int) $whole === 0 && (int) $fraction === 0) {
+            throw ValidationException::withMessages([
+                'price' => ['Le prix doit être strictement positif.'],
+            ]);
+        }
+
+        return ((string) (int) $whole).'.'.$fraction;
     }
 
     private function validatedUnitId(mixed $unitId, ?string $currentUnitId = null): string
