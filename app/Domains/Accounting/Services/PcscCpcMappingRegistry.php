@@ -21,6 +21,8 @@ final class PcscCpcMappingRegistry
         'non_current_products_75' => '75',
         'non_current_expenses_65' => '65',
         'income_taxes_670' => '670',
+        'merchandise_sales_711' => '711',
+        'resale_purchases_611' => '611',
     ];
 
     /**
