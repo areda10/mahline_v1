@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -121,7 +122,7 @@ final class MediaController
 
         if ($media->category === MediaCategory::ACCOUNTING_EVIDENCE->value
             && ! $this->media->isMediaIntegrityValid($media)) {
-            \Illuminate\Support\Facades\Log::critical('MEDIA accounting evidence integrity check failed before private delivery.', [
+            Log::critical('MEDIA accounting evidence integrity check failed before private delivery.', [
                 'media_id' => (string) $media->getKey(),
                 'category' => $media->category,
                 'actor_id' => (string) $actor->getKey(),
