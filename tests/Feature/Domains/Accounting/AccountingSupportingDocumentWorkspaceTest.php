@@ -17,6 +17,7 @@ use App\Domains\Media\Models\Media;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -256,7 +257,7 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
         try {
             $mutation();
             $this->fail('The database must reject direct mutations of accounting evidence.');
-        } catch (\Illuminate\Database\QueryException) {
+        } catch (QueryException) {
             $this->assertTrue(true);
         }
     }
