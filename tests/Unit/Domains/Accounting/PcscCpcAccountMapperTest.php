@@ -83,6 +83,32 @@ final class PcscCpcAccountMapperTest extends TestCase
         self::assertSame('800.00', $result['rubric_balances']['operating_expenses_61']);
     }
 
+
+    public function test_keeps_zero_side_of_8110_when_one_mapped_family_has_no_period_activity(): void
+    {
+        $result = $this->mapper()->map('margin-v1', [
+            ['account_code' => '7111', 'period_debit' => '0.00', 'period_credit' => '1200.00', 'normal_balance' => 'credit'],
+        ], [
+            ['account_code' => '7111', 'rubric' => 'merchandise_sales_711'],
+            ['account_code' => '6111', 'rubric' => 'resale_purchases_611'],
+        ]);
+
+        self::assertSame('1200.00', $result['rubric_balances']['merchandise_sales_711']);
+        self::assertSame('0.00', $result['rubric_balances']['resale_purchases_611']);
+        self::assertSame('1200.00', $result['rubric_balances']['operating_products_71']);
+        self::assertSame('0.00', $result['rubric_balances']['operating_expenses_61']);
+    }
+
+    public function test_rejects_incomplete_8110_margin_mapping_pair(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The 8110 margin mapping requires both 711 sales and 611 resale-purchase account mappings.');
+
+        $this->mapper()->map('margin-v1', [], [
+            ['account_code' => '7111', 'rubric' => 'merchandise_sales_711'],
+        ]);
+    }
+
     public function test_rejects_account_codes_that_do_not_belong_to_the_selected_rubric(): void
     {
         $this->expectException(InvalidArgumentException::class);
