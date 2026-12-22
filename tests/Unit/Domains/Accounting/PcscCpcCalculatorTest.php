@@ -73,6 +73,24 @@ final class PcscCpcCalculatorTest extends TestCase
         self::assertSame('400.00', $cpc['result']['8100']);
     }
 
+
+    public function test_trial_balance_mapping_builds_8110_and_reconciles_8100_without_double_counting(): void
+    {
+        $cpc = $this->calculator()->calculateFromTrialBalance('normal', 'margin-v1', [
+            ['account_code' => '7111', 'period_debit' => '0.00', 'period_credit' => '1200.00', 'normal_balance' => 'credit'],
+            ['account_code' => '6111', 'period_debit' => '800.00', 'period_credit' => '0.00', 'normal_balance' => 'debit'],
+        ], [
+            ['account_code' => '7111', 'rubric' => 'merchandise_sales_711'],
+            ['account_code' => '6111', 'rubric' => 'resale_purchases_611'],
+        ]);
+
+        self::assertSame('400.00', $cpc['result']['8110']);
+        self::assertSame('400.00', $cpc['result']['8100']);
+        self::assertSame('400.00', $cpc['sections']['merchandise_margin']['net_result']);
+        self::assertSame('400.00', $cpc['sections']['operating']['net_result']);
+        self::assertSame(['6111', '7111'], $cpc['mapped_account_codes']);
+    }
+
     public function test_supports_simplified_model_without_claiming_esg_compliance(): void
     {
         $cpc = $this->calculator()->calculate('simplified', [
