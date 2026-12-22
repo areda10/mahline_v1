@@ -481,6 +481,11 @@ final class PcscReferenceIntegrityTest extends TestCase
         );
         self::assertSame('CLOSED_USER_ARBITRATION_WITH_EXTERNAL_DISPLAY_NOTE_2026-12-22', $anomalies['PCSC-A03']['status']);
         self::assertSame('OPEN_USER_SOURCE_DISCREPANCY_PENDING_VISUAL_RECOLLATION', $anomalies['PCSC-A29']['status']);
+        $classTwo2518Mappings = array_values(array_filter($mappings, static fn (array $row): bool => $row['class_code'] === '2' && $row['source_code'] === '2518'));
+        self::assertCount(1, $classTwo2518Mappings, 'Unverified 2518 must remain a single documentary reference, not an active mapping.');
+        self::assertSame('normal_and_simplified', $classTwo2518Mappings[0]['model']);
+        self::assertSame('', $classTwo2518Mappings[0]['operational_code']);
+        self::assertSame('documentary_reference_pending_visual_source_check', $classTwo2518Mappings[0]['mapping_type']);
     }
 
     public function test_class_2_title_v_rules_are_visually_verified_with_legal_blockers_preserved(): void
