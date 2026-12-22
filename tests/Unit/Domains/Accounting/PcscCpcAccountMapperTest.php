@@ -66,6 +66,23 @@ final class PcscCpcAccountMapperTest extends TestCase
         self::assertSame($cpc['result']['8800'], $cpc['sections']['after_tax']['net_result']);
     }
 
+
+    public function test_explicit_merchandise_rubrics_also_feed_operating_totals_once(): void
+    {
+        $result = $this->mapper()->map('pcsc-cpc-map-v2', [
+            ['account_code' => '7111', 'period_debit' => '0.00', 'period_credit' => '1200.00', 'normal_balance' => 'credit'],
+            ['account_code' => '6111', 'period_debit' => '800.00', 'period_credit' => '0.00', 'normal_balance' => 'debit'],
+        ], [
+            ['account_code' => '7111', 'rubric' => 'merchandise_sales_711'],
+            ['account_code' => '6111', 'rubric' => 'resale_purchases_611'],
+        ]);
+
+        self::assertSame('1200.00', $result['rubric_balances']['merchandise_sales_711']);
+        self::assertSame('800.00', $result['rubric_balances']['resale_purchases_611']);
+        self::assertSame('1200.00', $result['rubric_balances']['operating_products_71']);
+        self::assertSame('800.00', $result['rubric_balances']['operating_expenses_61']);
+    }
+
     public function test_rejects_account_codes_that_do_not_belong_to_the_selected_rubric(): void
     {
         $this->expectException(InvalidArgumentException::class);
