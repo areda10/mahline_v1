@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Accounting\Services;
 
+use App\Domains\Accounting\Models\AccountingPcscEticDisclosure;
 use App\Domains\Accounting\Models\AccountingFixedAssetAcquisition;
 use App\Domains\Accounting\Models\AccountingFixedAssetDepreciationEvent;
 use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
