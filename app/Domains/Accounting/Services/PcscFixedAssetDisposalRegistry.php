@@ -139,6 +139,59 @@ final class PcscFixedAssetDisposalRegistry
         }, 3);
     }
 
+    /**
+     * Update the commercial terms of a draft disposal. Approved records are immutable.
+     *
+     * @param array{disposal_proceeds?:string|null,disposal_costs?:string|null,disposal_vat?:string|null,proceeds_journal_entry_id?:string|null} $terms
+     */
+    public function updateDraftFinancialTerms(string $cooperativeId, string $disposalId, array $terms): AccountingFixedAssetDisposal
+    {
+        return DB::transaction(function () use ($cooperativeId, $disposalId, $terms): AccountingFixedAssetDisposal {
+            $disposal = AccountingFixedAssetDisposal::query()
+                ->where('cooperative_id', $cooperativeId)
+                ->whereKey($disposalId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($disposal->status !== 'draft') {
+                throw new InvalidArgumentException('Only draft disposal financial terms can be changed.');
+            }
+
+            $proceeds = $this->optionalCents($terms['disposal_proceeds'] ?? null, 'disposal proceeds');
+            $costs = $this->optionalCents($terms['disposal_costs'] ?? null, 'disposal costs');
+            $vat = $this->optionalCents($terms['disposal_vat'] ?? null, 'disposal VAT');
+            $entryId = $terms['proceeds_journal_entry_id'] ?? null;
+
+            if ($proceeds === null) {
+                if ($costs !== null || $vat !== null || $entryId !== null) {
+                    throw new InvalidArgumentException('Disposal costs, VAT and proceeds journal entry cannot be recorded without disposal proceeds.');
+                }
+            } else {
+                if ($costs === null || $vat === null) {
+                    throw new InvalidArgumentException('Disposal proceeds require explicit disposal costs and VAT amounts, including zero values.');
+                }
+                if (! is_string($entryId) || $entryId === '') {
+                    throw new InvalidArgumentException('Disposal proceeds require a linked posted proceeds journal entry.');
+                }
+                $entry = JournalEntry::query()->whereKey($entryId)->lockForUpdate()->first();
+                if ($entry === null || $entry->cooperative_id !== $cooperativeId
+                    || $entry->status !== 'posted'
+                    || $entry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
+                    throw new InvalidArgumentException('The proceeds journal entry must be posted for the same cooperative and disposal date.');
+                }
+            }
+
+            $disposal->forceFill([
+                'disposal_proceeds' => $proceeds === null ? null : $this->fromCents($proceeds),
+                'disposal_costs' => $costs === null ? null : $this->fromCents($costs),
+                'disposal_vat' => $vat === null ? null : $this->fromCents($vat),
+                'proceeds_journal_entry_id' => $entryId,
+            ])->save();
+
+            return $disposal->fresh();
+        }, 3);
+    }
+
     public function approve(string $disposalId, string $approverId, string $approvalEvidence): AccountingFixedAssetDisposal
     {
         if (preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i', $approverId) !== 1 || trim($approvalEvidence) === '') {
