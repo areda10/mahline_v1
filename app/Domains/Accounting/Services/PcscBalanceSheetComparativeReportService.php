@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domains\Accounting\Services;
 
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 final class PcscBalanceSheetComparativeReportService
@@ -45,26 +46,28 @@ final class PcscBalanceSheetComparativeReportService
             throw new InvalidArgumentException('Comparative balance-sheet periods must be valid and non-overlapping, with the prior period first.');
         }
 
-        $prior = $this->balanceSheets->generateWithApprovedMapping(
-            $cooperativeId,
-            $priorStartsOn,
-            $priorEndsOn,
-            $model,
-            $priorBalanceMappingSetId,
-            $priorCpcMappingSetId,
-            $currency,
-        );
-        $current = $this->balanceSheets->generateWithApprovedMapping(
-            $cooperativeId,
-            $currentStartsOn,
-            $currentEndsOn,
-            $model,
-            $currentBalanceMappingSetId,
-            $currentCpcMappingSetId,
-            $currency,
-        );
-
-        return $this->calculator->calculate($prior, $current);
+        return DB::transaction(function () use ($cooperativeId, $priorStartsOn, $priorEndsOn, $currentStartsOn, $currentEndsOn, $model, $priorBalanceMappingSetId, $priorCpcMappingSetId, $currentBalanceMappingSetId, $currentCpcMappingSetId, $currency): array {
+            $prior = $this->balanceSheets->generateWithApprovedMapping(
+                $cooperativeId,
+                $priorStartsOn,
+                $priorEndsOn,
+                $model,
+                $priorBalanceMappingSetId,
+                $priorCpcMappingSetId,
+                $currency,
+            );
+            $current = $this->balanceSheets->generateWithApprovedMapping(
+                $cooperativeId,
+                $currentStartsOn,
+                $currentEndsOn,
+                $model,
+                $currentBalanceMappingSetId,
+                $currentCpcMappingSetId,
+                $currency,
+            );
+    
+            return $this->calculator->calculate($prior, $current);
+        }, 3);
     }
 
     private function date(string $value): string
