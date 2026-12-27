@@ -89,6 +89,16 @@ final class AccountingSupportingDocumentService
         }
 
         return DB::transaction(function () use ($actor, $cooperativeId, $documentable, $attributes, $file, $description): AccountingSupportingDocument {
+            $lockedOwner = $documentable->newQuery()
+                ->lockForUpdate()
+                ->findOrFail($documentable->getKey());
+
+            if ($lockedOwner instanceof AccountingPcscEticDisclosure && $lockedOwner->status !== 'draft') {
+                throw ValidationException::withMessages([
+                    'documentable_id' => ['Une pièce ne peut être ajoutée qu’à une annexe ETIC en brouillon.'],
+                ]);
+            }
+
             $document = AccountingSupportingDocument::query()->create([
                 'cooperative_id' => $cooperativeId,
                 'documentable_type' => $documentable->getMorphClass(),
