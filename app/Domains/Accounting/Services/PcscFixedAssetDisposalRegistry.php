@@ -142,7 +142,7 @@ final class PcscFixedAssetDisposalRegistry
     /**
      * Update the commercial terms of a draft disposal. Approved records are immutable.
      *
-     * @param array{disposal_proceeds?:string|null,disposal_costs?:string|null,disposal_vat?:string|null,proceeds_journal_entry_id?:string|null} $terms
+     * @param  array{disposal_proceeds?:string|null,disposal_costs?:string|null,disposal_vat?:string|null,proceeds_journal_entry_id?:string|null}  $terms
      */
     public function updateDraftFinancialTerms(string $cooperativeId, string $disposalId, array $terms): AccountingFixedAssetDisposal
     {
