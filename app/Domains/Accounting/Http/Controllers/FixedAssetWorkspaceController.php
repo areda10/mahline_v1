@@ -4,19 +4,23 @@ declare(strict_types=1);
 
 namespace App\Domains\Accounting\Http\Controllers;
 
+use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingFixedAssetAcquisition;
 use App\Domains\Accounting\Models\AccountingFixedAssetDepreciationEvent;
 use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
 use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
+use App\Domains\Accounting\Models\PcscFixedAssetDisposalAccountMappingSet;
 use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDepreciationCalculator;
 use App\Domains\Accounting\Services\PcscFixedAssetDepreciationPreviewComparison;
 use App\Domains\Accounting\Services\PcscFixedAssetDepreciationRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDisposalRegistry;
+use App\Domains\Accounting\Services\PcscFixedAssetDisposalAccountMappingRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetImpairmentRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
 use App\Domains\Cooperatives\Models\Cooperative;
+use App\Domains\Cooperatives\Models\CooperativeSettings;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -456,6 +460,32 @@ final class FixedAssetWorkspaceController
     public function createDisposal(Request $request, string $cooperativeId): View
     {
         $cooperative = $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.disposal.create');
+        $settings = CooperativeSettings::query()->where('cooperative_id', $cooperativeId)->first();
+        $chart = $settings?->accountingChartVersion;
+        $chartReady = $chart?->isPublished() === true;
+        $chartAccounts = $chartReady
+            ? AccountingChartAccount::query()
+                ->where('chart_version_id', $chart->getKey())
+                ->where('is_postable', true)
+                ->where('validation_status', 'validated')
+                ->orderBy('code')
+                ->get(['code', 'label_official_fr'])
+            : collect();
+        $accountChoices = [
+            'receivable' => $chartAccounts->filter(static fn ($account): bool => str_starts_with((string) $account->code, '3481'))->values(),
+            'revenue' => $chartAccounts->filter(static fn ($account): bool => preg_match('/\\A751[234]\\d*\\z/', (string) $account->code) === 1)->values(),
+            'vat' => $chartAccounts->filter(static fn ($account): bool => str_starts_with((string) $account->code, '4455'))->values(),
+            'expense' => $chartAccounts->filter(static fn ($account): bool => str_starts_with((string) $account->code, '6'))->values(),
+            'settlement' => $chartAccounts->filter(static fn ($account): bool => str_starts_with((string) $account->code, '5'))->values(),
+        ];
+        $disposalMappings = $chartReady
+            ? PcscFixedAssetDisposalAccountMappingSet::query()->where('chart_version_id', $chart->getKey())
+                ->where('status', 'approved')->orderByDesc('approved_at')->get()
+            : collect();
+        $disposalMappingDrafts = $chartReady
+            ? PcscFixedAssetDisposalAccountMappingSet::query()->where('chart_version_id', $chart->getKey())
+                ->where('status', 'draft')->orderByDesc('created_at')->get()
+            : collect();
         $assets = AccountingFixedAssetAcquisition::query()
             ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
             ->whereNotIn('asset_reference', AccountingFixedAssetDisposal::query()
@@ -464,7 +494,92 @@ final class FixedAssetWorkspaceController
         $entries = JournalEntry::query()->where('cooperative_id', $cooperativeId)->where('status', 'posted')
             ->orderByDesc('accounting_date')->orderByDesc('id')->paginate(50)->withQueryString();
 
-        return view('backoffice.accounting.fixed-assets.disposals.create', compact('cooperative', 'assets', 'entries'));
+        return view('backoffice.accounting.fixed-assets.disposals.create', compact(
+            'cooperative',
+            'assets',
+            'entries',
+            'chartReady',
+            'chart',
+            'accountChoices',
+            'disposalMappings',
+            'disposalMappingDrafts',
+        ));
+    }
+
+    public function storeDisposalAccountMapping(
+        Request $request,
+        string $cooperativeId,
+        PcscFixedAssetDisposalAccountMappingRegistry $registry,
+    ): RedirectResponse {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.disposal.create');
+        $settings = CooperativeSettings::query()->where('cooperative_id', $cooperativeId)->firstOrFail();
+        $chart = $settings->accountingChartVersion;
+        if ($chart?->isPublished() !== true) {
+            throw ValidationException::withMessages(['title' => 'La coopérative doit disposer d’un plan comptable publié et validé.']);
+        }
+
+        $data = $request->validate([
+            'version_code' => ['required', 'string', 'max:40', 'regex:/\\A[A-Za-z0-9][A-Za-z0-9._-]{0,39}\\z/'],
+            'title' => ['required', 'string', 'max:160'],
+            'receivable_account_code' => ['required', 'string', 'regex:/\\A3481\\d{0,8}\\z/'],
+            'disposal_revenue_account_code' => ['required', 'string', 'regex:/\\A751[234]\\d*\\z/'],
+            'vat_payable_account_code' => ['required', 'string', 'regex:/\\A4455\\d{0,8}\\z/'],
+            'disposal_cost_expense_account_code' => ['required', 'string', 'regex:/\\A6\\d{2,11}\\z/'],
+            'disposal_cost_settlement_account_code' => ['required', 'string', 'regex:/\\A5\\d{2,11}\\z/'],
+        ]);
+
+        try {
+            $registry->createDraft(
+                (string) $chart->getKey(),
+                $data['version_code'],
+                $data['title'],
+                [
+                    'receivable_account_code' => $data['receivable_account_code'],
+                    'disposal_revenue_account_code' => $data['disposal_revenue_account_code'],
+                    'vat_payable_account_code' => $data['vat_payable_account_code'],
+                    'disposal_cost_expense_account_code' => $data['disposal_cost_expense_account_code'],
+                    'disposal_cost_settlement_account_code' => $data['disposal_cost_settlement_account_code'],
+                ],
+                (string) $request->user()->getKey(),
+                'Mapping de cession configuré depuis le plan comptable publié '.$chart->version_code,
+                $chart->source_sha256,
+            );
+        } catch (InvalidArgumentException $exception) {
+            throw ValidationException::withMessages(['receivable_account_code' => $exception->getMessage()]);
+        }
+
+        return redirect()->route('backoffice.accounting.fixed-assets.disposals.create', $cooperativeId)
+            ->with('status', 'Le mapping de cession a été créé en brouillon. Un autre utilisateur autorisé doit l’approuver.');
+    }
+
+    public function approveDisposalAccountMapping(
+        Request $request,
+        string $cooperativeId,
+        string $mappingSetId,
+        PcscFixedAssetDisposalAccountMappingRegistry $registry,
+    ): RedirectResponse {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.disposal.approve');
+        $settings = CooperativeSettings::query()->where('cooperative_id', $cooperativeId)->firstOrFail();
+        $chart = $settings->accountingChartVersion;
+        abort_unless($chart?->isPublished() === true, 422);
+        $mapping = PcscFixedAssetDisposalAccountMappingSet::query()
+            ->where('chart_version_id', $chart->getKey())
+            ->whereKey($mappingSetId)
+            ->where('status', 'draft')
+            ->firstOrFail();
+        if (is_string($mapping->created_by) && (string) $mapping->created_by === (string) $request->user()->getKey()) {
+            throw ValidationException::withMessages(['approval_evidence' => 'Le créateur du mapping ne peut pas approuver son propre mapping.']);
+        }
+        $data = $request->validate(['approval_evidence' => ['required', 'string', 'min:3', 'max:2000']]);
+
+        try {
+            $registry->approve($mappingSetId, (string) $request->user()->getKey(), $data['approval_evidence']);
+        } catch (InvalidArgumentException $exception) {
+            throw ValidationException::withMessages(['approval_evidence' => $exception->getMessage()]);
+        }
+
+        return redirect()->route('backoffice.accounting.fixed-assets.disposals.create', $cooperativeId)
+            ->with('status', 'Le mapping des cinq rôles de cession a été approuvé.');
     }
 
     public function storeDisposal(Request $request, string $cooperativeId, PcscFixedAssetDisposalRegistry $registry): RedirectResponse
@@ -482,6 +597,7 @@ final class FixedAssetWorkspaceController
             'disposal_vat' => ['nullable', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
             'proceeds_journal_entry_id' => ['nullable', 'required_with:disposal_proceeds', 'ulid'],
             'disposal_costs_journal_entry_id' => ['nullable', Rule::requiredIf(fn (): bool => is_string($request->input('disposal_costs')) && preg_match('/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/', $request->input('disposal_costs')) === 1 && (float) $request->input('disposal_costs') > 0), 'ulid'],
+            'disposal_account_mapping_set_id' => ['nullable', 'required_with:disposal_proceeds', 'ulid'],
             'asset_account_code' => ['required', 'string', 'regex:/\\A2\\d{2,11}\\z/'],
             'accumulated_depreciation_account_code' => ['required', 'string', 'regex:/\\A28\\d{1,10}\\z/'],
             'impairment_account_code' => ['required', 'string', 'regex:/\\A29\\d{1,10}\\z/'],
@@ -514,6 +630,7 @@ final class FixedAssetWorkspaceController
                 'disposal_vat' => $data['disposal_vat'] ?? null,
                 'proceeds_journal_entry_id' => $data['proceeds_journal_entry_id'] ?? null,
                 'disposal_costs_journal_entry_id' => $data['disposal_costs_journal_entry_id'] ?? null,
+                'disposal_account_mapping_set_id' => $data['disposal_account_mapping_set_id'] ?? null,
                 'asset_account_code' => $data['asset_account_code'],
                 'accumulated_depreciation_account_code' => $data['accumulated_depreciation_account_code'],
                 'impairment_account_code' => $data['impairment_account_code'],
@@ -547,6 +664,7 @@ final class FixedAssetWorkspaceController
             'disposal_vat' => ['nullable', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
             'proceeds_journal_entry_id' => ['nullable', 'required_with:disposal_proceeds', 'ulid'],
             'disposal_costs_journal_entry_id' => ['nullable', Rule::requiredIf(fn (): bool => is_string($request->input('disposal_costs')) && preg_match('/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/', $request->input('disposal_costs')) === 1 && (float) $request->input('disposal_costs') > 0), 'ulid'],
+            'disposal_account_mapping_set_id' => ['nullable', 'required_with:disposal_proceeds', 'ulid'],
         ]);
 
         try {
@@ -556,6 +674,7 @@ final class FixedAssetWorkspaceController
                 'disposal_vat' => $data['disposal_vat'] ?? null,
                 'proceeds_journal_entry_id' => $data['proceeds_journal_entry_id'] ?? null,
                 'disposal_costs_journal_entry_id' => $data['disposal_costs_journal_entry_id'] ?? null,
+                'disposal_account_mapping_set_id' => $data['disposal_account_mapping_set_id'] ?? null,
             ]);
         } catch (InvalidArgumentException $exception) {
             throw ValidationException::withMessages(['disposal_proceeds' => $exception->getMessage()]);
