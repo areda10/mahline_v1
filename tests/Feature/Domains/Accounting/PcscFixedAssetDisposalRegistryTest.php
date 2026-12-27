@@ -180,6 +180,31 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         ];
     }
 
+    public function test_disposal_requires_a_creator_ulid(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $payload = $this->payload((string) $cooperative->getKey(), $entryId);
+        unset($payload['created_by']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A valid creator ULID is required.');
+        app(PcscFixedAssetDisposalRegistry::class)->createDraft($payload);
+    }
+
+    public function test_legacy_disposal_draft_without_creator_cannot_be_approved(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $registry = app(PcscFixedAssetDisposalRegistry::class);
+        $draft = $registry->createDraft($this->payload((string) $cooperative->getKey(), $entryId));
+        DB::table('accounting_fixed_asset_disposals')->where('id', $draft->getKey())->update(['created_by' => null]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A valid draft creator is required before approval.');
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV de validation signé');
+    }
+
     public function test_computes_nbv_from_gross_cost_and_accumulated_depreciation_and_requires_approval(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
