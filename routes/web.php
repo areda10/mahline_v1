@@ -153,7 +153,7 @@ Route::prefix('customer')
             });
     });
 
-Route::get('/sitemap.xml', SitemapController::class)->name('seo.sitemap');
+Route::get('/sitemap.xml', [SitemapController::class, '__invoke'])->name('seo.sitemap');
 Route::get('/sitemap/{type}/{page}.xml', [SitemapController::class, 'chunk'])
     ->whereIn('type', ['static', 'cooperatives', 'products', 'categories'])
     ->whereNumber('page')
