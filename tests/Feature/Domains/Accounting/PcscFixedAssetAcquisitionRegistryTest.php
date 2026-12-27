@@ -12,6 +12,7 @@ use App\Domains\Accounting\Services\CooperativeAccountingConfigurationService;
 use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Cooperatives\Models\Cooperative;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -162,6 +163,32 @@ final class PcscFixedAssetAcquisitionRegistryTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $registry->approve((string) $draft->getKey(), $creatorId, 'PV acquisition validé');
+    }
+
+    public function test_mysql_rejects_direct_approval_without_distinct_checker(): void
+    {
+        if (DB::getDriverName() !== 'mysql') {
+            self::markTestSkipped('Fixed-asset database triggers are enforced on MySQL.');
+        }
+
+        $coop = Cooperative::factory()->active()->create();
+        $entry = $this->postedAcquisitionEntry((string) $coop->getKey());
+        $draft = app(PcscFixedAssetAcquisitionRegistry::class)
+            ->createDraft($this->payload((string) $coop->getKey(), $entry));
+
+        try {
+            DB::table('accounting_fixed_asset_acquisitions')
+                ->where('id', $draft->getKey())
+                ->update([
+                    'status' => 'approved',
+                    'approved_by' => $draft->created_by,
+                    'approved_at' => now(),
+                    'approval_evidence' => 'Tentative SQL directe',
+                ]);
+            self::fail('MySQL must reject approval when maker and checker are identical.');
+        } catch (QueryException) {
+            self::assertSame('draft', $draft->fresh()->status);
+        }
     }
 
     public function test_approved_acquisition_is_immutable(): void
