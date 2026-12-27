@@ -478,9 +478,12 @@ final class FixedAssetWorkspaceController
                 ->orderBy('code')
                 ->get(['code', 'label_official_fr'])
             : collect();
+        $revenueAccountFilter = $chart?->accounting_model === 'normal'
+            ? static fn ($account): bool => preg_match('/\\A751[234]\\d*\\z/', (string) $account->code) === 1
+            : static fn ($account): bool => str_starts_with((string) $account->code, '75');
         $accountChoices = [
             'receivable' => $chartAccounts->filter(static fn ($account): bool => str_starts_with((string) $account->code, '3481'))->values(),
-            'revenue' => $chartAccounts->filter(static fn ($account): bool => preg_match('/\\A751[234]\\d*\\z/', (string) $account->code) === 1)->values(),
+            'revenue' => $chartAccounts->filter($revenueAccountFilter)->values(),
             'vat' => $chartAccounts->filter(static fn ($account): bool => str_starts_with((string) $account->code, '4455'))->values(),
             'expense' => $chartAccounts->filter(static fn ($account): bool => str_starts_with((string) $account->code, '6'))->values(),
             'settlement' => $chartAccounts->filter(static fn ($account): bool => str_starts_with((string) $account->code, '5'))->values(),
@@ -531,7 +534,7 @@ final class FixedAssetWorkspaceController
             'version_code' => ['required', 'string', 'max:40', 'regex:/\\A[A-Za-z0-9][A-Za-z0-9._-]{0,39}\\z/'],
             'title' => ['required', 'string', 'max:160'],
             'receivable_account_code' => ['required', 'string', 'regex:/\\A3481\\d{0,8}\\z/'],
-            'disposal_revenue_account_code' => ['required', 'string', 'regex:/\\A751[234]\\d*\\z/'],
+            'disposal_revenue_account_code' => ['required', 'string', 'regex:/\\A75\\d{1,10}\\z/'],
             'vat_payable_account_code' => ['required', 'string', 'regex:/\\A4455\\d{0,8}\\z/'],
             'disposal_cost_expense_account_code' => ['required', 'string', 'regex:/\\A6\\d{2,11}\\z/'],
             'disposal_cost_settlement_account_code' => ['required', 'string', 'regex:/\\A5\\d{2,11}\\z/'],
