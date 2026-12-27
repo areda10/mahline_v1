@@ -426,7 +426,7 @@ final class PcscEticReportService
      * and VAT. This deliberately does not certify account classification or
      * disposal-cost postings; those require explicit cooperative PCSC mappings.
      *
-     * @param array<string,mixed> $disposal
+     * @param  array<string,mixed>  $disposal
      * @return array<string,mixed>
      */
     private function reconcileProceedsEntry(array $disposal): array
