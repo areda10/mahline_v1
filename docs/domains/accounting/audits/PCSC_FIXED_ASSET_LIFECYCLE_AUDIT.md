@@ -210,3 +210,7 @@ Le compte de charge de frais est volontairement sélectionné dans la classe 6 p
 ### Séparation modèle normal / modèle simplifié
 
 Le contrôle du produit de cession tient compte du modèle du plan publié : pour le modèle normal, le compte doit appartenir aux familles 7512/7513/7514 décrites dans l'audit fonctionnel source ; pour le modèle simplifié, le compte doit être un compte postable de la famille 75 sélectionné explicitement et approuvé dans le mapping propre à cette version. Aucun sous-compte simplifié non collationné n'est prérempli ou inventé. Cette séparation évite de réutiliser automatiquement les comptes détaillés du modèle normal dans le modèle simplifié.
+
+### Limite V1 sur les frais de cession
+
+Le couple frais/règlement vérifie le même montant au débit du compte de charge et au crédit du compte de trésorerie. Cette écriture V1 couvre donc uniquement les frais réglés sans TVA récupérable distincte ni retenue à la source. Les factures avec TVA récupérable, retenue ou dette fournisseur à régler ultérieurement doivent rester dans le circuit Achats/TVA/Fournisseurs et ne doivent pas être présentées comme un règlement direct de frais par ce mapping.
