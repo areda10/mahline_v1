@@ -182,6 +182,10 @@ final class PcscEticReportService
             if (isset($assets[$reference])) {
                 throw new InvalidArgumentException('Duplicate approved fixed-asset acquisition reference in ETIC source data.');
             }
+            $this->date($row['date']);
+            if ($row['date'] > $endsOn) {
+                continue;
+            }
             $assets[$reference] = $row;
         }
 
@@ -194,6 +198,9 @@ final class PcscEticReportService
             if (! isset($assets[$row['reference']])) {
                 throw new InvalidArgumentException('ETIC depreciation references an unknown approved asset acquisition.');
             }
+            if ($row['date'] < $assets[$row['reference']]['date']) {
+                throw new InvalidArgumentException('ETIC depreciation cannot precede the approved asset acquisition date.');
+            }
             $depreciationRows[] = $row;
         }
         $impairmentRows = [];
@@ -204,6 +211,9 @@ final class PcscEticReportService
             }
             if (! isset($assets[$row['reference']])) {
                 throw new InvalidArgumentException('ETIC impairment references an unknown approved asset acquisition.');
+            }
+            if ($row['date'] < $assets[$row['reference']]['date']) {
+                throw new InvalidArgumentException('ETIC impairment cannot precede the approved asset acquisition date.');
             }
             $impairmentRows[] = $row;
         }
@@ -228,14 +238,23 @@ final class PcscEticReportService
                 || $this->cents($row['net_book_value']) !== $gross - $depreciation - $impairment) {
                 throw new InvalidArgumentException('ETIC disposal snapshot does not reconcile to the asset acquisition cost and accumulated adjustments.');
             }
+            if ($row['date'] < $assets[$row['reference']]['date']) {
+                throw new InvalidArgumentException('ETIC disposal cannot precede the approved asset acquisition date.');
+            }
             $registeredDepreciation = 0;
             foreach ($depreciationRows as $event) {
+                if ($event['reference'] === $row['reference'] && $event['date'] > $row['date']) {
+                    throw new InvalidArgumentException('ETIC depreciation cannot occur after an approved disposal.');
+                }
                 if ($event['reference'] === $row['reference'] && $event['date'] <= $row['date']) {
                     $registeredDepreciation = $this->add($registeredDepreciation, $this->cents($event['amount']));
                 }
             }
             $registeredImpairment = 0;
             foreach ($impairmentRows as $event) {
+                if ($event['reference'] === $row['reference'] && $event['date'] > $row['date']) {
+                    throw new InvalidArgumentException('ETIC impairment cannot occur after an approved disposal.');
+                }
                 if ($event['reference'] === $row['reference'] && $event['date'] <= $row['date']) {
                     $registeredImpairment = $this->add($registeredImpairment, $this->cents($event['amount']));
                 }
