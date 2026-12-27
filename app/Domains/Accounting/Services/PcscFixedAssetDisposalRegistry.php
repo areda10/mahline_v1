@@ -18,7 +18,7 @@ use InvalidArgumentException;
 final class PcscFixedAssetDisposalRegistry
 {
     /**
-     * @param  array{cooperative_id:string,asset_reference:string,asset_label:string,disposal_date:string,acquisition_cost:string,accumulated_depreciation:string,accumulated_impairment:string,disposal_proceeds?:string|null,disposal_costs?:string|null,disposal_vat?:string|null,proceeds_journal_entry_id?:string|null,disposal_costs_journal_entry_id?:string|null,asset_account_code:string,accumulated_depreciation_account_code:string,impairment_account_code:string,disposal_journal_entry_id:string,evidence_reference:string,evidence_sha256:string,created_by:string}  $input
+     * @param  array{cooperative_id:string,asset_reference:string,asset_label:string,disposal_date:string,acquisition_cost:string,accumulated_depreciation:string,accumulated_impairment:string,disposal_proceeds?:string|null,disposal_costs?:string|null,disposal_vat?:string|null,proceeds_journal_entry_id?:string|null,disposal_costs_journal_entry_id?:string|null,disposal_account_mapping_set_id?:string|null,asset_account_code:string,accumulated_depreciation_account_code:string,impairment_account_code:string,disposal_journal_entry_id:string,evidence_reference:string,evidence_sha256:string,created_by:string}  $input
      */
     public function createDraft(array $input): AccountingFixedAssetDisposal
     {
@@ -571,8 +571,8 @@ final class PcscFixedAssetDisposalRegistry
     }
 
     /**
-     * V1 validates gross journal totals without guessing PCSC account roles.
-     * Approved chart-specific mappings remain authoritative for account classification.
+     * Retain the balanced-entry total check as a second line of defence after
+     * the five account-role movements have been checked against an approved map.
      */
     private function assertJournalEntryAmount(
         JournalEntry $entry,
