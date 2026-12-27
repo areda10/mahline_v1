@@ -8,6 +8,7 @@ use App\Domains\Accounting\Models\AccountingChartAccount;
 use App\Domains\Accounting\Models\AccountingFixedAssetAcquisition;
 use App\Domains\Accounting\Models\AccountingFixedAssetDepreciationEvent;
 use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
+use App\Domains\Accounting\Models\PcscFixedAssetDisposalAccountMappingSet;
 use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
 use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Models\JournalLine;
@@ -35,6 +36,7 @@ final class PcscFixedAssetDisposalRegistry
             $vat = $this->optionalCents($input['disposal_vat'] ?? null, 'disposal VAT');
             $proceedsEntryId = $input['proceeds_journal_entry_id'] ?? null;
             $costsEntryId = $input['disposal_costs_journal_entry_id'] ?? null;
+            $mappingSetId = $input['disposal_account_mapping_set_id'] ?? null;
             if ($proceeds !== null) {
                 if ($costs === null || $vat === null) {
                     throw new InvalidArgumentException('Disposal proceeds require explicit disposal costs and VAT amounts, including zero values.');
@@ -52,6 +54,7 @@ final class PcscFixedAssetDisposalRegistry
                     throw new InvalidArgumentException('The proceeds journal entry must be posted for the same cooperative and disposal date.');
                 }
                 $this->assertJournalEntryAmount($proceedsEntry, $this->safeAdd($proceeds, $vat), 'Disposal proceeds and VAT');
+                $costsEntry = null;
                 if ($costs > 0) {
                     if (! is_string($costsEntryId) || $costsEntryId === '') {
                         throw new InvalidArgumentException('Non-zero disposal costs require a linked posted expense/payment journal entry.');
@@ -66,7 +69,9 @@ final class PcscFixedAssetDisposalRegistry
                 } elseif ($costsEntryId !== null) {
                     throw new InvalidArgumentException('A disposal costs journal entry is not allowed when disposal costs are zero.');
                 }
-            } elseif ($costs !== null || $vat !== null || $proceedsEntryId !== null || $costsEntryId !== null) {
+                $mapping = $this->approvedDisposalMapping($mappingSetId, $proceedsEntry->chart_version_id);
+                $this->assertMappedFinancialJournalLines($proceedsEntry, $costsEntry, $mapping, $proceeds, $vat, $costs);
+            } elseif ($costs !== null || $vat !== null || $proceedsEntryId !== null || $costsEntryId !== null || $mappingSetId !== null) {
                 throw new InvalidArgumentException('Disposal costs, VAT and proceeds journal entry cannot be recorded without disposal proceeds.');
             }
 
@@ -151,6 +156,7 @@ final class PcscFixedAssetDisposalRegistry
                 'disposal_vat' => $vat === null ? null : $this->fromCents($vat),
                 'proceeds_journal_entry_id' => $proceedsEntryId,
                 'disposal_costs_journal_entry_id' => $costsEntryId,
+                'disposal_account_mapping_set_id' => $mappingSetId,
                 'disposal_journal_entry_id' => $entryId,
                 'evidence_reference' => $evidenceReference,
                 'evidence_sha256' => strtolower($evidenceHash),
@@ -183,13 +189,14 @@ final class PcscFixedAssetDisposalRegistry
             $vat = $this->optionalCents($terms['disposal_vat'] ?? null, 'disposal VAT');
             $entryId = $terms['proceeds_journal_entry_id'] ?? null;
             $costsEntryId = $terms['disposal_costs_journal_entry_id'] ?? null;
+            $mappingSetId = $terms['disposal_account_mapping_set_id'] ?? null;
             if (($entryId !== null && $entryId === $disposal->disposal_journal_entry_id)
                 || ($costsEntryId !== null && in_array($costsEntryId, [$disposal->disposal_journal_entry_id, $entryId], true))) {
                 throw new InvalidArgumentException('Disposal, sale and disposal-cost journal entries must be distinct.');
             }
 
             if ($proceeds === null) {
-                if ($costs !== null || $vat !== null || $entryId !== null || $costsEntryId !== null) {
+                if ($costs !== null || $vat !== null || $entryId !== null || $costsEntryId !== null || $mappingSetId !== null) {
                     throw new InvalidArgumentException('Disposal costs, VAT and proceeds journal entry cannot be recorded without disposal proceeds.');
                 }
             } else {
@@ -206,6 +213,7 @@ final class PcscFixedAssetDisposalRegistry
                     throw new InvalidArgumentException('The proceeds journal entry must be posted for the same cooperative and disposal date.');
                 }
                 $this->assertJournalEntryAmount($entry, $this->safeAdd($proceeds, $vat), 'Disposal proceeds and VAT');
+                $costsEntry = null;
                 if ($costs > 0) {
                     if (! is_string($costsEntryId) || $costsEntryId === '') {
                         throw new InvalidArgumentException('Non-zero disposal costs require a linked posted expense/payment journal entry.');
@@ -220,6 +228,8 @@ final class PcscFixedAssetDisposalRegistry
                 } elseif ($costsEntryId !== null) {
                     throw new InvalidArgumentException('A disposal costs journal entry is not allowed when disposal costs are zero.');
                 }
+                $mapping = $this->approvedDisposalMapping($mappingSetId, $entry->chart_version_id);
+                $this->assertMappedFinancialJournalLines($entry, $costsEntry, $mapping, $proceeds, $vat, $costs);
             }
 
             $disposal->forceFill([
@@ -228,6 +238,7 @@ final class PcscFixedAssetDisposalRegistry
                 'disposal_vat' => $vat === null ? null : $this->fromCents($vat),
                 'proceeds_journal_entry_id' => $entryId,
                 'disposal_costs_journal_entry_id' => $costsEntryId,
+                'disposal_account_mapping_set_id' => $mappingSetId,
             ])->save();
 
             return $disposal->fresh();
@@ -277,13 +288,14 @@ final class PcscFixedAssetDisposalRegistry
             $vat = $this->optionalCents($disposal->disposal_vat, 'disposal VAT');
             $proceedsEntryId = $disposal->proceeds_journal_entry_id;
             $costsEntryId = $disposal->disposal_costs_journal_entry_id;
+            $mappingSetId = $disposal->disposal_account_mapping_set_id;
             if (($proceedsEntryId !== null && $proceedsEntryId === $disposal->disposal_journal_entry_id)
                 || ($costsEntryId !== null && in_array($costsEntryId, [$disposal->disposal_journal_entry_id, $proceedsEntryId], true))) {
                 throw new InvalidArgumentException('Disposal, sale and disposal-cost journal entries must be distinct.');
             }
 
             if ($proceeds === null) {
-                if ($costs !== null || $vat !== null || $proceedsEntryId !== null || $costsEntryId !== null) {
+                if ($costs !== null || $vat !== null || $proceedsEntryId !== null || $costsEntryId !== null || $mappingSetId !== null) {
                     throw new InvalidArgumentException('Disposal financial terms are incomplete or inconsistent.');
                 }
             } else {
@@ -297,6 +309,7 @@ final class PcscFixedAssetDisposalRegistry
                     throw new InvalidArgumentException('The proceeds journal entry is no longer valid for this disposal.');
                 }
                 $this->assertJournalEntryAmount($proceedsEntry, $this->safeAdd($proceeds, $vat), 'Disposal proceeds and VAT');
+                $costsEntry = null;
                 if ($costs > 0) {
                     if (! is_string($costsEntryId) || $costsEntryId === '') {
                         throw new InvalidArgumentException('Non-zero disposal costs require a linked posted expense/payment journal entry.');
@@ -311,6 +324,8 @@ final class PcscFixedAssetDisposalRegistry
                 } elseif ($costsEntryId !== null) {
                     throw new InvalidArgumentException('A disposal costs journal entry is not allowed when disposal costs are zero.');
                 }
+                $mapping = $this->approvedDisposalMapping($mappingSetId, $proceedsEntry->chart_version_id);
+                $this->assertMappedFinancialJournalLines($proceedsEntry, $costsEntry, $mapping, $proceeds, $vat, $costs);
             }
 
             $alreadyDisposed = AccountingFixedAssetDisposal::query()
@@ -483,6 +498,76 @@ final class PcscFixedAssetDisposalRegistry
         }
 
         return $value;
+    }
+
+    private function approvedDisposalMapping(mixed $mappingSetId, mixed $chartVersionId): PcscFixedAssetDisposalAccountMappingSet
+    {
+        if (! is_string($mappingSetId) || $mappingSetId === '' || ! is_string($chartVersionId) || $chartVersionId === '') {
+            throw new InvalidArgumentException('Financial disposal entries require an approved account mapping set for their chart version.');
+        }
+
+        return app(PcscFixedAssetDisposalAccountMappingRegistry::class)->getApproved($mappingSetId, $chartVersionId);
+    }
+
+    private function assertMappedFinancialJournalLines(
+        JournalEntry $proceedsEntry,
+        ?JournalEntry $costsEntry,
+        PcscFixedAssetDisposalAccountMappingSet $mapping,
+        int $proceeds,
+        int $vat,
+        int $costs,
+    ): void {
+        $chartVersionId = (string) $mapping->chart_version_id;
+        if ((string) $proceedsEntry->chart_version_id !== $chartVersionId
+            || ($costsEntry !== null && (string) $costsEntry->chart_version_id !== $chartVersionId)) {
+            throw new InvalidArgumentException('Disposal sale and cost journals must use the chart version selected by the approved disposal account mapping.');
+        }
+
+        $this->assertAccountMovement(
+            $proceedsEntry,
+            (string) $mapping->receivable_account_code,
+            $this->safeAdd($proceeds, $vat),
+            0,
+            'Disposal receivable',
+        );
+        $this->assertAccountMovement($proceedsEntry, (string) $mapping->disposal_revenue_account_code, 0, $proceeds, 'Disposal revenue');
+        $this->assertAccountMovement($proceedsEntry, (string) $mapping->vat_payable_account_code, 0, $vat, 'Disposal VAT payable');
+
+        if ($costs > 0) {
+            if ($costsEntry === null) {
+                throw new InvalidArgumentException('Non-zero disposal costs require a separate mapped expense and settlement journal.');
+            }
+            $this->assertAccountMovement($costsEntry, (string) $mapping->disposal_cost_expense_account_code, $costs, 0, 'Disposal cost expense');
+            $this->assertAccountMovement($costsEntry, (string) $mapping->disposal_cost_settlement_account_code, 0, $costs, 'Disposal cost settlement');
+        }
+    }
+
+    private function assertAccountMovement(
+        JournalEntry $entry,
+        string $accountCode,
+        int $expectedDebit,
+        int $expectedCredit,
+        string $role,
+    ): void {
+        $debit = 0;
+        $credit = 0;
+        foreach (JournalLine::query()
+            ->where('journal_entry_id', $entry->getKey())
+            ->where('account_code', $accountCode)
+            ->get(['debit', 'credit']) as $line) {
+            $debit = $this->safeAdd($debit, $this->cents((string) $line->debit, $role.' debit'));
+            $credit = $this->safeAdd($credit, $this->cents((string) $line->credit, $role.' credit'));
+        }
+
+        if ($debit !== $expectedDebit || $credit !== $expectedCredit) {
+            throw new InvalidArgumentException(sprintf(
+                '%s must post exactly %s debit and %s credit to account %s.',
+                $role,
+                $this->fromCents($expectedDebit),
+                $this->fromCents($expectedCredit),
+                $accountCode,
+            ));
+        }
     }
 
     /**
