@@ -21,7 +21,7 @@ final class PcscFixedAssetDisposalAccountMappingRegistry
     ];
 
     /**
-     * @param array{receivable_account_code:string,disposal_revenue_account_code:string,vat_payable_account_code:string,disposal_cost_expense_account_code:string,disposal_cost_settlement_account_code:string} $accounts
+     * @param  array{receivable_account_code:string,disposal_revenue_account_code:string,vat_payable_account_code:string,disposal_cost_expense_account_code:string,disposal_cost_settlement_account_code:string}  $accounts
      */
     public function createDraft(
         string $chartVersionId,
@@ -125,7 +125,7 @@ final class PcscFixedAssetDisposalAccountMappingRegistry
     }
 
     /**
-     * @param array<string,mixed> $accounts
+     * @param  array<string,mixed>  $accounts
      * @return array{receivable_account_code:string,disposal_revenue_account_code:string,vat_payable_account_code:string,disposal_cost_expense_account_code:string,disposal_cost_settlement_account_code:string}
      */
     private function validateAccounts(AccountingChartVersion $chart, array $accounts): array
