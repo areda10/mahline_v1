@@ -33,7 +33,7 @@ final class PcscFixedAssetDisposalAccountMappingRegistry
         ?string $sourceSha256 = null,
     ): PcscFixedAssetDisposalAccountMappingSet {
         if (preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]{0,39}\z/', $versionCode) !== 1
-            || trim($title) === ''
+            || trim($title) === '' || mb_strlen(trim($title)) > 160
             || ! Str::isUlid($createdBy)
             || ($sourceSha256 !== null && preg_match('/\A[a-fA-F0-9]{64}\z/', $sourceSha256) !== 1)) {
             throw new InvalidArgumentException('The fixed-asset disposal mapping metadata is invalid.');
@@ -62,7 +62,7 @@ final class PcscFixedAssetDisposalAccountMappingRegistry
 
     public function approve(string $mappingSetId, string $approvedBy, string $evidence): PcscFixedAssetDisposalAccountMappingSet
     {
-        if (! Str::isUlid($approvedBy) || trim($evidence) === '') {
+        if (! Str::isUlid($approvedBy) || trim($evidence) === '' || mb_strlen(trim($evidence)) > 2000) {
             throw new InvalidArgumentException('A valid approver and approval evidence are required for disposal account mappings.');
         }
 
@@ -112,6 +112,14 @@ final class PcscFixedAssetDisposalAccountMappingRegistry
         if ($mapping === null || ! $mapping->isApproved() || $mapping->chartVersion?->isPublished() !== true) {
             throw new InvalidArgumentException('An approved fixed-asset disposal account mapping for the journal chart version is required.');
         }
+
+        $this->validateAccounts($mapping->chartVersion, [
+            'receivable_account_code' => (string) $mapping->receivable_account_code,
+            'disposal_revenue_account_code' => (string) $mapping->disposal_revenue_account_code,
+            'vat_payable_account_code' => (string) $mapping->vat_payable_account_code,
+            'disposal_cost_expense_account_code' => (string) $mapping->disposal_cost_expense_account_code,
+            'disposal_cost_settlement_account_code' => (string) $mapping->disposal_cost_settlement_account_code,
+        ]);
 
         return $mapping;
     }
