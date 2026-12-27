@@ -166,3 +166,17 @@ Les brouillons et événements postérieurs à la date d'arrêté sont exclus. L
 **Limites à conserver :** cette comparaison n'est pas un rapprochement du grand livre. Elle ne traite pas encore les reprises, réévaluations, composants, contrepassations ni mouvements partiellement couverts par une période se terminant après la date d'arrêté. Elle ne détermine pas non plus la politique PCSC applicable et ne doit pas être utilisée comme calcul certifié de VNC. Une VNC auxiliaire négative déclenche un avertissement visible, mais n'est pas corrigée automatiquement.
 
 Le test d'espace de travail vérifie l'affichage de cette comparaison pour un actif sans événement approuvé. Les scénarios avec mouvements réels, événements hors date, isolation coopérative et valeurs négatives doivent être ajoutés/validés par exécution PHPUnit locale. La revue distante ne constitue pas une preuve d'exécution des tests.
+
+## Correctif V1 — rapprochement des montants de cession (27-12-2026)
+
+Le registre de cession contrôle maintenant les montants des écritures liées aux conditions financières, aux trois étapes du cycle (création du brouillon, modification des conditions et approbation) :
+
+- **Prix de cession et TVA** : les totaux débit et crédit de l'écriture de vente doivent chacun être égaux au prix hors TVA déclaré augmenté de la TVA déclarée.
+- **Frais de cession** : lorsqu'ils sont non nuls, les totaux débit et crédit de l'écriture de frais doivent chacun correspondre exactement aux frais déclarés.
+- Les contrôles utilisent les lignes réellement postées, les montants sont comparés en centimes entiers et les écritures doivent rester distinctes de l'écriture de sortie de l'immobilisation.
+- Les écritures liées doivent toujours être postées, appartenir à la même coopérative et être datées du jour de la cession.
+- Deux tests négatifs couvrent un montant de vente/TVA et un montant de frais différents des montants déclarés.
+
+**Limite V1 explicite :** ce correctif certifie le rapprochement des totaux d'écritures, pas l'affectation comptable de chaque ligne. Il ne déduit aucun numéro PCSC et ne prouve pas encore, ligne par ligne, que le débit correspond au compte de créance, que le crédit correspond au produit de cession, que la TVA est portée au compte de TVA à reverser, ou que les frais et leur règlement utilisent les comptes attendus. Ces rôles nécessitent un mapping B3 explicite, approuvé et lié à la version du plan comptable de la coopérative. Tant que ce mapping et le rapprochement ligne-par-ligne ne sont pas implémentés, B3 reste provisoire et non certifié.
+
+Tests ajoutés dans `PcscFixedAssetDisposalRegistryTest`. L'exécution PHPUnit, Pint et la suite Accounting doit être confirmée dans l'environnement local ; la revue GitHub ne constitue pas une preuve d'exécution.
