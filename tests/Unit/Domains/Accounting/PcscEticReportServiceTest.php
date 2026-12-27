@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Domains\Accounting;
+
+use App\Domains\Accounting\Services\PcscEticReportService;
+use App\Domains\Accounting\Services\PcscEticTemplateRegistry;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
+
+final class PcscEticReportServiceTest extends TestCase
+{
+    private function service(): PcscEticReportService
+    {
+        return new PcscEticReportService(new PcscEticTemplateRegistry);
+    }
+
+    public function test_builds_fixed_asset_gross_and_depreciation_movements_for_the_period(): void
+    {
+        $result = $this->service()->fixedAssetSchedules(
+            [
+                ['reference' => 'A-1', 'label' => 'Machine', 'date' => '2025-01-01', 'amount' => '1000.00', 'account_code' => '2311'],
+                ['reference' => 'A-2', 'label' => 'Vehicle', 'date' => '2026-04-01', 'amount' => '500.00', 'account_code' => '2340'],
+            ],
+            [
+                ['reference' => 'A-1', 'date' => '2025-12-31', 'amount' => '100.00', 'account_code' => '2831'],
+                ['reference' => 'A-1', 'date' => '2026-12-31', 'amount' => '50.00', 'account_code' => '2831'],
+            ],
+            [],
+            [
+                ['reference' => 'A-1', 'date' => '2026-06-30', 'gross' => '1000.00', 'depreciation' => '150.00', 'impairment' => '0.00', 'net_book_value' => '850.00'],
+            ],
+            '2026-01-01',
+            '2026-12-31',
+        );
+
+        self::assertSame('1000.00', $result['b2']['data']['opening_gross']);
+        self::assertSame('500.00', $result['b2']['data']['increases']);
+        self::assertSame('1000.00', $result['b2']['data']['decreases']);
+        self::assertSame('500.00', $result['b2']['data']['closing_gross']);
+        self::assertSame('100.00', $result['b2bis']['data']['opening_accumulated_depreciation']);
+        self::assertSame('50.00', $result['b2bis']['data']['period_allocations']);
+        self::assertSame('150.00', $result['b2bis']['data']['decreases_on_disposal']);
+        self::assertSame('0.00', $result['b2bis']['data']['closing_accumulated_depreciation']);
+        self::assertSame('incomplete', $result['b3']['status']);
+        self::assertNull($result['b3']['data']['disposals'][0]['disposal_proceeds']);
+    }
+
+    public function test_rejects_a_disposal_snapshot_that_does_not_match_its_asset(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->service()->fixedAssetSchedules(
+            [['reference' => 'A-1', 'label' => 'Machine', 'date' => '2025-01-01', 'amount' => '1000.00', 'account_code' => '2311']],
+            [],
+            [],
+            [['reference' => 'A-1', 'date' => '2026-06-30', 'gross' => '900.00', 'depreciation' => '0.00', 'impairment' => '0.00', 'net_book_value' => '900.00']],
+            '2026-01-01',
+            '2026-12-31',
+        );
+    }
+
+    public function test_rejects_depreciation_for_an_unknown_asset(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->service()->fixedAssetSchedules(
+            [],
+            [['reference' => 'MISSING', 'date' => '2026-06-30', 'amount' => '10.00', 'account_code' => '2831']],
+            [],
+            [],
+            '2026-01-01',
+            '2026-12-31',
+        );
+    }
+
+    public function test_rejects_invalid_or_reversed_periods(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->service()->fixedAssetSchedules([], [], [], [], '2026-12-31', '2026-01-01');
+    }
+}
