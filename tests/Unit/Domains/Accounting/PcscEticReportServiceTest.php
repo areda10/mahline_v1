@@ -47,6 +47,34 @@ final class PcscEticReportServiceTest extends TestCase
         self::assertNull($result['b3']['data']['disposals'][0]['disposal_proceeds']);
     }
 
+    public function test_calculates_b3_gain_or_loss_only_when_proceeds_and_costs_are_recorded(): void
+    {
+        $result = $this->service()->fixedAssetSchedules(
+            [['reference' => 'A-1', 'label' => 'Machine', 'date' => '2025-01-01', 'amount' => '1000.00', 'account_code' => '2311']],
+            [],
+            [],
+            [[
+                'reference' => 'A-1',
+                'date' => '2026-06-30',
+                'gross' => '1000.00',
+                'depreciation' => '200.00',
+                'impairment' => '0.00',
+                'net_book_value' => '800.00',
+                'disposal_proceeds' => '950.00',
+                'disposal_costs' => '25.00',
+                'disposal_vat' => '190.00',
+                'proceeds_journal_entry_id' => '01JGF5M6QW3R8K2N7P4T9V6XAZ',
+            ]],
+            '2026-01-01',
+            '2026-12-31',
+        );
+
+        self::assertSame('950.00', $result['b3']['data']['disposals'][0]['disposal_proceeds']);
+        self::assertSame('25.00', $result['b3']['data']['disposals'][0]['disposal_costs']);
+        self::assertSame('190.00', $result['b3']['data']['disposals'][0]['disposal_vat']);
+        self::assertSame('125.00', $result['b3']['data']['disposals'][0]['capital_gain_or_loss']);
+    }
+
     public function test_rejects_a_disposal_snapshot_that_does_not_match_its_asset(): void
     {
         $this->expectException(InvalidArgumentException::class);
