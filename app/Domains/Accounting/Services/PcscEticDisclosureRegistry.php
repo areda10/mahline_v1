@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Domains\Accounting\Services;
 
 use App\Domains\Accounting\Models\AccountingPcscEticDisclosure;
+use App\Domains\Accounting\Models\AccountingSupportingDocument;
+use App\Domains\Media\Enums\MediaCategory;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use JsonException;
 
