@@ -19,6 +19,9 @@ final class AccountingFixedAssetDisposal extends BaseModel
             'accumulated_depreciation' => 'decimal:2',
             'accumulated_impairment' => 'decimal:2',
             'net_book_value' => 'decimal:2',
+            'disposal_proceeds' => 'decimal:2',
+            'disposal_costs' => 'decimal:2',
+            'disposal_vat' => 'decimal:2',
             'approved_at' => 'datetime',
         ];
     }
