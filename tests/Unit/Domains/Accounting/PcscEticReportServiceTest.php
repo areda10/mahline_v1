@@ -78,4 +78,33 @@ final class PcscEticReportServiceTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->service()->fixedAssetSchedules([], [], [], [], '2026-12-31', '2026-01-01');
     }
+
+    public function test_ignores_future_acquisitions_and_movements_outside_the_report_period(): void
+    {
+        $result = $this->service()->fixedAssetSchedules(
+            [['reference' => 'FUTURE', 'label' => 'Future asset', 'date' => '2027-01-01', 'amount' => '100.00', 'account_code' => '2311']],
+            [],
+            [],
+            [],
+            '2026-01-01',
+            '2026-12-31',
+        );
+
+        self::assertSame('0.00', $result['b2']['data']['closing_gross']);
+        self::assertSame([], $result['b2']['data']['assets']);
+    }
+
+    public function test_rejects_depreciation_before_the_asset_acquisition(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->service()->fixedAssetSchedules(
+            [['reference' => 'A-1', 'label' => 'Machine', 'date' => '2026-03-01', 'amount' => '1000.00', 'account_code' => '2311']],
+            [['reference' => 'A-1', 'date' => '2026-02-28', 'amount' => '10.00', 'account_code' => '2831']],
+            [],
+            [],
+            '2026-01-01',
+            '2026-12-31',
+        );
+    }
+
 }
