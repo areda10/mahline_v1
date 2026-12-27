@@ -362,8 +362,8 @@ final class PcscEticReportService
                         'accumulated_depreciation' => $this->money($this->cents($row['depreciation'])),
                         'accumulated_impairment' => $this->money($this->cents($row['impairment'])),
                         'net_book_value' => $this->money($this->cents($row['net_book_value'])),
-                        'disposal_proceeds' => $row['disposal_proceeds'] === null ? null : $this->money($this->cents($row['disposal_proceeds'])),
-                        'disposal_costs' => $row['disposal_costs'] === null ? null : $this->money($this->cents($row['disposal_costs'])),
+                        'disposal_proceeds' => ($row['disposal_proceeds'] ?? null) === null ? null : $this->money($this->cents((string) $row['disposal_proceeds'])),
+                        'disposal_costs' => ($row['disposal_costs'] ?? null) === null ? null : $this->money($this->cents((string) $row['disposal_costs'])),
                         'disposal_vat' => $row['disposal_vat'] === null ? null : $this->money($this->cents($row['disposal_vat'])),
                         'proceeds_journal_entry_id' => $row['proceeds_journal_entry_id'] ?? null,
                         'capital_gain_or_loss' => $row['disposal_proceeds'] === null || $row['disposal_costs'] === null
