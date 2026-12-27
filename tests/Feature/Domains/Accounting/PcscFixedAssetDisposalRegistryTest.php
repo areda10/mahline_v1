@@ -42,7 +42,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'validated_at' => now(),
         ]);
 
-        foreach (['5161', '7111', '2310', '2810', '2910', '6811', '6812'] as $code) {
+        foreach (['5161', '7111', '2310', '2810', '2910', '6811', '6812', '3421', '4455', '6512'] as $code) {
             AccountingChartAccount::query()->create([
                 'chart_version_id' => $chart->getKey(),
                 'code' => $code,
@@ -221,6 +221,56 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         self::assertCount(1, $lines);
         self::assertSame('3000.00', $lines[0]['amount']);
         self::assertSame('IMM-001', $lines[0]['asset_reference']);
+    }
+
+    public function test_non_zero_disposal_costs_require_a_separate_posted_entry_and_are_revalidated_at_approval(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $disposalEntryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $saleEntry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'journal_code' => 'OD',
+            'accounting_date' => '2026-06-15',
+            'idempotency_key' => 'asset-disposal-sale-'.uniqid(),
+            'description' => 'Facture de cession immobilisation',
+            'lines' => [
+                ['account_code' => '3421', 'debit' => '1140.00', 'credit' => '0.00'],
+                ['account_code' => '7111', 'debit' => '0.00', 'credit' => '950.00'],
+                ['account_code' => '4455', 'debit' => '0.00', 'credit' => '190.00'],
+            ],
+        ]);
+        $costsEntry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'journal_code' => 'OD',
+            'accounting_date' => '2026-06-15',
+            'idempotency_key' => 'asset-disposal-costs-'.uniqid(),
+            'description' => 'Frais de cession immobilisation',
+            'lines' => [
+                ['account_code' => '6512', 'debit' => '25.00', 'credit' => '0.00'],
+                ['account_code' => '5161', 'debit' => '0.00', 'credit' => '25.00'],
+            ],
+        ]);
+
+        $registry = app(PcscFixedAssetDisposalRegistry::class);
+        $payload = $this->payload((string) $cooperative->getKey(), $disposalEntryId);
+        $payload['disposal_proceeds'] = '950.00';
+        $payload['disposal_costs'] = '25.00';
+        $payload['disposal_vat'] = '190.00';
+        $payload['proceeds_journal_entry_id'] = (string) $saleEntry->getKey();
+
+        try {
+            $registry->createDraft($payload);
+            $this->fail('Non-zero disposal costs must require a separate posted expense/payment entry.');
+        } catch (InvalidArgumentException $exception) {
+            $this->assertStringContainsString('Non-zero disposal costs require', $exception->getMessage());
+        }
+
+        $payload['disposal_costs_journal_entry_id'] = (string) $costsEntry->getKey();
+        $draft = $registry->createDraft($payload);
+        $this->assertSame((string) $costsEntry->getKey(), (string) $draft->disposal_costs_journal_entry_id);
+
+        $approved = $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV de cession et frais validé');
+        $this->assertSame('approved', $approved->status);
     }
 
     public function test_rejects_accumulated_depreciation_above_acquisition_cost(): void
