@@ -529,6 +529,35 @@ final class FixedAssetWorkspaceController
             ->with('status', 'Le brouillon de sortie a été créé et attend une approbation indépendante.');
     }
 
+    public function updateDisposalFinancialTerms(
+        Request $request,
+        string $cooperativeId,
+        string $disposalId,
+        PcscFixedAssetDisposalRegistry $registry,
+    ): RedirectResponse {
+        $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.disposal.create');
+        $data = $request->validate([
+            'disposal_proceeds' => ['nullable', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
+            'disposal_costs' => ['nullable', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
+            'disposal_vat' => ['nullable', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
+            'proceeds_journal_entry_id' => ['nullable', 'required_with:disposal_proceeds', 'ulid'],
+        ]);
+
+        try {
+            $registry->updateDraftFinancialTerms($cooperativeId, $disposalId, [
+                'disposal_proceeds' => $data['disposal_proceeds'] ?? null,
+                'disposal_costs' => $data['disposal_costs'] ?? null,
+                'disposal_vat' => $data['disposal_vat'] ?? null,
+                'proceeds_journal_entry_id' => $data['proceeds_journal_entry_id'] ?? null,
+            ]);
+        } catch (InvalidArgumentException $exception) {
+            throw ValidationException::withMessages(['disposal_proceeds' => $exception->getMessage()]);
+        }
+
+        return redirect()->route('backoffice.accounting.fixed-assets.index', $cooperativeId)
+            ->with('status', 'Les paramètres financiers du brouillon de cession ont été mis à jour.');
+    }
+
     public function approveDisposal(Request $request, string $cooperativeId, string $disposalId, PcscFixedAssetDisposalRegistry $registry): RedirectResponse
     {
         $this->authorizedCooperative($request, $cooperativeId, 'accounting.fixed_assets.disposal.approve');
