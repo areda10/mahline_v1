@@ -9,6 +9,7 @@ use App\Domains\Accounting\Models\AccountingFixedAssetDepreciationEvent;
 use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
 use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
 use App\Domains\Accounting\Models\AccountingPeriod;
+use App\Domains\Accounting\Models\AccountingPcscEticDisclosure;
 use App\Domains\Accounting\Models\AccountingSupportingDocument;
 use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\AccountingSupportingDocumentService;
@@ -26,6 +27,7 @@ final class AccountingSupportingDocumentController
         'fixed_asset_depreciation' => AccountingFixedAssetDepreciationEvent::class,
         'fixed_asset_impairment' => AccountingFixedAssetImpairmentEvent::class,
         'fixed_asset_disposal' => AccountingFixedAssetDisposal::class,
+        'etic_disclosure' => AccountingPcscEticDisclosure::class,
     ];
 
     public function index(Request $request, string $cooperativeId): View
@@ -51,6 +53,7 @@ final class AccountingSupportingDocumentController
                 'fixed_asset_depreciation' => 'Amortissement',
                 'fixed_asset_impairment' => 'Dépréciation',
                 'fixed_asset_disposal' => 'Sortie d’immobilisation',
+                'etic_disclosure' => 'Annexe ETIC',
             ],
             'canManageDocuments' => $request->user()->hasPermission('accounting.documents.manage'),
         ]);
