@@ -1,0 +1,362 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domains\Accounting\Services;
+
+use App\Domains\Accounting\Models\AccountingFixedAssetAcquisition;
+use App\Domains\Accounting\Models\AccountingFixedAssetDepreciationEvent;
+use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
+use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
+use Carbon\CarbonImmutable;
+use InvalidArgumentException;
+
+/**
+ * Read-only ETIC schedules backed by approved fixed-asset registers.
+ *
+ * This service intentionally reports coverage limitations: the current
+ * sub-ledger has no opening-balance import, own-production/transfer movements,
+ * or disposal proceeds. It must never present incomplete schedules as complete.
+ */
+final class PcscEticReportService
+{
+    public function __construct(
+        private readonly PcscEticTemplateRegistry $templates,
+    ) {}
+
+    /** @return array<string,mixed> */
+    public function generate(string $cooperativeId, string $model, string $startsOn, string $endsOn): array
+    {
+        if (trim($cooperativeId) === '' || mb_strlen($cooperativeId) > 80) {
+            throw new InvalidArgumentException('A valid cooperative identifier is required.');
+        }
+        $start = $this->date($startsOn);
+        $end = $this->date($endsOn);
+        if ($start > $end) {
+            throw new InvalidArgumentException('The ETIC period start must not be after its end.');
+        }
+
+        $forms = [];
+        foreach ($this->templates->forModel($model) as $template) {
+            $forms[$template['code']] = [
+                'template' => $template,
+                'status' => 'manual_disclosure_required',
+                'data' => null,
+                'limitations' => ['No validated source extractor or approved disclosure record is available for this form.'],
+            ];
+        }
+
+        $acquisitions = AccountingFixedAssetAcquisition::query()
+            ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
+            ->whereDate('acquisition_date', '<=', $endsOn)->orderBy('acquisition_date')->get();
+        $depreciations = AccountingFixedAssetDepreciationEvent::query()
+            ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
+            ->whereDate('period_end', '<=', $endsOn)->orderBy('period_end')->get();
+        $impairments = AccountingFixedAssetImpairmentEvent::query()
+            ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
+            ->whereDate('impairment_date', '<=', $endsOn)->orderBy('impairment_date')->get();
+        $disposals = AccountingFixedAssetDisposal::query()
+            ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
+            ->whereDate('disposal_date', '<=', $endsOn)->orderBy('disposal_date')->get();
+
+        $schedules = $this->fixedAssetSchedules(
+            $acquisitions->map(fn ($row): array => [
+                'reference' => $row->asset_reference,
+                'label' => $row->asset_label,
+                'date' => $row->acquisition_date->format('Y-m-d'),
+                'amount' => (string) $row->acquisition_cost,
+                'account_code' => $row->asset_account_code,
+            ])->all(),
+            $depreciations->map(fn ($row): array => [
+                'reference' => $row->asset_reference,
+                'date' => $row->period_end->format('Y-m-d'),
+                'amount' => (string) $row->depreciation_amount,
+                'account_code' => $row->accumulated_depreciation_account_code,
+            ])->all(),
+            $impairments->map(fn ($row): array => [
+                'reference' => $row->asset_reference,
+                'date' => $row->impairment_date->format('Y-m-d'),
+                'amount' => (string) $row->impairment_amount,
+                'account_code' => $row->accumulated_impairment_account_code,
+            ])->all(),
+            $disposals->map(fn ($row): array => [
+                'reference' => $row->asset_reference,
+                'date' => $row->disposal_date->format('Y-m-d'),
+                'gross' => (string) $row->acquisition_cost,
+                'depreciation' => (string) $row->accumulated_depreciation,
+                'impairment' => (string) $row->accumulated_impairment,
+                'net_book_value' => (string) $row->net_book_value,
+            ])->all(),
+            $startsOn,
+            $endsOn,
+        );
+
+        $forms['B2']['status'] = $schedules['b2']['status'];
+        $forms['B2']['data'] = $schedules['b2']['data'];
+        $forms['B2']['limitations'] = $schedules['b2']['limitations'];
+        $forms['B2.Bis']['status'] = $schedules['b2bis']['status'];
+        $forms['B2.Bis']['data'] = $schedules['b2bis']['data'];
+        $forms['B2.Bis']['limitations'] = $schedules['b2bis']['limitations'];
+        $forms['B3']['status'] = $schedules['b3']['status'];
+        $forms['B3']['data'] = $schedules['b3']['data'];
+        $forms['B3']['limitations'] = $schedules['b3']['limitations'];
+
+        if ($model === 'simplified') {
+            $forms = [
+                'S1' => $this->simplifiedForm($forms['B2'], 'S1'),
+                'S1.Bis' => $this->simplifiedForm($forms['B2.Bis'], 'S1.Bis'),
+                'S2' => $this->simplifiedForm($forms['B3'], 'S2'),
+            ] + array_diff_key($forms, ['B2' => true, 'B2.Bis' => true, 'B3' => true]);
+        }
+
+        return [
+            'cooperative_id' => $cooperativeId,
+            'model' => $model,
+            'starts_on' => $startsOn,
+            'ends_on' => $endsOn,
+            'currency' => 'MAD',
+            'forms' => $forms,
+            'overall_status' => collect($forms)->every(fn (array $form): bool => $form['status'] === 'complete')
+                ? 'complete' : 'incomplete',
+            'read_only' => true,
+            'posting_performed' => false,
+            'source' => 'approved_fixed_asset_subledgers_and_manual_disclosures',
+        ];
+    }
+
+    /**
+     * Pure schedule builder exposed for deterministic unit testing.
+     *
+     * @param list<array{reference:string,label:string,date:string,amount:string,account_code:string}> $acquisitions
+     * @param list<array{reference:string,date:string,amount:string,account_code:string}> $depreciations
+     * @param list<array{reference:string,date:string,amount:string,account_code:string}> $impairments
+     * @param list<array{reference:string,date:string,gross:string,depreciation:string,impairment:string,net_book_value:string}> $disposals
+     * @return array<string,mixed>
+     */
+    public function fixedAssetSchedules(
+        array $acquisitions,
+        array $depreciations,
+        array $impairments,
+        array $disposals,
+        string $startsOn,
+        string $endsOn,
+    ): array {
+        $this->date($startsOn);
+        $this->date($endsOn);
+        if ($startsOn > $endsOn) {
+            throw new InvalidArgumentException('The ETIC period start must not be after its end.');
+        }
+
+        $assets = [];
+        foreach ($acquisitions as $row) {
+            $this->assertDateAndAmount($row['date'] ?? null, $row['amount'] ?? null);
+            $reference = $row['reference'];
+            if (isset($assets[$reference])) {
+                throw new InvalidArgumentException('Duplicate approved fixed-asset acquisition reference in ETIC source data.');
+            }
+            $assets[$reference] = $row;
+        }
+
+        $depreciationRows = [];
+        foreach ($depreciations as $row) {
+            $this->assertDateAndAmount($row['date'] ?? null, $row['amount'] ?? null);
+            if (! isset($assets[$row['reference']])) {
+                throw new InvalidArgumentException('ETIC depreciation references an unknown approved asset acquisition.');
+            }
+            $depreciationRows[] = $row;
+        }
+        $impairmentRows = [];
+        foreach ($impairments as $row) {
+            $this->assertDateAndAmount($row['date'] ?? null, $row['amount'] ?? null);
+            if (! isset($assets[$row['reference']])) {
+                throw new InvalidArgumentException('ETIC impairment references an unknown approved asset acquisition.');
+            }
+            $impairmentRows[] = $row;
+        }
+
+        $disposalByReference = [];
+        foreach ($disposals as $row) {
+            $this->assertDateAndAmount($row['date'] ?? null, $row['gross'] ?? null);
+            $this->assertDateAndAmount($row['date'], $row['depreciation']);
+            $this->assertDateAndAmount($row['date'], $row['impairment']);
+            $this->assertDateAndAmount($row['date'], $row['net_book_value']);
+            if (! isset($assets[$row['reference']]) || isset($disposalByReference[$row['reference']])) {
+                throw new InvalidArgumentException('ETIC disposal must reference one unique approved asset acquisition.');
+            }
+            $gross = $this->cents($row['gross']);
+            $depreciation = $this->cents($row['depreciation']);
+            $impairment = $this->cents($row['impairment']);
+            if ($gross !== $this->cents($assets[$row['reference']]['amount'])
+                || $depreciation + $impairment > $gross
+                || $this->cents($row['net_book_value']) !== $gross - $depreciation - $impairment) {
+                throw new InvalidArgumentException('ETIC disposal snapshot does not reconcile to the asset acquisition cost and accumulated adjustments.');
+            }
+            $disposalByReference[$row['reference']] = $row;
+        }
+
+        $grossOpening = $grossIncreases = $grossDecreases = $grossClosing = 0;
+        $assetRows = [];
+        foreach ($assets as $reference => $asset) {
+            $gross = $this->cents($asset['amount']);
+            $disposed = $disposalByReference[$reference] ?? null;
+            if ($asset['date'] < $startsOn) {
+                $grossOpening = $this->add($grossOpening, $gross);
+            }
+            if ($asset['date'] >= $startsOn && $asset['date'] <= $endsOn) {
+                $grossIncreases = $this->add($grossIncreases, $gross);
+            }
+            if ($disposed !== null && $disposed['date'] < $startsOn) {
+                $grossOpening -= $gross;
+            }
+            if ($disposed !== null && $disposed['date'] >= $startsOn && $disposed['date'] <= $endsOn) {
+                $grossDecreases = $this->add($grossDecreases, $gross);
+            }
+            if ($asset['date'] <= $endsOn && ($disposed === null || $disposed['date'] > $endsOn)) {
+                $grossClosing = $this->add($grossClosing, $gross);
+            }
+            $assetRows[] = [
+                'reference' => $reference,
+                'label' => $asset['label'],
+                'account_code' => $asset['account_code'],
+                'acquisition_date' => $asset['date'],
+                'gross_cost' => $this->money($gross),
+                'disposal_date' => $disposed['date'] ?? null,
+            ];
+        }
+
+        $depOpening = $depAllocations = $depDecreases = $depClosing = 0;
+        foreach ($depreciationRows as $row) {
+            $amount = $this->cents($row['amount']);
+            if ($row['date'] < $startsOn) {
+                $depOpening = $this->add($depOpening, $amount);
+            }
+            if ($row['date'] >= $startsOn && $row['date'] <= $endsOn) {
+                $depAllocations = $this->add($depAllocations, $amount);
+            }
+            $depClosing = $this->add($depClosing, $amount);
+        }
+        foreach ($disposalByReference as $row) {
+            if ($row['date'] < $startsOn) {
+                $depOpening -= $this->cents($row['depreciation']);
+            }
+            if ($row['date'] >= $startsOn && $row['date'] <= $endsOn) {
+                $depDecreases = $this->add($depDecreases, $this->cents($row['depreciation']));
+            }
+            if ($row['date'] <= $endsOn) {
+                $depClosing -= $this->cents($row['depreciation']);
+            }
+        }
+
+        $b2Limitations = [
+            'Opening balances are reconstructed from approved acquisition and disposal records only.',
+            'Own-production, transfers, revaluations, non-cash additions and unregistered opening assets are not represented.',
+            'A full general-ledger reconciliation is required before statutory filing.',
+        ];
+        $b2bisLimitations = [
+            'Only approved depreciation events in the fixed-asset register are included.',
+            'The sub-ledger does not currently record depreciation reversals, changes of method or full statutory asset classes.',
+            'Accumulated impairment is excluded from the depreciation table and must be disclosed separately where applicable.',
+        ];
+
+        return [
+            'b2' => [
+                'status' => 'incomplete',
+                'data' => [
+                    'opening_gross' => $this->money($grossOpening),
+                    'increases' => $this->money($grossIncreases),
+                    'decreases' => $this->money($grossDecreases),
+                    'closing_gross' => $this->money($grossClosing),
+                    'assets' => $assetRows,
+                ],
+                'limitations' => $b2Limitations,
+            ],
+            'b2bis' => [
+                'status' => 'incomplete',
+                'data' => [
+                    'opening_accumulated_depreciation' => $this->money($depOpening),
+                    'period_allocations' => $this->money($depAllocations),
+                    'decreases_on_disposal' => $this->money($depDecreases),
+                    'closing_accumulated_depreciation' => $this->money($depClosing),
+                ],
+                'limitations' => $b2bisLimitations,
+            ],
+            'b3' => [
+                'status' => 'incomplete',
+                'data' => [
+                    'disposals' => array_values(array_map(fn (array $row): array => [
+                        'reference' => $row['reference'],
+                        'disposal_date' => $row['date'],
+                        'gross_cost' => $this->money($this->cents($row['gross'])),
+                        'accumulated_depreciation' => $this->money($this->cents($row['depreciation'])),
+                        'accumulated_impairment' => $this->money($this->cents($row['impairment'])),
+                        'net_book_value' => $this->money($this->cents($row['net_book_value'])),
+                        'disposal_proceeds' => null,
+                        'capital_gain_or_loss' => null,
+                    ], array_filter($disposalByReference, fn (array $row): bool => $row['date'] >= $startsOn && $row['date'] <= $endsOn))),
+                ],
+                'limitations' => [
+                    'The disposal register does not capture proceeds, VAT or disposal costs; capital gains/losses cannot be calculated.',
+                    'No complete statutory B3 schedule can be issued until those source fields and supporting evidence are recorded.',
+                ],
+            ],
+        ];
+    }
+
+    /** @param array<string,mixed> $source */
+    private function simplifiedForm(array $source, string $code): array
+    {
+        $source['template']['code'] = $code;
+        $source['template']['normal_equivalent'] = match ($code) {
+            'S1' => 'B2', 'S1.Bis' => 'B2.Bis', 'S2' => 'B3', default => null,
+        };
+
+        return $source;
+    }
+
+    private function assertDateAndAmount(mixed $date, mixed $amount): void
+    {
+        if (! is_string($date) || ! is_string($amount)) {
+            throw new InvalidArgumentException('ETIC source rows require string dates and decimal amounts.');
+        }
+        $this->date($date);
+        $this->cents($amount);
+    }
+
+    private function date(string $value): string
+    {
+        $date = CarbonImmutable::createFromFormat('!Y-m-d', $value);
+        if ($date === false || $date->format('Y-m-d') !== $value) {
+            throw new InvalidArgumentException('ETIC dates must use valid YYYY-MM-DD values.');
+        }
+
+        return $value;
+    }
+
+    private function cents(string $amount): int
+    {
+        if (preg_match('/\A\d{1,13}(?:\.\d{1,2})?\z/', $amount) !== 1) {
+            throw new InvalidArgumentException('ETIC amounts must be non-negative decimals with at most two decimal places.');
+        }
+        [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '');
+
+        return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0', STR_PAD_RIGHT);
+    }
+
+    private function add(int $left, int $right): int
+    {
+        if ($right > 0 && $left > PHP_INT_MAX - $right) {
+            throw new InvalidArgumentException('ETIC aggregate exceeds the supported numeric range.');
+        }
+
+        return $left + $right;
+    }
+
+    private function money(int $amount): string
+    {
+        if ($amount < 0) {
+            return '-'.$this->money(-$amount);
+        }
+
+        return intdiv($amount, 100).'.'.str_pad((string) ($amount % 100), 2, '0', STR_PAD_LEFT);
+    }
+}
