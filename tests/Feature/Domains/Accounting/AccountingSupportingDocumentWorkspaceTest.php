@@ -163,7 +163,7 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Disposition', 'attachment; filename="releve.pdf"');
 
-        Storage::disk('local')->put($media->path, '%PDF-1.4\\nTAMPERED EVIDENCE\\n%%EOF');
+        Storage::disk('local')->put($media->path, '%PDF-1.4\nTAMPERED EVIDENCE\n%%EOF');
 
         $this->actingAs($actor)
             ->get(route('media.private', $media->getKey()))
@@ -229,7 +229,7 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
                 UploadedFile::fake()->createWithContent('etic-a1-add.pdf', $contents),
             );
             $this->fail('No evidence may be attached after ETIC disclosure approval.');
-        } catch (\\Illuminate\\Validation\\ValidationException $exception) {
+        } catch (\Illuminate\Validation\ValidationException $exception) {
             $this->assertStringContainsString('brouillon', implode(' ', $exception->errors()['documentable_id'] ?? []));
         }
 

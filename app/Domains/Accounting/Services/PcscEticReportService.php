@@ -441,7 +441,7 @@ final class PcscEticReportService
     /**
      * Reconcile a separately posted expense/payment entry for disposal fees.
      *
-     * @param array<string,mixed> $disposal
+     * @param  array<string,mixed>  $disposal
      * @return array<string,mixed>
      */
     private function reconcileDisposalCostsEntry(array $disposal): array
