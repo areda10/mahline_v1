@@ -15,7 +15,6 @@ final class PcscFixedAssetDisposalAccountMappingRegistry
 {
     private const ROLE_PREFIXES = [
         'receivable_account_code' => '3481',
-        'disposal_revenue_account_code' => '751',
         'vat_payable_account_code' => '4455',
         'disposal_cost_expense_account_code' => '6',
         'disposal_cost_settlement_account_code' => '5',
@@ -128,6 +127,12 @@ final class PcscFixedAssetDisposalAccountMappingRegistry
             }
             $normalized[$field] = $code;
         }
+
+        $revenueCode = $accounts['disposal_revenue_account_code'] ?? null;
+        if (! is_string($revenueCode) || preg_match('/\\A751[234]\\d*\\z/', $revenueCode) !== 1) {
+            throw new InvalidArgumentException('The disposal_revenue_account_code must be a validated PCSC disposal-product account in family 7512, 7513 or 7514.');
+        }
+        $normalized['disposal_revenue_account_code'] = $revenueCode;
 
         if (count(array_unique(array_values($normalized))) !== count($normalized)) {
             throw new InvalidArgumentException('Each fixed-asset disposal accounting role must use a distinct account.');
