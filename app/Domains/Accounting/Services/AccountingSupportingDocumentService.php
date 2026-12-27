@@ -39,6 +39,7 @@ final class AccountingSupportingDocumentService
         AccountingFixedAssetDepreciationEvent::class,
         AccountingFixedAssetImpairmentEvent::class,
         AccountingFixedAssetDisposal::class,
+        AccountingPcscEticDisclosure::class,
     ];
 
     public function __construct(private readonly MediaService $media) {}
