@@ -25,7 +25,7 @@ final class PcscEticReportServiceTest extends TestCase
             ],
             [
                 ['reference' => 'A-1', 'date' => '2025-12-31', 'amount' => '100.00', 'account_code' => '2831'],
-                ['reference' => 'A-1', 'date' => '2026-12-31', 'amount' => '50.00', 'account_code' => '2831'],
+                ['reference' => 'A-1', 'date' => '2026-06-30', 'amount' => '50.00', 'account_code' => '2831'],
             ],
             [],
             [
@@ -106,4 +106,18 @@ final class PcscEticReportServiceTest extends TestCase
             '2026-12-31',
         );
     }
+
+    public function test_rejects_depreciation_recorded_after_asset_disposal(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->service()->fixedAssetSchedules(
+            [['reference' => 'A-1', 'label' => 'Machine', 'date' => '2025-01-01', 'amount' => '1000.00', 'account_code' => '2311']],
+            [['reference' => 'A-1', 'date' => '2026-07-01', 'amount' => '50.00', 'account_code' => '2831']],
+            [],
+            [['reference' => 'A-1', 'date' => '2026-06-30', 'gross' => '1000.00', 'depreciation' => '0.00', 'impairment' => '0.00', 'net_book_value' => '1000.00']],
+            '2026-01-01',
+            '2026-12-31',
+        );
+    }
+
 }
