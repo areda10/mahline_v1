@@ -87,18 +87,27 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         // Simule une anomalie historique préexistante avant confirmation :
         // l'affectation est insérée une seule fois, puis la remise passe à confirmed.
         // On ne doit pas appeler confirm(), qui créerait déjà l'affectation FIFO normale.
-        DB::table('finance_carrier_cod_remittance_allocations')->insert([
-            'id' => (string) Str::ulid(),
-            'remittance_id' => $remittance->getKey(),
-            'delivery_mission_id' => $mission->getKey(),
-            'amount' => '35.00',
-            'snapshot' => json_encode([
+        // This fixture represents a controlled legacy-data import. The database
+        // trigger accepts the historical marker only while this connection-scoped
+        // import flag is explicitly enabled; ordinary application inserts remain blocked.
+        DB::statement('SET @mahline_allow_historical_cod_overallocation = 1');
+
+        try {
+            DB::table('finance_carrier_cod_remittance_allocations')->insert([
+                'id' => (string) Str::ulid(),
+                'remittance_id' => $remittance->getKey(),
                 'delivery_mission_id' => $mission->getKey(),
-                'historical_over_allocation' => true,
-            ], JSON_THROW_ON_ERROR),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+                'amount' => '35.00',
+                'snapshot' => json_encode([
+                    'delivery_mission_id' => $mission->getKey(),
+                    'historical_over_allocation' => true,
+                ], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } finally {
+            DB::statement('SET @mahline_allow_historical_cod_overallocation = NULL');
+        }
 
         // La transition pending -> confirmed reste autorisée par le trigger.
         DB::table('finance_carrier_cod_remittances')
