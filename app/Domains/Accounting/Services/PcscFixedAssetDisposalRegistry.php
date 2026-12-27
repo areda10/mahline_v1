@@ -259,6 +259,42 @@ final class PcscFixedAssetDisposalRegistry
                 || $entry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
                 throw new InvalidArgumentException('The approved acquisition or linked disposal journal entry is no longer valid.');
             }
+
+            $proceeds = $this->optionalCents($disposal->disposal_proceeds, 'disposal proceeds');
+            $costs = $this->optionalCents($disposal->disposal_costs, 'disposal costs');
+            $vat = $this->optionalCents($disposal->disposal_vat, 'disposal VAT');
+            $proceedsEntryId = $disposal->proceeds_journal_entry_id;
+            $costsEntryId = $disposal->disposal_costs_journal_entry_id;
+
+            if ($proceeds === null) {
+                if ($costs !== null || $vat !== null || $proceedsEntryId !== null || $costsEntryId !== null) {
+                    throw new InvalidArgumentException('Disposal financial terms are incomplete or inconsistent.');
+                }
+            } else {
+                if ($costs === null || $vat === null || ! is_string($proceedsEntryId) || $proceedsEntryId === '') {
+                    throw new InvalidArgumentException('Disposal proceeds require explicit costs, VAT and a linked posted sale entry.');
+                }
+                $proceedsEntry = JournalEntry::query()->whereKey($proceedsEntryId)->lockForUpdate()->first();
+                if ($proceedsEntry === null || $proceedsEntry->cooperative_id !== $disposal->cooperative_id
+                    || $proceedsEntry->status !== 'posted'
+                    || $proceedsEntry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
+                    throw new InvalidArgumentException('The proceeds journal entry is no longer valid for this disposal.');
+                }
+                if ($costs > 0) {
+                    if (! is_string($costsEntryId) || $costsEntryId === '') {
+                        throw new InvalidArgumentException('Non-zero disposal costs require a linked posted expense/payment journal entry.');
+                    }
+                    $costsEntry = JournalEntry::query()->whereKey($costsEntryId)->lockForUpdate()->first();
+                    if ($costsEntry === null || $costsEntry->cooperative_id !== $disposal->cooperative_id
+                        || $costsEntry->status !== 'posted'
+                        || $costsEntry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
+                        throw new InvalidArgumentException('The disposal costs journal entry is no longer valid.');
+                    }
+                } elseif ($costsEntryId !== null) {
+                    throw new InvalidArgumentException('A disposal costs journal entry is not allowed when disposal costs are zero.');
+                }
+            }
+
             $alreadyDisposed = AccountingFixedAssetDisposal::query()
                 ->where('cooperative_id', $disposal->cooperative_id)
                 ->where('asset_reference', $disposal->asset_reference)
