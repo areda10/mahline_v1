@@ -143,6 +143,7 @@ final class PcscEticReportServiceTest extends TestCase
         self::assertSame('reconciliation_failed', $result['b3']['status']);
         self::assertSame('mismatch', $result['b3']['data']['disposals'][0]['proceeds_entry_reconciliation']['status']);
         self::assertSame('1139.99', $result['b3']['data']['disposals'][0]['proceeds_entry_reconciliation']['journal_debit']);
+        self::assertSame('missing_or_unavailable', $result['b3']['data']['disposals'][0]['costs_entry_reconciliation']['status']);
     }
 
     public function test_rejects_a_disposal_snapshot_that_does_not_match_its_asset(): void
