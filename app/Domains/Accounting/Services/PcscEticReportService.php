@@ -448,6 +448,11 @@ final class PcscEticReportService
     {
         $costs = $this->cents((string) ($disposal['disposal_costs'] ?? '0.00'));
         if ($costs === 0) {
+            if (is_string($disposal['disposal_costs_journal_entry_id'] ?? null)
+                && $disposal['disposal_costs_journal_entry_id'] !== '') {
+                return ['status' => 'mismatch', 'checks' => ['unexpected_costs_entry_for_zero_costs']];
+            }
+
             return ['status' => 'not_applicable', 'checks' => ['zero_disposal_costs']];
         }
 
