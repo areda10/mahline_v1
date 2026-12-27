@@ -33,7 +33,6 @@ BEGIN
     DECLARE v_mission_status VARCHAR(30);
     DECLARE v_delivered_at TIMESTAMP;
     DECLARE v_collected DECIMAL(14,2);
-    DECLARE v_already_allocated DECIMAL(14,2) DEFAULT 0.00;
 
     SELECT status, carrier_id, period_start, period_end
     INTO v_status, v_carrier_id, v_period_start, v_period_end
@@ -47,11 +46,6 @@ BEGIN
     WHERE id = NEW.delivery_mission_id
     FOR UPDATE;
 
-    SELECT COALESCE(SUM(amount), 0.00)
-    INTO v_already_allocated
-    FROM finance_carrier_cod_remittance_allocations
-    WHERE delivery_mission_id = NEW.delivery_mission_id;
-
     IF v_status IS NULL OR v_status <> 'pending'
         OR NEW.amount <= 0
         OR v_mission_carrier_id IS NULL
@@ -60,8 +54,7 @@ BEGIN
         OR v_delivered_at IS NULL
         OR DATE(v_delivered_at) < v_period_start
         OR DATE(v_delivered_at) > v_period_end
-        OR v_collected IS NULL
-        OR v_already_allocated + NEW.amount > v_collected THEN
+        OR v_collected IS NULL THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'COD allocation must target an outstanding eligible mission on a pending remittance.';
     END IF;
