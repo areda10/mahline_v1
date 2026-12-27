@@ -481,7 +481,7 @@ final class FixedAssetWorkspaceController
             'disposal_costs' => ['nullable', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
             'disposal_vat' => ['nullable', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
             'proceeds_journal_entry_id' => ['nullable', 'required_with:disposal_proceeds', 'ulid'],
-            'disposal_costs_journal_entry_id' => ['nullable', 'required_if:disposal_costs,>0', 'ulid'],
+            'disposal_costs_journal_entry_id' => ['nullable', Rule::requiredIf(fn (): bool => is_string($request->input('disposal_costs')) && preg_match('/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/', $request->input('disposal_costs')) === 1 && (float) $request->input('disposal_costs') > 0), 'ulid'],
             'asset_account_code' => ['required', 'string', 'regex:/\\A2\\d{2,11}\\z/'],
             'accumulated_depreciation_account_code' => ['required', 'string', 'regex:/\\A28\\d{1,10}\\z/'],
             'impairment_account_code' => ['required', 'string', 'regex:/\\A29\\d{1,10}\\z/'],
@@ -546,7 +546,7 @@ final class FixedAssetWorkspaceController
             'disposal_costs' => ['nullable', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
             'disposal_vat' => ['nullable', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
             'proceeds_journal_entry_id' => ['nullable', 'required_with:disposal_proceeds', 'ulid'],
-            'disposal_costs_journal_entry_id' => ['nullable', 'required_if:disposal_costs,>0', 'ulid'],
+            'disposal_costs_journal_entry_id' => ['nullable', Rule::requiredIf(fn (): bool => is_string($request->input('disposal_costs')) && preg_match('/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/', $request->input('disposal_costs')) === 1 && (float) $request->input('disposal_costs') > 0), 'ulid'],
         ]);
 
         try {
