@@ -91,22 +91,14 @@ final class PcscEticReportService
             $endsOn,
         );
 
-        $forms['B2']['status'] = $schedules['b2']['status'];
-        $forms['B2']['data'] = $schedules['b2']['data'];
-        $forms['B2']['limitations'] = $schedules['b2']['limitations'];
-        $forms['B2.Bis']['status'] = $schedules['b2bis']['status'];
-        $forms['B2.Bis']['data'] = $schedules['b2bis']['data'];
-        $forms['B2.Bis']['limitations'] = $schedules['b2bis']['limitations'];
-        $forms['B3']['status'] = $schedules['b3']['status'];
-        $forms['B3']['data'] = $schedules['b3']['data'];
-        $forms['B3']['limitations'] = $schedules['b3']['limitations'];
-
-        if ($model === 'simplified') {
-            $forms = [
-                'S1' => $this->simplifiedForm($forms['B2'], 'S1'),
-                'S1.Bis' => $this->simplifiedForm($forms['B2.Bis'], 'S1.Bis'),
-                'S2' => $this->simplifiedForm($forms['B3'], 'S2'),
-            ] + array_diff_key($forms, ['B2' => true, 'B2.Bis' => true, 'B3' => true]);
+        if ($model === 'normal') {
+            $this->applySchedule($forms, 'B2', $schedules['b2']);
+            $this->applySchedule($forms, 'B2.Bis', $schedules['b2bis']);
+            $this->applySchedule($forms, 'B3', $schedules['b3']);
+        } else {
+            $this->applySchedule($forms, 'S1', $schedules['b2']);
+            $this->applySchedule($forms, 'S1.Bis', $schedules['b2bis']);
+            $this->applySchedule($forms, 'S2', $schedules['b3']);
         }
 
         return [
@@ -300,6 +292,14 @@ final class PcscEticReportService
                 ],
             ],
         ];
+    }
+
+    /** @param array<string,array<string,mixed>> $forms @param array<string,mixed> $schedule */
+    private function applySchedule(array &$forms, string $code, array $schedule): void
+    {
+        $forms[$code]['status'] = $schedule['status'];
+        $forms[$code]['data'] = $schedule['data'];
+        $forms[$code]['limitations'] = $schedule['limitations'];
     }
 
     /** @param array<string,mixed> $source */
