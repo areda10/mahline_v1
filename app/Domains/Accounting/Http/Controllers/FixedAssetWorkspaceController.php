@@ -650,7 +650,10 @@ final class FixedAssetWorkspaceController
             ]);
         } catch (InvalidArgumentException $exception) {
             Storage::disk('local')->delete($path);
-            throw ValidationException::withMessages(['disposal_journal_entry_id' => $exception->getMessage()]);
+            $field = str_contains(strtolower($exception->getMessage()), 'mapping')
+                ? 'disposal_account_mapping_set_id'
+                : 'disposal_journal_entry_id';
+            throw ValidationException::withMessages([$field => $exception->getMessage()]);
         } catch (\Throwable $exception) {
             Storage::disk('local')->delete($path);
             throw $exception;
@@ -686,7 +689,10 @@ final class FixedAssetWorkspaceController
                 'disposal_account_mapping_set_id' => $data['disposal_account_mapping_set_id'] ?? null,
             ]);
         } catch (InvalidArgumentException $exception) {
-            throw ValidationException::withMessages(['disposal_proceeds' => $exception->getMessage()]);
+            $field = str_contains(strtolower($exception->getMessage()), 'mapping')
+                ? 'disposal_account_mapping_set_id'
+                : 'disposal_proceeds';
+            throw ValidationException::withMessages([$field => $exception->getMessage()]);
         }
 
         return redirect()->route('backoffice.accounting.fixed-assets.index', $cooperativeId)
