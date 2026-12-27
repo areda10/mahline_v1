@@ -969,6 +969,9 @@ Route::prefix('backoffice/accounting/fixed-assets')
             ->whereUlid('cooperativeId')->middleware('can:accounting.fixed_assets.disposal.create')->name('disposals.create');
         Route::post('/{cooperativeId}/disposals', [FixedAssetWorkspaceController::class, 'storeDisposal'])
             ->whereUlid('cooperativeId')->middleware(['can:accounting.fixed_assets.disposal.create', 'throttle:10,1'])->name('disposals.store');
+        Route::patch('/{cooperativeId}/disposals/{disposalId}/financial-terms', [FixedAssetWorkspaceController::class, 'updateDisposalFinancialTerms'])
+            ->whereUlid('cooperativeId')->whereUlid('disposalId')
+            ->middleware(['can:accounting.fixed_assets.disposal.create', 'throttle:10,1'])->name('disposals.financial-terms.update');
         Route::post('/{cooperativeId}/disposals/{disposalId}/approve', [FixedAssetWorkspaceController::class, 'approveDisposal'])
             ->whereUlid('cooperativeId')->whereUlid('disposalId')
             ->middleware(['can:accounting.fixed_assets.disposal.approve', 'throttle:10,1'])->name('disposals.approve');
