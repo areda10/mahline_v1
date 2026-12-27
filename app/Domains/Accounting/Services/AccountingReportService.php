@@ -46,22 +46,22 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
         return DB::transaction(function () use ($cooperativeId, $accountCode, $startsOn, $endsOn, $auxiliaryType, $auxiliaryId, $currency, $page, $perPage): array {
             $base = $this->linesQuery($cooperativeId, $endsOn, $currency)
                 ->where('l.account_code', $accountCode);
-    
+
             $this->applyAuxiliaryFilter($base, $auxiliaryType, $auxiliaryId);
-    
+
             $opening = (clone $base)
                 ->where('e.accounting_date', '<', $startsOn)
                 ->selectRaw('COALESCE(SUM(l.debit), 0) AS debit')
                 ->selectRaw('COALESCE(SUM(l.credit), 0) AS credit')
                 ->first();
-    
+
             $openingCents = $this->toCents($opening->debit) - $this->toCents($opening->credit);
             $openingBalanceCents = $openingCents;
-    
+
             $periodBase = (clone $base)
                 ->where('e.accounting_date', '>=', $startsOn)
                 ->where('e.accounting_date', '<=', $endsOn);
-    
+
             $periodTotals = (clone $periodBase)
                 ->selectRaw('COALESCE(SUM(l.debit), 0) AS debit')
                 ->selectRaw('COALESCE(SUM(l.credit), 0) AS credit')
@@ -69,7 +69,7 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
             $debitCents = $this->toCents($periodTotals->debit);
             $creditCents = $this->toCents($periodTotals->credit);
             $periodCount = (clone $periodBase)->count();
-    
+
             $rowsQuery = (clone $periodBase)
                 ->select([
                     'e.id as entry_id',
@@ -93,7 +93,7 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
                 ->orderBy('e.id')
                 ->orderBy('l.line_number')
                 ->orderBy('l.id');
-    
+
             $offset = $page === null ? 0 : ($page - 1) * $perPage;
             if ($page !== null && $offset > 0) {
                 // Apply the page boundary before aggregation. A LIMIT on an
@@ -107,7 +107,7 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
                     ->orderBy('l.id')
                     ->limit($offset)
                     ->select(['l.debit', 'l.credit']);
-    
+
                 $priorRows = DB::query()
                     ->fromSub($priorLines, 'prior_lines')
                     ->selectRaw('COALESCE(SUM(prior_lines.debit), 0) AS debit')
@@ -115,18 +115,18 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
                     ->first();
                 $openingCents += $this->toCents($priorRows->debit) - $this->toCents($priorRows->credit);
             }
-    
+
             if ($page !== null) {
                 $rowsQuery->offset($offset)->limit($perPage);
             }
             $rows = $rowsQuery->get();
-    
+
             $runningCents = $openingCents;
             $lines = $rows->map(function (stdClass $row) use (&$runningCents): array {
                 $debit = $this->toCents($row->debit);
                 $credit = $this->toCents($row->credit);
                 $runningCents += $debit - $credit;
-    
+
                 return [
                     'entry_id' => $row->entry_id,
                     'line_id' => $row->line_id,
@@ -146,7 +146,7 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
                     'running_side' => $runningCents > 0 ? 'debit' : ($runningCents < 0 ? 'credit' : 'zero'),
                 ];
             });
-    
+
             $account = DB::table('accounting_chart_accounts as a')
                 ->join('accounting_journal_entries as e', 'e.chart_version_id', '=', 'a.chart_version_id')
                 ->where('e.cooperative_id', $cooperativeId)
@@ -157,7 +157,7 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
                 ->orderByDesc('e.accounting_date')
                 ->select('a.code', 'a.label_official_fr', 'a.label_official_ar', 'a.normal_balance')
                 ->first();
-    
+
             return [
                 'cooperative_id' => $cooperativeId,
                 'account_code' => $accountCode,

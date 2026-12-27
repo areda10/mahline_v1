@@ -65,7 +65,7 @@ final class PcscBalanceSheetComparativeReportService
                 $currentCpcMappingSetId,
                 $currency,
             );
-    
+
             return $this->calculator->calculate($prior, $current);
         }, 3);
     }
