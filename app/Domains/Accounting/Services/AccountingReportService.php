@@ -43,145 +43,147 @@ final class AccountingReportService implements AccountingTrialBalanceProvider
             throw new InvalidArgumentException('A general ledger account code is required.');
         }
 
-        $base = $this->linesQuery($cooperativeId, $endsOn, $currency)
-            ->where('l.account_code', $accountCode);
-
-        $this->applyAuxiliaryFilter($base, $auxiliaryType, $auxiliaryId);
-
-        $opening = (clone $base)
-            ->where('e.accounting_date', '<', $startsOn)
-            ->selectRaw('COALESCE(SUM(l.debit), 0) AS debit')
-            ->selectRaw('COALESCE(SUM(l.credit), 0) AS credit')
-            ->first();
-
-        $openingCents = $this->toCents($opening->debit) - $this->toCents($opening->credit);
-        $openingBalanceCents = $openingCents;
-
-        $periodBase = (clone $base)
-            ->where('e.accounting_date', '>=', $startsOn)
-            ->where('e.accounting_date', '<=', $endsOn);
-
-        $periodTotals = (clone $periodBase)
-            ->selectRaw('COALESCE(SUM(l.debit), 0) AS debit')
-            ->selectRaw('COALESCE(SUM(l.credit), 0) AS credit')
-            ->first();
-        $debitCents = $this->toCents($periodTotals->debit);
-        $creditCents = $this->toCents($periodTotals->credit);
-        $periodCount = (clone $periodBase)->count();
-
-        $rowsQuery = (clone $periodBase)
-            ->select([
-                'e.id as entry_id',
-                'e.accounting_date',
-                'e.journal_code',
-                'e.entry_number',
-                'e.description as entry_description',
-                'e.currency',
-                'e.reversal_of_entry_id',
-                'l.id as line_id',
-                'l.line_number',
-                'l.description as line_description',
-                'l.auxiliary_type',
-                'l.auxiliary_id',
-                'l.debit',
-                'l.credit',
-            ])
-            ->orderBy('e.accounting_date')
-            ->orderBy('e.journal_code')
-            ->orderBy('e.entry_number')
-            ->orderBy('e.id')
-            ->orderBy('l.line_number')
-            ->orderBy('l.id');
-
-        $offset = $page === null ? 0 : ($page - 1) * $perPage;
-        if ($page !== null && $offset > 0) {
-            // Apply the page boundary before aggregation. A LIMIT on an
-            // aggregate query does not limit the rows consumed by SUM().
-            $priorLines = (clone $periodBase)
+        return DB::transaction(function () use ($cooperativeId, $accountCode, $startsOn, $endsOn, $auxiliaryType, $auxiliaryId, $currency, $page, $perPage): array {
+            $base = $this->linesQuery($cooperativeId, $endsOn, $currency)
+                ->where('l.account_code', $accountCode);
+    
+            $this->applyAuxiliaryFilter($base, $auxiliaryType, $auxiliaryId);
+    
+            $opening = (clone $base)
+                ->where('e.accounting_date', '<', $startsOn)
+                ->selectRaw('COALESCE(SUM(l.debit), 0) AS debit')
+                ->selectRaw('COALESCE(SUM(l.credit), 0) AS credit')
+                ->first();
+    
+            $openingCents = $this->toCents($opening->debit) - $this->toCents($opening->credit);
+            $openingBalanceCents = $openingCents;
+    
+            $periodBase = (clone $base)
+                ->where('e.accounting_date', '>=', $startsOn)
+                ->where('e.accounting_date', '<=', $endsOn);
+    
+            $periodTotals = (clone $periodBase)
+                ->selectRaw('COALESCE(SUM(l.debit), 0) AS debit')
+                ->selectRaw('COALESCE(SUM(l.credit), 0) AS credit')
+                ->first();
+            $debitCents = $this->toCents($periodTotals->debit);
+            $creditCents = $this->toCents($periodTotals->credit);
+            $periodCount = (clone $periodBase)->count();
+    
+            $rowsQuery = (clone $periodBase)
+                ->select([
+                    'e.id as entry_id',
+                    'e.accounting_date',
+                    'e.journal_code',
+                    'e.entry_number',
+                    'e.description as entry_description',
+                    'e.currency',
+                    'e.reversal_of_entry_id',
+                    'l.id as line_id',
+                    'l.line_number',
+                    'l.description as line_description',
+                    'l.auxiliary_type',
+                    'l.auxiliary_id',
+                    'l.debit',
+                    'l.credit',
+                ])
                 ->orderBy('e.accounting_date')
                 ->orderBy('e.journal_code')
                 ->orderBy('e.entry_number')
                 ->orderBy('e.id')
                 ->orderBy('l.line_number')
-                ->orderBy('l.id')
-                ->limit($offset)
-                ->select(['l.debit', 'l.credit']);
-
-            $priorRows = DB::query()
-                ->fromSub($priorLines, 'prior_lines')
-                ->selectRaw('COALESCE(SUM(prior_lines.debit), 0) AS debit')
-                ->selectRaw('COALESCE(SUM(prior_lines.credit), 0) AS credit')
+                ->orderBy('l.id');
+    
+            $offset = $page === null ? 0 : ($page - 1) * $perPage;
+            if ($page !== null && $offset > 0) {
+                // Apply the page boundary before aggregation. A LIMIT on an
+                // aggregate query does not limit the rows consumed by SUM().
+                $priorLines = (clone $periodBase)
+                    ->orderBy('e.accounting_date')
+                    ->orderBy('e.journal_code')
+                    ->orderBy('e.entry_number')
+                    ->orderBy('e.id')
+                    ->orderBy('l.line_number')
+                    ->orderBy('l.id')
+                    ->limit($offset)
+                    ->select(['l.debit', 'l.credit']);
+    
+                $priorRows = DB::query()
+                    ->fromSub($priorLines, 'prior_lines')
+                    ->selectRaw('COALESCE(SUM(prior_lines.debit), 0) AS debit')
+                    ->selectRaw('COALESCE(SUM(prior_lines.credit), 0) AS credit')
+                    ->first();
+                $openingCents += $this->toCents($priorRows->debit) - $this->toCents($priorRows->credit);
+            }
+    
+            if ($page !== null) {
+                $rowsQuery->offset($offset)->limit($perPage);
+            }
+            $rows = $rowsQuery->get();
+    
+            $runningCents = $openingCents;
+            $lines = $rows->map(function (stdClass $row) use (&$runningCents): array {
+                $debit = $this->toCents($row->debit);
+                $credit = $this->toCents($row->credit);
+                $runningCents += $debit - $credit;
+    
+                return [
+                    'entry_id' => $row->entry_id,
+                    'line_id' => $row->line_id,
+                    'date' => (string) $row->accounting_date,
+                    'journal_code' => $row->journal_code,
+                    'entry_number' => $row->entry_number,
+                    'entry_description' => $row->entry_description,
+                    'line_number' => (int) $row->line_number,
+                    'description' => $row->line_description ?: $row->entry_description,
+                    'auxiliary_type' => $row->auxiliary_type,
+                    'auxiliary_id' => $row->auxiliary_id,
+                    'currency' => $row->currency,
+                    'reversal_of_entry_id' => $row->reversal_of_entry_id,
+                    'debit' => $this->fromCents($debit),
+                    'credit' => $this->fromCents($credit),
+                    'running_balance' => $this->fromCents($runningCents),
+                    'running_side' => $runningCents > 0 ? 'debit' : ($runningCents < 0 ? 'credit' : 'zero'),
+                ];
+            });
+    
+            $account = DB::table('accounting_chart_accounts as a')
+                ->join('accounting_journal_entries as e', 'e.chart_version_id', '=', 'a.chart_version_id')
+                ->where('e.cooperative_id', $cooperativeId)
+                ->where('e.status', 'posted')
+                ->where('e.currency', $currency)
+                ->where('e.accounting_date', '<=', $endsOn)
+                ->where('a.code', $accountCode)
+                ->orderByDesc('e.accounting_date')
+                ->select('a.code', 'a.label_official_fr', 'a.label_official_ar', 'a.normal_balance')
                 ->first();
-            $openingCents += $this->toCents($priorRows->debit) - $this->toCents($priorRows->credit);
-        }
-
-        if ($page !== null) {
-            $rowsQuery->offset($offset)->limit($perPage);
-        }
-        $rows = $rowsQuery->get();
-
-        $runningCents = $openingCents;
-        $lines = $rows->map(function (stdClass $row) use (&$runningCents): array {
-            $debit = $this->toCents($row->debit);
-            $credit = $this->toCents($row->credit);
-            $runningCents += $debit - $credit;
-
+    
             return [
-                'entry_id' => $row->entry_id,
-                'line_id' => $row->line_id,
-                'date' => (string) $row->accounting_date,
-                'journal_code' => $row->journal_code,
-                'entry_number' => $row->entry_number,
-                'entry_description' => $row->entry_description,
-                'line_number' => (int) $row->line_number,
-                'description' => $row->line_description ?: $row->entry_description,
-                'auxiliary_type' => $row->auxiliary_type,
-                'auxiliary_id' => $row->auxiliary_id,
-                'currency' => $row->currency,
-                'reversal_of_entry_id' => $row->reversal_of_entry_id,
-                'debit' => $this->fromCents($debit),
-                'credit' => $this->fromCents($credit),
-                'running_balance' => $this->fromCents($runningCents),
-                'running_side' => $runningCents > 0 ? 'debit' : ($runningCents < 0 ? 'credit' : 'zero'),
+                'cooperative_id' => $cooperativeId,
+                'account_code' => $accountCode,
+                'account_label_fr' => $account?->label_official_fr,
+                'account_label_ar' => $account?->label_official_ar,
+                'normal_balance' => $account?->normal_balance,
+                'starts_on' => $startsOn,
+                'ends_on' => $endsOn,
+                'currency' => $currency,
+                'opening_balance' => $this->fromCents($openingBalanceCents),
+                'opening_side' => $this->side($openingBalanceCents),
+                'page_opening_balance' => $this->fromCents($openingCents),
+                'page_opening_side' => $this->side($openingCents),
+                'total_debit' => $this->fromCents($debitCents),
+                'total_credit' => $this->fromCents($creditCents),
+                'closing_balance' => $this->fromCents($openingBalanceCents + $debitCents - $creditCents),
+                'closing_side' => $this->side($openingBalanceCents + $debitCents - $creditCents),
+                'lines' => $lines->all(),
+                'pagination' => $page === null ? null : [
+                    'current_page' => $page,
+                    'per_page' => $perPage,
+                    'total' => $periodCount,
+                    'last_page' => max(1, (int) ceil($periodCount / $perPage)),
+                ],
             ];
-        });
-
-        $account = DB::table('accounting_chart_accounts as a')
-            ->join('accounting_journal_entries as e', 'e.chart_version_id', '=', 'a.chart_version_id')
-            ->where('e.cooperative_id', $cooperativeId)
-            ->where('e.status', 'posted')
-            ->where('e.currency', $currency)
-            ->where('e.accounting_date', '<=', $endsOn)
-            ->where('a.code', $accountCode)
-            ->orderByDesc('e.accounting_date')
-            ->select('a.code', 'a.label_official_fr', 'a.label_official_ar', 'a.normal_balance')
-            ->first();
-
-        return [
-            'cooperative_id' => $cooperativeId,
-            'account_code' => $accountCode,
-            'account_label_fr' => $account?->label_official_fr,
-            'account_label_ar' => $account?->label_official_ar,
-            'normal_balance' => $account?->normal_balance,
-            'starts_on' => $startsOn,
-            'ends_on' => $endsOn,
-            'currency' => $currency,
-            'opening_balance' => $this->fromCents($openingBalanceCents),
-            'opening_side' => $this->side($openingBalanceCents),
-            'page_opening_balance' => $this->fromCents($openingCents),
-            'page_opening_side' => $this->side($openingCents),
-            'total_debit' => $this->fromCents($debitCents),
-            'total_credit' => $this->fromCents($creditCents),
-            'closing_balance' => $this->fromCents($openingBalanceCents + $debitCents - $creditCents),
-            'closing_side' => $this->side($openingBalanceCents + $debitCents - $creditCents),
-            'lines' => $lines->all(),
-            'pagination' => $page === null ? null : [
-                'current_page' => $page,
-                'per_page' => $perPage,
-                'total' => $periodCount,
-                'last_page' => max(1, (int) ceil($periodCount / $perPage)),
-            ],
-        ];
+        }, 3);
     }
 
     /**
