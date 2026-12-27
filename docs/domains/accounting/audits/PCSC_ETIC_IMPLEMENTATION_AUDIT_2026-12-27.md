@@ -11,6 +11,7 @@ Branche : `feature/Marketplace`
 - Génération en lecture seule des annexes B2 / S1, B2 bis / S1 bis et B3 / S2 à partir des registres approuvés d'immobilisations.
 - Paramètres de cession HT, frais et TVA saisissables à la création puis modifiables sur un brouillon par un utilisateur autorisé de la coopérative ; les lignes approuvées restent immuables.
 - Calcul indicatif de la VNC et de la plus/moins-value : prix HT − frais de cession − VNC ; la TVA est isolée et n'entre pas dans le calcul du résultat de cession.
+- Contrôle du journal de vente lié : statut posté, date de cession, devise MAD, équilibre débit/crédit, concordance des lignes avec les totaux d'en-tête et rapprochement du débit global avec prix HT + TVA.
 - Contrôle des dates, des références d'actifs, des montants, de la concordance des snapshots de sortie avec les événements approuvés et de la chronologie acquisition/amortissement/dépréciation/sortie.
 - Les formulaires approuvés sont chargés uniquement pour la coopérative, le modèle et la période exacte demandés ; la révision la plus récente est retenue.
 - Aucun mouvement comptable n'est généré et aucune écriture n'est postée.
@@ -19,7 +20,7 @@ Branche : `feature/Marketplace`
 
 Les tableaux B2/S1 et B2 bis/S1 bis sont calculés à partir des acquisitions et événements présents dans les registres approuvés. Le code marque ces tableaux « incomplete » car le domaine ne dispose pas encore d'un import certifié des soldes d'ouverture, d'une gestion exhaustive des productions d'immobilisations par la coopérative, des transferts, réévaluations et autres mouvements statutaires. Le calcul arithmétique d'un tableau ne prouve donc pas son exhaustivité réglementaire.
 
-Le tableau B3/S2 expose désormais le prix de cession HT, les frais, la TVA et l'identifiant de l'écriture de vente. La coopérative peut modifier ces paramètres tant que la sortie est au statut brouillon ; l'approbation rend le dossier immuable. Lorsque les trois montants et l'écriture postée sont présents, le service calcule la VNC et une plus/moins-value provisoire (prix HT − frais − VNC), en isolant la TVA. Le statut reste `pending_reconciliation` : le service ne rapproche pas encore ligne par ligne le prix, les frais et la TVA avec les comptes de l'écriture de vente. En l'absence de ces éléments, B3 reste `incomplete`.
+Le tableau B3/S2 expose désormais le prix de cession HT, les frais, la TVA et l'identifiant de l'écriture de vente. La coopérative peut modifier ces paramètres tant que la sortie est au statut brouillon ; l'approbation rend le dossier immuable. Lorsque les trois montants et l'écriture postée sont présents, le service calcule la VNC et une plus/moins-value provisoire (prix HT − frais − VNC), en isolant la TVA. Le statut reste `pending_reconciliation`, même lorsque les totaux du journal de vente sont rapprochés. Le contrôle actuel vérifie l'équilibre et les totaux globaux, mais ne certifie pas encore l'affectation des crédits aux comptes de produits et de TVA, ni le rattachement des frais à leur écriture de charge/paiement. En l'absence du prix, des frais, de la TVA ou de l'écriture postée, B3 reste `incomplete`.
 
 Les autres formulaires peuvent recevoir une disclosure manuelle structurée et approuvée, accompagnée de références documentaires et d'un hash SHA-256. La validation générique garantit la forme JSON, la taille, les références et la séparation des tâches ; elle ne remplace pas la validation métier spécifique de chaque annexe, le contrôle de la pièce source ni la revue comptable. Une disclosure approuvée n'est pas présentée comme une certification réglementaire.
 
@@ -29,7 +30,7 @@ Les autres formulaires peuvent recevoir une disclosure manuelle structurée et a
 2. Ajouter les écrans, contrôleurs, policies et routes d'accès coopératif avec permissions de consultation, saisie, approbation et export.
 3. Ajouter le stockage privé des pièces ETIC, leur vérification d'intégrité à la lecture et les protections SQL append-only pour les lignes approuvées.
 4. Étendre le registre d'immobilisations aux soldes d'ouverture certifiés, catégories PCSC, productions internes, transferts et tous les mouvements requis.
-5. Terminer le rapprochement B3/S2 : vérifier ligne par ligne l'écriture de vente, les comptes de produits, frais, TVA collectée, créance/encaissement, puis rapprocher la plus/moins-value avec le résultat comptable. Ajouter les tests de modification de brouillon, d'isolation coopérative et d'immutabilité après approbation.
+5. Terminer le rapprochement B3/S2 : introduire des mappings PCSC approuvés par coopérative pour les comptes de produits, TVA, créance/encaissement et frais ; contrôler chaque ligne et relier l'écriture des frais ; rapprocher ensuite la plus/moins-value avec le résultat comptable. Ajouter les tests d'isolation coopérative et d'immutabilité après approbation.
 6. Construire les extracteurs comptables validés pour B1, B4–B14 et C1–C5, avec rapprochement au grand livre, CPC, bilan, ESG et états de financement.
 7. Obtenir une collation visuelle et une validation professionnelle/institutionnelle du modèle PCSC complet avant d'affirmer la conformité réglementaire.
 
