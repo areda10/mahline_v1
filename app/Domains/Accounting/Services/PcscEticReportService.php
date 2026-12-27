@@ -361,6 +361,9 @@ final class PcscEticReportService
                 && is_string($row['proceeds_journal_entry_id'] ?? null)
                 && $row['proceeds_journal_entry_id'] !== '',
         );
+        $b3JournalTotalsReconciled = $periodDisposals !== [] && collect($periodDisposals)->every(
+            fn (array $row): bool => ($this->reconcileProceedsEntry($row)['status'] ?? null) === 'totals_reconciled_account_mapping_pending',
+        );
 
         return [
             'b2' => [
@@ -409,9 +412,10 @@ final class PcscEticReportService
                 ],
                 'limitations' => array_values(array_filter([
                     $b3TermsComplete ? null : 'Each disposal requires an explicit price excluding VAT, disposal costs, VAT amount and linked posted proceeds entry.',
+                    $b3JournalTotalsReconciled ? null : 'At least one linked sale entry is missing, out of scope, unbalanced or does not reconcile to proceeds plus VAT.',
                     'VAT is reported separately and is not included in the capital gain or loss calculation.',
                     'The gain or loss is calculated as proceeds excluding VAT less disposal costs less net book value.',
-                    'The linked journal entry amounts and accounts still require line-by-line reconciliation before B3 can be considered complete for statutory filing.',
+                    'Revenue and VAT account classification, and the expense/payment entry for disposal costs, still require cooperative-approved PCSC mappings and line-level reconciliation.',
                 ])),
             ],
         ];
