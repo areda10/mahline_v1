@@ -124,7 +124,7 @@ final class PcscEticDisclosureRegistry
 
                 $storedChecksum = data_get($media->metadata, 'checksums.original');
                 if (! is_string($storedChecksum)
-                    || preg_match('/\\A[a-f0-9]{64}\\z/i', $storedChecksum) !== 1
+                    || preg_match('/\A[a-f0-9]{64}\z/i', $storedChecksum) !== 1
                     || ! hash_equals(strtolower((string) $disclosure->evidence_sha256), strtolower($storedChecksum))) {
                     continue;
                 }
@@ -138,7 +138,7 @@ final class PcscEticDisclosureRegistry
                     hash_update_stream($context, $stream);
                     fclose($stream);
                     $actualChecksum = hash_final($context);
-                } catch (\\Throwable) {
+                } catch (\Throwable) {
                     continue;
                 }
 
