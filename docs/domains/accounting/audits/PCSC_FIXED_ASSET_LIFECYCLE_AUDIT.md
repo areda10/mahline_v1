@@ -198,3 +198,11 @@ Le registre de cession exige ce mapping dès qu'un prix de cession est renseign�
 **Distinction importante :** les comptes 6512/6513/6514 mentionnés par l'analyse PCSC comme valeur nette comptable des immobilisations cédées ne sont pas utilisés par défaut comme compte des frais externes de cession. Le compte de frais est une sélection distincte en classe 6. Le mapping de la valeur nette comptable et la sortie des classes 2/28/29 restent dans l'écriture de sortie d'actif.
 
 Les tests couvrent la validation d'une famille de compte invalide, les comptes non mappés, les montants incohérents et le scénario nominal avec approbation. L'exécution PHPUnit, Pint et la migration MySQL reste à confirmer localement ; le dépôt distant ne fournit pas une preuve d'exécution.
+
+### Mise à disposition dans l’espace de travail
+
+Le workspace des immobilisations expose maintenant la configuration du mapping : sélection des cinq comptes depuis le plan publié de la coopérative, création d'un brouillon, approbation indépendante, liste des versions approuvées et sélection du mapping lors de la saisie ou de la mise à jour des conditions financières. Les routes de création et d'approbation utilisent les permissions existantes `accounting.fixed_assets.disposal.create` et `accounting.fixed_assets.disposal.approve`. Le mapping est lié à la version du plan comptable des écritures de vente et de frais ; toute divergence de version bloque la validation.
+
+Le compte de charge de frais est volontairement sélectionné dans la classe 6 plutôt que fixé à 6512 : le compte 6512/6513/6514 est utilisé pour la VNC de l'actif cédé selon la documentation fonctionnelle source, et ne doit pas être confondu automatiquement avec des honoraires, commissions, frais de publicité, frais juridiques ou autres frais externes. Le choix précis doit correspondre à la nature de la dépense et au plan validé.
+
+**Statut d'exécution :** code, migrations, routes, contrôles de service et tests sont enregistrés sur `feature/Marketplace`. Aucun test PHP, migration MySQL ou Pint n'a encore été exécuté dans l'environnement Laragon depuis ces changements ; ne pas considérer la tranche comme certifiée avant les résultats locaux.
