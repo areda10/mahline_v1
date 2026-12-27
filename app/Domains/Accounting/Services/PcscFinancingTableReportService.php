@@ -44,23 +44,25 @@ final class PcscFinancingTableReportService
     ): array {
         $this->assertRequest($cooperativeId, $priorStartsOn, $priorEndsOn, $currentStartsOn, $currentEndsOn, $currency);
 
-        $priorSnapshot = $this->reports->trialBalance($cooperativeId, $priorStartsOn, $priorEndsOn, null, null, $currency);
-        $currentSnapshot = $this->reports->trialBalance($cooperativeId, $currentStartsOn, $currentEndsOn, null, null, $currency);
-
-        return $this->buildFromSnapshots(
-            $cooperativeId,
-            $priorStartsOn,
-            $priorEndsOn,
-            $currentStartsOn,
-            $currentEndsOn,
-            $priorMappingSetId,
-            $currentMappingSetId,
-            $priorSnapshot,
-            $currentSnapshot,
-            $stableResources,
-            $stableUses,
-            $currency,
-        );
+        return DB::transaction(function () use ($cooperativeId, $priorStartsOn, $priorEndsOn, $currentStartsOn, $currentEndsOn, $priorMappingSetId, $currentMappingSetId, $stableResources, $stableUses, $currency): array {
+            $priorSnapshot = $this->reports->trialBalance($cooperativeId, $priorStartsOn, $priorEndsOn, null, null, $currency);
+            $currentSnapshot = $this->reports->trialBalance($cooperativeId, $currentStartsOn, $currentEndsOn, null, null, $currency);
+    
+            return $this->buildFromSnapshots(
+                $cooperativeId,
+                $priorStartsOn,
+                $priorEndsOn,
+                $currentStartsOn,
+                $currentEndsOn,
+                $priorMappingSetId,
+                $currentMappingSetId,
+                $priorSnapshot,
+                $currentSnapshot,
+                $stableResources,
+                $stableUses,
+                $currency,
+            );
+        }, 3);
     }
 
     /**
