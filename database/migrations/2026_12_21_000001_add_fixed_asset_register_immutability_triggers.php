@@ -46,60 +46,8 @@ return new class extends Migration
                             OR NEW.approved_at IS NULL
                             OR NEW.approval_evidence IS NULL
                             OR CHAR_LENGTH(TRIM(NEW.approval_evidence)) = 0
-                            OR NEW.created_by NOT REGEXP '^[0-7][0-9A-HJKMNP-TV-Z]{25}
-                END");
-
-            DB::unprepared("CREATE TRIGGER {$deleteTrigger} BEFORE DELETE ON {$table}
-                FOR EACH ROW
-                BEGIN
-                    IF OLD.status = 'approved' THEN
-                        SIGNAL SQLSTATE '45000'
-                            SET MESSAGE_TEXT = 'Approved fixed-asset register records are immutable';
-                    END IF;
-                END");
-        }
-    }
-
-    public function down(): void
-    {
-        if (DB::getDriverName() !== 'mysql') {
-            return;
-        }
-
-        foreach (self::TABLES as [$updateTrigger, $deleteTrigger]) {
-            DB::unprepared('DROP TRIGGER IF EXISTS '.$updateTrigger);
-            DB::unprepared('DROP TRIGGER IF EXISTS '.$deleteTrigger);
-        }
-    }
-};
-
-                            OR NEW.approved_by NOT REGEXP '^[0-7][0-9A-HJKMNP-TV-Z]{25}
-                END");
-
-            DB::unprepared("CREATE TRIGGER {$deleteTrigger} BEFORE DELETE ON {$table}
-                FOR EACH ROW
-                BEGIN
-                    IF OLD.status = 'approved' THEN
-                        SIGNAL SQLSTATE '45000'
-                            SET MESSAGE_TEXT = 'Approved fixed-asset register records are immutable';
-                    END IF;
-                END");
-        }
-    }
-
-    public function down(): void
-    {
-        if (DB::getDriverName() !== 'mysql') {
-            return;
-        }
-
-        foreach (self::TABLES as [$updateTrigger, $deleteTrigger]) {
-            DB::unprepared('DROP TRIGGER IF EXISTS '.$updateTrigger);
-            DB::unprepared('DROP TRIGGER IF EXISTS '.$deleteTrigger);
-        }
-    }
-};
- THEN
+                            OR UPPER(NEW.created_by) NOT REGEXP '^[0-7][0-9A-HJKMNP-TV-Z]{25}$'
+                            OR UPPER(NEW.approved_by) NOT REGEXP '^[0-7][0-9A-HJKMNP-TV-Z]{25}$' THEN
                             SIGNAL SQLSTATE '45000'
                                 SET MESSAGE_TEXT = 'Fixed-asset approval requires distinct valid maker and checker identities and evidence';
                         END IF;
