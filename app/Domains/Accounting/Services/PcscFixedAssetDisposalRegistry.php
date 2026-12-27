@@ -35,6 +35,9 @@ final class PcscFixedAssetDisposalRegistry
             $vat = $this->optionalCents($input['disposal_vat'] ?? null, 'disposal VAT');
             $proceedsEntryId = $input['proceeds_journal_entry_id'] ?? null;
             if ($proceeds !== null) {
+                if ($costs === null || $vat === null) {
+                    throw new InvalidArgumentException('Disposal proceeds require explicit disposal costs and VAT amounts, including zero values.');
+                }
                 if ($proceedsEntryId !== null && (! is_string($proceedsEntryId) || $proceedsEntryId === '')) {
                     throw new InvalidArgumentException('A valid proceeds journal entry identifier is required.');
                 }
