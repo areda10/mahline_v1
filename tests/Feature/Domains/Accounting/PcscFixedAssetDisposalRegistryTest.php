@@ -13,6 +13,7 @@ use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDepreciationRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetDisposalRegistry;
+use App\Domains\Accounting\Services\PcscFixedAssetDisposalAccountMappingRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetImpairmentRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
 use App\Domains\Cooperatives\Models\Cooperative;
@@ -42,7 +43,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'validated_at' => now(),
         ]);
 
-        foreach (['5161', '7111', '2310', '2810', '2910', '6811', '6812', '3421', '4455', '6512'] as $code) {
+        foreach (['5161', '7111', '2310', '2810', '2910', '6811', '6812', '3421', '4455', '6512', '3481', '7512'] as $code) {
             AccountingChartAccount::query()->create([
                 'chart_version_id' => $chart->getKey(),
                 'code' => $code,
@@ -180,6 +181,32 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         ];
     }
 
+    private function approvedDisposalMapping(string $chartVersionId): string
+    {
+        $registry = app(PcscFixedAssetDisposalAccountMappingRegistry::class);
+        $draft = $registry->createDraft(
+            $chartVersionId,
+            'DISPOSAL-'.uniqid(),
+            'Mapping PCSC cession immobilisation de test',
+            [
+                'receivable_account_code' => '3481',
+                'disposal_revenue_account_code' => '7512',
+                'vat_payable_account_code' => '4455',
+                'disposal_cost_expense_account_code' => '6512',
+                'disposal_cost_settlement_account_code' => '5161',
+            ],
+            (string) Str::ulid(),
+            'PCSC test source',
+            str_repeat('a', 64),
+        );
+
+        return (string) $registry->approve(
+            (string) $draft->getKey(),
+            (string) Str::ulid(),
+            'Validation indépendante du mapping dans le test',
+        )->getKey();
+    }
+
     public function test_disposal_requires_a_creator_ulid(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
@@ -234,8 +261,8 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'idempotency_key' => 'asset-disposal-sale-'.uniqid(),
             'description' => 'Facture de cession immobilisation',
             'lines' => [
-                ['account_code' => '3421', 'debit' => '1140.00', 'credit' => '0.00'],
-                ['account_code' => '7111', 'debit' => '0.00', 'credit' => '950.00'],
+                ['account_code' => '3481', 'debit' => '1140.00', 'credit' => '0.00'],
+                ['account_code' => '7512', 'debit' => '0.00', 'credit' => '950.00'],
                 ['account_code' => '4455', 'debit' => '0.00', 'credit' => '190.00'],
             ],
         ]);
@@ -266,6 +293,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         }
 
         $payload['disposal_costs_journal_entry_id'] = (string) $costsEntry->getKey();
+        $payload['disposal_account_mapping_set_id'] = $this->approvedDisposalMapping((string) $saleEntry->chart_version_id);
         $draft = $registry->createDraft($payload);
         $this->assertSame((string) $costsEntry->getKey(), (string) $draft->disposal_costs_journal_entry_id);
 
@@ -284,8 +312,8 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'idempotency_key' => 'asset-disposal-sale-mismatch-'.uniqid(),
             'description' => 'Cession avec montant incohérent',
             'lines' => [
-                ['account_code' => '3421', 'debit' => '1140.01', 'credit' => '0.00'],
-                ['account_code' => '7111', 'debit' => '0.00', 'credit' => '950.01'],
+                ['account_code' => '3481', 'debit' => '1140.01', 'credit' => '0.00'],
+                ['account_code' => '7512', 'debit' => '0.00', 'credit' => '950.01'],
                 ['account_code' => '4455', 'debit' => '0.00', 'credit' => '190.00'],
             ],
         ]);
@@ -295,6 +323,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $payload['disposal_costs'] = '0.00';
         $payload['disposal_vat'] = '190.00';
         $payload['proceeds_journal_entry_id'] = (string) $saleEntry->getKey();
+        $payload['disposal_account_mapping_set_id'] = $this->approvedDisposalMapping((string) $saleEntry->chart_version_id);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Disposal proceeds and VAT journal entry must have matching debit and credit totals equal to 1140.00.');
@@ -312,8 +341,8 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'idempotency_key' => 'asset-disposal-sale-for-cost-mismatch-'.uniqid(),
             'description' => 'Facture de cession immobilisation',
             'lines' => [
-                ['account_code' => '3421', 'debit' => '1140.00', 'credit' => '0.00'],
-                ['account_code' => '7111', 'debit' => '0.00', 'credit' => '950.00'],
+                ['account_code' => '3481', 'debit' => '1140.00', 'credit' => '0.00'],
+                ['account_code' => '7512', 'debit' => '0.00', 'credit' => '950.00'],
                 ['account_code' => '4455', 'debit' => '0.00', 'credit' => '190.00'],
             ],
         ]);
@@ -335,6 +364,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $payload['disposal_vat'] = '190.00';
         $payload['proceeds_journal_entry_id'] = (string) $saleEntry->getKey();
         $payload['disposal_costs_journal_entry_id'] = (string) $costsEntry->getKey();
+        $payload['disposal_account_mapping_set_id'] = $this->approvedDisposalMapping((string) $saleEntry->chart_version_id);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Disposal costs journal entry must have matching debit and credit totals equal to 25.00.');
