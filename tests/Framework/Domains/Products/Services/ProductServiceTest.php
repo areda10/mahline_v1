@@ -388,6 +388,6 @@ final class ProductServiceTest extends TestCase
             $attributes['category_ids'] = [(string) $category->getKey()];
         }
 
-        return $this->service->create($cooperativeId, $attributes, $actor);
+        if (($attributes['product_type'] ?? 'simple') === 'simple' && ! array_key_exists('price', $attributes)) {\n            $attributes['price'] = '10.00';\n        }\n\n        return $this->service->create($cooperativeId, $attributes, $actor);
     }
 }
