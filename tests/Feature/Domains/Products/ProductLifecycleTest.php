@@ -6,11 +6,11 @@ namespace Tests\Feature\Domains\Products;
 
 use App\Domains\Categories\Models\Category;
 use App\Domains\Products\Models\Product;
-use App\Domains\Products\Models\ProductVariant;
 use App\Domains\Products\Models\ProductUnit;
-use Database\Seeders\ProductUnitSeeder;
+use App\Domains\Products\Models\ProductVariant;
 use App\Domains\Products\Services\ProductService;
 use App\Domains\Products\Services\ProductVariantService;
+use Database\Seeders\ProductUnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
