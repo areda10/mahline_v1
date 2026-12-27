@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Domains\Accounting\Models;
 
 use App\Core\Foundation\Models\BaseModel;
-use App\Domains\Media\Models\Media;
-use App\Shared\Contracts\AccountingEvidenceOwner;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use LogicException;
 
-final class AccountingPcscEticDisclosure extends BaseModel implements AccountingEvidenceOwner
+final class AccountingPcscEticDisclosure extends BaseModel
 {
     protected $table = 'accounting_pcsc_etic_disclosures';
 
@@ -28,21 +26,6 @@ final class AccountingPcscEticDisclosure extends BaseModel implements Accounting
     public function supportingDocuments(): MorphMany
     {
         return $this->morphMany(AccountingSupportingDocument::class, 'documentable');
-    }
-
-    public function media(): MorphMany
-    {
-        return $this->morphMany(Media::class, 'mediable');
-    }
-
-    public function accountingEvidenceCooperativeId(): string
-    {
-        return (string) $this->cooperative_id;
-    }
-
-    public function accountingEvidenceUploadOpen(): bool
-    {
-        return $this->status === 'draft';
     }
 
     protected static function booted(): void
