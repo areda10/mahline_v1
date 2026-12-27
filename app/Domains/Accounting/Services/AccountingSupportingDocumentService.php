@@ -93,6 +93,12 @@ final class AccountingSupportingDocumentService
                 ->lockForUpdate()
                 ->findOrFail($documentable->getKey());
 
+            if ((string) $lockedOwner->getAttribute('cooperative_id') !== $cooperativeId) {
+                throw ValidationException::withMessages([
+                    'documentable_id' => ['La pièce justificative doit rester rattachée à un objet comptable de cette coopérative.'],
+                ]);
+            }
+
             if ($lockedOwner instanceof AccountingPcscEticDisclosure && $lockedOwner->status !== 'draft') {
                 throw ValidationException::withMessages([
                     'documentable_id' => ['Une pièce ne peut être ajoutée qu’à une annexe ETIC en brouillon.'],
