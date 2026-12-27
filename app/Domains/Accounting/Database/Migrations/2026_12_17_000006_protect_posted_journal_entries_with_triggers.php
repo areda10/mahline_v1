@@ -167,5 +167,14 @@ SQL);
         DB::unprepared('DROP TRIGGER IF EXISTS accounting_journal_entries_prevent_posted_insert');
         DB::unprepared('DROP TRIGGER IF EXISTS accounting_journal_entries_prevent_posted_delete');
         DB::unprepared('DROP TRIGGER IF EXISTS accounting_journal_entries_prevent_posted_update');
+
+        // Restore the original migration's ON DELETE CASCADE behavior on rollback.
+        Schema::table('accounting_journal_lines', function (Blueprint $table): void {
+            $table->dropForeign(['journal_entry_id']);
+            $table->foreign('journal_entry_id')
+                ->references('id')
+                ->on('accounting_journal_entries')
+                ->cascadeOnDelete();
+        });
     }
 };
