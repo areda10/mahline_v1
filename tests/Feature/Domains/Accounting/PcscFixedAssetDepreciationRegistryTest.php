@@ -312,6 +312,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
             'expense_account_code' => '6812', 'accumulated_impairment_account_code' => '2910',
             'journal_entry_id' => (string) $impairmentEntry->getKey(),
             'evidence_reference' => 'impairment.pdf', 'evidence_sha256' => hash('sha256', 'impairment'),
+            'created_by' => (string) Str::ulid(),
         ]);
         $impairmentRegistry->approve((string) $impairment->getKey(), (string) Str::ulid(), 'Rapport signé');
 
@@ -343,6 +344,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
             'journal_entry_id' => (string) $futureImpairmentEntry->getKey(),
             'evidence_reference' => 'future-impairment.pdf',
             'evidence_sha256' => hash('sha256', 'future impairment evidence'),
+            'created_by' => (string) Str::ulid(),
         ]);
         $impairmentRegistry->approve((string) $impairment->getKey(), (string) Str::ulid(), 'Rapport signé');
 
@@ -399,6 +401,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
             'journal_entry_id' => (string) $futureEntry->getKey(),
             'evidence_reference' => 'future-impairment.pdf',
             'evidence_sha256' => hash('sha256', 'future impairment evidence'),
+            'created_by' => (string) Str::ulid(),
         ]);
         $impairmentRegistry->approve((string) $futureDraft->getKey(), (string) Str::ulid(), 'Rapport futur signé');
 
