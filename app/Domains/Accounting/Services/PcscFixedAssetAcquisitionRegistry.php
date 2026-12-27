@@ -66,9 +66,10 @@ final class PcscFixedAssetAcquisitionRegistry
                 throw new InvalidArgumentException('A SHA-256 hash of the acquisition evidence is required.');
             }
             $creator = $input['created_by'] ?? null;
-            if ($creator !== null && (! is_string($creator) || preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i', $creator) !== 1)) {
-                throw new InvalidArgumentException('Creator must be a ULID.');
+            if (! is_string($creator) || preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i', $creator) !== 1) {
+                throw new InvalidArgumentException('A valid creator ULID is required.');
             }
+            $creator = strtoupper($creator);
 
             return AccountingFixedAssetAcquisition::query()->create([
                 'cooperative_id' => $coop,
@@ -97,7 +98,10 @@ final class PcscFixedAssetAcquisitionRegistry
             if ($asset->status !== 'draft') {
                 throw new InvalidArgumentException('Only a draft fixed-asset acquisition can be approved.');
             }
-            if ((string) $asset->created_by === $approverId) {
+            if (! is_string($asset->created_by) || preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i', $asset->created_by) !== 1) {
+                throw new InvalidArgumentException('A valid draft creator is required before approval.');
+            }
+            if (strtoupper($asset->created_by) === strtoupper($approverId)) {
                 throw new InvalidArgumentException('The acquisition creator cannot approve their own draft.');
             }
 
