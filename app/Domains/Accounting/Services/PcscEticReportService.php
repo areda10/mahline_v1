@@ -388,7 +388,7 @@ final class PcscEticReportService
                 'limitations' => $b2bisLimitations,
             ],
             'b3' => [
-                'status' => $b3TermsComplete ? 'pending_reconciliation' : 'incomplete',
+                'status' => ! $b3TermsComplete ? 'incomplete' : (! $b3JournalTotalsReconciled ? 'reconciliation_failed' : 'pending_reconciliation'),
                 'data' => [
                     'disposals' => array_values(array_map(fn (array $row): array => [
                         'reference' => $row['reference'],
@@ -412,7 +412,7 @@ final class PcscEticReportService
                 ],
                 'limitations' => array_values(array_filter([
                     $b3TermsComplete ? null : 'Each disposal requires an explicit price excluding VAT, disposal costs, VAT amount and linked posted proceeds entry.',
-                    $b3JournalTotalsReconciled ? null : 'At least one linked sale entry is missing, out of scope, unbalanced or does not reconcile to proceeds plus VAT.',
+                    $b3TermsComplete && ! $b3JournalTotalsReconciled ? 'At least one linked sale entry is missing, out of scope, unbalanced or does not reconcile to proceeds plus VAT.' : null,
                     'VAT is reported separately and is not included in the capital gain or loss calculation.',
                     'The gain or loss is calculated as proceeds excluding VAT less disposal costs less net book value.',
                     'Revenue and VAT account classification, and the expense/payment entry for disposal costs, still require cooperative-approved PCSC mappings and line-level reconciliation.',
