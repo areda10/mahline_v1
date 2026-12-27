@@ -85,9 +85,10 @@ final class PcscFixedAssetDisposalRegistry
             }
 
             $creator = $input['created_by'] ?? null;
-            if ($creator !== null && (! is_string($creator) || preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i', $creator) !== 1)) {
-                throw new InvalidArgumentException('Creator must be a ULID.');
+            if (! is_string($creator) || preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i', $creator) !== 1) {
+                throw new InvalidArgumentException('A valid creator ULID is required.');
             }
+            $creator = strtoupper($creator);
 
             return AccountingFixedAssetDisposal::query()->create([
                 'cooperative_id' => $coop,
@@ -124,7 +125,10 @@ final class PcscFixedAssetDisposalRegistry
 
             // Enforce maker-checker in the domain service as well as the HTTP layer;
             // callers such as jobs, CLI commands or future APIs must not bypass it.
-            if ($disposal->created_by !== null && $disposal->created_by === $approverId) {
+            if (! is_string($disposal->created_by) || preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i', $disposal->created_by) !== 1) {
+                throw new InvalidArgumentException('A valid draft creator is required before approval.');
+            }
+            if (strtoupper($disposal->created_by) === strtoupper($approverId)) {
                 throw new InvalidArgumentException('The draft creator cannot approve their own fixed-asset disposal.');
             }
 
