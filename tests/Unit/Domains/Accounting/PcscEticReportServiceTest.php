@@ -51,7 +51,7 @@ final class PcscEticReportServiceTest extends TestCase
     {
         $result = $this->service()->fixedAssetSchedules(
             [['reference' => 'A-1', 'label' => 'Machine', 'date' => '2025-01-01', 'amount' => '1000.00', 'account_code' => '2311']],
-            [],
+            [['reference' => 'A-1', 'date' => '2026-06-30', 'amount' => '200.00', 'account_code' => '2831']],
             [],
             [[
                 'reference' => 'A-1',
