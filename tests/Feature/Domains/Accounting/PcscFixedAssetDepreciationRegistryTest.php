@@ -63,6 +63,7 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
             'acquisition_date' => '2026-01-01', 'acquisition_cost' => '10000.00', 'asset_account_code' => '2310',
             'acquisition_journal_entry_id' => (string) $acqEntry->getKey(),
             'evidence_reference' => 'acq.pdf', 'evidence_sha256' => hash('sha256', 'acq'),
+            'created_by' => (string) Str::ulid(),
         ]);
         $acqRegistry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Acquisition vérifiée');
 
@@ -89,6 +90,30 @@ final class PcscFixedAssetDepreciationRegistryTest extends TestCase
             'evidence_sha256' => hash('sha256', 'depreciation evidence'),
             'created_by' => (string) Str::ulid(),
         ];
+    }
+
+    public function test_depreciation_requires_a_creator_ulid(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [$entry, $registry] = $this->setupAsset((string) $coop->getKey());
+        $payload = $this->payload((string) $coop->getKey(), $entry);
+        unset($payload['created_by']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A valid creator ULID is required.');
+        $registry->createDraft($payload);
+    }
+
+    public function test_legacy_depreciation_draft_without_creator_cannot_be_approved(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        [$entry, $registry] = $this->setupAsset((string) $coop->getKey());
+        $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
+        DB::table('accounting_fixed_asset_depreciation_events')->where('id', $draft->getKey())->update(['created_by' => null]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A valid draft creator is required before approval.');
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV signé');
     }
 
     public function test_depreciation_creator_cannot_approve_their_own_draft(): void
