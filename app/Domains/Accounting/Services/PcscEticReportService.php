@@ -141,7 +141,7 @@ final class PcscEticReportService
             'ends_on' => $endsOn,
             'currency' => 'MAD',
             'forms' => $forms,
-            'overall_status' => collect($forms)->every(fn (array $form): bool => $form['status'] === 'complete')
+            'overall_status' => collect($forms)->every(fn (array $form): bool => in_array($form['status'], ['complete', 'approved'], true))
                 ? 'complete' : 'incomplete',
             'read_only' => true,
             'posting_performed' => false,
@@ -183,9 +183,6 @@ final class PcscEticReportService
                 throw new InvalidArgumentException('Duplicate approved fixed-asset acquisition reference in ETIC source data.');
             }
             $this->date($row['date']);
-            if ($row['date'] > $endsOn) {
-                continue;
-            }
             $assets[$reference] = $row;
         }
 
