@@ -160,15 +160,32 @@
 
 <section class="card">
     <h2>Sorties en attente d’approbation</h2>
-    <div class="table-wrap"><table><thead><tr><th>Immobilisation</th><th>Date</th><th>VNC</th><th>Écriture</th><th>Justificatif</th><th>Décision</th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>Immobilisation</th><th>Date</th><th>VNC</th><th>Écriture de sortie</th><th>Justificatif</th><th>Conditions financières</th><th>Décision</th></tr></thead><tbody>
     @forelse ($disposalDrafts as $draft)
         <tr><td>{{ $draft->asset_reference }} — {{ $draft->asset_label }}</td><td>{{ $draft->disposal_date->format('d/m/Y') }}</td><td>{{ $draft->net_book_value }} MAD</td><td>{{ $draft->disposal_journal_entry_id }}</td><td><a href="{{ route('backoffice.accounting.fixed-assets.disposals.evidence', [$cooperative->getKey(), $draft->getKey()]) }}">Consulter</a></td><td>
+        @if ($canCreateDisposal)
+            <form method="POST" action="{{ route('backoffice.accounting.fixed-assets.disposals.financial-terms.update', [$cooperative->getKey(), $draft->getKey()]) }}">
+                @csrf @method('PATCH')
+                <label for="proceeds_{{ $draft->getKey() }}">Prix HT (MAD)</label>
+                <input id="proceeds_{{ $draft->getKey() }}" name="disposal_proceeds" inputmode="decimal" pattern="[0-9]{1,13}(\.[0-9]{1,2})?" value="{{ $draft->disposal_proceeds }}" placeholder="Prix HT">
+                <label for="costs_{{ $draft->getKey() }}">Frais (MAD)</label>
+                <input id="costs_{{ $draft->getKey() }}" name="disposal_costs" inputmode="decimal" pattern="[0-9]{1,13}(\.[0-9]{1,2})?" value="{{ $draft->disposal_costs }}" placeholder="0.00">
+                <label for="vat_{{ $draft->getKey() }}">TVA (MAD)</label>
+                <input id="vat_{{ $draft->getKey() }}" name="disposal_vat" inputmode="decimal" pattern="[0-9]{1,13}(\.[0-9]{1,2})?" value="{{ $draft->disposal_vat }}" placeholder="0.00">
+                <label for="proceeds_entry_{{ $draft->getKey() }}">ULID écriture de vente postée</label>
+                <input id="proceeds_entry_{{ $draft->getKey() }}" name="proceeds_journal_entry_id" value="{{ $draft->proceeds_journal_entry_id }}" maxlength="26" placeholder="Rattacher l’écriture">
+                <button class="button button-secondary" type="submit">Enregistrer les montants</button>
+            </form>
+        @else
+            <span class="muted">Modification non autorisée</span>
+        @endif
+        </td><td>
         @if ($canApproveDisposal && (string) $draft->created_by !== (string) auth()->id())
             <form method="POST" action="{{ route('backoffice.accounting.fixed-assets.disposals.approve', [$cooperative->getKey(), $draft->getKey()]) }}">@csrf<label for="disposal_approval_{{ $draft->getKey() }}">Référence du PV</label><input id="disposal_approval_{{ $draft->getKey() }}" name="approval_evidence" required minlength="3" maxlength="2000"><button class="button" type="submit">Approuver</button></form>
         @elseif ($canApproveDisposal)<span class="muted">Un autre utilisateur doit approuver</span>
         @else <span class="muted">En attente</span> @endif
         </td></tr>
-    @empty<tr><td colspan="6" class="empty">Aucun brouillon de sortie en attente.</td></tr>@endforelse
+    @empty<tr><td colspan="7" class="empty">Aucun brouillon de sortie en attente.</td></tr>@endforelse
     </tbody></table></div>
 </section>
 
