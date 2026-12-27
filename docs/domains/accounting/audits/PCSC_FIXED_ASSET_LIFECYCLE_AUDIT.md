@@ -180,3 +180,21 @@ Le registre de cession contrôle maintenant les montants des écritures liées a
 **Limite V1 explicite :** ce correctif certifie le rapprochement des totaux d'écritures, pas l'affectation comptable de chaque ligne. Il ne déduit aucun numéro PCSC et ne prouve pas encore, ligne par ligne, que le débit correspond au compte de créance, que le crédit correspond au produit de cession, que la TVA est portée au compte de TVA à reverser, ou que les frais et leur règlement utilisent les comptes attendus. Ces rôles nécessitent un mapping B3 explicite, approuvé et lié à la version du plan comptable de la coopérative. Tant que ce mapping et le rapprochement ligne-par-ligne ne sont pas implémentés, B3 reste provisoire et non certifié.
 
 Tests ajoutés dans `PcscFixedAssetDisposalRegistryTest`. L'exécution PHPUnit, Pint et la suite Accounting doit être confirmée dans l'environnement local ; la revue GitHub ne constitue pas une preuve d'exécution.
+
+## Mapping PCSC V1 des cinq rôles comptables de cession (27-12-2026)
+
+Un registre `PcscFixedAssetDisposalAccountMappingRegistry` et son modèle versionnent désormais les cinq comptes par version publiée du plan comptable :
+
+1. Créance sur cession : compte de la famille PCSC 3481, au débit pour le montant TTC.
+2. Produit de cession : compte de la famille 7512, 7513 ou 7514, au crédit pour le prix HT. Le compte précis est choisi dans le plan publié de la coopérative ; il n'est pas déduit automatiquement d'un code d'immobilisation non arbitré.
+3. TVA à reverser : compte de la famille 4455, au crédit pour la TVA déclarée.
+4. Frais de cession : compte de charge classe 6 validé et postable, au débit pour le montant des frais. Le compte doit être choisi selon la nature réelle des frais ; le code de test 6999 est uniquement synthétique et n'est pas une recommandation PCSC.
+5. Règlement des frais : compte de trésorerie classe 5 validé et postable, au crédit pour le montant réglé.
+
+Le mapping est lié à une version publiée du plan, créé en brouillon puis approuvé avec un acteur et une preuve. Les cinq comptes doivent être validés/postables dans cette version et distincts. Une fois approuvé, le mapping est immuable.
+
+Le registre de cession exige ce mapping dès qu'un prix de cession est renseigné. À la création, à la modification des conditions et à l'approbation, les lignes postées sont contrôlées individuellement : compte de créance = débit TTC ; produit = crédit HT ; TVA = crédit TVA ; frais = débit frais ; règlement = crédit frais. Les écritures de vente et de frais doivent utiliser la même version de plan que le mapping, être postées, de la même coopérative et à la date de cession. Les totaux débit/crédit restent contrôlés en défense supplémentaire.
+
+**Distinction importante :** les comptes 6512/6513/6514 mentionnés par l'analyse PCSC comme valeur nette comptable des immobilisations cédées ne sont pas utilisés par défaut comme compte des frais externes de cession. Le compte de frais est une sélection distincte en classe 6. Le mapping de la valeur nette comptable et la sortie des classes 2/28/29 restent dans l'écriture de sortie d'actif.
+
+Les tests couvrent la validation d'une famille de compte invalide, les comptes non mappés, les montants incohérents et le scénario nominal avec approbation. L'exécution PHPUnit, Pint et la migration MySQL reste à confirmer localement ; le dépôt distant ne fournit pas une preuve d'exécution.
