@@ -92,6 +92,45 @@ final class PcscEticReportServiceTest extends TestCase
         self::assertNotEmpty($result['b3']['limitations']);
     }
 
+    public function test_flags_b3_when_linked_sale_entry_totals_do_not_match_proceeds_and_vat(): void
+    {
+        $result = $this->service()->fixedAssetSchedules(
+            [['reference' => 'A-1', 'label' => 'Machine', 'date' => '2025-01-01', 'amount' => '1000.00', 'account_code' => '2311']],
+            [['reference' => 'A-1', 'date' => '2026-06-30', 'amount' => '200.00', 'account_code' => '2831']],
+            [],
+            [[
+                'reference' => 'A-1',
+                'date' => '2026-06-30',
+                'gross' => '1000.00',
+                'depreciation' => '200.00',
+                'impairment' => '0.00',
+                'net_book_value' => '800.00',
+                'disposal_proceeds' => '950.00',
+                'disposal_costs' => '25.00',
+                'disposal_vat' => '190.00',
+                'proceeds_journal_entry_id' => '01JGF5M6QW3R8K2N7P4T9V6XAZ',
+                'proceeds_entry' => [
+                    'status' => 'posted',
+                    'date' => '2026-06-30',
+                    'currency' => 'MAD',
+                    'total_debit' => '1139.99',
+                    'total_credit' => '1139.99',
+                    'lines' => [
+                        ['debit' => '1139.99', 'credit' => '0.00', 'account_code' => '3421'],
+                        ['debit' => '0.00', 'credit' => '949.99', 'account_code' => '7111'],
+                        ['debit' => '0.00', 'credit' => '190.00', 'account_code' => '4455'],
+                    ],
+                ],
+            ]],
+            '2026-01-01',
+            '2026-12-31',
+        );
+
+        self::assertSame('reconciliation_failed', $result['b3']['status']);
+        self::assertSame('mismatch', $result['b3']['data']['disposals'][0]['proceeds_entry_reconciliation']['status']);
+        self::assertSame('1139.99', $result['b3']['data']['disposals'][0]['proceeds_entry_reconciliation']['journal_debit']);
+    }
+
     public function test_rejects_a_disposal_snapshot_that_does_not_match_its_asset(): void
     {
         $this->expectException(InvalidArgumentException::class);
