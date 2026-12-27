@@ -9,6 +9,7 @@ use App\Domains\Accounting\Models\AccountingFixedAssetDepreciationEvent;
 use App\Domains\Accounting\Models\AccountingFixedAssetDisposal;
 use App\Domains\Accounting\Models\AccountingFixedAssetImpairmentEvent;
 use App\Domains\Accounting\Models\AccountingPcscEticDisclosure;
+use App\Domains\Accounting\Models\JournalEntry;
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 
@@ -60,6 +61,13 @@ final class PcscEticReportService
             ->where('cooperative_id', $cooperativeId)->where('status', 'approved')
             ->whereDate('disposal_date', '<=', $endsOn)->orderBy('disposal_date')->get();
 
+        $proceedsEntries = JournalEntry::query()
+            ->with('lines')
+            ->where('cooperative_id', $cooperativeId)
+            ->whereIn('id', $disposals->pluck('proceeds_journal_entry_id')->filter()->unique())
+            ->get()
+            ->keyBy(fn (JournalEntry $entry): string => (string) $entry->getKey());
+
         $schedules = $this->fixedAssetSchedules(
             $acquisitions->map(fn ($row): array => [
                 'reference' => $row->asset_reference,
@@ -91,6 +99,18 @@ final class PcscEticReportService
                 'disposal_costs' => $row->disposal_costs === null ? null : (string) $row->disposal_costs,
                 'disposal_vat' => $row->disposal_vat === null ? null : (string) $row->disposal_vat,
                 'proceeds_journal_entry_id' => $row->proceeds_journal_entry_id,
+                'proceeds_entry' => ($entry = $proceedsEntries->get((string) $row->proceeds_journal_entry_id)) === null ? null : [
+                    'status' => $entry->status,
+                    'date' => $entry->accounting_date->format('Y-m-d'),
+                    'currency' => $entry->currency,
+                    'total_debit' => (string) $entry->total_debit,
+                    'total_credit' => (string) $entry->total_credit,
+                    'lines' => $entry->lines->map(fn ($line): array => [
+                        'debit' => (string) $line->debit,
+                        'credit' => (string) $line->credit,
+                        'account_code' => $line->account_code,
+                    ])->all(),
+                ],
             ])->all(),
             $startsOn,
             $endsOn,
@@ -378,6 +398,7 @@ final class PcscEticReportService
                         'disposal_costs' => ($row['disposal_costs'] ?? null) === null ? null : $this->money($this->cents((string) $row['disposal_costs'])),
                         'disposal_vat' => ($row['disposal_vat'] ?? null) === null ? null : $this->money($this->cents((string) $row['disposal_vat'])),
                         'proceeds_journal_entry_id' => $row['proceeds_journal_entry_id'] ?? null,
+                        'proceeds_entry_reconciliation' => $this->reconcileProceedsEntry($row),
                         'net_disposal_proceeds_before_tax' => ($row['disposal_proceeds'] ?? null) === null || ($row['disposal_costs'] ?? null) === null
                             ? null
                             : $this->money($this->cents((string) $row['disposal_proceeds']) - $this->cents((string) $row['disposal_costs'])),
@@ -392,6 +413,74 @@ final class PcscEticReportService
                     'The gain or loss is calculated as proceeds excluding VAT less disposal costs less net book value.',
                     'The linked journal entry amounts and accounts still require line-by-line reconciliation before B3 can be considered complete for statutory filing.',
                 ])),
+            ],
+        ];
+    }
+
+    /**
+     * Reconcile the linked sale entry's posted totals against declared proceeds
+     * and VAT. This deliberately does not certify account classification or
+     * disposal-cost postings; those require explicit cooperative PCSC mappings.
+     *
+     * @param array<string,mixed> $disposal
+     * @return array<string,mixed>
+     */
+    private function reconcileProceedsEntry(array $disposal): array
+    {
+        $entry = $disposal['proceeds_entry'] ?? null;
+        if (! is_array($entry)) {
+            return ['status' => 'missing_or_unavailable', 'checks' => []];
+        }
+
+        $expected = $this->add(
+            $this->cents((string) ($disposal['disposal_proceeds'] ?? '0.00')),
+            $this->cents((string) ($disposal['disposal_vat'] ?? '0.00')),
+        );
+        if (($entry['status'] ?? null) !== 'posted'
+            || ($entry['date'] ?? null) !== $disposal['date']
+            || ($entry['currency'] ?? null) !== 'MAD'
+            || ! is_array($entry['lines'] ?? null)
+            || $entry['lines'] === []) {
+            return ['status' => 'mismatch', 'checks' => ['posted_scope_date_currency_and_lines']];
+        }
+
+        $debit = 0;
+        $credit = 0;
+        foreach ($entry['lines'] as $line) {
+            if (! is_array($line) || ! is_string($line['debit'] ?? null) || ! is_string($line['credit'] ?? null)) {
+                return ['status' => 'mismatch', 'checks' => ['journal_line_amounts']];
+            }
+            $lineDebit = $this->cents($line['debit']);
+            $lineCredit = $this->cents($line['credit']);
+            if (($lineDebit > 0 && $lineCredit > 0) || ($lineDebit === 0 && $lineCredit === 0)) {
+                return ['status' => 'mismatch', 'checks' => ['one_sided_nonzero_journal_lines']];
+            }
+            $debit = $this->add($debit, $lineDebit);
+            $credit = $this->add($credit, $lineCredit);
+        }
+
+        $headerDebit = $this->cents((string) ($entry['total_debit'] ?? ''));
+        $headerCredit = $this->cents((string) ($entry['total_credit'] ?? ''));
+        if ($debit !== $headerDebit || $credit !== $headerCredit
+            || $debit !== $credit || $debit !== $expected) {
+            return [
+                'status' => 'mismatch',
+                'checks' => ['journal_lines_equal_header_totals', 'entry_balanced', 'debit_equals_proceeds_plus_vat'],
+                'journal_debit' => $this->money($debit),
+                'journal_credit' => $this->money($credit),
+                'expected_receivable_or_cash' => $this->money($expected),
+            ];
+        }
+
+        return [
+            'status' => 'totals_reconciled_account_mapping_pending',
+            'checks' => ['journal_lines_equal_header_totals', 'entry_balanced', 'debit_equals_proceeds_plus_vat'],
+            'journal_debit' => $this->money($debit),
+            'journal_credit' => $this->money($credit),
+            'expected_receivable_or_cash' => $this->money($expected),
+            'limitations' => [
+                'Revenue and VAT account codes are not yet checked against cooperative-approved PCSC mappings.',
+                'Disposal costs are not yet linked to and reconciled with their posted expense/payment entry.',
             ],
         ];
     }
