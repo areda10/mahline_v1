@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace App\Domains\Accounting\Models;
 
 use App\Core\Foundation\Models\BaseModel;
+use App\Domains\Accounting\Models\AccountingSupportingDocument;
 use App\Domains\Media\Models\Media;
 use App\Shared\Contracts\AccountingEvidenceOwner;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use LogicException;
-
-use App\Core\Foundation\Models\BaseModel;
-use LogicException;
-
 final class AccountingPcscEticDisclosure extends BaseModel implements AccountingEvidenceOwner
 {
     protected $table = 'accounting_pcsc_etic_disclosures';
