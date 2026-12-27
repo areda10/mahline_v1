@@ -14,6 +14,7 @@ use App\Domains\Media\Models\Media;
 use App\Domains\Media\Models\MediaIncident;
 use App\Domains\Media\Notifications\MediaSecurityAlertNotification;
 use App\Domains\Products\Models\Product;
+use App\Shared\Contracts\AccountingEvidenceOwner;
 use App\Shared\DTOs\AuditEntryDTO;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
@@ -881,6 +882,7 @@ final class MediaService
         $owner = $media->mediable;
         $cooperativeId = match (true) {
             $owner instanceof Product => (string) $owner->cooperative_id,
+            $owner instanceof AccountingEvidenceOwner => $owner->accountingEvidenceCooperativeId(),
             $owner instanceof Cooperative => (string) $owner->getKey(),
             $owner instanceof User => $owner->cooperative_id === null ? null : (string) $owner->cooperative_id,
             default => null,
