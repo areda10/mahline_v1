@@ -71,6 +71,9 @@ final class PcscFixedAssetDisposalAccountMappingRegistry
             if ($mapping->status !== 'draft') {
                 throw new InvalidArgumentException('Only a draft fixed-asset disposal mapping can be approved.');
             }
+            if (is_string($mapping->created_by) && strtoupper($mapping->created_by) === strtoupper($approvedBy)) {
+                throw new InvalidArgumentException('The mapping creator cannot approve their own fixed-asset disposal account mapping.');
+            }
 
             $chart = AccountingChartVersion::query()->whereKey($mapping->chart_version_id)->lockForUpdate()->firstOrFail();
             if (! $chart->isPublished()) {
