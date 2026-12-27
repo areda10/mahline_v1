@@ -28,9 +28,9 @@ Les autres formulaires peuvent recevoir une disclosure manuelle structurée et a
 
 1. Ajouter les champs métier et validateurs propres à chaque formulaire A1–C5 / S1–S10 (pas uniquement un payload JSON générique).
 2. Ajouter les écrans, contrôleurs, policies et routes d'accès coopératif avec permissions de consultation, saisie, approbation et export.
-3. Ajouter le stockage privé des pièces ETIC, leur vérification d'intégrité à la lecture et les protections SQL append-only pour les lignes approuvées.
+3. Le rattachement des pièces ETIC au registre de justificatifs privés est maintenant intégré : les annexes peuvent recevoir des pièces privées, et l'approbation vérifie le SHA-256 du fichier réellement stocké. Les triggers MySQL protègent les disclosures approuvées contre UPDATE/DELETE direct. Il reste à livrer l'interface de saisie des disclosures et à tester le parcours HTTP complet.
 4. Étendre le registre d'immobilisations aux soldes d'ouverture certifiés, catégories PCSC, productions internes, transferts et tous les mouvements requis.
-5. Terminer le rapprochement B3/S2 : introduire des mappings PCSC approuvés par coopérative pour les comptes de produits, TVA, créance/encaissement et frais ; contrôler chaque ligne et relier l'écriture des frais ; rapprocher ensuite la plus/moins-value avec le résultat comptable. Ajouter les tests d'isolation coopérative et d'immutabilité après approbation.
+5. Terminer le rapprochement B3/S2 : le service contrôle désormais statut posté, date, MAD, cohérence lignes/en-tête, équilibre et débit global = prix HT + TVA. Il distingue `reconciliation_failed` de `pending_reconciliation`. Restent les mappings PCSC approuvés par coopérative, la vérification de chaque ligne (produit, TVA, créance/encaissement), l'écriture de frais et son rapprochement, puis la concordance de la plus/moins-value avec le CPC. Les tests doivent couvrir ces cas et l'isolation coopérative.
 6. Construire les extracteurs comptables validés pour B1, B4–B14 et C1–C5, avec rapprochement au grand livre, CPC, bilan, ESG et états de financement.
 7. Obtenir une collation visuelle et une validation professionnelle/institutionnelle du modèle PCSC complet avant d'affirmer la conformité réglementaire.
 
