@@ -334,7 +334,7 @@ final class PcscEticReportService
             $disposalByReference,
             fn (array $row): bool => $row['date'] >= $startsOn && $row['date'] <= $endsOn,
         ));
-        $b3Complete = $periodDisposals !== [] && collect($periodDisposals)->every(
+        $b3TermsComplete = $periodDisposals !== [] && collect($periodDisposals)->every(
             fn (array $row): bool => ($row['disposal_proceeds'] ?? null) !== null
                 && ($row['disposal_costs'] ?? null) !== null
                 && ($row['disposal_vat'] ?? null) !== null
@@ -365,7 +365,7 @@ final class PcscEticReportService
                 'limitations' => $b2bisLimitations,
             ],
             'b3' => [
-                'status' => $b3Complete ? 'complete' : 'incomplete',
+                'status' => $b3TermsComplete ? 'pending_reconciliation' : 'incomplete',
                 'data' => [
                     'disposals' => array_values(array_map(fn (array $row): array => [
                         'reference' => $row['reference'],
@@ -381,16 +381,17 @@ final class PcscEticReportService
                         'net_disposal_proceeds_before_tax' => ($row['disposal_proceeds'] ?? null) === null || ($row['disposal_costs'] ?? null) === null
                             ? null
                             : $this->money($this->cents((string) $row['disposal_proceeds']) - $this->cents((string) $row['disposal_costs'])),
-                        'capital_gain_or_loss' => ! $b3Complete
+                        'capital_gain_or_loss' => ! $b3TermsComplete
                             ? null
                             : $this->money($this->cents((string) $row['disposal_proceeds']) - $this->cents((string) $row['disposal_costs']) - $this->cents($row['net_book_value'])),
                     ], $periodDisposals)),
                 ],
-                'limitations' => $b3Complete ? [] : [
-                    'Each disposal requires an explicit price excluding VAT, disposal costs, VAT amount and linked posted proceeds entry.',
+                'limitations' => array_values(array_filter([
+                    $b3TermsComplete ? null : 'Each disposal requires an explicit price excluding VAT, disposal costs, VAT amount and linked posted proceeds entry.',
                     'VAT is reported separately and is not included in the capital gain or loss calculation.',
                     'The gain or loss is calculated as proceeds excluding VAT less disposal costs less net book value.',
-                ],
+                    'The linked journal entry amounts and accounts still require line-by-line reconciliation before B3 can be considered complete for statutory filing.',
+                ])),
             ],
         ];
     }
