@@ -152,10 +152,10 @@ final class PcscEticReportService
     /**
      * Pure schedule builder exposed for deterministic unit testing.
      *
-     * @param list<array{reference:string,label:string,date:string,amount:string,account_code:string}> $acquisitions
-     * @param list<array{reference:string,date:string,amount:string,account_code:string}> $depreciations
-     * @param list<array{reference:string,date:string,amount:string,account_code:string}> $impairments
-     * @param list<array{reference:string,date:string,gross:string,depreciation:string,impairment:string,net_book_value:string}> $disposals
+     * @param  list<array{reference:string,label:string,date:string,amount:string,account_code:string}>  $acquisitions
+     * @param  list<array{reference:string,date:string,amount:string,account_code:string}>  $depreciations
+     * @param  list<array{reference:string,date:string,amount:string,account_code:string}>  $impairments
+     * @param  list<array{reference:string,date:string,gross:string,depreciation:string,impairment:string,net_book_value:string}>  $disposals
      * @return array<string,mixed>
      */
     public function fixedAssetSchedules(

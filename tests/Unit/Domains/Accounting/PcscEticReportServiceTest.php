@@ -106,5 +106,4 @@ final class PcscEticReportServiceTest extends TestCase
             '2026-12-31',
         );
     }
-
 }
