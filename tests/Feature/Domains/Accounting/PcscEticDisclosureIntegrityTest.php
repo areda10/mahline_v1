@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Feature\\Domains\\Accounting;
+namespace Tests\Feature\Domains\Accounting;
 
-use App\\Domains\\Accounting\\Models\\AccountingPcscEticDisclosure;
-use Illuminate\\Database\\QueryException;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Str;
+use App\Domains\Accounting\Models\AccountingPcscEticDisclosure;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use LogicException;
-use Tests\\TestCase;
+use Tests\TestCase;
 
 final class PcscEticDisclosureIntegrityTest extends TestCase
 {
