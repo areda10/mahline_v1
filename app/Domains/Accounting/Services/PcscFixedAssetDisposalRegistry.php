@@ -51,6 +51,7 @@ final class PcscFixedAssetDisposalRegistry
                     || $proceedsEntry->accounting_date->format('Y-m-d') !== $date) {
                     throw new InvalidArgumentException('The proceeds journal entry must be posted for the same cooperative and disposal date.');
                 }
+                $this->assertJournalEntryAmount($proceedsEntry, $this->safeAdd($proceeds, $vat), 'Disposal proceeds and VAT');
                 if ($costs > 0) {
                     if (! is_string($costsEntryId) || $costsEntryId === '') {
                         throw new InvalidArgumentException('Non-zero disposal costs require a linked posted expense/payment journal entry.');
@@ -61,6 +62,7 @@ final class PcscFixedAssetDisposalRegistry
                         || $costsEntry->accounting_date->format('Y-m-d') !== $date) {
                         throw new InvalidArgumentException('The disposal costs journal entry must be posted for the same cooperative and disposal date.');
                     }
+                    $this->assertJournalEntryAmount($costsEntry, $costs, 'Disposal costs');
                 } elseif ($costsEntryId !== null) {
                     throw new InvalidArgumentException('A disposal costs journal entry is not allowed when disposal costs are zero.');
                 }
@@ -203,6 +205,7 @@ final class PcscFixedAssetDisposalRegistry
                     || $entry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
                     throw new InvalidArgumentException('The proceeds journal entry must be posted for the same cooperative and disposal date.');
                 }
+                $this->assertJournalEntryAmount($entry, $this->safeAdd($proceeds, $vat), 'Disposal proceeds and VAT');
                 if ($costs > 0) {
                     if (! is_string($costsEntryId) || $costsEntryId === '') {
                         throw new InvalidArgumentException('Non-zero disposal costs require a linked posted expense/payment journal entry.');
@@ -213,6 +216,7 @@ final class PcscFixedAssetDisposalRegistry
                         || $costsEntry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
                         throw new InvalidArgumentException('The disposal costs journal entry must be posted for the same cooperative and disposal date.');
                     }
+                    $this->assertJournalEntryAmount($costsEntry, $costs, 'Disposal costs');
                 } elseif ($costsEntryId !== null) {
                     throw new InvalidArgumentException('A disposal costs journal entry is not allowed when disposal costs are zero.');
                 }
@@ -292,6 +296,7 @@ final class PcscFixedAssetDisposalRegistry
                     || $proceedsEntry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
                     throw new InvalidArgumentException('The proceeds journal entry is no longer valid for this disposal.');
                 }
+                $this->assertJournalEntryAmount($proceedsEntry, $this->safeAdd($proceeds, $vat), 'Disposal proceeds and VAT');
                 if ($costs > 0) {
                     if (! is_string($costsEntryId) || $costsEntryId === '') {
                         throw new InvalidArgumentException('Non-zero disposal costs require a linked posted expense/payment journal entry.');
@@ -302,6 +307,7 @@ final class PcscFixedAssetDisposalRegistry
                         || $costsEntry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
                         throw new InvalidArgumentException('The disposal costs journal entry is no longer valid.');
                     }
+                    $this->assertJournalEntryAmount($costsEntry, $costs, 'Disposal costs');
                 } elseif ($costsEntryId !== null) {
                     throw new InvalidArgumentException('A disposal costs journal entry is not allowed when disposal costs are zero.');
                 }
@@ -477,6 +483,32 @@ final class PcscFixedAssetDisposalRegistry
         }
 
         return $value;
+    }
+
+    /**
+     * V1 validates gross journal totals without guessing PCSC account roles.
+     * Approved chart-specific mappings remain authoritative for account classification.
+     */
+    private function assertJournalEntryAmount(
+        JournalEntry $entry,
+        int $expectedAmount,
+        string $description,
+    ): void {
+        $debit = 0;
+        $credit = 0;
+
+        foreach (JournalLine::query()->where('journal_entry_id', $entry->getKey())->get(['debit', 'credit']) as $line) {
+            $debit = $this->safeAdd($debit, $this->cents((string) $line->debit, $description.' debit'));
+            $credit = $this->safeAdd($credit, $this->cents((string) $line->credit, $description.' credit'));
+        }
+
+        if ($expectedAmount <= 0 || $debit !== $expectedAmount || $credit !== $expectedAmount) {
+            throw new InvalidArgumentException(sprintf(
+                '%s journal entry must have matching debit and credit totals equal to %s.',
+                $description,
+                $this->fromCents($expectedAmount),
+            ));
+        }
     }
 
     private function assertDisposalJournalLines(
