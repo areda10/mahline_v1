@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -20,6 +22,31 @@ return new class extends Migration
             return;
         }
 
+        // A separate, locked accumulator avoids querying the allocation table
+        // from its own INSERT trigger and serializes allocations across remittances.
+        if (! Schema::hasTable('finance_carrier_cod_mission_remittance_totals')) {
+            Schema::create('finance_carrier_cod_mission_remittance_totals', function (Blueprint $table): void {
+                $table->ulid('delivery_mission_id')->primary();
+                $table->decimal('allocated_amount', 14, 2)->default(0);
+                $table->timestamps();
+                $table->foreign('delivery_mission_id', 'fccr_mission_totals_mission_fk')
+                    ->references('id')
+                    ->on('delivery_missions')
+                    ->restrictOnDelete();
+            });
+        }
+
+        DB::statement(<<<'SQL'
+INSERT INTO finance_carrier_cod_mission_remittance_totals
+    (delivery_mission_id, allocated_amount, created_at, updated_at)
+SELECT delivery_mission_id, SUM(amount), CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+FROM finance_carrier_cod_remittance_allocations
+GROUP BY delivery_mission_id
+ON DUPLICATE KEY UPDATE
+    allocated_amount = VALUES(allocated_amount),
+    updated_at = CURRENT_TIMESTAMP
+SQL);
+
         $this->createTrigger('fccra_insert_guard_v2', <<<'SQL'
 CREATE TRIGGER fccra_insert_guard_v2
 BEFORE INSERT ON finance_carrier_cod_remittance_allocations
@@ -33,6 +60,8 @@ BEGIN
     DECLARE v_mission_status VARCHAR(30);
     DECLARE v_delivered_at TIMESTAMP;
     DECLARE v_collected DECIMAL(14,2);
+    DECLARE v_cooperative_order_id CHAR(26);
+    DECLARE v_already_allocated DECIMAL(14,2) DEFAULT 0.00;
 
     SELECT status, carrier_id, period_start, period_end
     INTO v_status, v_carrier_id, v_period_start, v_period_end
@@ -40,8 +69,8 @@ BEGIN
     WHERE id = NEW.remittance_id
     FOR UPDATE;
 
-    SELECT carrier_id, status, delivered_at, cod_collected_amount
-    INTO v_mission_carrier_id, v_mission_status, v_delivered_at, v_collected
+    SELECT carrier_id, status, delivered_at, cod_collected_amount, cooperative_order_id
+    INTO v_mission_carrier_id, v_mission_status, v_delivered_at, v_collected, v_cooperative_order_id
     FROM delivery_missions
     WHERE id = NEW.delivery_mission_id
     FOR UPDATE;
@@ -54,10 +83,42 @@ BEGIN
         OR v_delivered_at IS NULL
         OR DATE(v_delivered_at) < v_period_start
         OR DATE(v_delivered_at) > v_period_end
-        OR v_collected IS NULL THEN
+        OR v_collected IS NULL
+        OR NOT EXISTS (
+            SELECT 1
+            FROM finance_cod_receipt_allocations AS receipt_allocations
+            INNER JOIN finance_cod_receipts AS receipts
+                ON receipts.id = receipt_allocations.receipt_id
+            WHERE receipts.cooperative_order_id = v_cooperative_order_id
+                AND receipt_allocations.cooperative_order_id = v_cooperative_order_id
+                AND receipts.receipt_type = 'partial'
+                AND receipts.amount = v_collected
+                AND receipt_allocations.amount = v_collected
+        ) THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'COD allocation must target an outstanding eligible mission on a pending remittance.';
     END IF;
+
+    INSERT INTO finance_carrier_cod_mission_remittance_totals
+        (delivery_mission_id, allocated_amount, created_at, updated_at)
+    VALUES (NEW.delivery_mission_id, 0.00, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    ON DUPLICATE KEY UPDATE delivery_mission_id = VALUES(delivery_mission_id);
+
+    SELECT allocated_amount
+    INTO v_already_allocated
+    FROM finance_carrier_cod_mission_remittance_totals
+    WHERE delivery_mission_id = NEW.delivery_mission_id
+    FOR UPDATE;
+
+    IF v_already_allocated + NEW.amount > v_collected THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'COD mission allocations exceed the amount collected by the carrier.';
+    END IF;
+
+    UPDATE finance_carrier_cod_mission_remittance_totals
+    SET allocated_amount = allocated_amount + NEW.amount,
+        updated_at = CURRENT_TIMESTAMP
+    WHERE delivery_mission_id = NEW.delivery_mission_id;
 END
 SQL);
 
@@ -151,6 +212,8 @@ END");
             DB::unprepared('DROP TRIGGER IF EXISTS '.$prefix.'_draft_insert_guard_v2');
             DB::unprepared('DROP TRIGGER IF EXISTS '.$prefix.'_maker_checker_update_guard_v2');
         }
+
+        Schema::dropIfExists('finance_carrier_cod_mission_remittance_totals');
     }
 
     private function createTrigger(string $name, string $statement): void
