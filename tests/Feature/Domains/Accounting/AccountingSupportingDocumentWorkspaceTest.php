@@ -230,7 +230,7 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
             );
             $this->fail('No evidence may be attached after ETIC disclosure approval.');
         } catch (\\Illuminate\\Validation\\ValidationException $exception) {
-            $this->assertStringContainsString('brouillon', $exception->getMessage());
+            $this->assertStringContainsString('brouillon', implode(' ', $exception->errors()['documentable_id'] ?? []));
         }
 
         $this->assertDatabaseCount('accounting_supporting_documents', 1);
