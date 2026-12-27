@@ -503,6 +503,8 @@ final class FixedAssetWorkspaceController
             'accountChoices',
             'disposalMappings',
             'disposalMappingDrafts',
+            'canCreateDisposalMapping' => $request->user()->hasPermission('accounting.fixed_assets.disposal.create'),
+            'canApproveDisposalMapping' => $request->user()->hasPermission('accounting.fixed_assets.disposal.approve'),
         ));
     }
 
