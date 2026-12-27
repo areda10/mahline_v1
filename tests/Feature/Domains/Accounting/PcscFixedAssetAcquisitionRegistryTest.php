@@ -191,6 +191,34 @@ final class PcscFixedAssetAcquisitionRegistryTest extends TestCase
         }
     }
 
+    public function test_mysql_rejects_direct_insert_of_an_approved_fixed_asset(): void
+    {
+        if (DB::getDriverName() !== 'mysql') {
+            self::markTestSkipped('Fixed-asset database triggers are enforced on MySQL.');
+        }
+
+        $coop = Cooperative::factory()->active()->create();
+        $entry = $this->postedAcquisitionEntry((string) $coop->getKey());
+        $draft = app(PcscFixedAssetAcquisitionRegistry::class)
+            ->createDraft($this->payload((string) $coop->getKey(), $entry));
+
+        $attributes = $draft->getAttributes();
+        $attributes['id'] = (string) Str::ulid();
+        $attributes['status'] = 'approved';
+        $attributes['approved_by'] = (string) Str::ulid();
+        $attributes['approved_at'] = now();
+        $attributes['approval_evidence'] = 'Tentative insertion directe';
+        $attributes['created_at'] = now();
+        $attributes['updated_at'] = now();
+
+        try {
+            DB::table('accounting_fixed_asset_acquisitions')->insert($attributes);
+            self::fail('MySQL must reject direct insertion of an already approved fixed asset.');
+        } catch (QueryException) {
+            self::assertDatabaseCount('accounting_fixed_asset_acquisitions', 1);
+        }
+    }
+
     public function test_approved_acquisition_is_immutable(): void
     {
         $coop = Cooperative::factory()->active()->create();
