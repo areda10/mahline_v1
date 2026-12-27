@@ -13,6 +13,7 @@ use App\Domains\Accounting\Services\JournalEntryPostingService;
 use App\Domains\Accounting\Services\PcscFixedAssetAcquisitionRegistry;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
@@ -81,6 +82,31 @@ final class PcscFixedAssetAcquisitionRegistryTest extends TestCase
             'evidence_sha256' => hash('sha256', 'preuve acquisition'),
             'created_by' => (string) Str::ulid(),
         ];
+    }
+
+    public function test_acquisition_requires_a_creator_ulid(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        $entry = $this->postedAcquisitionEntry((string) $coop->getKey());
+        $payload = $this->payload((string) $coop->getKey(), $entry);
+        unset($payload['created_by']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A valid creator ULID is required.');
+        app(PcscFixedAssetAcquisitionRegistry::class)->createDraft($payload);
+    }
+
+    public function test_legacy_acquisition_draft_without_creator_cannot_be_approved(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        $entry = $this->postedAcquisitionEntry((string) $coop->getKey());
+        $registry = app(PcscFixedAssetAcquisitionRegistry::class);
+        $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
+        DB::table('accounting_fixed_asset_acquisitions')->where('id', $draft->getKey())->update(['created_by' => null]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A valid draft creator is required before approval.');
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV acquisition validé');
     }
 
     public function test_acquisition_requires_approval_and_is_resolvable_only_after_approval(): void
