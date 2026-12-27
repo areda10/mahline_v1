@@ -142,6 +142,9 @@ final class PcscEticReportService
         $assets = [];
         foreach ($acquisitions as $row) {
             $this->assertDateAndAmount($row['date'] ?? null, $row['amount'] ?? null);
+            if ($row['date'] > $endsOn) {
+                continue;
+            }
             $reference = $row['reference'];
             if (isset($assets[$reference])) {
                 throw new InvalidArgumentException('Duplicate approved fixed-asset acquisition reference in ETIC source data.');
@@ -152,6 +155,9 @@ final class PcscEticReportService
         $depreciationRows = [];
         foreach ($depreciations as $row) {
             $this->assertDateAndAmount($row['date'] ?? null, $row['amount'] ?? null);
+            if ($row['date'] > $endsOn) {
+                continue;
+            }
             if (! isset($assets[$row['reference']])) {
                 throw new InvalidArgumentException('ETIC depreciation references an unknown approved asset acquisition.');
             }
@@ -160,6 +166,9 @@ final class PcscEticReportService
         $impairmentRows = [];
         foreach ($impairments as $row) {
             $this->assertDateAndAmount($row['date'] ?? null, $row['amount'] ?? null);
+            if ($row['date'] > $endsOn) {
+                continue;
+            }
             if (! isset($assets[$row['reference']])) {
                 throw new InvalidArgumentException('ETIC impairment references an unknown approved asset acquisition.');
             }
@@ -172,6 +181,9 @@ final class PcscEticReportService
             $this->assertDateAndAmount($row['date'], $row['depreciation']);
             $this->assertDateAndAmount($row['date'], $row['impairment']);
             $this->assertDateAndAmount($row['date'], $row['net_book_value']);
+            if ($row['date'] > $endsOn) {
+                continue;
+            }
             if (! isset($assets[$row['reference']]) || isset($disposalByReference[$row['reference']])) {
                 throw new InvalidArgumentException('ETIC disposal must reference one unique approved asset acquisition.');
             }
@@ -182,6 +194,21 @@ final class PcscEticReportService
                 || $depreciation + $impairment > $gross
                 || $this->cents($row['net_book_value']) !== $gross - $depreciation - $impairment) {
                 throw new InvalidArgumentException('ETIC disposal snapshot does not reconcile to the asset acquisition cost and accumulated adjustments.');
+            }
+            $registeredDepreciation = 0;
+            foreach ($depreciationRows as $event) {
+                if ($event['reference'] === $row['reference'] && $event['date'] <= $row['date']) {
+                    $registeredDepreciation = $this->add($registeredDepreciation, $this->cents($event['amount']));
+                }
+            }
+            $registeredImpairment = 0;
+            foreach ($impairmentRows as $event) {
+                if ($event['reference'] === $row['reference'] && $event['date'] <= $row['date']) {
+                    $registeredImpairment = $this->add($registeredImpairment, $this->cents($event['amount']));
+                }
+            }
+            if ($registeredDepreciation !== $depreciation || $registeredImpairment !== $impairment) {
+                throw new InvalidArgumentException('ETIC disposal snapshot does not reconcile to approved depreciation and impairment events.');
             }
             $disposalByReference[$row['reference']] = $row;
         }
