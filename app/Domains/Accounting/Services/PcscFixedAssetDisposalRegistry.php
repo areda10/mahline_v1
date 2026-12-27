@@ -17,7 +17,7 @@ use InvalidArgumentException;
 final class PcscFixedAssetDisposalRegistry
 {
     /**
-     * @param  array{cooperative_id:string,asset_reference:string,asset_label:string,disposal_date:string,acquisition_cost:string,accumulated_depreciation:string,accumulated_impairment:string,disposal_proceeds?:string|null,disposal_costs?:string|null,disposal_vat?:string|null,proceeds_journal_entry_id?:string|null,asset_account_code:string,accumulated_depreciation_account_code:string,impairment_account_code:string,disposal_journal_entry_id:string,evidence_reference:string,evidence_sha256:string,created_by:string}  $input
+     * @param  array{cooperative_id:string,asset_reference:string,asset_label:string,disposal_date:string,acquisition_cost:string,accumulated_depreciation:string,accumulated_impairment:string,disposal_proceeds?:string|null,disposal_costs?:string|null,disposal_vat?:string|null,proceeds_journal_entry_id?:string|null,disposal_costs_journal_entry_id?:string|null,asset_account_code:string,accumulated_depreciation_account_code:string,impairment_account_code:string,disposal_journal_entry_id:string,evidence_reference:string,evidence_sha256:string,created_by:string}  $input
      */
     public function createDraft(array $input): AccountingFixedAssetDisposal
     {
@@ -34,6 +34,7 @@ final class PcscFixedAssetDisposalRegistry
             $costs = $this->optionalCents($input['disposal_costs'] ?? null, 'disposal costs');
             $vat = $this->optionalCents($input['disposal_vat'] ?? null, 'disposal VAT');
             $proceedsEntryId = $input['proceeds_journal_entry_id'] ?? null;
+            $costsEntryId = $input['disposal_costs_journal_entry_id'] ?? null;
             if ($proceeds !== null) {
                 if ($costs === null || $vat === null) {
                     throw new InvalidArgumentException('Disposal proceeds require explicit disposal costs and VAT amounts, including zero values.');
@@ -50,7 +51,20 @@ final class PcscFixedAssetDisposalRegistry
                     || $proceedsEntry->accounting_date->format('Y-m-d') !== $date) {
                     throw new InvalidArgumentException('The proceeds journal entry must be posted for the same cooperative and disposal date.');
                 }
-            } elseif ($costs !== null || $vat !== null || $proceedsEntryId !== null) {
+                if ($costs > 0) {
+                    if (! is_string($costsEntryId) || $costsEntryId === '') {
+                        throw new InvalidArgumentException('Non-zero disposal costs require a linked posted expense/payment journal entry.');
+                    }
+                    $costsEntry = JournalEntry::query()->whereKey($costsEntryId)->lockForUpdate()->first();
+                    if ($costsEntry === null || $costsEntry->cooperative_id !== $coop
+                        || $costsEntry->status !== 'posted'
+                        || $costsEntry->accounting_date->format('Y-m-d') !== $date) {
+                        throw new InvalidArgumentException('The disposal costs journal entry must be posted for the same cooperative and disposal date.');
+                    }
+                } elseif ($costsEntryId !== null) {
+                    throw new InvalidArgumentException('A disposal costs journal entry is not allowed when disposal costs are zero.');
+                }
+            } elseif ($costs !== null || $vat !== null || $proceedsEntryId !== null || $costsEntryId !== null) {
                 throw new InvalidArgumentException('Disposal costs, VAT and proceeds journal entry cannot be recorded without disposal proceeds.');
             }
 
@@ -130,6 +144,7 @@ final class PcscFixedAssetDisposalRegistry
                 'disposal_costs' => $costs === null ? null : $this->fromCents($costs),
                 'disposal_vat' => $vat === null ? null : $this->fromCents($vat),
                 'proceeds_journal_entry_id' => $proceedsEntryId,
+                'disposal_costs_journal_entry_id' => $costsEntryId,
                 'disposal_journal_entry_id' => $entryId,
                 'evidence_reference' => $evidenceReference,
                 'evidence_sha256' => strtolower($evidenceHash),
@@ -161,9 +176,10 @@ final class PcscFixedAssetDisposalRegistry
             $costs = $this->optionalCents($terms['disposal_costs'] ?? null, 'disposal costs');
             $vat = $this->optionalCents($terms['disposal_vat'] ?? null, 'disposal VAT');
             $entryId = $terms['proceeds_journal_entry_id'] ?? null;
+            $costsEntryId = $terms['disposal_costs_journal_entry_id'] ?? null;
 
             if ($proceeds === null) {
-                if ($costs !== null || $vat !== null || $entryId !== null) {
+                if ($costs !== null || $vat !== null || $entryId !== null || $costsEntryId !== null) {
                     throw new InvalidArgumentException('Disposal costs, VAT and proceeds journal entry cannot be recorded without disposal proceeds.');
                 }
             } else {
@@ -179,6 +195,19 @@ final class PcscFixedAssetDisposalRegistry
                     || $entry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
                     throw new InvalidArgumentException('The proceeds journal entry must be posted for the same cooperative and disposal date.');
                 }
+                if ($costs > 0) {
+                    if (! is_string($costsEntryId) || $costsEntryId === '') {
+                        throw new InvalidArgumentException('Non-zero disposal costs require a linked posted expense/payment journal entry.');
+                    }
+                    $costsEntry = JournalEntry::query()->whereKey($costsEntryId)->lockForUpdate()->first();
+                    if ($costsEntry === null || $costsEntry->cooperative_id !== $cooperativeId
+                        || $costsEntry->status !== 'posted'
+                        || $costsEntry->accounting_date->format('Y-m-d') !== $disposal->disposal_date->format('Y-m-d')) {
+                        throw new InvalidArgumentException('The disposal costs journal entry must be posted for the same cooperative and disposal date.');
+                    }
+                } elseif ($costsEntryId !== null) {
+                    throw new InvalidArgumentException('A disposal costs journal entry is not allowed when disposal costs are zero.');
+                }
             }
 
             $disposal->forceFill([
@@ -186,6 +215,7 @@ final class PcscFixedAssetDisposalRegistry
                 'disposal_costs' => $costs === null ? null : $this->fromCents($costs),
                 'disposal_vat' => $vat === null ? null : $this->fromCents($vat),
                 'proceeds_journal_entry_id' => $entryId,
+                'disposal_costs_journal_entry_id' => $costsEntryId,
             ])->save();
 
             return $disposal->fresh();
