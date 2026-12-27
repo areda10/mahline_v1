@@ -7,7 +7,7 @@ namespace App\Domains\Accounting\Models;
 use App\Core\Foundation\Models\BaseModel;
 use LogicException;
 
-final class AccountingPcscEticDisclosure extends BaseModel
+final class AccountingPcscEticDisclosure extends BaseModel implements AccountingEvidenceOwner
 {
     protected $table = 'accounting_pcsc_etic_disclosures';
 
@@ -20,6 +20,26 @@ final class AccountingPcscEticDisclosure extends BaseModel
             'source_references' => 'array',
             'approved_at' => 'datetime',
         ];
+    }
+
+    public function supportingDocuments(): MorphMany
+    {
+        return $this->morphMany(AccountingSupportingDocument::class, 'documentable');
+    }
+
+    public function media(): MorphMany
+    {
+        return $this->morphMany(Media::class, 'mediable');
+    }
+
+    public function accountingEvidenceCooperativeId(): string
+    {
+        return (string) $this->cooperative_id;
+    }
+
+    public function accountingEvidenceUploadOpen(): bool
+    {
+        return $this->status === 'draft';
     }
 
     protected static function booted(): void
