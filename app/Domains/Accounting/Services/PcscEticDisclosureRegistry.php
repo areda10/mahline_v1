@@ -86,6 +86,7 @@ final class PcscEticDisclosureRegistry
             }
             $this->payload($disclosure->payload);
             $this->references($disclosure->source_references);
+            $this->assertPrivateEvidenceIntegrity($disclosure);
             if (preg_match('/\A[a-f0-9]{64}\z/', (string) $disclosure->evidence_sha256) !== 1
                 || trim((string) $disclosure->evidence_reference) === '') {
                 throw new InvalidArgumentException('ETIC source evidence metadata is invalid.');
@@ -100,6 +101,54 @@ final class PcscEticDisclosureRegistry
 
             return $disclosure->fresh();
         }, 3);
+    }
+
+    private function assertPrivateEvidenceIntegrity(AccountingPcscEticDisclosure $disclosure): void
+    {
+        $documents = AccountingSupportingDocument::query()
+            ->where('cooperative_id', $disclosure->cooperative_id)
+            ->where('documentable_type', $disclosure->getMorphClass())
+            ->where('documentable_id', $disclosure->getKey())
+            ->where('status', 'active')
+            ->with('media')
+            ->get();
+
+        foreach ($documents as $document) {
+            foreach ($document->media as $media) {
+                if ($media->category !== MediaCategory::ACCOUNTING_EVIDENCE->value
+                    || $media->visibility !== 'private'
+                    || ! is_string($media->disk) || $media->disk === ''
+                    || ! is_string($media->path) || $media->path === '') {
+                    continue;
+                }
+
+                $storedChecksum = data_get($media->metadata, 'checksums.original');
+                if (! is_string($storedChecksum)
+                    || preg_match('/\\A[a-f0-9]{64}\\z/i', $storedChecksum) !== 1
+                    || ! hash_equals(strtolower((string) $disclosure->evidence_sha256), strtolower($storedChecksum))) {
+                    continue;
+                }
+
+                try {
+                    $stream = Storage::disk($media->disk)->readStream($media->path);
+                    if (! is_resource($stream)) {
+                        continue;
+                    }
+                    $context = hash_init('sha256');
+                    hash_update_stream($context, $stream);
+                    fclose($stream);
+                    $actualChecksum = hash_final($context);
+                } catch (\\Throwable) {
+                    continue;
+                }
+
+                if (hash_equals(strtolower((string) $disclosure->evidence_sha256), $actualChecksum)) {
+                    return;
+                }
+            }
+        }
+
+        throw new InvalidArgumentException('ETIC approval requires a private uploaded evidence file whose stored SHA-256 matches the disclosure evidence hash.');
     }
 
     /** @return array<string,mixed> */
