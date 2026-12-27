@@ -206,3 +206,7 @@ Le workspace des immobilisations expose maintenant la configuration du mapping :
 Le compte de charge de frais est volontairement sélectionné dans la classe 6 plutôt que fixé à 6512 : le compte 6512/6513/6514 est utilisé pour la VNC de l'actif cédé selon la documentation fonctionnelle source, et ne doit pas être confondu automatiquement avec des honoraires, commissions, frais de publicité, frais juridiques ou autres frais externes. Le choix précis doit correspondre à la nature de la dépense et au plan validé.
 
 **Statut d'exécution :** code, migrations, routes, contrôles de service et tests sont enregistrés sur `feature/Marketplace`. Aucun test PHP, migration MySQL ou Pint n'a encore été exécuté dans l'environnement Laragon depuis ces changements ; ne pas considérer la tranche comme certifiée avant les résultats locaux.
+
+### Séparation modèle normal / modèle simplifié
+
+Le contrôle du produit de cession tient compte du modèle du plan publié : pour le modèle normal, le compte doit appartenir aux familles 7512/7513/7514 décrites dans l'audit fonctionnel source ; pour le modèle simplifié, le compte doit être un compte postable de la famille 75 sélectionné explicitement et approuvé dans le mapping propre à cette version. Aucun sous-compte simplifié non collationné n'est prérempli ou inventé. Cette séparation évite de réutiliser automatiquement les comptes détaillés du modèle normal dans le modèle simplifié.
