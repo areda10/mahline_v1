@@ -17,7 +17,7 @@ use InvalidArgumentException;
 final class PcscFixedAssetDisposalRegistry
 {
     /**
-     * @param  array{cooperative_id:string,asset_reference:string,asset_label:string,disposal_date:string,acquisition_cost:string,accumulated_depreciation:string,accumulated_impairment:string,asset_account_code:string,accumulated_depreciation_account_code:string,impairment_account_code:string,disposal_journal_entry_id:string,evidence_reference:string,evidence_sha256:string,created_by:string}  $input
+     * @param  array{cooperative_id:string,asset_reference:string,asset_label:string,disposal_date:string,acquisition_cost:string,accumulated_depreciation:string,accumulated_impairment:string,disposal_proceeds?:string|null,disposal_costs?:string|null,disposal_vat?:string|null,proceeds_journal_entry_id?:string|null,asset_account_code:string,accumulated_depreciation_account_code:string,impairment_account_code:string,disposal_journal_entry_id:string,evidence_reference:string,evidence_sha256:string,created_by:string}  $input
      */
     public function createDraft(array $input): AccountingFixedAssetDisposal
     {
@@ -29,6 +29,27 @@ final class PcscFixedAssetDisposalRegistry
             $gross = $this->cents($input['acquisition_cost'] ?? null, 'acquisition cost');
             $depreciation = $this->cents($input['accumulated_depreciation'] ?? null, 'accumulated depreciation');
             $impairment = $this->cents($input['accumulated_impairment'] ?? null, 'accumulated impairment');
+
+            $proceeds = $this->optionalCents($input['disposal_proceeds'] ?? null, 'disposal proceeds');
+            $costs = $this->optionalCents($input['disposal_costs'] ?? null, 'disposal costs');
+            $vat = $this->optionalCents($input['disposal_vat'] ?? null, 'disposal VAT');
+            $proceedsEntryId = $input['proceeds_journal_entry_id'] ?? null;
+            if ($proceeds !== null) {
+                if ($proceedsEntryId !== null && (! is_string($proceedsEntryId) || $proceedsEntryId === '')) {
+                    throw new InvalidArgumentException('A valid proceeds journal entry identifier is required.');
+                }
+                if (! is_string($proceedsEntryId) || $proceedsEntryId === '') {
+                    throw new InvalidArgumentException('Disposal proceeds require a linked posted proceeds journal entry.');
+                }
+                $proceedsEntry = JournalEntry::query()->whereKey($proceedsEntryId)->lockForUpdate()->first();
+                if ($proceedsEntry === null || $proceedsEntry->cooperative_id !== $coop
+                    || $proceedsEntry->status !== 'posted'
+                    || $proceedsEntry->accounting_date->format('Y-m-d') !== $date) {
+                    throw new InvalidArgumentException('The proceeds journal entry must be posted for the same cooperative and disposal date.');
+                }
+            } elseif ($costs !== null || $vat !== null || $proceedsEntryId !== null) {
+                throw new InvalidArgumentException('Disposal costs, VAT and proceeds journal entry cannot be recorded without disposal proceeds.');
+            }
 
             if ($gross <= 0 || $depreciation > $gross || $impairment > $gross - $depreciation) {
                 throw new InvalidArgumentException('Acquisition cost must be positive and accumulated depreciation cannot exceed it.');
@@ -102,6 +123,10 @@ final class PcscFixedAssetDisposalRegistry
                 'accumulated_depreciation_account_code' => $depreciationAccountCode,
                 'impairment_account_code' => $impairmentAccountCode,
                 'net_book_value' => $this->fromCents($gross - $depreciation - $impairment),
+                'disposal_proceeds' => $proceeds === null ? null : $this->fromCents($proceeds),
+                'disposal_costs' => $costs === null ? null : $this->fromCents($costs),
+                'disposal_vat' => $vat === null ? null : $this->fromCents($vat),
+                'proceeds_journal_entry_id' => $proceedsEntryId,
                 'disposal_journal_entry_id' => $entryId,
                 'evidence_reference' => $evidenceReference,
                 'evidence_sha256' => strtolower($evidenceHash),
@@ -406,6 +431,15 @@ final class PcscFixedAssetDisposalRegistry
         [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
 
         return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0', STR_PAD_RIGHT);
+    }
+
+    private function optionalCents(mixed $value, string $field): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return $this->cents($value, $field);
     }
 
     private function safeAdd(int $left, int $right): int
