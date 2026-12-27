@@ -55,6 +55,9 @@ final class FixedAssetWorkspaceController
                 ->where('cooperative_id', $cooperativeId)->where('status', 'draft')->orderByDesc('created_at')->limit(100)->get(),
             'disposalDrafts' => AccountingFixedAssetDisposal::query()
                 ->where('cooperative_id', $cooperativeId)->where('status', 'draft')->orderByDesc('created_at')->limit(100)->get(),
+            'proceedsEntries' => JournalEntry::query()
+                ->where('cooperative_id', $cooperativeId)->where('status', 'posted')
+                ->orderByDesc('accounting_date')->orderByDesc('id')->limit(100)->get(['id', 'accounting_date', 'journal_code', 'description', 'total_debit']),
             'canCreateAcquisition' => $request->user()->hasPermission('accounting.fixed_assets.create'),
             'canApproveAcquisition' => $request->user()->hasPermission('accounting.fixed_assets.approve'),
             'canCreateDepreciation' => $request->user()->hasPermission('accounting.fixed_assets.depreciation.create'),
