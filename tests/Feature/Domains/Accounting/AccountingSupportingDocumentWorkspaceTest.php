@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Accounting;
 
 use App\Domains\Accounting\Models\AccountingPeriod;
+use App\Domains\Accounting\Models\AccountingPcscEticDisclosure;
 use App\Domains\Accounting\Models\AccountingSupportingDocument;
 use App\Domains\Accounting\Services\AccountingPeriodService;
+use App\Domains\Accounting\Services\AccountingSupportingDocumentService;
+use App\Domains\Accounting\Services\PcscEticDisclosureRegistry;
 use App\Domains\Cooperatives\Models\Cooperative;
 use App\Domains\Identity\Authentication\Http\Middleware\EnsureActiveAuthenticationSession;
 use App\Domains\Identity\Authorization\Models\Role;
@@ -165,6 +168,95 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
         $this->actingAs($actor)
             ->get(route('media.private', $media->getKey()))
             ->assertStatus(409);
+    }
+
+    public function test_etic_disclosure_approval_requires_private_hash_verified_uploaded_evidence(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $contents = "%PDF-1.4\nETIC A1 APPROVAL EVIDENCE\n%%EOF";
+        $disclosure = app(PcscEticDisclosureRegistry::class)->createDraft([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'accounting_model' => 'normal',
+            'form_code' => 'A1',
+            'period_start' => '2026-01-01',
+            'period_end' => '2026-12-31',
+            'payload' => ['valuation_method' => 'historical_cost'],
+            'source_references' => ['PV-ETIC-A1-2026'],
+            'evidence_reference' => 'PV-ETIC-A1-2026',
+            'evidence_sha256' => hash('sha256', $contents),
+            'created_by' => (string) \Illuminate\Support\Str::ulid(),
+        ]);
+
+        try {
+            app(PcscEticDisclosureRegistry::class)->approve((string) $disclosure->getKey(), (string) \Illuminate\Support\Str::ulid(), 'Approbation ETIC');
+            $this->fail('ETIC approval must require a private uploaded evidence file.');
+        } catch (\InvalidArgumentException $exception) {
+            $this->assertStringContainsString('private uploaded evidence', $exception->getMessage());
+        }
+
+        app(AccountingSupportingDocumentService::class)->register(
+            $actor,
+            (string) $cooperative->getKey(),
+            $disclosure,
+            [
+                'document_type' => 'other',
+                'description' => 'Pièce justificative de l’annexe ETIC A1',
+                'reference' => 'PV-ETIC-A1-2026',
+            ],
+            UploadedFile::fake()->createWithContent('etic-a1.pdf', $contents),
+        );
+
+        $approved = app(PcscEticDisclosureRegistry::class)->approve(
+            (string) $disclosure->getKey(),
+            (string) \Illuminate\Support\Str::ulid(),
+            'Approbation ETIC après contrôle de la pièce privée',
+        );
+
+        $this->assertSame('approved', $approved->status);
+        $this->assertSame('private', $approved->supportingDocuments()->with('media')->firstOrFail()->media->firstOrFail()->visibility);
+    }
+
+    public function test_etic_disclosure_approval_rejects_tampered_private_evidence(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $actor = $this->userWithRole('cooperative_admin', (string) $cooperative->getKey());
+        $contents = "%PDF-1.4\nETIC B4 SOURCE\n%%EOF";
+        $disclosure = app(PcscEticDisclosureRegistry::class)->createDraft([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'accounting_model' => 'normal',
+            'form_code' => 'B4',
+            'period_start' => '2026-01-01',
+            'period_end' => '2026-12-31',
+            'payload' => ['securities' => []],
+            'source_references' => ['PV-ETIC-B4-2026'],
+            'evidence_reference' => 'PV-ETIC-B4-2026',
+            'evidence_sha256' => hash('sha256', $contents),
+            'created_by' => (string) \Illuminate\Support\Str::ulid(),
+        ]);
+
+        app(AccountingSupportingDocumentService::class)->register(
+            $actor,
+            (string) $cooperative->getKey(),
+            $disclosure,
+            [
+                'document_type' => 'other',
+                'description' => 'Pièce justificative de l’annexe ETIC B4',
+                'reference' => 'PV-ETIC-B4-2026',
+            ],
+            UploadedFile::fake()->createWithContent('etic-b4.pdf', $contents),
+        );
+
+        $media = $disclosure->supportingDocuments()->with('media')->firstOrFail()->media->firstOrFail();
+        Storage::disk($media->disk)->put($media->path, "%PDF-1.4\nTAMPERED ETIC EVIDENCE\n%%EOF");
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('private uploaded evidence file');
+        app(PcscEticDisclosureRegistry::class)->approve(
+            (string) $disclosure->getKey(),
+            (string) \Illuminate\Support\Str::ulid(),
+            'Approbation ETIC refusée',
+        );
     }
 
     public function test_accounting_evidence_is_not_visible_to_another_cooperative(): void
