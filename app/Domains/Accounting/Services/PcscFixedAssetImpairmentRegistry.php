@@ -92,7 +92,7 @@ final class PcscFixedAssetImpairmentRegistry
             if (! is_string($creator) || preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i', $creator) !== 1) {
                 throw new InvalidArgumentException('A valid creator ULID is required.');
             }
-            $creator = strtoupper($creator);
+            // Preserve the exact ULID representation used by the authenticated identity.
 
             return AccountingFixedAssetImpairmentEvent::query()->create([
                 'cooperative_id' => $coop, 'asset_reference' => $reference, 'impairment_date' => $date,
