@@ -207,6 +207,50 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         )->getKey();
     }
 
+    public function test_simplified_chart_uses_an_explicitly_approved_family_75_disposal_revenue_account(): void
+    {
+        $chart = AccountingChartVersion::query()->create([
+            'version_code' => 'PCSC-SIMPLE-DISPOSAL-'.uniqid(),
+            'title' => 'PCSC simplifié cession',
+            'accounting_model' => 'simplified',
+            'status' => 'draft',
+            'source_title' => 'PCSC test source',
+            'source_sha256' => str_repeat('b', 64),
+            'validated_by' => 'Validation de test',
+            'validated_at' => now(),
+        ]);
+        foreach (['3481', '7502', '4455', '6999', '5161'] as $code) {
+            AccountingChartAccount::query()->create([
+                'chart_version_id' => $chart->getKey(),
+                'code' => $code,
+                'label_official_fr' => 'Compte '.$code,
+                'hierarchy_level' => 4,
+                'account_kind' => 'compte_principal',
+                'is_postable' => true,
+                'validation_status' => 'validated',
+                'source_hash' => str_repeat('b', 64),
+            ]);
+        }
+        $chart->update(['status' => 'published']);
+
+        $draft = app(PcscFixedAssetDisposalAccountMappingRegistry::class)->createDraft(
+            (string) $chart->getKey(),
+            'SIMPLE-DISPOSAL-'.uniqid(),
+            'Mapping cession modèle simplifié',
+            [
+                'receivable_account_code' => '3481',
+                'disposal_revenue_account_code' => '7502',
+                'vat_payable_account_code' => '4455',
+                'disposal_cost_expense_account_code' => '6999',
+                'disposal_cost_settlement_account_code' => '5161',
+            ],
+            (string) Str::ulid(),
+        );
+
+        self::assertSame('7502', $draft->disposal_revenue_account_code);
+        self::assertSame('draft', $draft->status);
+    }
+
     public function test_disposal_mapping_rejects_a_receivable_account_outside_pcsc_3481_family(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
