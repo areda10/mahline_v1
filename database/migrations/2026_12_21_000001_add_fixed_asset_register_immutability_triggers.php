@@ -33,6 +33,77 @@ return new class extends Migration
                         SIGNAL SQLSTATE '45000'
                             SET MESSAGE_TEXT = 'Approved fixed-asset register records are immutable';
                     END IF;
+
+                    IF NEW.status NOT IN ('draft', 'approved') THEN
+                        SIGNAL SQLSTATE '45000'
+                            SET MESSAGE_TEXT = 'Invalid fixed-asset register status';
+                    END IF;
+
+                    IF OLD.status = 'draft' AND NEW.status = 'approved' THEN
+                        IF NEW.created_by IS NULL
+                            OR NEW.approved_by IS NULL
+                            OR UPPER(NEW.created_by) = UPPER(NEW.approved_by)
+                            OR NEW.approved_at IS NULL
+                            OR NEW.approval_evidence IS NULL
+                            OR CHAR_LENGTH(TRIM(NEW.approval_evidence)) = 0
+                            OR NEW.created_by NOT REGEXP '^[0-7][0-9A-HJKMNP-TV-Z]{25}
+                END");
+
+            DB::unprepared("CREATE TRIGGER {$deleteTrigger} BEFORE DELETE ON {$table}
+                FOR EACH ROW
+                BEGIN
+                    IF OLD.status = 'approved' THEN
+                        SIGNAL SQLSTATE '45000'
+                            SET MESSAGE_TEXT = 'Approved fixed-asset register records are immutable';
+                    END IF;
+                END");
+        }
+    }
+
+    public function down(): void
+    {
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
+        foreach (self::TABLES as [$updateTrigger, $deleteTrigger]) {
+            DB::unprepared('DROP TRIGGER IF EXISTS '.$updateTrigger);
+            DB::unprepared('DROP TRIGGER IF EXISTS '.$deleteTrigger);
+        }
+    }
+};
+
+                            OR NEW.approved_by NOT REGEXP '^[0-7][0-9A-HJKMNP-TV-Z]{25}
+                END");
+
+            DB::unprepared("CREATE TRIGGER {$deleteTrigger} BEFORE DELETE ON {$table}
+                FOR EACH ROW
+                BEGIN
+                    IF OLD.status = 'approved' THEN
+                        SIGNAL SQLSTATE '45000'
+                            SET MESSAGE_TEXT = 'Approved fixed-asset register records are immutable';
+                    END IF;
+                END");
+        }
+    }
+
+    public function down(): void
+    {
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
+        foreach (self::TABLES as [$updateTrigger, $deleteTrigger]) {
+            DB::unprepared('DROP TRIGGER IF EXISTS '.$updateTrigger);
+            DB::unprepared('DROP TRIGGER IF EXISTS '.$deleteTrigger);
+        }
+    }
+};
+ THEN
+                            SIGNAL SQLSTATE '45000'
+                                SET MESSAGE_TEXT = 'Fixed-asset approval requires distinct valid maker and checker identities and evidence';
+                        END IF;
+                    END IF;
                 END");
 
             DB::unprepared("CREATE TRIGGER {$deleteTrigger} BEFORE DELETE ON {$table}
