@@ -64,6 +64,18 @@ final class PcscEticReportServiceTest extends TestCase
                 'disposal_costs' => '25.00',
                 'disposal_vat' => '190.00',
                 'proceeds_journal_entry_id' => '01JGF5M6QW3R8K2N7P4T9V6XAZ',
+                'proceeds_entry' => [
+                    'status' => 'posted',
+                    'date' => '2026-06-30',
+                    'currency' => 'MAD',
+                    'total_debit' => '1140.00',
+                    'total_credit' => '1140.00',
+                    'lines' => [
+                        ['debit' => '1140.00', 'credit' => '0.00', 'account_code' => '3421'],
+                        ['debit' => '0.00', 'credit' => '950.00', 'account_code' => '7111'],
+                        ['debit' => '0.00', 'credit' => '190.00', 'account_code' => '4455'],
+                    ],
+                ],
             ]],
             '2026-01-01',
             '2026-12-31',
@@ -75,6 +87,8 @@ final class PcscEticReportServiceTest extends TestCase
         self::assertSame('925.00', $result['b3']['data']['disposals'][0]['net_disposal_proceeds_before_tax']);
         self::assertSame('125.00', $result['b3']['data']['disposals'][0]['capital_gain_or_loss']);
         self::assertSame('pending_reconciliation', $result['b3']['status']);
+        self::assertSame('totals_reconciled_account_mapping_pending', $result['b3']['data']['disposals'][0]['proceeds_entry_reconciliation']['status']);
+        self::assertSame('1140.00', $result['b3']['data']['disposals'][0]['proceeds_entry_reconciliation']['journal_debit']);
         self::assertNotEmpty($result['b3']['limitations']);
     }
 
