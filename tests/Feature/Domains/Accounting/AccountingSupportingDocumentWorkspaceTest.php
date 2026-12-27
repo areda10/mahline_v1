@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Domains\Accounting;
 
 use App\Domains\Accounting\Models\AccountingPeriod;
-use App\Domains\Accounting\Models\AccountingPcscEticDisclosure;
 use App\Domains\Accounting\Models\AccountingSupportingDocument;
 use App\Domains\Accounting\Services\AccountingPeriodService;
 use App\Domains\Accounting\Services\AccountingSupportingDocumentService;
@@ -26,6 +25,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 final class AccountingSupportingDocumentWorkspaceTest extends TestCase
@@ -185,11 +186,11 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
             'source_references' => ['PV-ETIC-A1-2026'],
             'evidence_reference' => 'PV-ETIC-A1-2026',
             'evidence_sha256' => hash('sha256', $contents),
-            'created_by' => (string) \Illuminate\Support\Str::ulid(),
+            'created_by' => (string) Str::ulid(),
         ]);
 
         try {
-            app(PcscEticDisclosureRegistry::class)->approve((string) $disclosure->getKey(), (string) \Illuminate\Support\Str::ulid(), 'Approbation ETIC');
+            app(PcscEticDisclosureRegistry::class)->approve((string) $disclosure->getKey(), (string) Str::ulid(), 'Approbation ETIC');
             $this->fail('ETIC approval must require a private uploaded evidence file.');
         } catch (\InvalidArgumentException $exception) {
             $this->assertStringContainsString('private uploaded evidence', $exception->getMessage());
@@ -209,7 +210,7 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
 
         $approved = app(PcscEticDisclosureRegistry::class)->approve(
             (string) $disclosure->getKey(),
-            (string) \Illuminate\Support\Str::ulid(),
+            (string) Str::ulid(),
             'Approbation ETIC après contrôle de la pièce privée',
         );
 
@@ -229,7 +230,7 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
                 UploadedFile::fake()->createWithContent('etic-a1-add.pdf', $contents),
             );
             $this->fail('No evidence may be attached after ETIC disclosure approval.');
-        } catch (\Illuminate\Validation\ValidationException $exception) {
+        } catch (ValidationException $exception) {
             $this->assertStringContainsString('brouillon', implode(' ', $exception->errors()['documentable_id'] ?? []));
         }
 
@@ -251,7 +252,7 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
             'source_references' => ['PV-ETIC-B4-2026'],
             'evidence_reference' => 'PV-ETIC-B4-2026',
             'evidence_sha256' => hash('sha256', $contents),
-            'created_by' => (string) \Illuminate\Support\Str::ulid(),
+            'created_by' => (string) Str::ulid(),
         ]);
 
         app(AccountingSupportingDocumentService::class)->register(
@@ -273,7 +274,7 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
         $this->expectExceptionMessage('private uploaded evidence file');
         app(PcscEticDisclosureRegistry::class)->approve(
             (string) $disclosure->getKey(),
-            (string) \Illuminate\Support\Str::ulid(),
+            (string) Str::ulid(),
             'Approbation ETIC refusée',
         );
     }
