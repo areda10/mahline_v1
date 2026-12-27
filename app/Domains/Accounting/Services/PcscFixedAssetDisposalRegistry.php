@@ -83,6 +83,10 @@ final class PcscFixedAssetDisposalRegistry
                 throw new InvalidArgumentException('Asset and accumulated depreciation accounts must be different.');
             }
             $entryId = $this->requiredString($input['disposal_journal_entry_id'] ?? null, 'disposal journal entry');
+            if (($proceedsEntryId !== null && $proceedsEntryId === $entryId)
+                || ($costsEntryId !== null && in_array($costsEntryId, [$entryId, $proceedsEntryId], true))) {
+                throw new InvalidArgumentException('Disposal, sale and disposal-cost journal entries must be distinct.');
+            }
             $entry = JournalEntry::query()->whereKey($entryId)->lockForUpdate()->first();
             if ($entry === null || $entry->cooperative_id !== $coop || $entry->status !== 'posted'
                 || $entry->accounting_date->format('Y-m-d') !== $date) {
@@ -177,6 +181,10 @@ final class PcscFixedAssetDisposalRegistry
             $vat = $this->optionalCents($terms['disposal_vat'] ?? null, 'disposal VAT');
             $entryId = $terms['proceeds_journal_entry_id'] ?? null;
             $costsEntryId = $terms['disposal_costs_journal_entry_id'] ?? null;
+            if (($entryId !== null && $entryId === $disposal->disposal_journal_entry_id)
+                || ($costsEntryId !== null && in_array($costsEntryId, [$disposal->disposal_journal_entry_id, $entryId], true))) {
+                throw new InvalidArgumentException('Disposal, sale and disposal-cost journal entries must be distinct.');
+            }
 
             if ($proceeds === null) {
                 if ($costs !== null || $vat !== null || $entryId !== null || $costsEntryId !== null) {
@@ -265,6 +273,10 @@ final class PcscFixedAssetDisposalRegistry
             $vat = $this->optionalCents($disposal->disposal_vat, 'disposal VAT');
             $proceedsEntryId = $disposal->proceeds_journal_entry_id;
             $costsEntryId = $disposal->disposal_costs_journal_entry_id;
+            if (($proceedsEntryId !== null && $proceedsEntryId === $disposal->disposal_journal_entry_id)
+                || ($costsEntryId !== null && in_array($costsEntryId, [$disposal->disposal_journal_entry_id, $proceedsEntryId], true))) {
+                throw new InvalidArgumentException('Disposal, sale and disposal-cost journal entries must be distinct.');
+            }
 
             if ($proceeds === null) {
                 if ($costs !== null || $vat !== null || $proceedsEntryId !== null || $costsEntryId !== null) {
