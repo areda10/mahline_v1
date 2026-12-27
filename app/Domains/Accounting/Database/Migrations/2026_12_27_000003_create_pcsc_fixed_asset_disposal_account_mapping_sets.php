@@ -36,7 +36,7 @@ return new class extends Migration
         });
 
         Schema::table('accounting_fixed_asset_disposals', function (Blueprint $table): void {
-            $table->ulid('disposal_account_mapping_set_id')->nullable()->after('disposal_costs_journal_entry_id');
+            $table->ulid('disposal_account_mapping_set_id')->nullable()->after('disposal_journal_entry_id');
             $table->foreign('disposal_account_mapping_set_id', 'pcsc_asset_disposal_map_fk')
                 ->references('id')->on('accounting_pcsc_fixed_asset_disposal_mapping_sets')
                 ->restrictOnDelete()->cascadeOnUpdate();
