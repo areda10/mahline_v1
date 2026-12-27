@@ -481,6 +481,7 @@ final class FixedAssetWorkspaceController
             'disposal_costs' => ['nullable', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
             'disposal_vat' => ['nullable', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
             'proceeds_journal_entry_id' => ['nullable', 'required_with:disposal_proceeds', 'ulid'],
+            'disposal_costs_journal_entry_id' => ['nullable', 'required_if:disposal_costs,>0', 'ulid'],
             'asset_account_code' => ['required', 'string', 'regex:/\\A2\\d{2,11}\\z/'],
             'accumulated_depreciation_account_code' => ['required', 'string', 'regex:/\\A28\\d{1,10}\\z/'],
             'impairment_account_code' => ['required', 'string', 'regex:/\\A29\\d{1,10}\\z/'],
@@ -512,6 +513,7 @@ final class FixedAssetWorkspaceController
                 'disposal_costs' => $data['disposal_costs'] ?? null,
                 'disposal_vat' => $data['disposal_vat'] ?? null,
                 'proceeds_journal_entry_id' => $data['proceeds_journal_entry_id'] ?? null,
+                'disposal_costs_journal_entry_id' => $data['disposal_costs_journal_entry_id'] ?? null,
                 'asset_account_code' => $data['asset_account_code'],
                 'accumulated_depreciation_account_code' => $data['accumulated_depreciation_account_code'],
                 'impairment_account_code' => $data['impairment_account_code'],
@@ -544,6 +546,7 @@ final class FixedAssetWorkspaceController
             'disposal_costs' => ['nullable', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
             'disposal_vat' => ['nullable', 'string', 'regex:/\\A\\d{1,13}(?:\\.\\d{1,2})?\\z/'],
             'proceeds_journal_entry_id' => ['nullable', 'required_with:disposal_proceeds', 'ulid'],
+            'disposal_costs_journal_entry_id' => ['nullable', 'required_if:disposal_costs,>0', 'ulid'],
         ]);
 
         try {
@@ -552,6 +555,7 @@ final class FixedAssetWorkspaceController
                 'disposal_costs' => $data['disposal_costs'] ?? null,
                 'disposal_vat' => $data['disposal_vat'] ?? null,
                 'proceeds_journal_entry_id' => $data['proceeds_journal_entry_id'] ?? null,
+                'disposal_costs_journal_entry_id' => $data['disposal_costs_journal_entry_id'] ?? null,
             ]);
         } catch (InvalidArgumentException $exception) {
             throw ValidationException::withMessages(['disposal_proceeds' => $exception->getMessage()]);
