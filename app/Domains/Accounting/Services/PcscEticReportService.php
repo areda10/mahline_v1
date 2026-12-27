@@ -330,6 +330,18 @@ final class PcscEticReportService
             'Accumulated impairment is excluded from the depreciation table and must be disclosed separately where applicable.',
         ];
 
+        $periodDisposals = array_values(array_filter(
+            $disposalByReference,
+            fn (array $row): bool => $row['date'] >= $startsOn && $row['date'] <= $endsOn,
+        ));
+        $b3Complete = $periodDisposals !== [] && collect($periodDisposals)->every(
+            fn (array $row): bool => ($row['disposal_proceeds'] ?? null) !== null
+                && ($row['disposal_costs'] ?? null) !== null
+                && ($row['disposal_vat'] ?? null) !== null
+                && is_string($row['proceeds_journal_entry_id'] ?? null)
+                && $row['proceeds_journal_entry_id'] !== '',
+        );
+
         return [
             'b2' => [
                 'status' => 'incomplete',
@@ -353,7 +365,7 @@ final class PcscEticReportService
                 'limitations' => $b2bisLimitations,
             ],
             'b3' => [
-                'status' => 'incomplete',
+                'status' => $b3Complete ? 'complete' : 'incomplete',
                 'data' => [
                     'disposals' => array_values(array_map(fn (array $row): array => [
                         'reference' => $row['reference'],
@@ -366,14 +378,18 @@ final class PcscEticReportService
                         'disposal_costs' => ($row['disposal_costs'] ?? null) === null ? null : $this->money($this->cents((string) $row['disposal_costs'])),
                         'disposal_vat' => ($row['disposal_vat'] ?? null) === null ? null : $this->money($this->cents((string) $row['disposal_vat'])),
                         'proceeds_journal_entry_id' => $row['proceeds_journal_entry_id'] ?? null,
-                        'capital_gain_or_loss' => ($row['disposal_proceeds'] ?? null) === null || ($row['disposal_costs'] ?? null) === null || ($row['proceeds_journal_entry_id'] ?? null) === null
+                        'net_disposal_proceeds_before_tax' => ($row['disposal_proceeds'] ?? null) === null || ($row['disposal_costs'] ?? null) === null
+                            ? null
+                            : $this->money($this->cents((string) $row['disposal_proceeds']) - $this->cents((string) $row['disposal_costs'])),
+                        'capital_gain_or_loss' => ! $b3Complete
                             ? null
                             : $this->money($this->cents((string) $row['disposal_proceeds']) - $this->cents((string) $row['disposal_costs']) - $this->cents($row['net_book_value'])),
-                    ], array_filter($disposalByReference, fn (array $row): bool => $row['date'] >= $startsOn && $row['date'] <= $endsOn))),
+                    ], $periodDisposals)),
                 ],
-                'limitations' => [
-                    'Legacy disposal records without proceeds, costs and a linked proceeds journal entry remain incomplete.',
-                    'No complete statutory B3 schedule can be issued until those source fields and supporting evidence are recorded.',
+                'limitations' => $b3Complete ? [] : [
+                    'Each disposal requires an explicit price excluding VAT, disposal costs, VAT amount and linked posted proceeds entry.',
+                    'VAT is reported separately and is not included in the capital gain or loss calculation.',
+                    'The gain or loss is calculated as proceeds excluding VAT less disposal costs less net book value.',
                 ],
             ],
         ];
