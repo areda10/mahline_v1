@@ -325,6 +325,34 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         $this->assertSame('approved', $approved->status);
     }
 
+    public function test_financial_disposal_requires_an_approved_mapping_for_the_sale_chart(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $disposalEntryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $saleEntry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'journal_code' => 'OD',
+            'accounting_date' => '2026-06-15',
+            'idempotency_key' => 'asset-disposal-missing-map-'.uniqid(),
+            'description' => 'Facture de cession immobilisation',
+            'lines' => [
+                ['account_code' => '3481', 'debit' => '1140.00', 'credit' => '0.00'],
+                ['account_code' => '7512', 'debit' => '0.00', 'credit' => '950.00'],
+                ['account_code' => '4455', 'debit' => '0.00', 'credit' => '190.00'],
+            ],
+        ]);
+
+        $payload = $this->payload((string) $cooperative->getKey(), $disposalEntryId);
+        $payload['disposal_proceeds'] = '950.00';
+        $payload['disposal_costs'] = '0.00';
+        $payload['disposal_vat'] = '190.00';
+        $payload['proceeds_journal_entry_id'] = (string) $saleEntry->getKey();
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Financial disposal entries require an approved account mapping set for their chart version.');
+        app(PcscFixedAssetDisposalRegistry::class)->createDraft($payload);
+    }
+
     public function test_rejects_sale_journal_that_uses_unmapped_receivable_and_revenue_accounts(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
