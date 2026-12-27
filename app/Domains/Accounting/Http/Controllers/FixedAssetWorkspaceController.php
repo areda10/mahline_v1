@@ -40,6 +40,12 @@ final class FixedAssetWorkspaceController
         $filters = $request->validate(['as_of_date' => ['nullable', 'date_format:Y-m-d']]);
         $asOfDate = $filters['as_of_date'] ?? null;
         $positions = $ledger->approvedAssetPositions($cooperativeId, $asOfDate);
+        $settings = CooperativeSettings::query()->where('cooperative_id', $cooperativeId)->first();
+        $chart = $settings?->accountingChartVersion;
+        $disposalMappings = $chart?->isPublished() === true
+            ? PcscFixedAssetDisposalAccountMappingSet::query()->where('chart_version_id', $chart->getKey())
+                ->where('status', 'approved')->orderByDesc('approved_at')->get()
+            : collect();
 
         return view('backoffice.accounting.fixed-assets.index', [
             'cooperative' => $cooperative,
@@ -59,6 +65,7 @@ final class FixedAssetWorkspaceController
                 ->where('cooperative_id', $cooperativeId)->where('status', 'draft')->orderByDesc('created_at')->limit(100)->get(),
             'disposalDrafts' => AccountingFixedAssetDisposal::query()
                 ->where('cooperative_id', $cooperativeId)->where('status', 'draft')->orderByDesc('created_at')->limit(100)->get(),
+            'disposalMappings' => $disposalMappings,
             'proceedsEntries' => JournalEntry::query()
                 ->where('cooperative_id', $cooperativeId)->where('status', 'posted')
                 ->orderByDesc('accounting_date')->orderByDesc('id')->limit(100)->get(['id', 'accounting_date', 'journal_code', 'description', 'total_debit']),
