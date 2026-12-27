@@ -207,6 +207,30 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
         )->getKey();
     }
 
+    public function test_disposal_mapping_rejects_a_receivable_account_outside_pcsc_3481_family(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $entryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $chartVersionId = (string) DB::table('accounting_journal_entries')->where('id', $entryId)->value('chart_version_id');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The receivable_account_code must be an explicit postable account in the required PCSC account family.');
+
+        app(PcscFixedAssetDisposalAccountMappingRegistry::class)->createDraft(
+            $chartVersionId,
+            'DISPOSAL-INVALID-'.uniqid(),
+            'Mapping invalide',
+            [
+                'receivable_account_code' => '3421',
+                'disposal_revenue_account_code' => '7512',
+                'vat_payable_account_code' => '4455',
+                'disposal_cost_expense_account_code' => '6999',
+                'disposal_cost_settlement_account_code' => '5161',
+            ],
+            (string) Str::ulid(),
+        );
+    }
+
     public function test_disposal_requires_a_creator_ulid(): void
     {
         $cooperative = Cooperative::factory()->active()->create();
