@@ -251,6 +251,7 @@ final class ProductServiceTest extends TestCase
                 'name' => 'Produit sans catégorie',
                 'unit_id' => $this->unitId,
                 'reference_value' => '1',
+                'price' => '10.00',
             ]);
         } catch (ValidationException $exception) {
             $this->assertArrayHasKey('category_ids', $exception->errors());
