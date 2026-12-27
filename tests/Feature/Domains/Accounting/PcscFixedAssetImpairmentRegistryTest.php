@@ -15,6 +15,7 @@ use App\Domains\Accounting\Services\PcscFixedAssetImpairmentRegistry;
 use App\Domains\Accounting\Services\PcscFixedAssetLedgerReconciliationService;
 use App\Domains\Cooperatives\Models\Cooperative;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
@@ -59,6 +60,7 @@ final class PcscFixedAssetImpairmentRegistryTest extends TestCase
             'acquisition_date' => '2026-01-01', 'acquisition_cost' => '10000.00',
             'asset_account_code' => '2310', 'acquisition_journal_entry_id' => (string) $entry->getKey(),
             'evidence_reference' => 'acquisition.pdf', 'evidence_sha256' => hash('sha256', 'acquisition'),
+            'created_by' => (string) Str::ulid(),
         ]);
         $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Acquisition vérifiée');
 
@@ -88,6 +90,33 @@ final class PcscFixedAssetImpairmentRegistryTest extends TestCase
             'evidence_reference' => 'documents/depreciations/IMP-001.pdf',
             'evidence_sha256' => hash('sha256', 'impairment evidence'), 'created_by' => (string) Str::ulid(),
         ];
+    }
+
+    public function test_impairment_requires_a_creator_ulid(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        $this->setupAsset((string) $coop->getKey());
+        $entry = $this->postImpairment((string) $coop->getKey());
+        $payload = $this->payload((string) $coop->getKey(), $entry);
+        unset($payload['created_by']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A valid creator ULID is required.');
+        app(PcscFixedAssetImpairmentRegistry::class)->createDraft($payload);
+    }
+
+    public function test_legacy_impairment_draft_without_creator_cannot_be_approved(): void
+    {
+        $coop = Cooperative::factory()->active()->create();
+        $this->setupAsset((string) $coop->getKey());
+        $entry = $this->postImpairment((string) $coop->getKey());
+        $registry = app(PcscFixedAssetImpairmentRegistry::class);
+        $draft = $registry->createDraft($this->payload((string) $coop->getKey(), $entry));
+        DB::table('accounting_fixed_asset_impairment_events')->where('id', $draft->getKey())->update(['created_by' => null]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A valid draft creator is required before approval.');
+        $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'Rapport signé');
     }
 
     public function test_requires_approval_and_resolves_only_approved_impairments(): void
