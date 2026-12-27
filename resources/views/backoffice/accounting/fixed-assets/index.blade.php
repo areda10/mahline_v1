@@ -172,8 +172,8 @@
                 <input id="costs_{{ $draft->getKey() }}" name="disposal_costs" inputmode="decimal" pattern="[0-9]{1,13}(\.[0-9]{1,2})?" value="{{ $draft->disposal_costs }}" placeholder="0.00">
                 <label for="vat_{{ $draft->getKey() }}">TVA (MAD)</label>
                 <input id="vat_{{ $draft->getKey() }}" name="disposal_vat" inputmode="decimal" pattern="[0-9]{1,13}(\.[0-9]{1,2})?" value="{{ $draft->disposal_vat }}" placeholder="0.00">
-                <label for="proceeds_entry_{{ $draft->getKey() }}">ULID écriture de vente postée</label>
-                <input id="proceeds_entry_{{ $draft->getKey() }}" name="proceeds_journal_entry_id" value="{{ $draft->proceeds_journal_entry_id }}" maxlength="26" placeholder="Rattacher l’écriture">
+                <label for="proceeds_entry_{{ $draft->getKey() }}">Écriture de vente postée</label>
+                <select id="proceeds_entry_{{ $draft->getKey() }}" name="proceeds_journal_entry_id"><option value="">Choisir une écriture</option>@foreach ($proceedsEntries as $entry)<option value="{{ $entry->getKey() }}" @selected((string) $draft->proceeds_journal_entry_id === (string) $entry->getKey())>{{ $entry->accounting_date->format('d/m/Y') }} — {{ $entry->journal_code }} — {{ $entry->description }}</option>@endforeach</select>
                 <button class="button button-secondary" type="submit">Enregistrer les montants</button>
             </form>
         @else
