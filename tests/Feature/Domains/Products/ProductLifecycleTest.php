@@ -7,6 +7,8 @@ namespace Tests\Feature\Domains\Products;
 use App\Domains\Categories\Models\Category;
 use App\Domains\Products\Models\Product;
 use App\Domains\Products\Models\ProductVariant;
+use App\Domains\Products\Models\ProductUnit;
+use Database\Seeders\ProductUnitSeeder;
 use App\Domains\Products\Services\ProductService;
 use App\Domains\Products\Services\ProductVariantService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -88,8 +90,13 @@ final class ProductLifecycleTest extends TestCase
 
     public function test_product_service_rejects_zero_price_even_when_called_without_http_validation(): void
     {
+        $this->seed(ProductUnitSeeder::class);
+        $unitId = (string) ProductUnit::query()->where('code', 'u')->value('id');
+
         $product = Product::factory()->create([
             'product_type' => 'simple',
+            'unit_id' => $unitId,
+            'reference_value' => '1',
             'price' => '25.00',
         ]);
         $category = Category::factory()
