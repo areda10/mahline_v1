@@ -28,13 +28,13 @@ final class PcscFixedAssetDisposalAccountMappingRegistry
         string $versionCode,
         string $title,
         array $accounts,
-        ?string $createdBy = null,
+        string $createdBy,
         ?string $sourceTitle = null,
         ?string $sourceSha256 = null,
     ): PcscFixedAssetDisposalAccountMappingSet {
         if (preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]{0,39}\z/', $versionCode) !== 1
             || trim($title) === ''
-            || ($createdBy !== null && ! Str::isUlid($createdBy))
+            || ! Str::isUlid($createdBy)
             || ($sourceSha256 !== null && preg_match('/\A[a-fA-F0-9]{64}\z/', $sourceSha256) !== 1)) {
             throw new InvalidArgumentException('The fixed-asset disposal mapping metadata is invalid.');
         }
@@ -127,6 +127,10 @@ final class PcscFixedAssetDisposalAccountMappingRegistry
             $code = $accounts[$field] ?? null;
             if (! is_string($code) || preg_match('/\A\d{3,12}\z/', $code) !== 1 || ! str_starts_with($code, $prefix)) {
                 throw new InvalidArgumentException(sprintf('The %s must be an explicit postable account in the required PCSC account family.', $field));
+            }
+            if ($field === 'disposal_cost_expense_account_code'
+                && (str_starts_with($code, '6512') || str_starts_with($code, '6513') || str_starts_with($code, '6514'))) {
+                throw new InvalidArgumentException('The disposal cost expense account cannot be a 6512/6513/6514 net-book-value disposal account.');
             }
             $normalized[$field] = $code;
         }
