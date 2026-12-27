@@ -43,7 +43,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'validated_at' => now(),
         ]);
 
-        foreach (['5161', '7111', '2310', '2810', '2910', '6811', '6812', '3421', '4455', '6512', '3481', '7512'] as $code) {
+        foreach (['5161', '7111', '2310', '2810', '2910', '6811', '6812', '3421', '4455', '6512', '3481', '7512', '6999'] as $code) {
             AccountingChartAccount::query()->create([
                 'chart_version_id' => $chart->getKey(),
                 'code' => $code,
@@ -192,7 +192,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
                 'receivable_account_code' => '3481',
                 'disposal_revenue_account_code' => '7512',
                 'vat_payable_account_code' => '4455',
-                'disposal_cost_expense_account_code' => '6512',
+                'disposal_cost_expense_account_code' => '6999',
                 'disposal_cost_settlement_account_code' => '5161',
             ],
             (string) Str::ulid(),
@@ -273,7 +273,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'idempotency_key' => 'asset-disposal-costs-'.uniqid(),
             'description' => 'Frais de cession immobilisation',
             'lines' => [
-                ['account_code' => '6512', 'debit' => '25.00', 'credit' => '0.00'],
+                ['account_code' => '6999', 'debit' => '25.00', 'credit' => '0.00'],
                 ['account_code' => '5161', 'debit' => '0.00', 'credit' => '25.00'],
             ],
         ]);
@@ -299,6 +299,35 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
 
         $approved = $registry->approve((string) $draft->getKey(), (string) Str::ulid(), 'PV de cession et frais validé');
         $this->assertSame('approved', $approved->status);
+    }
+
+    public function test_rejects_sale_journal_that_uses_unmapped_receivable_and_revenue_accounts(): void
+    {
+        $cooperative = Cooperative::factory()->active()->create();
+        $disposalEntryId = $this->postedDisposalEntry((string) $cooperative->getKey());
+        $saleEntry = app(JournalEntryPostingService::class)->post([
+            'cooperative_id' => (string) $cooperative->getKey(),
+            'journal_code' => 'OD',
+            'accounting_date' => '2026-06-15',
+            'idempotency_key' => 'asset-disposal-wrong-role-'.uniqid(),
+            'description' => 'Cession avec comptes non mappés',
+            'lines' => [
+                ['account_code' => '3421', 'debit' => '1140.00', 'credit' => '0.00'],
+                ['account_code' => '7111', 'debit' => '0.00', 'credit' => '950.00'],
+                ['account_code' => '4455', 'debit' => '0.00', 'credit' => '190.00'],
+            ],
+        ]);
+
+        $payload = $this->payload((string) $cooperative->getKey(), $disposalEntryId);
+        $payload['disposal_proceeds'] = '950.00';
+        $payload['disposal_costs'] = '0.00';
+        $payload['disposal_vat'] = '190.00';
+        $payload['proceeds_journal_entry_id'] = (string) $saleEntry->getKey();
+        $payload['disposal_account_mapping_set_id'] = $this->approvedDisposalMapping((string) $saleEntry->chart_version_id);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Disposal receivable must post exactly 1140.00 debit and 0.00 credit to account 3481.');
+        app(PcscFixedAssetDisposalRegistry::class)->createDraft($payload);
     }
 
     public function test_rejects_proceeds_journal_entry_whose_gross_amount_does_not_match_proceeds_plus_vat(): void
@@ -353,7 +382,7 @@ final class PcscFixedAssetDisposalRegistryTest extends TestCase
             'idempotency_key' => 'asset-disposal-cost-mismatch-'.uniqid(),
             'description' => 'Frais de cession immobilisation',
             'lines' => [
-                ['account_code' => '6512', 'debit' => '24.99', 'credit' => '0.00'],
+                ['account_code' => '6999', 'debit' => '24.99', 'credit' => '0.00'],
                 ['account_code' => '5161', 'debit' => '0.00', 'credit' => '24.99'],
             ],
         ]);
