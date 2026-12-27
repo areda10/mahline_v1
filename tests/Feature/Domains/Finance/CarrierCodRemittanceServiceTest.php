@@ -130,6 +130,28 @@ final class CarrierCodRemittanceServiceTest extends TestCase
         $this->assertSame('5.00', $balance['over_remitted_total']);
     }
 
+    public function test_historical_overallocation_marker_is_rejected_without_import_session_flag(): void
+    {
+        [$carrier, $user] = $this->carrierWithUser();
+        $mission = $this->deliveredMission($carrier, '30.00', now()->subDay());
+        $remittance = $this->declare($carrier, $user, '30.00');
+
+        $this->expectException(QueryException::class);
+
+        DB::table('finance_carrier_cod_remittance_allocations')->insert([
+            'id' => (string) Str::ulid(),
+            'remittance_id' => $remittance->getKey(),
+            'delivery_mission_id' => $mission->getKey(),
+            'amount' => '35.00',
+            'snapshot' => json_encode([
+                'delivery_mission_id' => $mission->getKey(),
+                'historical_over_allocation' => true,
+            ], JSON_THROW_ON_ERROR),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
     public function test_several_partial_remittances_never_allocate_more_than_one_missions_collected_cod(): void
     {
         [$carrier, $user] = $this->carrierWithUser();
