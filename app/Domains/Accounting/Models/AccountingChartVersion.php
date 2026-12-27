@@ -57,6 +57,11 @@ final class AccountingChartVersion extends BaseModel
         return $this->hasMany(PcscCpcMappingSet::class, 'chart_version_id');
     }
 
+    public function pcscFixedAssetDisposalMappingSets(): HasMany
+    {
+        return $this->hasMany(PcscFixedAssetDisposalAccountMappingSet::class, 'chart_version_id');
+    }
+
     public function isPublished(): bool
     {
         $effectiveFrom = $this->effective_from;
