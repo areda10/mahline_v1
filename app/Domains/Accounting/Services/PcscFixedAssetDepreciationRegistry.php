@@ -110,9 +110,10 @@ final class PcscFixedAssetDepreciationRegistry
                 throw new InvalidArgumentException('A SHA-256 hash of depreciation evidence is required.');
             }
             $creator = $input['created_by'] ?? null;
-            if ($creator !== null && (! is_string($creator) || preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i', $creator) !== 1)) {
-                throw new InvalidArgumentException('Creator must be a ULID.');
+            if (! is_string($creator) || preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i', $creator) !== 1) {
+                throw new InvalidArgumentException('A valid creator ULID is required.');
             }
+            $creator = strtoupper($creator);
 
             return AccountingFixedAssetDepreciationEvent::query()->create([
                 'cooperative_id' => $coop, 'asset_reference' => $reference,
@@ -138,7 +139,10 @@ final class PcscFixedAssetDepreciationRegistry
             if ($event->status !== 'draft') {
                 throw new InvalidArgumentException('Only a draft depreciation event can be approved.');
             }
-            if ((string) $event->created_by === $approverId) {
+            if (! is_string($event->created_by) || preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/i', $event->created_by) !== 1) {
+                throw new InvalidArgumentException('A valid draft creator is required before approval.');
+            }
+            if (strtoupper($event->created_by) === strtoupper($approverId)) {
                 throw new InvalidArgumentException('The depreciation creator cannot approve their own draft.');
             }
             $acquisition = AccountingFixedAssetAcquisition::query()
