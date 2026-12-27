@@ -215,6 +215,25 @@ final class AccountingSupportingDocumentWorkspaceTest extends TestCase
 
         $this->assertSame('approved', $approved->status);
         $this->assertSame('private', $approved->supportingDocuments()->with('media')->firstOrFail()->media->firstOrFail()->visibility);
+
+        try {
+            app(AccountingSupportingDocumentService::class)->register(
+                $actor,
+                (string) $cooperative->getKey(),
+                $approved,
+                [
+                    'document_type' => 'other',
+                    'description' => 'Tentative de pièce après approbation ETIC',
+                    'reference' => 'PV-ETIC-A1-2026-ADD',
+                ],
+                UploadedFile::fake()->createWithContent('etic-a1-add.pdf', $contents),
+            );
+            $this->fail('No evidence may be attached after ETIC disclosure approval.');
+        } catch (\\Illuminate\\Validation\\ValidationException $exception) {
+            $this->assertStringContainsString('brouillon', $exception->getMessage());
+        }
+
+        $this->assertDatabaseCount('accounting_supporting_documents', 1);
     }
 
     public function test_etic_disclosure_approval_rejects_tampered_private_evidence(): void
