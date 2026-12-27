@@ -101,6 +101,38 @@ final class PcscEticReportService
             $this->applySchedule($forms, 'S2', $schedules['b3']);
         }
 
+        $approvedDisclosures = AccountingPcscEticDisclosure::query()
+            ->where('cooperative_id', $cooperativeId)
+            ->where('accounting_model', $model)
+            ->whereDate('period_start', $startsOn)
+            ->whereDate('period_end', $endsOn)
+            ->where('status', 'approved')
+            ->orderByDesc('revision')
+            ->get()
+            ->unique('form_code')
+            ->keyBy('form_code');
+
+        foreach ($forms as $code => &$form) {
+            if (in_array($code, ['B2', 'B2.Bis', 'B3', 'S1', 'S1.Bis', 'S2'], true)) {
+                continue;
+            }
+            $disclosure = $approvedDisclosures->get($code);
+            if ($disclosure !== null) {
+                $form['status'] = 'approved';
+                $form['data'] = $disclosure->payload;
+                $form['evidence'] = [
+                    'reference' => $disclosure->evidence_reference,
+                    'sha256' => $disclosure->evidence_sha256,
+                    'source_references' => $disclosure->source_references,
+                    'revision' => $disclosure->revision,
+                    'approved_at' => $disclosure->approved_at?->toISOString(),
+                    'approved_by' => $disclosure->approved_by,
+                ];
+                $form['limitations'] = [];
+            }
+        }
+        unset($form);
+
         return [
             'cooperative_id' => $cooperativeId,
             'model' => $model,
