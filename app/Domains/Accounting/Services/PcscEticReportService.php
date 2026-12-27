@@ -17,8 +17,9 @@ use InvalidArgumentException;
  * Read-only ETIC schedules backed by approved fixed-asset registers.
  *
  * This service intentionally reports coverage limitations: the current
- * sub-ledger has no opening-balance import, own-production/transfer movements,
- * or disposal proceeds. It must never present incomplete schedules as complete.
+ * sub-ledger has no certified opening-balance import or own-production/transfer
+ * movements. B3 proceeds are only marked reconciled at aggregate journal-total
+ * level until cooperative-approved account mappings and fee entries are checked.
  */
 final class PcscEticReportService
 {
