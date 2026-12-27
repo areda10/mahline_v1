@@ -132,8 +132,14 @@ final class PcscFixedAssetDisposalAccountMappingRegistry
         }
 
         $revenueCode = $accounts['disposal_revenue_account_code'] ?? null;
-        if (! is_string($revenueCode) || preg_match('/\\A751[234]\\d*\\z/', $revenueCode) !== 1) {
-            throw new InvalidArgumentException('The disposal_revenue_account_code must be a validated PCSC disposal-product account in family 7512, 7513 or 7514.');
+        $validRevenueFamily = is_string($revenueCode)
+            && ($chart->accounting_model === 'normal'
+                ? preg_match('/\\A751[234]\\d*\\z/', $revenueCode) === 1
+                : str_starts_with($revenueCode, '75'));
+        if (! $validRevenueFamily) {
+            throw new InvalidArgumentException($chart->accounting_model === 'normal'
+                ? 'The normal-model disposal revenue account must belong to PCSC family 7512, 7513 or 7514.'
+                : 'The simplified-model disposal revenue account must be an explicitly approved postable account in PCSC non-current products family 75.');
         }
         $normalized['disposal_revenue_account_code'] = $revenueCode;
 
