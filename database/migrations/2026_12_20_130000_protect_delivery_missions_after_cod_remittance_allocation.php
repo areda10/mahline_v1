@@ -13,6 +13,9 @@ return new class extends Migration
             return;
         }
 
+        // MySQL DDL is not transactional; remove a trigger left by a partial run.
+        DB::unprepared('DROP TRIGGER IF EXISTS delivery_missions_cod_remittance_immutable');
+
         DB::unprepared(<<<'SQL'
 CREATE TRIGGER delivery_missions_cod_remittance_immutable
 BEFORE UPDATE ON delivery_missions
