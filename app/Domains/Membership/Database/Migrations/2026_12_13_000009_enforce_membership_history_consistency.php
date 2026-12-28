@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Support\Facades\DB;
+use Illuminate\\Database\\Migrations\\Migration;
+use Illuminate\\Support\\Facades\\DB;
 
 return new class extends Migration
 {
@@ -12,6 +12,9 @@ return new class extends Migration
         if (DB::getDriverName() !== 'mysql') {
             return;
         }
+
+        // MySQL DDL is not transactional; make a retry safe after a partial run.
+        DB::unprepared('DROP TRIGGER IF EXISTS coop_member_history_consistency_before_insert');
 
         DB::unprepared(<<<'SQL'
             CREATE TRIGGER coop_member_history_consistency_before_insert
