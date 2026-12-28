@@ -16,6 +16,7 @@ return new class extends Migration
         // Replace the original guard so existing installations receive the
         // same controlled legacy-import behavior as fresh installations.
         DB::unprepared('DROP TRIGGER IF EXISTS fccra_insert_guard_v2');
+        DB::unprepared('DROP TRIGGER IF EXISTS fccra_insert_guard_v3');
 
         DB::unprepared(<<<'SQL'
 CREATE TRIGGER fccra_insert_guard_v3
