@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Support\Facades\DB;
+use Illuminate\\Database\\Migrations\\Migration;
+use Illuminate\\Support\\Facades\\DB;
 
 return new class extends Migration
 {
@@ -12,6 +12,11 @@ return new class extends Migration
         if (DB::getDriverName() !== 'mysql') {
             return;
         }
+
+        // MySQL DDL is not transactional. Remove remnants of a partially
+        // failed attempt before recreating the complete immutable-history set.
+        DB::unprepared('DROP TRIGGER IF EXISTS coop_member_history_immutable_before_update');
+        DB::unprepared('DROP TRIGGER IF EXISTS coop_member_history_immutable_before_delete');
 
         DB::unprepared(<<<'SQL'
             CREATE TRIGGER coop_member_history_immutable_before_update
