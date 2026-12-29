@@ -520,6 +520,62 @@ final class JournalEntryPostingTest extends TestCase
         $this->assertDatabaseCount('accounting_journal_lines', 2);
     }
 
+    public function test_database_rejects_invalid_draft_entry_insert_and_update(): void
+    {
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            $this->markTestSkipped('Database triggers are verified on MySQL/MariaDB.');
+        }
+
+        $cooperative = Cooperative::factory()->active()->create();
+
+        $invalidDraft = [
+            'id' => (string) Str::ulid(),
+            'cooperative_id' => $cooperative->getKey(),
+            'journal_code' => 'OD',
+            'accounting_date' => '2026-12-17',
+            'status' => 'draft',
+            'currency' => 'MAD',
+            'idempotency_key' => 'direct-draft-unbalanced',
+            'payload_hash' => str_repeat('b', 64),
+            'total_debit' => '10.00',
+            'total_credit' => '9.00',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+
+        $this->assertDatabaseTriggerRejects(
+            fn () => DB::table('accounting_journal_entries')->insert($invalidDraft)
+        );
+
+        $draftId = (string) Str::ulid();
+
+        DB::table('accounting_journal_entries')->insert([
+            ...$invalidDraft,
+            'id' => $draftId,
+            'idempotency_key' => 'direct-draft-valid',
+            'total_credit' => '10.00',
+        ]);
+
+        $this->assertDatabaseTriggerRejects(
+            fn () => DB::table('accounting_journal_entries')
+                ->where('id', $draftId)
+                ->update(['status' => 'void'])
+        );
+
+        $this->assertDatabaseTriggerRejects(
+            fn () => DB::table('accounting_journal_entries')
+                ->where('id', $draftId)
+                ->update(['total_debit' => '11.00'])
+        );
+
+        $this->assertDatabaseHas('accounting_journal_entries', [
+            'id' => $draftId,
+            'status' => 'draft',
+            'total_debit' => '10.00',
+            'total_credit' => '10.00',
+        ]);
+    }
+
     private function assertDatabaseTriggerRejects(callable $operation): void
     {
         try {
